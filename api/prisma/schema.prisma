@@ -1,0 +1,189 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Auth / Users ────────────────────────────────────────────────────────────
+
+model User {
+  id        String     @id @default(cuid())
+  googleId  String     @unique
+  email     String     @unique
+  name      String?
+  image     String?
+  role      Role       @default(USER)
+  reactions Reaction[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+enum Role {
+  USER
+  EDITOR
+  ADMIN
+}
+
+// ─── Players ─────────────────────────────────────────────────────────────────
+
+model Player {
+  id             String         @id @default(cuid())
+  slug           String         @unique
+  nameEn         String
+  nameRu         String?
+  country        String?
+  flagEmoji      String?
+  bio            String?
+  bioRu          String?
+  photoUrl       String?
+  tgChannel      String?
+  twitchChannel  String?
+  youtubeChannel String?
+  hendonmobId    String?        @unique
+  hendonmobUrl   String?
+  totalLive      Float?
+  totalOnline    Float?
+  posts          Post[]
+  results        PlayerResult[]
+  streams        Stream[]
+  stories        Story[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([tgChannel])
+}
+
+model PlayerResult {
+  id             String    @id @default(cuid())
+  playerId       String
+  player         Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  eventId        String?
+  event          Event?    @relation(fields: [eventId], references: [id])
+  position       Int?
+  prize          Float?
+  currency       String?   @default("USD")
+  date           DateTime?
+  tournamentName String?
+  seriesName     String?
+  createdAt      DateTime  @default(now())
+
+  @@index([playerId])
+}
+
+// ─── Events ──────────────────────────────────────────────────────────────────
+
+model Event {
+  id        String         @id @default(cuid())
+  slug      String         @unique
+  nameEn    String
+  nameRu    String?
+  series    String?
+  location  String?
+  country   String?
+  startDate DateTime?
+  endDate   DateTime?
+  buyIn     Float?
+  prizePool Float?
+  currency  String?        @default("USD")
+  status    EventStatus    @default(UPCOMING)
+  results   PlayerResult[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+}
+
+enum EventStatus {
+  UPCOMING
+  ONGOING
+  FINISHED
+}
+
+// ─── Posts (TG → Notion → Site) ──────────────────────────────────────────────
+
+model Post {
+  id           String       @id @default(cuid())
+  slug         String       @unique
+  playerId     String?
+  player       Player?      @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  category     PostCategory
+  titleEn      String?
+  titleRu      String?
+  bodyEn       String?
+  bodyRu       String?
+  mediaUrls    String[]
+  tgMessageId  String?
+  tgChannelId  String?
+  notionPageId String?
+  published    Boolean      @default(false)
+  reactions    Reaction[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([category])
+  @@index([playerId])
+}
+
+enum PostCategory {
+  EVENTS
+  EDUCATION
+  HIGHLIGHTS
+  OFFLINE
+  LIFE
+  ANALYSIS
+}
+
+model Reaction {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji     String
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId, emoji])
+  @@index([postId])
+}
+
+// ─── Streams ─────────────────────────────────────────────────────────────────
+
+model Stream {
+  id           String    @id @default(cuid())
+  playerId     String?
+  player       Player?   @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  platform     Platform
+  channelId    String
+  channelName  String
+  isLive       Boolean   @default(false)
+  title        String?
+  viewerCount  Int?
+  thumbnailUrl String?
+  lastChecked  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+enum Platform {
+  TWITCH
+  YOUTUBE
+}
+
+// ─── Stories (TG video circles) ──────────────────────────────────────────────
+
+model Story {
+  id                String   @id @default(cuid())
+  tgMessageId       String
+  tgChannelUsername String
+  playerId          String?
+  player            Player?  @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  s3Url             String
+  duration          Int?
+  date              DateTime
+  createdAt         DateTime @default(now())
+
+  @@unique([tgChannelUsername, tgMessageId])
+  @@index([date])
+  @@index([playerId])
+}

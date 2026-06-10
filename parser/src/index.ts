@@ -1,0 +1,148 @@
+import "dotenv/config";
+import { getTelegramClient, disconnectTelegram } from "./telegram/client";
+import { fetchChannelMessages, TgMessage } from "./telegram/channel";
+import { createNotionPost } from "./notion/client";
+import { syncNotionToDB } from "./sync/notion-to-db";
+import { startScraperScheduler } from "./scraper/scheduler";
+import { uploadVideoNote } from "./stories/uploader";
+import { syncStory } from "./stories/sync";
+import * as fs from "fs";
+
+// Tracks the last processed message ID per channel
+const STATE_FILE = "state.json";
+
+interface State {
+  [channelUsername: string]: number; // last message ID
+}
+
+function loadState(): State {
+  try {
+    return JSON.parse(fs.readFileSync(STATE_FILE, "utf-8"));
+  } catch {
+    return {};
+  }
+}
+
+function saveState(state: State) {
+  fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
+}
+
+// Channels to monitor — add more here later
+const CHANNELS: Array<{ username: string; playerSlug?: string }> = [
+  { username: "sadsadsky11", playerSlug: undefined },
+];
+
+const TG_POLL_INTERVAL = 5 * 60 * 1000;  // 5 minutes
+const NOTION_POLL_INTERVAL = 5 * 60 * 1000; // 5 minutes
+
+async function handleStory(msg: TgMessage, channelUsername: string): Promise<void> {
+  if (!msg.rawBuffer) {
+    console.warn(`[stories] No buffer for video note #${msg.id}, skipping`);
+    return;
+  }
+  try {
+    console.log(`[stories] Uploading video note #${msg.id} from @${channelUsername}`);
+    const s3Url = await uploadVideoNote(msg.rawBuffer, channelUsername, msg.id);
+    await syncStory({
+      tgMessageId: msg.id,
+      tgChannelUsername: channelUsername,
+      s3Url,
+      duration: msg.duration,
+      date: msg.date,
+    });
+    console.log(`[stories] Synced story #${msg.id}: ${s3Url}`);
+  } catch (err) {
+    console.error(`[stories] Error handling story #${msg.id}:`, err);
+  }
+}
+
+async function pollTelegram() {
+  const state = loadState();
+
+  let client;
+  try {
+    client = await getTelegramClient();
+  } catch (err) {
+    console.error("[tg] Failed to connect:", err);
+    return;
+  }
+
+  for (const { username, playerSlug } of CHANNELS) {
+    const minId = state[username] ?? 0;
+
+    try {
+      const messages = await fetchChannelMessages(client, username, 50, minId);
+
+      if (messages.length === 0) {
+        console.log(`[tg] No new messages in @${username}`);
+        continue;
+      }
+
+      console.log(`[tg] @${username}: ${messages.length} new message(s)`);
+
+      for (const msg of messages) {
+        if (msg.isVideoNote) {
+          await handleStory(msg, username);
+        } else {
+          await createNotionPost({
+            tgMessageId: msg.id,
+            tgChannelId: msg.channelId,
+            playerSlug,
+            text: msg.text,
+            transcription: msg.transcription,
+            mediaUrls: msg.mediaUrls,
+            date: msg.date,
+          });
+        }
+
+        // Update last seen message ID
+        const msgId = parseInt(msg.id);
+        if (msgId > (state[username] ?? 0)) {
+          state[username] = msgId;
+        }
+      }
+
+      saveState(state);
+    } catch (err) {
+      console.error(`[tg] Error processing @${username}:`, err);
+    }
+  }
+}
+
+
+async function main() {
+  console.log("🃏 PokerLife Parser starting...");
+
+  // Initial run
+  await pollTelegram();
+  await syncNotionToDB();
+
+  // Schedule polling
+  setInterval(async () => {
+    console.log("[tg] Polling Telegram...");
+    await pollTelegram();
+  }, TG_POLL_INTERVAL);
+
+  setInterval(async () => {
+    console.log("[notion] Syncing ready posts to DB...");
+    await syncNotionToDB();
+  }, NOTION_POLL_INTERVAL);
+
+  startScraperScheduler();
+
+  console.log(
+    `✅ Running — TG poll every ${TG_POLL_INTERVAL / 60000}m, Notion sync every ${NOTION_POLL_INTERVAL / 60000}m`
+  );
+
+  // Graceful shutdown
+  process.on("SIGTERM", async () => {
+    console.log("Shutting down...");
+    await disconnectTelegram();
+    process.exit(0);
+  });
+}
+
+main().catch((err) => {
+  console.error("Fatal error:", err);
+  process.exit(1);
+});
