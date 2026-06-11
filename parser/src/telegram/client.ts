@@ -1,44 +1,79 @@
 import { TelegramClient } from "telegram";
 import { StringSession } from "telegram/sessions";
-import * as fs from "fs";
-import * as path from "path";
+import { getConfig, setConfig } from "../lib/api";
 
-const SESSION_FILE = path.join(process.cwd(), "session.txt");
-
-function loadSession(): string {
-  try {
-    return fs.readFileSync(SESSION_FILE, "utf-8").trim();
-  } catch {
-    return "";
-  }
-}
-
-function saveSession(session: string) {
-  fs.writeFileSync(SESSION_FILE, session, "utf-8");
-}
+const CONFIG_KEY = "tg_session";
+const RETRY_INTERVAL_MS = 30_000;
 
 let _client: TelegramClient | null = null;
 
+async function loadSessionString(): Promise<string> {
+  const fromDb = await getConfig(CONFIG_KEY);
+  if (fromDb) return fromDb;
+
+  const fromEnv = process.env.TG_SESSION_INIT ?? "";
+  if (fromEnv) {
+    console.log("[tg] No session in DB, using TG_SESSION_INIT from env");
+    return fromEnv;
+  }
+
+  return "";
+}
+
+async function saveSessionString(session: string): Promise<void> {
+  try {
+    await setConfig(CONFIG_KEY, session);
+  } catch (err) {
+    console.error("[tg] Failed to save session to DB:", err);
+  }
+}
+
+/**
+ * Returns a connected TelegramClient.
+ * If no session is available, retries every 30s instead of exiting —
+ * avoids crash loop when waiting for `npm run auth` to run.
+ */
 export async function getTelegramClient(): Promise<TelegramClient> {
   if (_client?.connected) return _client;
 
   const apiId = parseInt(process.env.TELEGRAM_API_ID!);
   const apiHash = process.env.TELEGRAM_API_HASH!;
-  const session = new StringSession(loadSession());
 
-  _client = new TelegramClient(session, apiId, apiHash, {
-    connectionRetries: 5,
-  });
+  while (true) {
+    const sessionString = await loadSessionString();
 
-  await _client.connect();
+    if (!sessionString) {
+      console.warn("[tg] No session available. Run: npm run auth");
+      console.warn(`[tg] Retrying in ${RETRY_INTERVAL_MS / 1000}s...`);
+      await new Promise((r) => setTimeout(r, RETRY_INTERVAL_MS));
+      continue;
+    }
 
-  // Save updated session string
-  saveSession(_client.session.save() as unknown as string);
+    const session = new StringSession(sessionString);
+    _client = new TelegramClient(session, apiId, apiHash, {
+      connectionRetries: 5,
+    });
 
-  return _client;
+    try {
+      await _client.connect();
+      const updated = _client.session.save() as unknown as string;
+      await saveSessionString(updated);
+      return _client;
+    } catch (err) {
+      console.error("[tg] Connection failed:", err);
+      _client = null;
+      await new Promise((r) => setTimeout(r, RETRY_INTERVAL_MS));
+    }
+  }
 }
 
-export async function disconnectTelegram() {
+export async function saveCurrentSession(): Promise<void> {
+  if (!_client) return;
+  const updated = _client.session.save() as unknown as string;
+  await saveSessionString(updated);
+}
+
+export async function disconnectTelegram(): Promise<void> {
   if (_client?.connected) {
     await _client.disconnect();
   }
