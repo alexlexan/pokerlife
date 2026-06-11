@@ -9,6 +9,7 @@ import eventsRouter from "./routes/events";
 import streamsRouter from "./routes/streams";
 import syncRouter from "./routes/sync";
 import storiesRouter from "./routes/stories";
+import configRouter from "./routes/config";
 
 const app = express();
 const PORT = process.env.PORT ?? 4000;
@@ -25,6 +26,7 @@ app.use("/events", eventsRouter);
 app.use("/streams", streamsRouter);
 app.use("/posts/sync", syncRouter);
 app.use("/stories", storiesRouter);
+app.use("/config", configRouter);
 
 app.listen(PORT, () => {
   console.log(`API running on http://localhost:${PORT}`);
