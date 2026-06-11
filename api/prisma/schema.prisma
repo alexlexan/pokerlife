@@ -46,6 +46,7 @@ model Player {
   hendonmobUrl   String?
   totalLive      Float?
   totalOnline    Float?
+  bestCash       Float?
   posts          Post[]
   results        PlayerResult[]
   streams        Stream[]
@@ -66,6 +67,7 @@ model PlayerResult {
   prize          Float?
   currency       String?   @default("USD")
   date           DateTime?
+  country        String?
   tournamentName String?
   seriesName     String?
   createdAt      DateTime  @default(now())
@@ -186,4 +188,12 @@ model Story {
   @@unique([tgChannelUsername, tgMessageId])
   @@index([date])
   @@index([playerId])
+}
+
+// ─── Config (key-value store for internal state) ─────────────────────────────
+
+model Config {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
 }
