@@ -2,9 +2,9 @@ import { TelegramClient } from "telegram";
 import { Api } from "telegram";
 import * as fs from "fs";
 import * as path from "path";
+import * as os from "os";
 import { transcribeFile, isAudioVideo } from "../transcribe";
-
-const MEDIA_DIR = path.join(process.cwd(), "media");
+import { uploadMedia } from "../lib/s3";
 
 export interface TgMessage {
   id: string;
@@ -119,32 +119,35 @@ async function downloadMedia(
 ): Promise<{ mediaUrls: string[]; transcription?: string }> {
   if (!msg.media) return { mediaUrls: [] };
 
-  if (!fs.existsSync(MEDIA_DIR)) {
-    fs.mkdirSync(MEDIA_DIR, { recursive: true });
-  }
-
-  const fileName = `${channelUsername}_${msg.id}`;
-
   try {
-    const buffer = (await client.downloadMedia(msg.media, {})) as Buffer;
+    const downloadPromise = client.downloadMedia(msg.media, {}) as Promise<Buffer>;
+    const timeoutPromise = new Promise<null>((_, reject) =>
+      setTimeout(() => reject(new Error("Download timeout")), 30_000)
+    );
+    const buffer = (await Promise.race([downloadPromise, timeoutPromise])) as Buffer | null;
     if (!buffer) return { mediaUrls: [] };
 
     const ext = detectExtension(buffer);
-    const filePath = path.join(MEDIA_DIR, `${fileName}${ext}`);
-    fs.writeFileSync(filePath, buffer);
-
-    const mediaUrl = `/media/${fileName}${ext}`;
-    console.log(`[tg] Saved media: ${mediaUrl}`);
+    const s3Url = await uploadMedia(buffer, channelUsername, String(msg.id), ext);
+    console.log(`[tg] Uploaded media to S3: ${s3Url}`);
 
     let transcription: string | undefined;
     if (isAudioVideo(ext)) {
-      const result = await transcribeFile(filePath);
-      if (result) transcription = result;
+      try {
+        // transcribeFile expects a file path — write temp file, transcribe, delete
+        const tmpPath = path.join(os.tmpdir(), `tg_${msg.id}${ext}`);
+        fs.writeFileSync(tmpPath, buffer);
+        const result = await transcribeFile(tmpPath);
+        fs.unlinkSync(tmpPath);
+        if (result) transcription = result;
+      } catch (err) {
+        console.error(`[whisper] Transcription failed for msg #${msg.id}:`, (err as Error).message);
+      }
     }
 
-    return { mediaUrls: [mediaUrl], transcription };
+    return { mediaUrls: [s3Url], transcription };
   } catch (err) {
-    console.error(`[tg] Failed to download media for msg #${msg.id}:`, err);
+    console.error(`[tg] Failed to process media for msg #${msg.id}:`, err);
     return { mediaUrls: [] };
   }
 }
