@@ -113,9 +113,7 @@ services:
       S3_ACCESS_KEY: ${S3_ACCESS_KEY}
       S3_SECRET_KEY: ${S3_SECRET_KEY}
       S3_PUBLIC_URL: ${S3_PUBLIC_URL}
-    volumes:
-      - parser_sessions:/app/sessions
-      - parser_media:/app/media
+      TG_SESSION_INIT: ${TG_SESSION_INIT:-}
     depends_on:
       api:
         condition: service_healthy
@@ -142,8 +140,6 @@ services:
 
 volumes:
   postgres_data:
-  parser_sessions:
-  parser_media:
 
 networks:
   internal:
