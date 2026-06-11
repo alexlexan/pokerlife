@@ -1,12 +1,14 @@
 /**
- * Run once to authenticate with Telegram and save the session.
+ * Run once to authenticate with Telegram and save the session to DB.
  * Usage: npm run auth
+ *
+ * Requires in .env: TELEGRAM_API_ID, TELEGRAM_API_HASH, API_URL, SYNC_SECRET
  */
 import "dotenv/config";
 import { TelegramClient } from "telegram";
 import { StringSession } from "telegram/sessions";
 import * as readline from "readline";
-import * as fs from "fs";
+import { setConfig } from "./lib/api";
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 const ask = (q: string) => new Promise<string>((r) => rl.question(q, r));
@@ -32,9 +34,18 @@ async function main() {
   });
 
   const session = client.session.save() as unknown as string;
-  fs.writeFileSync("session.txt", session);
-  console.log("\n✅ Session saved to session.txt");
-  console.log("You can now run: npm run dev");
+
+  console.log("\n✅ Authenticated");
+  console.log("Session string (for TG_SESSION_INIT env var if needed):");
+  console.log(session);
+
+  try {
+    await setConfig("tg_session", session);
+    console.log("\n✅ Session saved to DB via API");
+  } catch (err) {
+    console.error("\n❌ Could not save session to DB:", err);
+    console.error("Set TG_SESSION_INIT env var manually with the session string above.");
+  }
 
   await client.disconnect();
   rl.close();
