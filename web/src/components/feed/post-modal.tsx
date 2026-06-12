@@ -93,16 +93,14 @@ export function PostModal({ post, onClose }: Props) {
         {post.mediaUrls.length > 0 && (
           <div className="flex flex-col gap-2 px-5 pb-4">
             {post.mediaUrls.map((url, i) => (
-              <div
-                key={i}
-                className="relative w-full overflow-hidden rounded-[10px] border border-border"
-                style={{ paddingBottom: "56.25%" }}
-              >
+              <div key={i} className="overflow-hidden rounded-[10px] border border-border">
                 <Image
                   src={url}
                   alt={`Media ${i + 1}`}
-                  fill
-                  className="object-cover"
+                  width={0}
+                  height={0}
+                  sizes="100vw"
+                  style={{ width: "100%", height: "auto" }}
                   unoptimized
                 />
               </div>

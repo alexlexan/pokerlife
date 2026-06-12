@@ -94,15 +94,15 @@ export function PostCard({ post, onExpand }: Props) {
       {/* Image preview */}
       {post.mediaUrls[0] && (
         <div className="mx-[18px] mb-3 mt-2 overflow-hidden rounded-[10px] border border-border">
-          <div className="relative h-[180px] w-full">
-            <Image
-              src={post.mediaUrls[0]}
-              alt={playerName}
-              fill
-              className="object-cover"
-              unoptimized
-            />
-          </div>
+          <Image
+            src={post.mediaUrls[0]}
+            alt={playerName}
+            width={0}
+            height={0}
+            sizes="100vw"
+            style={{ width: "100%", height: "auto" }}
+            unoptimized
+          />
         </div>
       )}
 
