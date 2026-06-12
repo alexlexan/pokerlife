@@ -26,8 +26,8 @@ export async function createNotionPost(params: CreatePostParams): Promise<string
   const response = await notion.pages.create({
     parent: { database_id: NOTION_DB_ID },
     properties: {
-      Name: {
-        title: [{ text: { content: text.slice(0, 100) || `Post ${tgMessageId}` } }],
+      Text: {
+        title: [{ text: { content: text.slice(0, 2000) || `Post ${tgMessageId}` } }],
       },
       TgMessageId: {
         rich_text: [{ text: { content: tgMessageId } }],
@@ -47,10 +47,6 @@ export async function createNotionPost(params: CreatePostParams): Promise<string
       Status: {
         select: { name: "draft" },
       },
-      TitleRu: { rich_text: [] },
-      TitleEn: { rich_text: [] },
-      BodyRu: { rich_text: [] },
-      BodyEn: { rich_text: [] },
       Category: {
         select: { name: "LIFE" },
       },
@@ -117,10 +113,7 @@ export async function getReadyPosts() {
       tgMessageId: (props.TgMessageId?.rich_text?.[0]?.text?.content ?? "") as string,
       tgChannelId: (props.TgChannelId?.rich_text?.[0]?.text?.content ?? "") as string,
       playerSlug: (props.PlayerSlug?.rich_text?.[0]?.text?.content || null) as string | null,
-      titleRu: (props.TitleRu?.rich_text?.[0]?.text?.content || null) as string | null,
-      titleEn: (props.TitleEn?.rich_text?.[0]?.text?.content || null) as string | null,
-      bodyRu: (props.BodyRu?.rich_text?.[0]?.text?.content || null) as string | null,
-      bodyEn: (props.BodyEn?.rich_text?.[0]?.text?.content || null) as string | null,
+      text: (props.Text?.title?.[0]?.text?.content || null) as string | null,
       category: (props.Category?.select?.name ?? "LIFE") as string,
       mediaUrls: JSON.parse(props.MediaUrls?.rich_text?.[0]?.text?.content ?? "[]") as string[],
     };

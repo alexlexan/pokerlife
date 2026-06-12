@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useTranslations, useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { Post } from "@/types/api";
 import { CATEGORY_COLORS } from "./category-colors";
 
@@ -27,12 +27,9 @@ interface Props {
 
 export function PostCard({ post, onExpand }: Props) {
   const t = useTranslations("feed");
-  const locale = useLocale();
 
   const playerName = post.player?.nameRu ?? post.player?.nameEn ?? "PokerLife";
-  const title = locale === "ru" ? post.titleRu : post.titleEn;
-  const body = locale === "ru" ? post.bodyRu : post.bodyEn;
-  const bodyText = body ?? "";
+  const bodyText = post.text ?? "";
   const isTruncated = bodyText.length > TRUNCATE_AT;
   const displayText = isTruncated ? bodyText.slice(0, TRUNCATE_AT) + "…" : bodyText;
 
@@ -83,11 +80,6 @@ export function PostCard({ post, onExpand }: Props) {
           </span>
         </div>
 
-        {/* Title */}
-        {title && (
-          <h3 className="mb-2 text-[15px] font-semibold leading-snug text-foreground">{title}</h3>
-        )}
-
         {/* Body */}
         {displayText && (
           <div className="mb-2">
@@ -105,7 +97,7 @@ export function PostCard({ post, onExpand }: Props) {
           <div className="relative h-[180px] w-full">
             <Image
               src={post.mediaUrls[0]}
-              alt={title ?? playerName}
+              alt={playerName}
               fill
               className="object-cover"
               unoptimized

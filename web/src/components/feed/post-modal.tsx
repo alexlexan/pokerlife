@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Image from "next/image";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { Post } from "@/types/api";
 import { CATEGORY_COLORS } from "./category-colors";
 
@@ -16,12 +16,9 @@ interface Props {
 }
 
 export function PostModal({ post, onClose }: Props) {
-  const locale = useLocale();
   const t = useTranslations("feed");
 
   const playerName = post.player?.nameRu ?? post.player?.nameEn ?? "PokerLife";
-  const title = locale === "ru" ? post.titleRu : post.titleEn;
-  const body = locale === "ru" ? post.bodyRu : post.bodyEn;
   const badge = CATEGORY_COLORS[post.category] ?? { bg: "#161a1f", color: "#94a3b8" };
 
   const reactionCounts = post.reactions.reduce<Record<string, number>>((acc, r) => {
@@ -86,14 +83,11 @@ export function PostModal({ post, onClose }: Props) {
         </div>
 
         {/* Content */}
-        <div className="px-5 py-4">
-          {title && (
-            <h2 className="mb-3 text-[17px] font-bold leading-snug text-foreground">{title}</h2>
-          )}
-          {body && (
-            <p className="text-[14px] leading-relaxed text-muted-foreground whitespace-pre-wrap">{body}</p>
-          )}
-        </div>
+        {post.text && (
+          <div className="px-5 py-4">
+            <p className="text-[14px] leading-relaxed text-muted-foreground whitespace-pre-wrap">{post.text}</p>
+          </div>
+        )}
 
         {/* Images */}
         {post.mediaUrls.length > 0 && (

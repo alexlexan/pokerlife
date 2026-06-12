@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import { asyncHandler } from "../lib/asyncHandler";
 import { PostCategory } from "../generated/prisma/client";
 
 const router = Router();
@@ -9,16 +10,13 @@ const VALID_CATEGORIES = new Set([
 ]);
 
 // POST /posts/sync — called by parser service after Notion editing
-router.post("/", requireSyncSecret, async (req: Request, res: Response) => {
+router.post("/", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
   const {
     notionPageId,
     tgMessageId,
     tgChannelId,
     playerSlug,
-    titleRu,
-    titleEn,
-    bodyRu,
-    bodyEn,
+    text,
     category,
     mediaUrls,
   } = req.body as {
@@ -26,10 +24,7 @@ router.post("/", requireSyncSecret, async (req: Request, res: Response) => {
     tgMessageId: string;
     tgChannelId: string;
     playerSlug?: string;
-    titleRu?: string;
-    titleEn?: string;
-    bodyRu?: string;
-    bodyEn?: string;
+    text?: string;
     category: string;
     mediaUrls: string[];
   };
@@ -43,50 +38,37 @@ router.post("/", requireSyncSecret, async (req: Request, res: Response) => {
     ? (category as PostCategory)
     : "LIFE";
 
-  // Resolve player by slug if provided
   let playerId: string | null = null;
   if (playerSlug) {
     const player = await prisma.player.findUnique({ where: { slug: playerSlug } });
     playerId = player?.id ?? null;
   }
 
-  try {
-    // Upsert by tgMessageId + tgChannelId to avoid duplicates
-    const post = await prisma.post.upsert({
-      where: { slug: `tg-${tgChannelId}-${tgMessageId}` },
-      create: {
-        slug: `tg-${tgChannelId}-${tgMessageId}`,
-        notionPageId,
-        tgMessageId,
-        tgChannelId,
-        playerId,
-        category: safeCategory,
-        titleRu: titleRu || null,
-        titleEn: titleEn || null,
-        bodyRu: bodyRu || null,
-        bodyEn: bodyEn || null,
-        mediaUrls: mediaUrls ?? [],
-        published: true,
-      },
-      update: {
-        notionPageId,
-        playerId,
-        category: safeCategory,
-        titleRu: titleRu || null,
-        titleEn: titleEn || null,
-        bodyRu: bodyRu || null,
-        bodyEn: bodyEn || null,
-        mediaUrls: mediaUrls ?? [],
-        published: true,
-      },
-    });
+  const post = await prisma.post.upsert({
+    where: { slug: `tg-${tgChannelId}-${tgMessageId}` },
+    create: {
+      slug: `tg-${tgChannelId}-${tgMessageId}`,
+      notionPageId,
+      tgMessageId,
+      tgChannelId,
+      playerId,
+      category: safeCategory,
+      text: text || null,
+      mediaUrls: mediaUrls ?? [],
+      published: true,
+    },
+    update: {
+      notionPageId,
+      playerId,
+      category: safeCategory,
+      text: text || null,
+      mediaUrls: mediaUrls ?? [],
+      published: true,
+    },
+  });
 
-    res.json({ ok: true, postId: post.id });
-  } catch (err) {
-    console.error("[sync] Error:", err);
-    res.status(500).json({ error: "Internal server error" });
-  }
-});
+  res.json({ ok: true, postId: post.id });
+}));
 
 function requireSyncSecret(req: Request, res: Response, next: () => void) {
   const secret = req.headers["x-sync-secret"];

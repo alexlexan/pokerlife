@@ -30,10 +30,7 @@ export interface Post {
   id: string;
   slug: string;
   category: string;
-  titleRu: string | null;
-  titleEn: string | null;
-  bodyRu: string | null;
-  bodyEn: string | null;
+  text: string | null;
   mediaUrls: string[];
   createdAt: string;
   reactions: Array<{ emoji: string; userId: string }>;

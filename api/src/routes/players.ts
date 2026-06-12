@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import { asyncHandler } from "../lib/asyncHandler";
 
 const router = Router();
 
@@ -12,82 +13,67 @@ function requireSyncSecret(req: Request, res: Response, next: () => void) {
 }
 
 // GET /players
-router.get("/", async (req, res) => {
-  try {
-    const players = await prisma.player.findMany({
-      orderBy: { totalLive: "desc" },
-      select: {
-        id: true,
-        slug: true,
-        nameEn: true,
-        nameRu: true,
-        country: true,
-        flagEmoji: true,
-        photoUrl: true,
-        totalLive: true,
-        totalOnline: true,
-        bestCash: true,
-        hendonmobId: true,
-        tgChannel: true,
-        twitchChannel: true,
-        youtubeChannel: true,
-      },
-    });
-    res.json(players);
-  } catch {
-    res.status(500).json({ error: "Internal server error" });
-  }
-});
+router.get("/", asyncHandler(async (_req, res) => {
+  const players = await prisma.player.findMany({
+    orderBy: { totalLive: "desc" },
+    select: {
+      id: true,
+      slug: true,
+      nameEn: true,
+      nameRu: true,
+      country: true,
+      flagEmoji: true,
+      photoUrl: true,
+      totalLive: true,
+      totalOnline: true,
+      bestCash: true,
+      hendonmobId: true,
+      tgChannel: true,
+      twitchChannel: true,
+      youtubeChannel: true,
+    },
+  });
+  res.json(players);
+}));
 
 // GET /players/tg-channels — list players with a TG channel (internal)
-router.get("/tg-channels", requireSyncSecret, async (_req, res) => {
-  try {
-    const players = await prisma.player.findMany({
-      where: { tgChannel: { not: null } },
-      select: { tgChannel: true, slug: true },
-    });
-    res.json(
-      players.map((p) => ({ username: p.tgChannel!, playerSlug: p.slug }))
-    );
-  } catch {
-    res.status(500).json({ error: "Internal server error" });
-  }
-});
+router.get("/tg-channels", requireSyncSecret, asyncHandler(async (_req, res) => {
+  const players = await prisma.player.findMany({
+    where: { tgChannel: { not: null } },
+    select: { tgChannel: true, slug: true },
+  });
+  res.json(players.map((p) => ({ username: p.tgChannel!, playerSlug: p.slug })));
+}));
 
 // GET /players/:slug
-router.get("/:slug", async (req, res) => {
-  try {
-    const player = await prisma.player.findUnique({
-      where: { slug: req.params.slug as string },
-      include: {
-        results: { orderBy: { date: "desc" } },
-        posts: {
-          where: { published: true },
-          orderBy: { createdAt: "desc" },
-          take: 10,
-          select: {
-            id: true, slug: true, category: true,
-            titleRu: true, titleEn: true,
-            bodyRu: true, bodyEn: true,
-            mediaUrls: true, createdAt: true,
-            reactions: { select: { emoji: true, userId: true } },
-          },
+router.get("/:slug", asyncHandler(async (req, res) => {
+  const player = await prisma.player.findUnique({
+    where: { slug: req.params.slug as string },
+    include: {
+      results: { orderBy: { date: "desc" } },
+      posts: {
+        where: { published: true },
+        orderBy: { createdAt: "desc" },
+        take: 10,
+        select: {
+          id: true, slug: true, category: true,
+          text: true,
+          mediaUrls: true, createdAt: true,
+          reactions: { select: { emoji: true, userId: true } },
         },
-        streams: true,
       },
-    });
-    if (!player) {
-      res.status(404).json({ error: "Player not found" });
-      return;
-    }
-    res.json(player);
-  } catch {
-    res.status(500).json({ error: "Internal server error" });
+      streams: true,
+    },
+  });
+  if (!player) {
+    res.status(404).json({ error: "Player not found" });
+    return;
   }
-});
+  res.json(player);
+}));
 
 // POST /players/scrape — upsert player from HendonMob scraper
-router.post("/scrape", requireSyncSecret, async (req: Request, res: Response) => {
+router.post("/scrape", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
   const { hendonmobId, hendonmobUrl, nameEn, nameRu, country, flagEmoji, photoUrl, totalLive } =
     req.body as {
       hendonmobId: string;
@@ -105,55 +91,51 @@ router.post("/scrape", requireSyncSecret, async (req: Request, res: Response) =>
     return;
   }
 
-  try {
-    // nameRu-only update (no nameEn means we're just patching the Russian name)
-    if (!nameEn) {
-      const updated = await prisma.player.update({
-        where: { hendonmobId },
-        data: { ...(nameRu !== undefined && { nameRu }) },
-      });
-      res.json({ ok: true, playerId: updated.id });
-      return;
-    }
-
-    const slug = nameEn
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-
-    const player = await prisma.player.upsert({
+  // nameRu-only update (no nameEn means we're just patching the Russian name)
+  if (!nameEn) {
+    const updated = await prisma.player.update({
       where: { hendonmobId },
-      create: {
-        slug,
-        hendonmobId,
-        hendonmobUrl: hendonmobUrl!,
-        nameEn,
-        nameRu: nameRu ?? null,
-        country,
-        flagEmoji,
-        photoUrl,
-        totalLive,
-      },
-      update: {
-        slug,
-        hendonmobUrl,
-        nameEn,
-        ...(nameRu !== undefined && { nameRu }),
-        country,
-        flagEmoji,
-        photoUrl,
-        totalLive,
-      },
+      data: { ...(nameRu !== undefined && { nameRu }) },
     });
-
-    res.json({ ok: true, playerId: player.id });
-  } catch {
-    res.status(500).json({ error: "Internal server error" });
+    res.json({ ok: true, playerId: updated.id });
+    return;
   }
-});
+
+  const slug = nameEn
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  const player = await prisma.player.upsert({
+    where: { hendonmobId },
+    create: {
+      slug,
+      hendonmobId,
+      hendonmobUrl: hendonmobUrl!,
+      nameEn,
+      nameRu: nameRu ?? null,
+      country,
+      flagEmoji,
+      photoUrl,
+      totalLive,
+    },
+    update: {
+      slug,
+      hendonmobUrl,
+      nameEn,
+      ...(nameRu !== undefined && { nameRu }),
+      country,
+      flagEmoji,
+      photoUrl,
+      totalLive,
+    },
+  });
+
+  res.json({ ok: true, playerId: player.id });
+}));
 
 // POST /players/scrape/results — bulk upsert tournament results
-router.post("/scrape/results", requireSyncSecret, async (req: Request, res: Response) => {
+router.post("/scrape/results", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
   const { hendonmobId, results } = req.body as {
     hendonmobId: string;
     results: Array<{
@@ -172,34 +154,27 @@ router.post("/scrape/results", requireSyncSecret, async (req: Request, res: Resp
     return;
   }
 
-  try {
-    const player = await prisma.player.findUnique({ where: { hendonmobId } });
-    if (!player) {
-      res.status(404).json({ error: "Player not found" });
-      return;
-    }
-
-    // Bulk insert — skip duplicates by using createMany with skipDuplicates
-    // We treat (playerId + tournamentName + date) as a soft unique key
-    const data = results.map((r) => ({
-      playerId: player.id,
-      position: r.position,
-      prize: r.prize,
-      currency: r.currency,
-      date: r.date ? new Date(r.date) : null,
-      country: r.country ?? null,
-      tournamentName: r.tournamentName,
-      seriesName: r.seriesName,
-    }));
-
-    // Delete old results and re-insert fresh data
-    await prisma.playerResult.deleteMany({ where: { playerId: player.id } });
-    await prisma.playerResult.createMany({ data });
-
-    res.json({ ok: true, count: data.length });
-  } catch {
-    res.status(500).json({ error: "Internal server error" });
+  const player = await prisma.player.findUnique({ where: { hendonmobId } });
+  if (!player) {
+    res.status(404).json({ error: "Player not found" });
+    return;
   }
-});
+
+  const data = results.map((r) => ({
+    playerId: player.id,
+    position: r.position,
+    prize: r.prize,
+    currency: r.currency,
+    date: r.date ? new Date(r.date) : null,
+    country: r.country ?? null,
+    tournamentName: r.tournamentName,
+    seriesName: r.seriesName,
+  }));
+
+  await prisma.playerResult.deleteMany({ where: { playerId: player.id } });
+  await prisma.playerResult.createMany({ data });
+
+  res.json({ ok: true, count: data.length });
+}));
 
 export default router;
