@@ -1,0 +1,77 @@
+export interface Player {
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameRu: string | null;
+  country: string | null;
+  flagEmoji: string | null;
+  photoUrl: string | null;
+  totalLive: number | null;
+  totalOnline: number | null;
+  bestCash: number | null;
+  tgChannel: string | null;
+  twitchChannel: string | null;
+  youtubeChannel: string | null;
+  hendonmobId: string | null;
+}
+
+export interface PlayerResult {
+  id: string;
+  position: number | null;
+  prize: number | null;
+  currency: string | null;
+  date: string | null;
+  country: string | null;
+  tournamentName: string | null;
+  seriesName: string | null;
+}
+
+export interface Post {
+  id: string;
+  slug: string;
+  category: string;
+  titleRu: string | null;
+  titleEn: string | null;
+  bodyRu: string | null;
+  bodyEn: string | null;
+  mediaUrls: string[];
+  createdAt: string;
+  reactions: Array<{ emoji: string; userId: string }>;
+  player: {
+    slug: string;
+    nameEn: string;
+    nameRu: string | null;
+    photoUrl: string | null;
+  } | null;
+}
+
+export interface PlayerDetail extends Player {
+  bio: string | null;
+  bioRu: string | null;
+  results: PlayerResult[];
+  posts: Post[];
+  streams: Array<{
+    id: string;
+    platform: "TWITCH" | "YOUTUBE";
+    channelId: string;
+    channelName: string;
+    isLive: boolean;
+    title: string | null;
+    viewerCount: number | null;
+    thumbnailUrl: string | null;
+  }>;
+}
+
+export interface Story {
+  id: string;
+  s3Url: string;
+  duration: number | null;
+  date: string;
+  createdAt: string;
+  player: {
+    slug: string;
+    nameEn: string;
+    nameRu: string | null;
+    photoUrl: string | null;
+  } | null;
+}

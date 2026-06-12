@@ -1,0 +1,75 @@
+{
+  "nav": {
+    "home": "Главная",
+    "players": "Игроки",
+    "events": "События",
+    "streams": "Стримы"
+  },
+  "home": {
+    "hero": {
+      "title": "Покер — игра мастерства",
+      "subtitle": "Следи за профессионалами, изучай стратегии и смотри турниры в прямом эфире",
+      "ctaPlayers": "Игроки",
+      "ctaEvents": "События",
+      "stats": {
+        "playersLabel": "Игроков",
+        "prizeLabel": "Выиграно",
+        "liveLabel": "Стримы"
+      }
+    },
+    "sections": {
+      "events": "События",
+      "education": "Обучение",
+      "highlights": "Хайлаты",
+      "offline": "Оффлайн",
+      "life": "Жизнь",
+      "analysis": "Разбор"
+    }
+  },
+  "players": {
+    "title": "Игроки",
+    "subtitle": "Топ профессионалов покера",
+    "filters": {
+      "all": "Все",
+      "country": "Страна",
+      "discipline": "Дисциплина"
+    }
+  },
+  "events": {
+    "title": "События",
+    "subtitle": "Турниры и серии",
+    "upcoming": "Предстоящие",
+    "past": "Прошедшие"
+  },
+  "streams": {
+    "title": "Стримы",
+    "subtitle": "Лайвы и VOD",
+    "live": "Сейчас в эфире",
+    "schedule": "Расписание"
+  },
+  "auth": {
+    "signIn": "Войти",
+    "signOut": "Выйти",
+    "signInWithGoogle": "Войти через Google"
+  },
+  "theme": {
+    "light": "Светлая",
+    "dark": "Тёмная",
+    "system": "Системная"
+  },
+  "feed": {
+    "title": "Лента",
+    "all": "Все",
+    "allPlayers": "Все игроки",
+    "readMore": "читать дальше →",
+    "player": "Игрок",
+    "categories": {
+      "EVENTS": "🏆 События",
+      "EDUCATION": "📚 Обучение",
+      "HIGHLIGHTS": "🎯 Хайлайты",
+      "OFFLINE": "🎰 Оффлайн",
+      "LIFE": "✈️ Жизнь",
+      "ANALYSIS": "🔍 Анализ"
+    }
+  }
+}

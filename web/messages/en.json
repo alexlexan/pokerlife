@@ -1,0 +1,75 @@
+{
+  "nav": {
+    "home": "Home",
+    "players": "Players",
+    "events": "Events",
+    "streams": "Streams"
+  },
+  "home": {
+    "hero": {
+      "title": "Poker is a game of skill",
+      "subtitle": "Follow professionals, study strategies and watch tournaments live",
+      "ctaPlayers": "Players",
+      "ctaEvents": "Events",
+      "stats": {
+        "playersLabel": "Players",
+        "prizeLabel": "Won",
+        "liveLabel": "Streams"
+      }
+    },
+    "sections": {
+      "events": "Events",
+      "education": "Education",
+      "highlights": "Highlights",
+      "offline": "Offline",
+      "life": "Life",
+      "analysis": "Analysis"
+    }
+  },
+  "players": {
+    "title": "Players",
+    "subtitle": "Top poker professionals",
+    "filters": {
+      "all": "All",
+      "country": "Country",
+      "discipline": "Discipline"
+    }
+  },
+  "events": {
+    "title": "Events",
+    "subtitle": "Tournaments & Series",
+    "upcoming": "Upcoming",
+    "past": "Past results"
+  },
+  "streams": {
+    "title": "Streams",
+    "subtitle": "Live & VODs",
+    "live": "Live now",
+    "schedule": "Schedule"
+  },
+  "auth": {
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "signInWithGoogle": "Sign in with Google"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "feed": {
+    "title": "Feed",
+    "all": "All",
+    "allPlayers": "All players",
+    "readMore": "read more →",
+    "player": "Player",
+    "categories": {
+      "EVENTS": "🏆 Events",
+      "EDUCATION": "📚 Education",
+      "HIGHLIGHTS": "🎯 Highlights",
+      "OFFLINE": "🎰 Offline",
+      "LIFE": "✈️ Life",
+      "ANALYSIS": "🔍 Analysis"
+    }
+  }
+}
