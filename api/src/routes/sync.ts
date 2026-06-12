@@ -38,11 +38,9 @@ router.post("/", requireSyncSecret, asyncHandler(async (req: Request, res: Respo
     ? (category as PostCategory)
     : "LIFE";
 
-  let playerId: string | null = null;
-  if (playerSlug) {
-    const player = await prisma.player.findUnique({ where: { slug: playerSlug } });
-    playerId = player?.id ?? null;
-  }
+  const playerConnect = playerSlug
+    ? { player: { connect: { slug: playerSlug } } }
+    : {};
 
   const post = await prisma.post.upsert({
     where: { slug: `tg-${tgChannelId}-${tgMessageId}` },
@@ -51,19 +49,19 @@ router.post("/", requireSyncSecret, asyncHandler(async (req: Request, res: Respo
       notionPageId,
       tgMessageId,
       tgChannelId,
-      playerId,
       category: safeCategory,
       text: text || null,
       mediaUrls: mediaUrls ?? [],
       published: true,
+      ...playerConnect,
     },
     update: {
       notionPageId,
-      playerId,
       category: safeCategory,
       text: text || null,
       mediaUrls: mediaUrls ?? [],
       published: true,
+      ...playerConnect,
     },
   });
 
