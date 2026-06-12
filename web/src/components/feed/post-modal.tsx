@@ -22,7 +22,7 @@ export function PostModal({ post, onClose }: Props) {
   const playerName = post.player?.nameRu ?? post.player?.nameEn ?? "PokerLife";
   const title = locale === "ru" ? post.titleRu : post.titleEn;
   const body = locale === "ru" ? post.bodyRu : post.bodyEn;
-  const badge = CATEGORY_COLORS[post.category] ?? CATEGORY_COLORS.ANALYSIS;
+  const badge = CATEGORY_COLORS[post.category] ?? { bg: "#161a1f", color: "#94a3b8" };
 
   const reactionCounts = post.reactions.reduce<Record<string, number>>((acc, r) => {
     acc[r.emoji] = (acc[r.emoji] ?? 0) + 1;
@@ -79,7 +79,7 @@ export function PostModal({ post, onClose }: Props) {
           <button
             onClick={onClose}
             className="ml-2 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            aria-label="Закрыть"
+            aria-label={t("close")}
           >
             ✕
           </button>

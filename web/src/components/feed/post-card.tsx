@@ -36,7 +36,7 @@ export function PostCard({ post, onExpand }: Props) {
   const isTruncated = bodyText.length > TRUNCATE_AT;
   const displayText = isTruncated ? bodyText.slice(0, TRUNCATE_AT) + "…" : bodyText;
 
-  const badge = CATEGORY_COLORS[post.category] ?? CATEGORY_COLORS.ANALYSIS;
+  const badge = CATEGORY_COLORS[post.category] ?? { bg: "#161a1f", color: "#94a3b8" };
 
   const reactionCounts = post.reactions.reduce<Record<string, number>>((acc, r) => {
     acc[r.emoji] = (acc[r.emoji] ?? 0) + 1;

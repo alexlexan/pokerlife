@@ -1,4 +1,4 @@
-export const CATEGORY_COLORS: Record<string, { bg: string; color: string }> = {
+export const CATEGORY_COLORS: { [key: string]: { bg: string; color: string } | undefined } = {
   EVENTS:    { bg: "#1a2a1a", color: "#4ade80" },
   EDUCATION: { bg: "#1a1a2e", color: "#818cf8" },
   HIGHLIGHTS:{ bg: "#2a1e0a", color: "#fbbf24" },
