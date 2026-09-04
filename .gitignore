@@ -21,3 +21,9 @@ yarn-error.log*
 .vscode/
 *.swp
 *.swo
+
+
+.superpowers
+
+# SSL certificates (prod certs from Let's Encrypt, dev uses self-signed)
+nginx/certs/

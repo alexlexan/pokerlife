@@ -4,7 +4,7 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
+RUN apk add --no-cache python3 make g++ && npm ci
 
 COPY . .
 RUN npm run build
@@ -21,8 +21,7 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package*.json ./
 COPY --from=builder /app/dist ./dist
 
-# Session and media dirs
-RUN mkdir -p sessions media && chown -R appuser:nodejs /app
+RUN chown -R appuser:nodejs /app
 
 USER appuser
 

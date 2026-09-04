@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import { asyncHandler } from "../lib/asyncHandler";
 
 const router = Router();
 
@@ -13,7 +14,7 @@ function requireSyncSecret(req: Request, res: Response, next: () => void) {
 }
 
 // POST /stories/sync — called by parser
-router.post("/sync", requireSyncSecret, async (req: Request, res: Response) => {
+router.post("/sync", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
   const { tgMessageId, tgChannelUsername, s3Url, duration, date } = req.body as {
     tgMessageId: string;
     tgChannelUsername: string;
@@ -31,49 +32,40 @@ router.post("/sync", requireSyncSecret, async (req: Request, res: Response) => {
     where: { tgChannel: tgChannelUsername },
   });
 
-  try {
-    const story = await prisma.story.upsert({
-      where: {
-        tgChannelUsername_tgMessageId: { tgChannelUsername, tgMessageId },
-      },
-      create: {
-        tgMessageId,
-        tgChannelUsername,
-        playerId: player?.id ?? null,
-        s3Url,
-        duration: duration ?? null,
-        date: new Date(date),
-      },
-      update: { s3Url },
-    });
+  const story = await prisma.story.upsert({
+    where: {
+      tgChannelUsername_tgMessageId: { tgChannelUsername, tgMessageId },
+    },
+    create: {
+      tgMessageId,
+      tgChannelUsername,
+      playerId: player?.id ?? null,
+      s3Url,
+      duration: duration ?? null,
+      date: new Date(date),
+    },
+    update: { s3Url },
+  });
 
-    res.json({ ok: true, id: story.id });
-  } catch (err) {
-    console.error("[stories] Error:", err);
-    res.status(500).json({ error: "Internal server error" });
-  }
-});
+  res.json({ ok: true, id: story.id });
+}));
 
 // GET /stories?limit=30&cursor=
-router.get("/", async (req: Request, res: Response) => {
-  try {
-    const { limit = "30", cursor } = req.query;
+router.get("/", asyncHandler(async (req: Request, res: Response) => {
+  const { limit = "30", cursor } = req.query;
 
-    const stories = await prisma.story.findMany({
-      orderBy: { date: "desc" },
-      take: Math.min(Number(limit), 100),
-      ...(cursor ? { skip: 1, cursor: { id: cursor as string } } : {}),
-      include: {
-        player: {
-          select: { slug: true, nameEn: true, nameRu: true, photoUrl: true },
-        },
+  const stories = await prisma.story.findMany({
+    orderBy: { date: "desc" },
+    take: Math.min(Number(limit), 100),
+    ...(cursor ? { skip: 1, cursor: { id: cursor as string } } : {}),
+    include: {
+      player: {
+        select: { slug: true, nameEn: true, nameRu: true, photoUrl: true },
       },
-    });
+    },
+  });
 
-    res.json(stories);
-  } catch {
-    res.status(500).json({ error: "Internal server error" });
-  }
-});
+  res.json(stories);
+}));
 
 export default router;

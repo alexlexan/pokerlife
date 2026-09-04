@@ -17,7 +17,12 @@ function relativeTime(dateStr: string): string {
 }
 
 function getInitials(name: string): string {
-  return name.split(" ").slice(0, 2).map((w) => w[0] ?? "").join("").toUpperCase();
+  return name
+    .split(" ")
+    .slice(0, 2)
+    .map((w) => w[0] ?? "")
+    .join("")
+    .toUpperCase();
 }
 
 interface Props {
@@ -31,18 +36,26 @@ export function PostCard({ post, onExpand }: Props) {
   const playerName = post.player?.nameRu ?? post.player?.nameEn ?? "PokerLife";
   const bodyText = post.text ?? "";
   const isTruncated = bodyText.length > TRUNCATE_AT;
-  const displayText = isTruncated ? bodyText.slice(0, TRUNCATE_AT) + "…" : bodyText;
+  const displayText = isTruncated
+    ? bodyText.slice(0, TRUNCATE_AT) + "…"
+    : bodyText;
 
-  const badge = CATEGORY_COLORS[post.category] ?? { bg: "#161a1f", color: "#94a3b8" };
+  const badge = CATEGORY_COLORS[post.category] ?? {
+    bg: "#161a1f",
+    color: "#94a3b8",
+  };
 
-  const reactionCounts = post.reactions.reduce<Record<string, number>>((acc, r) => {
-    acc[r.emoji] = (acc[r.emoji] ?? 0) + 1;
-    return acc;
-  }, {});
+  const reactionCounts = post.reactions.reduce<Record<string, number>>(
+    (acc, r) => {
+      acc[r.emoji] = (acc[r.emoji] ?? 0) + 1;
+      return acc;
+    },
+    {},
+  );
 
   return (
     <article
-      className="overflow-hidden rounded-[14px] border border-border bg-card cursor-pointer transition-colors hover:border-border/80"
+      className="max-w-150 w-full overflow-hidden rounded-[14px] border border-border bg-card cursor-pointer transition-colors hover:border-border/80"
       onClick={onExpand}
     >
       {/* Header */}
@@ -67,8 +80,12 @@ export function PostCard({ post, onExpand }: Props) {
 
           {/* Name + time */}
           <div className="flex-1 min-w-0">
-            <div className="text-[13px] font-semibold text-foreground">{playerName}</div>
-            <div className="text-[11px] text-muted-foreground">{relativeTime(post.createdAt)}</div>
+            <div className="text-[13px] font-semibold text-foreground">
+              {playerName}
+            </div>
+            <div className="text-[11px] text-muted-foreground">
+              {relativeTime(post.createdAt)}
+            </div>
           </div>
 
           {/* Category badge */}
@@ -83,9 +100,13 @@ export function PostCard({ post, onExpand }: Props) {
         {/* Body */}
         {displayText && (
           <div className="mb-2">
-            <p className="text-[13px] leading-relaxed text-muted-foreground">{displayText}</p>
+            <p className="text-[13px] leading-relaxed text-muted-foreground">
+              {displayText}
+            </p>
             {isTruncated && (
-              <span className="text-[12px] font-medium text-primary">{t("readMore")}</span>
+              <span className="text-[12px] font-medium text-primary">
+                {t("readMore")}
+              </span>
             )}
           </div>
         )}

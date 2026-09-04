@@ -77,9 +77,9 @@ model PlayerResult {
 
 // ─── Events ──────────────────────────────────────────────────────────────────
 
-model Event {
-  id        String         @id @default(cuid())
-  slug      String         @unique
+model Festival {
+  id        String      @id @default(cuid())
+  slug      String      @unique
   nameEn    String
   nameRu    String?
   series    String?
@@ -87,13 +87,31 @@ model Event {
   country   String?
   startDate DateTime?
   endDate   DateTime?
-  buyIn     Float?
-  prizePool Float?
-  currency  String?        @default("USD")
-  status    EventStatus    @default(UPCOMING)
-  results   PlayerResult[]
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
+  status    EventStatus @default(UPCOMING)
+  events    Event[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model Event {
+  id         String         @id @default(cuid())
+  slug       String         @unique
+  nameEn     String
+  nameRu     String?
+  series     String?
+  location   String?
+  country    String?
+  startDate  DateTime?
+  endDate    DateTime?
+  buyIn      Float?
+  prizePool  Float?
+  currency   String?        @default("USD")
+  status     EventStatus    @default(UPCOMING)
+  festivalId String?
+  festival   Festival?      @relation(fields: [festivalId], references: [id])
+  results    PlayerResult[]
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
 }
 
 enum EventStatus {
@@ -162,6 +180,8 @@ model Stream {
   lastChecked  DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+
+  @@unique([channelId, platform])
 }
 
 enum Platform {

@@ -15,10 +15,11 @@ export function PostsFeed() {
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = usePosts({
-    category,
-    playerId,
-  });
+  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
+    usePosts({
+      category,
+      playerId,
+    });
 
   const posts = data?.pages.flat() ?? [];
 
@@ -32,7 +33,7 @@ export function PostsFeed() {
           fetchNextPage();
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -62,11 +63,17 @@ export function PostsFeed() {
       {isLoading ? (
         <FeedSkeleton />
       ) : posts.length === 0 ? (
-        <p className="py-12 text-center text-sm text-muted-foreground">Постов пока нет</p>
+        <p className="py-12 text-center text-sm text-muted-foreground">
+          Постов пока нет
+        </p>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 items-center justify-center">
           {posts.map((post) => (
-            <PostCard key={post.id} post={post} onExpand={() => setSelectedPost(post)} />
+            <PostCard
+              key={post.id}
+              post={post}
+              onExpand={() => setSelectedPost(post)}
+            />
           ))}
           {/* Sentinel for infinite scroll */}
           <div ref={sentinelRef} className="h-1" />
@@ -86,7 +93,10 @@ function FeedSkeleton({ count = 3 }: { count?: number }) {
   return (
     <div className="flex flex-col gap-4">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="overflow-hidden rounded-[14px] border border-border bg-card p-[18px]">
+        <div
+          key={i}
+          className="overflow-hidden rounded-[14px] border border-border bg-card p-[18px]"
+        >
           <div className="flex items-center gap-2.5 mb-3">
             <div className="h-9 w-9 animate-pulse rounded-full bg-muted" />
             <div className="flex-1">

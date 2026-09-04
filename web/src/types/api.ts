@@ -59,6 +59,49 @@ export interface PlayerDetail extends Player {
   }>;
 }
 
+export interface TournamentEvent {
+  id: string;
+  slug: string;
+  nameEn: string;
+  startDate: string | null;
+  endDate: string | null;
+  buyIn: number | null;
+  currency: string | null;
+  status: "UPCOMING" | "ONGOING" | "FINISHED";
+}
+
+export interface Festival {
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameRu: string | null;
+  series: string | null;
+  location: string | null;
+  country: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  status: "UPCOMING" | "ONGOING" | "FINISHED";
+  events: TournamentEvent[];
+}
+
+export interface Stream {
+  id: string;
+  channelId: string;
+  channelName: string;
+  platform: "TWITCH" | "YOUTUBE";
+  isLive: boolean;
+  title: string | null;
+  viewerCount: number | null;
+  thumbnailUrl: string | null;
+  player: {
+    slug: string;
+    nameEn: string;
+    nameRu: string | null;
+    photoUrl: string | null;
+    flagEmoji: string | null;
+  } | null;
+}
+
 export interface Story {
   id: string;
   s3Url: string;
