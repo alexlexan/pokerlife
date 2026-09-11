@@ -72,6 +72,10 @@
       "LIFE": "✈️ Life",
       "ANALYSIS": "🔍 Analysis"
     },
+    "favorites": "Favorites",
+    "like": "Like",
+    "subscribe": "Subscribe",
+    "unsubscribe": "Unsubscribe",
     "error": "Failed to load posts",
     "empty": "No posts yet"
   }

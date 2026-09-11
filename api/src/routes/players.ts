@@ -61,7 +61,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
           id: true, slug: true, category: true,
           text: true,
           mediaUrls: true, createdAt: true,
-          reactions: { select: { emoji: true, userId: true } },
+          _count: { select: { likes: true } },
         },
       },
       streams: true,

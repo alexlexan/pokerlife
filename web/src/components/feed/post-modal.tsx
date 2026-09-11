@@ -3,8 +3,11 @@
 import { useEffect, useCallback } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useSession, signIn } from "next-auth/react";
+import { ChevronLeft, ChevronRight, Heart, UserPlus, UserCheck } from "lucide-react";
 import type { Post } from "@/types/api";
+import { useLike } from "@/hooks/use-like";
+import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
 import { CATEGORY_COLORS } from "./category-colors";
 import { MarkdownText } from "./markdown-text";
 
@@ -25,6 +28,10 @@ interface Props {
 
 export function PostModal({ post, onClose, onPrev, onNext }: Props) {
   const t = useTranslations("feed");
+  const { data: session } = useSession();
+  const likeMutation = useLike(post.id);
+  const { data: subscriptions } = useSubscriptions();
+  const { subscribe, unsubscribe } = useToggleSubscription();
 
   const sourceName = post.player
     ? (post.player.nameRu ?? post.player.nameEn)
@@ -32,10 +39,32 @@ export function PostModal({ post, onClose, onPrev, onNext }: Props) {
   const sourceAvatar = post.player?.photoUrl ?? post.mediaSource?.avatarUrl ?? null;
   const badge = CATEGORY_COLORS[post.category] ?? { bg: "#161a1f", color: "#94a3b8" };
 
-  const reactionCounts = post.reactions.reduce<Record<string, number>>((acc, r) => {
-    acc[r.emoji] = (acc[r.emoji] ?? 0) + 1;
-    return acc;
-  }, {});
+  const sourcePlayerId = post.player?.id;
+  const sourceMediaId = post.mediaSource?.id;
+  const existingSub = subscriptions?.find(
+    (s) =>
+      (sourcePlayerId && s.playerId === sourcePlayerId) ||
+      (sourceMediaId && s.mediaSourceId === sourceMediaId),
+  );
+  const isSubscribed = !!existingSub;
+
+  const handleLike = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!session) { signIn("google"); return; }
+    likeMutation.mutate();
+  };
+
+  const handleSubscribe = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!session) { signIn("google"); return; }
+    if (isSubscribed && existingSub) {
+      unsubscribe.mutate(existingSub.id);
+    } else if (sourcePlayerId) {
+      subscribe.mutate({ playerId: sourcePlayerId });
+    } else if (sourceMediaId) {
+      subscribe.mutate({ mediaSourceId: sourceMediaId });
+    }
+  };
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -102,7 +131,22 @@ export function PostModal({ post, onClose, onPrev, onNext }: Props) {
             </div>
           )}
           <div className="flex-1 min-w-0">
-            <div className="text-[14px] font-semibold text-foreground">{sourceName}</div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[14px] font-semibold text-foreground">{sourceName}</span>
+              {(sourcePlayerId || sourceMediaId) && (
+                <button
+                  onClick={handleSubscribe}
+                  className="shrink-0 text-muted-foreground hover:text-primary transition-colors"
+                  title={isSubscribed ? t("unsubscribe") : t("subscribe")}
+                >
+                  {isSubscribed ? (
+                    <UserCheck className="h-4 w-4 text-primary" />
+                  ) : (
+                    <UserPlus className="h-4 w-4" />
+                  )}
+                </button>
+              )}
+            </div>
           </div>
           <span
             className="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold"
@@ -170,19 +214,20 @@ export function PostModal({ post, onClose, onPrev, onNext }: Props) {
           </div>
         )}
 
-        {/* Reactions */}
-        {Object.keys(reactionCounts).length > 0 && (
-          <div className="flex flex-wrap gap-1.5 border-t border-border px-5 py-4">
-            {Object.entries(reactionCounts).map(([emoji, count]) => (
-              <span
-                key={emoji}
-                className="rounded-full border border-border bg-background px-3 py-1.5 text-[13px] text-foreground"
-              >
-                {emoji} {count}
-              </span>
-            ))}
-          </div>
-        )}
+        {/* Like */}
+        <div className="flex items-center gap-1.5 border-t border-border px-5 py-4">
+          <button
+            onClick={handleLike}
+            className="flex items-center gap-1.5 text-muted-foreground hover:text-red-500 transition-colors"
+          >
+            <Heart
+              className={`h-5 w-5 ${post.likedByMe ? "fill-red-500 text-red-500" : ""}`}
+            />
+            {post.likeCount > 0 && (
+              <span className="text-[13px]">{post.likeCount}</span>
+            )}
+          </button>
+        </div>
       </article>
     </div>
   );

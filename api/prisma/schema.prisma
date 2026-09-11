@@ -10,15 +10,16 @@ datasource db {
 // ─── Auth / Users ────────────────────────────────────────────────────────────
 
 model User {
-  id        String     @id @default(cuid())
-  googleId  String     @unique
-  email     String     @unique
-  name      String?
-  image     String?
-  role      Role       @default(USER)
-  reactions Reaction[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  id            String         @id @default(cuid())
+  googleId      String         @unique
+  email         String         @unique
+  name          String?
+  image         String?
+  role          Role           @default(USER)
+  likes         Like[]
+  subscriptions Subscription[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 }
 
 enum Role {
@@ -51,6 +52,7 @@ model Player {
   results        PlayerResult[]
   streams        Stream[]
   stories        Story[]
+  subscriptions  Subscription[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
@@ -126,16 +128,17 @@ enum EventStatus {
 // ─── Media Sources (poker news channels, communities) ───────────────────────
 
 model MediaSource {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  name        String
-  tgChannel   String?  @unique
-  avatarUrl   String?
-  description String?
-  active      Boolean  @default(true)
-  posts       Post[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  name          String
+  tgChannel     String?        @unique
+  avatarUrl     String?
+  description   String?
+  active        Boolean        @default(true)
+  posts         Post[]
+  subscriptions Subscription[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 }
 
 // ─── Posts (TG → Notion → Site) ──────────────────────────────────────────────
@@ -154,7 +157,7 @@ model Post {
   tgChannelId   String?
   notionPageId  String?
   published     Boolean      @default(false)
-  reactions     Reaction[]
+  likes         Like[]
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
@@ -172,17 +175,29 @@ enum PostCategory {
   ANALYSIS
 }
 
-model Reaction {
-  id        String   @id @default(cuid())
-  postId    String
-  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  emoji     String
-  createdAt DateTime @default(now())
+model Like {
+  id     String @id @default(cuid())
+  postId String
+  userId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([postId, userId, emoji])
+  @@unique([postId, userId])
   @@index([postId])
+  @@index([userId])
+}
+
+model Subscription {
+  id            String       @id @default(cuid())
+  userId        String
+  playerId      String?
+  mediaSourceId String?
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  player        Player?      @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  mediaSource   MediaSource? @relation(fields: [mediaSourceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, playerId])
+  @@unique([userId, mediaSourceId])
   @@index([userId])
 }
 

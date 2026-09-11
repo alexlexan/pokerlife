@@ -2,8 +2,9 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { useSession } from "next-auth/react";
 import useEmblaCarousel from "embla-carousel-react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { usePosts } from "@/hooks/use-posts";
 import { PostCard } from "./post-card";
 import { PostModal } from "./post-modal";
@@ -39,7 +40,9 @@ const CATEGORIES = [
 
 export function PostsFeed() {
   const t = useTranslations("feed");
+  const { data: session } = useSession();
   const [category, setCategory] = useState<string | undefined>(undefined);
+  const [favorites, setFavorites] = useState(false);
   const [playerId, setPlayerId] = useState<string | undefined>(undefined);
   const [selectedPostIndex, setSelectedPostIndex] = useState<number | null>(
     null,
@@ -61,7 +64,7 @@ export function PostsFeed() {
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-  } = usePosts({ category, playerId });
+  } = usePosts({ category, playerId, favorites });
   const posts = data?.pages.flat() ?? [];
 
   const onSelect = useCallback(() => {
@@ -125,25 +128,44 @@ export function PostsFeed() {
           <button
             onClick={() => {
               setCategory(undefined);
+              setFavorites(false);
               setSelectedPostIndex(null);
             }}
             className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
-              category === undefined
+              !favorites && category === undefined
                 ? "bg-primary text-primary-foreground"
                 : "bg-muted text-muted-foreground hover:text-foreground"
             }`}
           >
             {t("all")}
           </button>
+          {session && (
+            <button
+              onClick={() => {
+                setFavorites(!favorites);
+                setCategory(undefined);
+                setSelectedPostIndex(null);
+              }}
+              className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                favorites
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Star className="h-3 w-3" />
+              {t("favorites")}
+            </button>
+          )}
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               onClick={() => {
                 setCategory(cat === category ? undefined : cat);
+                setFavorites(false);
                 setSelectedPostIndex(null);
               }}
               className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
-                category === cat
+                !favorites && category === cat
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground hover:text-foreground"
               }`}

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
-import { requireAuth, AuthRequest } from "../middleware/auth";
+import { requireAuth, optionalAuth, AuthRequest } from "../middleware/auth";
 import { PostCategory } from "../generated/prisma/client";
 
 const VALID_CATEGORIES = new Set<string>([
@@ -10,63 +10,85 @@ const VALID_CATEGORIES = new Set<string>([
 
 const router = Router();
 
-// GET /posts?category=LIFE&limit=20&cursor=...
-router.get("/", asyncHandler(async (req, res) => {
-  const { category, limit = "20", cursor, playerId } = req.query;
+// GET /posts?category=LIFE&limit=20&cursor=...&favorites=true
+router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
+  const { category, limit = "20", cursor, playerId, favorites } = req.query;
+  const userId = req.userId;
 
   const take = Math.max(1, Math.min(parseInt(String(limit), 10) || 20, 50));
   const safeCategory = category && VALID_CATEGORIES.has(category as string)
     ? (category as PostCategory)
     : undefined;
 
+  // Build favorites filter — posts from subscribed players/mediaSources
+  let favoritesFilter = {};
+  if (favorites === "true" && userId) {
+    const subs = await prisma.subscription.findMany({
+      where: { userId },
+      select: { playerId: true, mediaSourceId: true },
+    });
+    const playerIds = subs.map((s) => s.playerId).filter(Boolean) as string[];
+    const mediaSourceIds = subs.map((s) => s.mediaSourceId).filter(Boolean) as string[];
+    favoritesFilter = {
+      OR: [
+        ...(playerIds.length > 0 ? [{ playerId: { in: playerIds } }] : []),
+        ...(mediaSourceIds.length > 0 ? [{ mediaSourceId: { in: mediaSourceIds } }] : []),
+      ],
+    };
+    // If no subscriptions, return empty
+    if (playerIds.length === 0 && mediaSourceIds.length === 0) {
+      res.json([]);
+      return;
+    }
+  }
+
   const posts = await prisma.post.findMany({
     where: {
       published: true,
       ...(safeCategory ? { category: safeCategory } : {}),
       ...(playerId ? { playerId: playerId as string } : {}),
+      ...favoritesFilter,
     },
     orderBy: { createdAt: "desc" },
     take,
     ...(cursor ? { skip: 1, cursor: { id: cursor as string } } : {}),
     include: {
-      player: { select: { slug: true, nameEn: true, nameRu: true, photoUrl: true } },
-      mediaSource: { select: { slug: true, name: true, avatarUrl: true } },
-      reactions: { select: { emoji: true, userId: true } },
+      player: { select: { id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true } },
+      mediaSource: { select: { id: true, slug: true, name: true, avatarUrl: true } },
+      _count: { select: { likes: true } },
+      ...(userId ? { likes: { where: { userId }, select: { id: true } } } : {}),
     },
   });
 
-  res.json(posts);
+  const result = posts.map((p) => {
+    const { _count, likes, ...rest } = p;
+    return {
+      ...rest,
+      likeCount: _count.likes,
+      likedByMe: Array.isArray(likes) && likes.length > 0,
+    };
+  });
+
+  res.json(result);
 }));
 
-// POST /posts/:id/reactions — toggle reaction
-router.post("/:id/reactions", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
-  const { emoji } = req.body as { emoji: string };
-  const ALLOWED = ["❤️", "🔥", "😂", "👍", "🤔", "😮", "🃏"];
+// POST /posts/:id/like — toggle like
+router.post("/:id/like", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
+  const postId = req.params.id as string;
+  const userId = req.userId!;
 
-  if (!ALLOWED.includes(emoji)) {
-    res.status(400).json({ error: "Invalid emoji" });
-    return;
-  }
-
-  const existing = await prisma.reaction.findUnique({
-    where: {
-      postId_userId_emoji: {
-        postId: req.params.id as string,
-        userId: req.userId!,
-        emoji,
-      },
-    },
+  const existing = await prisma.like.findUnique({
+    where: { postId_userId: { postId, userId } },
   });
 
   if (existing) {
-    await prisma.reaction.delete({ where: { id: existing.id } });
-    res.json({ action: "removed" });
+    await prisma.like.delete({ where: { id: existing.id } });
   } else {
-    await prisma.reaction.create({
-      data: { postId: req.params.id as string, userId: req.userId!, emoji },
-    });
-    res.json({ action: "added" });
+    await prisma.like.create({ data: { postId, userId } });
   }
+
+  const likeCount = await prisma.like.count({ where: { postId } });
+  res.json({ liked: !existing, likeCount });
 }));
 
 export default router;

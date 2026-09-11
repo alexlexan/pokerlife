@@ -33,14 +33,17 @@ export interface Post {
   text: string | null;
   mediaUrls: string[];
   createdAt: string;
-  reactions: Array<{ emoji: string; userId: string }>;
+  likeCount: number;
+  likedByMe: boolean;
   player: {
+    id: string;
     slug: string;
     nameEn: string;
     nameRu: string | null;
     photoUrl: string | null;
   } | null;
   mediaSource: {
+    id: string;
     slug: string;
     name: string;
     avatarUrl: string | null;
@@ -120,6 +123,26 @@ export interface Stream {
     nameRu: string | null;
     photoUrl: string | null;
     flagEmoji: string | null;
+  } | null;
+}
+
+export interface Subscription {
+  id: string;
+  userId: string;
+  playerId: string | null;
+  mediaSourceId: string | null;
+  player: {
+    id: string;
+    slug: string;
+    nameEn: string;
+    nameRu: string | null;
+    photoUrl: string | null;
+  } | null;
+  mediaSource: {
+    id: string;
+    slug: string;
+    name: string;
+    avatarUrl: string | null;
   } | null;
 }
 

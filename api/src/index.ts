@@ -10,6 +10,7 @@ import festivalsRouter from "./routes/festivals";
 import streamsRouter from "./routes/streams";
 import syncRouter from "./routes/sync";
 import storiesRouter from "./routes/stories";
+import subscriptionsRouter from "./routes/subscriptions";
 import configRouter from "./routes/config";
 import { errorHandler } from "./middleware/errorHandler";
 import { startTwitchCron } from "./jobs/twitch-cron";
@@ -40,6 +41,7 @@ app.use("/festivals", festivalsRouter);
 app.use("/streams", streamsRouter);
 app.use("/posts/sync", syncRouter);
 app.use("/stories", storiesRouter);
+app.use("/subscriptions", subscriptionsRouter);
 app.use("/config", configRouter);
 
 app.use(errorHandler);
