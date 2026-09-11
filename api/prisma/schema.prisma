@@ -62,7 +62,7 @@ model PlayerResult {
   playerId       String
   player         Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
   eventId        String?
-  event          Event?    @relation(fields: [eventId], references: [id])
+  event          Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
   position       Int?
   prize          Float?
   currency       String?   @default("USD")
@@ -73,6 +73,7 @@ model PlayerResult {
   createdAt      DateTime  @default(now())
 
   @@index([playerId])
+  @@index([eventId])
 }
 
 // ─── Events ──────────────────────────────────────────────────────────────────
@@ -108,10 +109,12 @@ model Event {
   currency   String?        @default("USD")
   status     EventStatus    @default(UPCOMING)
   festivalId String?
-  festival   Festival?      @relation(fields: [festivalId], references: [id])
+  festival   Festival?      @relation(fields: [festivalId], references: [id], onDelete: SetNull)
   results    PlayerResult[]
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
+
+  @@index([festivalId])
 }
 
 enum EventStatus {
@@ -120,26 +123,44 @@ enum EventStatus {
   FINISHED
 }
 
+// ─── Media Sources (poker news channels, communities) ───────────────────────
+
+model MediaSource {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  tgChannel   String?  @unique
+  avatarUrl   String?
+  description String?
+  active      Boolean  @default(true)
+  posts       Post[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
 // ─── Posts (TG → Notion → Site) ──────────────────────────────────────────────
 
 model Post {
-  id           String       @id @default(cuid())
-  slug         String       @unique
-  playerId     String?
-  player       Player?      @relation(fields: [playerId], references: [id], onDelete: SetNull)
-  category     PostCategory
-  text         String?
-  mediaUrls    String[]
-  tgMessageId  String?
-  tgChannelId  String?
-  notionPageId String?
-  published    Boolean      @default(false)
-  reactions    Reaction[]
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  id            String       @id @default(cuid())
+  slug          String       @unique
+  playerId      String?
+  player        Player?      @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  mediaSourceId String?
+  mediaSource   MediaSource? @relation(fields: [mediaSourceId], references: [id], onDelete: SetNull)
+  category      PostCategory
+  text          String?
+  mediaUrls     String[]
+  tgMessageId   String?
+  tgChannelId   String?
+  notionPageId  String?
+  published     Boolean      @default(false)
+  reactions     Reaction[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
   @@index([category])
   @@index([playerId])
+  @@index([mediaSourceId])
 }
 
 enum PostCategory {
@@ -162,6 +183,7 @@ model Reaction {
 
   @@unique([postId, userId, emoji])
   @@index([postId])
+  @@index([userId])
 }
 
 // ─── Streams ─────────────────────────────────────────────────────────────────

@@ -6,7 +6,7 @@ import { syncNotionToDB } from "./sync/notion-to-db";
 import { startScraperScheduler } from "./scraper/scheduler";
 import { uploadVideoNote } from "./stories/uploader";
 import { syncStory } from "./stories/sync";
-import { getConfig, setConfig, getTgChannels, TgChannel } from "./lib/api";
+import { getConfig, setConfig, getTgChannels, getMediaChannels } from "./lib/api";
 
 const STATE_KEY = "tg_poll_state";
 const TG_POLL_INTERVAL = 5 * 60 * 1000;
@@ -49,14 +49,26 @@ async function handleStory(msg: TgMessage, channelUsername: string): Promise<voi
   }
 }
 
+interface ChannelEntry {
+  username: string;
+  playerSlug?: string;
+  mediaSourceSlug?: string;
+}
+
 async function pollTelegram(): Promise<void> {
-  const [state, channels] = await Promise.all([
+  const [state, playerChannels, mediaChannels] = await Promise.all([
     loadState(),
     getTgChannels(),
+    getMediaChannels(),
   ]);
 
+  const channels: ChannelEntry[] = [
+    ...playerChannels.map((c) => ({ username: c.username, playerSlug: c.playerSlug })),
+    ...mediaChannels.map((c) => ({ username: c.username, mediaSourceSlug: c.mediaSourceSlug })),
+  ];
+
   if (channels.length === 0) {
-    console.log("[tg] No channels configured (add tgChannel to a player)");
+    console.log("[tg] No channels configured (add tgChannel to a player or media source)");
     return;
   }
 
@@ -68,7 +80,7 @@ async function pollTelegram(): Promise<void> {
     return;
   }
 
-  for (const { username, playerSlug } of channels) {
+  for (const { username, playerSlug, mediaSourceSlug } of channels) {
     const minId = state[username] ?? 0;
 
     try {
@@ -89,6 +101,7 @@ async function pollTelegram(): Promise<void> {
             tgMessageId: msg.id,
             tgChannelId: msg.channelId,
             playerSlug,
+            mediaSourceSlug,
             text: msg.text,
             transcription: msg.transcription,
             mediaUrls: msg.mediaUrls,
@@ -96,8 +109,8 @@ async function pollTelegram(): Promise<void> {
           });
         }
 
-        const msgId = parseInt(msg.id);
-        if (msgId > (state[username] ?? 0)) {
+        const msgId = Number(msg.id);
+        if (!Number.isNaN(msgId) && msgId > (state[username] ?? 0)) {
           state[username] = msgId;
         }
       }
@@ -117,13 +130,21 @@ async function main() {
   await syncNotionToDB();
 
   setInterval(async () => {
-    console.log("[tg] Polling Telegram...");
-    await pollTelegram();
+    try {
+      console.log("[tg] Polling Telegram...");
+      await pollTelegram();
+    } catch (err) {
+      console.error("[tg] Poll failed:", err);
+    }
   }, TG_POLL_INTERVAL);
 
   setInterval(async () => {
-    console.log("[notion] Syncing ready posts to DB...");
-    await syncNotionToDB();
+    try {
+      console.log("[notion] Syncing ready posts to DB...");
+      await syncNotionToDB();
+    } catch (err) {
+      console.error("[notion] Sync failed:", err);
+    }
   }, NOTION_POLL_INTERVAL);
 
   startScraperScheduler();

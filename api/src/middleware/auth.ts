@@ -14,10 +14,17 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
   }
 
   try {
-    const payload = jwt.verify(token, process.env.NEXTAUTH_SECRET!) as { sub?: string; id?: string };
+    const payload = jwt.verify(token, process.env.NEXTAUTH_SECRET!, {
+      algorithms: ["HS256"],
+    }) as { sub?: string; id?: string };
     req.userId = payload.id ?? payload.sub;
+    if (!req.userId) {
+      res.status(401).json({ error: "Invalid token: missing user id" });
+      return;
+    }
     next();
   } catch {
     res.status(401).json({ error: "Invalid token" });
+    return;
   }
 }

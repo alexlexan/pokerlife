@@ -1,6 +1,7 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
+import { requireSyncSecret } from "../middleware/syncSecret";
 import { PostCategory } from "../generated/prisma/client";
 
 const router = Router();
@@ -16,6 +17,7 @@ router.post("/", requireSyncSecret, asyncHandler(async (req: Request, res: Respo
     tgMessageId,
     tgChannelId,
     playerSlug,
+    mediaSourceSlug,
     text,
     category,
     mediaUrls,
@@ -24,6 +26,7 @@ router.post("/", requireSyncSecret, asyncHandler(async (req: Request, res: Respo
     tgMessageId: string;
     tgChannelId: string;
     playerSlug?: string;
+    mediaSourceSlug?: string;
     text?: string;
     category: string;
     mediaUrls: string[];
@@ -42,6 +45,10 @@ router.post("/", requireSyncSecret, asyncHandler(async (req: Request, res: Respo
     ? { player: { connect: { slug: playerSlug } } }
     : {};
 
+  const mediaSourceConnect = mediaSourceSlug
+    ? { mediaSource: { connect: { slug: mediaSourceSlug } } }
+    : {};
+
   const post = await prisma.post.upsert({
     where: { slug: `tg-${tgChannelId}-${tgMessageId}` },
     create: {
@@ -54,6 +61,7 @@ router.post("/", requireSyncSecret, asyncHandler(async (req: Request, res: Respo
       mediaUrls: mediaUrls ?? [],
       published: true,
       ...playerConnect,
+      ...mediaSourceConnect,
     },
     update: {
       notionPageId,
@@ -62,19 +70,11 @@ router.post("/", requireSyncSecret, asyncHandler(async (req: Request, res: Respo
       mediaUrls: mediaUrls ?? [],
       published: true,
       ...playerConnect,
+      ...mediaSourceConnect,
     },
   });
 
   res.json({ ok: true, postId: post.id });
 }));
-
-function requireSyncSecret(req: Request, res: Response, next: () => void) {
-  const secret = req.headers["x-sync-secret"];
-  if (!secret || secret !== process.env.SYNC_SECRET) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-  next();
-}
 
 export default router;

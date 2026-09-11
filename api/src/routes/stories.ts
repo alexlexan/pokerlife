@@ -1,17 +1,9 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
+import { requireSyncSecret } from "../middleware/syncSecret";
 
 const router = Router();
-
-function requireSyncSecret(req: Request, res: Response, next: () => void) {
-  const secret = req.headers["x-sync-secret"];
-  if (!secret || secret !== process.env.SYNC_SECRET) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-  next();
-}
 
 // POST /stories/sync — called by parser
 router.post("/sync", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {

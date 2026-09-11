@@ -4,23 +4,33 @@ import { asyncHandler } from "../lib/asyncHandler";
 import { requireAuth, AuthRequest } from "../middleware/auth";
 import { PostCategory } from "../generated/prisma/client";
 
+const VALID_CATEGORIES = new Set<string>([
+  "EVENTS", "EDUCATION", "HIGHLIGHTS", "OFFLINE", "LIFE", "ANALYSIS",
+]);
+
 const router = Router();
 
 // GET /posts?category=LIFE&limit=20&cursor=...
 router.get("/", asyncHandler(async (req, res) => {
   const { category, limit = "20", cursor, playerId } = req.query;
 
+  const take = Math.max(1, Math.min(parseInt(String(limit), 10) || 20, 50));
+  const safeCategory = category && VALID_CATEGORIES.has(category as string)
+    ? (category as PostCategory)
+    : undefined;
+
   const posts = await prisma.post.findMany({
     where: {
       published: true,
-      ...(category ? { category: category as PostCategory } : {}),
+      ...(safeCategory ? { category: safeCategory } : {}),
       ...(playerId ? { playerId: playerId as string } : {}),
     },
     orderBy: { createdAt: "desc" },
-    take: Math.min(Number(limit), 50),
+    take,
     ...(cursor ? { skip: 1, cursor: { id: cursor as string } } : {}),
     include: {
       player: { select: { slug: true, nameEn: true, nameRu: true, photoUrl: true } },
+      mediaSource: { select: { slug: true, name: true, avatarUrl: true } },
       reactions: { select: { emoji: true, userId: true } },
     },
   });

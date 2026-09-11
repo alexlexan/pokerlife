@@ -24,7 +24,7 @@
     "dotenv": "^17.4.2",
     "node-cron": "^4.2.1",
     "openai": "^6.39.0",
-    "telegram": "^2.26.22"
+    "teleproto": "^1.229.0"
   },
   "devDependencies": {
     "@types/cheerio": "^0.22.35",

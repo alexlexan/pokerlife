@@ -1,18 +1,12 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import { asyncHandler } from "../lib/asyncHandler";
+import { requireSyncSecret } from "../middleware/syncSecret";
 
 const router = Router();
 
-function requireSyncSecret(req: Request, res: Response, next: () => void) {
-  if (req.headers["x-sync-secret"] !== process.env.SYNC_SECRET) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-  next();
-}
-
 // GET /config/:key
-router.get("/:key", requireSyncSecret, async (req: Request, res: Response) => {
+router.get("/:key", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
   const record = await prisma.config.findUnique({
     where: { key: req.params.key as string },
   });
@@ -21,10 +15,10 @@ router.get("/:key", requireSyncSecret, async (req: Request, res: Response) => {
     return;
   }
   res.json({ key: record.key, value: record.value });
-});
+}));
 
 // PUT /config/:key   body: { value: string }
-router.put("/:key", requireSyncSecret, async (req: Request, res: Response) => {
+router.put("/:key", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
   const { value } = req.body as { value: string };
   if (typeof value !== "string") {
     res.status(400).json({ error: "value must be a string" });
@@ -36,6 +30,6 @@ router.put("/:key", requireSyncSecret, async (req: Request, res: Response) => {
     update: { value },
   });
   res.json({ ok: true });
-});
+}));
 
 export default router;

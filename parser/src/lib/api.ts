@@ -33,3 +33,14 @@ export async function getTgChannels(): Promise<TgChannel[]> {
   if (!res.ok) throw new Error(`getTgChannels failed: ${res.status}`);
   return res.json() as Promise<TgChannel[]>;
 }
+
+export interface MediaChannel {
+  username: string;
+  mediaSourceSlug: string;
+}
+
+export async function getMediaChannels(): Promise<MediaChannel[]> {
+  const res = await fetch(`${API_URL}/players/media-channels`, { headers });
+  if (!res.ok) throw new Error(`getMediaChannels failed: ${res.status}`);
+  return res.json() as Promise<MediaChannel[]>;
+}

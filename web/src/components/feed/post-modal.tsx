@@ -1,24 +1,35 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useCallback } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Post } from "@/types/api";
 import { CATEGORY_COLORS } from "./category-colors";
+import { MarkdownText } from "./markdown-text";
 
 function getInitials(name: string): string {
   return name.split(" ").slice(0, 2).map((w) => w[0] ?? "").join("").toUpperCase();
 }
 
+function isVideoUrl(url: string): boolean {
+  return /\.(mp4|webm|ogg|mov)(\?|$)/i.test(url);
+}
+
 interface Props {
   post: Post;
   onClose: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
 }
 
-export function PostModal({ post, onClose }: Props) {
+export function PostModal({ post, onClose, onPrev, onNext }: Props) {
   const t = useTranslations("feed");
 
-  const playerName = post.player?.nameRu ?? post.player?.nameEn ?? "PokerLife";
+  const sourceName = post.player
+    ? (post.player.nameRu ?? post.player.nameEn)
+    : post.mediaSource?.name ?? "PokerLife";
+  const sourceAvatar = post.player?.photoUrl ?? post.mediaSource?.avatarUrl ?? null;
   const badge = CATEGORY_COLORS[post.category] ?? { bg: "#161a1f", color: "#94a3b8" };
 
   const reactionCounts = post.reactions.reduce<Record<string, number>>((acc, r) => {
@@ -26,34 +37,60 @@ export function PostModal({ post, onClose }: Props) {
     return acc;
   }, {});
 
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handler);
+      if (e.key === "ArrowLeft" && onPrev) onPrev();
+      if (e.key === "ArrowRight" && onNext) onNext();
+    },
+    [onClose, onPrev, onNext],
+  );
+
+  useEffect(() => {
+    document.addEventListener("keydown", handleKeyDown);
     document.body.style.overflow = "hidden";
     return () => {
-      document.removeEventListener("keydown", handler);
+      document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "";
     };
-  }, [onClose]);
+  }, [handleKeyDown]);
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 px-4 py-8"
+      className="fixed inset-0 z-50 flex justify-center overflow-y-auto bg-black/70 px-4 py-8"
       onClick={onClose}
     >
+      {/* Prev arrow */}
+      {onPrev && (
+        <button
+          onClick={(e) => { e.stopPropagation(); onPrev(); }}
+          className="hidden md:flex fixed left-4 top-1/2 -translate-y-1/2 z-50 h-10 w-10 items-center justify-center rounded-full bg-background/80 border border-border text-foreground backdrop-blur-sm transition-colors hover:bg-background"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+      )}
+
+      {/* Next arrow */}
+      {onNext && (
+        <button
+          onClick={(e) => { e.stopPropagation(); onNext(); }}
+          className="hidden md:flex fixed right-4 top-1/2 -translate-y-1/2 z-50 h-10 w-10 items-center justify-center rounded-full bg-background/80 border border-border text-foreground backdrop-blur-sm transition-colors hover:bg-background"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+      )}
+
       <article
-        className="w-full max-w-[640px] overflow-hidden rounded-[16px] border border-border bg-card"
+        className="my-auto w-full max-w-[640px] overflow-hidden rounded-[16px] border border-border bg-card"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center gap-2.5 px-5 pt-5 pb-0">
-          {post.player?.photoUrl ? (
+          {sourceAvatar ? (
             <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full">
               <Image
-                src={post.player.photoUrl}
-                alt={playerName}
+                src={sourceAvatar}
+                alt={sourceName}
                 fill
                 className="object-cover"
                 unoptimized
@@ -61,11 +98,11 @@ export function PostModal({ post, onClose }: Props) {
             </div>
           ) : (
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/20 text-[12px] font-semibold text-primary">
-              {getInitials(playerName)}
+              {getInitials(sourceName)}
             </div>
           )}
           <div className="flex-1 min-w-0">
-            <div className="text-[14px] font-semibold text-foreground">{playerName}</div>
+            <div className="text-[14px] font-semibold text-foreground">{sourceName}</div>
           </div>
           <span
             className="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold"
@@ -85,24 +122,49 @@ export function PostModal({ post, onClose }: Props) {
         {/* Content */}
         {post.text && (
           <div className="px-5 py-4">
-            <p className="text-[14px] leading-relaxed text-muted-foreground whitespace-pre-wrap">{post.text}</p>
+            <MarkdownText className="text-[14px] leading-relaxed text-muted-foreground">
+              {post.text}
+            </MarkdownText>
           </div>
         )}
 
-        {/* Images */}
+        {/* Media */}
         {post.mediaUrls.length > 0 && (
           <div className="flex flex-col gap-2 px-5 pb-4">
             {post.mediaUrls.map((url, i) => (
-              <div key={i} className="overflow-hidden rounded-[10px] border border-border">
-                <Image
-                  src={url}
-                  alt={`Media ${i + 1}`}
-                  width={0}
-                  height={0}
-                  sizes="100vw"
-                  style={{ width: "100%", height: "auto" }}
-                  unoptimized
-                />
+              <div key={i} className="relative overflow-hidden rounded-[10px]">
+                {/* Blurred background — same image stretched & blurred */}
+                {!isVideoUrl(url) && (
+                  <div
+                    className="absolute inset-0 scale-110"
+                    style={{
+                      backgroundImage: `url(${url})`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                      filter: "blur(20px) brightness(0.4)",
+                    }}
+                  />
+                )}
+                {isVideoUrl(url) ? (
+                  <video
+                    src={url}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="relative w-full max-h-[70vh]"
+                  />
+                ) : (
+                  <Image
+                    src={url}
+                    alt={`Media ${i + 1}`}
+                    width={0}
+                    height={0}
+                    sizes="100vw"
+                    style={{ maxHeight: "70vh", width: "auto", height: "auto", margin: "0 auto" }}
+                    className="relative object-contain"
+                    unoptimized
+                  />
+                )}
               </div>
             ))}
           </div>

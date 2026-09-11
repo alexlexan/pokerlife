@@ -1,16 +1,9 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
+import { requireSyncSecret } from "../middleware/syncSecret";
 
 const router = Router();
-
-function requireSyncSecret(req: Request, res: Response, next: () => void) {
-  if (req.headers["x-sync-secret"] !== process.env.SYNC_SECRET) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-  next();
-}
 
 // GET /players
 router.get("/", asyncHandler(async (_req, res) => {
@@ -43,6 +36,15 @@ router.get("/tg-channels", requireSyncSecret, asyncHandler(async (_req, res) => 
     select: { tgChannel: true, slug: true },
   });
   res.json(players.map((p) => ({ username: p.tgChannel!, playerSlug: p.slug })));
+}));
+
+// GET /players/media-channels — list active media sources with a TG channel (internal)
+router.get("/media-channels", requireSyncSecret, asyncHandler(async (_req, res) => {
+  const sources = await prisma.mediaSource.findMany({
+    where: { tgChannel: { not: null }, active: true },
+    select: { tgChannel: true, slug: true },
+  });
+  res.json(sources.map((s) => ({ username: s.tgChannel!, mediaSourceSlug: s.slug })));
 }));
 
 // GET /players/:slug
@@ -101,10 +103,16 @@ router.post("/scrape", requireSyncSecret, asyncHandler(async (req: Request, res:
     return;
   }
 
-  const slug = nameEn
+  let slug = nameEn
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+
+  // Avoid slug collision: if another player already uses this slug, append hendonmobId
+  const existing = await prisma.player.findUnique({ where: { slug }, select: { hendonmobId: true } });
+  if (existing && existing.hendonmobId !== hendonmobId) {
+    slug = `${slug}-${hendonmobId}`;
+  }
 
   const player = await prisma.player.upsert({
     where: { hendonmobId },
@@ -171,8 +179,10 @@ router.post("/scrape/results", requireSyncSecret, asyncHandler(async (req: Reque
     seriesName: r.seriesName,
   }));
 
-  await prisma.playerResult.deleteMany({ where: { playerId: player.id } });
-  await prisma.playerResult.createMany({ data });
+  await prisma.$transaction([
+    prisma.playerResult.deleteMany({ where: { playerId: player.id } }),
+    prisma.playerResult.createMany({ data }),
+  ]);
 
   res.json({ ok: true, count: data.length });
 }));

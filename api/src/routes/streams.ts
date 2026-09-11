@@ -1,17 +1,10 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
+import { requireSyncSecret } from "../middleware/syncSecret";
 import { Platform } from "../generated/prisma/client";
 
 const router = Router();
-
-function requireSyncSecret(req: Request, res: Response, next: () => void) {
-  if (req.headers["x-sync-secret"] !== process.env.SYNC_SECRET) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-  next();
-}
 
 // GET /streams
 router.get("/", asyncHandler(async (_req, res) => {
@@ -40,15 +33,18 @@ router.post("/sync", requireSyncSecret, asyncHandler(async (req, res) => {
     return;
   }
 
+  // Batch-fetch all players to avoid N+1
+  const playerSlugs = streams.map((s) => s.playerSlug).filter((s): s is string => !!s);
+  const players = playerSlugs.length > 0
+    ? await prisma.player.findMany({ where: { slug: { in: playerSlugs } }, select: { id: true, slug: true } })
+    : [];
+  const playerMap = new Map(players.map((p) => [p.slug, p.id]));
+
   let upserted = 0;
   for (const s of streams) {
     if (!s.channelId || !s.channelName || !s.platform) continue;
 
-    let playerId: string | undefined;
-    if (s.playerSlug) {
-      const player = await prisma.player.findUnique({ where: { slug: s.playerSlug }, select: { id: true } });
-      playerId = player?.id;
-    }
+    const playerId = s.playerSlug ? playerMap.get(s.playerSlug) : undefined;
 
     await prisma.stream.upsert({
       where: { channelId_platform: { channelId: s.channelId, platform: s.platform } },

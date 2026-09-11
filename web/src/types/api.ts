@@ -40,6 +40,11 @@ export interface Post {
     nameRu: string | null;
     photoUrl: string | null;
   } | null;
+  mediaSource: {
+    slug: string;
+    name: string;
+    avatarUrl: string | null;
+  } | null;
 }
 
 export interface PlayerDetail extends Player {
@@ -82,6 +87,22 @@ export interface Festival {
   endDate: string | null;
   status: "UPCOMING" | "ONGOING" | "FINISHED";
   events: TournamentEvent[];
+}
+
+export interface Event {
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameRu: string | null;
+  series: string | null;
+  location: string | null;
+  country: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  buyIn: number | null;
+  prizePool: number | null;
+  currency: string | null;
+  status: "UPCOMING" | "ONGOING" | "FINISHED";
 }
 
 export interface Stream {

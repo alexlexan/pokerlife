@@ -98,7 +98,8 @@ export async function FeaturedPlayerCard() {
         </div>
       </Link>
     );
-  } catch {
+  } catch (err) {
+    console.error("[FeaturedPlayerCard] Failed to load:", err);
     return null;
   }
 }

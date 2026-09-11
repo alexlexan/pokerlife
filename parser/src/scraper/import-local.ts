@@ -129,6 +129,7 @@ function parseHtml(html: string, hendonmobId: string) {
     prize: number | null;
     currency: string;
     date: string | null;
+    country: string | null;
     tournamentName: string;
     seriesName: string | null;
   }> = [];

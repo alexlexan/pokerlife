@@ -5,8 +5,8 @@
  * Requires in .env: TELEGRAM_API_ID, TELEGRAM_API_HASH, API_URL, SYNC_SECRET
  */
 import "dotenv/config";
-import { TelegramClient } from "telegram";
-import { StringSession } from "telegram/sessions";
+import { TelegramClient } from "teleproto";
+import { StringSession } from "teleproto/sessions";
 import * as readline from "readline";
 import { setConfig } from "./lib/api";
 

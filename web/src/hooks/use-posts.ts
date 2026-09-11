@@ -13,7 +13,7 @@ export function usePosts(filters: PostsFilters = {}) {
   return useInfiniteQuery({
     queryKey: ["posts", filters],
     queryFn: ({ pageParam }) => {
-      const params = new URLSearchParams({ limit: "20" });
+      const params = new URLSearchParams({ limit: "50" });
       if (filters.category) params.set("category", filters.category);
       if (filters.playerId) params.set("playerId", filters.playerId);
       if (pageParam) params.set("cursor", pageParam);
@@ -21,7 +21,7 @@ export function usePosts(filters: PostsFilters = {}) {
     },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) =>
-      lastPage.length === 20 ? lastPage[lastPage.length - 1].id : undefined,
+      lastPage.length === 50 ? lastPage[lastPage.length - 1].id : undefined,
     staleTime: 2 * 60 * 1000,
   });
 }

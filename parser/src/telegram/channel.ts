@@ -1,5 +1,5 @@
-import { TelegramClient } from "telegram";
-import { Api } from "telegram";
+import { TelegramClient } from "teleproto";
+import { Api } from "teleproto";
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
@@ -42,15 +42,70 @@ export async function fetchChannelMessages(
 
   console.log(`[tg] Fetched ${messages.length} messages from @${channelUsername}, processing...`);
 
-  for (const msg of messages) {
-    if (!msg.message && !msg.media) continue;
+  // Group album messages by groupedId
+  const grouped = new Map<string, Api.Message[]>();
+  const ungrouped: Api.Message[] = [];
 
+  for (const msg of messages) {
+    if (!msg.message && !msg.media && !(msg as any).richMessage) continue;
+    // Skip non-downloadable media types (paid content, polls, etc.)
+    const mediaClass = msg.media && (msg.media as any).className;
+    if (mediaClass === "MessageMediaUnsupported" || mediaClass === "MessageMediaPoll") {
+      console.log(`[tg] Skipping ${mediaClass} msg #${msg.id}`);
+      continue;
+    }
+    const gid = (msg as any).groupedId;
+    if (gid) {
+      const key = String(gid);
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key)!.push(msg);
+    } else {
+      ungrouped.push(msg);
+    }
+  }
+
+  // Process album groups — merge into single TgMessage
+  for (const [, albumMsgs] of grouped) {
+    // Sort by id ascending so first message is the "main" one
+    albumMsgs.sort((a, b) => a.id - b.id);
+    const main = albumMsgs[0];
+    const text = albumMsgs.map((m) => m.message).filter(Boolean).join("\n") || "";
+
+    console.log(`[tg] Processing album (${albumMsgs.length} photos) starting at #${main.id}`);
+
+    const allMediaUrls: string[] = [];
+    let transcription: string | undefined;
+
+    for (const msg of albumMsgs) {
+      const dl = await downloadMedia(client, msg, channelUsername);
+      allMediaUrls.push(...dl.mediaUrls);
+      if (dl.transcription && !transcription) transcription = dl.transcription;
+    }
+
+    // Skip empty albums
+    if (!text && allMediaUrls.length === 0) {
+      console.log(`[tg] Skipping empty album starting at #${main.id}`);
+      continue;
+    }
+
+    result.push({
+      id: String(main.id),
+      channelId,
+      text,
+      transcription,
+      mediaUrls: allMediaUrls,
+      date: new Date(main.date * 1000),
+      isVideoNote: false,
+    });
+  }
+
+  // Process ungrouped messages
+  for (const msg of ungrouped) {
     console.log(`[tg] Processing msg #${msg.id}${msg.media ? " (has media)" : ""}`);
 
     const isVNote = isVideoNoteMsg(msg);
 
     if (isVNote) {
-      // Download to buffer only — do NOT save to disk, will be uploaded to S3
       let rawBuffer: Buffer | undefined;
       let duration: number | undefined;
 
@@ -76,11 +131,28 @@ export async function fetchChannelMessages(
       });
     } else {
       const { mediaUrls, transcription } = await downloadMedia(client, msg, channelUsername);
+      let text = msg.message ?? "";
+
+      // Handle richMessage (Telegram Instant View posts)
+      const richMessage = (msg as any).richMessage;
+      if (richMessage) {
+        console.log(`[tg] Processing richMessage for msg #${msg.id}`);
+        const richMarkdown = await buildRichMarkdown(client, richMessage, channelUsername, msg.id);
+        if (richMarkdown) {
+          text = text ? `${text}\n\n${richMarkdown}` : richMarkdown;
+        }
+      }
+
+      // Skip empty posts (e.g. paid media, unsupported types)
+      if (!text && mediaUrls.length === 0) {
+        console.log(`[tg] Skipping empty msg #${msg.id} (no text, no media)`);
+        continue;
+      }
 
       result.push({
         id: String(msg.id),
         channelId,
-        text: msg.message ?? "",
+        text,
         transcription,
         mediaUrls,
         date: new Date(msg.date * 1000),
@@ -89,7 +161,7 @@ export async function fetchChannelMessages(
     }
   }
 
-  return result.reverse(); // oldest first
+  return result.sort((a, b) => Number(a.id) - Number(b.id)); // oldest first
 }
 
 function isVideoNoteMsg(msg: Api.Message): boolean {
@@ -112,6 +184,122 @@ function getVideoNoteDuration(msg: Api.Message): number | undefined {
   return Math.round(videoAttr.duration);
 }
 
+/** Recursively extract Markdown-formatted text from richMessage text nodes */
+function extractRichText(node: any): string {
+  if (!node) return "";
+  const cn = node.className;
+  if (cn === "TextPlain") return node.text ?? "";
+  if (cn === "TextBold") return `**${extractRichText(node.text)}**`;
+  if (cn === "TextItalic") return `_${extractRichText(node.text)}_`;
+  if (cn === "TextUnderline" || cn === "TextStrike") return extractRichText(node.text);
+  if (cn === "TextUrl") {
+    const inner = extractRichText(node.text);
+    return node.url ? `[${inner}](${node.url})` : inner;
+  }
+  if (cn === "TextConcat") return (node.texts ?? []).map(extractRichText).join("");
+  if (cn === "TextCustomEmoji") return node.alt ?? "";
+  if (cn === "TextEmpty") return "";
+  // Fallback: try .text property
+  if (typeof node.text === "string") return node.text;
+  return "";
+}
+
+type RichBlock =
+  | { type: "text"; content: string }
+  | { type: "photo"; photoId: string }
+  | { type: "slideshow"; photoIds: string[] };
+
+/** Extract ordered blocks from richMessage — preserves text/image interleaving */
+function extractRichBlocks(richMessage: any): RichBlock[] {
+  const blocks: RichBlock[] = [];
+
+  for (const block of richMessage.blocks ?? []) {
+    const cn = block.className;
+    if (cn === "PageBlockHeading1") {
+      const t = extractRichText(block.text);
+      if (t) blocks.push({ type: "text", content: `# ${t}` });
+    } else if (cn === "PageBlockHeading2" || cn === "PageBlockSubheading") {
+      const t = extractRichText(block.text);
+      if (t) blocks.push({ type: "text", content: `## ${t}` });
+    } else if (cn === "PageBlockHeading3") {
+      const t = extractRichText(block.text);
+      if (t) blocks.push({ type: "text", content: `### ${t}` });
+    } else if (cn === "PageBlockParagraph") {
+      const t = extractRichText(block.text);
+      if (t) blocks.push({ type: "text", content: t });
+    } else if (cn === "PageBlockPhoto") {
+      if (block.photoId) blocks.push({ type: "photo", photoId: String(block.photoId) });
+    } else if (cn === "PageBlockSlideshow") {
+      const ids: string[] = [];
+      for (const item of block.items ?? []) {
+        if (item.className === "PageBlockPhoto" && item.photoId) {
+          ids.push(String(item.photoId));
+        }
+      }
+      if (ids.length > 0) blocks.push({ type: "slideshow", photoIds: ids });
+    }
+  }
+
+  return blocks;
+}
+
+/** Download rich photos and assemble markdown with inline images in correct order */
+async function buildRichMarkdown(
+  client: TelegramClient,
+  richMessage: any,
+  channelUsername: string,
+  msgId: number
+): Promise<string> {
+  const blocks = extractRichBlocks(richMessage);
+
+  // Build photo lookup map
+  const photoMap = new Map<string, any>();
+  for (const p of richMessage.photos ?? []) {
+    photoMap.set(String(p.id), p);
+  }
+
+  let photoCounter = 0;
+  async function downloadPhoto(photoId: string): Promise<string | null> {
+    const photo = photoMap.get(photoId);
+    if (!photo) {
+      console.log(`[tg] Rich photo ID ${photoId} not found in photos array`);
+      return null;
+    }
+    try {
+      const buffer = (await client.downloadMedia(photo, {})) as Buffer;
+      if (!buffer || buffer.length === 0) return null;
+      const ext = detectExtension(buffer);
+      const suffix = `_${photoCounter++}`;
+      const s3Url = await uploadMedia(buffer, channelUsername, `${msgId}${suffix}`, ext);
+      console.log(`[tg] Uploaded rich photo to S3: ${s3Url}`);
+      return s3Url;
+    } catch (err) {
+      console.error(`[tg] Failed to download rich photo ${photoId} for msg #${msgId}:`, err);
+      return null;
+    }
+  }
+
+  const parts: string[] = [];
+
+  for (const block of blocks) {
+    if (block.type === "text") {
+      parts.push(block.content);
+    } else if (block.type === "photo") {
+      const url = await downloadPhoto(block.photoId);
+      if (url) parts.push(`![](${url})`);
+    } else if (block.type === "slideshow") {
+      const urls: string[] = [];
+      for (const id of block.photoIds) {
+        const url = await downloadPhoto(id);
+        if (url) urls.push(`![](${url})`);
+      }
+      if (urls.length > 0) parts.push(urls.join("\n"));
+    }
+  }
+
+  return parts.join("\n\n");
+}
+
 async function downloadMedia(
   client: TelegramClient,
   msg: Api.Message,
@@ -125,7 +313,7 @@ async function downloadMedia(
       setTimeout(() => reject(new Error("Download timeout")), 30_000)
     );
     const buffer = (await Promise.race([downloadPromise, timeoutPromise])) as Buffer | null;
-    if (!buffer) return { mediaUrls: [] };
+    if (!buffer || buffer.length === 0) return { mediaUrls: [] };
 
     const ext = detectExtension(buffer);
     const s3Url = await uploadMedia(buffer, channelUsername, String(msg.id), ext);
@@ -157,6 +345,9 @@ function detectExtension(buf: Buffer): string {
   if (buf[0] === 0x89 && buf[1] === 0x50) return ".png";
   if (buf[0] === 0x47 && buf[1] === 0x49) return ".gif";
   if (buf[4] === 0x66 && buf[5] === 0x74) return ".mp4";
+  // webp: starts with RIFF....WEBP
+  if (buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
+      buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50) return ".webp";
   // ogg/opus voice messages
   if (buf[0] === 0x4f && buf[1] === 0x67) return ".ogg";
   return ".bin";

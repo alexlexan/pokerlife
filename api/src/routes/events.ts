@@ -1,17 +1,12 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
+import { requireSyncSecret } from "../middleware/syncSecret";
 import { EventStatus } from "../generated/prisma/client";
 
-const router = Router();
+const VALID_EVENT_STATUSES = new Set(["UPCOMING", "ONGOING", "FINISHED"]);
 
-function requireSyncSecret(req: Request, res: Response, next: () => void) {
-  if (req.headers["x-sync-secret"] !== process.env.SYNC_SECRET) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-  next();
-}
+const router = Router();
 
 // POST /events/sync
 router.post("/sync", requireSyncSecret, asyncHandler(async (req, res) => {
@@ -74,7 +69,9 @@ router.get("/", asyncHandler(async (req, res) => {
   const { status } = req.query;
 
   const events = await prisma.event.findMany({
-    where: status ? { status: status as EventStatus } : undefined,
+    where: status && VALID_EVENT_STATUSES.has(status as string)
+      ? { status: status as EventStatus }
+      : undefined,
     orderBy: [{ status: "asc" }, { startDate: "desc" }],
     include: {
       results: {

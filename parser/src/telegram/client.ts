@@ -1,9 +1,10 @@
-import { TelegramClient } from "telegram";
-import { StringSession } from "telegram/sessions";
+import { TelegramClient } from "teleproto";
+import { StringSession } from "teleproto/sessions";
 import { getConfig, setConfig } from "../lib/api";
 
 const CONFIG_KEY = "tg_session";
 const RETRY_INTERVAL_MS = 30_000;
+const MAX_RETRIES = 20; // ~10 minutes of retries
 
 let _client: TelegramClient | null = null;
 
@@ -39,12 +40,11 @@ export async function getTelegramClient(): Promise<TelegramClient> {
   const apiId = parseInt(process.env.TELEGRAM_API_ID!);
   const apiHash = process.env.TELEGRAM_API_HASH!;
 
-  while (true) {
+  for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
     const sessionString = await loadSessionString();
 
     if (!sessionString) {
-      console.warn("[tg] No session available. Run: npm run auth");
-      console.warn(`[tg] Retrying in ${RETRY_INTERVAL_MS / 1000}s...`);
+      console.warn(`[tg] No session available (attempt ${attempt + 1}/${MAX_RETRIES}). Run: npm run auth`);
       await new Promise((r) => setTimeout(r, RETRY_INTERVAL_MS));
       continue;
     }
@@ -60,11 +60,13 @@ export async function getTelegramClient(): Promise<TelegramClient> {
       await saveSessionString(updated);
       return _client;
     } catch (err) {
-      console.error("[tg] Connection failed:", err);
+      console.error(`[tg] Connection failed (attempt ${attempt + 1}/${MAX_RETRIES}):`, err);
       _client = null;
       await new Promise((r) => setTimeout(r, RETRY_INTERVAL_MS));
     }
   }
+
+  throw new Error("[tg] Failed to connect after maximum retries");
 }
 
 export async function saveCurrentSession(): Promise<void> {

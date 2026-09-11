@@ -1,17 +1,10 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
+import { requireSyncSecret } from "../middleware/syncSecret";
 import { EventStatus } from "../generated/prisma/client";
 
 const router = Router();
-
-function requireSyncSecret(req: Request, res: Response, next: () => void) {
-  if (req.headers["x-sync-secret"] !== process.env.SYNC_SECRET) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-  next();
-}
 
 // GET /festivals?status=UPCOMING
 router.get("/", asyncHandler(async (req, res) => {

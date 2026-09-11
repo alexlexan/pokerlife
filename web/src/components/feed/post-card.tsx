@@ -1,11 +1,15 @@
 "use client";
 
+import { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { Post } from "@/types/api";
 import { CATEGORY_COLORS } from "./category-colors";
+import { MarkdownText } from "./markdown-text";
 
-const TRUNCATE_AT = 500;
+function isVideoUrl(url: string): boolean {
+  return /\.(mp4|webm|ogg|mov)(\?|$)/i.test(url);
+}
 
 function relativeTime(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -28,17 +32,31 @@ function getInitials(name: string): string {
 interface Props {
   post: Post;
   onExpand: () => void;
+  compact?: boolean;
 }
 
-export function PostCard({ post, onExpand }: Props) {
+export function PostCard({ post, onExpand, compact }: Props) {
   const t = useTranslations("feed");
+  const outerRef = useRef<HTMLDivElement>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
 
-  const playerName = post.player?.nameRu ?? post.player?.nameEn ?? "PokerLife";
+  useEffect(() => {
+    const el = outerRef.current;
+    if (!el) return;
+    const check = () => setIsOverflowing(el.scrollHeight > el.clientHeight);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [post]);
+
+  const sourceName = post.player
+    ? (post.player.nameRu ?? post.player.nameEn)
+    : post.mediaSource?.name ?? "PokerLife";
+  const sourceAvatar = post.player?.photoUrl ?? post.mediaSource?.avatarUrl ?? null;
   const bodyText = post.text ?? "";
-  const isTruncated = bodyText.length > TRUNCATE_AT;
-  const displayText = isTruncated
-    ? bodyText.slice(0, TRUNCATE_AT) + "…"
-    : bodyText;
+  const hasRealMedia = post.mediaUrls.length > 0;
+  const previewUrl = hasRealMedia ? post.mediaUrls[0] : null;
 
   const badge = CATEGORY_COLORS[post.category] ?? {
     bg: "#161a1f",
@@ -55,18 +73,17 @@ export function PostCard({ post, onExpand }: Props) {
 
   return (
     <article
-      className="max-w-150 w-full overflow-hidden rounded-[14px] border border-border bg-card cursor-pointer transition-colors hover:border-border/80"
+      className={`w-full overflow-hidden rounded-[14px] border border-border bg-card cursor-pointer transition-colors hover:border-border/80${compact ? " flex flex-col max-h-full" : ""}`}
       onClick={onExpand}
     >
-      {/* Header */}
-      <div className="px-[18px] pt-4 pb-0">
+      {/* Header — fixed at top */}
+      <div className="shrink-0 px-[18px] pt-4 pb-0">
         <div className="flex items-center gap-2.5 mb-3">
-          {/* Avatar */}
-          {post.player?.photoUrl ? (
+          {sourceAvatar ? (
             <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full">
               <Image
-                src={post.player.photoUrl}
-                alt={playerName}
+                src={sourceAvatar}
+                alt={sourceName}
                 fill
                 className="object-cover"
                 unoptimized
@@ -74,21 +91,19 @@ export function PostCard({ post, onExpand }: Props) {
             </div>
           ) : (
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/20 text-[11px] font-semibold text-primary">
-              {getInitials(playerName)}
+              {getInitials(sourceName)}
             </div>
           )}
 
-          {/* Name + time */}
           <div className="flex-1 min-w-0">
             <div className="text-[13px] font-semibold text-foreground">
-              {playerName}
+              {sourceName}
             </div>
             <div className="text-[11px] text-muted-foreground">
               {relativeTime(post.createdAt)}
             </div>
           </div>
 
-          {/* Category badge */}
           <span
             className="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold"
             style={{ background: badge.bg, color: badge.color }}
@@ -96,40 +111,59 @@ export function PostCard({ post, onExpand }: Props) {
             {t(`categories.${post.category}` as any)}
           </span>
         </div>
+      </div>
 
-        {/* Body */}
-        {displayText && (
-          <div className="mb-2">
-            <p className="text-[13px] leading-relaxed text-muted-foreground">
-              {displayText}
-            </p>
-            {isTruncated && (
+      {/* Body text — fills remaining space, overflow hidden */}
+      {bodyText && (
+        <div ref={outerRef} className={`relative px-[18px] ${compact ? "flex-1 min-h-0 overflow-hidden" : "mb-2"}`}>
+          <div>
+            <MarkdownText
+              className="text-[13px] leading-relaxed text-muted-foreground"
+            >
+              {bodyText}
+            </MarkdownText>
+          </div>
+          {/* Fade + read more */}
+          {compact && isOverflowing && (
+            <div className="absolute inset-x-0 bottom-0 px-[18px] pt-8 pb-1 bg-linear-to-t from-card via-card/90 to-transparent">
               <span className="text-[12px] font-medium text-primary">
                 {t("readMore")}
               </span>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Image preview */}
-      {post.mediaUrls[0] && (
-        <div className="mx-[18px] mb-3 mt-2 overflow-hidden rounded-[10px] border border-border">
-          <Image
-            src={post.mediaUrls[0]}
-            alt={playerName}
-            width={0}
-            height={0}
-            sizes="100vw"
-            style={{ width: "100%", height: "auto" }}
-            unoptimized
-          />
+            </div>
+          )}
         </div>
       )}
 
-      {/* Reactions */}
+      {/* Media preview — fixed at bottom, capped height in compact mode */}
+      {previewUrl && (
+        <div className={`shrink-0 mx-[18px] mb-3 mt-2 overflow-hidden rounded-[10px] border border-border${compact ? " max-h-[280px]" : ""}`}>
+          {isVideoUrl(previewUrl) ? (
+            <video
+              src={previewUrl}
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full"
+              onClick={(e) => e.stopPropagation()}
+            />
+          ) : (
+            <Image
+              src={previewUrl}
+              alt={sourceName}
+              width={0}
+              height={0}
+              sizes="100vw"
+              className={`w-full ${compact ? "object-cover h-full" : ""}`}
+              style={compact ? undefined : { height: "auto" }}
+              unoptimized
+            />
+          )}
+        </div>
+      )}
+
+      {/* Reactions — fixed at bottom */}
       {Object.keys(reactionCounts).length > 0 && (
-        <div className="flex flex-wrap gap-1.5 px-[18px] pb-4 pt-1">
+        <div className="shrink-0 flex flex-wrap gap-1.5 px-[18px] pb-4 pt-1">
           {Object.entries(reactionCounts).map(([emoji, count]) => (
             <span
               key={emoji}

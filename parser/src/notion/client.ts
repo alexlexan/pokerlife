@@ -6,10 +6,22 @@ export const notion = new Client({
 
 export const NOTION_DB_ID = process.env.NOTION_DATABASE_ID!;
 
+function safeParseJsonArray(raw: string | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    console.warn("[notion] Failed to parse MediaUrls:", raw);
+    return [];
+  }
+}
+
 export interface CreatePostParams {
   tgMessageId: string;
   tgChannelId: string;
   playerSlug?: string;
+  mediaSourceSlug?: string;
   text: string;
   transcription?: string;
   mediaUrls: string[];
@@ -21,7 +33,7 @@ export interface CreatePostParams {
  * Editor fills in: TitleRu/En, BodyRu/En, Category, Status=ready
  */
 export async function createNotionPost(params: CreatePostParams): Promise<string> {
-  const { tgMessageId, tgChannelId, playerSlug, text, transcription, mediaUrls, date } = params;
+  const { tgMessageId, tgChannelId, playerSlug, mediaSourceSlug, text, transcription, mediaUrls, date } = params;
 
   const response = await notion.pages.create({
     parent: { database_id: NOTION_DB_ID },
@@ -37,6 +49,9 @@ export async function createNotionPost(params: CreatePostParams): Promise<string
       },
       PlayerSlug: {
         rich_text: [{ text: { content: playerSlug ?? "" } }],
+      },
+      MediaSourceSlug: {
+        rich_text: [{ text: { content: mediaSourceSlug ?? "" } }],
       },
       MediaUrls: {
         rich_text: [{ text: { content: JSON.stringify(mediaUrls) } }],
@@ -81,6 +96,9 @@ export async function createNotionPost(params: CreatePostParams): Promise<string
  * Uses raw fetch because databases.query was removed in Notion SDK v5.
  */
 export async function getReadyPosts() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30_000);
+
   const res = await fetch(`https://api.notion.com/v1/databases/${NOTION_DB_ID}/query`, {
     method: "POST",
     headers: {
@@ -96,7 +114,8 @@ export async function getReadyPosts() {
         ],
       },
     }),
-  });
+    signal: controller.signal,
+  }).finally(() => clearTimeout(timeout));
 
   if (!res.ok) {
     const err = await res.text();
@@ -113,9 +132,10 @@ export async function getReadyPosts() {
       tgMessageId: (props.TgMessageId?.rich_text?.[0]?.text?.content ?? "") as string,
       tgChannelId: (props.TgChannelId?.rich_text?.[0]?.text?.content ?? "") as string,
       playerSlug: (props.PlayerSlug?.rich_text?.[0]?.text?.content || null) as string | null,
+      mediaSourceSlug: (props.MediaSourceSlug?.rich_text?.[0]?.text?.content || null) as string | null,
       text: (props.Text?.title?.[0]?.text?.content || null) as string | null,
       category: (props.Category?.select?.name ?? "LIFE") as string,
-      mediaUrls: JSON.parse(props.MediaUrls?.rich_text?.[0]?.text?.content ?? "[]") as string[],
+      mediaUrls: safeParseJsonArray(props.MediaUrls?.rich_text?.[0]?.text?.content),
     };
   });
 }
