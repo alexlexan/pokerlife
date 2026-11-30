@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Onest, Unbounded } from "next/font/google";
 import "../globals.css";
 import { getMessages } from "next-intl/server";
@@ -23,6 +23,16 @@ const unbounded = Unbounded({
 export const metadata: Metadata = {
   title: "PokerLife",
   description: "The world of professional poker",
+  applicationName: "PokerLife",
+  // Installed on iOS: full-screen, status bar over the dark header.
+  appleWebApp: { capable: true, title: "PokerLife", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  // The site is dark by default and ignores the OS theme, so one colour.
+  themeColor: "#0A0910",
+  viewportFit: "cover",
 };
 
 export default async function LocaleLayout({
