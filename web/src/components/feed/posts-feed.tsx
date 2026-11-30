@@ -85,7 +85,7 @@ export function PostsFeed() {
       ) : posts.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {posts.map((post, i) => (
             <PostCard key={post.id} post={post} onExpand={() => setSelected(i)} />
           ))}
@@ -93,7 +93,7 @@ export function PostsFeed() {
       )}
 
       <div ref={sentinel} className="h-px" />
-      {isFetchingNextPage && <FeedSkeleton count={2} />}
+      {isFetchingNextPage && <FeedSkeleton count={3} />}
 
       {selected !== null && posts[selected] && (
         <PostModal
@@ -107,9 +107,9 @@ export function PostsFeed() {
   );
 }
 
-function FeedSkeleton({ count = 4 }: { count?: number }) {
+function FeedSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+    <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="overflow-hidden rounded-[22px] border border-ink/9 bg-surface">
           <div className="aspect-[16/10] animate-pulse bg-surface-2" />
