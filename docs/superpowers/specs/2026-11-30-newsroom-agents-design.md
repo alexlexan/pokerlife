@@ -217,6 +217,7 @@ Slash-команды Claude Code в `.claude/commands/`. Аргументы в �
 | Свойство | Тип | Что |
 |---|---|---|
 | `Title` | title | Заголовок RU (для TG: первые 80 символов текста) |
+| `TitleEn` | rich_text | Заголовок EN (пишет translator) |
 | `Status` | select | `draft`, `found`, `assigned`, `written`, `illustrated`, `approved`, `translated`, `ready`, `published`, `review`, `rejected` |
 | `Flow` | select | `web`, `tg`, `data` |
 | `Category` | select | рубрики сайта |
