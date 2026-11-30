@@ -6,6 +6,7 @@ import type { Post } from "@/types/api";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { isVideoUrl, usePostActions } from "./use-post-actions";
+import { PostLink } from "./post-link";
 
 /** Tall carousel card (the pre-redesign feed, D2 style): long text with fade, media at the bottom. */
 export function PostCardTall({ post, active, onExpand }: { post: Post; active: boolean; onExpand: () => void }) {
@@ -44,7 +45,7 @@ export function PostCardTall({ post, active, onExpand }: { post: Post; active: b
         </span>
       </header>
 
-      {a.title && <h3 className="mb-2 mt-4 line-clamp-3 text-[19px] leading-tight md:text-[22px]">{a.title}</h3>}
+      {a.title && <h3 className="mb-2 mt-4 line-clamp-3 text-[19px] leading-tight md:text-[22px]"><PostLink slug={post.slug}>{a.title}</PostLink></h3>}
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <p className="text-[15px] leading-relaxed text-ink/80">{a.excerpt}</p>
         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-surface from-60% to-transparent pt-10 text-[13px] font-semibold text-brand">

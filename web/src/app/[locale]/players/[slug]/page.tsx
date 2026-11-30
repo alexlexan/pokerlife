@@ -1,191 +1,108 @@
-"use client";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
+import { getTranslations } from "next-intl/server";
+import { JsonLd } from "@/components/seo/json-ld";
+import { makeQueryClient } from "@/lib/query-client";
+import { pageMetadata } from "@/lib/page-metadata";
+import { playersQuery } from "@/lib/queries";
+import { breadcrumbList, getPlayer, localName, revalidate, seedPlayer } from "@/lib/server-data";
+import { bestResult, formatMoney } from "@/lib/derive";
+import { SITE_URL, absoluteUrl, metaDescription, type Locale } from "@/lib/seo";
+import type { PlayerDetail } from "@/types/api";
+import { PlayerView } from "./player-view";
 
-import { use, useMemo, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import type { PlayerDetail, PlayerPost, Post } from "@/types/api";
-import { usePlayer, usePlayers } from "@/hooks/use-players";
-import { useStories } from "@/hooks/use-stories";
-import { useSeenStories } from "@/hooks/use-seen-stories";
-import { Tile } from "@/components/ui/tile";
-import { StatTile } from "@/components/ui/stat-tile";
-import { UnderlineTabs } from "@/components/ui/underline-tabs";
-import { ProfileHeader } from "@/components/players/profile-header";
-import { PostGridTile } from "@/components/players/post-grid-tile";
-import { ResultRow } from "@/components/players/result-row";
-import { EarningsChart } from "@/components/players/earnings-chart";
-import { StoryRail } from "@/components/stories/story-rail";
-import { StoryViewer } from "@/components/stories/story-viewer";
-import { PostModal } from "@/components/feed/post-modal";
-import { bestResult, finalTables, formatMoney, rankByEarnings } from "@/lib/derive";
-import { groupStories, type StoryGroup } from "@/lib/stories";
-import { PAGE } from "@/lib/ui";
-import { cn } from "@/lib/utils";
+type Props = { params: Promise<{ locale: string; slug: string }> };
 
-type Tab = "posts" | "results" | "stats";
-const RESULTS_PREVIEW = 10;
+const absolute = (url: string) => new URL(url, SITE_URL).toString();
 
-/** Player post → feed Post shape, so the shared PostModal can open it. */
-function toPost(post: PlayerPost, player: PlayerDetail): Post {
-  return {
-    ...post,
-    likedByMe: false,
-    player: { id: player.id, slug: player.slug, nameEn: player.nameEn, nameRu: player.nameRu, photoUrl: player.photoUrl },
-    mediaSource: null,
-  };
+/** Total live + online earnings and the best cash, formatted; null when the player has no numbers. */
+function earnings(player: PlayerDetail, locale: Locale): { total: string; best: string } | null {
+  const total = (player.totalLive ?? 0) + (player.totalOnline ?? 0);
+  const top = bestResult(player.results);
+  const best =
+    player.bestCash != null
+      ? formatMoney(player.bestCash, "USD", locale)
+      : top?.prize != null
+        ? formatMoney(top.prize, top.currency ?? "USD", locale)
+        : null;
+  return total > 0 && best ? { total: formatMoney(total, "USD", locale), best } : null;
 }
 
-export default function PlayerPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = use(params);
-  const locale = useLocale();
-  const t = useTranslations("players");
-  const { data: player, isLoading } = usePlayer(slug);
-  const { data: players } = usePlayers();
-  const { data: stories } = useStories({ player: slug });
-  const { seen, markSeen } = useSeenStories();
-  const [tab, setTab] = useState<Tab>("posts");
-  const [showAll, setShowAll] = useState(false);
-  const [openPost, setOpenPost] = useState<number | null>(null);
-  const [viewer, setViewer] = useState<{ groups: StoryGroup[]; start: number } | null>(null);
-  const groups = useMemo(() => groupStories(stories ?? [], seen), [stories, seen]);
+/** Profiles the player links to, as schema.org `sameAs` (same URLs the profile header shows). */
+function sameAs(player: PlayerDetail): string[] {
+  return [
+    player.tgChannel && `https://t.me/${player.tgChannel}`,
+    player.twitchChannel && `https://twitch.tv/${player.twitchChannel}`,
+    player.youtubeChannel,
+    player.hendonmobId && `https://pokerdb.thehendonmob.com/player.php?a=p&n=${player.hendonmobId}`,
+  ].filter((u): u is string => !!u);
+}
 
-  if (isLoading) return <ProfileSkeleton />;
-  if (!player) return <div className={cn(PAGE, "py-16 text-center text-muted-foreground")}>{t("notFound")}</div>;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale: l, slug } = await params;
+  const locale = l as Locale;
+  const player = await getPlayer(slug);
+  if (!player) return {};
+  const t = await getTranslations({ locale, namespace: "seo.player" });
+  const name = localName(player, locale);
+  const money = earnings(player, locale);
+  return pageMetadata({
+    locale,
+    path: `/players/${slug}`,
+    title: t("title", { name }),
+    description: money ? t("description", { name, ...money }) : t("descriptionShort", { name }),
+    type: "profile",
+    image: player.photoUrl ? { url: absolute(player.photoUrl), alt: name } : undefined,
+  });
+}
 
-  const rank = rankByEarnings(players ?? []).findIndex((p) => p.slug === player.slug) + 1;
-  const results = [...player.results].sort((a, b) => (b.date ? Date.parse(b.date) : 0) - (a.date ? Date.parse(a.date) : 0));
-  const visibleResults = showAll ? results : results.slice(0, RESULTS_PREVIEW);
-  const best = bestResult(player.results);
-  const posts = player.posts.map((p) => toPost(p, player));
-  const latestGroup = groups[0];
+export default async function PlayerPage({ params }: Props) {
+  const { locale: l, slug } = await params;
+  const locale = l as Locale;
+  const player = await getPlayer(slug);
+  if (player === null) notFound();
+
+  const qc = makeQueryClient();
+  if (player) seedPlayer(qc, slug, player);
+  // The rank in the header comes from the full list. Stories stay client-side: they are grouped
+  // by the viewer's time zone, which the server does not know.
+  await qc.prefetchQuery(playersQuery(revalidate(300)));
+
+  const nav = await getTranslations({ locale, namespace: "nav" });
+  const url = absoluteUrl(`/players/${slug}`, locale);
 
   return (
-    <div className={cn(PAGE, "pb-16")}>
-      <ProfileHeader
-        player={player}
-        rank={rank}
-        storyCount={latestGroup?.stories.length ?? 0}
-        storiesSeen={latestGroup?.seen ?? true}
-        onOpenStories={() => setViewer({ groups, start: 0 })}
-      />
-
-      {groups.length > 0 && (
-        <div className="mx-auto mt-7 max-w-[960px] md:mt-9">
-          <StoryRail labels="day" groups={groups} onOpen={(start) => setViewer({ groups, start })} />
-        </div>
-      )}
-
-      <UnderlineTabs
-        className="mx-auto mt-6 max-w-[960px] md:mt-7"
-        value={tab}
-        onChange={setTab}
-        items={[
-          { value: "posts", label: t("posts"), count: player.postsCount ?? player.posts.length },
-          { value: "results", label: t("results"), count: results.length },
-          { value: "stats", label: t("stats") },
-        ]}
-      />
-
-      <div className="mx-auto max-w-[960px] pt-1.5">
-        {tab === "posts" &&
-          (player.posts.length ? (
-            <div className="-mx-4 grid grid-cols-3 gap-0.5 md:mx-0 md:gap-1.5">
-              {player.posts.map((post, i) => (
-                <PostGridTile key={post.id} post={post} onClick={() => setOpenPost(i)} />
-              ))}
-            </div>
-          ) : (
-            <p className="py-16 text-center text-muted-foreground">{t("noPosts")}</p>
-          ))}
-
-        {tab === "results" &&
-          (results.length ? (
-            <Tile className="mt-4">
-              <div className="hidden grid-cols-[120px_1fr_70px_140px] gap-4 border-b border-ink/7 px-5 py-3 md:grid">
-                {(["date", "tournament", "place", "prize"] as const).map((k, i) => (
-                  <span key={k} className={cn("eyebrow tracking-[0.12em]", i === 2 && "text-center", i === 3 && "text-right")}>
-                    {t(k)}
-                  </span>
-                ))}
-              </div>
-              {visibleResults.map((r) => (
-                <ResultRow key={r.id} result={r} locale={locale} />
-              ))}
-              {results.length > RESULTS_PREVIEW && !showAll && (
-                <button
-                  type="button"
-                  onClick={() => setShowAll(true)}
-                  className="w-full cursor-pointer py-4 text-center text-[13px] font-semibold text-brand"
-                >
-                  {t("showAll", { count: results.length })}
-                </button>
-              )}
-            </Tile>
-          ) : (
-            <p className="py-16 text-center text-muted-foreground">{t("noResults")}</p>
-          ))}
-
-        {tab === "stats" && (
-          <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_360px]">
-            <div className="grid grid-cols-2 gap-2.5 md:gap-4">
-              <StatTile
-                tone="accent"
-                label={t("earnings")}
-                value={player.totalLive != null ? formatMoney(player.totalLive, "USD", locale) : "—"}
-                sub={rank > 0 ? t("rank", { rank }) : undefined}
-              />
-              <StatTile
-                label={t("best")}
-                value={best?.prize != null ? formatMoney(best.prize, best.currency ?? "USD", locale) : "—"}
-                sub={best?.tournamentName ?? undefined}
-              />
-              <StatTile label={t("cashes")} value={String(player.results.length)} />
-              {player.titles != null ? (
-                <StatTile label={t("titles")} value={String(player.titles)} sub={t("finalsSub", { count: finalTables(player.results) })} />
-              ) : (
-                <StatTile label={t("finals")} value={String(finalTables(player.results))} />
-              )}
-            </div>
-            {results.length > 0 && (
-              <Tile className="p-5">
-                <EarningsChart results={player.results} locale={locale} label={t("byYear")} />
-              </Tile>
-            )}
-          </div>
-        )}
-      </div>
-
-      {openPost !== null && posts[openPost] && (
-        <PostModal
-          post={posts[openPost]}
-          onClose={() => setOpenPost(null)}
-          onPrev={openPost > 0 ? () => setOpenPost(openPost - 1) : undefined}
-          onNext={openPost < posts.length - 1 ? () => setOpenPost(openPost + 1) : undefined}
+    <>
+      {player && (
+        <JsonLd
+          data={[
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              name: localName(player, locale),
+              ...(player.nameRu && player.nameRu !== player.nameEn
+                ? { alternateName: locale === "ru" ? player.nameEn : player.nameRu }
+                : {}),
+              ...(player.photoUrl ? { image: absolute(player.photoUrl) } : {}),
+              ...(player.country ? { nationality: { "@type": "Country", name: player.country } } : {}),
+              ...((locale === "ru" && player.bioRu) || player.bio
+                ? { description: metaDescription((locale === "ru" && player.bioRu) || player.bio, 300) }
+                : {}),
+              url,
+              ...(sameAs(player).length ? { sameAs: sameAs(player) } : {}),
+            },
+            breadcrumbList([
+              [nav("home"), absoluteUrl("/", locale)],
+              [nav("players"), absoluteUrl("/players", locale)],
+              [localName(player, locale), url],
+            ]),
+          ]}
         />
       )}
-
-      {viewer && (
-        <StoryViewer groups={viewer.groups} startGroup={viewer.start} onSeen={markSeen} onClose={() => setViewer(null)} />
-      )}
-    </div>
-  );
-}
-
-function ProfileSkeleton() {
-  return (
-    <div className={cn(PAGE, "pb-16")}>
-      <div className="mx-auto flex max-w-[960px] items-center gap-5 pt-6 md:gap-14 md:pt-11">
-        <div className="size-[92px] animate-pulse rounded-full bg-surface-2 md:size-[168px]" />
-        <div className="flex-1 space-y-3">
-          <div className="h-7 w-56 animate-pulse rounded bg-surface-2" />
-          <div className="h-4 w-72 animate-pulse rounded bg-surface-2" />
-          <div className="h-4 w-full max-w-[520px] animate-pulse rounded bg-surface-2" />
-        </div>
-      </div>
-      <div className="mx-auto mt-10 grid max-w-[960px] grid-cols-3 gap-1.5">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="aspect-square animate-pulse rounded-md bg-surface-2" />
-        ))}
-      </div>
-    </div>
+      <HydrationBoundary state={dehydrate(qc)}>
+        <PlayerView slug={slug} />
+      </HydrationBoundary>
+    </>
   );
 }

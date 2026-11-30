@@ -1,4 +1,4 @@
-import type { Festival, Player, PlayerResult, Stream } from "@/types/api";
+import type { Festival, Player, PlayerResult, Post, Stream } from "@/types/api";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -136,6 +136,19 @@ function stripMarkdown(line: string): string {
     .trim();
 }
 
+export const isVideoUrl = (url: string) => /\.(mp4|webm|ogg|mov)(\?|$)/i.test(url);
+
+/** Post body in the page locale: the English translation on /en when there is one, else the original. */
+export function postText(post: Pick<Post, "text" | "textEn">, locale: string): string | null {
+  return (locale === "en" && post.textEn) || post.text;
+}
+
+/** Who the post is from: the player (Russian name on ru), else the media source, else the site. */
+export function postSourceName(post: Pick<Post, "player" | "mediaSource">, locale: string): string {
+  if (post.player) return (locale === "ru" && post.player.nameRu) || post.player.nameEn;
+  return post.mediaSource?.name ?? "PokerLife";
+}
+
 /** A first line longer than this is treated as a paragraph, not a headline. */
 const TITLE_MAX = 90;
 
@@ -161,6 +174,9 @@ export function formatMoney(amount: number, currency = "USD", locale = "ru", com
     style: "currency",
     currency,
     notation: compact ? "compact" : "standard",
+    // Explicit minimum: Node's ICU otherwise pads compact to "$640.0K" while browsers print "$640K",
+    // which breaks hydration of server-rendered pages.
+    minimumFractionDigits: 0,
     maximumFractionDigits: compact ? 1 : 0,
   }).format(amount);
   return locale === "ru" && !compact ? formatted.replace(/,/g, "\u202F") : formatted;

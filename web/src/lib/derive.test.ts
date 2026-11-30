@@ -3,7 +3,7 @@ import {
   rankByEarnings, monthPlayer, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl,
   nextFestival, countdownParts, earningsByYear, finalTables, bestResult,
   groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient,
-  postTitleAndExcerpt, formatMoney, formatCount, formatDateRange, isNavActive, relativeTime,
+  postTitleAndExcerpt, postText, postSourceName, formatMoney, formatCount, formatDateRange, isNavActive, relativeTime,
 } from "./derive";
 import type { Player, Stream, Festival, PlayerResult, TournamentEvent } from "@/types/api";
 
@@ -172,6 +172,8 @@ describe("postTitleAndExcerpt", () => {
 
 describe("format", () => {
   it("formatMoney compact", () => expect(formatMoney(3214800, "USD", "en", true)).toBe("$3.2M"));
+  it("formatMoney compact drops a trailing .0 (same output on server and browser)", () =>
+    expect(formatMoney(640000, "USD", "ru", true)).toBe("$640K"));
   it("formatMoney compact ignores ru locale to match the design", () => expect(formatMoney(3214800, "USD", "ru", true)).toBe("$3.2M"));
   it("formatMoney full ru uses thin spaces and a leading sign", () => expect(formatMoney(1342000, "USD", "ru")).toBe("$1\u202F342\u202F000"));
   it("formatMoney full", () => expect(formatMoney(1342000, "USD", "en")).toBe("$1,342,000"));
@@ -197,4 +199,32 @@ describe("relativeTime", () => {
     expect(relativeTime("2026-11-28T12:00:00Z", now, "ru")).toBe("2 д");
   });
   it("en", () => expect(relativeTime("2026-11-30T09:00:00Z", now, "en")).toBe("3h"));
+});
+
+describe("postText", () => {
+  it("uses the English translation on en", () => {
+    expect(postText({ text: "Привет", textEn: "Hello" }, "en")).toBe("Hello");
+  });
+  it("falls back to the original without a translation", () => {
+    expect(postText({ text: "Привет", textEn: null }, "en")).toBe("Привет");
+    expect(postText({ text: "Привет", textEn: "" }, "en")).toBe("Привет");
+    expect(postText({ text: "Привет" }, "en")).toBe("Привет");
+  });
+  it("keeps the original on ru", () => {
+    expect(postText({ text: "Привет", textEn: "Hello" }, "ru")).toBe("Привет");
+  });
+});
+
+describe("postSourceName", () => {
+  const player = { id: "p", slug: "p", nameEn: "Sergey", nameRu: "Сергей", photoUrl: null };
+  const mediaSource = { id: "m", slug: "m", name: "PokerNews", avatarUrl: null };
+  it("prefers the player, Russian name on ru", () => {
+    expect(postSourceName({ player, mediaSource }, "ru")).toBe("Сергей");
+    expect(postSourceName({ player, mediaSource }, "en")).toBe("Sergey");
+    expect(postSourceName({ player: { ...player, nameRu: null }, mediaSource: null }, "ru")).toBe("Sergey");
+  });
+  it("falls back to the media source, then the site", () => {
+    expect(postSourceName({ player: null, mediaSource }, "ru")).toBe("PokerNews");
+    expect(postSourceName({ player: null, mediaSource: null }, "ru")).toBe("PokerLife");
+  });
 });

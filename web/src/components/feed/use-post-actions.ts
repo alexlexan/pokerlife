@@ -6,7 +6,7 @@ import type { Post } from "@/types/api";
 import { useLike } from "@/hooks/use-like";
 import { useNow } from "@/hooks/use-now";
 import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
-import { postTitleAndExcerpt, relativeTime } from "@/lib/derive";
+import { postSourceName, postText, postTitleAndExcerpt, relativeTime } from "@/lib/derive";
 
 /** Everything a feed card needs: source, texts, category, like/subscribe handlers. */
 export function usePostActions(post: Post) {
@@ -18,11 +18,10 @@ export function usePostActions(post: Post) {
   const { data: subscriptions } = useSubscriptions();
   const { subscribe, unsubscribe } = useToggleSubscription();
 
-  const sourceName = post.player
-    ? (locale === "ru" && post.player.nameRu) || post.player.nameEn
-    : post.mediaSource?.name ?? "PokerLife";
+  const sourceName = postSourceName(post, locale);
   const sourceAvatar = post.player?.photoUrl ?? post.mediaSource?.avatarUrl ?? null;
-  const { title, excerpt } = postTitleAndExcerpt(post.text);
+  const text = postText(post, locale);
+  const { title, excerpt } = postTitleAndExcerpt(text);
   const playerId = post.player?.id;
   const mediaId = post.mediaSource?.id;
   const sub = subscriptions?.find(
@@ -42,6 +41,7 @@ export function usePostActions(post: Post) {
     t,
     sourceName,
     sourceAvatar,
+    text,
     title,
     excerpt,
     preview: post.mediaUrls[0] ?? null,
@@ -58,4 +58,4 @@ export function usePostActions(post: Post) {
   };
 }
 
-export const isVideoUrl = (url: string) => /\.(mp4|webm|ogg|mov)(\?|$)/i.test(url);
+export { isVideoUrl } from "@/lib/derive";

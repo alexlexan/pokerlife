@@ -77,3 +77,41 @@ await writeFile("public/icons/icon-192.png", await png(rounded, 192));
 await writeFile("public/icons/icon-512.png", await png(rounded, 512));
 await writeFile("public/icons/maskable-512.png", await png(maskable, 512));
 console.log("icons written");
+
+// ── Default Open Graph cards (1200×630), one per language ─────────────────────
+const OG = {
+  ru: { line1: "Покерные новости,", line2: "игроки, турниры и стримы" },
+  en: { line1: "Poker news,", line2: "players, tournaments and streams" },
+};
+const k = 7.2; // spade scale
+function ogSvg({ line1, line2 }) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="a" cx="78%" cy="20%" r="70%">
+      <stop offset="0" stop-color="${BRAND}" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="${BRAND}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="b" cx="10%" cy="110%" r="60%">
+      <stop offset="0" stop-color="#FFB020" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FFB020" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+  </defs>
+  <rect width="1200" height="630" fill="${GROUND}"/>
+  <rect width="1200" height="630" fill="url(#a)"/>
+  <rect width="1200" height="630" fill="url(#b)"/>
+  <g transform="translate(860 150) scale(${k})">
+    <g filter="url(#g)" opacity="0.7" fill="${BRAND}" stroke="${BRAND}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SPADE}</g>
+    <g fill="${BRAND}" stroke="${BRAND}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SPADE}</g>
+  </g>
+  <text x="80" y="150" font-family="Arial Black, Helvetica Neue, Arial" font-weight="900" font-size="64" fill="#FFFFFF" letter-spacing="-2">PokerLife</text>
+  <text x="80" y="400" font-family="Helvetica Neue, Arial" font-weight="700" font-size="56" fill="#FFFFFF">${line1}</text>
+  <text x="80" y="470" font-family="Helvetica Neue, Arial" font-weight="700" font-size="56" fill="${BRAND}">${line2}</text>
+  <text x="80" y="560" font-family="Helvetica Neue, Arial" font-size="28" fill="#FFFFFF" fill-opacity="0.55">pokerlife.ru</text>
+</svg>`;
+}
+await mkdir("public/og", { recursive: true });
+for (const [locale, text] of Object.entries(OG)) {
+  await writeFile(`public/og/${locale}.png`, await sharp(Buffer.from(ogSvg(text))).png().toBuffer());
+}
+console.log("og cards written");

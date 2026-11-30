@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Onest, Unbounded } from "next/font/google";
 import "../globals.css";
-import { getMessages } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
+import { JsonLd } from "@/components/seo/json-ld";
+import { OG_LOCALE, SITE_NAME, SITE_URL, absoluteUrl, alternates, type Locale } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { Providers } from "@/components/providers";
@@ -20,14 +22,37 @@ const unbounded = Unbounded({
   weight: ["500", "600", "700"],
 });
 
-export const metadata: Metadata = {
-  title: "PokerLife",
-  description: "The world of professional poker",
-  applicationName: "PokerLife",
-  // Installed on iOS: full-screen, status bar over the dark header.
-  appleWebApp: { capable: true, title: "PokerLife", statusBarStyle: "black-translucent" },
-  formatDetection: { telephone: false },
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const locale = (await params).locale as Locale;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  const description = t("siteDescription");
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: t("siteTitle"), template: `%s | ${SITE_NAME}` },
+    description,
+    applicationName: SITE_NAME,
+    alternates: alternates("/", locale),
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      locale: OG_LOCALE[locale],
+      alternateLocale: routing.locales.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
+      title: t("siteTitle"),
+      description,
+      url: absoluteUrl("/", locale),
+      images: [{ url: `/og/${locale}.png`, width: 1200, height: 630, alt: t("siteTitle") }],
+    },
+    twitter: { card: "summary_large_image", title: t("siteTitle"), description, images: [`/og/${locale}.png`] },
+    robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+      yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION,
+    },
+    // Installed on iOS: full-screen, status bar over the dark header.
+    appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "black-translucent" },
+    formatDetection: { telephone: false },
+  };
+}
 
 export const viewport: Viewport = {
   // The site is dark by default and ignores the OS theme, so one colour.
@@ -57,6 +82,27 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
+        <JsonLd
+          data={[
+            {
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              "@id": `${SITE_URL}/#organization`,
+              name: SITE_NAME,
+              url: SITE_URL,
+              logo: `${SITE_URL}/icons/icon-512.png`,
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              "@id": `${SITE_URL}/#website`,
+              name: SITE_NAME,
+              url: absoluteUrl("/", locale as Locale),
+              inLanguage: locale,
+              publisher: { "@id": `${SITE_URL}/#organization` },
+            },
+          ]}
+        />
         <div aria-hidden className="app-aura" />
         <div aria-hidden className="app-grain" />
         <Providers messages={messages} locale={locale}>

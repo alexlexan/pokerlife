@@ -7,6 +7,7 @@ import type { Post } from "@/types/api";
 import { Avatar } from "@/components/ui/avatar";
 import { useComments } from "@/hooks/use-comments";
 import { cn } from "@/lib/utils";
+import { localePath, type Locale } from "@/lib/seo";
 import { ImageCarousel } from "./image-carousel";
 import { MarkdownText } from "./markdown-text";
 import { isVideoUrl, usePostActions } from "./use-post-actions";
@@ -35,14 +36,70 @@ function useIsDesktop(): boolean {
 }
 
 /** Raw markdown minus its first non-empty line (shown separately as the title). */
-function bodyWithoutTitle(text: string | null): string {
+export function bodyWithoutTitle(text: string | null): string {
   const lines = (text ?? "").split("\n");
   const first = lines.findIndex((l) => l.trim() !== "");
   return first === -1 ? "" : lines.slice(first + 1).join("\n").trim();
 }
 
+/** Module-level so a StrictMode remount (dev) reuses the entry instead of pushing a second one. */
+let pushedPath: string | null = null;
+let owner = 0;
+
+/**
+ * Keeps the address bar on the open post's page (/posts/<slug>, /en/posts/<slug>), Instagram-style:
+ * opening pushes one history entry, prev/next replace it, and closing — by Back, X, Esc or the backdrop —
+ * pops that entry, so history ends up exactly as before the modal opened.
+ * Next.js patches pushState/replaceState: the current route tree is copied into the entry, so the page
+ * underneath stays as it is and only usePathname changes.
+ */
+function usePostUrl(slug: string, onClose: () => void) {
+  const locale = useLocale() as Locale;
+  const url = localePath(`/posts/${slug}`, locale);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    const id = ++owner;
+    if (pushedPath === null || window.location.pathname !== pushedPath) {
+      window.history.pushState(null, "", url);
+      pushedPath = window.location.pathname;
+    }
+    const onPop = () => {
+      // Back already removed our entry.
+      pushedPath = null;
+      onCloseRef.current();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      // Deferred: a StrictMode remount takes ownership in between and keeps the entry.
+      setTimeout(() => {
+        if (owner !== id || pushedPath === null) return;
+        const ours = window.location.pathname === pushedPath;
+        pushedPath = null;
+        // Only pop if the address bar is still ours — a link inside the post may have navigated away.
+        if (ours) window.history.back();
+      }, 0);
+    };
+    // Mount/unmount only: switching posts is handled below with replaceState.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Prev/next: same history entry, new URL — Back still closes the modal in one step.
+  useEffect(() => {
+    if (pushedPath === null || pushedPath === new URL(url, window.location.href).pathname) return;
+    window.history.replaceState(null, "", url);
+    pushedPath = window.location.pathname;
+  }, [url]);
+}
+
 /** Instagram-style post view with comments: two-column overlay on desktop, full-screen sheet on mobile. */
 export function PostModal({ post, onClose, onPrev, onNext }: Props) {
+  usePostUrl(post.slug, onClose);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -78,7 +135,7 @@ function PostView({ post, onClose, onPrev, onNext }: Props) {
   const [showComments, setShowComments] = useState(false);
 
   const total = comments.data?.pages[0]?.total ?? post.commentsCount ?? 0;
-  const body = bodyWithoutTitle(post.text);
+  const body = bodyWithoutTitle(a.text);
   const hasMedia = post.mediaUrls.length > 0;
   const date = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-US", {
     day: "numeric",
@@ -287,7 +344,7 @@ function NavArrow({ side, onClick }: { side: "left" | "right"; onClick: () => vo
 }
 
 /** Single image/video fills the frame; several images become a carousel. */
-function Media({ urls, alt, fill }: { urls: string[]; alt: string; fill?: boolean }) {
+export function Media({ urls, alt, fill }: { urls: string[]; alt: string; fill?: boolean }) {
   const first = urls[0];
   const images = urls.filter((u) => !isVideoUrl(u));
 

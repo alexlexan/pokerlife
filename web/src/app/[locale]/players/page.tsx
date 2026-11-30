@@ -1,74 +1,61 @@
-"use client";
+import type { Metadata } from "next";
+import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
+import { getTranslations } from "next-intl/server";
+import { JsonLd } from "@/components/seo/json-ld";
+import { makeQueryClient } from "@/lib/query-client";
+import { pageMetadata } from "@/lib/page-metadata";
+import { playersQuery, streamsQuery } from "@/lib/queries";
+import { breadcrumbList, localName, revalidate } from "@/lib/server-data";
+import { rankByEarnings } from "@/lib/derive";
+import { absoluteUrl, type Locale } from "@/lib/seo";
+import type { Player } from "@/types/api";
+import { PlayersView } from "./players-view";
 
-import { useMemo, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { usePlayers } from "@/hooks/use-players";
-import { useStreams } from "@/hooks/use-streams";
-import { PlayerTile } from "@/components/players/player-tile";
-import { PageHeading } from "@/components/ui/page-heading";
-import { SearchField } from "@/components/ui/search-field";
-import { SegmentedTabs } from "@/components/ui/segmented-tabs";
-import { livePlayerSlugs, rankByEarnings } from "@/lib/derive";
-import { PAGE } from "@/lib/ui";
-import { cn } from "@/lib/utils";
+type Props = { params: Promise<{ locale: string }> };
 
-type Tab = "all" | "live";
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = (await params).locale as Locale;
+  const t = await getTranslations({ locale, namespace: "seo.players" });
+  return pageMetadata({ locale, path: "/players", title: t("title"), description: t("description") });
+}
 
-export default function PlayersPage() {
-  const t = useTranslations("players");
-  const locale = useLocale();
-  const { data: players, isLoading } = usePlayers();
-  const { data: streams } = useStreams();
-  const [search, setSearch] = useState("");
-  const [tab, setTab] = useState<Tab>("all");
-
-  const ranked = useMemo(() => rankByEarnings(players ?? []), [players]);
-  const live = useMemo(() => livePlayerSlugs(streams ?? []), [streams]);
-  const query = search.trim().toLowerCase();
-  const visible = ranked.filter((p) => {
-    if (tab === "live" && !live.has(p.slug)) return false;
-    if (!query) return true;
-    return [p.nameEn, p.nameRu ?? ""].some((n) => n.toLowerCase().includes(query));
-  });
+export default async function PlayersPage({ params }: Props) {
+  const locale = (await params).locale as Locale;
+  const t = await getTranslations({ locale, namespace: "nav" });
+  const qc = makeQueryClient();
+  // prefetchQuery never throws: a failed query is left out and the client retries it.
+  await Promise.all([qc.prefetchQuery(playersQuery(revalidate(300))), qc.prefetchQuery(streamsQuery(revalidate(60)))]);
+  const players = rankByEarnings(qc.getQueryData<Player[]>(playersQuery().queryKey) ?? []);
 
   return (
-    <div className={cn(PAGE, "pb-16")}>
-      <PageHeading
-        eyebrow={t("count", { count: ranked.length })}
-        title={t("title")}
-        aside={<SearchField value={search} onChange={setSearch} placeholder={t("search")} className="md:w-[320px]" />}
-      />
-
-      <SegmentedTabs
-        className="mt-5 md:mt-6"
-        value={tab}
-        onChange={setTab}
-        items={[
-          { value: "all", label: t("all"), count: ranked.length },
-          { value: "live", label: t("live"), count: live.size },
+    <>
+      <JsonLd
+        data={[
+          ...(players.length
+            ? [
+                {
+                  "@context": "https://schema.org",
+                  "@type": "ItemList",
+                  itemListOrder: "https://schema.org/ItemListOrderDescending",
+                  numberOfItems: players.length,
+                  itemListElement: players.map((p, i) => ({
+                    "@type": "ListItem",
+                    position: i + 1,
+                    url: absoluteUrl(`/players/${p.slug}`, locale),
+                    name: localName(p, locale),
+                  })),
+                },
+              ]
+            : []),
+          breadcrumbList([
+            [t("home"), absoluteUrl("/", locale)],
+            [t("players"), absoluteUrl("/players", locale)],
+          ]),
         ]}
       />
-
-      <div className="mt-4 grid grid-cols-2 gap-2.5 md:mt-5 md:gap-4 lg:grid-cols-4">
-        {isLoading
-          ? Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="aspect-[3/4] animate-pulse rounded-[22px] bg-surface-2" />
-            ))
-          : visible.map((p) => (
-              <PlayerTile
-                key={p.id}
-                player={p}
-                rank={ranked.indexOf(p) + 1}
-                live={live.has(p.slug)}
-                locale={locale}
-                liveLabel={t("live")}
-              />
-            ))}
-      </div>
-
-      {!isLoading && visible.length === 0 && (
-        <p className="py-16 text-center text-muted-foreground">{t("empty")}</p>
-      )}
-    </div>
+      <HydrationBoundary state={dehydrate(qc)}>
+        <PlayersView />
+      </HydrationBoundary>
+    </>
   );
 }

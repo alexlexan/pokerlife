@@ -1,78 +1,90 @@
-"use client";
+import type { Metadata } from "next";
+import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
+import { getTranslations } from "next-intl/server";
+import { JsonLd } from "@/components/seo/json-ld";
+import { makeQueryClient } from "@/lib/query-client";
+import { pageMetadata } from "@/lib/page-metadata";
+import { festivalsQuery } from "@/lib/queries";
+import { breadcrumbList, localName, revalidate } from "@/lib/server-data";
+import { festivalMinBuyIn } from "@/lib/derive";
+import { absoluteUrl, type Locale } from "@/lib/seo";
+import type { Festival } from "@/types/api";
+import { EventsView } from "./events-view";
 
-import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { useFestivals } from "@/hooks/use-festivals";
-import { EventTile } from "@/components/events/event-tile";
-import { FeaturedFestival } from "@/components/events/featured-festival";
-import { PageHeading } from "@/components/ui/page-heading";
-import { SegmentedTabs } from "@/components/ui/segmented-tabs";
-import { groupFestivalsByMonth } from "@/lib/derive";
-import { PAGE } from "@/lib/ui";
-import { cn } from "@/lib/utils";
+type Props = { params: Promise<{ locale: string }> };
 
-type Tab = "UPCOMING" | "FINISHED";
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = (await params).locale as Locale;
+  const t = await getTranslations({ locale, namespace: "seo.events" });
+  return pageMetadata({ locale, path: "/events", title: t("title"), description: t("description") });
+}
 
-export default function EventsPage() {
-  const t = useTranslations("events");
-  const locale = useLocale();
-  const [tab, setTab] = useState<Tab>("UPCOMING");
-  const { data: festivals, isLoading } = useFestivals(tab);
-  const { data: upcoming } = useFestivals("UPCOMING");
-  const { data: finished } = useFestivals("FINISHED");
-  const { data: ongoing } = useFestivals("ONGOING");
+/** schema.org Event for a festival; only fields the API actually has. */
+function festivalEvent(f: Festival, locale: Locale, pageUrl: string) {
+  const buyIn = festivalMinBuyIn(f);
+  const address = [f.location, f.country].filter(Boolean).join(", ");
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: localName(f, locale),
+    ...(f.series ? { superEvent: { "@type": "EventSeries", name: f.series } } : {}),
+    startDate: f.startDate,
+    ...(f.endDate ? { endDate: f.endDate } : {}),
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    ...(address
+      ? {
+          location: {
+            "@type": "Place",
+            name: f.location ?? address,
+            address: {
+              "@type": "PostalAddress",
+              ...(f.location ? { addressLocality: f.location } : {}),
+              ...(f.country ? { addressCountry: f.country } : {}),
+            },
+          },
+        }
+      : {}),
+    ...(f.coverUrl ? { image: [f.coverUrl] } : {}),
+    ...(buyIn
+      ? {
+          offers: {
+            "@type": "AggregateOffer",
+            lowPrice: buyIn.amount,
+            priceCurrency: buyIn.currency,
+            url: pageUrl,
+          },
+        }
+      : {}),
+    url: pageUrl,
+  };
+}
 
-  const list = tab === "FINISHED" ? [...(festivals ?? [])].reverse() : festivals ?? [];
-  const groups = groupFestivalsByMonth(list, locale);
-  const featured = tab === "UPCOMING" ? ongoing?.[0] : undefined;
+export default async function EventsPage({ params }: Props) {
+  const locale = (await params).locale as Locale;
+  const t = await getTranslations({ locale, namespace: "nav" });
+  const qc = makeQueryClient();
+  // Same three lists the view reads: the active tab (UPCOMING by default), the tab counts and the featured one.
+  await Promise.all(
+    (["UPCOMING", "FINISHED", "ONGOING"] as const).map((s) => qc.prefetchQuery(festivalsQuery(s, revalidate(60)))),
+  );
+  const upcoming = qc.getQueryData<Festival[]>(festivalsQuery("UPCOMING").queryKey) ?? [];
+  const pageUrl = absoluteUrl("/events", locale);
 
   return (
-    <div className={cn(PAGE, "pb-16")}>
-      <PageHeading
-        eyebrow={t("eyebrow")}
-        title={t("title")}
-        aside={
-          <SegmentedTabs
-            value={tab}
-            onChange={setTab}
-            items={[
-              { value: "UPCOMING", label: t("upcoming"), count: upcoming?.length },
-              { value: "FINISHED", label: t("past"), count: finished?.length },
-            ]}
-          />
-        }
+    <>
+      <JsonLd
+        data={[
+          ...upcoming.filter((f) => f.startDate).map((f) => festivalEvent(f, locale, pageUrl)),
+          breadcrumbList([
+            [t("home"), absoluteUrl("/", locale)],
+            [t("events"), pageUrl],
+          ]),
+        ]}
       />
-
-      {featured && (
-        <div className="mt-6 md:mt-7">
-          <FeaturedFestival festival={featured} locale={locale} />
-        </div>
-      )}
-
-      {isLoading ? (
-        <div className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-[360px] animate-pulse rounded-[22px] bg-surface-2" />
-          ))}
-        </div>
-      ) : groups.length === 0 ? (
-        <p className="py-16 text-center text-muted-foreground">{t("empty")}</p>
-      ) : (
-        groups.map((group) => (
-          <section key={group.key}>
-            <div className="mb-4 mt-9 flex items-center gap-4">
-              <h2 className="text-lg md:text-[22px]">{group.label}</h2>
-              <span className="eyebrow">{t("seriesCount", { count: group.items.length })}</span>
-              <span className="h-px flex-1 bg-ink/9" />
-            </div>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {group.items.map((f) => (
-                <EventTile key={f.id} festival={f} locale={locale} />
-              ))}
-            </div>
-          </section>
-        ))
-      )}
-    </div>
+      <HydrationBoundary state={dehydrate(qc)}>
+        <EventsView />
+      </HydrationBoundary>
+    </>
   );
 }

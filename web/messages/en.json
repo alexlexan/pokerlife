@@ -197,5 +197,29 @@
     },
     "subscribed": "Following",
     "anonymous": "User"
+  },
+  "seo": {
+    "siteTitle": "PokerLife — poker news, players, tournaments and streams",
+    "siteDescription": "Poker news, player profiles and results, tournament and festival schedule, live streams. Live and online poker for recreational players.",
+    "players": {
+      "title": "Poker players — profiles, results and earnings",
+      "description": "Poker player profiles: live and online tournament earnings, best results, final tables and player news."
+    },
+    "events": {
+      "title": "Poker tournaments and festivals — schedule",
+      "description": "Poker festival and tournament calendar: dates, venues, buy-ins and guarantees. EPT, WSOP, Red Dragon and more."
+    },
+    "streams": {
+      "title": "Live poker streams — who is on air now",
+      "description": "Live poker streams on Twitch and YouTube: watch players online right now."
+    },
+    "player": {
+      "title": "{name} — poker player, results and earnings",
+      "description": "{name}: {total} in earnings, best result {best}. Tournament results, stats and player news on PokerLife.",
+      "descriptionShort": "{name}: tournament results, stats and player news on PokerLife."
+    },
+    "post": {
+      "title": "{title}"
+    }
   }
 }

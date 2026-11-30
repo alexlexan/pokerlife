@@ -36,8 +36,11 @@ export interface Post {
   slug: string;
   category: string;
   text: string | null;
+  /** English translation; null until translated */
+  textEn?: string | null;
   mediaUrls: string[];
   createdAt: string;
+  updatedAt?: string;
   likeCount: number;
   likedByMe: boolean;
   commentsCount?: number; // pending API support

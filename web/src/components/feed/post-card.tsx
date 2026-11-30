@@ -7,6 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { FitLines } from "@/components/ui/fit-lines";
 import { cn } from "@/lib/utils";
 import { isVideoUrl, usePostActions } from "./use-post-actions";
+import { PostLink } from "./post-link";
 
 /**
  * Grid card: media on top, glass category, title + excerpt, likes.
@@ -67,7 +68,7 @@ export function PostCard({ post, onExpand }: { post: Post; onExpand: () => void 
           {a.title &&
             (a.excerpt ? (
               <h3 className={cn("shrink-0 text-[19px] leading-tight", media ? "line-clamp-2" : "line-clamp-3")}>
-                {a.title}
+                <PostLink slug={post.slug}>{a.title}</PostLink>
               </h3>
             ) : (
               <FitLines as="h3" base={media ? 2 : 4} className="text-[19px] leading-tight">
@@ -99,7 +100,9 @@ export function PostCard({ post, onExpand }: { post: Post; onExpand: () => void 
               {post.commentsCount}
             </span>
           )}
-          <span className="ml-auto font-semibold text-brand">{a.t("read")}</span>
+          <span className="ml-auto font-semibold text-brand">
+            <PostLink slug={post.slug}>{a.t("read")}</PostLink>
+          </span>
         </footer>
       </div>
     </article>
