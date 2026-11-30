@@ -101,11 +101,52 @@ publisher вызывает `cards publish <id>`: CLI собирает пост �
 
 Все поля необязательные или с default: миграция не ломает существующие данные.
 
-### Notion: база контента (та же, новых баз нет)
+### Notion: «Редакция» (существующая база контента, переорганизованная)
 
-- `Status` (select): `draft`, `found`, `assigned`, `written`, `illustrated`, `approved`, `translated`, `ready` (в очередь на (пере)публикацию), `published`, `review`, `rejected`. Checkbox `Published` больше не используется.
-- Новые свойства: `Flow` (select web/tg/data), `TitleRu`, `TitleEn`, `TextRu`, `TextEn` (rich_text; CLI режет на куски по 2000 символов и склеивает обратно), `SourceUrls` (rich_text, JSON), `ImageUrl` (url), `ImageCredit`, `Players` (rich_text, JSON-массив slug), `Festival` (slug), `Priority` (number), `ReviewReason`, `LockedBy`, `LockedAt` (date), `AgentLog` (rich_text, дописывается строками `ISO-время · агент · действие · причина`), `PostSlug`.
-- Для TG-карточек parser продолжает писать `Text` и создаёт `TextRu` из оригинала (или `TextEn`, если язык оригинала английский).
+Одна база для обоих потоков. Карточки в Notion — это рабочий стол: опубликованные посты живут в БД, поэтому удаление карточки ничего не ломает на сайте, а проверка дублей с опубликованным идёт по `GET /agent/recent` из БД.
+
+**Свойства (только метаданные, чтобы таблица читалась):**
+
+| Свойство | Тип | Что |
+|---|---|---|
+| `Title` | title | Заголовок RU (для TG: первые 80 символов текста) |
+| `Status` | select | `draft`, `found`, `assigned`, `written`, `illustrated`, `approved`, `translated`, `ready`, `published`, `review`, `rejected` |
+| `Flow` | select | `web`, `tg`, `data` |
+| `Category` | select | рубрики сайта |
+| `Players` | multi_select | slug игроков |
+| `Festival` | rich_text | slug серии |
+| `Priority` | number | 1–5 от editor |
+| `Source` | url | главный источник (остальные в теле) |
+| `Image` | url | выбранная картинка (S3) |
+| `ReviewReason` | rich_text | почему `review` или `rejected` |
+| `PostSlug` | rich_text | slug на сайте после публикации |
+| `LockedBy`, `LockedAt` | rich_text, date | блокировка от двойной обработки |
+| TG-поля | rich_text, date | `TgMessageId`, `TgChannelId`, `PlayerSlug`, `MediaSourceSlug`, `MediaUrls`, `TgDate`: parser пишет как сейчас |
+
+Title-свойство `Text` переименовывается в `Title`. Checkbox `Published` удаляется. Старые карточки без секции `## RU` CLI читает по первому абзацу тела.
+
+**Тело страницы (то, что видно, когда открываешь карточку):** блоки под фиксированными заголовками, CLI читает и пишет их по заголовку.
+
+```
+## RU            текст на русском (без лимита 2000: CLI пишет несколькими абзацами)
+## EN            перевод
+## Источники     список ссылок
+## Медиа         картинки (image-блоки) + подпись/кредит
+## Журнал        строки «ISO-время · агент · действие · причина», дописываются в конец
+```
+
+**Виды (views):**
+1. **Нужно моё решение** — `Status = review`, сортировка по дате. Главный вид для тебя.
+2. **Конвейер** — доска (board) по `Status`.
+3. **Опубликовано** — `Status = published`, свежие сверху.
+4. **Отклонено** — `Status = rejected` с `ReviewReason`.
+5. **Telegram** и **Новости** — таблицы с фильтром по `Flow`.
+
+Свойства и варианты select создаёт и проверяет команда `newsroom notion setup` (идемпотентно). Виды публичный API Notion создавать не умеет: их настраиваем один раз руками по списку выше (или агентом через Chrome).
+
+**Чистка:** `newsroom notion cleanup` в конце каждого `/newsroom` удаляет (в корзину Notion, там они хранятся ещё 30 дней) все карточки, у которых `last_edited_time` старше 7 дней, в любом статусе. Срок задаётся `NOTION_RETENTION_DAYS` (по умолчанию 7). В сводке запуска пишется, сколько удалено.
+
+**Лимиты Notion:** CLI ограничивает себя до ~3 запросов в секунду на все параллельные процессы (общий токен-бакет в файле-локе) и повторяет запрос при 429 с учётом `Retry-After`.
 
 ### API агентов: `/agent/*`, только с `x-agent-secret`
 
@@ -128,11 +169,11 @@ publisher вызывает `cards publish <id>`: CLI собирает пост �
 
 Удаляются: `POST /posts/sync` (и `api/src/routes/sync.ts`), `POST /players/scrape`, `POST /players/scrape/results`, `POST /festivals/sync`, `POST /events/sync` вместе со старыми скрейперами. Под `SYNC_SECRET` остаются эндпоинты, которые нужны работающему на сервере parser'у: TG-каналы, stories, streams, config.
 
-`parser/src/notion/client.ts`: `getReadyPosts`, `markAsPublished` и цикл `syncNotionToDB` в `parser/src/index.ts` удаляются. На сервере parser только забирает TG-сообщения в Notion. Чтение карточек со всеми полями (включая `TextEn`) переезжает в CLI.
+`parser/src/notion/client.ts`: `getReadyPosts`, `markAsPublished` и цикл `syncNotionToDB` в `parser/src/index.ts` удаляются. На сервере parser только забирает TG-сообщения в Notion. Чтение карточек переезжает в CLI. `createNotionPost` пишет текст сообщения в тело под `## RU` (или `## EN`, если сообщение на английском), транскрипцию кружков туда же отдельным абзацем, `Flow = tg`, `Status = draft`.
 
 ### CLI `parser/src/newsroom/` (npm-скрипт `newsroom`)
 
-`cards list --status <s> [--flow] [--limit]` · `cards get <id>` · `cards claim <id> --agent <name>` · `cards create --json` · `cards publish <id>` (собирает пост, отправляет в `/agent/posts`, ставит `published` и `PostSlug`) · `posts get|update|hide <slug>` · `cards update <id> --json` (проверяет допустимый переход статуса и дописывает `AgentLog`) · `players index` · `players upsert --json` · `results add <slug> --json` · `festivals sync --json` · `media find` · `media upload <url> [--player] [--festival]` · `media add --json` · `recent [--hours]` · `state get|set <key>`.
+`cards list --status <s> [--flow] [--limit]` · `cards get <id>` · `cards claim <id> --agent <name>` · `cards create --json` · `cards publish <id>` (собирает пост, отправляет в `/agent/posts`, ставит `published` и `PostSlug`) · `posts get|update|hide <slug>` · `cards update <id> --json` (проверяет допустимый переход статуса и дописывает `AgentLog`) · `players index` · `players upsert --json` · `results add <slug> --json` · `festivals sync --json` · `media find` · `media upload <url> [--player] [--festival]` · `media add --json` · `recent [--hours]` · `state get|set <key>` · `notion setup` · `notion cleanup`.
 
 Вывод в JSON, ошибки в stderr с ненулевым кодом. Агенты вызывают CLI через Bash.
 
@@ -164,7 +205,7 @@ parser/src/newsroom/*.ts            # CLI
 
 ## Порядок реализации
 
-1. **Данные:** миграция Prisma, `/agent/*` с `AGENT_SECRET`, Notion-свойства, CLI, удаление `posts/sync`, `syncNotionToDB` и старых скрейперов.
+1. **Данные:** миграция Prisma, `/agent/*` с `AGENT_SECRET`, `newsroom notion setup` и `cleanup`, CLI, удаление `posts/sync`, `syncNotionToDB` и старых скрейперов.
 2. **Агенты:** `guides/*`, `sources/*`, `.claude/agents/*`, `/newsroom`; сначала translator и tg-moderator (работают на уже идущем TG-потоке), потом scout + editor + writer + photo-editor + publisher, последним data-desk.
 
 Каждая часть получает свой план реализации.
