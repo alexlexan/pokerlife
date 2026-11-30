@@ -1,0 +1,180 @@
+import type { Festival, Player, PlayerResult, Stream } from "@/types/api";
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+const lang = (locale: string) => (locale === "ru" ? "ru-RU" : "en-US");
+const ts = (d: string | null) => (d ? Date.parse(d) : NaN);
+
+// ── players ──────────────────────────────────────────────
+export function rankByEarnings(players: Player[]): Player[] {
+  return [...players].sort((a, b) => (b.totalLive ?? -1) - (a.totalLive ?? -1));
+}
+
+// ── streams ──────────────────────────────────────────────
+export function liveStreamsByViewers(streams: Stream[]): Stream[] {
+  return streams.filter((s) => s.isLive).sort((a, b) => (b.viewerCount ?? 0) - (a.viewerCount ?? 0));
+}
+
+export function topLiveStream(streams: Stream[]): Stream | null {
+  return liveStreamsByViewers(streams)[0] ?? null;
+}
+
+export function livePlayerSlugs(streams: Stream[]): Set<string> {
+  return new Set(streams.filter((s) => s.isLive && s.player).map((s) => s.player!.slug));
+}
+
+export function streamUrl(stream: Stream): string {
+  return stream.platform === "YOUTUBE"
+    ? `https://www.youtube.com/channel/${stream.channelId}/live`
+    : `https://twitch.tv/${stream.channelId}`;
+}
+
+// ── festivals / events ───────────────────────────────────
+export function nextFestival(festivals: Festival[], now: number): Festival | null {
+  return (
+    festivals
+      .filter((f) => ts(f.startDate) >= now)
+      .sort((a, b) => ts(a.startDate) - ts(b.startDate))[0] ?? null
+  );
+}
+
+export function countdownParts(target: string | Date, now: number) {
+  const diff = Math.max(0, new Date(target).getTime() - now);
+  return {
+    days: Math.floor(diff / DAY),
+    hours: Math.floor((diff % DAY) / HOUR),
+    minutes: Math.floor((diff % HOUR) / MINUTE),
+  };
+}
+
+export interface MonthGroup {
+  key: string;
+  label: string;
+  items: Festival[];
+}
+
+export function groupFestivalsByMonth(festivals: Festival[], locale: string): MonthGroup[] {
+  const groups = new Map<string, MonthGroup>();
+  for (const f of festivals) {
+    const d = f.startDate ? new Date(f.startDate) : null;
+    const key = d ? `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}` : "tbd";
+    if (!groups.has(key)) {
+      let label = "—";
+      if (d) {
+        label = new Intl.DateTimeFormat(lang(locale), { month: "long", year: "numeric", timeZone: "UTC" })
+          .format(d)
+          .replace(/\s?г\.$/, "");
+        label = label[0].toUpperCase() + label.slice(1);
+      }
+      groups.set(key, { key, label, items: [] });
+    }
+    groups.get(key)!.items.push(f);
+  }
+  return [...groups.values()].sort((a, b) => (a.key === "tbd" ? 1 : b.key === "tbd" ? -1 : a.key.localeCompare(b.key)));
+}
+
+export function festivalMinBuyIn(f: Festival): { amount: number; currency: string } | null {
+  const priced = f.events.filter((e) => e.buyIn != null).sort((a, b) => a.buyIn! - b.buyIn!);
+  return priced[0] ? { amount: priced[0].buyIn!, currency: priced[0].currency ?? "USD" } : null;
+}
+
+export function festivalDayProgress(f: Festival, now: number): { day: number; total: number } | null {
+  const start = ts(f.startDate);
+  const end = ts(f.endDate);
+  if (Number.isNaN(start) || Number.isNaN(end) || now < start || now > end + DAY) return null;
+  return { day: Math.floor((now - start) / DAY) + 1, total: Math.round((end - start) / DAY) + 1 };
+}
+
+export function slugGradient(slug: string): string {
+  let h = 0;
+  for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const angle = h % 360;
+  const x = 20 + (h % 60);
+  return (
+    `radial-gradient(120% 90% at ${x}% 0%, color-mix(in srgb, var(--live) 45%, transparent), transparent 60%), ` +
+    `linear-gradient(${angle}deg, color-mix(in srgb, var(--accent-brand) 70%, #0A0910), #0A0910)`
+  );
+}
+
+// ── results ──────────────────────────────────────────────
+export function earningsByYear(results: PlayerResult[]): { year: number; total: number }[] {
+  const byYear = new Map<number, number>();
+  for (const r of results) {
+    if (!r.date) continue;
+    const year = new Date(r.date).getUTCFullYear();
+    byYear.set(year, (byYear.get(year) ?? 0) + (r.prize ?? 0));
+  }
+  return [...byYear.entries()].sort(([a], [b]) => a - b).map(([year, total]) => ({ year, total }));
+}
+
+export function finalTables(results: PlayerResult[]): number {
+  return results.filter((r) => r.position != null && r.position >= 1 && r.position <= 9).length;
+}
+
+export function bestResult(results: PlayerResult[]): PlayerResult | null {
+  return results.reduce<PlayerResult | null>((best, r) => ((r.prize ?? 0) > (best?.prize ?? 0) ? r : best), null);
+}
+
+// ── posts ────────────────────────────────────────────────
+function stripMarkdown(line: string): string {
+  return line
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^#{1,6}\s+/, "")
+    .replace(/^>\s?/, "")
+    .replace(/^[-*+]\s+/, "")
+    .replace(/[*_`~]/g, "")
+    .trim();
+}
+
+export function postTitleAndExcerpt(text: string | null): { title: string; excerpt: string } {
+  const lines = (text ?? "").split("\n").map(stripMarkdown).filter(Boolean);
+  return { title: lines[0] ?? "", excerpt: lines.slice(1).join(" ") };
+}
+
+// ── formatting ───────────────────────────────────────────
+export function formatMoney(amount: number, currency = "USD", locale = "ru", compact = false): string {
+  return new Intl.NumberFormat(lang(locale), {
+    style: "currency",
+    currency,
+    notation: compact ? "compact" : "standard",
+    maximumFractionDigits: compact ? 1 : 0,
+  }).format(amount);
+}
+
+export function formatCount(n: number, locale = "ru"): string {
+  return new Intl.NumberFormat(lang(locale)).format(n);
+}
+
+export function formatDateRange(start: string | null, end: string | null, locale: string): string {
+  if (!start) return "";
+  const s = new Date(start);
+  const dayMonth = (d: Date) =>
+    new Intl.DateTimeFormat(lang(locale), { day: "numeric", month: "short", timeZone: "UTC" }).format(d).replace(".", "");
+  if (!end) return dayMonth(s);
+  const e = new Date(end);
+  if (s.getUTCMonth() === e.getUTCMonth() && s.getUTCFullYear() === e.getUTCFullYear()) {
+    const month = new Intl.DateTimeFormat(lang(locale), { month: "short", timeZone: "UTC" }).format(s).replace(".", "");
+    return locale === "ru"
+      ? `${s.getUTCDate()}–${e.getUTCDate()} ${month}`
+      : `${month} ${s.getUTCDate()}–${e.getUTCDate()}`;
+  }
+  return `${dayMonth(s)} – ${dayMonth(e)}`;
+}
+
+export function relativeTime(date: string, now: number, locale: string): string {
+  const m = Math.max(0, Math.floor((now - Date.parse(date)) / MINUTE));
+  const ru = locale === "ru";
+  if (m < 60) return ru ? `${m} мин` : `${m}m`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return ru ? `${h} ч` : `${h}h`;
+  const d = Math.floor(h / 24);
+  return ru ? `${d} д` : `${d}d`;
+}
+
+// ── navigation ───────────────────────────────────────────
+export function isNavActive(pathname: string, href: string): boolean {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}

@@ -1,0 +1,176 @@
+import { describe, it, expect } from "vitest";
+import {
+  rankByEarnings, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl,
+  nextFestival, countdownParts, earningsByYear, finalTables, bestResult,
+  groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient,
+  postTitleAndExcerpt, formatMoney, formatCount, formatDateRange, isNavActive, relativeTime,
+} from "./derive";
+import type { Player, Stream, Festival, PlayerResult, TournamentEvent } from "@/types/api";
+
+const player = (o: Partial<Player>): Player => ({
+  id: "p", slug: "p", nameEn: "P", nameRu: null, country: null, flagEmoji: null, photoUrl: null,
+  totalLive: null, totalOnline: null, bestCash: null, tgChannel: null, twitchChannel: null,
+  youtubeChannel: null, hendonmobId: null, ...o,
+});
+const stream = (o: Partial<Stream>): Stream => ({
+  id: "s", channelId: "c", channelName: "c", platform: "TWITCH", isLive: false, title: null,
+  viewerCount: null, thumbnailUrl: null, player: null, ...o,
+});
+const festival = (o: Partial<Festival>): Festival => ({
+  id: "f", slug: "f", nameEn: "F", nameRu: null, series: null, location: null, country: null,
+  startDate: null, endDate: null, status: "UPCOMING", events: [], ...o,
+});
+const result = (o: Partial<PlayerResult>): PlayerResult => ({
+  id: "r", position: null, prize: null, currency: "USD", date: null, country: null,
+  tournamentName: null, seriesName: null, ...o,
+});
+const tEvent = (o: Partial<TournamentEvent>): TournamentEvent => ({
+  id: "e", slug: "e", nameEn: "E", startDate: null, endDate: null, buyIn: null, currency: null,
+  status: "UPCOMING", ...o,
+});
+
+describe("rankByEarnings", () => {
+  it("sorts by totalLive desc, nulls last, without mutating input", () => {
+    const input = [player({ slug: "a", totalLive: 10 }), player({ slug: "b" }), player({ slug: "c", totalLive: 30 })];
+    expect(rankByEarnings(input).map((p) => p.slug)).toEqual(["c", "a", "b"]);
+    expect(input[0].slug).toBe("a");
+  });
+});
+
+describe("streams", () => {
+  const list = [
+    stream({ id: "1", isLive: true, viewerCount: 5 }),
+    stream({ id: "2", isLive: false, viewerCount: 99 }),
+    stream({ id: "3", isLive: true, viewerCount: 50, player: { slug: "vetrov", nameEn: "V", nameRu: null, photoUrl: null, flagEmoji: null } }),
+  ];
+  it("topLiveStream picks the live stream with most viewers", () => {
+    expect(topLiveStream(list)?.id).toBe("3");
+  });
+  it("topLiveStream returns null when nobody is live", () => {
+    expect(topLiveStream([stream({})])).toBeNull();
+  });
+  it("liveStreamsByViewers drops offline and sorts desc", () => {
+    expect(liveStreamsByViewers(list).map((s) => s.id)).toEqual(["3", "1"]);
+  });
+  it("livePlayerSlugs collects slugs of live players", () => {
+    expect([...livePlayerSlugs(list)]).toEqual(["vetrov"]);
+  });
+  it("streamUrl builds platform links", () => {
+    expect(streamUrl(stream({ channelId: "pokerlife" }))).toBe("https://twitch.tv/pokerlife");
+    expect(streamUrl(stream({ platform: "YOUTUBE", channelId: "UC123" }))).toBe("https://www.youtube.com/channel/UC123/live");
+  });
+});
+
+describe("nextFestival", () => {
+  it("returns the soonest festival starting after now", () => {
+    const now = Date.parse("2026-11-30T00:00:00Z");
+    const list = [
+      festival({ slug: "past", startDate: "2026-11-01T00:00:00Z" }),
+      festival({ slug: "later", startDate: "2027-01-09T00:00:00Z" }),
+      festival({ slug: "soon", startDate: "2026-12-04T00:00:00Z" }),
+      festival({ slug: "tbd" }),
+    ];
+    expect(nextFestival(list, now)?.slug).toBe("soon");
+  });
+});
+
+describe("countdownParts", () => {
+  it("splits remaining time into days, hours, minutes", () => {
+    expect(countdownParts("2026-12-04T14:22:30Z", Date.parse("2026-12-01T00:00:00Z"))).toEqual({ days: 3, hours: 14, minutes: 22 });
+  });
+  it("clamps to zero in the past", () => {
+    expect(countdownParts("2020-01-01T00:00:00Z", Date.parse("2026-01-01T00:00:00Z"))).toEqual({ days: 0, hours: 0, minutes: 0 });
+  });
+});
+
+describe("results", () => {
+  const rs = [
+    result({ id: "a", date: "2024-05-01", prize: 100, position: 12 }),
+    result({ id: "b", date: "2026-11-12", prize: 1000, position: 1 }),
+    result({ id: "c", date: "2026-02-01", prize: 50, position: 9 }),
+    result({ id: "d", date: null, prize: 999 }),
+  ];
+  it("earningsByYear sums prizes per year ascending and skips undated", () => {
+    expect(earningsByYear(rs)).toEqual([{ year: 2024, total: 100 }, { year: 2026, total: 1050 }]);
+  });
+  it("finalTables counts positions 1..9", () => {
+    expect(finalTables(rs)).toBe(2);
+  });
+  it("bestResult returns the largest prize", () => {
+    expect(bestResult(rs)?.id).toBe("b");
+    expect(bestResult([])).toBeNull();
+  });
+});
+
+describe("festivals", () => {
+  it("groupFestivalsByMonth keeps input order inside month groups", () => {
+    const groups = groupFestivalsByMonth(
+      [festival({ slug: "a", startDate: "2026-12-04" }), festival({ slug: "b", startDate: "2026-12-18" }), festival({ slug: "c", startDate: "2027-01-09" })],
+      "en",
+    );
+    expect(groups.map((g) => [g.label, g.items.map((f) => f.slug)])).toEqual([
+      ["December 2026", ["a", "b"]],
+      ["January 2027", ["c"]],
+    ]);
+  });
+  it("groupFestivalsByMonth capitalizes ru month and drops the year suffix", () => {
+    expect(groupFestivalsByMonth([festival({ startDate: "2026-12-04" })], "ru")[0].label).toBe("Декабрь 2026");
+  });
+  it("festivalMinBuyIn picks the cheapest event with a buy-in", () => {
+    const f = festival({ events: [tEvent({ buyIn: 5300, currency: "EUR" }), tEvent({ buyIn: 1100, currency: "EUR" }), tEvent({})] });
+    expect(festivalMinBuyIn(f)).toEqual({ amount: 1100, currency: "EUR" });
+    expect(festivalMinBuyIn(festival({}))).toBeNull();
+  });
+  it("festivalDayProgress returns the current day out of total", () => {
+    const f = festival({ startDate: "2026-11-25T00:00:00Z", endDate: "2026-12-05T00:00:00Z" });
+    expect(festivalDayProgress(f, Date.parse("2026-11-30T12:00:00Z"))).toEqual({ day: 6, total: 11 });
+    expect(festivalDayProgress(festival({}), Date.now())).toBeNull();
+  });
+});
+
+describe("slugGradient", () => {
+  it("is deterministic, slug-specific and uses brand tokens", () => {
+    expect(slugGradient("ept-prague")).toBe(slugGradient("ept-prague"));
+    expect(slugGradient("ept-prague")).toContain("var(--accent-brand)");
+    expect(slugGradient("a")).not.toBe(slugGradient("b"));
+  });
+});
+
+describe("postTitleAndExcerpt", () => {
+  it("uses the first line as title and strips markdown", () => {
+    expect(postTitleAndExcerpt("## **Как я сыграл AK**\n\nЧетыре стола до [денег](https://x.y).\nСтек 18 бб")).toEqual({
+      title: "Как я сыграл AK",
+      excerpt: "Четыре стола до денег. Стек 18 бб",
+    });
+  });
+  it("handles empty text", () => {
+    expect(postTitleAndExcerpt(null)).toEqual({ title: "", excerpt: "" });
+  });
+});
+
+describe("format", () => {
+  it("formatMoney compact", () => expect(formatMoney(3214800, "USD", "en", true)).toBe("$3.2M"));
+  it("formatMoney full", () => expect(formatMoney(1342000, "USD", "en")).toBe("$1,342,000"));
+  it("formatCount", () => expect(formatCount(2418, "en")).toBe("2,418"));
+  it("formatDateRange same month en", () => expect(formatDateRange("2026-12-04", "2026-12-14", "en")).toBe("Dec 4–14"));
+  it("formatDateRange same month ru", () => expect(formatDateRange("2026-12-04", "2026-12-14", "ru")).toBe("4–14 дек"));
+  it("formatDateRange across months", () => expect(formatDateRange("2026-11-25", "2026-12-05", "en")).toBe("Nov 25 – Dec 5"));
+});
+
+describe("isNavActive", () => {
+  it("home matches only the root", () => {
+    expect(isNavActive("/", "/")).toBe(true);
+    expect(isNavActive("/players", "/")).toBe(false);
+  });
+  it("sections match nested paths", () => expect(isNavActive("/players/vetrov", "/players")).toBe(true));
+});
+
+describe("relativeTime", () => {
+  const now = Date.parse("2026-11-30T12:00:00Z");
+  it("ru", () => {
+    expect(relativeTime("2026-11-30T11:45:00Z", now, "ru")).toBe("15 мин");
+    expect(relativeTime("2026-11-30T09:00:00Z", now, "ru")).toBe("3 ч");
+    expect(relativeTime("2026-11-28T12:00:00Z", now, "ru")).toBe("2 д");
+  });
+  it("en", () => expect(relativeTime("2026-11-30T09:00:00Z", now, "en")).toBe("3h"));
+});
