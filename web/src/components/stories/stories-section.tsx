@@ -16,30 +16,16 @@ export function StoriesSection() {
   if (!stories?.length) return null;
 
   return (
-    <section className="border-y border-border py-5">
-      <div className="container mx-auto px-4">
-        {/* Badge header */}
-        <div className="mb-4 flex items-center gap-2">
-          <div className="h-5 w-0.5 shrink-0 rounded-sm bg-primary" />
-          <span className="text-[11px] font-semibold uppercase tracking-[2px] text-primary">
-            Истории
-          </span>
-        </div>
-
-        {/* Stories row */}
-        <div
-          className="flex gap-3 overflow-x-auto"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {stories.map((story, i) => (
-            <StoryCard
-              key={story.id}
-              story={story}
-              onClick={() => setViewerIndex(i)}
-              isNew={now - new Date(story.date).getTime() < TWO_DAYS_MS}
-            />
-          ))}
-        </div>
+    <section className="pb-2 pt-5 md:pt-6">
+      <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 md:mx-0 md:gap-[18px] md:px-0">
+        {stories.map((story, i) => (
+          <StoryCard
+            key={story.id}
+            story={story}
+            onClick={() => setViewerIndex(i)}
+            isNew={now - new Date(story.date).getTime() < TWO_DAYS_MS}
+          />
+        ))}
       </div>
 
       {viewerIndex !== null && (
@@ -66,23 +52,14 @@ export function StoriesSection() {
 
 function StoriesSkeleton() {
   return (
-    <section className="border-y border-border py-5">
-      <div className="container mx-auto px-4">
-        <div className="mb-4 flex items-center gap-2">
-          <div className="h-5 w-0.5 animate-pulse rounded-sm bg-muted" />
-          <div className="h-3 w-16 animate-pulse rounded bg-muted" />
-        </div>
-        <div
-          className="flex gap-3 overflow-x-auto"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="flex shrink-0 flex-col items-center gap-1.5">
-              <div className="h-[72px] w-[72px] animate-pulse rounded-full bg-muted" />
-              <div className="h-2.5 w-12 animate-pulse rounded bg-muted" />
-            </div>
-          ))}
-        </div>
+    <section className="pb-2 pt-5 md:pt-6">
+      <div className="no-scrollbar flex gap-3 overflow-x-auto md:gap-[18px]">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="flex shrink-0 flex-col items-center gap-2">
+            <div className="size-[72px] animate-pulse rounded-full bg-surface-2" />
+            <div className="h-2.5 w-12 animate-pulse rounded bg-surface-2" />
+          </div>
+        ))}
       </div>
     </section>
   );
