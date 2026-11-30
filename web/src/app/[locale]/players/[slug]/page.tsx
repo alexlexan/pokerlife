@@ -12,7 +12,7 @@ import { GlassPill } from "@/components/ui/glass-pill";
 import { SubscribeButton } from "@/components/players/subscribe-button";
 import { ResultRow } from "@/components/players/result-row";
 import { EarningsChart } from "@/components/players/earnings-chart";
-import { bestResult, finalTables, formatMoney, postTitleAndExcerpt, rankByEarnings } from "@/lib/derive";
+import { bestResult, finalTables, formatMoney, postTitleAndExcerpt, rankByEarnings, slugGradient } from "@/lib/derive";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -58,8 +58,10 @@ export default function PlayerPage({ params }: { params: Promise<{ slug: string 
       {/* Cover */}
       <Tile className="grid md:h-[340px] md:grid-cols-[1fr_440px]">
         <div className="relative h-[300px] md:order-2 md:h-auto">
-          {player.photoUrl && (
+          {player.photoUrl ? (
             <Image src={player.photoUrl} alt={name} fill sizes="(min-width: 768px) 440px, 100vw" unoptimized className="object-cover" />
+          ) : (
+            <div className="absolute inset-0" style={{ background: slugGradient(player.slug) }} />
           )}
           <div className="absolute inset-0 bg-[linear-gradient(0deg,var(--surface),transparent_55%)] md:bg-[linear-gradient(90deg,var(--surface)_0%,transparent_35%),linear-gradient(0deg,rgb(10_9_16/0.7),transparent_45%)]" />
           {liveStream && (

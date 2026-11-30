@@ -161,6 +161,8 @@ describe("postTitleAndExcerpt", () => {
 
 describe("format", () => {
   it("formatMoney compact", () => expect(formatMoney(3214800, "USD", "en", true)).toBe("$3.2M"));
+  it("formatMoney compact ignores ru locale to match the design", () => expect(formatMoney(3214800, "USD", "ru", true)).toBe("$3.2M"));
+  it("formatMoney full ru uses thin spaces and a leading sign", () => expect(formatMoney(1342000, "USD", "ru")).toBe("$1\u202F342\u202F000"));
   it("formatMoney full", () => expect(formatMoney(1342000, "USD", "en")).toBe("$1,342,000"));
   it("formatCount", () => expect(formatCount(2418, "en")).toBe("2,418"));
   it("formatDateRange same month en", () => expect(formatDateRange("2026-12-04", "2026-12-14", "en")).toBe("Dec 4–14"));

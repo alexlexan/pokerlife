@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import type { Player } from "@/types/api";
 import { GlassPill } from "@/components/ui/glass-pill";
-import { formatMoney } from "@/lib/derive";
+import { formatMoney, slugGradient } from "@/lib/derive";
 import { SubscribeButton } from "./subscribe-button";
 
 export function PlayerTile({
@@ -28,7 +28,12 @@ export function PlayerTile({
         {player.photoUrl ? (
           <Image src={player.photoUrl} alt={name} fill sizes="(min-width: 1024px) 300px, 50vw" unoptimized className="object-cover" />
         ) : (
-          <div className="num absolute inset-0 grid place-items-center text-5xl text-muted-foreground">{name[0]}</div>
+          <div
+            className="num absolute inset-0 grid place-items-center text-6xl text-white/85"
+            style={{ background: slugGradient(player.slug) }}
+          >
+            {name[0]}
+          </div>
         )}
         <div className="absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-surface to-transparent" />
         <GlassPill className="num absolute left-3 top-3 px-2.5 py-1 text-xs">#{rank}</GlassPill>

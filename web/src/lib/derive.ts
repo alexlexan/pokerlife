@@ -143,12 +143,14 @@ export function postTitleAndExcerpt(text: string | null): { title: string; excer
 
 // ── formatting ───────────────────────────────────────────
 export function formatMoney(amount: number, currency = "USD", locale = "ru", compact = false): string {
-  return new Intl.NumberFormat(lang(locale), {
+  // Design keeps the currency sign in front in every locale: "$3.2M", "$1 342 000" (ru) / "$1,342,000" (en).
+  const formatted = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
     notation: compact ? "compact" : "standard",
     maximumFractionDigits: compact ? 1 : 0,
   }).format(amount);
+  return locale === "ru" && !compact ? formatted.replace(/,/g, "\u202F") : formatted;
 }
 
 export function formatCount(n: number, locale = "ru"): string {

@@ -10,7 +10,7 @@ import { LiveTile } from "@/components/streams/live-tile";
 import { Tile } from "@/components/ui/tile";
 import { MonthPlayerTile } from "./month-player-tile";
 import { NextEventTile } from "./next-event-tile";
-import { monthPlayer, nextFestival, topLiveStream } from "@/lib/derive";
+import { monthPlayer, nextFestival, slugGradient, topLiveStream } from "@/lib/derive";
 
 export function HomeBento() {
   const t = useTranslations("home");
@@ -32,9 +32,12 @@ export function HomeBento() {
         ) : live ? (
           <LiveTile stream={live} size="lg" className="h-full" />
         ) : (
-          <Tile className="flex h-full flex-col items-center justify-center gap-3 text-center">
-            <p className="text-muted-foreground">{t("noLive")}</p>
-            <Link href="/streams" className="text-sm font-semibold text-brand">
+          <Tile
+            className="flex h-full flex-col justify-end gap-3 p-6 text-white md:p-8"
+            style={{ background: slugGradient("pokerlife") }}
+          >
+            <h2 className="max-w-[520px] text-2xl leading-tight md:text-[34px]">{t("noLive")}</h2>
+            <Link href="/streams" className="text-sm font-semibold text-white/80 hover:text-white">
               {t("allStreams")}
             </Link>
           </Tile>

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useNow } from "@/hooks/use-now";
+import { cn } from "@/lib/utils";
 import type { Festival } from "@/types/api";
 import { Tile } from "@/components/ui/tile";
 import { LiveBadge } from "@/components/ui/live-badge";
@@ -45,14 +46,23 @@ export function FeaturedFestival({ festival, locale }: { festival: Festival; loc
         {festival.location && <span className="eyebrow">{festival.location}</span>}
         <h2 className="mt-2.5 text-2xl leading-tight md:text-[34px]">{name}</h2>
         <div className="mt-5 grid grid-cols-3 gap-4 md:mt-auto">
-          {stats.map(([label, value, accent]) => (
-            <div key={label} className="min-w-0">
-              <div className="eyebrow tracking-[0.1em]">{label}</div>
-              <div className={accent ? "num mt-1.5 truncate text-lg text-brand md:text-[26px]" : "num mt-1.5 truncate text-lg md:text-[26px]"}>
-                {value}
+          {stats.map(([label, value, accent], i) => {
+            const isDates = !hasLiveStats && i === 2;
+            return (
+              <div key={label} className="min-w-0">
+                <div className="eyebrow tracking-[0.1em]">{label}</div>
+                <div
+                  className={cn(
+                    "num mt-1.5 text-lg",
+                    isDates ? "md:pt-1.5 md:text-base" : "truncate md:text-[26px]",
+                    accent && "text-brand",
+                  )}
+                >
+                  {value}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
         <Link
           href="/streams"
