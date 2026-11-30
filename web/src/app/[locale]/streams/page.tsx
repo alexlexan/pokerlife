@@ -1,70 +1,68 @@
 "use client";
 
-import { useTranslations, useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useStreams } from "@/hooks/use-streams";
-import { StreamCard } from "@/components/stream-card";
+import { LiveTile } from "@/components/streams/live-tile";
+import { PageHeading } from "@/components/ui/page-heading";
+import { LiveDot } from "@/components/ui/live-badge";
+import { Tile } from "@/components/ui/tile";
+import { formatCount, liveStreamsByViewers } from "@/lib/derive";
+import { PAGE } from "@/lib/ui";
+import { cn } from "@/lib/utils";
+
+const GRID = "grid grid-cols-2 auto-rows-[220px] gap-2.5 md:gap-4 lg:grid-cols-3 lg:auto-rows-[250px]";
 
 export default function StreamsPage() {
   const t = useTranslations("streams");
   const locale = useLocale();
-  const { data: streams, isLoading } = useStreams();
-
-  const live = streams?.filter((s) => s.isLive) ?? [];
-  const offline = streams?.filter((s) => !s.isLive) ?? [];
+  const { data, isLoading } = useStreams();
+  const live = liveStreamsByViewers(data ?? []);
+  const watching = live.reduce((sum, s) => sum + (s.viewerCount ?? 0), 0);
 
   return (
-    <div className="container mx-auto px-4 py-12">
-      <div className="mb-10">
-        <h1 className="text-4xl font-bold">{t("title")}</h1>
-        <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
-      </div>
+    <div className={cn(PAGE, "pb-16")}>
+      <PageHeading
+        eyebrow={
+          <>
+            <LiveDot />
+            {t("liveCount", { count: live.length })}
+          </>
+        }
+        title={t("title")}
+        aside={
+          watching > 0 && (
+            <span className="text-sm text-muted-foreground">
+              {t("totalWatching")} <b className="num text-base text-foreground">{formatCount(watching, locale)}</b>
+            </span>
+          )
+        }
+      />
 
-      {/* Live now */}
-      <div className="mb-10">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <span className="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-          {t("live")}
-        </h2>
-
+      <div className="mt-7">
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="rounded-xl border bg-card overflow-hidden animate-pulse">
-                <div className="aspect-video bg-muted" />
-                <div className="p-3 flex gap-2 items-center">
-                  <div className="w-8 h-8 rounded-full bg-muted shrink-0" />
-                  <div className="flex-1 flex flex-col gap-1.5">
-                    <div className="h-3 w-28 rounded bg-muted" />
-                    <div className="h-2.5 w-20 rounded bg-muted" />
-                  </div>
-                </div>
-              </div>
+          <div className={GRID}>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div
+                key={i}
+                className={cn("animate-pulse rounded-[22px] bg-surface-2", i === 0 && "col-span-2 lg:row-span-2")}
+              />
             ))}
           </div>
         ) : live.length === 0 ? (
-          <p className="text-muted-foreground text-sm py-4">
-            {locale === "ru" ? "Никто сейчас не стримит" : "Nobody is live right now"}
-          </p>
+          <Tile className="px-6 py-16 text-center text-muted-foreground">{t("empty")}</Tile>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {live.map((stream) => (
-              <StreamCard key={stream.id} stream={stream} locale={locale} />
+          <div className={GRID}>
+            {live.map((stream, i) => (
+              <LiveTile
+                key={stream.id}
+                stream={stream}
+                size={i === 0 ? "lg" : "md"}
+                className={i === 0 ? "col-span-2 lg:row-span-2" : undefined}
+              />
             ))}
           </div>
         )}
       </div>
-
-      {/* All streamers */}
-      {!isLoading && offline.length > 0 && (
-        <div>
-          <h2 className="text-lg font-semibold mb-4">{t("schedule")}</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {offline.map((stream) => (
-              <StreamCard key={stream.id} stream={stream} locale={locale} />
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
