@@ -1,0 +1,160 @@
+# Редакция PokerLife: AI-агенты
+
+Дата: 2026-11-30
+Статус: дизайн согласован в брейншторме, ждёт ревью спеки
+Схема для просмотра: https://claude.ai/artifact/FGooBLESKUz8rrhBjc4MjF
+
+## Цель
+
+Система отдельных агентов, которая сама наполняет сайт: находит новости, переписывает их в нашем тоне, подбирает картинки, модерирует Telegram игроков, переводит RU↔EN, ведёт календарь серий и статистику игроков и публикует. Каждый агент отвечает за одну задачу, и его правила можно править отдельно от остальных.
+
+## Ключевые решения
+
+| Решение | Выбор |
+|---|---|
+| Где работают | Локально в Claude Code: субагенты `.claude/agents/*.md` и команда-оркестратор `/newsroom` |
+| Запуск | Вручную `/newsroom [этап]`, при желании `/loop 30m /newsroom` |
+| Доступ к сайтам | **Только Chrome** (claude-in-chrome MCP). Никаких WebFetch и curl для чтения сайтов |
+| Доступ к Notion и API | Только через свой CLI `parser/src/newsroom/` со строгими полями и статусами |
+| Публикация | Полностью автономно. Сомнительное уходит в `review` |
+| Связь агентов | Конвейер через статусы карточек в Notion: агент берёт карточки в своём входном статусе и переводит в следующий |
+| Картинки в S3 | Агент находит картинку в Chrome и отдаёт прямой URL; `media upload <url>` скачивает файл и кладёт в S3 |
+| Игроки поста | Несколько игроков на пост (таблица `PostPlayer`) |
+| Hendon Mob | По договорённости с владельцем. Берём только нужное (см. «Охват»), без массовой выгрузки |
+| Старые скрейперы | `parser/src/scraper/hendonmob.ts`, `import-events.ts`, `import-local.ts`, `seed.ts`, `scheduler.ts` удаляются, их заменяет data-desk |
+
+## Потоки
+
+**WEB (переписываем):** сайт → `scout` → `found` → `editor` → `assigned` → `writer` → `written` → `photo-editor` → `illustrated` → `translator` → `translated` → `publisher` → `ready` | `review`.
+
+**ДАННЫЕ:** PokerDiscover + Hendon Mob → `data-desk` → API (серии, турниры, игроки, результаты). Поводы для постов (старт серии, крупный кэш нашего игрока) создаются как карточки `found` и идут в WEB-поток через editor.
+
+**TELEGRAM (как написано):** канал → parser (уже работает) → `draft` → `tg-moderator` → `approved` → `translator` → `translated` → `publisher` → `ready` | `review`. Каналы медиа с `MediaSource.mode = REWRITE` tg-moderator отдаёт в WEB-поток как `found`.
+
+`rejected` можно получить у editor, tg-moderator и publisher. Карточка сохраняется с причиной в `AgentLog`.
+
+`ready` подхватывает существующий `syncNotionToDB` (parser на сервере, раз в 5 минут) и отправляет в `POST /posts/sync`. Посты попадают в БД **только** этим путём.
+
+## Агенты
+
+| Агент | Вход → выход | Инструменты | Правила |
+|---|---|---|---|
+| `scout` ×N | конфиг сайта → `found` | Chrome, CLI | Один код, конфиг на сайт в `newsroom/sources/<site>.md`. Берёт только новое (память в `Config` `scout:<site>`). Фильтр по `coverage.md`. Сохраняет заголовок, URL, краткое содержание, og:image, упомянутых игроков (сверка с `players index` по алиасам). Сайт недоступен: запись в журнал, обход продолжается |
+| `data-desk` | PokerDiscover, Hendon Mob → API + `found` | Chrome, CLI | См. «Охват». Раз в день. Сам добавляет активных игроков. Поводы: старт серии из охвата через 7 дней; кэш нашего игрока от $50K или финальный стол |
+| `editor` | все `found` + опубликованное за 72 ч → `assigned` / `rejected` | CLI | Склеивает дубли в одну карточку с несколькими `SourceUrls`. Ставит рубрику, игроков, серию, приоритет. Не больше `MAX_POSTS_PER_RUN` (по умолчанию 10) |
+| `writer` ×N | `assigned` → `written` | Chrome, CLI | Перечитывает первоисточник. Пишет своими словами на RU по `tone.md`. Только факты из источников. Заголовок + текст |
+| `photo-editor` ×N | `written` → `illustrated` | Chrome, CLI | Порядок: картинка из оригинала → медиатека (`media find`) → поиск фото игрока или события в Chrome → генерация (только без лиц реальных людей). Всё найденное: `media upload` + `media add` с источником и тегами |
+| `tg-moderator` ×N | `draft` → `approved` / `rejected` / `review` | CLI | Текст не меняет. Режет по `spam-rules.md`: реклама румов и казино, промокоды, рефералки, репосты, одинаковые посты в разных каналах, пустышки. Ставит рубрику и игроков |
+| `translator` ×N | `illustrated`, `approved` → `translated` | CLI | Оригинал не трогает, пишет второй язык (WEB: RU→EN; TG: в сторону недостающего). Термины по `glossary.md`, имена в форме `nameEn`/`nameRu` из базы |
+| `publisher` | `translated` → `ready` / `review` | CLI | Одинаково строг к WEB и TG. Чеклист: оба языка; картинка (WEB); хотя бы один игрок или серия; нет рекламы; нет дубля с `recent`; факты совпадают с источником (WEB). Любое сомнение даёт `review` с `ReviewReason` |
+
+Параллельно запускаются scout, writer, photo-editor, tg-moderator и translator, не больше 5 одновременно; у каждого агента в Chrome своя вкладка. editor и publisher работают в одном экземпляре, потому что им нужна вся картина.
+
+### Оркестратор `/newsroom`
+
+Этапы по порядку: scout → data (если с прошлого запуска data прошло больше 24 ч) → editor → writer → tg → photo → translate → publish. Аргумент запускает один этап: `/newsroom scout|data|editor|write|tg|photo|translate|publish`. В конце печатает сводку: сколько карточек на каждом статусе, какие сайты не открылись, что ушло в `review`.
+
+## Охват (`newsroom/guides/coverage.md`)
+
+| | Мир | СНГ |
+|---|---|---|
+| Серии | Белый список: Triton (все этапы, вся Азия), WSOP (Las Vegas, Europe, Paradise), EPT, WPT (World Championship и крупные этапы), APT, PokerGO Tour, PGT. Остальные: гарантия ME от $1M или хайроллеры от $25K | **Все серии** |
+| Игроки | Активные любой страны: за 12 месяцев финальный стол или кэш от $100K в серии из белого списка | **Все активные** |
+
+Новость берём, если она про игрока из базы или про серию из охвата. Плюс громкие события: скандалы, рекорды, ТВ-шоу (High Stakes Poker и т. п.).
+
+**Hendon Mob: только это.**
+- Игроки из базы с `hendonmobId`: сводка (заработок, лучший кэш, рейтинги) и новые результаты с последней проверки. Полная история один раз, при добавлении игрока.
+- Фестивали из нашего календаря: победители и места наших игроков после окончания.
+- Поиск `hendonmobId` нового игрока.
+
+**PokerDiscover:** список серий `/series` и вкладка Tournaments у серий из охвата.
+
+## Источники (проверены в Chrome 2026-11-30)
+
+- **RU, берём:** GipsyTeam `/news`, Poker.ru `/novosti-pokera`.
+- **RU, слабые:** sport.ua (покер), PekarStas (рубрика «Обучение»).
+- **EN, берём:** PokerNews, CardPlayer `/poker-news`, Poker.org, Triton `tritonpokerseries.com/news/headlines`.
+- **EN, слабые:** Hendon Mob News, PokerGO News, Pokerfuse.
+- **Отклонены:** Pokeroff, PokerOnlineRus (реклама румов), sports.ru и Championat (разделы заброшены), cardplayer.ru (домен продаётся), HighStakesDB (SEO-мусор).
+- **Недоступны в Chrome:** wsop.com (блок расширения), WPT news (ошибка страницы), PokerStars Live и PokerStrategy (не загружаются). Их новости берём из PokerNews и CardPlayer.
+- Недостающие до 10 RU-источники добираем Telegram-каналами медиа с `mode = REWRITE`.
+
+## Данные
+
+### Prisma
+
+| Модель | Изменения |
+|---|---|
+| `Post` | `origin` enum `TG \| WEB \| DATA` (default TG); `title String?`, `titleEn String?`; `sourceUrls String[]`; `imageCredit String?`; `festivalId String?` и `eventId String?` (relations, SetNull); `players PostPlayer[]`. Slug для WEB/DATA: из `title` транслитом + короткий суффикс; TG оставляем `tg-<channel>-<msg>` |
+| `PostPlayer` 🆕 | `postId`, `playerId`, `@@id([postId, playerId])`, cascade. `Post.playerId` остаётся как «главный» игрок (автор TG-поста) |
+| `MediaAsset` 🆕 | `id`, `url` (S3), `sourceUrl?`, `credit?`, `kind` enum `PHOTO \| GENERATED`, `playerId?`, `festivalId?`, `tags String[]`, `width?`, `height?`, `usedInPostIds String[]`, `createdAt`. Индексы по `playerId`, `festivalId` |
+| `Player` | `aliases String[]`; `region` enum `CIS \| OTHER`; `isActive Boolean @default(true)`; `lastActiveAt DateTime?`; `hmAllTimeRank Int?`, `hmCountryRank Int?`, `gpiRank Int?`; `media MediaAsset[]`; `postLinks PostPlayer[]` |
+| `PlayerResult` | `externalId String? @unique`; связь `eventId` уже есть, начинаем заполнять |
+| `Festival` | `sourceUrl String?`, `hendonmobId String? @unique`, `venue String?`, `tier` enum `WHITELIST \| THRESHOLD \| CIS` |
+| `Event` | `externalId String? @unique`, `gameType String?`, `guarantee Float?`, `flight String?`, `reEntry Boolean?` |
+| `MediaSource` | `mode` enum `VERBATIM \| REWRITE` (default VERBATIM) |
+
+Все поля необязательные или с default: миграция не ломает существующие данные.
+
+### Notion: база контента (та же, новых баз нет)
+
+- `Status` (select): `draft`, `found`, `assigned`, `written`, `illustrated`, `approved`, `translated`, `ready`, `review`, `rejected`. Статус `Published` (checkbox) остаётся отметкой синка.
+- Новые свойства: `Flow` (select web/tg/data), `TitleRu`, `TitleEn`, `TextRu`, `TextEn` (rich_text; CLI режет на куски по 2000 символов и склеивает обратно), `SourceUrls` (rich_text, JSON), `ImageUrl` (url), `ImageCredit`, `Players` (rich_text, JSON-массив slug), `Festival` (slug), `Priority` (number), `ReviewReason`, `LockedBy`, `LockedAt` (date), `AgentLog` (rich_text, дописывается строками `ISO-время · агент · действие · причина`), `PostSlug`.
+- Для TG-карточек parser продолжает писать `Text` и создаёт `TextRu` из оригинала (или `TextEn`, если язык оригинала английский).
+
+### API (всё под `x-sync-secret`)
+
+| Эндпоинт | Что |
+|---|---|
+| `POST /posts/sync` — переделать | Ключ upsert `notionPageId` (для старых TG-постов сначала ищем по TG-slug). Принимает `origin`, `title(En)`, `text(En)`, `sourceUrls`, `imageCredit`, `playerSlugs[]`, `festivalSlug`, `eventSlug`, `published`. `published: false` снимает пост с сайта |
+| `GET /newsroom/recent?hours=72` 🆕 | slug, origin, title, первые 200 символов текста, игроки, sourceUrls, дата |
+| `GET /players/index` 🆕 | slug, nameEn, nameRu, aliases, country, region, isActive, hendonmobId |
+| `POST /players/scrape` — расширить | + aliases, region, ранги, isActive, lastActiveAt |
+| `POST /players/:slug/results` 🆕 | Upsert по `externalId`, ничего не удаляет; `eventSlug` необязателен. Старый `POST /players/scrape/results` удаляется |
+| `POST /festivals/sync` — расширить | + sourceUrl, hendonmobId, venue, tier; события с externalId, gameType, guarantee, flight, reEntry; upsert событий по `externalId` |
+| `GET /media?player=&festival=&tag=` 🆕, `POST /media` 🆕 | Поиск и регистрация в медиатеке |
+
+`parser/src/notion/client.ts`: `getReadyPosts` читает все новые свойства, включая `TextEn`. Сейчас перевод до сайта не доходит, это исправляется здесь же.
+
+### CLI `parser/src/newsroom/` (npm-скрипт `newsroom`)
+
+`cards list --status <s> [--flow] [--limit]` · `cards get <id>` · `cards claim <id> --agent <name>` · `cards create --json` · `cards update <id> --json` (проверяет допустимый переход статуса и дописывает `AgentLog`) · `players index` · `players upsert --json` · `results add <slug> --json` · `festivals sync --json` · `media find` · `media upload <url> [--player] [--festival]` · `media add --json` · `recent [--hours]` · `state get|set <key>`.
+
+Вывод в JSON, ошибки в stderr с ненулевым кодом. Агенты вызывают CLI через Bash.
+
+Генерация картинок: `media generate --prompt` через OpenAI Images (ключ `OPENAI_API_KEY` уже есть в parser). Промпт всегда без людей.
+
+## Файлы
+
+```
+.claude/agents/{scout,data-desk,editor,writer,photo-editor,tg-moderator,translator,publisher}.md
+.claude/commands/newsroom.md
+newsroom/sources/<site>.md          # URL ленты, как найти новые статьи, особенности, язык
+newsroom/guides/{tone,coverage,categories,spam-rules,glossary}.md
+parser/src/newsroom/*.ts            # CLI
+```
+
+## Ошибки и надёжность
+
+- Любой сбой агента оставляет карточку в её текущем статусе; следующий запуск подхватит её снова.
+- Переходы статусов проверяет CLI (например, из `found` нельзя сразу в `ready`).
+- Сайт недоступен или заблокирован расширением: скаут пропускает его и пишет в сводку. Если сайт падает 3 запуска подряд, это видно в сводке как предупреждение.
+- Защита от двойной обработки: `cards claim <id> --agent <name>` ставит `LockedBy` и `LockedAt`. `cards list` не отдаёт карточки с блокировкой моложе часа; `cards update` снимает блокировку.
+- Перед `ready` publisher обязательно сверяется с `recent`: дубль даёт `rejected`, а не публикацию.
+
+## Проверка
+
+- CLI и API: unit-тесты на валидацию полей, переходы статусов, разбиение и склейку длинного текста, upsert результатов по `externalId` без удаления, `posts/sync` для WEB и TG, `published: false`.
+- Агенты: прогон на 2–3 сайтах с `MAX_POSTS_PER_RUN=3` и ручной проверкой карточек в Notion до включения полной автономии. Правила шлифуем по `AgentLog`.
+
+## Порядок реализации
+
+1. **Данные:** миграция Prisma, API, Notion-свойства, `getReadyPosts`, CLI, удаление старых скрейперов.
+2. **Агенты:** `guides/*`, `sources/*`, `.claude/agents/*`, `/newsroom`; сначала translator и tg-moderator (работают на уже идущем TG-потоке), потом scout + editor + writer + photo-editor + publisher, последним data-desk.
+
+Каждая часть получает свой план реализации.
+
+## Вне рамок
+
+Админка, аналитика, серверный запуск агентов (пока только локально), стримы.
