@@ -65,7 +65,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
       posts: {
         where: { published: true },
         orderBy: { createdAt: "desc" },
-        take: 10,
+        take: 30,
         select: {
           id: true, slug: true, category: true,
           text: true,
@@ -74,15 +74,20 @@ router.get("/:slug", asyncHandler(async (req, res) => {
         },
       },
       streams: true,
-      _count: { select: { subscriptions: true } },
+      _count: { select: { subscriptions: true, posts: { where: { published: true } } } },
     },
   });
   if (!player) {
     res.status(404).json({ error: "Player not found" });
     return;
   }
-  const { _count, ...rest } = player;
-  res.json({ ...rest, followersCount: _count.subscriptions });
+  const { _count, posts, ...rest } = player;
+  res.json({
+    ...rest,
+    followersCount: _count.subscriptions,
+    postsCount: _count.posts,
+    posts: posts.map(({ _count: c, ...post }) => ({ ...post, likeCount: c.likes })),
+  });
 }));
 
 // PATCH /players/:slug — manual fields not covered by the HendonMob scraper (internal)
