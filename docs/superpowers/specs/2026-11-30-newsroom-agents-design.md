@@ -89,6 +89,57 @@ publisher вызывает `cards publish <id>`: CLI собирает пост �
   - новые игроки в базе.
 - Раз в неделю (первый запуск после понедельника 00:00) editor добавляет в сводку блок **«Предложения по правилам»**: что стоит поправить в `tone.md`, `coverage.md`, `spam-rules.md`, `glossary.md` по итогам недели (частые отклонения, повторяющиеся возвраты). Сами файлы агенты не меняют. Ты соглашаешься в чате, правку вносит Claude.
 
+## Управляющие команды
+
+Slash-команды Claude Code в `.claude/commands/`. Аргументы в свободной форме. Команда сама собирает данные (Chrome) и пишет через CLI → `/agent/*`. В конце отчёт: что создано, что найдено, в чём агент не уверен. При неоднозначности (два кандидата на Hendon Mob, непонятно, игрок это или медиа) агент спрашивает в чате, а не угадывает.
+
+### Каналы и игроки
+
+**`/channel add @канал [ссылка Hendon Mob | имя] [--backfill N]`**
+1. Открывает `t.me/s/<канал>` в Chrome: описание, аватар, последние посты, ID последнего сообщения.
+2. Определяет тип: игрок, медиа или стример. Для медиа выбирает `mode`: `VERBATIM` или `REWRITE`.
+3. Игрок: находит на Hendon Mob (по ссылке, иначе поиском по имени из канала; выбор по стране и фото). Создаёт `Player`: `nameEn`, `nameRu`, `aliases` (ники из канала), `country`, `region`, `city`, статистика, ранги, полная история результатов (один раз), фото в медиатеку и в `photoUrl`, `twitchChannel` и `youtubeChannel` из описания канала. Ставит `tgChannel`. Если игрок уже есть, только дополняет и привязывает канал.
+4. Медиа: создаёт или обновляет `MediaSource` (`name`, `tgChannel`, `avatarUrl`, `description`, `mode`).
+5. Отправная точка чтения: `tg:<канал> = последний ID − N` (по умолчанию N = 10). Без этого parser заберёт последние 50 сообщений.
+
+**`/channel remove @канал`**: снимает `tgChannel` у игрока или `active = false` у медиа. Опубликованное остаётся.
+
+**`/player add <имя | ссылка HM>`**: шаг 3 без канала.
+**`/player refresh <игрок>`**: статистика, новые результаты, ранги, фото.
+**`/player alias <игрок> <ник>`**: добавить алиас.
+**`/player merge <оставить> <удалить>`**: переносит посты, `PostPlayer`, результаты, подписки, stories, streams, алиасы; второй игрок удаляется.
+**`/player photo <игрок> [url]`**: новый аватар по ссылке или поиском в Chrome, через медиатеку.
+**`/backfill players`** (разово): у существующих игроков заполнить `aliases`, `region`, ранги, `externalId` у результатов (сопоставлением с Hendon Mob).
+
+### Серии
+
+**`/series add <ссылка PokerDiscover | название>`**: серия с расписанием (`tier` по `coverage.md`), обложка через photo-editor.
+**`/series live <серия> [on|off]`**: `Festival.liveCoverage = true`. Пока флаг включён, каждый `/newsroom` запускает скаутов live-репортажей (PokerNews live, Triton) по этой серии: глубокие проходы наших игроков, финальные столы, `playersLeft`. Выключается сам, когда серия закончилась.
+**`/series wrap <серия>`**: итоговый пост (победители, наши игроки, призовые). Data-desk делает это сам после окончания серии из охвата; команда — ручной запуск.
+
+### Источники
+
+**`/source add <url>`**: агент открывает сайт в Chrome, находит ленту и способ отличить новые статьи, пишет `newsroom/sources/<site>.md`, делает пробный обход без записи в Notion и показывает 5 найденных новостей с оценкой, проходят ли они охват.
+**`/source pause|resume|remove <site>`**: флаг `status` в файле источника.
+**`/source check`**: открывается ли каждый источник, сколько находок за 7 дней, сколько из них опубликовано.
+
+### Посты
+
+**`/post <url | текст> [игрок]`**: карточка `found` с `Priority = 5`, и для неё сразу прогоняется весь конвейер.
+**`/post edit <slug> <что поправить>`**: агент правит RU и EN в карточке (или создаёт карточку из поста, если старая удалена чисткой) и публикует заново.
+**`/post hide <slug> [причина]`**: `published = false`.
+**`/post backfill-en`** (разово): перевод старых постов без `textEn` пачками через translator, с публикацией через `PATCH /agent/posts/:slug`.
+
+### Позже (не в первой версии)
+
+`/rules` (предложения недели и правка guide-файлов), `/newsroom status`, `/comments` и агент модерации комментариев (разбор скрытых по жалобам, нужен `/agent/comments`).
+
+### Что нужно для команд
+
+- API: `POST /agent/channels` (привязать канал к игроку или создать/обновить `MediaSource`), `DELETE /agent/channels/:username`, `POST /agent/players/merge`, `PATCH /agent/festivals/:slug` с `liveCoverage`.
+- Prisma: `Festival.liveCoverage Boolean @default(false)`.
+- Parser: состояние чтения хранится по ключу на канал (`Config` `tg:<username>`) вместо общего JSON `tg_poll_state`. Иначе запись команды и сохранение parser'а затирают друг друга. При старте parser один раз переносит старый JSON в новые ключи.
+
 ## Охват (`newsroom/guides/coverage.md`)
 
 | | Мир | СНГ |
@@ -197,7 +248,9 @@ Title-свойство `Text` переименовывается в `Title`. Che
 | `POST /agent/festivals` 🆕 | Upsert серии с турнирами: sourceUrl, hendonmobId, venue, tier; события по `externalId` с gameType, guarantee, flight, reEntry |
 | `PATCH /agent/festivals/:slug` 🆕 | Статус, итоги, playersLeft |
 | `GET /agent/media`, `POST /agent/media` 🆕 | Поиск в медиатеке (`player`, `festival`, `tag`) и регистрация картинки |
-| `GET`/`PUT /agent/state/:key` 🆕 | Память скаутов (таблица `Config`) |
+| `GET`/`PUT /agent/state/:key` 🆕 | Память скаутов и отправная точка чтения TG-каналов (таблица `Config`) |
+| `POST /agent/channels`, `DELETE /agent/channels/:username` 🆕 | Привязка TG-канала к игроку или `MediaSource` |
+| `POST /agent/players/merge` 🆕 | Склейка дублей игроков |
 
 Удаляются: `POST /posts/sync` (и `api/src/routes/sync.ts`), `POST /players/scrape`, `POST /players/scrape/results`, `POST /festivals/sync`, `POST /events/sync` вместе со старыми скрейперами. Под `SYNC_SECRET` остаются эндпоинты, которые нужны работающему на сервере parser'у: TG-каналы, stories, streams, config.
 
@@ -239,6 +292,8 @@ parser/src/newsroom/*.ts            # CLI
 
 1. **Данные:** миграция Prisma, `/agent/*` с `AGENT_SECRET`, `newsroom notion setup` и `cleanup`, CLI, удаление `posts/sync`, `syncNotionToDB` и старых скрейперов.
 2. **Агенты:** `guides/*`, `sources/*`, `.claude/agents/*`, `/newsroom`; сначала translator и tg-moderator (работают на уже идущем TG-потоке), потом scout + editor + writer + photo-editor + publisher, последним data-desk.
+
+3. **Команды:** каналы и игроки, серии, источники, посты (см. «Управляющие команды»).
 
 Каждая часть получает свой план реализации.
 
