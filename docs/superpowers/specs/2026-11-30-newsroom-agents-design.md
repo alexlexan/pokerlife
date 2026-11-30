@@ -16,6 +16,8 @@
 | Запуск | Вручную `/newsroom [этап]`, при желании `/loop 30m /newsroom` |
 | Доступ к сайтам | **Только Chrome** (claude-in-chrome MCP). Никаких WebFetch и curl для чтения сайтов |
 | Доступ к Notion и API | Только через свой CLI `parser/src/newsroom/` со строгими полями и статусами |
+| Ключ агентов | Отдельный `AGENT_SECRET` (заголовок `x-agent-secret`) только для эндпоинтов `/agent/*`. Не совпадает с `SYNC_SECRET` parser'а. Значение лежит в локальном `parser/.env` и читается CLI, агенты его не видят |
+| Публикация на сайт | publisher публикует сразу через `POST /agent/posts`. Агенты могут править и снимать посты через `PATCH /agent/posts/:slug`. Серверный `syncNotionToDB` и `POST /posts/sync` удаляются |
 | Публикация | Полностью автономно. Сомнительное уходит в `review` |
 | Связь агентов | Конвейер через статусы карточек в Notion: агент берёт карточки в своём входном статусе и переводит в следующий |
 | Картинки в S3 | Агент находит картинку в Chrome и отдаёт прямой URL; `media upload <url>` скачивает файл и кладёт в S3 |
@@ -25,15 +27,17 @@
 
 ## Потоки
 
-**WEB (переписываем):** сайт → `scout` → `found` → `editor` → `assigned` → `writer` → `written` → `photo-editor` → `illustrated` → `translator` → `translated` → `publisher` → `ready` | `review`.
+**WEB (переписываем):** сайт → `scout` → `found` → `editor` → `assigned` → `writer` → `written` → `photo-editor` → `illustrated` → `translator` → `translated` → `publisher` → `published` | `review`.
 
 **ДАННЫЕ:** PokerDiscover + Hendon Mob → `data-desk` → API (серии, турниры, игроки, результаты). Поводы для постов (старт серии, крупный кэш нашего игрока) создаются как карточки `found` и идут в WEB-поток через editor.
 
-**TELEGRAM (как написано):** канал → parser (уже работает) → `draft` → `tg-moderator` → `approved` → `translator` → `translated` → `publisher` → `ready` | `review`. Каналы медиа с `MediaSource.mode = REWRITE` tg-moderator отдаёт в WEB-поток как `found`.
+**TELEGRAM (как написано):** канал → parser (уже работает) → `draft` → `tg-moderator` → `approved` → `translator` → `translated` → `publisher` → `published` | `review`. Каналы медиа с `MediaSource.mode = REWRITE` tg-moderator отдаёт в WEB-поток как `found`.
 
 `rejected` можно получить у editor, tg-moderator и publisher. Карточка сохраняется с причиной в `AgentLog`.
 
-`ready` подхватывает существующий `syncNotionToDB` (parser на сервере, раз в 5 минут) и отправляет в `POST /posts/sync`. Посты попадают в БД **только** этим путём.
+publisher вызывает `cards publish <id>`: CLI собирает пост из карточки, отправляет в `POST /agent/posts`, ставит карточке статус `published` и записывает `PostSlug`. Посты попадают в БД **только** через `/agent/posts`.
+
+Правка опубликованного: карточку переводят в `ready` (вручную в Notion или агентом), и publisher при следующем запуске повторно публикует её через `cards publish`. По `notionPageId` это upsert, то есть обновление того же поста. Снять с сайта: `posts hide <slug>`, при этом карточка получает статус `rejected` с причиной.
 
 ## Агенты
 
@@ -46,7 +50,7 @@
 | `photo-editor` ×N | `written` → `illustrated` | Chrome, CLI | Порядок: картинка из оригинала → медиатека (`media find`) → поиск фото игрока или события в Chrome → генерация (только без лиц реальных людей). Всё найденное: `media upload` + `media add` с источником и тегами |
 | `tg-moderator` ×N | `draft` → `approved` / `rejected` / `review` | CLI | Текст не меняет. Режет по `spam-rules.md`: реклама румов и казино, промокоды, рефералки, репосты, одинаковые посты в разных каналах, пустышки. Ставит рубрику и игроков |
 | `translator` ×N | `illustrated`, `approved` → `translated` | CLI | Оригинал не трогает, пишет второй язык (WEB: RU→EN; TG: в сторону недостающего). Термины по `glossary.md`, имена в форме `nameEn`/`nameRu` из базы |
-| `publisher` | `translated` → `ready` / `review` | CLI | Одинаково строг к WEB и TG. Чеклист: оба языка; картинка (WEB); хотя бы один игрок или серия; нет рекламы; нет дубля с `recent`; факты совпадают с источником (WEB). Любое сомнение даёт `review` с `ReviewReason` |
+| `publisher` | `translated`, `ready` → `published` / `review` | CLI | Одинаково строг к WEB и TG. Чеклист: оба языка; картинка (WEB); хотя бы один игрок или серия; нет рекламы; нет дубля с `recent`; факты совпадают с источником (WEB). Любое сомнение даёт `review` с `ReviewReason`. Публикует через `cards publish` |
 
 Параллельно запускаются scout, writer, photo-editor, tg-moderator и translator, не больше 5 одновременно; у каждого агента в Chrome своя вкладка. editor и publisher работают в одном экземпляре, потому что им нужна вся картина.
 
@@ -99,27 +103,36 @@
 
 ### Notion: база контента (та же, новых баз нет)
 
-- `Status` (select): `draft`, `found`, `assigned`, `written`, `illustrated`, `approved`, `translated`, `ready`, `review`, `rejected`. Статус `Published` (checkbox) остаётся отметкой синка.
+- `Status` (select): `draft`, `found`, `assigned`, `written`, `illustrated`, `approved`, `translated`, `ready` (в очередь на (пере)публикацию), `published`, `review`, `rejected`. Checkbox `Published` больше не используется.
 - Новые свойства: `Flow` (select web/tg/data), `TitleRu`, `TitleEn`, `TextRu`, `TextEn` (rich_text; CLI режет на куски по 2000 символов и склеивает обратно), `SourceUrls` (rich_text, JSON), `ImageUrl` (url), `ImageCredit`, `Players` (rich_text, JSON-массив slug), `Festival` (slug), `Priority` (number), `ReviewReason`, `LockedBy`, `LockedAt` (date), `AgentLog` (rich_text, дописывается строками `ISO-время · агент · действие · причина`), `PostSlug`.
 - Для TG-карточек parser продолжает писать `Text` и создаёт `TextRu` из оригинала (или `TextEn`, если язык оригинала английский).
 
-### API (всё под `x-sync-secret`)
+### API агентов: `/agent/*`, только с `x-agent-secret`
+
+Новый роутер `api/src/routes/agent/`, middleware `requireAgentSecret` (как `requireSyncSecret`: `timingSafeEqual`, проверка длины, 401 без подробностей). Переменная `AGENT_SECRET` в `api/.env`, в корневом `.env` для docker-compose и в `.env.example`; в локальном `parser/.env` для CLI. Публичные GET-эндпоинты сайта не меняются.
 
 | Эндпоинт | Что |
 |---|---|
-| `POST /posts/sync` — переделать | Ключ upsert `notionPageId` (для старых TG-постов сначала ищем по TG-slug). Принимает `origin`, `title(En)`, `text(En)`, `sourceUrls`, `imageCredit`, `playerSlugs[]`, `festivalSlug`, `eventSlug`, `published`. `published: false` снимает пост с сайта |
-| `GET /newsroom/recent?hours=72` 🆕 | slug, origin, title, первые 200 символов текста, игроки, sourceUrls, дата |
-| `GET /players/index` 🆕 | slug, nameEn, nameRu, aliases, country, region, isActive, hendonmobId |
-| `POST /players/scrape` — расширить | + aliases, region, ранги, isActive, lastActiveAt |
-| `POST /players/:slug/results` 🆕 | Upsert по `externalId`, ничего не удаляет; `eventSlug` необязателен. Старый `POST /players/scrape/results` удаляется |
-| `POST /festivals/sync` — расширить | + sourceUrl, hendonmobId, venue, tier; события с externalId, gameType, guarantee, flight, reEntry; upsert событий по `externalId` |
-| `GET /media?player=&festival=&tag=` 🆕, `POST /media` 🆕 | Поиск и регистрация в медиатеке |
+| `POST /agent/posts` 🆕 | Создать или обновить пост, upsert по `notionPageId`; старые TG-посты сначала ищутся по TG-slug. Поля: `origin`, `title(En)`, `text(En)`, `category`, `mediaUrls`, `sourceUrls`, `imageCredit`, `playerSlugs[]`, `mainPlayerSlug?`, `mediaSourceSlug?`, `festivalSlug?`, `eventSlug?`, `tgChannelId?`, `tgMessageId?`, `date?`. Возвращает `slug` |
+| `PATCH /agent/posts/:slug` 🆕 | Частичная правка тех же полей плюс `published` (`false` снимает пост с сайта) |
+| `GET /agent/posts/:slug` 🆕 | Пост целиком, включая снятые, для правок |
+| `GET /agent/recent?hours=72` 🆕 | slug, origin, title, первые 200 символов текста, игроки, sourceUrls, дата |
+| `GET /agent/players` 🆕 | slug, nameEn, nameRu, aliases, country, region, isActive, hendonmobId |
+| `POST /agent/players` 🆕 | Upsert игрока по `hendonmobId`: имена, aliases, region, ранги, isActive, lastActiveAt, фото |
+| `PATCH /agent/players/:slug` 🆕 | Правка игрока (алиасы, nameRu, активность) |
+| `POST /agent/players/:slug/results` 🆕 | Upsert результатов по `externalId`, ничего не удаляет; `eventSlug` необязателен |
+| `POST /agent/festivals` 🆕 | Upsert серии с турнирами: sourceUrl, hendonmobId, venue, tier; события по `externalId` с gameType, guarantee, flight, reEntry |
+| `PATCH /agent/festivals/:slug` 🆕 | Статус, итоги, playersLeft |
+| `GET /agent/media`, `POST /agent/media` 🆕 | Поиск в медиатеке (`player`, `festival`, `tag`) и регистрация картинки |
+| `GET`/`PUT /agent/state/:key` 🆕 | Память скаутов (таблица `Config`) |
 
-`parser/src/notion/client.ts`: `getReadyPosts` читает все новые свойства, включая `TextEn`. Сейчас перевод до сайта не доходит, это исправляется здесь же.
+Удаляются: `POST /posts/sync` (и `api/src/routes/sync.ts`), `POST /players/scrape`, `POST /players/scrape/results`, `POST /festivals/sync`, `POST /events/sync` вместе со старыми скрейперами. Под `SYNC_SECRET` остаются эндпоинты, которые нужны работающему на сервере parser'у: TG-каналы, stories, streams, config.
+
+`parser/src/notion/client.ts`: `getReadyPosts`, `markAsPublished` и цикл `syncNotionToDB` в `parser/src/index.ts` удаляются. На сервере parser только забирает TG-сообщения в Notion. Чтение карточек со всеми полями (включая `TextEn`) переезжает в CLI.
 
 ### CLI `parser/src/newsroom/` (npm-скрипт `newsroom`)
 
-`cards list --status <s> [--flow] [--limit]` · `cards get <id>` · `cards claim <id> --agent <name>` · `cards create --json` · `cards update <id> --json` (проверяет допустимый переход статуса и дописывает `AgentLog`) · `players index` · `players upsert --json` · `results add <slug> --json` · `festivals sync --json` · `media find` · `media upload <url> [--player] [--festival]` · `media add --json` · `recent [--hours]` · `state get|set <key>`.
+`cards list --status <s> [--flow] [--limit]` · `cards get <id>` · `cards claim <id> --agent <name>` · `cards create --json` · `cards publish <id>` (собирает пост, отправляет в `/agent/posts`, ставит `published` и `PostSlug`) · `posts get|update|hide <slug>` · `cards update <id> --json` (проверяет допустимый переход статуса и дописывает `AgentLog`) · `players index` · `players upsert --json` · `results add <slug> --json` · `festivals sync --json` · `media find` · `media upload <url> [--player] [--festival]` · `media add --json` · `recent [--hours]` · `state get|set <key>`.
 
 Вывод в JSON, ошибки в stderr с ненулевым кодом. Агенты вызывают CLI через Bash.
 
@@ -141,16 +154,17 @@ parser/src/newsroom/*.ts            # CLI
 - Переходы статусов проверяет CLI (например, из `found` нельзя сразу в `ready`).
 - Сайт недоступен или заблокирован расширением: скаут пропускает его и пишет в сводку. Если сайт падает 3 запуска подряд, это видно в сводке как предупреждение.
 - Защита от двойной обработки: `cards claim <id> --agent <name>` ставит `LockedBy` и `LockedAt`. `cards list` не отдаёт карточки с блокировкой моложе часа; `cards update` снимает блокировку.
-- Перед `ready` publisher обязательно сверяется с `recent`: дубль даёт `rejected`, а не публикацию.
+- Перед публикацией publisher обязательно сверяется с `recent`: дубль даёт `rejected`, а не публикацию.
+- `/agent/*` без правильного `x-agent-secret` отвечает 401. Секрет не попадает в промпты агентов, `AgentLog` и вывод CLI.
 
 ## Проверка
 
-- CLI и API: unit-тесты на валидацию полей, переходы статусов, разбиение и склейку длинного текста, upsert результатов по `externalId` без удаления, `posts/sync` для WEB и TG, `published: false`.
+- CLI и API: unit-тесты на валидацию полей, переходы статусов, разбиение и склейку длинного текста, upsert результатов по `externalId` без удаления, `/agent/posts` для WEB и TG (создание, повторная публикация как обновление), `published: false`, 401 без секрета и с чужим `SYNC_SECRET`.
 - Агенты: прогон на 2–3 сайтах с `MAX_POSTS_PER_RUN=3` и ручной проверкой карточек в Notion до включения полной автономии. Правила шлифуем по `AgentLog`.
 
 ## Порядок реализации
 
-1. **Данные:** миграция Prisma, API, Notion-свойства, `getReadyPosts`, CLI, удаление старых скрейперов.
+1. **Данные:** миграция Prisma, `/agent/*` с `AGENT_SECRET`, Notion-свойства, CLI, удаление `posts/sync`, `syncNotionToDB` и старых скрейперов.
 2. **Агенты:** `guides/*`, `sources/*`, `.claude/agents/*`, `/newsroom`; сначала translator и tg-moderator (работают на уже идущем TG-потоке), потом scout + editor + writer + photo-editor + publisher, последним data-desk.
 
 Каждая часть получает свой план реализации.
