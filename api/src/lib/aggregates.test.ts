@@ -1,0 +1,49 @@
+import { describe, it, expect } from "vitest";
+import { startOfMonthUTC, sumPrizesByPlayer, festivalTotals, pickFields } from "./aggregates";
+
+describe("startOfMonthUTC", () => {
+  it("returns the first instant of the month in UTC", () => {
+    expect(startOfMonthUTC(new Date("2026-11-30T23:59:00Z")).toISOString()).toBe("2026-11-01T00:00:00.000Z");
+  });
+});
+
+describe("sumPrizesByPlayer", () => {
+  it("sums prizes per player and treats null prizes as zero", () => {
+    const totals = sumPrizesByPlayer([
+      { playerId: "a", prize: 100 },
+      { playerId: "b", prize: null },
+      { playerId: "a", prize: 50 },
+    ]);
+    expect(totals.get("a")).toBe(150);
+    expect(totals.get("b")).toBe(0);
+    expect(totals.get("c")).toBeUndefined();
+  });
+});
+
+describe("festivalTotals", () => {
+  it("sums prize pools and entries of known events", () => {
+    expect(festivalTotals([{ prizePool: 1000, entries: 10 }, { prizePool: 500, entries: null }])).toEqual({ prizePool: 1500, entries: 10 });
+  });
+  it("returns nulls when no event has the value", () => {
+    expect(festivalTotals([{ prizePool: null, entries: null }])).toEqual({ prizePool: null, entries: null });
+    expect(festivalTotals([])).toEqual({ prizePool: null, entries: null });
+  });
+});
+
+describe("pickFields", () => {
+  const spec = { city: "string", titles: "int", guarantee: "number" } as const;
+  it("keeps provided whitelisted fields, including explicit null", () => {
+    expect(pickFields({ city: "Moscow", titles: null, hack: 1, guarantee: undefined }, spec)).toEqual({
+      data: { city: "Moscow", titles: null },
+    });
+  });
+  it("rejects wrong types", () => {
+    expect(pickFields({ city: 5 }, spec)).toEqual({ error: "city must be a string" });
+    expect(pickFields({ guarantee: "1M" }, spec)).toEqual({ error: "guarantee must be a number" });
+  });
+  it("requires non-negative integers for int fields", () => {
+    expect(pickFields({ titles: 1.5 }, spec)).toEqual({ error: "titles must be a non-negative integer" });
+    expect(pickFields({ titles: -1 }, spec)).toEqual({ error: "titles must be a non-negative integer" });
+    expect(pickFields({ titles: 2 }, spec)).toEqual({ data: { titles: 2 } });
+  });
+});

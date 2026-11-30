@@ -48,6 +48,8 @@ model Player {
   totalLive      Float?
   totalOnline    Float?
   bestCash       Float?
+  city           String?
+  titles         Int?
   posts          Post[]
   results        PlayerResult[]
   streams        Stream[]
@@ -91,6 +93,10 @@ model Festival {
   startDate DateTime?
   endDate   DateTime?
   status    EventStatus @default(UPCOMING)
+  coverUrl          String?
+  guarantee         Float?
+  guaranteeCurrency String?
+  playersLeft       Int?
   events    Event[]
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
@@ -108,6 +114,7 @@ model Event {
   endDate    DateTime?
   buyIn      Float?
   prizePool  Float?
+  entries    Int?
   currency   String?        @default("USD")
   status     EventStatus    @default(UPCOMING)
   festivalId String?

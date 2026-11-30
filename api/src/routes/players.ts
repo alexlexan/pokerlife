@@ -2,6 +2,7 @@ import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
+import { pickFields, startOfMonthUTC, sumPrizesByPlayer } from "../lib/aggregates";
 
 const router = Router();
 
@@ -24,9 +25,17 @@ router.get("/", asyncHandler(async (_req, res) => {
       tgChannel: true,
       twitchChannel: true,
       youtubeChannel: true,
+      city: true,
+      titles: true,
     },
   });
-  res.json(players);
+  // «Игрок месяца» on the home page: prize sum of results dated this calendar month (UTC)
+  const monthly = await prisma.playerResult.findMany({
+    where: { date: { gte: startOfMonthUTC() } },
+    select: { playerId: true, prize: true },
+  });
+  const monthTotals = sumPrizesByPlayer(monthly);
+  res.json(players.map((p) => ({ ...p, monthEarnings: monthTotals.get(p.id) ?? null })));
 }));
 
 // GET /players/tg-channels — list players with a TG channel (internal)
@@ -65,18 +74,47 @@ router.get("/:slug", asyncHandler(async (req, res) => {
         },
       },
       streams: true,
+      _count: { select: { subscriptions: true } },
     },
   });
   if (!player) {
     res.status(404).json({ error: "Player not found" });
     return;
   }
+  const { _count, ...rest } = player;
+  res.json({ ...rest, followersCount: _count.subscriptions });
+}));
+
+// PATCH /players/:slug — manual fields not covered by the HendonMob scraper (internal)
+const PLAYER_MANUAL_FIELDS = {
+  city: "string",
+  titles: "int",
+  bio: "string",
+  bioRu: "string",
+  tgChannel: "string",
+  twitchChannel: "string",
+  youtubeChannel: "string",
+} as const;
+
+router.patch("/:slug", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
+  const picked = pickFields(req.body ?? {}, PLAYER_MANUAL_FIELDS);
+  if ("error" in picked) {
+    res.status(400).json({ error: picked.error });
+    return;
+  }
+  const slug = req.params.slug as string;
+  const exists = await prisma.player.findUnique({ where: { slug }, select: { id: true } });
+  if (!exists) {
+    res.status(404).json({ error: "Player not found" });
+    return;
+  }
+  const player = await prisma.player.update({ where: { slug }, data: picked.data });
   res.json(player);
 }));
 
 // POST /players/scrape — upsert player from HendonMob scraper
 router.post("/scrape", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
-  const { hendonmobId, hendonmobUrl, nameEn, nameRu, country, flagEmoji, photoUrl, totalLive } =
+  const { hendonmobId, hendonmobUrl, nameEn, nameRu, country, flagEmoji, photoUrl, totalLive, city } =
     req.body as {
       hendonmobId: string;
       hendonmobUrl?: string;
@@ -86,6 +124,7 @@ router.post("/scrape", requireSyncSecret, asyncHandler(async (req: Request, res:
       flagEmoji: string | null;
       photoUrl: string | null;
       totalLive: number | null;
+      city?: string | null;
     };
 
   if (!hendonmobId) {
@@ -126,6 +165,7 @@ router.post("/scrape", requireSyncSecret, asyncHandler(async (req: Request, res:
       flagEmoji,
       photoUrl,
       totalLive,
+      city: city ?? null,
     },
     update: {
       slug,
@@ -136,6 +176,7 @@ router.post("/scrape", requireSyncSecret, asyncHandler(async (req: Request, res:
       flagEmoji,
       photoUrl,
       totalLive,
+      ...(city !== undefined && { city }),
     },
   });
 
