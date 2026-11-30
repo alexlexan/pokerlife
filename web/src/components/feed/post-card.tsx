@@ -1,222 +1,121 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSession, signIn } from "next-auth/react";
-import { Heart, UserPlus, UserCheck } from "lucide-react";
+import { Heart, BellPlus, BellOff } from "lucide-react";
 import type { Post } from "@/types/api";
 import { useLike } from "@/hooks/use-like";
 import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
-import { CATEGORY_COLORS } from "./category-colors";
-import { MarkdownText } from "./markdown-text";
+import { useNow } from "@/hooks/use-now";
+import { Avatar } from "@/components/ui/avatar";
+import { postTitleAndExcerpt, relativeTime } from "@/lib/derive";
+import { cn } from "@/lib/utils";
 
-function isVideoUrl(url: string): boolean {
-  return /\.(mp4|webm|ogg|mov)(\?|$)/i.test(url);
-}
+const isVideoUrl = (url: string) => /\.(mp4|webm|ogg|mov)(\?|$)/i.test(url);
 
-function relativeTime(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const m = Math.floor(diff / 60000);
-  if (m < 60) return `${m}м`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}ч`;
-  return `${Math.floor(h / 24)}д`;
-}
-
-function getInitials(name: string): string {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0] ?? "")
-    .join("")
-    .toUpperCase();
-}
-
-interface Props {
-  post: Post;
-  onExpand: () => void;
-  compact?: boolean;
-}
-
-export function PostCard({ post, onExpand, compact }: Props) {
+export function PostCard({ post, onExpand }: { post: Post; onExpand: () => void }) {
   const t = useTranslations("feed");
+  const locale = useLocale();
   const { data: session } = useSession();
-  const outerRef = useRef<HTMLDivElement>(null);
-  const [isOverflowing, setIsOverflowing] = useState(false);
-  const likeMutation = useLike(post.id);
+  const like = useLike(post.id);
+  const now = useNow();
   const { data: subscriptions } = useSubscriptions();
   const { subscribe, unsubscribe } = useToggleSubscription();
 
-  useEffect(() => {
-    const el = outerRef.current;
-    if (!el) return;
-    const check = () => setIsOverflowing(el.scrollHeight > el.clientHeight);
-    check();
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [post]);
-
   const sourceName = post.player
-    ? (post.player.nameRu ?? post.player.nameEn)
+    ? (locale === "ru" && post.player.nameRu) || post.player.nameEn
     : post.mediaSource?.name ?? "PokerLife";
   const sourceAvatar = post.player?.photoUrl ?? post.mediaSource?.avatarUrl ?? null;
-  const bodyText = post.text ?? "";
-  const hasRealMedia = post.mediaUrls.length > 0;
-  const previewUrl = hasRealMedia ? post.mediaUrls[0] : null;
+  const { title, excerpt } = postTitleAndExcerpt(post.text);
+  const preview = post.mediaUrls[0] ?? null;
+  const category = t(`categories.${post.category}` as "categories.EVENTS");
 
-  const badge = CATEGORY_COLORS[post.category] ?? {
-    bg: "#161a1f",
-    color: "#94a3b8",
-  };
-
-  // Subscription state
-  const sourcePlayerId = post.player?.id;
-  const sourceMediaId = post.mediaSource?.id;
-  const existingSub = subscriptions?.find(
-    (s) =>
-      (sourcePlayerId && s.playerId === sourcePlayerId) ||
-      (sourceMediaId && s.mediaSourceId === sourceMediaId),
+  const playerId = post.player?.id;
+  const mediaId = post.mediaSource?.id;
+  const sub = subscriptions?.find(
+    (s) => (playerId && s.playerId === playerId) || (mediaId && s.mediaSourceId === mediaId),
   );
-  const isSubscribed = !!existingSub;
 
-  const handleLike = (e: React.MouseEvent) => {
+  const withAuth = (fn: () => void) => (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!session) { signIn("google"); return; }
-    likeMutation.mutate();
-  };
-
-  const handleSubscribe = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!session) { signIn("google"); return; }
-    if (isSubscribed && existingSub) {
-      unsubscribe.mutate(existingSub.id);
-    } else if (sourcePlayerId) {
-      subscribe.mutate({ playerId: sourcePlayerId });
-    } else if (sourceMediaId) {
-      subscribe.mutate({ mediaSourceId: sourceMediaId });
+    if (!session) {
+      signIn("google");
+      return;
     }
+    fn();
   };
+  const toggleSub = withAuth(() => {
+    if (sub) unsubscribe.mutate(sub.id);
+    else if (playerId) subscribe.mutate({ playerId });
+    else if (mediaId) subscribe.mutate({ mediaSourceId: mediaId });
+  });
+  const toggleLike = withAuth(() => like.mutate());
 
   return (
     <article
-      className={`w-full overflow-hidden rounded-[14px] border border-border bg-card cursor-pointer transition-colors hover:border-border/80${compact ? " flex flex-col max-h-full" : ""}`}
       onClick={onExpand}
+      className="group cursor-pointer overflow-hidden rounded-[22px] border border-ink/9 bg-surface shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_20px_40px_-24px_rgb(0_0_0/0.35)] transition-transform motion-safe:hover:-translate-y-[3px]"
     >
-      {/* Header — fixed at top */}
-      <div className="shrink-0 px-[18px] pt-4 pb-0">
-        <div className="flex items-center gap-2.5 mb-3">
-          {sourceAvatar ? (
-            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full">
-              <Image
-                src={sourceAvatar}
-                alt={sourceName}
-                fill
-                className="object-cover"
-                unoptimized
-              />
-            </div>
-          ) : (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/20 text-[11px] font-semibold text-primary">
-              {getInitials(sourceName)}
-            </div>
-          )}
-
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[13px] font-semibold text-foreground">
-                {sourceName}
-              </span>
-              {(sourcePlayerId || sourceMediaId) && (
-                <button
-                  onClick={handleSubscribe}
-                  className="shrink-0 text-muted-foreground hover:text-primary transition-colors"
-                  title={isSubscribed ? t("unsubscribe") : t("subscribe")}
-                >
-                  {isSubscribed ? (
-                    <UserCheck className="h-3.5 w-3.5 text-primary" />
-                  ) : (
-                    <UserPlus className="h-3.5 w-3.5" />
-                  )}
-                </button>
-              )}
-            </div>
-            <div className="text-[11px] text-muted-foreground">
-              {relativeTime(post.createdAt)}
-            </div>
-          </div>
-
-          <span
-            className="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold"
-            style={{ background: badge.bg, color: badge.color }}
-          >
-            {t(`categories.${post.category}` as any)}
-          </span>
-        </div>
-      </div>
-
-      {/* Body text — fills remaining space, overflow hidden */}
-      {bodyText && (
-        <div ref={outerRef} className={`relative px-[18px] ${compact ? "flex-1 min-h-0 overflow-hidden" : "mb-2"}`}>
-          <div>
-            <MarkdownText
-              className="text-[13px] leading-relaxed text-muted-foreground"
-            >
-              {bodyText}
-            </MarkdownText>
-          </div>
-          {/* Fade + read more */}
-          {compact && isOverflowing && (
-            <div className="absolute inset-x-0 bottom-0 px-[18px] pt-8 pb-1 bg-linear-to-t from-card via-card/90 to-transparent">
-              <span className="text-[12px] font-medium text-primary">
-                {t("readMore")}
-              </span>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Media preview — fixed at bottom, capped height in compact mode */}
-      {previewUrl && (
-        <div className={`shrink-0 mx-[18px] mb-3 mt-2 overflow-hidden rounded-[10px] border border-border${compact ? " max-h-[280px]" : ""}`}>
-          {isVideoUrl(previewUrl) ? (
-            <video
-              src={previewUrl}
-              controls
-              playsInline
-              preload="metadata"
-              className="w-full"
-              onClick={(e) => e.stopPropagation()}
-            />
+      {preview && (
+        <div className="relative aspect-[16/10] overflow-hidden bg-surface-2">
+          {isVideoUrl(preview) ? (
+            <video src={preview} muted playsInline preload="metadata" className="size-full object-cover" />
           ) : (
             <Image
-              src={previewUrl}
-              alt={sourceName}
-              width={0}
-              height={0}
-              sizes="100vw"
-              className={`w-full ${compact ? "object-cover h-full" : ""}`}
-              style={compact ? undefined : { height: "auto" }}
+              src={preview}
+              alt={title || sourceName}
+              fill
+              sizes="(min-width: 1024px) 400px, 100vw"
               unoptimized
+              className="object-cover"
             />
           )}
+          <span className="glass absolute left-3.5 top-3.5 rounded-full px-2.5 py-1 text-[11px] font-semibold">
+            {category}
+          </span>
         </div>
       )}
 
-      {/* Like button */}
-      <div className="shrink-0 flex items-center gap-1.5 px-[18px] pb-4 pt-1">
-        <button
-          onClick={handleLike}
-          className="flex items-center gap-1 text-muted-foreground hover:text-red-500 transition-colors"
-        >
-          <Heart
-            className={`h-4 w-4 ${post.likedByMe ? "fill-red-500 text-red-500" : ""}`}
-          />
-          {post.likeCount > 0 && (
-            <span className="text-[12px]">{post.likeCount}</span>
+      <div className="p-5">
+        <header className="flex items-center gap-2.5 text-[13px]">
+          <Avatar src={sourceAvatar} name={sourceName} className="size-[30px]" />
+          <b className="truncate font-semibold">{sourceName}</b>
+          {now !== null && (
+            <span className="shrink-0 text-xs text-muted-foreground">{relativeTime(post.createdAt, now, locale)}</span>
           )}
-        </button>
+          {(playerId || mediaId) && (
+            <button
+              type="button"
+              onClick={toggleSub}
+              title={sub ? t("unsubscribe") : t("subscribe")}
+              className="cursor-pointer text-muted-foreground transition-colors hover:text-brand"
+            >
+              {sub ? <BellOff className="size-3.5 text-brand" /> : <BellPlus className="size-3.5" />}
+            </button>
+          )}
+          {!preview && (
+            <span className="ml-auto shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+              {category}
+            </span>
+          )}
+        </header>
+
+        {title && <h3 className="mt-3 line-clamp-2 text-[19px] leading-tight">{title}</h3>}
+        {excerpt && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{excerpt}</p>}
+
+        <footer className="mt-4 flex items-center gap-4 border-t border-ink/8 pt-3.5 text-[13px] text-muted-foreground">
+          <button
+            type="button"
+            onClick={toggleLike}
+            aria-label={t("like")}
+            className="flex cursor-pointer items-center gap-1.5 transition-colors hover:text-brand"
+          >
+            <Heart className={cn("size-4", post.likedByMe && "fill-brand text-brand")} />
+            {post.likeCount > 0 && post.likeCount}
+          </button>
+          <span className="ml-auto font-semibold text-brand">{t("read")}</span>
+        </footer>
       </div>
     </article>
   );

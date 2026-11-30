@@ -4,11 +4,10 @@ import { useEffect, useCallback } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useSession, signIn } from "next-auth/react";
-import { ChevronLeft, ChevronRight, Heart, UserPlus, UserCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart, BellPlus, BellOff } from "lucide-react";
 import type { Post } from "@/types/api";
 import { useLike } from "@/hooks/use-like";
 import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
-import { CATEGORY_COLORS } from "./category-colors";
 import { MarkdownText } from "./markdown-text";
 
 function getInitials(name: string): string {
@@ -37,7 +36,6 @@ export function PostModal({ post, onClose, onPrev, onNext }: Props) {
     ? (post.player.nameRu ?? post.player.nameEn)
     : post.mediaSource?.name ?? "PokerLife";
   const sourceAvatar = post.player?.photoUrl ?? post.mediaSource?.avatarUrl ?? null;
-  const badge = CATEGORY_COLORS[post.category] ?? { bg: "#161a1f", color: "#94a3b8" };
 
   const sourcePlayerId = post.player?.id;
   const sourceMediaId = post.mediaSource?.id;
@@ -136,21 +134,31 @@ export function PostModal({ post, onClose, onPrev, onNext }: Props) {
               {(sourcePlayerId || sourceMediaId) && (
                 <button
                   onClick={handleSubscribe}
-                  className="shrink-0 text-muted-foreground hover:text-primary transition-colors"
+                  className="shrink-0 cursor-pointer text-muted-foreground hover:text-primary transition-colors"
                   title={isSubscribed ? t("unsubscribe") : t("subscribe")}
                 >
                   {isSubscribed ? (
-                    <UserCheck className="h-4 w-4 text-primary" />
+                    <BellOff className="h-4 w-4 text-primary" />
                   ) : (
-                    <UserPlus className="h-4 w-4" />
+                    <BellPlus className="h-4 w-4" />
                   )}
                 </button>
               )}
             </div>
           </div>
+          <button
+            onClick={handleLike}
+            className="shrink-0 flex items-center gap-1 cursor-pointer text-muted-foreground hover:text-red-500 transition-colors"
+          >
+            <Heart
+              className={`h-5 w-5 ${post.likedByMe ? "fill-red-500 text-red-500" : ""}`}
+            />
+            {post.likeCount > 0 && (
+              <span className="text-[13px]">{post.likeCount}</span>
+            )}
+          </button>
           <span
-            className="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold"
-            style={{ background: badge.bg, color: badge.color }}
+            className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[10px] font-semibold text-muted-foreground"
           >
             {t(`categories.${post.category}` as any)}
           </span>
@@ -214,20 +222,6 @@ export function PostModal({ post, onClose, onPrev, onNext }: Props) {
           </div>
         )}
 
-        {/* Like */}
-        <div className="flex items-center gap-1.5 border-t border-border px-5 py-4">
-          <button
-            onClick={handleLike}
-            className="flex items-center gap-1.5 text-muted-foreground hover:text-red-500 transition-colors"
-          >
-            <Heart
-              className={`h-5 w-5 ${post.likedByMe ? "fill-red-500 text-red-500" : ""}`}
-            />
-            {post.likeCount > 0 && (
-              <span className="text-[13px]">{post.likeCount}</span>
-            )}
-          </button>
-        </div>
       </article>
     </div>
   );
