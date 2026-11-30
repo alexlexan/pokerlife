@@ -193,6 +193,27 @@ const streams = [
   { channelId: "seed_petrova", channelName: "Olga Petrova", player: "seed-olga-petrova", isLive: false, viewerCount: null, title: "Разбор рук с подписчиками" },
 ];
 
+// ─── Stories (Telegram video notes) ─────────────────────────────────────────
+// [tgChannel, playerSlug | null, messageId, hoursAgo, durationSec]
+// Several per player per day so the rail shows day-groups with segmented rings.
+const STORY_VIDEO = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
+const stories: [string, string | null, string, number, number][] = [
+  ["seed_volkov", "seed-ivan-volkov", "v1", 0.5, 18],
+  ["seed_volkov", "seed-ivan-volkov", "v2", 1, 24],
+  ["seed_volkov", "seed-ivan-volkov", "v3", 2, 12],
+  ["seed_volkov", "seed-ivan-volkov", "v4", 3, 31],
+  ["seed_volkov", "seed-ivan-volkov", "v5", 4, 9],
+  ["seed_volkov", "seed-ivan-volkov", "v6", 27, 20],
+  ["seed_volkov", "seed-ivan-volkov", "v7", 28, 15],
+  ["seed_volkov", "seed-ivan-volkov", "v8", 29, 22],
+  ["seed_sokolova", "seed-anna-sokolova", "s1", 1.5, 40],
+  ["seed_sokolova", "seed-anna-sokolova", "s2", 2.5, 17],
+  ["seed_orlov", "seed-dmitry-orlov", "o1", 5, 26],
+  ["seed_morozov", "seed-alexey-morozov", "m1", 30, 33],
+  ["seed_morozov", "seed-alexey-morozov", "m2", 31, 12],
+  ["pokerlife_news", null, "n1", 50, 19],
+];
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function main() {
@@ -297,6 +318,24 @@ async function main() {
     });
   }
   console.log(`  streams:   ${streams.length}`);
+
+  // Stories — dates are relative to now, so groups stay "today" / "yesterday"
+  for (const [channel, playerSlug, messageId, hoursAgo, duration] of stories) {
+    const data = {
+      tgChannelUsername: channel,
+      tgMessageId: `seed-${messageId}`,
+      playerId: playerSlug ? playerIds.get(playerSlug)! : null,
+      s3Url: STORY_VIDEO,
+      duration,
+      date: new Date(Date.now() - hoursAgo * 60 * 60 * 1000),
+    };
+    await prisma.story.upsert({
+      where: { tgChannelUsername_tgMessageId: { tgChannelUsername: channel, tgMessageId: data.tgMessageId } },
+      create: data,
+      update: data,
+    });
+  }
+  console.log(`  stories:   ${stories.length}`);
 
   console.log("✅ Done");
 }
