@@ -33,7 +33,7 @@ export function StoryViewer({
   const t = useTranslations("stories");
   const { nameOf, dayOf } = useStoryLabels();
   const [pos, setPos] = useState({ g: startGroup, s: 0 });
-  const [progress, setProgress] = useState({ time: 0, duration: 0 });
+  const [progress, setProgress] = useState({ time: 0, duration: groups[startGroup]?.stories[0]?.duration ?? 0 });
   const [muted, setMuted] = useState(false);
   const [paused, setPaused] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -41,18 +41,24 @@ export function StoryViewer({
   const group = groups[pos.g];
   const story = group?.stories[pos.s];
 
+  // Moving to another story resets its progress in the same update.
+  const goTo = useCallback((g: number, s: number) => {
+    setPos({ g, s });
+    setProgress({ time: 0, duration: groups[g].stories[s].duration ?? 0 });
+  }, [groups]);
+
   const next = useCallback(() => {
     const { g, s } = pos;
-    if (s < groups[g].stories.length - 1) setPos({ g, s: s + 1 });
-    else if (g < groups.length - 1) setPos({ g: g + 1, s: 0 });
+    if (s < groups[g].stories.length - 1) goTo(g, s + 1);
+    else if (g < groups.length - 1) goTo(g + 1, 0);
     else onClose();
-  }, [pos, groups, onClose]);
+  }, [pos, groups, goTo, onClose]);
 
   const prev = useCallback(() => {
     const { g, s } = pos;
-    if (s > 0) setPos({ g, s: s - 1 });
-    else if (g > 0) setPos({ g: g - 1, s: 0 });
-  }, [pos]);
+    if (s > 0) goTo(g, s - 1);
+    else if (g > 0) goTo(g - 1, 0);
+  }, [pos, goTo]);
 
   const togglePause = useCallback(() => {
     const v = videoRef.current;
@@ -61,10 +67,9 @@ export function StoryViewer({
     else v.pause();
   }, []);
 
-  // New story: reset progress, play (fall back to muted if the browser blocks sound), mark seen.
+  // New story: play (fall back to muted if the browser blocks sound), mark seen.
   useEffect(() => {
     if (!story) return;
-    setProgress({ time: 0, duration: story.duration ?? 0 });
     onSeen(story.id);
     const v = videoRef.current;
     v?.play().catch(() => {
@@ -132,7 +137,7 @@ export function StoryViewer({
 
       <div className="relative flex h-full items-center justify-center gap-9">
         {prevGroup && (
-          <SideGroup group={prevGroup} name={nameOf(prevGroup)} day={dayOf(prevGroup)} onClick={() => setPos({ g: pos.g - 1, s: 0 })} />
+          <SideGroup group={prevGroup} name={nameOf(prevGroup)} day={dayOf(prevGroup)} onClick={() => goTo(pos.g - 1, 0)} />
         )}
         <NavButton label={t("prev")} onClick={prev} disabled={pos.g === 0 && pos.s === 0}>
           <ChevronLeft className="size-5" />
@@ -230,7 +235,7 @@ export function StoryViewer({
           <ChevronRight className="size-5" />
         </NavButton>
         {nextGroup && (
-          <SideGroup group={nextGroup} name={nameOf(nextGroup)} day={dayOf(nextGroup)} onClick={() => setPos({ g: pos.g + 1, s: 0 })} />
+          <SideGroup group={nextGroup} name={nameOf(nextGroup)} day={dayOf(nextGroup)} onClick={() => goTo(pos.g + 1, 0)} />
         )}
       </div>
     </div>

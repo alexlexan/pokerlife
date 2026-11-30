@@ -67,7 +67,16 @@
     "subscribed": "Вы подписаны",
     "followers": "{count, plural, one {# подписчик} few {# подписчика} many {# подписчиков} other {# подписчика}}",
     "titles": "Браслеты и титулы",
-    "finalsSub": "из них {count} финальных столов"
+    "finalsSub": "из них {count} финальных столов",
+    "watchLive": "Смотреть эфир",
+    "postsShort": "постов",
+    "followersShort": "подписчиков",
+    "earningsShort": "призовых",
+    "stories": "Сторис игрока",
+    "posts": "Посты",
+    "stats": "Статистика",
+    "noPosts": "Постов пока нет",
+    "noResults": "Результатов пока нет"
   },
   "events": {
     "title": "События",
@@ -156,6 +165,7 @@
     "prev": "Назад",
     "next": "Дальше",
     "play": "Продолжить",
-    "pause": "Пауза"
+    "pause": "Пауза",
+    "count": "{count, plural, one {# кружок} few {# кружка} many {# кружков} other {# кружка}}"
   }
 }

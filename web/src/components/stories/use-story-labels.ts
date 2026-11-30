@@ -30,5 +30,7 @@ export function useStoryLabels() {
     [now, locale, t],
   );
 
-  return { nameOf, dayOf, ready: now !== null };
+  const countOf = useCallback((group: StoryGroup) => t("count", { count: group.stories.length }), [t]);
+
+  return { nameOf, dayOf, countOf, ready: now !== null };
 }

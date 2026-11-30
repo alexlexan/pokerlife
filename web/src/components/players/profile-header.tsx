@@ -1,0 +1,112 @@
+"use client";
+
+import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
+import type { PlayerDetail } from "@/types/api";
+import { LiveBadge } from "@/components/ui/live-badge";
+import { segmentedRing } from "@/components/stories/story-group-bubble";
+import { formatMoney, slugGradient } from "@/lib/derive";
+import { SubscribeButton } from "./subscribe-button";
+
+const LINK_CLASS =
+  "inline-flex h-9 items-center rounded-full border border-ink/14 px-3.5 text-[13px] font-semibold transition-colors hover:border-ink/30";
+
+/** Instagram-style profile head: avatar with a story ring, name, numbers, bio, actions. */
+export function ProfileHeader({
+  player,
+  rank,
+  storyCount,
+  storiesSeen,
+  onOpenStories,
+}: {
+  player: PlayerDetail;
+  rank: number;
+  storyCount: number;
+  storiesSeen: boolean;
+  onOpenStories: () => void;
+}) {
+  const t = useTranslations("players");
+  const locale = useLocale();
+  const name = (locale === "ru" && player.nameRu) || player.nameEn;
+  const bio = (locale === "ru" && player.bioRu) || player.bio;
+  const live = player.streams.find((s) => s.isLive);
+  const place = [player.country, player.city].filter(Boolean).join(" · ");
+  const meta = [place && `${player.flagEmoji ?? ""} ${place}`.trim(), rank > 0 && t("rank", { rank })].filter(Boolean).join(" · ");
+
+  const links = [
+    live && {
+      label: t("watchLive"),
+      href: live.platform === "YOUTUBE" ? `https://www.youtube.com/channel/${live.channelId}/live` : `https://twitch.tv/${live.channelId}`,
+    },
+    player.tgChannel && { label: "Telegram", href: `https://t.me/${player.tgChannel}` },
+    player.twitchChannel && !live && { label: "Twitch", href: `https://twitch.tv/${player.twitchChannel}` },
+    player.youtubeChannel && { label: "YouTube", href: player.youtubeChannel },
+    player.hendonmobId && { label: "HendonMob", href: `https://pokerdb.thehendonmob.com/player.php?a=p&n=${player.hendonmobId}` },
+  ].filter(Boolean) as { label: string; href: string }[];
+
+  const stats: [string, string, boolean][] = [
+    [String(player.postsCount ?? player.posts.length), t("postsShort"), false],
+    [new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(player.followersCount ?? 0), t("followersShort"), false],
+    [player.totalLive != null ? formatMoney(player.totalLive, "USD", locale, true) : "—", t("earningsShort"), true],
+  ];
+
+  const avatar = (
+    <span className="absolute inset-[8px] overflow-hidden rounded-full bg-surface-2 md:inset-[10px]">
+      {player.photoUrl ? (
+        <Image src={player.photoUrl} alt={name} fill sizes="168px" unoptimized className="object-cover" />
+      ) : (
+        <span className="num grid size-full place-items-center text-4xl text-white" style={{ background: slugGradient(player.slug) }}>
+          {name[0]}
+        </span>
+      )}
+    </span>
+  );
+
+  return (
+    <section className="mx-auto flex max-w-[960px] flex-col gap-4 pt-6 md:flex-row md:items-center md:gap-14 md:pt-11">
+      <div className="flex items-center gap-5 md:block">
+        {storyCount > 0 ? (
+          <button type="button" onClick={onOpenStories} aria-label={t("stories")} className="relative block size-[92px] shrink-0 cursor-pointer md:size-[168px]">
+            <span aria-hidden className="absolute inset-0 rounded-full" style={segmentedRing(storyCount, storiesSeen)} />
+            {avatar}
+          </button>
+        ) : (
+          <div className="relative size-[92px] shrink-0 md:size-[168px]">{avatar}</div>
+        )}
+        {/* Mobile: numbers next to the avatar */}
+        <Stats stats={stats} className="flex flex-1 justify-around text-center md:hidden" />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-3.5">
+          <h1 className="text-xl leading-none md:text-[34px]">{name}</h1>
+          {live && <LiveBadge />}
+        </div>
+        {meta && <div className="mt-2 text-xs text-muted-foreground md:text-[13px]">{meta}</div>}
+        <Stats stats={stats} className="my-5 hidden gap-8 md:flex" />
+        {bio && <p className="mt-2 max-w-[520px] text-sm leading-relaxed md:mt-0 md:text-[15px]">{bio}</p>}
+        <div className="mt-4 flex flex-wrap items-center gap-2.5 md:mt-5">
+          <SubscribeButton playerId={player.id} variant="solid" />
+          {links.map((l) => (
+            <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+              {l.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Stats({ stats, className }: { stats: [string, string, boolean][]; className: string }) {
+  return (
+    <div className={className}>
+      {stats.map(([value, label, accent]) => (
+        <div key={label}>
+          <span className={accent ? "num text-[17px] text-brand md:text-xl" : "num text-[17px] md:text-xl"}>{value}</span>{" "}
+          <span className="block text-xs text-muted-foreground md:inline md:text-sm">{label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -66,7 +66,16 @@
     "subscribed": "Following",
     "followers": "{count, plural, one {# follower} other {# followers}}",
     "titles": "Bracelets & titles",
-    "finalsSub": "{count} final tables"
+    "finalsSub": "{count} final tables",
+    "watchLive": "Watch live",
+    "postsShort": "posts",
+    "followersShort": "followers",
+    "earningsShort": "earnings",
+    "stories": "Player stories",
+    "posts": "Posts",
+    "stats": "Stats",
+    "noPosts": "No posts yet",
+    "noResults": "No results yet"
   },
   "events": {
     "title": "Events",
@@ -155,6 +164,7 @@
     "prev": "Previous",
     "next": "Next",
     "play": "Play",
-    "pause": "Pause"
+    "pause": "Pause",
+    "count": "{count, plural, one {# video} other {# videos}}"
   }
 }

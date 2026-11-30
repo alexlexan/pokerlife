@@ -56,11 +56,23 @@ export interface Post {
   } | null;
 }
 
+/** Post as returned inside a player profile (no author block — it is the player). */
+export interface PlayerPost {
+  id: string;
+  slug: string;
+  category: string;
+  text: string | null;
+  mediaUrls: string[];
+  createdAt: string;
+  likeCount: number;
+}
+
 export interface PlayerDetail extends Player {
   bio: string | null;
   bioRu: string | null;
   results: PlayerResult[];
-  posts: Post[];
+  posts: PlayerPost[];
+  postsCount?: number;
   streams: Array<{
     id: string;
     platform: "TWITCH" | "YOUTUBE";
