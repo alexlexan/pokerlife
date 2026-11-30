@@ -21,7 +21,7 @@ export function AuthButton() {
             className="rounded-full"
           />
         )}
-        <Button variant="ghost" size="sm" onClick={() => signOut()}>
+        <Button variant="ghost" size="sm" className="rounded-full text-muted-foreground" onClick={() => signOut()}>
           {t("signOut")}
         </Button>
       </div>
@@ -29,7 +29,7 @@ export function AuthButton() {
   }
 
   return (
-    <Button size="sm" onClick={() => signIn("google")}>
+    <Button variant="outline" size="sm" className="h-9 rounded-full px-4" onClick={() => signIn("google")}>
       {t("signIn")}
     </Button>
   );

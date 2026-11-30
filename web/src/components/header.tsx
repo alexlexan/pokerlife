@@ -1,59 +1,47 @@
 "use client";
 
-import Link from "next/link";
+import { Spade } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { AuthButton } from "@/components/auth-button";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { Menu } from "lucide-react";
+import { isNavActive } from "@/lib/derive";
+import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
 
-const NAV_ITEMS = ["home", "players", "events", "streams"] as const;
-
-function getHref(item: (typeof NAV_ITEMS)[number]) {
-  if (item === "home") return "/";
-  return `/${item}`;
-}
+export const NAV_ITEMS = [
+  { key: "home", href: "/" },
+  { key: "players", href: "/players" },
+  { key: "events", href: "/events" },
+  { key: "streams", href: "/streams" },
+] as const;
 
 export function Header() {
   const t = useTranslations("nav");
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-
-  const navLinks = NAV_ITEMS.map((item) => ({
-    label: t(item),
-    href: getHref(item),
-  }));
-
-  // strip locale prefix for active check
-  const cleanPath = pathname.replace(/^\/(en|ru)/, "") || "/";
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto flex h-14 items-center gap-4 px-4">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 font-bold text-lg">
-          🃏 PokerLife
+    <header className="sticky top-0 z-50 border-b border-ink/8 bg-ground/70 backdrop-blur-xl backdrop-saturate-150">
+      <div className={cn(PAGE, "flex h-14 items-center gap-8 md:h-[68px]")}>
+        <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-[-0.03em] md:text-xl">
+          <Spade className="size-5 fill-brand text-brand drop-shadow-[0_0_10px_color-mix(in_srgb,var(--accent-brand)_55%,transparent)]" />
+          PokerLife
         </Link>
 
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-1 ml-4">
-          {navLinks.map(({ label, href }) => (
+        <nav className="hidden items-center gap-1 md:flex">
+          {NAV_ITEMS.map(({ key, href }) => (
             <Link
-              key={href}
+              key={key}
               href={href}
               className={cn(
-                "px-3 py-1.5 text-sm rounded-md transition-colors hover:bg-accent hover:text-accent-foreground",
-                cleanPath === href
-                  ? "bg-accent text-accent-foreground font-medium"
-                  : "text-muted-foreground"
+                "rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
+                isNavActive(pathname, href)
+                  ? "bg-surface-2 font-semibold text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
-              {label}
+              {t(key)}
             </Link>
           ))}
         </nav>
@@ -62,37 +50,6 @@ export function Header() {
           <ThemeToggle />
           <LocaleSwitcher />
           <AuthButton />
-
-          {/* Mobile menu */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            onClick={() => setOpen(true)}
-          >
-            <Menu className="h-5 w-5" />
-          </Button>
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetContent side="right" className="w-64">
-              <nav className="flex flex-col gap-2 mt-8">
-                {navLinks.map(({ label, href }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      "px-3 py-2 rounded-md text-sm transition-colors hover:bg-accent",
-                      cleanPath === href
-                        ? "bg-accent font-medium"
-                        : "text-muted-foreground"
-                    )}
-                  >
-                    {label}
-                  </Link>
-                ))}
-              </nav>
-            </SheetContent>
-          </Sheet>
         </div>
       </div>
     </header>
