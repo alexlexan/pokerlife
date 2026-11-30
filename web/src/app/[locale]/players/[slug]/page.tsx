@@ -81,7 +81,7 @@ export default function PlayerPage({ params }: { params: Promise<{ slug: string 
             {bio && <p className="line-clamp-3 max-w-[460px] text-[15px] leading-relaxed text-muted-foreground">{bio}</p>}
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <SubscribeButton playerId={player.id} variant="solid" />
-              {player.followersCount != null && (
+              {!!player.followersCount && (
                 <span className="text-[13px] text-muted-foreground">{t("followers", { count: player.followersCount })}</span>
               )}
               {links.map((l) => (
