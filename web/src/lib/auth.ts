@@ -1,6 +1,23 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
-import { encode } from "next-auth/jwt";
+import { SignJWT } from "jose";
+
+const API_TOKEN_TTL = "1h";
+
+/**
+ * Token the browser sends to the Express API (`Authorization: Bearer …`).
+ * A plain HS256 JWT signed with NEXTAUTH_SECRET — the API verifies it with `jsonwebtoken`
+ * and upserts the user by Google id (`sub`). Auth.js' own session cookie is an encrypted JWE,
+ * which the API cannot read, so it must not be forwarded.
+ */
+async function signApiToken(claims: { sub: string; email?: string | null; name?: string | null; picture?: string | null }) {
+  return new SignJWT({ email: claims.email, name: claims.name, picture: claims.picture })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(claims.sub)
+    .setIssuedAt()
+    .setExpirationTime(API_TOKEN_TTL)
+    .sign(new TextEncoder().encode(process.env.NEXTAUTH_SECRET!));
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
@@ -11,19 +28,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   session: { strategy: "jwt" },
   callbacks: {
-    jwt({ token, user }) {
-      if (user) token.id = user.id;
+    jwt({ token, user, account }) {
+      // Google's stable account id — the API keys users by it (User.googleId).
+      if (account?.provider === "google" && account.providerAccountId) token.id = account.providerAccountId;
+      else if (user?.id && !token.id) token.id = user.id;
       return token;
     },
     async session({ session, token }) {
       if (token.id) session.user.id = token.id as string;
-      // Encode the JWT so the client can send it to the API
-      const secret = process.env.NEXTAUTH_SECRET!;
-      (session as any).accessToken = await encode({
-        token,
-        secret,
-        salt: "authjs.session-token",
-      } as Parameters<typeof encode>[0]);
+      if (token.id) {
+        (session as typeof session & { accessToken?: string }).accessToken = await signApiToken({
+          sub: token.id as string,
+          email: token.email,
+          name: token.name,
+          picture: token.picture,
+        });
+      }
       return session;
     },
   },

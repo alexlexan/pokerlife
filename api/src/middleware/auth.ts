@@ -1,45 +1,57 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { resolveUser, type ApiClaims } from "../lib/users";
+import type { Role } from "../generated/prisma/client";
 
 export interface AuthRequest extends Request {
+  /** Internal User.id (not the Google id). */
   userId?: string;
+  userRole?: Role;
+  userBanned?: boolean;
 }
 
-export function optionalAuth(req: AuthRequest, _res: Response, next: NextFunction) {
+/** Verifies the HS256 token signed by the web app (see web/src/lib/auth.ts). */
+function readClaims(req: Request): ApiClaims | null | "invalid" {
   const token = req.headers.authorization?.replace("Bearer ", "");
-  if (!token) return next();
-
+  if (!token) return null;
   try {
-    const payload = jwt.verify(token, process.env.NEXTAUTH_SECRET!, {
-      algorithms: ["HS256"],
-    }) as { sub?: string; id?: string };
-    req.userId = payload.id ?? payload.sub;
+    const payload = jwt.verify(token, process.env.NEXTAUTH_SECRET!, { algorithms: ["HS256"] }) as jwt.JwtPayload & {
+      email?: string | null;
+      name?: string | null;
+      picture?: string | null;
+      id?: string;
+    };
+    const sub = payload.sub ?? payload.id;
+    if (!sub) return "invalid";
+    return { sub, email: payload.email ?? null, name: payload.name ?? null, picture: payload.picture ?? null };
   } catch {
-    // Invalid token — treat as unauthenticated
+    return "invalid";
   }
+}
+
+async function attachUser(req: AuthRequest, claims: ApiClaims) {
+  const user = await resolveUser(claims);
+  req.userId = user.id;
+  req.userRole = user.role;
+  req.userBanned = user.bannedAt !== null;
+}
+
+export async function optionalAuth(req: AuthRequest, _res: Response, next: NextFunction) {
+  const claims = readClaims(req);
+  if (claims && claims !== "invalid") await attachUser(req, claims);
   next();
 }
 
-export function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
-  const token = req.headers.authorization?.replace("Bearer ", "");
-
-  if (!token) {
+export async function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
+  const claims = readClaims(req);
+  if (!claims) {
     res.status(401).json({ error: "Unauthorized" });
     return;
   }
-
-  try {
-    const payload = jwt.verify(token, process.env.NEXTAUTH_SECRET!, {
-      algorithms: ["HS256"],
-    }) as { sub?: string; id?: string };
-    req.userId = payload.id ?? payload.sub;
-    if (!req.userId) {
-      res.status(401).json({ error: "Invalid token: missing user id" });
-      return;
-    }
-    next();
-  } catch {
+  if (claims === "invalid") {
     res.status(401).json({ error: "Invalid token" });
     return;
   }
+  await attachUser(req, claims);
+  next();
 }
