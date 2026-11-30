@@ -111,6 +111,30 @@ Slash-команды Claude Code в `.claude/commands/`. Аргументы в �
 **`/player photo <игрок> [url]`**: новый аватар по ссылке или поиском в Chrome, через медиатеку.
 **`/backfill players`** (разово): у существующих игроков заполнить `aliases`, `region`, ранги, `externalId` у результатов (сопоставлением с Hendon Mob).
 
+### Обновления (данные появились позже)
+
+Общий принцип: любую сущность можно дополнить или исправить командой, агент сам подтягивает всё, что из этого следует.
+
+**`/player update <игрок> <что угодно свободным текстом>`** — общая команда. Примеры и что делает агент:
+
+| Случай | Пример | Что происходит |
+|---|---|---|
+| Узнали Telegram игрока | `/player update kuznetsov tg @nikita_poker` | То же, что `/channel add @nikita_poker` для существующего игрока: открывает канал, дополняет алиасы, Twitch и YouTube из описания, ставит отправную точку чтения (последние 10) |
+| Канал сменился | `/player update kuznetsov tg @new` | Старый канал отвязывается, позиция чтения нового ставится заново |
+| Узнали Hendon Mob | `/player update kuznetsov hm <ссылка>` | Ставит `hendonmobId`, тянет статистику, ранги и полную историю результатов (по `externalId`, без дублей с уже внесёнными вручную: совпадение по дате, турниру и месту) |
+| Ошиблись с Hendon Mob | `/player update kuznetsov hm <другая ссылка>` | Результаты, пришедшие со старой ссылки, удаляются, загружаются новые |
+| Стримы | `/player update kuznetsov twitch <ник>`, `youtube <ссылка>` | Поля игрока |
+| Имена, ники, страна, город, био | `/player update kuznetsov ru "Никита Кузнецов"`, `alias "Иннер"` | Поля игрока; био RU и EN агент может написать сам по данным, если попросить |
+| Фото | `/player update kuznetsov photo <url>` | Через медиатеку |
+
+**`/channel move @канал <игрок | медиа>`**: канал был заведён как медиа, а это игрок (или наоборот). Канал переезжает. С флагом `--with-posts` уже опубликованные посты канала тоже переходят к новому владельцу. Позиция чтения не сбрасывается.
+
+**`/media update <медиа> <что изменить>`**: имя, аватар, описание, `mode` (VERBATIM ↔ REWRITE).
+
+**`/series update <серия> <что изменить>`**: даты, гарантия, площадка, ссылка на PokerDiscover или Hendon Mob (после новой ссылки агент перечитывает расписание), `tier`.
+
+**`/source edit <site> <что изменить>`**: правка конфига источника. После правки агент делает пробный обход.
+
 ### Серии
 
 **`/series add <ссылка PokerDiscover | название>`**: серия с расписанием (`tier` по `coverage.md`), обложка через photo-editor.
@@ -136,7 +160,8 @@ Slash-команды Claude Code в `.claude/commands/`. Аргументы в �
 
 ### Что нужно для команд
 
-- API: `POST /agent/channels` (привязать канал к игроку или создать/обновить `MediaSource`), `DELETE /agent/channels/:username`, `POST /agent/players/merge`, `PATCH /agent/festivals/:slug` с `liveCoverage`.
+- API: `POST /agent/channels` (привязать канал к игроку или к `MediaSource`; если канал уже у другого владельца, отвязывает его; `movePosts: true` переносит посты), `DELETE /agent/channels/:username`, `PATCH /agent/players/:slug` (все поля игрока, включая `tgChannel` и `hendonmobId`), `DELETE /agent/players/:slug/results?source=hendonmob`, `PATCH /agent/media-sources/:slug`, `POST /agent/players/merge`, `PATCH /agent/festivals/:slug` с `liveCoverage`.
+- `PlayerResult.source` (`HENDONMOB | MANUAL`), чтобы при смене ссылки на Hendon Mob удалять только пришедшие оттуда результаты.
 - Prisma: `Festival.liveCoverage Boolean @default(false)`.
 - Parser: состояние чтения хранится по ключу на канал (`Config` `tg:<username>`) вместо общего JSON `tg_poll_state`. Иначе запись команды и сохранение parser'а затирают друг друга. При старте parser один раз переносит старый JSON в новые ключи.
 
