@@ -1,0 +1,49 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { useStreams } from "@/hooks/use-streams";
+import { usePlayers } from "@/hooks/use-players";
+import { useFestivals } from "@/hooks/use-festivals";
+import { useNow } from "@/hooks/use-now";
+import { LiveTile } from "@/components/streams/live-tile";
+import { Tile } from "@/components/ui/tile";
+import { MonthPlayerTile } from "./month-player-tile";
+import { NextEventTile } from "./next-event-tile";
+import { nextFestival, rankByEarnings, topLiveStream } from "@/lib/derive";
+
+export function HomeBento() {
+  const t = useTranslations("home");
+  const locale = useLocale();
+  const { data: streams, isLoading } = useStreams();
+  const { data: players } = usePlayers();
+  const { data: festivals } = useFestivals("UPCOMING");
+  const now = useNow();
+
+  const live = topLiveStream(streams ?? []);
+  const leader = rankByEarnings(players ?? [])[0];
+  const next = now !== null ? nextFestival(festivals ?? [], now) : null;
+
+  return (
+    <section className="mt-4 grid gap-3 md:gap-4 lg:grid-cols-12">
+      <div className="h-[236px] md:h-[452px] lg:col-span-8">
+        {isLoading ? (
+          <div className="h-full animate-pulse rounded-[22px] bg-surface-2" />
+        ) : live ? (
+          <LiveTile stream={live} size="lg" className="h-full" />
+        ) : (
+          <Tile className="flex h-full flex-col items-center justify-center gap-3 text-center">
+            <p className="text-muted-foreground">{t("noLive")}</p>
+            <Link href="/streams" className="text-sm font-semibold text-brand">
+              {t("allStreams")}
+            </Link>
+          </Tile>
+        )}
+      </div>
+      <div className="grid h-[128px] grid-cols-2 gap-3 md:gap-4 lg:col-span-4 lg:h-[452px] lg:grid-cols-1 lg:grid-rows-2">
+        {leader ? <MonthPlayerTile player={leader} locale={locale} label={t("monthPlayer")} /> : <div />}
+        {next ? <NextEventTile festival={next} locale={locale} label={t("nextEvent")} /> : <div />}
+      </div>
+    </section>
+  );
+}

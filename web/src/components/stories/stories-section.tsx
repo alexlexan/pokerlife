@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { useNow } from "@/hooks/use-now";
 import { useStories } from "@/hooks/use-stories";
 import { StoryCard } from "./story-card";
 import { StoryViewer } from "./story-viewer";
@@ -10,7 +11,7 @@ const TWO_DAYS_MS = 48 * 60 * 60 * 1000;
 export function StoriesSection() {
   const { data: stories, isLoading } = useStories();
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
-  const now = useMemo(() => Date.now(), []);
+  const now = useNow();
 
   if (isLoading) return <StoriesSkeleton />;
   if (!stories?.length) return null;
@@ -23,7 +24,7 @@ export function StoriesSection() {
             key={story.id}
             story={story}
             onClick={() => setViewerIndex(i)}
-            isNew={now - new Date(story.date).getTime() < TWO_DAYS_MS}
+            isNew={now !== null && now - new Date(story.date).getTime() < TWO_DAYS_MS}
           />
         ))}
       </div>
