@@ -4,20 +4,25 @@ import Image from "next/image";
 import { Heart, BellPlus, BellOff, MessageCircle } from "lucide-react";
 import type { Post } from "@/types/api";
 import { Avatar } from "@/components/ui/avatar";
+import { FitLines } from "@/components/ui/fit-lines";
 import { cn } from "@/lib/utils";
 import { isVideoUrl, usePostActions } from "./use-post-actions";
 
-/** Grid card: media on top, glass category, title + 2-line excerpt, likes. */
+/**
+ * Grid card: media on top, glass category, title + excerpt, likes.
+ * Cards in a row share the tallest card's height; the text fills it and is cut on a whole line.
+ */
 export function PostCard({ post, onExpand }: { post: Post; onExpand: () => void }) {
   const a = usePostActions(post);
+  const media = Boolean(a.preview);
 
   return (
     <article
       onClick={onExpand}
-      className="group cursor-pointer overflow-hidden rounded-[22px] border border-ink/9 bg-surface shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_20px_40px_-24px_rgb(0_0_0/0.35)] transition-transform motion-safe:hover:-translate-y-[3px]"
+      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[22px] border border-ink/9 bg-surface shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_20px_40px_-24px_rgb(0_0_0/0.35)] transition-transform motion-safe:hover:-translate-y-[3px]"
     >
       {a.preview && (
-        <div className="relative aspect-[16/10] overflow-hidden bg-surface-2">
+        <div className="relative aspect-[16/10] shrink-0 overflow-hidden bg-surface-2">
           {isVideoUrl(a.preview) ? (
             <video src={a.preview} muted playsInline preload="metadata" className="size-full object-cover" />
           ) : (
@@ -36,7 +41,7 @@ export function PostCard({ post, onExpand }: { post: Post; onExpand: () => void 
         </div>
       )}
 
-      <div className="p-5">
+      <div className="flex min-h-0 flex-1 flex-col p-5">
         <header className="flex items-center gap-2.5 text-[13px]">
           <Avatar src={a.sourceAvatar} name={a.sourceName} className="size-[30px]" />
           <b className="truncate font-semibold">{a.sourceName}</b>
@@ -58,10 +63,27 @@ export function PostCard({ post, onExpand }: { post: Post; onExpand: () => void 
           )}
         </header>
 
-        {a.title && <h3 className="mt-3 line-clamp-2 text-[19px] leading-tight">{a.title}</h3>}
-        {a.excerpt && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{a.excerpt}</p>}
+        <div className="mt-3 flex min-h-0 flex-1 flex-col">
+          {a.title &&
+            (a.excerpt ? (
+              <h3 className={cn("shrink-0 text-[19px] leading-tight", media ? "line-clamp-2" : "line-clamp-3")}>
+                {a.title}
+              </h3>
+            ) : (
+              <FitLines as="h3" base={media ? 2 : 4} className="text-[19px] leading-tight">
+                {a.title}
+              </FitLines>
+            ))}
+          {a.excerpt && (
+            <div className={cn("flex min-h-0 flex-1 flex-col", a.title && "mt-2")}>
+              <FitLines base={media ? 2 : 5} className="text-sm leading-relaxed text-muted-foreground">
+                {a.excerpt}
+              </FitLines>
+            </div>
+          )}
+        </div>
 
-        <footer className="mt-4 flex items-center gap-4 border-t border-ink/8 pt-3.5 text-[13px] text-muted-foreground">
+        <footer className="mt-4 flex shrink-0 items-center gap-4 border-t border-ink/8 pt-3.5 text-[13px] text-muted-foreground">
           <button
             type="button"
             onClick={a.toggleLike}

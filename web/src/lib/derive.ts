@@ -136,9 +136,22 @@ function stripMarkdown(line: string): string {
     .trim();
 }
 
+/** A first line longer than this is treated as a paragraph, not a headline. */
+const TITLE_MAX = 90;
+
 export function postTitleAndExcerpt(text: string | null): { title: string; excerpt: string } {
   const lines = (text ?? "").split("\n").map(stripMarkdown).filter(Boolean);
-  return { title: lines[0] ?? "", excerpt: lines.slice(1).join(" ") };
+  const first = lines[0] ?? "";
+  const rest = lines.slice(1).join(" ");
+  if (first.length > TITLE_MAX) {
+    // Telegram posts are often one paragraph: take its first sentence as the headline.
+    const end = first.slice(0, TITLE_MAX).search(/[.!?…](?=\s)/);
+    if (end > 0) {
+      const title = first.slice(0, end + 1).trim();
+      return { title, excerpt: [first.slice(end + 1).trim(), rest].filter(Boolean).join(" ") };
+    }
+  }
+  return { title: first, excerpt: rest };
 }
 
 // ── formatting ───────────────────────────────────────────

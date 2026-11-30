@@ -157,6 +157,17 @@ describe("postTitleAndExcerpt", () => {
   it("handles empty text", () => {
     expect(postTitleAndExcerpt(null)).toEqual({ title: "", excerpt: "" });
   });
+  it("splits a long single-paragraph post at the first sentence", () => {
+    const text = "Третье место на Red Dragon! Спасибо Макао, вернусь за реваншем в следующем году, а пока отдыхаю и разбираю раздачи.";
+    expect(postTitleAndExcerpt(text)).toEqual({
+      title: "Третье место на Red Dragon!",
+      excerpt: "Спасибо Макао, вернусь за реваншем в следующем году, а пока отдыхаю и разбираю раздачи.",
+    });
+  });
+  it("keeps a long first line whole when there is no early sentence break", () => {
+    const text = "PLO-заметка почему двойномастные руки с рундаунами играют лучше чем кажется на первый взгляд в шестимаксе";
+    expect(postTitleAndExcerpt(text)).toEqual({ title: text, excerpt: "" });
+  });
 });
 
 describe("format", () => {
