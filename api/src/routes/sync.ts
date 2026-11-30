@@ -19,8 +19,10 @@ router.post("/", requireSyncSecret, asyncHandler(async (req: Request, res: Respo
     playerSlug,
     mediaSourceSlug,
     text,
+    textEn,
     category,
     mediaUrls,
+    date,
   } = req.body as {
     notionPageId: string;
     tgMessageId: string;
@@ -28,8 +30,12 @@ router.post("/", requireSyncSecret, asyncHandler(async (req: Request, res: Respo
     playerSlug?: string;
     mediaSourceSlug?: string;
     text?: string;
+    /** English translation; omitted → keep whatever is stored */
+    textEn?: string | null;
     category: string;
     mediaUrls: string[];
+    /** Original Telegram message date — keeps the feed in real order */
+    date?: string;
   };
 
   if (!notionPageId || !tgMessageId) {
@@ -49,6 +55,9 @@ router.post("/", requireSyncSecret, asyncHandler(async (req: Request, res: Respo
     ? { mediaSource: { connect: { slug: mediaSourceSlug } } }
     : {};
 
+  // undefined = not sent (leave as is), "" / null = clear
+  const textEnData = textEn === undefined ? {} : { textEn: textEn || null };
+
   const post = await prisma.post.upsert({
     where: { slug: `tg-${tgChannelId}-${tgMessageId}` },
     create: {
@@ -58,8 +67,10 @@ router.post("/", requireSyncSecret, asyncHandler(async (req: Request, res: Respo
       tgChannelId,
       category: safeCategory,
       text: text || null,
+      ...textEnData,
       mediaUrls: mediaUrls ?? [],
       published: true,
+      ...(date && !Number.isNaN(Date.parse(date)) ? { createdAt: new Date(date) } : {}),
       ...playerConnect,
       ...mediaSourceConnect,
     },
@@ -67,6 +78,7 @@ router.post("/", requireSyncSecret, asyncHandler(async (req: Request, res: Respo
       notionPageId,
       category: safeCategory,
       text: text || null,
+      ...textEnData,
       mediaUrls: mediaUrls ?? [],
       published: true,
       ...playerConnect,

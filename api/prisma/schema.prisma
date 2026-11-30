@@ -167,6 +167,8 @@ model Post {
   mediaSource   MediaSource? @relation(fields: [mediaSourceId], references: [id], onDelete: SetNull)
   category      PostCategory
   text          String?
+  /// English translation (posts arrive in Russian from Telegram)
+  textEn        String?      @db.Text
   mediaUrls     String[]
   tgMessageId   String?
   tgChannelId   String?

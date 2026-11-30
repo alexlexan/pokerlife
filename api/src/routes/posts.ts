@@ -10,6 +10,27 @@ const VALID_CATEGORIES = new Set<string>([
 
 const router = Router();
 
+/** Author blocks, counters and the viewer's like — shared by the list and the single post. */
+function postInclude(userId?: string) {
+  return {
+    player: { select: { id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true } },
+    mediaSource: { select: { id: true, slug: true, name: true, avatarUrl: true } },
+    _count: { select: { likes: true, comments: { where: { status: "VISIBLE" as const } } } },
+    ...(userId ? { likes: { where: { userId }, select: { id: true } } } : {}),
+  };
+}
+
+/** Prisma row → API shape: counters flattened, `likedByMe` instead of the raw likes relation. */
+function toPostDto<T extends { _count: { likes: number; comments: number }; likes?: unknown }>(p: T) {
+  const { _count, likes, ...rest } = p;
+  return {
+    ...rest,
+    likeCount: _count.likes,
+    commentsCount: _count.comments,
+    likedByMe: Array.isArray(likes) && likes.length > 0,
+  };
+}
+
 // GET /posts?category=LIFE&limit=20&cursor=...&favorites=true
 router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
   const { category, limit = "20", cursor, playerId, favorites } = req.query;
@@ -52,25 +73,23 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
     orderBy: { createdAt: "desc" },
     take,
     ...(cursor ? { skip: 1, cursor: { id: cursor as string } } : {}),
-    include: {
-      player: { select: { id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true } },
-      mediaSource: { select: { id: true, slug: true, name: true, avatarUrl: true } },
-      _count: { select: { likes: true, comments: { where: { status: "VISIBLE" } } } },
-      ...(userId ? { likes: { where: { userId }, select: { id: true } } } : {}),
-    },
+    include: postInclude(userId),
   });
 
-  const result = posts.map((p) => {
-    const { _count, likes, ...rest } = p;
-    return {
-      ...rest,
-      likeCount: _count.likes,
-      commentsCount: _count.comments,
-      likedByMe: Array.isArray(likes) && likes.length > 0,
-    };
-  });
+  res.json(posts.map(toPostDto));
+}));
 
-  res.json(result);
+// GET /posts/:slug — one published post, same shape as a /posts item (used by the SSR post page)
+router.get("/:slug", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
+  const post = await prisma.post.findFirst({
+    where: { slug: req.params.slug as string, published: true },
+    include: postInclude(req.userId),
+  });
+  if (!post) {
+    res.status(404).json({ error: "not_found" });
+    return;
+  }
+  res.json(toPostDto(post));
 }));
 
 // POST /posts/:id/like — toggle like
