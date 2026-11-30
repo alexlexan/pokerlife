@@ -25,7 +25,15 @@
       "offline": "Оффлайн",
       "life": "Жизнь",
       "analysis": "Разбор"
-    }
+    },
+    "monthPlayer": "Игрок месяца",
+    "nextEvent": "Ближайшее событие",
+    "noLive": "Сейчас эфиров нет",
+    "allStreams": "Все стримы →",
+    "topEarners": "Топ по призовым",
+    "subscriptions": "Мои подписки",
+    "calendar": "Календарь",
+    "all": "Все"
   },
   "players": {
     "title": "Игроки",
@@ -34,19 +42,60 @@
       "all": "Все",
       "country": "Страна",
       "discipline": "Дисциплина"
-    }
+    },
+    "count": "{count, plural, one {# профессионал} few {# профессионала} many {# профессионалов} other {# профессионала}}",
+    "search": "Поиск игрока",
+    "all": "Все",
+    "live": "В эфире",
+    "empty": "Игроки не найдены",
+    "back": "← Игроки",
+    "rank": "#{rank} в рейтинге",
+    "earnings": "Призовые в лайве",
+    "best": "Лучший результат",
+    "cashes": "Кэши",
+    "finals": "Финальные столы",
+    "results": "Результаты",
+    "showAll": "Показать все ({count})",
+    "byYear": "Призовые по годам",
+    "lastPost": "Последний пост",
+    "date": "Дата",
+    "tournament": "Турнир",
+    "place": "Место",
+    "prize": "Приз",
+    "notFound": "Игрок не найден",
+    "nowLive": "Сейчас в эфире",
+    "subscribe": "Подписаться",
+    "subscribed": "Вы подписаны"
   },
   "events": {
     "title": "События",
     "subtitle": "Турниры и серии",
     "upcoming": "Предстоящие",
-    "past": "Прошедшие"
+    "past": "Прошедшие",
+    "eyebrow": "Турниры и серии",
+    "ongoing": "Идёт сейчас",
+    "dayOf": "День {day} из {total}",
+    "buyIn": "Бай-ин",
+    "tournaments": "Турниров",
+    "dates": "Даты",
+    "empty": "Событий нет",
+    "watch": "Смотреть эфиры",
+    "seriesCount": "{count, plural, one {# серия} few {# серии} many {# серий} other {# серии}}",
+    "status": {
+      "UPCOMING": "Скоро",
+      "ONGOING": "Идёт",
+      "FINISHED": "Завершён"
+    }
   },
   "streams": {
     "title": "Стримы",
     "subtitle": "Лайвы и VOD",
     "live": "Сейчас в эфире",
-    "schedule": "Расписание"
+    "schedule": "Расписание",
+    "liveCount": "Сейчас в эфире · {count}",
+    "totalWatching": "Всего смотрят",
+    "watching": "смотрят",
+    "empty": "Сейчас никто не в эфире"
   },
   "auth": {
     "signIn": "Войти",
@@ -66,18 +115,24 @@
     "player": "Игрок",
     "close": "Закрыть",
     "categories": {
-      "EVENTS": "🏆 События",
-      "EDUCATION": "📚 Обучение",
-      "HIGHLIGHTS": "🎯 Хайлайты",
-      "OFFLINE": "🎰 Оффлайн",
-      "LIFE": "✈️ Жизнь",
-      "ANALYSIS": "🔍 Анализ"
+      "EVENTS": "События",
+      "EDUCATION": "Обучение",
+      "HIGHLIGHTS": "Хайлайты",
+      "OFFLINE": "Оффлайн",
+      "LIFE": "Жизнь",
+      "ANALYSIS": "Анализ"
     },
     "favorites": "Избранное",
     "like": "Нравится",
     "subscribe": "Подписаться",
     "unsubscribe": "Отписаться",
     "error": "Не удалось загрузить посты",
-    "empty": "Постов пока нет"
+    "empty": "Постов пока нет",
+    "read": "Читать"
+  },
+  "countdown": {
+    "days": "дн",
+    "hours": "ч",
+    "minutes": "мин"
   }
 }

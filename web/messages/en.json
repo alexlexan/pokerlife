@@ -24,7 +24,15 @@
       "offline": "Offline",
       "life": "Life",
       "analysis": "Analysis"
-    }
+    },
+    "monthPlayer": "Player of the month",
+    "nextEvent": "Next event",
+    "noLive": "No live streams right now",
+    "allStreams": "All streams →",
+    "topEarners": "Top earners",
+    "subscriptions": "My subscriptions",
+    "calendar": "Calendar",
+    "all": "All"
   },
   "players": {
     "title": "Players",
@@ -33,19 +41,60 @@
       "all": "All",
       "country": "Country",
       "discipline": "Discipline"
-    }
+    },
+    "count": "{count, plural, one {# pro} other {# pros}}",
+    "search": "Search player",
+    "all": "All",
+    "live": "Live",
+    "empty": "No players found",
+    "back": "← Players",
+    "rank": "#{rank} in ranking",
+    "earnings": "Live earnings",
+    "best": "Best result",
+    "cashes": "Cashes",
+    "finals": "Final tables",
+    "results": "Results",
+    "showAll": "Show all ({count})",
+    "byYear": "Earnings by year",
+    "lastPost": "Latest post",
+    "date": "Date",
+    "tournament": "Tournament",
+    "place": "Place",
+    "prize": "Prize",
+    "notFound": "Player not found",
+    "nowLive": "Live now",
+    "subscribe": "Follow",
+    "subscribed": "Following"
   },
   "events": {
     "title": "Events",
     "subtitle": "Tournaments & Series",
     "upcoming": "Upcoming",
-    "past": "Past results"
+    "past": "Past results",
+    "eyebrow": "Tournaments & series",
+    "ongoing": "Live now",
+    "dayOf": "Day {day} of {total}",
+    "buyIn": "Buy-in",
+    "tournaments": "Events",
+    "dates": "Dates",
+    "empty": "No events found",
+    "watch": "Watch streams",
+    "seriesCount": "{count, plural, one {# series} other {# series}}",
+    "status": {
+      "UPCOMING": "Upcoming",
+      "ONGOING": "Live",
+      "FINISHED": "Finished"
+    }
   },
   "streams": {
     "title": "Streams",
     "subtitle": "Live & VODs",
     "live": "Live now",
-    "schedule": "Schedule"
+    "schedule": "Schedule",
+    "liveCount": "Live now · {count}",
+    "totalWatching": "Watching now",
+    "watching": "watching",
+    "empty": "Nobody is live right now"
   },
   "auth": {
     "signIn": "Sign In",
@@ -65,18 +114,24 @@
     "player": "Player",
     "close": "Close",
     "categories": {
-      "EVENTS": "🏆 Events",
-      "EDUCATION": "📚 Education",
-      "HIGHLIGHTS": "🎯 Highlights",
-      "OFFLINE": "🎰 Offline",
-      "LIFE": "✈️ Life",
-      "ANALYSIS": "🔍 Analysis"
+      "EVENTS": "Events",
+      "EDUCATION": "Education",
+      "HIGHLIGHTS": "Highlights",
+      "OFFLINE": "Offline",
+      "LIFE": "Life",
+      "ANALYSIS": "Analysis"
     },
     "favorites": "Favorites",
     "like": "Like",
     "subscribe": "Subscribe",
     "unsubscribe": "Unsubscribe",
     "error": "Failed to load posts",
-    "empty": "No posts yet"
+    "empty": "No posts yet",
+    "read": "Read"
+  },
+  "countdown": {
+    "days": "days",
+    "hours": "hrs",
+    "minutes": "min"
   }
 }
