@@ -140,5 +140,17 @@
     "days": "days",
     "hours": "hrs",
     "minutes": "min"
+  },
+  "stories": {
+    "today": "today",
+    "yesterday": "yesterday",
+    "openProfile": "Open profile",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "close": "Close",
+    "prev": "Previous",
+    "next": "Next",
+    "play": "Play",
+    "pause": "Pause"
   }
 }

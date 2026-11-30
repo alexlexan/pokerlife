@@ -1,63 +1,78 @@
 "use client";
 
-import { useState } from "react";
-import { useNow } from "@/hooks/use-now";
+import { Fragment, useMemo, useState } from "react";
 import { useStories } from "@/hooks/use-stories";
-import { StoryCard } from "./story-card";
+import { useSeenStories } from "@/hooks/use-seen-stories";
+import { groupStories, type StoryGroup } from "@/lib/stories";
+import { StoryGroupBubble } from "./story-group-bubble";
 import { StoryViewer } from "./story-viewer";
+import { useStoryLabels } from "./use-story-labels";
 
-const TWO_DAYS_MS = 48 * 60 * 60 * 1000;
+/** Stories rail: one bubble per source × day, e.g. «Артём · сегодня (5)» and «Артём · вчера (3)». */
+export function StoriesSection({ player }: { player?: string } = {}) {
+  const { data: stories, isLoading } = useStories({ player });
+  const { seen, markSeen } = useSeenStories();
+  const { nameOf, dayOf, ready } = useStoryLabels();
+  const groups = useMemo(() => groupStories(stories ?? [], seen), [stories, seen]);
+  // The viewer gets a snapshot: marking stories as seen must not reorder groups under it.
+  const [viewer, setViewer] = useState<{ groups: StoryGroup[]; start: number } | null>(null);
 
-export function StoriesSection() {
-  const { data: stories, isLoading } = useStories();
-  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
-  const now = useNow();
+  if (isLoading || !ready) return <StoriesSkeleton />;
+  if (!groups.length) return null;
 
-  if (isLoading) return <StoriesSkeleton />;
-  if (!stories?.length) return null;
+  const todayLabel = dayOf(groups[0]);
 
   return (
     <section className="pb-2 pt-5 md:pt-6">
-      <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 md:mx-0 md:gap-[18px] md:px-0">
-        {stories.map((story, i) => (
-          <StoryCard
-            key={story.id}
-            story={story}
-            onClick={() => setViewerIndex(i)}
-            isNew={now !== null && now - new Date(story.date).getTime() < TWO_DAYS_MS}
-          />
-        ))}
+      <div className="no-scrollbar -mx-4 flex items-start gap-3 overflow-x-auto px-4 md:mx-0 md:gap-4 md:px-0">
+        {groups.map((group, i) => {
+          const day = dayOf(group);
+          const prevDay = i > 0 ? dayOf(groups[i - 1]) : todayLabel;
+          const showSeparator = i > 0 && !group.seen && day !== prevDay;
+          return (
+            <Fragment key={group.key}>
+              {showSeparator && <DaySeparator label={day} />}
+              <StoryGroupBubble
+                group={group}
+                name={nameOf(group)}
+                dayLabel={day}
+                onClick={() => setViewer({ groups, start: i })}
+              />
+            </Fragment>
+          );
+        })}
       </div>
 
-      {viewerIndex !== null && (
+      {viewer && (
         <StoryViewer
-          stories={stories}
-          currentIndex={viewerIndex}
-          onClose={() => setViewerIndex(null)}
-          onPrev={() =>
-            setViewerIndex((prev) =>
-              prev !== null && prev > 0 ? prev - 1 : prev
-            )
-          }
-          onNext={() =>
-            setViewerIndex((prev) => {
-              if (prev === null) return null;
-              return prev < stories.length - 1 ? prev + 1 : null;
-            })
-          }
+          groups={viewer.groups}
+          startGroup={viewer.start}
+          onSeen={markSeen}
+          onClose={() => setViewer(null)}
         />
       )}
     </section>
   );
 }
 
+function DaySeparator({ label }: { label: string }) {
+  return (
+    <span
+      aria-hidden
+      className="flex h-[76px] w-4 shrink-0 rotate-180 items-center justify-center text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground [writing-mode:vertical-rl]"
+    >
+      {label}
+    </span>
+  );
+}
+
 function StoriesSkeleton() {
   return (
     <section className="pb-2 pt-5 md:pt-6">
-      <div className="no-scrollbar flex gap-3 overflow-x-auto md:gap-[18px]">
+      <div className="no-scrollbar flex gap-3 overflow-x-auto md:gap-4">
         {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="flex shrink-0 flex-col items-center gap-2">
-            <div className="size-[72px] animate-pulse rounded-full bg-surface-2" />
+          <div key={i} className="flex w-[84px] shrink-0 flex-col items-center gap-2">
+            <div className="size-[76px] animate-pulse rounded-full bg-surface-2" />
             <div className="h-2.5 w-12 animate-pulse rounded bg-surface-2" />
           </div>
         ))}
