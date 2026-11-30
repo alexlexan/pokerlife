@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useSession, signIn } from "next-auth/react";
-import { Heart, BellPlus, BellOff } from "lucide-react";
+import { Heart, BellPlus, BellOff, MessageCircle } from "lucide-react";
 import type { Post } from "@/types/api";
 import { useLike } from "@/hooks/use-like";
 import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
@@ -114,6 +114,12 @@ export function PostCard({ post, onExpand }: { post: Post; onExpand: () => void 
             <Heart className={cn("size-4", post.likedByMe && "fill-brand text-brand")} />
             {post.likeCount > 0 && post.likeCount}
           </button>
+          {post.commentsCount != null && (
+            <span className="flex items-center gap-1.5">
+              <MessageCircle className="size-4" />
+              {post.commentsCount}
+            </span>
+          )}
           <span className="ml-auto font-semibold text-brand">{t("read")}</span>
         </footer>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useNow } from "@/hooks/use-now";
@@ -7,7 +8,7 @@ import type { Festival } from "@/types/api";
 import { Tile } from "@/components/ui/tile";
 import { LiveBadge } from "@/components/ui/live-badge";
 import { GlassPill } from "@/components/ui/glass-pill";
-import { festivalDayProgress, festivalMinBuyIn, formatDateRange, formatMoney, slugGradient } from "@/lib/derive";
+import { festivalDayProgress, festivalMinBuyIn, formatCount, formatDateRange, formatMoney, slugGradient } from "@/lib/derive";
 
 export function FeaturedFestival({ festival, locale }: { festival: Festival; locale: string }) {
   const t = useTranslations("events");
@@ -15,15 +16,25 @@ export function FeaturedFestival({ festival, locale }: { festival: Festival; loc
   const now = useNow();
   const progress = now !== null ? festivalDayProgress(festival, now) : null;
   const buyIn = festivalMinBuyIn(festival);
-  const stats: [string, string, boolean][] = [
-    [t("tournaments"), String(festival.events.length), false],
-    [t("buyIn"), buyIn ? formatMoney(buyIn.amount, buyIn.currency, locale, true) : "—", true],
-    [t("dates"), formatDateRange(festival.startDate, festival.endDate, locale) || "—", false],
-  ];
+  const hasLiveStats = festival.entries != null || festival.prizePool != null || festival.playersLeft != null;
+  const stats: [string, string, boolean][] = hasLiveStats
+    ? [
+        [t("entries"), festival.entries != null ? formatCount(festival.entries, locale) : "—", false],
+        [t("prizePool"), festival.prizePool != null ? formatMoney(festival.prizePool, buyIn?.currency ?? "USD", locale, true) : "—", true],
+        [t("playersLeft"), festival.playersLeft != null ? String(festival.playersLeft) : "—", false],
+      ]
+    : [
+        [t("tournaments"), String(festival.events.length), false],
+        [t("buyIn"), buyIn ? formatMoney(buyIn.amount, buyIn.currency, locale, true) : "—", true],
+        [t("dates"), formatDateRange(festival.startDate, festival.endDate, locale) || "—", false],
+      ];
 
   return (
     <Tile className="grid md:h-[300px] md:grid-cols-[1.1fr_1fr]">
       <div className="relative h-[180px] md:h-auto" style={{ background: slugGradient(festival.slug) }}>
+        {festival.coverUrl && (
+          <Image src={festival.coverUrl} alt={name} fill sizes="(min-width: 768px) 640px, 100vw" unoptimized className="object-cover" />
+        )}
         <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(10_9_16/0.6),transparent_60%)] md:bg-[linear-gradient(90deg,transparent_55%,var(--surface))]" />
         <div className="absolute left-4 top-4 flex gap-2 md:left-5 md:top-5">
           <LiveBadge label={t("ongoing")} />

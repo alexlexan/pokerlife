@@ -17,9 +17,9 @@ export function MonthPlayerTile({ player, locale, label }: { player: Player; loc
         <div className="flex h-full flex-col lg:px-5 lg:py-5">
           <span className="eyebrow text-[10px] lg:text-[11px]">{label}</span>
           <h3 className="mt-2 line-clamp-2 text-[13px] leading-tight lg:text-xl">{name}</h3>
-          {player.totalLive != null && (
+          {(player.monthEarnings ?? player.totalLive) != null && (
             <div className="num mt-auto text-2xl text-brand lg:text-[30px]">
-              {formatMoney(player.totalLive, "USD", locale, true)}
+              {formatMoney((player.monthEarnings ?? player.totalLive)!, "USD", locale, true)}
             </div>
           )}
         </div>

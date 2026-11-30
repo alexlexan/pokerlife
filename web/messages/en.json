@@ -64,7 +64,10 @@
     "notFound": "Player not found",
     "nowLive": "Live now",
     "subscribe": "Follow",
-    "subscribed": "Following"
+    "subscribed": "Following",
+    "followers": "{count, plural, one {# follower} other {# followers}}",
+    "titles": "Bracelets & titles",
+    "finalsSub": "{count} final tables"
   },
   "events": {
     "title": "Events",
@@ -84,7 +87,11 @@
       "UPCOMING": "Upcoming",
       "ONGOING": "Live",
       "FINISHED": "Finished"
-    }
+    },
+    "guarantee": "Guarantee",
+    "entries": "Entries",
+    "prizePool": "Prize pool",
+    "playersLeft": "Left"
   },
   "streams": {
     "title": "Streams",

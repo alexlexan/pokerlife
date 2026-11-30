@@ -10,7 +10,7 @@ import { LiveTile } from "@/components/streams/live-tile";
 import { Tile } from "@/components/ui/tile";
 import { MonthPlayerTile } from "./month-player-tile";
 import { NextEventTile } from "./next-event-tile";
-import { nextFestival, rankByEarnings, topLiveStream } from "@/lib/derive";
+import { monthPlayer, nextFestival, topLiveStream } from "@/lib/derive";
 
 export function HomeBento() {
   const t = useTranslations("home");
@@ -21,7 +21,7 @@ export function HomeBento() {
   const now = useNow();
 
   const live = topLiveStream(streams ?? []);
-  const leader = rankByEarnings(players ?? [])[0];
+  const leader = monthPlayer(players ?? []);
   const next = now !== null ? nextFestival(festivals ?? [], now) : null;
 
   return (

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { Festival } from "@/types/api";
 import { Tile } from "@/components/ui/tile";
@@ -18,15 +19,23 @@ export function EventTile({ festival, locale }: { festival: Festival; locale: st
   const buyIn = festivalMinBuyIn(festival);
   const meta: [string, string][] = [
     [t("buyIn"), buyIn ? formatMoney(buyIn.amount, buyIn.currency, locale, buyIn.amount >= 10000) : "—"],
-    [t("tournaments"), String(festival.events.length)],
+    festival.guarantee != null
+      ? [t("guarantee"), formatMoney(festival.guarantee, festival.guaranteeCurrency ?? buyIn?.currency ?? "USD", locale, true)]
+      : [t("tournaments"), String(festival.events.length)],
     [t("dates"), formatDateRange(festival.startDate, festival.endDate, locale) || "—"],
   ];
 
   return (
     <Tile className="transition-transform motion-safe:hover:-translate-y-[3px]">
       <div className="relative aspect-video overflow-hidden" style={{ background: slugGradient(festival.slug) }}>
+        {festival.coverUrl && (
+          <>
+            <Image src={festival.coverUrl} alt={name} fill sizes="(min-width: 1024px) 400px, 100vw" unoptimized className="object-cover" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgb(10_9_16/0.6))]" />
+          </>
+        )}
         <span className="absolute inset-x-5 bottom-4 line-clamp-2 pr-16 font-display text-2xl font-bold leading-none tracking-[-0.03em] text-white/90 md:text-[28px]">
-          {festival.location ?? festival.series ?? name}
+          {!festival.coverUrl && (festival.location ?? festival.series ?? name)}
         </span>
         <GlassPill
           className={cn(

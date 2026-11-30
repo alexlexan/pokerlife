@@ -65,7 +65,10 @@
     "notFound": "Игрок не найден",
     "nowLive": "Сейчас в эфире",
     "subscribe": "Подписаться",
-    "subscribed": "Вы подписаны"
+    "subscribed": "Вы подписаны",
+    "followers": "{count, plural, one {# подписчик} few {# подписчика} many {# подписчиков} other {# подписчика}}",
+    "titles": "Браслеты и титулы",
+    "finalsSub": "из них {count} финальных столов"
   },
   "events": {
     "title": "События",
@@ -85,7 +88,11 @@
       "UPCOMING": "Скоро",
       "ONGOING": "Идёт",
       "FINISHED": "Завершён"
-    }
+    },
+    "guarantee": "Гарантия",
+    "entries": "Входов",
+    "prizePool": "Призовой",
+    "playersLeft": "Осталось"
   },
   "streams": {
     "title": "Стримы",

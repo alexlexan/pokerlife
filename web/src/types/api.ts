@@ -13,6 +13,11 @@ export interface Player {
   twitchChannel: string | null;
   youtubeChannel: string | null;
   hendonmobId: string | null;
+  // ── design fields pending API support (docs/superpowers/specs/2026-11-30-backend-gaps.md)
+  monthEarnings?: number | null;
+  followersCount?: number;
+  titles?: number;
+  city?: string | null;
 }
 
 export interface PlayerResult {
@@ -35,6 +40,7 @@ export interface Post {
   createdAt: string;
   likeCount: number;
   likedByMe: boolean;
+  commentsCount?: number; // pending API support
   player: {
     id: string;
     slug: string;
@@ -90,6 +96,13 @@ export interface Festival {
   endDate: string | null;
   status: "UPCOMING" | "ONGOING" | "FINISHED";
   events: TournamentEvent[];
+  // ── design fields pending API support
+  coverUrl?: string | null;
+  guarantee?: number | null;
+  guaranteeCurrency?: string | null;
+  prizePool?: number | null;
+  entries?: number | null;
+  playersLeft?: number | null;
 }
 
 export interface Event {

@@ -38,7 +38,8 @@ export default function PlayerPage({ params }: { params: Promise<{ slug: string 
   const visible = showAll ? results : results.slice(0, RESULTS_PREVIEW);
   const latest = player.posts[0];
   const latestText = latest ? postTitleAndExcerpt(latest.text) : null;
-  const eyebrow = [player.flagEmoji && `${player.flagEmoji} ${player.country ?? ""}`.trim(), rank > 0 && t("rank", { rank })]
+  const place = [player.country, player.city].filter(Boolean).join(" · ");
+  const eyebrow = [place && `${player.flagEmoji ?? ""} ${place}`.trim(), rank > 0 && t("rank", { rank })]
     .filter(Boolean)
     .join(" · ");
 
@@ -78,6 +79,9 @@ export default function PlayerPage({ params }: { params: Promise<{ slug: string 
             {bio && <p className="line-clamp-3 max-w-[460px] text-[15px] leading-relaxed text-muted-foreground">{bio}</p>}
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <SubscribeButton playerId={player.id} variant="solid" />
+              {player.followersCount != null && (
+                <span className="text-[13px] text-muted-foreground">{t("followers", { count: player.followersCount })}</span>
+              )}
               {links.map((l) => (
                 <a
                   key={l.label}
@@ -107,8 +111,17 @@ export default function PlayerPage({ params }: { params: Promise<{ slug: string 
           value={best?.prize != null ? formatMoney(best.prize, best.currency ?? "USD", locale) : "—"}
           sub={best?.tournamentName ?? undefined}
         />
-        <StatTile className="hidden md:flex" label={t("cashes")} value={String(player.results.length)} />
-        <StatTile className="hidden md:flex" label={t("finals")} value={String(finalTables(player.results))} />
+        <StatTile
+          className="hidden md:flex"
+          label={t("cashes")}
+          value={String(player.results.length)}
+          sub={player.titles != null ? t("finalsSub", { count: finalTables(player.results) }) : undefined}
+        />
+        {player.titles != null ? (
+          <StatTile className="hidden md:flex" label={t("titles")} value={String(player.titles)} />
+        ) : (
+          <StatTile className="hidden md:flex" label={t("finals")} value={String(finalTables(player.results))} />
+        )}
       </div>
 
       <div className="mt-3 grid gap-4 md:mt-4 lg:grid-cols-12 lg:items-start">
