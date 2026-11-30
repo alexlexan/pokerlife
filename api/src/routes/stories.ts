@@ -42,11 +42,12 @@ router.post("/sync", requireSyncSecret, asyncHandler(async (req: Request, res: R
   res.json({ ok: true, id: story.id });
 }));
 
-// GET /stories?limit=30&cursor=
+// GET /stories?limit=30&cursor=&player=<slug>
 router.get("/", asyncHandler(async (req: Request, res: Response) => {
-  const { limit = "30", cursor } = req.query;
+  const { limit = "30", cursor, player } = req.query;
 
   const stories = await prisma.story.findMany({
+    where: typeof player === "string" && player ? { player: { slug: player } } : undefined,
     orderBy: { date: "desc" },
     take: Math.min(Number(limit), 100),
     ...(cursor ? { skip: 1, cursor: { id: cursor as string } } : {}),
