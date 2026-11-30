@@ -162,6 +162,7 @@ export interface Subscription {
 export interface Story {
   id: string;
   s3Url: string;
+  tgChannelUsername?: string;
   duration: number | null;
   date: string;
   createdAt: string;
