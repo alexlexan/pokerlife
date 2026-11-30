@@ -1,0 +1,62 @@
+import { useTranslations } from "next-intl";
+import type { Festival } from "@/types/api";
+import { Tile } from "@/components/ui/tile";
+import { GlassPill } from "@/components/ui/glass-pill";
+import { festivalMinBuyIn, formatDateRange, formatMoney, slugGradient } from "@/lib/derive";
+import { cn } from "@/lib/utils";
+
+export function EventTile({ festival, locale }: { festival: Festival; locale: string }) {
+  const t = useTranslations("events");
+  const name = (locale === "ru" && festival.nameRu) || festival.nameEn;
+  const start = festival.startDate ? new Date(festival.startDate) : null;
+  const month = start
+    ? new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-US", { month: "short", timeZone: "UTC" })
+        .format(start)
+        .replace(".", "")
+        .toUpperCase()
+    : "";
+  const buyIn = festivalMinBuyIn(festival);
+  const meta: [string, string][] = [
+    [t("buyIn"), buyIn ? formatMoney(buyIn.amount, buyIn.currency, locale, buyIn.amount >= 10000) : "—"],
+    [t("tournaments"), String(festival.events.length)],
+    [t("dates"), formatDateRange(festival.startDate, festival.endDate, locale) || "—"],
+  ];
+
+  return (
+    <Tile className="transition-transform motion-safe:hover:-translate-y-[3px]">
+      <div className="relative aspect-video overflow-hidden" style={{ background: slugGradient(festival.slug) }}>
+        <span className="absolute inset-x-5 bottom-4 line-clamp-2 pr-16 font-display text-2xl font-bold leading-none tracking-[-0.03em] text-white/90 md:text-[28px]">
+          {festival.location ?? festival.series ?? name}
+        </span>
+        <GlassPill
+          className={cn(
+            "absolute left-3 top-3 px-2.5 py-1 text-[11px]",
+            festival.status === "ONGOING" && "border-transparent bg-live text-live-foreground",
+          )}
+        >
+          {t(`status.${festival.status}`)}
+        </GlassPill>
+        {start && (
+          <div className="glass absolute bottom-3 right-3 flex h-14 w-[52px] flex-col items-center justify-center rounded-[14px] leading-none">
+            <b className="num text-xl">{String(start.getUTCDate()).padStart(2, "0")}</b>
+            <span className="mt-1 text-[10px] opacity-75">{month}</span>
+          </div>
+        )}
+      </div>
+      <div className="px-4 pb-4 pt-3.5 md:px-[18px] md:pb-[18px] md:pt-4">
+        {(festival.series || festival.country) && (
+          <span className="eyebrow block truncate">{[festival.series, festival.country].filter(Boolean).join(" · ")}</span>
+        )}
+        <h3 className="mb-3.5 mt-1.5 line-clamp-2 text-lg leading-tight">{name}</h3>
+        <div className="grid grid-cols-3 gap-2 border-t border-ink/8 pt-3">
+          {meta.map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <span className="block text-[11px] text-muted-foreground">{label}</span>
+              <b className="num block truncate text-sm">{value}</b>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Tile>
+  );
+}
