@@ -55,7 +55,7 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
     include: {
       player: { select: { id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true } },
       mediaSource: { select: { id: true, slug: true, name: true, avatarUrl: true } },
-      _count: { select: { likes: true } },
+      _count: { select: { likes: true, comments: { where: { status: "VISIBLE" } } } },
       ...(userId ? { likes: { where: { userId }, select: { id: true } } } : {}),
     },
   });
@@ -65,6 +65,7 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
     return {
       ...rest,
       likeCount: _count.likes,
+      commentsCount: _count.comments,
       likedByMe: Array.isArray(likes) && likes.length > 0,
     };
   });

@@ -16,8 +16,15 @@ model User {
   name          String?
   image         String?
   role          Role           @default(USER)
+  /// Set by moderators; banned users cannot comment.
+  bannedAt      DateTime?
+  /// The player this account belongs to — their comments get the «Автор» badge on the player's posts.
+  playerId      String?        @unique
+  player        Player?        @relation("PlayerAccount", fields: [playerId], references: [id], onDelete: SetNull)
   likes         Like[]
   subscriptions Subscription[]
+  comments      Comment[]
+  reports       CommentReport[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 }
@@ -55,6 +62,7 @@ model Player {
   streams        Stream[]
   stories        Story[]
   subscriptions  Subscription[]
+  account        User?          @relation("PlayerAccount")
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
@@ -165,6 +173,7 @@ model Post {
   notionPageId  String?
   published     Boolean      @default(false)
   likes         Like[]
+  comments      Comment[]
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
@@ -257,4 +266,37 @@ model Config {
   key       String   @id
   value     String   @db.Text
   updatedAt DateTime @updatedAt
+}
+
+enum CommentStatus {
+  VISIBLE
+  /// Hidden by a moderator or automatically after enough reports
+  HIDDEN
+}
+
+model Comment {
+  id          String          @id @default(cuid())
+  postId      String
+  post        Post            @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text        String          @db.Text
+  status      CommentStatus   @default(VISIBLE)
+  reportCount Int             @default(0)
+  reports     CommentReport[]
+  createdAt   DateTime        @default(now())
+
+  @@index([postId, status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model CommentReport {
+  id        String   @id @default(cuid())
+  commentId String
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([commentId, userId])
 }

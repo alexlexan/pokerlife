@@ -11,6 +11,7 @@ import streamsRouter from "./routes/streams";
 import syncRouter from "./routes/sync";
 import storiesRouter from "./routes/stories";
 import subscriptionsRouter from "./routes/subscriptions";
+import { commentsRouter, moderationRouter, postCommentsRouter } from "./routes/comments";
 import configRouter from "./routes/config";
 import { errorHandler } from "./middleware/errorHandler";
 import { startTwitchCron } from "./jobs/twitch-cron";
@@ -36,6 +37,9 @@ app.get("/health", (_req, res) => res.json({ ok: true }));
 
 app.use("/players", playersRouter);
 app.use("/posts", postsRouter);
+app.use("/posts", postCommentsRouter);
+app.use("/comments", commentsRouter);
+app.use("/moderation", moderationRouter);
 app.use("/events", eventsRouter);
 app.use("/festivals", festivalsRouter);
 app.use("/streams", streamsRouter);

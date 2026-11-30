@@ -1,0 +1,201 @@
+import { Router, Response } from "express";
+import { prisma } from "../lib/prisma";
+import { asyncHandler } from "../lib/asyncHandler";
+import { forgetUser } from "../lib/users";
+import { validateComment } from "../lib/moderation";
+import { optionalAuth, requireAuth, AuthRequest } from "../middleware/auth";
+import { requireSyncSecret } from "../middleware/syncSecret";
+import { Prisma } from "../generated/prisma/client";
+
+const PAGE_SIZE = 30;
+const RATE_LIMIT = { count: 5, windowMs: 60_000 };
+/** Reports from this many different users hide a comment until a moderator looks at it. */
+const AUTO_HIDE_REPORTS = 3;
+
+const commentSelect = {
+  id: true,
+  text: true,
+  createdAt: true,
+  userId: true,
+  user: { select: { id: true, name: true, image: true, playerId: true } },
+} satisfies Prisma.CommentSelect;
+
+type CommentRow = Prisma.CommentGetPayload<{ select: typeof commentSelect }>;
+
+function toDto(c: CommentRow, viewerId: string | undefined, postPlayerId: string | null) {
+  return {
+    id: c.id,
+    text: c.text,
+    createdAt: c.createdAt,
+    isAuthor: postPlayerId !== null && c.user.playerId === postPlayerId,
+    isMine: viewerId === c.userId,
+    user: { id: c.user.id, name: c.user.name, image: c.user.image },
+  };
+}
+
+async function findPublishedPost(id: string, res: Response) {
+  const post = await prisma.post.findFirst({ where: { id, published: true }, select: { id: true, playerId: true } });
+  if (!post) res.status(404).json({ error: "Post not found" });
+  return post;
+}
+
+// ── /posts/:id/comments ─────────────────────────────────────────────────────
+export const postCommentsRouter = Router();
+
+// GET /posts/:id/comments?cursor=&limit= — oldest first
+postCommentsRouter.get("/:id/comments", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
+  const post = await findPublishedPost(req.params.id as string, res);
+  if (!post) return;
+  const take = Math.max(1, Math.min(Number(req.query.limit) || PAGE_SIZE, 100));
+  const cursor = typeof req.query.cursor === "string" ? req.query.cursor : undefined;
+  const where = { postId: post.id, status: "VISIBLE" as const };
+
+  const [rows, total] = await Promise.all([
+    prisma.comment.findMany({
+      where,
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: take + 1,
+      ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+      select: commentSelect,
+    }),
+    prisma.comment.count({ where }),
+  ]);
+  const page = rows.slice(0, take);
+  res.json({
+    items: page.map((c) => toDto(c, req.userId, post.playerId)),
+    nextCursor: rows.length > take ? page[page.length - 1].id : null,
+    total,
+  });
+}));
+
+// POST /posts/:id/comments { text }
+postCommentsRouter.post("/:id/comments", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
+  if (req.userBanned) {
+    res.status(403).json({ error: "banned" });
+    return;
+  }
+  const checked = validateComment((req.body as { text?: unknown } | undefined)?.text);
+  if (!checked.ok) {
+    res.status(400).json({ error: checked.error });
+    return;
+  }
+  const recent = await prisma.comment.count({
+    where: { userId: req.userId!, createdAt: { gte: new Date(Date.now() - RATE_LIMIT.windowMs) } },
+  });
+  if (recent >= RATE_LIMIT.count) {
+    res.status(429).json({ error: "rate_limited" });
+    return;
+  }
+  const post = await findPublishedPost(req.params.id as string, res);
+  if (!post) return;
+
+  const comment = await prisma.comment.create({
+    data: { postId: post.id, userId: req.userId!, text: checked.text },
+    select: commentSelect,
+  });
+  res.status(201).json(toDto(comment, req.userId, post.playerId));
+}));
+
+// ── /comments/:id ───────────────────────────────────────────────────────────
+export const commentsRouter = Router();
+
+// DELETE /comments/:id — author, editor or admin
+commentsRouter.delete("/:id", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
+  const comment = await prisma.comment.findUnique({ where: { id: req.params.id as string }, select: { userId: true } });
+  if (!comment) {
+    res.status(404).json({ error: "Comment not found" });
+    return;
+  }
+  const isModerator = req.userRole === "ADMIN" || req.userRole === "EDITOR";
+  if (comment.userId !== req.userId && !isModerator) {
+    res.status(403).json({ error: "Forbidden" });
+    return;
+  }
+  await prisma.comment.delete({ where: { id: req.params.id as string } });
+  res.json({ deleted: true });
+}));
+
+// POST /comments/:id/report — one report per user; enough reports hide the comment
+commentsRouter.post("/:id/report", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
+  const commentId = req.params.id as string;
+  const comment = await prisma.comment.findUnique({ where: { id: commentId }, select: { userId: true } });
+  if (!comment) {
+    res.status(404).json({ error: "Comment not found" });
+    return;
+  }
+  if (comment.userId === req.userId) {
+    res.status(400).json({ error: "own_comment" });
+    return;
+  }
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.commentReport.create({ data: { commentId, userId: req.userId! } });
+      const updated = await tx.comment.update({
+        where: { id: commentId },
+        data: { reportCount: { increment: 1 } },
+        select: { reportCount: true },
+      });
+      if (updated.reportCount >= AUTO_HIDE_REPORTS) {
+        await tx.comment.update({ where: { id: commentId }, data: { status: "HIDDEN" } });
+      }
+    });
+  } catch (e) {
+    // Already reported by this user — idempotent
+    if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
+  }
+  res.json({ reported: true });
+}));
+
+// ── /moderation (x-sync-secret, until the admin panel exists) ───────────────
+export const moderationRouter = Router();
+moderationRouter.use(requireSyncSecret);
+
+// POST /moderation/comments/:id/hide { hidden: boolean }
+moderationRouter.post("/comments/:id/hide", asyncHandler(async (req, res) => {
+  const hidden = (req.body as { hidden?: unknown } | undefined)?.hidden !== false;
+  const updated = await prisma.comment.updateMany({
+    where: { id: req.params.id as string },
+    data: { status: hidden ? "HIDDEN" : "VISIBLE", ...(hidden ? {} : { reportCount: 0 }) },
+  });
+  if (!updated.count) {
+    res.status(404).json({ error: "Comment not found" });
+    return;
+  }
+  res.json({ ok: true, hidden });
+}));
+
+// POST /moderation/users/ban { email, banned: boolean }
+moderationRouter.post("/users/ban", asyncHandler(async (req, res) => {
+  const { email, banned = true } = (req.body ?? {}) as { email?: string; banned?: boolean };
+  if (!email) {
+    res.status(400).json({ error: "email required" });
+    return;
+  }
+  const user = await prisma.user.findUnique({ where: { email }, select: { id: true, googleId: true } });
+  if (!user) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+  await prisma.user.update({ where: { id: user.id }, data: { bannedAt: banned ? new Date() : null } });
+  forgetUser(user.googleId);
+  res.json({ ok: true, banned });
+}));
+
+// POST /moderation/players/:slug/account { email | null } — links a player to their site account («Автор» badge)
+moderationRouter.post("/players/:slug/account", asyncHandler(async (req, res) => {
+  const { email } = (req.body ?? {}) as { email?: string | null };
+  const player = await prisma.player.findUnique({ where: { slug: req.params.slug as string }, select: { id: true } });
+  if (!player) {
+    res.status(404).json({ error: "Player not found" });
+    return;
+  }
+  await prisma.user.updateMany({ where: { playerId: player.id }, data: { playerId: null } });
+  if (email) {
+    const linked = await prisma.user.updateMany({ where: { email }, data: { playerId: player.id } });
+    if (!linked.count) {
+      res.status(404).json({ error: "User not found — the player must sign in once first" });
+      return;
+    }
+  }
+  res.json({ ok: true, linked: email ?? null });
+}));
