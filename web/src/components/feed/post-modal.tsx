@@ -1,22 +1,17 @@
 "use client";
 
-import { useEffect, useCallback } from "react";
-import Image from "next/image";
-import { useTranslations } from "next-intl";
-import { useSession, signIn } from "next-auth/react";
-import { ChevronLeft, ChevronRight, Heart, BellPlus, BellOff } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { ChevronLeft, ChevronRight, Heart, MessageCircle, X } from "lucide-react";
 import type { Post } from "@/types/api";
-import { useLike } from "@/hooks/use-like";
-import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
+import { Avatar } from "@/components/ui/avatar";
+import { useComments } from "@/hooks/use-comments";
+import { cn } from "@/lib/utils";
+import { ImageCarousel } from "./image-carousel";
 import { MarkdownText } from "./markdown-text";
-
-function getInitials(name: string): string {
-  return name.split(" ").slice(0, 2).map((w) => w[0] ?? "").join("").toUpperCase();
-}
-
-function isVideoUrl(url: string): boolean {
-  return /\.(mp4|webm|ogg|mov)(\?|$)/i.test(url);
-}
+import { isVideoUrl, usePostActions } from "./use-post-actions";
+import { CommentInput, type CommentInputHandle } from "./comments/comment-input";
+import { CommentList } from "./comments/comment-list";
 
 interface Props {
   post: Post;
@@ -25,204 +20,295 @@ interface Props {
   onNext?: () => void;
 }
 
-export function PostModal({ post, onClose, onPrev, onNext }: Props) {
-  const t = useTranslations("feed");
-  const { data: session } = useSession();
-  const likeMutation = useLike(post.id);
-  const { data: subscriptions } = useSubscriptions();
-  const { subscribe, unsubscribe } = useToggleSubscription();
+const DESKTOP = "(min-width: 768px)";
 
-  const sourceName = post.player
-    ? (post.player.nameRu ?? post.player.nameEn)
-    : post.mediaSource?.name ?? "PokerLife";
-  const sourceAvatar = post.player?.photoUrl ?? post.mediaSource?.avatarUrl ?? null;
-
-  const sourcePlayerId = post.player?.id;
-  const sourceMediaId = post.mediaSource?.id;
-  const existingSub = subscriptions?.find(
-    (s) =>
-      (sourcePlayerId && s.playerId === sourcePlayerId) ||
-      (sourceMediaId && s.mediaSourceId === sourceMediaId),
+function useIsDesktop(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(DESKTOP);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(DESKTOP).matches,
+    () => true,
   );
-  const isSubscribed = !!existingSub;
+}
 
-  const handleLike = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!session) { signIn("google"); return; }
-    likeMutation.mutate();
-  };
+/** Raw markdown minus its first non-empty line (shown separately as the title). */
+function bodyWithoutTitle(text: string | null): string {
+  const lines = (text ?? "").split("\n");
+  const first = lines.findIndex((l) => l.trim() !== "");
+  return first === -1 ? "" : lines.slice(first + 1).join("\n").trim();
+}
 
-  const handleSubscribe = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!session) { signIn("google"); return; }
-    if (isSubscribed && existingSub) {
-      unsubscribe.mutate(existingSub.id);
-    } else if (sourcePlayerId) {
-      subscribe.mutate({ playerId: sourcePlayerId });
-    } else if (sourceMediaId) {
-      subscribe.mutate({ mediaSourceId: sourceMediaId });
-    }
-  };
-
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
+/** Instagram-style post view with comments: two-column overlay on desktop, full-screen sheet on mobile. */
+export function PostModal({ post, onClose, onPrev, onNext }: Props) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, [contenteditable=true]")) return;
       if (e.key === "ArrowLeft" && onPrev) onPrev();
       if (e.key === "ArrowRight" && onNext) onNext();
-    },
-    [onClose, onPrev, onNext],
-  );
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose, onPrev, onNext]);
 
   useEffect(() => {
-    document.addEventListener("keydown", handleKeyDown);
+    const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
+      document.body.style.overflow = prev;
     };
-  }, [handleKeyDown]);
+  }, []);
 
-  return (
-    <div
-      className="fixed inset-0 z-50 flex justify-center overflow-y-auto bg-black/70 px-4 py-8"
-      onClick={onClose}
-    >
-      {/* Prev arrow */}
-      {onPrev && (
+  // Keyed by post so drafts / expanded state reset on prev/next.
+  return <PostView key={post.id} post={post} onClose={onClose} onPrev={onPrev} onNext={onNext} />;
+}
+
+function PostView({ post, onClose, onPrev, onNext }: Props) {
+  const desktop = useIsDesktop();
+  const a = usePostActions(post);
+  const t = useTranslations("comments");
+  const locale = useLocale();
+  const comments = useComments(post.id);
+  const input = useRef<CommentInputHandle>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [showComments, setShowComments] = useState(false);
+
+  const total = comments.data?.pages[0]?.total ?? post.commentsCount ?? 0;
+  const body = bodyWithoutTitle(post.text);
+  const hasMedia = post.mediaUrls.length > 0;
+  const date = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-US", {
+    day: "numeric",
+    month: "long",
+  }).format(new Date(post.createdAt));
+
+  const reply = (name: string) => {
+    setShowComments(true);
+    input.current?.prefill(`@${name} `);
+  };
+  const focusInput = () => {
+    setShowComments(true);
+    input.current?.focus();
+  };
+
+  const header = (
+    <header className="flex items-center gap-3 px-4 py-3">
+      <Avatar
+        src={a.sourceAvatar}
+        name={a.sourceName}
+        className="size-9 shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--accent-brand)]"
+      />
+      <div className="min-w-0 flex-1">
+        <b className="block truncate text-sm font-semibold">{a.sourceName}</b>
+        <span className="block truncate text-xs text-muted-foreground">
+          {a.category}
+          {a.time && ` · ${a.time}`}
+        </span>
+      </div>
+      {a.canSubscribe && (
         <button
-          onClick={(e) => { e.stopPropagation(); onPrev(); }}
-          className="hidden md:flex fixed left-4 top-1/2 -translate-y-1/2 z-50 h-10 w-10 items-center justify-center rounded-full bg-background/80 border border-border text-foreground backdrop-blur-sm transition-colors hover:bg-background"
+          type="button"
+          onClick={a.toggleSub}
+          className={cn(
+            "shrink-0 cursor-pointer text-[13px] font-semibold transition-opacity hover:opacity-80",
+            a.subscribed ? "text-muted-foreground" : "text-brand",
+          )}
         >
-          <ChevronLeft className="h-5 w-5" />
+          {a.subscribed ? t("subscribed") : a.t("subscribe")}
         </button>
       )}
+    </header>
+  );
 
-      {/* Next arrow */}
-      {onNext && (
+  const actions = (
+    <div className="px-4 pt-3 pb-2">
+      <div className="flex items-center gap-4">
         <button
-          onClick={(e) => { e.stopPropagation(); onNext(); }}
-          className="hidden md:flex fixed right-4 top-1/2 -translate-y-1/2 z-50 h-10 w-10 items-center justify-center rounded-full bg-background/80 border border-border text-foreground backdrop-blur-sm transition-colors hover:bg-background"
+          type="button"
+          onClick={a.toggleLike}
+          aria-label={a.t("like")}
+          className="cursor-pointer transition-transform active:scale-90"
         >
-          <ChevronRight className="h-5 w-5" />
+          <Heart className={cn("size-6", post.likedByMe && "fill-brand text-brand")} />
         </button>
-      )}
+        <button type="button" onClick={focusInput} aria-label={t("comment")} className="cursor-pointer">
+          <MessageCircle className="size-6 -scale-x-100" />
+        </button>
+      </div>
+      <p className="num mt-2 text-sm font-semibold">{t("likes", { count: post.likeCount })}</p>
+    </div>
+  );
 
-      <article
-        className="my-auto w-full max-w-[640px] overflow-hidden rounded-[16px] border border-border bg-card"
-        onClick={(e) => e.stopPropagation()}
+  const title = a.title && <h2 className="font-display text-[18px] leading-tight">{a.title}</h2>;
+
+  if (desktop) {
+    return (
+      <div
+        className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgb(7_6_11/0.92)] px-[120px] py-[50px]"
+        onClick={onClose}
+        role="dialog"
+        aria-modal="true"
       >
-        {/* Header */}
-        <div className="flex items-center gap-2.5 px-5 pt-5 pb-0">
-          {sourceAvatar ? (
-            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full">
-              <Image
-                src={sourceAvatar}
-                alt={sourceName}
-                fill
-                className="object-cover"
-                unoptimized
-              />
-            </div>
-          ) : (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/20 text-[12px] font-semibold text-primary">
-              {getInitials(sourceName)}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={a.t("close")}
+          className="absolute top-4 right-4 grid size-10 cursor-pointer place-items-center rounded-full text-white/80 transition-colors hover:text-white"
+        >
+          <X className="size-6" />
+        </button>
+        {onPrev && <NavArrow side="left" onClick={onPrev} />}
+        {onNext && <NavArrow side="right" onClick={onNext} />}
+
+        <article
+          onClick={(e) => e.stopPropagation()}
+          className={cn(
+            "overflow-hidden rounded-[22px] border border-ink/9 bg-surface text-foreground shadow-2xl",
+            hasMedia
+              ? "grid h-full w-full max-w-[1100px] grid-cols-[minmax(0,1fr)_420px]"
+              : "flex max-h-full w-full max-w-[640px] flex-col",
+          )}
+        >
+          {hasMedia && (
+            <div className="flex min-h-0 items-center justify-center overflow-hidden bg-black">
+              <Media urls={post.mediaUrls} alt={a.title || a.sourceName} fill />
             </div>
           )}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[14px] font-semibold text-foreground">{sourceName}</span>
-              {(sourcePlayerId || sourceMediaId) && (
+          <div className={cn("flex min-h-0 flex-col", hasMedia && "border-l border-ink/9")}>
+            <div className="border-b border-ink/9">{header}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+              {title}
+              {body && (
+                <MarkdownText className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</MarkdownText>
+              )}
+              <div className={cn((title || body) && "mt-5 border-t border-ink/9 pt-5")}>
+                <CommentList postId={post.id} query={comments} onReply={reply} />
+              </div>
+            </div>
+            <div className="border-t border-ink/9">
+              {actions}
+              <p className="eyebrow px-4 pb-3 text-muted-foreground">
+                {date} · {t("count", { count: total })}
+              </p>
+            </div>
+            <CommentInput ref={input} postId={post.id} />
+          </div>
+        </article>
+      </div>
+    );
+  }
+
+  const long = body.length > 160 || body.split("\n").length > 3;
+
+  return (
+    <div className="fixed inset-0 z-[60] flex flex-col bg-surface text-foreground" role="dialog" aria-modal="true">
+      <div className="flex h-12 shrink-0 items-center border-b border-ink/9 px-2">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={a.t("close")}
+          className="grid size-10 cursor-pointer place-items-center"
+        >
+          <ChevronLeft className="size-6" />
+        </button>
+        <span className="flex-1 pr-10 text-center text-[15px] font-semibold">{t("back")}</span>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {header}
+        {hasMedia && (
+          <div className="flex aspect-[4/5] max-h-[70vh] w-full items-center justify-center overflow-hidden bg-black">
+            <Media urls={post.mediaUrls} alt={a.title || a.sourceName} fill />
+          </div>
+        )}
+        {actions}
+        <div className="px-4 pb-3">
+          {title}
+          {body && (
+            <div className="mt-1.5">
+              <div className={cn(!expanded && long && "line-clamp-3")}>
+                <MarkdownText className="text-sm leading-relaxed text-muted-foreground" stripImages={!expanded}>
+                  {body}
+                </MarkdownText>
+              </div>
+              {!expanded && long && (
                 <button
-                  onClick={handleSubscribe}
-                  className="shrink-0 cursor-pointer text-muted-foreground hover:text-primary transition-colors"
-                  title={isSubscribed ? t("unsubscribe") : t("subscribe")}
+                  type="button"
+                  onClick={() => setExpanded(true)}
+                  className="cursor-pointer text-sm text-muted-foreground"
                 >
-                  {isSubscribed ? (
-                    <BellOff className="h-4 w-4 text-primary" />
-                  ) : (
-                    <BellPlus className="h-4 w-4" />
-                  )}
+                  … {t("more")}
                 </button>
               )}
             </div>
-          </div>
-          <button
-            onClick={handleLike}
-            className="shrink-0 flex items-center gap-1 cursor-pointer text-muted-foreground hover:text-red-500 transition-colors"
-          >
-            <Heart
-              className={`h-5 w-5 ${post.likedByMe ? "fill-red-500 text-red-500" : ""}`}
-            />
-            {post.likeCount > 0 && (
-              <span className="text-[13px]">{post.likeCount}</span>
-            )}
-          </button>
-          <span
-            className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[10px] font-semibold text-muted-foreground"
-          >
-            {t(`categories.${post.category}` as any)}
-          </span>
-          <button
-            onClick={onClose}
-            className="ml-2 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            aria-label={t("close")}
-          >
-            ✕
-          </button>
+          )}
+          <p className="eyebrow mt-2 text-muted-foreground">{date}</p>
         </div>
+        <div className="px-4 pb-6">
+          {total > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowComments((v) => !v)}
+              className="mb-4 cursor-pointer text-sm text-muted-foreground"
+            >
+              {showComments ? t("hide") : t("viewAll", { count: total })}
+            </button>
+          )}
+          {(showComments || total === 0) && <CommentList postId={post.id} query={comments} onReply={reply} />}
+        </div>
+      </div>
 
-        {/* Content */}
-        {post.text && (
-          <div className="px-5 py-4">
-            <MarkdownText className="text-[14px] leading-relaxed text-muted-foreground">
-              {post.text}
-            </MarkdownText>
-          </div>
-        )}
-
-        {/* Media */}
-        {post.mediaUrls.length > 0 && (
-          <div className="flex flex-col gap-2 px-5 pb-4">
-            {post.mediaUrls.map((url, i) => (
-              <div key={i} className="relative overflow-hidden rounded-[10px]">
-                {/* Blurred background — same image stretched & blurred */}
-                {!isVideoUrl(url) && (
-                  <div
-                    className="absolute inset-0 scale-110"
-                    style={{
-                      backgroundImage: `url(${url})`,
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                      filter: "blur(20px) brightness(0.4)",
-                    }}
-                  />
-                )}
-                {isVideoUrl(url) ? (
-                  <video
-                    src={url}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    className="relative w-full max-h-[70vh]"
-                  />
-                ) : (
-                  <Image
-                    src={url}
-                    alt={`Media ${i + 1}`}
-                    width={0}
-                    height={0}
-                    sizes="100vw"
-                    style={{ maxHeight: "70vh", width: "auto", height: "auto", margin: "0 auto" }}
-                    className="relative object-contain"
-                    unoptimized
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-
-      </article>
+      <CommentInput ref={input} postId={post.id} className="shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]" />
     </div>
   );
+}
+
+function NavArrow({ side, onClick }: { side: "left" | "right"; onClick: () => void }) {
+  const Icon = side === "left" ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+      aria-label={side === "left" ? "Previous" : "Next"}
+      className={cn(
+        "absolute top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-black shadow-lg transition-colors hover:bg-white",
+        side === "left" ? "left-8" : "right-8",
+      )}
+    >
+      <Icon className="size-5" />
+    </button>
+  );
+}
+
+/** Single image/video fills the frame; several images become a carousel. */
+function Media({ urls, alt, fill }: { urls: string[]; alt: string; fill?: boolean }) {
+  const first = urls[0];
+  const images = urls.filter((u) => !isVideoUrl(u));
+
+  if (isVideoUrl(first)) {
+    return (
+      <video
+        src={first}
+        controls
+        playsInline
+        preload="metadata"
+        className={cn("max-h-full max-w-full", fill && "size-full object-contain")}
+      />
+    );
+  }
+  if (images.length > 1) {
+    return (
+      <div className="w-full">
+        <ImageCarousel urls={images} />
+      </div>
+    );
+  }
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={first} alt={alt} className="size-full object-contain" />;
 }

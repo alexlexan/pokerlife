@@ -185,3 +185,18 @@ export interface Story {
     photoUrl: string | null;
   } | null;
 }
+
+export interface Comment {
+  id: string;
+  text: string;
+  createdAt: string;
+  isAuthor: boolean;
+  isMine: boolean;
+  user: { id: string; name: string | null; image: string | null };
+}
+
+export interface CommentsPage {
+  items: Comment[];
+  nextCursor: string | null;
+  total: number;
+}
