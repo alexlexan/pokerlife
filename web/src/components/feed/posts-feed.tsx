@@ -2,11 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useSession } from "next-auth/react";
-import { Star } from "lucide-react";
+import { useSession, signIn } from "next-auth/react";
 import { usePosts } from "@/hooks/use-posts";
+import { useFeedView } from "@/hooks/use-feed-view";
+import { useSubscriptions } from "@/hooks/use-subscription";
 import { Chip } from "@/components/ui/chip";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { ViewToggle } from "@/components/ui/view-toggle";
 import { PostCard } from "./post-card";
+import { PostsCarousel } from "./posts-carousel";
 import { PostModal } from "./post-modal";
 
 const CATEGORIES = ["EVENTS", "EDUCATION", "HIGHLIGHTS", "OFFLINE", "LIFE", "ANALYSIS"] as const;
@@ -14,6 +18,8 @@ const CATEGORIES = ["EVENTS", "EDUCATION", "HIGHLIGHTS", "OFFLINE", "LIFE", "ANA
 export function PostsFeed() {
   const t = useTranslations("feed");
   const { data: session } = useSession();
+  const { data: subscriptions } = useSubscriptions();
+  const [view, setView] = useFeedView();
   const [category, setCategory] = useState<string | undefined>();
   const [favorites, setFavorites] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
@@ -58,20 +64,33 @@ export function PostsFeed() {
 
   return (
     <section>
-      <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <h2 className="text-2xl md:text-[26px]">{t("title")}</h2>
+      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center gap-3 md:gap-4">
+          <h2 className="hidden text-[26px] md:block">{t("title")}</h2>
+          <SegmentedTabs
+            value={favorites ? "following" : "main"}
+            onChange={(tab) => {
+              if (tab === "following" && !session) {
+                signIn("google");
+                return;
+              }
+              pick(category, tab === "following");
+            }}
+            items={[
+              { value: "main", label: t("main") },
+              { value: "following", label: t("following"), count: subscriptions?.length || undefined },
+            ]}
+          />
+          <span className="ml-auto md:order-first md:ml-0 lg:order-none">
+            <ViewToggle value={view} onChange={setView} labels={{ grid: t("viewGrid"), carousel: t("viewCarousel") }} />
+          </span>
+        </div>
         <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:px-0">
-          <Chip active={!favorites && !category} onClick={() => pick()}>
+          <Chip active={!category} onClick={() => pick(undefined, favorites)}>
             {t("all")}
           </Chip>
-          {session && (
-            <Chip active={favorites} onClick={() => pick(undefined, !favorites)}>
-              <Star className="size-3.5" />
-              {t("favorites")}
-            </Chip>
-          )}
           {CATEGORIES.map((c) => (
-            <Chip key={c} active={!favorites && category === c} onClick={() => pick(category === c ? undefined : c)}>
+            <Chip key={c} active={category === c} onClick={() => pick(category === c ? undefined : c, favorites)}>
               {t(`categories.${c}` as "categories.EVENTS")}
             </Chip>
           ))}
@@ -85,15 +104,23 @@ export function PostsFeed() {
       ) : posts.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post, i) => (
-            <PostCard key={post.id} post={post} onExpand={() => setSelected(i)} />
-          ))}
-        </div>
+        view === "carousel" ? (
+          <PostsCarousel
+            posts={posts}
+            onExpand={setSelected}
+            onNearEnd={() => hasNextPage && !isFetchingNextPage && fetchNextPage()}
+          />
+        ) : (
+          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {posts.map((post, i) => (
+              <PostCard key={post.id} post={post} onExpand={() => setSelected(i)} />
+            ))}
+          </div>
+        )
       )}
 
-      <div ref={sentinel} className="h-px" />
-      {isFetchingNextPage && <FeedSkeleton count={3} />}
+      {view === "grid" && <div ref={sentinel} className="h-px" />}
+      {view === "grid" && isFetchingNextPage && <FeedSkeleton count={3} />}
 
       {selected !== null && posts[selected] && (
         <PostModal

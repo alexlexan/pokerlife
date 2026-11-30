@@ -134,7 +134,11 @@
     "unsubscribe": "Unsubscribe",
     "error": "Failed to load posts",
     "empty": "No posts yet",
-    "read": "Read"
+    "read": "Read",
+    "main": "Top",
+    "following": "Following",
+    "viewGrid": "Grid",
+    "viewCarousel": "Carousel"
   },
   "countdown": {
     "days": "days",
