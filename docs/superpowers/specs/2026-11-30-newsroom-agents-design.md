@@ -18,7 +18,7 @@
 | Доступ к Notion и API | Только через свой CLI `parser/src/newsroom/` со строгими полями и статусами |
 | Ключ агентов | Отдельный `AGENT_SECRET` (заголовок `x-agent-secret`) только для эндпоинтов `/agent/*`. Не совпадает с `SYNC_SECRET` parser'а. Значение лежит в локальном `parser/.env` и читается CLI, агенты его не видят |
 | Публикация на сайт | publisher публикует сразу через `POST /agent/posts`. Агенты могут править и снимать посты через `PATCH /agent/posts/:slug`. Серверный `syncNotionToDB` и `POST /posts/sync` удаляются |
-| Публикация | Полностью автономно. Сомнительное уходит в `review` |
+| Публикация | Полностью автономно. Человек заходит в Notion раз в день или в неделю: исправимое агенты дорабатывают сами, в `review` только случаи из `escalation.md` |
 | Связь агентов | Конвейер через статусы карточек в Notion: агент берёт карточки в своём входном статусе и переводит в следующий |
 | Картинки в S3 | Агент находит картинку в Chrome и отдаёт прямой URL; `media upload <url>` скачивает файл и кладёт в S3 |
 | Игроки поста | Несколько игроков на пост (таблица `PostPlayer`) |
@@ -48,15 +48,46 @@ publisher вызывает `cards publish <id>`: CLI собирает пост �
 | `editor` | все `found` + опубликованное за 72 ч → `assigned` / `rejected` | CLI | Склеивает дубли в одну карточку с несколькими `SourceUrls`. Ставит рубрику, игроков, серию, приоритет. Не больше `MAX_POSTS_PER_RUN` (по умолчанию 10) |
 | `writer` ×N | `assigned` → `written` | Chrome, CLI | Перечитывает первоисточник. Пишет своими словами на RU по `tone.md`. Только факты из источников. Заголовок + текст |
 | `photo-editor` ×N | `written` → `illustrated` | Chrome, CLI | Порядок: картинка из оригинала → медиатека (`media find`) → поиск фото игрока или события в Chrome → генерация (только без лиц реальных людей). Всё найденное: `media upload` + `media add` с источником и тегами |
-| `tg-moderator` ×N | `draft` → `approved` / `rejected` / `review` | CLI | Текст не меняет. Режет по `spam-rules.md`: реклама румов и казино, промокоды, рефералки, репосты, одинаковые посты в разных каналах, пустышки. Ставит рубрику и игроков |
+| `tg-moderator` ×N | `draft` → `approved` / `rejected` / `review` | CLI | Текст не меняет. В `review` только случаи из `escalation.md`. Режет по `spam-rules.md`: реклама румов и казино, промокоды, рефералки, репосты, одинаковые посты в разных каналах, пустышки. Ставит рубрику и игроков |
 | `translator` ×N | `illustrated`, `approved` → `translated` | CLI | Оригинал не трогает, пишет второй язык (WEB: RU→EN; TG: в сторону недостающего). Термины по `glossary.md`, имена в форме `nameEn`/`nameRu` из базы |
-| `publisher` | `translated`, `ready` → `published` / `review` | CLI | Одинаково строг к WEB и TG. Чеклист: оба языка; картинка (WEB); хотя бы один игрок или серия; нет рекламы; нет дубля с `recent`; факты совпадают с источником (WEB). Любое сомнение даёт `review` с `ReviewReason`. Публикует через `cards publish` |
+| `publisher` | `translated`, `ready` → `published` / `review` | CLI | Одинаково строг к WEB и TG. Чеклист: оба языка; картинка (WEB); хотя бы один игрок или серия; нет рекламы; нет дубля с `recent`; факты совпадают с источником (WEB). Проблему исправимую возвращает на нужный этап (см. «Минимум ручной работы»), после 2 возвратов `rejected`. В `review` только случаи из `escalation.md`. Публикует через `cards publish` |
 
 Параллельно запускаются scout, writer, photo-editor, tg-moderator и translator, не больше 5 одновременно; у каждого агента в Chrome своя вкладка. editor и publisher работают в одном экземпляре, потому что им нужна вся картина.
 
 ### Оркестратор `/newsroom`
 
 Этапы по порядку: scout → data (если с прошлого запуска data прошло больше 24 ч) → editor → writer → tg → photo → translate → publish. Аргумент запускает один этап: `/newsroom scout|data|editor|write|tg|photo|translate|publish`. В конце печатает сводку: сколько карточек на каждом статусе, какие сайты не открылись, что ушло в `review`.
+
+## Минимум ручной работы
+
+Цель: человек открывает Notion раз в день или раз в неделю. Агенты решают сами, `review` — редкое исключение.
+
+**Сомнение разбирается внутри конвейера, а не у человека.** Publisher, найдя проблему, возвращает карточку на нужный этап с причиной в `ReviewReason`:
+- нет картинки → `written` (photo-editor ещё раз);
+- плохой или неполный перевод → `illustrated` / `approved` (translator ещё раз);
+- факт не сходится с источником, рекламный тон, слишком длинно → `assigned` (writer переписывает, причину видит в журнале).
+
+Счётчик `Attempts` (number) растёт при каждом возврате. После 2 возвратов карточка уходит в `rejected`. Пропустить хорошую новость дешевле, чем отвлекать человека.
+
+**Что идёт в `review` (только это, правила в `guides/escalation.md`):**
+- Обвинения в адрес реального человека: читинг, мошенничество, суд, арест, долги.
+- Источники противоречат друг другу в ключевом факте (кто выиграл, сумма), и сверка в Chrome не помогла.
+- Смерть, болезнь, личная жизнь игрока.
+- Контент от самого PokerLife или о нём.
+
+Всё остальное агент решает сам: публикует или отклоняет.
+
+**`review` не копится вечно.** Карточка ждёт решения 7 дней (`REVIEW_TIMEOUT_HOURS`, по умолчанию 168), чтобы её застал и еженедельный заход. Потом уходит в `rejected` с причиной «нет решения», и через 7 дней её удаляет обычная чистка.
+
+**Сводка вместо походов в Notion.**
+- В конце каждого `/newsroom` в терминал печатается короткий отчёт.
+- Отдельная страница Notion **«Сводка»** (не карточка, не удаляется чисткой) переписывается после каждого запуска:
+  - что опубликовано за сутки и за неделю (заголовки со ссылками на сайт);
+  - что ждёт решения в `review`;
+  - топ причин отклонения;
+  - сайты, которые не открылись;
+  - новые игроки в базе.
+- Раз в неделю (первый запуск после понедельника 00:00) editor добавляет в сводку блок **«Предложения по правилам»**: что стоит поправить в `tone.md`, `coverage.md`, `spam-rules.md`, `glossary.md` по итогам недели (частые отклонения, повторяющиеся возвраты). Сами файлы агенты не меняют. Ты соглашаешься в чате, правку вносит Claude.
 
 ## Охват (`newsroom/guides/coverage.md`)
 
@@ -121,6 +152,7 @@ publisher вызывает `cards publish <id>`: CLI собирает пост �
 | `ReviewReason` | rich_text | почему `review` или `rejected` |
 | `PostSlug` | rich_text | slug на сайте после публикации |
 | `LockedBy`, `LockedAt` | rich_text, date | блокировка от двойной обработки |
+| `Attempts` | number | сколько раз publisher возвращал карточку на доработку |
 | TG-поля | rich_text, date | `TgMessageId`, `TgChannelId`, `PlayerSlug`, `MediaSourceSlug`, `MediaUrls`, `TgDate`: parser пишет как сейчас |
 
 Title-свойство `Text` переименовывается в `Title`. Checkbox `Published` удаляется. Старые карточки без секции `## RU` CLI читает по первому абзацу тела.
@@ -144,7 +176,7 @@ Title-свойство `Text` переименовывается в `Title`. Che
 
 Свойства и варианты select создаёт и проверяет команда `newsroom notion setup` (идемпотентно). Виды публичный API Notion создавать не умеет: их настраиваем один раз руками по списку выше (или агентом через Chrome).
 
-**Чистка:** `newsroom notion cleanup` в конце каждого `/newsroom` удаляет (в корзину Notion, там они хранятся ещё 30 дней) все карточки, у которых `last_edited_time` старше 7 дней, в любом статусе. Срок задаётся `NOTION_RETENTION_DAYS` (по умолчанию 7). В сводке запуска пишется, сколько удалено.
+**Чистка:** `newsroom notion cleanup` в конце каждого `/newsroom` сначала переводит `review` старше `REVIEW_TIMEOUT_HOURS` в `rejected`, потом удаляет (в корзину Notion, там они хранятся ещё 30 дней) все карточки, у которых `last_edited_time` старше 7 дней, в любом статусе, кроме `review`. Срок задаётся `NOTION_RETENTION_DAYS` (по умолчанию 7). В сводке запуска пишется, сколько удалено.
 
 **Лимиты Notion:** CLI ограничивает себя до ~3 запросов в секунду на все параллельные процессы (общий токен-бакет в файле-локе) и повторяет запрос при 429 с учётом `Retry-After`.
 
@@ -173,7 +205,7 @@ Title-свойство `Text` переименовывается в `Title`. Che
 
 ### CLI `parser/src/newsroom/` (npm-скрипт `newsroom`)
 
-`cards list --status <s> [--flow] [--limit]` · `cards get <id>` · `cards claim <id> --agent <name>` · `cards create --json` · `cards publish <id>` (собирает пост, отправляет в `/agent/posts`, ставит `published` и `PostSlug`) · `posts get|update|hide <slug>` · `cards update <id> --json` (проверяет допустимый переход статуса и дописывает `AgentLog`) · `players index` · `players upsert --json` · `results add <slug> --json` · `festivals sync --json` · `media find` · `media upload <url> [--player] [--festival]` · `media add --json` · `recent [--hours]` · `state get|set <key>` · `notion setup` · `notion cleanup`.
+`cards list --status <s> [--flow] [--limit]` · `cards get <id>` · `cards claim <id> --agent <name>` · `cards create --json` · `cards publish <id>` (собирает пост, отправляет в `/agent/posts`, ставит `published` и `PostSlug`) · `posts get|update|hide <slug>` · `cards update <id> --json` (проверяет допустимый переход статуса и дописывает `AgentLog`) · `players index` · `players upsert --json` · `results add <slug> --json` · `festivals sync --json` · `media find` · `media upload <url> [--player] [--festival]` · `media add --json` · `recent [--hours]` · `state get|set <key>` · `notion setup` · `notion cleanup` · `notion digest` (переписывает страницу «Сводка»).
 
 Вывод в JSON, ошибки в stderr с ненулевым кодом. Агенты вызывают CLI через Bash.
 
@@ -185,7 +217,7 @@ Title-свойство `Text` переименовывается в `Title`. Che
 .claude/agents/{scout,data-desk,editor,writer,photo-editor,tg-moderator,translator,publisher}.md
 .claude/commands/newsroom.md
 newsroom/sources/<site>.md          # URL ленты, как найти новые статьи, особенности, язык
-newsroom/guides/{tone,coverage,categories,spam-rules,glossary}.md
+newsroom/guides/{tone,coverage,categories,spam-rules,glossary,escalation}.md
 parser/src/newsroom/*.ts            # CLI
 ```
 
