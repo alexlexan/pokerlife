@@ -1,207 +1,174 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { usePlayer } from "@/hooks/use-players";
+import { use, useState } from "react";
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ChevronLeft, ExternalLink } from "lucide-react";
-import { use } from "react";
+import { usePlayer, usePlayers } from "@/hooks/use-players";
+import { Tile } from "@/components/ui/tile";
+import { StatTile } from "@/components/ui/stat-tile";
+import { LiveBadge } from "@/components/ui/live-badge";
+import { GlassPill } from "@/components/ui/glass-pill";
+import { SubscribeButton } from "@/components/players/subscribe-button";
+import { ResultRow } from "@/components/players/result-row";
+import { EarningsChart } from "@/components/players/earnings-chart";
+import { bestResult, finalTables, formatMoney, postTitleAndExcerpt, rankByEarnings } from "@/lib/derive";
+import { PAGE } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 
-const USD = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const RESULTS_PREVIEW = 10;
 
 export default function PlayerPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const locale = useLocale();
+  const t = useTranslations("players");
   const { data: player, isLoading } = usePlayer(slug);
+  const { data: players } = usePlayers();
+  const [showAll, setShowAll] = useState(false);
 
   if (isLoading) return <PlayerSkeleton />;
-  if (!player) return <div className="container mx-auto px-4 py-16 text-center text-muted-foreground">Player not found</div>;
+  if (!player) return <div className={cn(PAGE, "py-16 text-center text-muted-foreground")}>{t("notFound")}</div>;
 
-  const name = locale === "ru" && player.nameRu ? player.nameRu : player.nameEn;
-  const bio = locale === "ru" && player.bioRu ? player.bioRu : player.bio;
+  const name = (locale === "ru" && player.nameRu) || player.nameEn;
+  const bio = (locale === "ru" && player.bioRu) || player.bio;
+  const rank = rankByEarnings(players ?? []).findIndex((p) => p.slug === player.slug) + 1;
+  const best = bestResult(player.results);
+  const liveStream = player.streams.find((s) => s.isLive);
+  const results = [...player.results].sort((a, b) => (b.date ? Date.parse(b.date) : 0) - (a.date ? Date.parse(a.date) : 0));
+  const visible = showAll ? results : results.slice(0, RESULTS_PREVIEW);
+  const latest = player.posts[0];
+  const latestText = latest ? postTitleAndExcerpt(latest.text) : null;
+  const eyebrow = [player.flagEmoji && `${player.flagEmoji} ${player.country ?? ""}`.trim(), rank > 0 && t("rank", { rank })]
+    .filter(Boolean)
+    .join(" · ");
 
-  const totalCashes = player.results.filter((r) => r.prize).length;
-  const bestResult = player.results.reduce<number | null>((best, r) => {
-    if (!r.prize) return best;
-    return best === null || r.prize > best ? r.prize : best;
-  }, null);
+  const links = [
+    player.tgChannel && { label: "Telegram", href: `https://t.me/${player.tgChannel}` },
+    player.twitchChannel && { label: "Twitch", href: `https://twitch.tv/${player.twitchChannel}` },
+    player.youtubeChannel && { label: "YouTube", href: player.youtubeChannel },
+    player.hendonmobId && {
+      label: "HendonMob",
+      href: `https://pokerdb.thehendonmob.com/player.php?a=p&n=${player.hendonmobId}`,
+    },
+  ].filter(Boolean) as { label: string; href: string }[];
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl">
-      {/* Back */}
-      <Link href="/players" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
-        <ChevronLeft className="w-4 h-4" />
-        {locale === "ru" ? "Все игроки" : "All players"}
-      </Link>
-
-      {/* Hero */}
-      <div className="flex flex-col sm:flex-row gap-6 mb-10">
-        <div className="relative w-24 h-24 sm:w-32 sm:h-32 rounded-2xl overflow-hidden bg-muted shrink-0">
-          {player.photoUrl ? (
-            <Image src={player.photoUrl} alt={name} fill className="object-cover" sizes="128px" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-4xl font-bold text-muted-foreground">
-              {name[0]}
+    <div className={cn(PAGE, "pb-16 pt-4 md:pt-6")}>
+      {/* Cover */}
+      <Tile className="grid md:h-[340px] md:grid-cols-[1fr_440px]">
+        <div className="relative h-[300px] md:order-2 md:h-auto">
+          {player.photoUrl && (
+            <Image src={player.photoUrl} alt={name} fill sizes="(min-width: 768px) 440px, 100vw" unoptimized className="object-cover" />
+          )}
+          <div className="absolute inset-0 bg-[linear-gradient(0deg,var(--surface),transparent_55%)] md:bg-[linear-gradient(90deg,var(--surface)_0%,transparent_35%),linear-gradient(0deg,rgb(10_9_16/0.7),transparent_45%)]" />
+          {liveStream && (
+            <div className="absolute inset-x-4 bottom-4 flex items-center gap-2 md:inset-x-5 md:bottom-5">
+              <LiveBadge />
+              {liveStream.title && <GlassPill className="truncate">{liveStream.title}</GlassPill>}
             </div>
           )}
         </div>
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold">
-            {player.flagEmoji && <span className="mr-2">{player.flagEmoji}</span>}
-            {name}
-          </h1>
-          {player.country && <p className="text-muted-foreground">{player.country}</p>}
-          {bio && <p className="text-sm text-muted-foreground max-w-lg mt-1">{bio}</p>}
-
-          {/* Social links */}
-          <div className="flex gap-3 mt-2 flex-wrap">
-            {player.tgChannel && (
-              <a href={`https://t.me/${player.tgChannel}`} target="_blank" rel="noopener noreferrer"
-                className="text-xs px-3 py-1 rounded-full border hover:bg-accent transition-colors flex items-center gap-1">
-                Telegram <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
-            {player.twitchChannel && (
-              <a href={`https://twitch.tv/${player.twitchChannel}`} target="_blank" rel="noopener noreferrer"
-                className="text-xs px-3 py-1 rounded-full border hover:bg-accent transition-colors flex items-center gap-1">
-                Twitch <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
-            {player.youtubeChannel && (
-              <a href={player.youtubeChannel} target="_blank" rel="noopener noreferrer"
-                className="text-xs px-3 py-1 rounded-full border hover:bg-accent transition-colors flex items-center gap-1">
-                YouTube <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
-            {player.hendonmobId && (
-              <a href={`https://pokerdb.thehendonmob.com/player.php?a=p&n=${player.hendonmobId}`}
-                target="_blank" rel="noopener noreferrer"
-                className="text-xs px-3 py-1 rounded-full border hover:bg-accent transition-colors flex items-center gap-1">
-                HendonMob <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-10">
-        <StatCard
-          label={locale === "ru" ? "Призовые Live" : "Live Earnings"}
-          value={player.totalLive ? USD.format(player.totalLive) : "—"}
-        />
-        <StatCard
-          label={locale === "ru" ? "Лучший результат" : "Best result"}
-          value={bestResult ? USD.format(bestResult) : "—"}
-        />
-        <StatCard
-          label={locale === "ru" ? "Попаданий в призы" : "Cashes"}
-          value={totalCashes > 0 ? String(totalCashes) : "—"}
-        />
-      </div>
-
-      {/* Results table */}
-      {player.results.length > 0 && (
-        <section className="mb-10">
-          <h2 className="text-xl font-semibold mb-4">
-            {locale === "ru" ? "Результаты турниров" : "Tournament Results"}
-          </h2>
-          <div className="rounded-xl border overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/50">
-                  <tr>
-                    <th className="px-4 py-2 text-left font-medium text-muted-foreground">
-                      {locale === "ru" ? "Дата" : "Date"}
-                    </th>
-                    <th className="px-4 py-2 text-left font-medium text-muted-foreground">
-                      {locale === "ru" ? "Турнир" : "Tournament"}
-                    </th>
-                    <th className="px-4 py-2 text-right font-medium text-muted-foreground">
-                      {locale === "ru" ? "Место" : "Place"}
-                    </th>
-                    <th className="px-4 py-2 text-right font-medium text-muted-foreground">
-                      {locale === "ru" ? "Приз" : "Prize"}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {player.results.map((r) => (
-                    <tr key={r.id} className="hover:bg-muted/30 transition-colors">
-                      <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">
-                        {r.date ? new Date(r.date).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-US", { year: "numeric", month: "short" }) : "—"}
-                      </td>
-                      <td className="px-4 py-2">
-                        <span className="font-medium">{r.tournamentName}</span>
-                        {r.seriesName && (
-                          <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-                            {r.seriesName}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-2 text-right">
-                        {r.position ? (
-                          <span className={r.position <= 3 ? "font-bold text-amber-500" : ""}>
-                            #{r.position}
-                          </span>
-                        ) : "—"}
-                      </td>
-                      <td className="px-4 py-2 text-right font-medium text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                        {r.prize ? `${r.currency === "USD" ? "$" : r.currency === "EUR" ? "€" : "£"}${r.prize.toLocaleString()}` : "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        <div className="flex flex-col px-5 pb-6 md:order-1 md:px-[34px] md:py-[30px]">
+          <Link href="/players" className="hidden text-[13px] text-muted-foreground hover:text-foreground md:block">
+            {t("back")}
+          </Link>
+          <div className="md:mt-auto">
+            {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+            <h1 className="mb-3.5 mt-2 text-[32px] leading-none md:mt-3 md:text-[54px]">{name}</h1>
+            {bio && <p className="line-clamp-3 max-w-[460px] text-[15px] leading-relaxed text-muted-foreground">{bio}</p>}
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <SubscribeButton playerId={player.id} variant="solid" />
+              {links.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-9 items-center rounded-full border border-ink/14 px-3.5 text-[13px] font-semibold transition-colors hover:border-ink/30"
+                >
+                  {l.label}
+                </a>
+              ))}
             </div>
           </div>
-        </section>
-      )}
+        </div>
+      </Tile>
 
-      {/* Posts */}
-      {player.posts.length > 0 && (
-        <section>
-          <h2 className="text-xl font-semibold mb-4">
-            {locale === "ru" ? "Посты" : "Posts"}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {player.posts.map((post) => (
-              <div key={post.id} className="rounded-xl border bg-card p-4">
-                <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground mb-2 inline-block">
-                  {post.category}
+      {/* Stats */}
+      <div className="mt-3 grid grid-cols-2 gap-2.5 md:mt-4 md:grid-cols-4 md:gap-4">
+        <StatTile
+          tone="accent"
+          label={t("earnings")}
+          value={player.totalLive != null ? formatMoney(player.totalLive, "USD", locale) : "—"}
+          sub={rank > 0 ? t("rank", { rank }) : undefined}
+        />
+        <StatTile
+          label={t("best")}
+          value={best?.prize != null ? formatMoney(best.prize, best.currency ?? "USD", locale) : "—"}
+          sub={best?.tournamentName ?? undefined}
+        />
+        <StatTile className="hidden md:flex" label={t("cashes")} value={String(player.results.length)} />
+        <StatTile className="hidden md:flex" label={t("finals")} value={String(finalTables(player.results))} />
+      </div>
+
+      <div className="mt-3 grid gap-4 md:mt-4 lg:grid-cols-12 lg:items-start">
+        {results.length > 0 && (
+          <Tile className="lg:col-span-8">
+            <div className="flex items-center justify-between px-4 pb-2 pt-4 md:px-5 md:pb-3 md:pt-5">
+              <h2 className="text-[17px] md:text-[22px]">{t("results")}</h2>
+              <span className="text-xs text-muted-foreground">{t("cashes")}: {results.length}</span>
+            </div>
+            <div className="hidden grid-cols-[120px_1fr_70px_140px] gap-4 border-b border-ink/7 px-5 py-2 md:grid">
+              {(["date", "tournament", "place", "prize"] as const).map((k, i) => (
+                <span key={k} className={cn("eyebrow tracking-[0.12em]", i === 2 && "text-center", i === 3 && "text-right")}>
+                  {t(k)}
                 </span>
-                {post.text && <p className="text-sm text-muted-foreground mt-1 line-clamp-3">{post.text}</p>}
-              </div>
+              ))}
+            </div>
+            {visible.map((r) => (
+              <ResultRow key={r.id} result={r} locale={locale} />
             ))}
-          </div>
-        </section>
-      )}
-    </div>
-  );
-}
+            {results.length > RESULTS_PREVIEW && !showAll && (
+              <button
+                type="button"
+                onClick={() => setShowAll(true)}
+                className="w-full cursor-pointer py-4 text-center text-[13px] font-semibold text-brand"
+              >
+                {t("showAll", { count: results.length })}
+              </button>
+            )}
+          </Tile>
+        )}
 
-function StatCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl border bg-card p-4">
-      <p className="text-xs text-muted-foreground mb-1">{label}</p>
-      <p className="text-xl font-bold">{value}</p>
+        <div className="flex flex-col gap-4 lg:col-span-4">
+          {results.length > 0 && (
+            <Tile className="p-5">
+              <EarningsChart results={player.results} locale={locale} label={t("byYear")} />
+            </Tile>
+          )}
+          {latest && latestText && (
+            <Tile className="p-5">
+              <span className="eyebrow">{t("lastPost")}</span>
+              {latestText.title && <h3 className="mb-2 mt-3 text-[17px] leading-tight">{latestText.title}</h3>}
+              {latestText.excerpt && (
+                <p className="line-clamp-3 text-[13px] leading-relaxed text-muted-foreground">{latestText.excerpt}</p>
+              )}
+            </Tile>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
 
 function PlayerSkeleton() {
   return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl animate-pulse">
-      <div className="flex gap-6 mb-10">
-        <div className="w-32 h-32 rounded-2xl bg-muted shrink-0" />
-        <div className="flex flex-col gap-3 flex-1">
-          <div className="h-8 w-48 rounded bg-muted" />
-          <div className="h-4 w-24 rounded bg-muted" />
-          <div className="h-4 w-64 rounded bg-muted" />
-        </div>
-      </div>
-      <div className="grid grid-cols-3 gap-4 mb-10">
-        {[0, 1, 2].map((i) => <div key={i} className="h-20 rounded-xl bg-muted" />)}
+    <div className={cn(PAGE, "pb-16 pt-4 md:pt-6")}>
+      <div className="h-[460px] animate-pulse rounded-[22px] bg-surface-2 md:h-[340px]" />
+      <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="h-[104px] animate-pulse rounded-[22px] bg-surface-2" />
+        ))}
       </div>
     </div>
   );
