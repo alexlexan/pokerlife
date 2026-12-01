@@ -64,6 +64,37 @@ describe("twitch (mocked fetch)", () => {
     expect(fetchMock.mock.calls.filter((c) => (c[0] as string).includes("/helix/users"))).toHaveLength(2);
   });
 
+  it("401 → fetches a new token and retries once", async () => {
+    const base = fetchMock.getMockImplementation()!;
+    let tokens = 0;
+    let streamsCalls = 0;
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url.startsWith("https://id.twitch.tv/")) return json({ access_token: `tok${++tokens}`, expires_in: 3600 });
+      if (url.includes("/helix/streams") && ++streamsCalls === 1) return new Response("", { status: 401 });
+      return base(url, init);
+    });
+    const [s] = await checkTwitchLive(["off1"]);
+    expect(s.isLive).toBe(false);
+    expect(tokens).toBe(2);
+    const helix = fetchMock.mock.calls.filter((c) => (c[0] as string).includes("/helix/streams"));
+    expect(helix.map((c) => (c[1] as RequestInit).headers)).toEqual([
+      expect.objectContaining({ Authorization: "Bearer tok1" }),
+      expect.objectContaining({ Authorization: "Bearer tok2" }),
+    ]);
+  });
+
+  it("401 twice → error (no endless retry)", async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.startsWith("https://id.twitch.tv/") ? json({ access_token: "t", expires_in: 3600 }) : new Response("", { status: 401 }));
+    await expect(checkTwitchLive(["a"])).rejects.toThrow(/401/);
+    expect(fetchMock.mock.calls.filter((c) => (c[0] as string).includes("/helix/"))).toHaveLength(2);
+  });
+
+  it("every request carries a timeout signal", async () => {
+    await checkTwitchLive(["a"]);
+    for (const c of fetchMock.mock.calls) expect((c[1] as RequestInit).signal).toBeInstanceOf(AbortSignal);
+  });
+
   it("without keys: throws instead of calling Twitch", async () => {
     vi.stubEnv("TWITCH_CLIENT_ID", "");
     await expect(checkTwitchLive(["a"])).rejects.toThrow(/not configured/);

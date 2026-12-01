@@ -1,14 +1,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { parseFeedVideoIds, liveStatus, resolveHandles, latestVideoIds, youtubeConfigured } from "./youtube";
+import { parseFeedVideoIds, liveStatus, resolveHandles, latestVideoIds, youtubeConfigured, channelsById } from "./youtube";
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
 
 const FEED = `<?xml version="1.0"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015">
-${["v1", "v2", "v3", "v4", "v5", "v6", "v7"].map((id) => `<entry><id>yt:video:${id}</id><yt:videoId>${id}</yt:videoId><title>T ${id}</title></entry>`).join("\n")}
+${Array.from({ length: 12 }, (_, i) => `v${i + 1}`).map((id) => `<entry><id>yt:video:${id}</id><yt:videoId>${id}</yt:videoId><title>T ${id}</title></entry>`).join("\n")}
 </feed>`;
 
 describe("parseFeedVideoIds", () => {
-  it("takes the first 5 entries' video ids", () => expect(parseFeedVideoIds(FEED)).toEqual(["v1", "v2", "v3", "v4", "v5"]));
+  const first10 = Array.from({ length: 10 }, (_, i) => `v${i + 1}`);
+  it("takes the latest 10 entries' video ids", () => expect(parseFeedVideoIds(FEED)).toEqual(first10));
+  it("n limits the count", () => expect(parseFeedVideoIds(FEED, 2)).toEqual(["v1", "v2"]));
   it("empty feed → []", () => expect(parseFeedVideoIds("<feed></feed>")).toEqual([]));
 });
 
@@ -32,8 +34,9 @@ describe("youtube API (mocked fetch)", () => {
 
   it("latestVideoIds reads the channel RSS feed", async () => {
     fetchMock.mockResolvedValueOnce(new Response(FEED, { status: 200 }));
-    expect(await latestVideoIds("UCx")).toEqual(["v1", "v2", "v3", "v4", "v5"]);
+    expect(await latestVideoIds("UCx")).toHaveLength(10);
     expect(fetchMock.mock.calls[0][0]).toBe("https://www.youtube.com/feeds/videos.xml?channel_id=UCx");
+    expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
   });
 
   it("liveStatus maps live / upcoming / none and batches 50 ids per call", async () => {
@@ -68,13 +71,30 @@ describe("youtube API (mocked fetch)", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("resolveHandles → channel id, title, avatar (1 call per handle)", async () => {
+  it("resolveHandles → channel per handle (1 call each); null = not found; a failed call is left out", async () => {
     fetchMock
-      .mockResolvedValueOnce(json({ items: [{ id: "UCwsop", snippet: { title: "WSOP", thumbnails: { high: { url: "https://yt3.ggpht.com/a.jpg" } } } }] }))
-      .mockResolvedValueOnce(json({ items: [] }));
-    const r = await resolveHandles(["WSOP", "nobody"]);
-    expect(r).toEqual({ WSOP: { channelId: "UCwsop", title: "WSOP", avatarUrl: "https://yt3.ggpht.com/a.jpg" } });
+      .mockResolvedValueOnce(json({ items: [{ id: "UCwsop", snippet: { title: "WSOP", customUrl: "@wsop", thumbnails: { high: { url: "https://yt3.ggpht.com/a.jpg" } } } }] }))
+      .mockResolvedValueOnce(json({ items: [] }))
+      .mockRejectedValueOnce(new Error("socket hang up"))
+      .mockResolvedValueOnce(json({ items: [{ id: "UClast", snippet: { title: "Last" } }] }));
+    const warn = vi.fn();
+    const r = await resolveHandles(["WSOP", "nobody", "flaky", "last"], warn);
+    expect(r).toEqual({
+      WSOP: { channelId: "UCwsop", title: "WSOP", avatarUrl: "https://yt3.ggpht.com/a.jpg", handle: "wsop" },
+      nobody: null,
+      last: { channelId: "UClast", title: "Last", avatarUrl: null, handle: null },
+    });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toMatch(/@flaky.*socket hang up/);
     expect(new URL(fetchMock.mock.calls[0][0] as string).searchParams.get("forHandle")).toBe("@WSOP");
+  });
+
+  it("channelsById stores snippet.customUrl as the handle", async () => {
+    fetchMock.mockResolvedValueOnce(json({ items: [{ id: "UCa", snippet: { title: "A", customUrl: "@TritonPoker", thumbnails: { default: { url: "https://yt3.ggpht.com/x.jpg" } } } }] }));
+    const { channels, units } = await channelsById(["UCa"]);
+    expect(units).toBe(1);
+    expect(channels.get("UCa")).toEqual({ channelId: "UCa", title: "A", avatarUrl: "https://yt3.ggpht.com/x.jpg", handle: "TritonPoker" });
+    expect(new URL(fetchMock.mock.calls[0][0] as string).searchParams.get("part")).toBe("snippet");
   });
 
   it("throws on an API error", async () => {

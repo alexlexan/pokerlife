@@ -1,4 +1,7 @@
 // api/src/lib/twitch.ts — Twitch Helix (app access token, client credentials)
+/** Every Twitch/YouTube request gives up after 15 s: a hung socket must not stall the 3-minute checker. */
+export const FETCH_TIMEOUT_MS = 15_000;
+
 let cachedToken: string | null = null;
 let tokenExpiry = 0;
 
@@ -20,7 +23,7 @@ async function getAccessToken(): Promise<string> {
 
   const res = await fetch(
     `https://id.twitch.tv/oauth2/token?client_id=${clientId}&client_secret=${clientSecret}&grant_type=client_credentials`,
-    { method: "POST" }
+    { method: "POST", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }
   );
   if (!res.ok) throw new Error(`Twitch token error: ${res.status}`);
 
@@ -32,11 +35,16 @@ async function getAccessToken(): Promise<string> {
 
 async function helix<T>(path: string): Promise<T> {
   if (!twitchConfigured()) throw new Error("Twitch is not configured (TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET)");
-  const token = await getAccessToken();
-  const res = await fetch(`https://api.twitch.tv/helix/${path}`, {
-    headers: { Authorization: `Bearer ${token}`, "Client-Id": process.env.TWITCH_CLIENT_ID! },
+  const call = async () => fetch(`https://api.twitch.tv/helix/${path}`, {
+    headers: { Authorization: `Bearer ${await getAccessToken()}`, "Client-Id": process.env.TWITCH_CLIENT_ID! },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
-  if (res.status === 401) resetTwitchToken();
+  let res = await call();
+  if (res.status === 401) {
+    // the app token was revoked or expired early: fetch a new one and retry once
+    resetTwitchToken();
+    res = await call();
+  }
   if (!res.ok) throw new Error(`Twitch ${path.split("?")[0]} API error: ${res.status}`);
   return (await res.json()) as T;
 }
