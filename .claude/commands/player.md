@@ -12,7 +12,8 @@ argument-hint: "add <name|HM url> | update <player> <what> | refresh <player> | 
 Разбери, что именно меняется, и сделай:
 | Что | Действие |
 |---|---|
-| `tg @канал` | как `/channel add @канал` для этого игрока (без поиска на HM, см. `.claude/commands/channel.md`): `NRA channels add --json '{"username":"<канал>","playerSlug":"<slug>"}'`, ники канала — в `aliases`, Twitch/YouTube из описания, `NRA tg position <канал> --set <последний ID − 10>`. Старый канал игрока отвяжется сам (позицию чтения старого не трогай). |
+| `tg @канал` | как `/channel add @канал` для этого игрока (без поиска на HM, см. `.claude/commands/channel.md`): сначала позиция чтения `NRA tg position <канал> --set <последний ID − 10>` (ID последнего сообщения — с `https://t.me/s/<канал>` в Chrome), затем `NRA channels add --json '{"username":"<канал>","playerSlug":"<slug>"}'`, проверка `NR tg position <канал>`; ники канала — в `aliases`, Twitch/YouTube из описания. Старый канал игрока отвяжется сам (позицию чтения старого не трогай). |
+| `hm <ссылка>` (любой случай) | Сначала найди n из ссылки в `hendonmobId` по `NR players index`. Есть у другого игрока → это дубль: покажи обоих, предложи `/player merge`, ничего не меняй. |
 | `hm <ссылка>` (не было) | `NR players update <slug> --json '{"hendonmobId":"<n из ссылки player.php?a=r&n=…>","hendonmobUrl":"<ссылка>"}'`, затем `data-desk`: «имя: data-desk-cmd; сделай только: игрок <slug> — загрузи статистику и ранги с Hendon Mob (`players update`) и полную историю результатов за все годы, live и online (`players results-add` с externalId; ручные результаты сопоставятся сами, без дублей)». |
 | `hm <ссылка>` (была другая) | Покажи текущую ссылку и результаты (`NR players get <slug>`: `resultsTotal` + `onlineResultsTotal` — всего; в `results` за 2 года — сколько с `source: HENDONMOB`), предупреди, что удалятся **все** результаты с Hendon Mob (ручные `MANUAL` останутся), спроси подтверждение → `NRA players results-clear <slug> --source HENDONMOB`, `players update` с новыми `hendonmobId`/`hendonmobUrl`, `data-desk` как выше. |
 | `twitch <ник>`, `youtube <ссылка>` | `NR players update <slug> --json '{"twitchChannel":"<логин Twitch, без URL>"}'` / `{"youtubeChannel":"<полный URL канала>"}`. |
@@ -28,7 +29,7 @@ argument-hint: "add <name|HM url> | update <player> <what> | refresh <player> | 
 Текущие `aliases` из `NR players index` (или `NR players get <slug>`) + новый ник (без дубля, без учёта регистра) → `NR players update <slug> --json '{"aliases":[<все старые>, "<новый>"]}'` — список заменяется целиком, старые не теряй.
 
 ## merge <оставить> <удалить>
-Покажи обоих (`NR players get <slug>`): `resultsTotal`, `postsCount`, `tgChannel`, `hendonmobId`. Спроси подтверждение. `NRA players merge --keep <slug> --remove <slug>`. Ответ — только `{slug, merged}`: что перенесено, покажи по `NR players get <оставить>` после слияния (результаты, посты, канал, aliases).
+Покажи обоих (`NR players get <slug>`): `resultsTotal`, `postsCount`, `tgChannel`, `hendonmobId`. Если `tgChannel`/`hendonmobId` есть у обоих — предупреди: останутся значения оставляемого игрока, а канал удаляемого перестанет читаться (при необходимости потом `/channel add`). Спроси подтверждение. `NRA players merge --keep <slug> --remove <slug>`. Ответ — только `{slug, merged}`: что перенесено, покажи по `NR players get <оставить>` после слияния (результаты, посты, канал, aliases).
 
 ## photo <игрок> [url]
 С URL: `NR media upload <url> --player <slug> --credit "Фото: <домен>" --source-url <страница, откуда картинка> --tag portrait` → `NR players update <slug> --json '{"photoUrl":"<url из ответа>"}'`. Без URL: найди по `.claude/skills/image-search/SKILL.md` (Google Images в Chrome, проверка глазами), затем так же.
