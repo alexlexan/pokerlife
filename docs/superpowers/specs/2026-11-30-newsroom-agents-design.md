@@ -319,7 +319,7 @@ parser/src/newsroom/*.ts            # CLI
 - Три субагента параллельно открыли gipsyteam.ru/news, cardplayer.com/poker-news и tritonpokerseries.com/news/headlines в своих вкладках Chrome, вызвали CLI (`npm run -s newsroom -- players index`) и закрыли вкладки. Время — около 20–25 с на агента, ошибок и запросов разрешений не было.
 - Инструменты claude-in-chrome у субагентов отложенные: каждый агент один раз загружает их через ToolSearch (поэтому ToolSearch в списке tools у всех агентов с браузером). Агенты сами подгружают скилл chrome-browser — это нормально.
 - Первый вызов `tabs_context_mcp` с createIfEmpty создаёт пустую служебную вкладку; оркестратор закрывает её в конце запуска.
-- Новые файлы `.claude/agents/*.md` Claude Code подхватывает только после перезапуска сессии: после создания агентов сессию нужно перезапустить, иначе `subagent_type` не найден.
+- Новые файлы `.claude/agents/*.md` и `.claude/commands/*.md` Claude Code подхватывает сам, но не мгновенно: сразу после создания `subagent_type` не находится, через несколько минут агенты и `/newsroom` становятся доступны без перезапуска сессии.
 
 ## Порядок реализации
 
