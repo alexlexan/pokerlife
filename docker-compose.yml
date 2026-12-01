@@ -83,6 +83,8 @@ services:
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        # Twitch embed `parent` hosts (see .env.example); inlined into the client bundle at build time
+        NEXT_PUBLIC_SITE_HOSTS: ${NEXT_PUBLIC_SITE_HOSTS:-pokerlife.ru,www.pokerlife.ru}
     container_name: pokerlife_web
     restart: unless-stopped
     expose:
@@ -95,6 +97,7 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+      NEXT_PUBLIC_SITE_HOSTS: ${NEXT_PUBLIC_SITE_HOSTS:-pokerlife.ru,www.pokerlife.ru}
       # Server-side rendering calls the API inside Docker (no TLS hop, no nginx rate limit)
       API_INTERNAL_URL: http://api:4000
       # Optional, must match the api's value (see .env.example); empty = 5000

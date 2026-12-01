@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import type { PlayerDetail } from "@/types/api";
 import { LiveBadge } from "@/components/ui/live-badge";
 import { segmentedRing } from "@/components/stories/story-group-bubble";
-import { formatMoney, slugGradient } from "@/lib/derive";
+import { formatMoney, slugGradient, streamUrl } from "@/lib/derive";
 import { SubscribeButton } from "./subscribe-button";
 import { pill } from "@/components/ui/pill";
 
@@ -34,12 +35,8 @@ export function ProfileHeader({
   const meta = [place && `${player.flagEmoji ?? ""} ${place}`.trim(), rank > 0 && t("rank", { rank })].filter(Boolean).join(" · ");
 
   const links = [
-    live && {
-      label: t("watchLive"),
-      href: live.platform === "YOUTUBE" ? `https://www.youtube.com/channel/${live.channelId}/live` : `https://twitch.tv/${live.channelId}`,
-    },
     player.tgChannel && { label: "Telegram", href: `https://t.me/${player.tgChannel}` },
-    player.twitchChannel && !live && { label: "Twitch", href: `https://twitch.tv/${player.twitchChannel}` },
+    player.twitchChannel && { label: "Twitch", href: `https://twitch.tv/${player.twitchChannel}` },
     player.youtubeChannel && { label: "YouTube", href: player.youtubeChannel },
     player.hendonmobId && { label: "HendonMob", href: `https://pokerdb.thehendonmob.com/player.php?a=p&n=${player.hendonmobId}` },
   ].filter(Boolean) as { label: string; href: string }[];
@@ -80,13 +77,22 @@ export function ProfileHeader({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-3.5">
           <h1 className="text-xl leading-none md:text-[34px]">{name}</h1>
-          {live && <LiveBadge />}
+          {live && (
+            <Link href={streamUrl(live)} aria-label={t("watchLive")} className="transition-opacity hover:opacity-85">
+              <LiveBadge />
+            </Link>
+          )}
         </div>
         {meta && <div className="mt-2 text-xs text-muted-foreground md:text-[13px]">{meta}</div>}
         <Stats stats={stats} className="my-5 hidden gap-8 md:flex" />
         {bio && <p className="mt-2 max-w-[520px] text-sm leading-relaxed md:mt-0 md:text-[15px]">{bio}</p>}
         <div className="mt-4 flex flex-wrap items-center gap-2.5 md:mt-5">
           <SubscribeButton playerId={player.id} variant="solid" />
+          {live && (
+            <Link href={streamUrl(live)} className={LINK_CLASS}>
+              {t("watchLive")}
+            </Link>
+          )}
           {links.map((l) => (
             <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
               {l.label}

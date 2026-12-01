@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  rankByEarnings, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl,
+  rankByEarnings, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, twitchParents, embedSrc, liveDuration,
   nextFestival, countdownParts, earningsByYear, finalTables, bestResult,
   groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
   postTitleAndExcerpt, postHeadline, sourceHost, postText, postSourceName, formatMoney, formatCount, formatDateRange, isNavActive, relativeTime,
@@ -13,8 +13,9 @@ const player = (o: Partial<Player>): Player => ({
   youtubeChannel: null, hendonmobId: null, ...o,
 });
 const stream = (o: Partial<Stream>): Stream => ({
-  id: "s", channelId: "c", channelName: "c", platform: "TWITCH", isLive: false, title: null,
-  viewerCount: null, thumbnailUrl: null, player: null, ...o,
+  slug: "s", kind: "PLAYER", channelId: "c", handle: null, channelName: "c", avatarUrl: null, lang: null,
+  platform: "TWITCH", isLive: false, title: null, viewerCount: null, thumbnailUrl: null, videoId: null,
+  startedAt: null, player: null, festival: null, ...o,
 });
 const festival = (o: Partial<Festival>): Festival => ({
   id: "f", slug: "f", nameEn: "F", nameRu: null, series: null, location: null, country: null,
@@ -39,25 +40,52 @@ describe("rankByEarnings", () => {
 
 describe("streams", () => {
   const list = [
-    stream({ id: "1", isLive: true, viewerCount: 5 }),
-    stream({ id: "2", isLive: false, viewerCount: 99 }),
-    stream({ id: "3", isLive: true, viewerCount: 50, player: { slug: "vetrov", nameEn: "V", nameRu: null, photoUrl: null, flagEmoji: null } }),
+    stream({ slug: "1", isLive: true, viewerCount: 5 }),
+    stream({ slug: "2", isLive: false, viewerCount: 99 }),
+    stream({ slug: "3", isLive: true, viewerCount: 50, player: { slug: "vetrov", nameEn: "V", nameRu: null, photoUrl: null, flagEmoji: null } }),
   ];
   it("topLiveStream picks the live stream with most viewers", () => {
-    expect(topLiveStream(list)?.id).toBe("3");
+    expect(topLiveStream(list)?.slug).toBe("3");
   });
   it("topLiveStream returns null when nobody is live", () => {
     expect(topLiveStream([stream({})])).toBeNull();
   });
   it("liveStreamsByViewers drops offline and sorts desc", () => {
-    expect(liveStreamsByViewers(list).map((s) => s.id)).toEqual(["3", "1"]);
+    expect(liveStreamsByViewers(list).map((s) => s.slug)).toEqual(["3", "1"]);
   });
   it("livePlayerSlugs collects slugs of live players", () => {
     expect([...livePlayerSlugs(list)]).toEqual(["vetrov"]);
   });
-  it("streamUrl builds platform links", () => {
-    expect(streamUrl(stream({ channelId: "pokerlife" }))).toBe("https://twitch.tv/pokerlife");
-    expect(streamUrl(stream({ platform: "YOUTUBE", channelId: "UC123" }))).toBe("https://www.youtube.com/channel/UC123/live");
+  it("streamUrl points to our stream page", () => {
+    expect(streamUrl(stream({ slug: "twitch-pokerlife" }))).toBe("/streams/twitch-pokerlife");
+  });
+  it("platformUrl: Twitch login, YouTube UC id or @handle", () => {
+    expect(platformUrl(stream({ channelId: "pokerlife" }))).toBe("https://www.twitch.tv/pokerlife");
+    expect(platformUrl(stream({ platform: "YOUTUBE", channelId: "UC123" }))).toBe("https://www.youtube.com/channel/UC123");
+    expect(platformUrl(stream({ platform: "YOUTUBE", channelId: "handle:TritonPoker" }))).toBe("https://www.youtube.com/@TritonPoker");
+    expect(platformUrl(stream({ platform: "YOUTUBE", channelId: "handle:x", handle: "WSOP" }))).toBe("https://www.youtube.com/@WSOP");
+    expect(platformLabel(stream({ platform: "YOUTUBE", channelId: "handle:TritonPoker" }))).toBe("youtube.com/@TritonPoker");
+  });
+  it("twitchParents merges env hosts and the current host", () => {
+    expect(twitchParents(" pokerlife.ru, www.pokerlife.ru ,", "localhost")).toEqual(["pokerlife.ru", "www.pokerlife.ru", "localhost"]);
+    expect(twitchParents(undefined, "pokerlife.ru")).toEqual(["pokerlife.ru"]);
+    expect(twitchParents("pokerlife.ru", "POKERLIFE.RU")).toEqual(["pokerlife.ru"]);
+  });
+  it("embedSrc: Twitch with every parent, YouTube nocookie by video id, nothing offline", () => {
+    expect(embedSrc(stream({ isLive: true, channelId: "pokerstars" }), ["a.ru", "localhost"])).toBe(
+      "https://player.twitch.tv/?channel=pokerstars&autoplay=true&muted=true&parent=a.ru&parent=localhost",
+    );
+    expect(embedSrc(stream({ isLive: true, platform: "YOUTUBE", videoId: "abc_1" }), [])).toBe(
+      "https://www.youtube-nocookie.com/embed/abc_1?autoplay=1&mute=1",
+    );
+    expect(embedSrc(stream({ isLive: true, platform: "YOUTUBE" }), [])).toBeNull();
+    expect(embedSrc(stream({ isLive: false, channelId: "x" }), ["a.ru"])).toBeNull();
+  });
+  it("liveDuration in hours and minutes", () => {
+    const start = "2026-12-01T10:00:00Z";
+    expect(liveDuration(start, Date.parse("2026-12-01T12:14:30Z"))).toEqual({ hours: 2, minutes: 14 });
+    expect(liveDuration(start, Date.parse("2026-12-01T10:05:00Z"))).toEqual({ hours: 0, minutes: 5 });
+    expect(liveDuration(null, 0)).toBeNull();
   });
 });
 

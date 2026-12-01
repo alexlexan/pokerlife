@@ -137,13 +137,48 @@
   },
   "streams": {
     "title": "Стримы",
-    "subtitle": "Лайвы и VOD",
     "live": "Сейчас в эфире",
-    "schedule": "Расписание",
-    "liveCount": "Сейчас в эфире · {count}",
+    "liveCount": "Сейчас в эфире · {count, plural, one {# трансляция} few {# трансляции} many {# трансляций} other {# трансляции}}",
     "totalWatching": "Всего смотрят",
     "watching": "смотрят",
-    "empty": "Сейчас никто не в эфире"
+    "viewers": "{count, plural, one {# зритель} few {# зрителя} many {# зрителей} other {# зрителя}}",
+    "empty": "Сейчас эфиров нет",
+    "emptyHint": "Мы следим за этими каналами — как только кто-то выйдет в эфир, он появится здесь.",
+    "channels": "Каналы",
+    "kind": {
+      "TOURNAMENT": "Турнир",
+      "PLAYER": "Игрок",
+      "STREAMER": "Стример"
+    },
+    "kindMeta": {
+      "TOURNAMENT": "трансляция турнира",
+      "PLAYER": "стрим игрока",
+      "STREAMER": "стрим"
+    },
+    "channelKind": {
+      "TOURNAMENT": "Официальный канал серии",
+      "PLAYER": "Канал игрока",
+      "STREAMER": "Покерный стример"
+    },
+    "onAir": "в эфире {hours} ч {minutes} мин",
+    "onAirMinutes": "в эфире {minutes} мин",
+    "offline": "Сейчас не в эфире",
+    "offlineBadge": "Офлайн",
+    "offlineHint": "Канал сейчас не ведёт трансляцию. Загляните позже или откройте его на {platform}.",
+    "openOn": "Открыть на {platform}",
+    "series": "Серия",
+    "seriesLink": "Расписание и итоги",
+    "player": "Игрок",
+    "playerLink": "Профиль игрока",
+    "earnings": "{amount} призовых",
+    "ourPlayers": "Наши игроки на серии",
+    "alsoLive": "Ещё в эфире",
+    "noOtherLive": "Других эфиров сейчас нет",
+    "allStreams": "Все стримы",
+    "seriesNews": "Новости серии",
+    "playerNews": "Посты игрока",
+    "postsCount": "{count, plural, one {# пост} few {# поста} many {# постов} other {# поста}}",
+    "embedTitle": "Трансляция: {name}"
   },
   "auth": {
     "signIn": "Войти",
@@ -260,6 +295,11 @@
     "festival": {
       "title": "{name} — расписание, результаты и новости",
       "description": "{name}: {details}. Расписание турниров, бай-ины, гарантии, результаты и новости."
+    },
+    "stream": {
+      "title": "{name} — смотреть стрим онлайн",
+      "titleLive": "{name} — прямой эфир",
+      "description": "{name}: {details}. Смотрите покерный стрим на PokerLife."
     }
   },
   "errorPage": {

@@ -113,6 +113,7 @@ export interface PlayerDetail extends Player {
   postsCount?: number;
   streams: Array<{
     id: string;
+    slug: string;
     platform: "TWITCH" | "YOUTUBE";
     channelId: string;
     channelName: string;
@@ -205,15 +206,27 @@ export interface Event {
   status: "UPCOMING" | "ONGOING" | "FINISHED";
 }
 
+export type StreamKind = "PLAYER" | "TOURNAMENT" | "STREAMER";
+
+/** GET /streams — a tracked channel; offline ones keep their last title/thumbnail. */
 export interface Stream {
-  id: string;
-  channelId: string;
-  channelName: string;
+  slug: string;
+  kind: StreamKind;
   platform: "TWITCH" | "YOUTUBE";
+  /** Twitch login | YouTube "UC…" id | "handle:<x>" while the checker has not resolved it */
+  channelId: string;
+  /** YouTube @handle (without @) */
+  handle: string | null;
+  channelName: string;
+  avatarUrl: string | null;
+  lang: string | null;
   isLive: boolean;
   title: string | null;
   viewerCount: number | null;
   thumbnailUrl: string | null;
+  /** YouTube live video id (the embed); null for Twitch and offline */
+  videoId: string | null;
+  startedAt: string | null;
   player: {
     slug: string;
     nameEn: string;
@@ -221,6 +234,61 @@ export interface Stream {
     photoUrl: string | null;
     flagEmoji: string | null;
   } | null;
+  festival: {
+    slug: string;
+    nameEn: string;
+    nameRu: string | null;
+    coverUrl: string | null;
+  } | null;
+}
+
+export type StreamRelated =
+  | {
+      festival: {
+        slug: string;
+        nameEn: string;
+        nameRu: string | null;
+        startDate: string | null;
+        endDate: string | null;
+        location: string | null;
+        country: string | null;
+        status: "UPCOMING" | "ONGOING" | "FINISHED";
+        coverUrl: string | null;
+        eventsCount: number;
+      };
+      players: {
+        id: string;
+        slug: string;
+        nameEn: string;
+        nameRu: string | null;
+        photoUrl: string | null;
+        flagEmoji: string | null;
+        totalLive: number | null;
+      }[];
+    }
+  | {
+      player: {
+        id: string;
+        slug: string;
+        nameEn: string;
+        nameRu: string | null;
+        country: string | null;
+        flagEmoji: string | null;
+        photoUrl: string | null;
+        totalLive: number | null;
+        bestCash: number | null;
+        titles: number | null;
+        rank: number | null;
+      };
+    };
+
+/** GET /streams/:slug — the stream page. */
+export interface StreamDetail extends Stream {
+  related: StreamRelated | null;
+  /** Latest posts of the series/player (≤3) */
+  posts: PostSummary[];
+  /** Other live streams (≤4), list order */
+  alsoLive: Stream[];
 }
 
 export interface Subscription {

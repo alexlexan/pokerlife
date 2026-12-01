@@ -15,6 +15,11 @@ const DAY = 24 * HOUR;
 const lang = (locale: string) => (locale === "ru" ? "ru-RU" : "en-US");
 const ts = (d: string | null) => (d ? Date.parse(d) : NaN);
 
+/** Name in the page language: Russian when there is one, else English. */
+export function localName(p: { nameEn: string; nameRu: string | null }, locale: string): string {
+  return (locale === "ru" && p.nameRu) || p.nameEn;
+}
+
 // ── players ──────────────────────────────────────────────
 export function rankByEarnings(players: Player[]): Player[] {
   return [...players].sort((a, b) => (b.totalLive ?? -1) - (a.totalLive ?? -1));
@@ -33,10 +38,52 @@ export function livePlayerSlugs(streams: Stream[]): Set<string> {
   return new Set(streams.filter((s) => s.isLive && s.player).map((s) => s.player!.slug));
 }
 
-export function streamUrl(stream: Stream): string {
-  return stream.platform === "YOUTUBE"
-    ? `https://www.youtube.com/channel/${stream.channelId}/live`
-    : `https://twitch.tv/${stream.channelId}`;
+export const PLATFORM_NAME: Record<Stream["platform"], string> = { TWITCH: "Twitch", YOUTUBE: "YouTube" };
+
+/** Our stream page. */
+export function streamUrl(stream: Pick<Stream, "slug">): string {
+  return `/streams/${stream.slug}`;
+}
+
+/** The channel on its platform («Открыть на Twitch/YouTube»): YouTube by UC… id, else by @handle. */
+export function platformUrl(stream: Pick<Stream, "platform" | "channelId" | "handle">): string {
+  if (stream.platform === "TWITCH") return `https://www.twitch.tv/${stream.channelId}`;
+  if (stream.channelId.startsWith("UC")) return `https://www.youtube.com/channel/${stream.channelId}`;
+  const handle = stream.handle ?? stream.channelId.replace(/^handle:/, "");
+  return `https://www.youtube.com/@${handle.replace(/^@/, "")}`;
+}
+
+/** Short display form of the channel link: "twitch.tv/x", "youtube.com/@x" (the handle when known). */
+export function platformLabel(stream: Pick<Stream, "platform" | "channelId" | "handle">): string {
+  if (stream.platform === "YOUTUBE" && stream.handle) return `youtube.com/@${stream.handle.replace(/^@/, "")}`;
+  return platformUrl(stream).replace(/^https:\/\/(www\.)?/, "");
+}
+
+/** Hosts for the Twitch embed's `parent`: every host the page is served from, deduplicated. */
+export function twitchParents(envHosts: string | undefined, current?: string): string[] {
+  const hosts = (envHosts ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+  if (current) hosts.push(current.toLowerCase());
+  return [...new Set(hosts)];
+}
+
+/** Embed URL of a live stream; null when it cannot be embedded (offline, or YouTube without a video id). */
+export function embedSrc(stream: Pick<Stream, "platform" | "channelId" | "videoId" | "isLive">, parents: string[]): string | null {
+  if (!stream.isLive) return null;
+  if (stream.platform === "YOUTUBE") {
+    return stream.videoId ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(stream.videoId)}?autoplay=1&mute=1` : null;
+  }
+  if (!parents.length) return null;
+  const params = new URLSearchParams({ channel: stream.channelId, autoplay: "true", muted: "true" });
+  for (const p of parents) params.append("parent", p);
+  return `https://player.twitch.tv/?${params}`;
+}
+
+/** How long a stream has been live: whole hours and minutes (null without a start time). */
+export function liveDuration(startedAt: string | null, now: number): { hours: number; minutes: number } | null {
+  const start = ts(startedAt);
+  if (Number.isNaN(start)) return null;
+  const m = Math.max(0, Math.floor((now - start) / MINUTE));
+  return { hours: Math.floor(m / 60), minutes: m % 60 };
 }
 
 // ── festivals / events ───────────────────────────────────

@@ -136,13 +136,48 @@
   },
   "streams": {
     "title": "Streams",
-    "subtitle": "Live & VODs",
     "live": "Live now",
-    "schedule": "Schedule",
-    "liveCount": "Live now · {count}",
+    "liveCount": "Live now · {count, plural, one {# stream} other {# streams}}",
     "totalWatching": "Watching now",
     "watching": "watching",
-    "empty": "Nobody is live right now"
+    "viewers": "{count, plural, one {# viewer} other {# viewers}}",
+    "empty": "Nobody is live right now",
+    "emptyHint": "We follow these channels — as soon as someone goes live, they show up here.",
+    "channels": "Channels",
+    "kind": {
+      "TOURNAMENT": "Tournament",
+      "PLAYER": "Player",
+      "STREAMER": "Streamer"
+    },
+    "kindMeta": {
+      "TOURNAMENT": "tournament broadcast",
+      "PLAYER": "player stream",
+      "STREAMER": "stream"
+    },
+    "channelKind": {
+      "TOURNAMENT": "Official series channel",
+      "PLAYER": "Player's channel",
+      "STREAMER": "Poker streamer"
+    },
+    "onAir": "live for {hours} h {minutes} min",
+    "onAirMinutes": "live for {minutes} min",
+    "offline": "Not live right now",
+    "offlineBadge": "Offline",
+    "offlineHint": "The channel is not streaming right now. Check back later or open it on {platform}.",
+    "openOn": "Open on {platform}",
+    "series": "Series",
+    "seriesLink": "Schedule and results",
+    "player": "Player",
+    "playerLink": "Player profile",
+    "earnings": "{amount} in winnings",
+    "ourPlayers": "Our players at the series",
+    "alsoLive": "Also live",
+    "noOtherLive": "Nobody else is live right now",
+    "allStreams": "All streams",
+    "seriesNews": "Series news",
+    "playerNews": "Player's posts",
+    "postsCount": "{count, plural, one {# post} other {# posts}}",
+    "embedTitle": "Stream: {name}"
   },
   "auth": {
     "signIn": "Sign In",
@@ -259,6 +294,11 @@
     "festival": {
       "title": "{name} — schedule, results and news",
       "description": "{name}: {details}. Tournament schedule, buy-ins, guarantees, results and news."
+    },
+    "stream": {
+      "title": "{name} — watch the stream online",
+      "titleLive": "{name} — live now",
+      "description": "{name}: {details}. Watch the poker stream on PokerLife."
     }
   },
   "errorPage": {

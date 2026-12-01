@@ -6,7 +6,8 @@ import { LiveTile } from "@/components/streams/live-tile";
 import { PageHeading } from "@/components/ui/page-heading";
 import { LiveDot } from "@/components/ui/live-badge";
 import { Tile } from "@/components/ui/tile";
-import { formatCount, liveStreamsByViewers } from "@/lib/derive";
+import { ChannelRow } from "@/components/streams/channel-row";
+import { formatCount } from "@/lib/derive";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +17,9 @@ export function StreamsView() {
   const t = useTranslations("streams");
   const locale = useLocale();
   const { data, isLoading } = useStreams();
-  const live = liveStreamsByViewers(data ?? []);
+  // The API order: live first, tournament broadcasts > players > streamers, then viewers.
+  const streams = data ?? [];
+  const live = streams.filter((s) => s.isLive);
   const watching = live.reduce((sum, s) => sum + (s.viewerCount ?? 0), 0);
 
   return (
@@ -49,12 +52,34 @@ export function StreamsView() {
             ))}
           </div>
         ) : live.length === 0 ? (
-          <Tile className="px-6 py-16 text-center text-muted-foreground">{t("empty")}</Tile>
+          <>
+            <Tile className="px-6 py-12 text-center md:py-16">
+              <h2 className="text-xl md:text-2xl">{t("empty")}</h2>
+              {streams.length > 0 && (
+                <p className="mx-auto mt-2 max-w-[440px] text-sm text-muted-foreground">{t("emptyHint")}</p>
+              )}
+            </Tile>
+            {streams.length > 0 && (
+              <section className="mt-8">
+                <div className="mb-3 flex items-baseline gap-3">
+                  <h2 className="text-lg md:text-xl">{t("channels")}</h2>
+                  <span className="eyebrow">{streams.length}</span>
+                </div>
+                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {streams.map((stream) => (
+                    <li key={stream.slug}>
+                      <ChannelRow stream={stream} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </>
         ) : (
           <div className={GRID}>
             {live.map((stream, i) => (
               <LiveTile
-                key={stream.id}
+                key={stream.slug}
                 stream={stream}
                 size={i === 0 ? "lg" : "md"}
                 className={i === 0 ? "col-span-2 lg:row-span-2" : undefined}

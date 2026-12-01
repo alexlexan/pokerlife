@@ -3,14 +3,13 @@
 import Image from "next/image";
 import { Play } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import type { Stream } from "@/types/api";
 import { LiveBadge } from "@/components/ui/live-badge";
 import { GlassPill } from "@/components/ui/glass-pill";
 import { Avatar } from "@/components/ui/avatar";
-import { formatCount, slugGradient, streamUrl } from "@/lib/derive";
+import { PLATFORM_NAME, formatCount, slugGradient, streamUrl } from "@/lib/derive";
 import { cn } from "@/lib/utils";
-
-const PLATFORM: Record<Stream["platform"], string> = { TWITCH: "Twitch", YOUTUBE: "YouTube" };
 
 export function LiveTile({
   stream,
@@ -29,10 +28,8 @@ export function LiveTile({
     : stream.channelName;
 
   return (
-    <a
+    <Link
       href={streamUrl(stream)}
-      target="_blank"
-      rel="noopener noreferrer"
       className={cn(
         "group relative block min-h-[200px] overflow-hidden rounded-[22px] border border-ink/9 bg-surface text-white transition duration-300 motion-safe:hover:-translate-y-[3px] hover:shadow-[0_0_0_1px_color-mix(in_srgb,var(--accent-brand)_50%,transparent),0_20px_50px_-20px_color-mix(in_srgb,var(--accent-brand)_45%,transparent)]",
         className,
@@ -49,7 +46,7 @@ export function LiveTile({
           className="object-cover"
         />
       ) : (
-        <div className="absolute inset-0" style={{ background: slugGradient(stream.channelId) }} />
+        <div className="absolute inset-0" style={{ background: slugGradient(stream.slug) }} />
       )}
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(10_9_16/0.35),transparent_30%,transparent_45%,rgb(10_9_16/0.9))]" />
 
@@ -61,7 +58,7 @@ export function LiveTile({
             {lg && <span className="hidden sm:inline"> {t("watching")}</span>}
           </GlassPill>
         )}
-        <GlassPill className="ml-auto hidden px-2.5 py-1 text-[11px] sm:inline-flex">{PLATFORM[stream.platform]}</GlassPill>
+        <GlassPill className="ml-auto hidden px-2.5 py-1 text-[11px] sm:inline-flex">{PLATFORM_NAME[stream.platform]}</GlassPill>
       </div>
 
       {lg && (
@@ -80,10 +77,10 @@ export function LiveTile({
           {stream.title ?? stream.channelName}
         </h3>
         <div className="flex items-center gap-2 text-xs text-white/80">
-          <Avatar src={stream.player?.photoUrl} name={name} className={lg ? "size-7" : "size-5"} />
+          <Avatar src={stream.player?.photoUrl ?? stream.avatarUrl} name={name} className={lg ? "size-7" : "size-5"} />
           <span className="truncate">{name}</span>
         </div>
       </div>
-    </a>
+    </Link>
   );
 }

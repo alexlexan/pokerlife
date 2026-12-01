@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function StreamsPage({ params }: Props) {
   setRequestLocale((await params).locale);
   const qc = makeQueryClient();
-  await qc.prefetchQuery(streamsQuery(revalidate(60))); // never throws; the client retries on failure
+  await qc.prefetchQuery(streamsQuery(revalidate(30))); // never throws; the client retries on failure
   return (
     <HydrationBoundary state={dehydrate(qc)}>
       <StreamsView />

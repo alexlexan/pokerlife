@@ -8,6 +8,9 @@ describe("isImageHost", () => {
     expect(isImageHost("googleusercontent.com")).toBe(false);
     expect(isImageHost("a.b.googleusercontent.com")).toBe(false);
     expect(isImageHost("evil.example.com")).toBe(false);
+    expect(isImageHost("static-cdn.jtvnw.net")).toBe(true);
+    expect(isImageHost("i.ytimg.com")).toBe(true);
+    expect(isImageHost("yt3.ggpht.com")).toBe(true);
   });
 });
 

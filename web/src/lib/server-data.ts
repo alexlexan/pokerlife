@@ -24,10 +24,7 @@ export function seedPlayer(qc: QueryClient, slug: string, player: PlayerDetail) 
   qc.setQueryData(playerQuery(slug).queryKey, player);
 }
 
-/** Name in the page language: Russian when there is one, else English. */
-export function localName(p: { nameEn: string; nameRu: string | null }, locale: string): string {
-  return (locale === "ru" && p.nameRu) || p.nameEn;
-}
+export { localName } from "@/lib/derive";
 
 /** schema.org BreadcrumbList from [name, absolute url] pairs. */
 export function breadcrumbList(items: [name: string, url: string][]) {

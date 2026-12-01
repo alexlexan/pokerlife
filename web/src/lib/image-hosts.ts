@@ -13,6 +13,10 @@ export const IMAGE_HOSTS = [
   "pokerdb.thehendonmob.com",
   // Google account avatars (lh3, lh4, …).
   "*.googleusercontent.com",
+  // Stream thumbnails and channel avatars: Twitch CDN, YouTube video thumbnails, YouTube channel avatars.
+  "static-cdn.jtvnw.net",
+  "i.ytimg.com",
+  "yt3.ggpht.com",
 ] as const;
 
 /** Whether `hostname` is in IMAGE_HOSTS (with `*.` wildcards). */
