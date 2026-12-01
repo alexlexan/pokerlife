@@ -1,0 +1,44 @@
+// parser/src/newsroom/digest.test.ts
+import { describe, it, expect } from "vitest";
+import { buildDigest } from "./digest";
+import type { Card } from "./card";
+
+const card = (over: Partial<Card>): Card => ({
+  id: "1f2e3d4c-aaaa-bbbb-cccc-0123456789ab", title: "t", titleEn: null, status: "review", flow: "web", category: null,
+  players: [], festival: null, priority: null, source: null, image: null, reviewReason: null, postSlug: null,
+  lockedBy: null, lockedAt: null, attempts: 0,
+  tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: [], date: null },
+  createdAt: "2026-11-30T00:00:00.000Z", lastEditedAt: "2026-11-30T00:00:00.000Z", ...over,
+});
+
+describe("buildDigest", () => {
+  it("summarises published, review and rejection reasons", () => {
+    const lines = buildDigest({
+      now: new Date("2026-11-30T12:00:00.000Z"),
+      siteUrl: "https://pokerlife.ru",
+      recent: [
+        { slug: "a", title: "Пост А", excerpt: "", createdAt: "2026-11-30T09:00:00.000Z" },
+        { slug: "b", title: null, excerpt: "Текст поста Б длинный", createdAt: "2026-11-25T09:00:00.000Z" },
+      ],
+      cards: [
+        card({ title: "Обвинение в читинге", status: "review", reviewReason: "обвинение реального человека" }),
+        card({ status: "rejected", reviewReason: "дубль" }),
+        card({ status: "rejected", reviewReason: "дубль" }),
+        card({ status: "rejected", reviewReason: "реклама" }),
+      ],
+      extra: ["Не открылись: wsop.com"],
+    });
+    expect(lines).toEqual([
+      { type: "heading", text: "Обновлено 30.11.2026 12:00 UTC" },
+      { type: "heading", text: "Опубликовано за сутки: 1 · за неделю: 2" },
+      { type: "link", text: "Пост А", url: "https://pokerlife.ru/ru/posts/a" },
+      { type: "heading", text: "Ждёт решения: 1" },
+      { type: "link", text: "Обвинение в читинге — обвинение реального человека", url: "https://www.notion.so/1f2e3d4caaaabbbbcccc0123456789ab" },
+      { type: "heading", text: "Причины отклонения" },
+      { type: "text", text: "дубль — 2" },
+      { type: "text", text: "реклама — 1" },
+      { type: "heading", text: "Из запуска" },
+      { type: "text", text: "Не открылись: wsop.com" },
+    ]);
+  });
+});
