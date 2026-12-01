@@ -91,9 +91,10 @@ async function pollTelegram(): Promise<void> {
           });
         }
 
-        // save the position after every message (oldest first): a crash on message N must not recreate 1…N-1
-        const msgId = Number(msg.id);
-        if (!Number.isNaN(msgId) && msgId > lastId) {
+        // save the position after every message (oldest first): a crash on message N must not recreate 1…N-1.
+        // lastId, not id: an album's id is its first member, its tail must not be re-fetched next poll
+        const msgId = msg.lastId;
+        if (Number.isFinite(msgId) && msgId > lastId) {
           lastId = msgId;
           await setConfig(key, String(lastId));
         }

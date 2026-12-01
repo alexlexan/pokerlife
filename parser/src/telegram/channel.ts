@@ -5,9 +5,12 @@ import * as path from "path";
 import * as os from "os";
 import { transcribeFile, isAudioVideo } from "../transcribe";
 import { uploadMedia } from "../lib/s3";
+import { groupAlbums } from "./group";
 
 export interface TgMessage {
   id: string;
+  /** Largest Telegram message id covered (album: its last member; single message: = id). Save this as the channel position. */
+  lastId: number;
   channelId: string;
   text: string;
   transcription?: string;
@@ -42,10 +45,7 @@ export async function fetchChannelMessages(
 
   console.log(`[tg] Fetched ${messages.length} messages from @${channelUsername}, processing...`);
 
-  // Group album messages by groupedId
-  const grouped = new Map<string, Api.Message[]>();
-  const ungrouped: Api.Message[] = [];
-
+  const kept: Api.Message[] = [];
   for (const msg of messages) {
     if (!msg.message && !msg.media && !(msg as any).richMessage) continue;
     // Skip non-downloadable media types (paid content, polls, etc.)
@@ -54,20 +54,14 @@ export async function fetchChannelMessages(
       console.log(`[tg] Skipping ${mediaClass} msg #${msg.id}`);
       continue;
     }
-    const gid = (msg as any).groupedId;
-    if (gid) {
-      const key = String(gid);
-      if (!grouped.has(key)) grouped.set(key, []);
-      grouped.get(key)!.push(msg);
-    } else {
-      ungrouped.push(msg);
-    }
+    kept.push(msg);
   }
+  // Group album messages by groupedId
+  const { albums, singles: ungrouped } = groupAlbums(kept as (Api.Message & { groupedId?: unknown })[]);
 
   // Process album groups — merge into single TgMessage
-  for (const [, albumMsgs] of grouped) {
-    // Sort by id ascending so first message is the "main" one
-    albumMsgs.sort((a, b) => a.id - b.id);
+  for (const album of albums) {
+    const albumMsgs = album.messages; // sorted by id ascending: the first one is the "main" one
     const main = albumMsgs[0];
     const text = albumMsgs.map((m) => m.message).filter(Boolean).join("\n") || "";
 
@@ -90,6 +84,7 @@ export async function fetchChannelMessages(
 
     result.push({
       id: String(main.id),
+      lastId: album.lastId,
       channelId,
       text,
       transcription,
@@ -121,6 +116,7 @@ export async function fetchChannelMessages(
 
       result.push({
         id: String(msg.id),
+        lastId: msg.id,
         channelId,
         text: msg.message ?? "",
         mediaUrls: [],
@@ -151,6 +147,7 @@ export async function fetchChannelMessages(
 
       result.push({
         id: String(msg.id),
+        lastId: msg.id,
         channelId,
         text,
         transcription,
