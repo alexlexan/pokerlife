@@ -2,7 +2,7 @@
 import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
-import { parsePostBody, PostRefs, publishedOnUpsert } from "../../lib/agentPost";
+import { parsePostBody, parsePostEdit, PostRefs, publishedOnUpsert } from "../../lib/agentPost";
 import { postSlug } from "../../lib/slug";
 import { Prisma } from "../../generated/prisma/client";
 
@@ -136,6 +136,30 @@ router.patch("/posts/:slug", asyncHandler(async (req, res) => {
     if (resolved.missing.length) return { status: 400 as const, error: `unknown: ${resolved.missing.join(", ")}` };
     const { notionPageId: _ignored, ...data } = parsed.data;
     await tx.post.update({ where: { id: existing.id }, data: { ...data, ...relationData(resolved) } });
+    await setPlayers(tx, existing.id, resolved.playerIds);
+    return { status: 200 as const };
+  });
+  if (result.status !== 200) {
+    res.status(result.status).json({ error: result.error });
+    return;
+  }
+  res.json({ slug, ok: true });
+}));
+
+// PATCH /agent/posts/:slug/edit — corrections to a published post (texts, titles, players). Visibility untouched.
+router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
+  const parsed = parsePostEdit(req.body ?? {});
+  if ("error" in parsed) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+  const slug = req.params.slug as string;
+  const result = await prisma.$transaction(async (tx) => {
+    const existing = await tx.post.findUnique({ where: { slug }, select: { id: true } });
+    if (!existing) return { status: 404 as const, error: "Post not found" };
+    const resolved = await resolveRefs(tx, parsed.refs);
+    if (resolved.missing.length) return { status: 400 as const, error: `unknown: ${resolved.missing.join(", ")}` };
+    await tx.post.update({ where: { id: existing.id }, data: { ...parsed.data, ...relationData(resolved) } });
     await setPlayers(tx, existing.id, resolved.playerIds);
     return { status: 200 as const };
   });

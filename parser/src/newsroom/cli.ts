@@ -25,6 +25,7 @@ cards create --agent NAME --note TEXT --json '{title,flow,status,...,ru,en,sourc
 cards update <id> --agent NAME --note TEXT --json '{status?,...,ru?,en?,sources?,media?}' | --json-file PATH
 cards publish <id> --agent NAME
 posts get|hide <slug>
+posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn?,imageCredit?,mainPlayerSlug?,playerSlugs?}'
 posts update <slug> --json '{...}'
 players index
 players get <slug>   (public profile with results)
@@ -93,6 +94,12 @@ export async function run(argv: string[], opts: { operator: boolean }) {
     case "cards publish": return publishCard(repo(), api(), pos(), need(flags, "agent"), { publish: loadConfig().publish });
 
     case "posts get": return api().get(`/agent/posts/${enc(pos())}`);
+    case "posts edit": {
+      const slug = pos();
+      need(flags, "agent");
+      need(flags, "note");
+      return api().patch(`/agent/posts/${enc(slug)}/edit`, readJsonInput(flags));
+    }
     case "posts update": return api().patch(`/agent/posts/${enc(pos())}`, readJsonInput(flags));
     case "posts hide": return api().patch(`/agent/posts/${enc(pos())}`, { published: false });
 

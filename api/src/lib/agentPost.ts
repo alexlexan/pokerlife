@@ -82,3 +82,29 @@ export function publishedOnUpsert(passed: boolean | undefined, existing: { publi
   if (passed !== undefined) return passed;
   return existing ? existing.published : true;
 }
+
+const EDIT_TEXT = ["title", "titleEn", "text", "textEn", "imageCredit"] as const;
+const EDIT_REFS = ["mainPlayerSlug", "playerSlugs"] as const;
+
+/** Body of PATCH /agent/posts/:slug/edit — what an agent may change in a published post. */
+export function parsePostEdit(body: Record<string, unknown>): { data: Record<string, string | null>; refs: PostRefs } | { error: string } {
+  const data: Record<string, string | null> = {};
+  const refs: PostRefs = {};
+  for (const [k, v] of Object.entries(body)) {
+    if ((EDIT_TEXT as readonly string[]).includes(k)) {
+      if (v !== null && typeof v !== "string") return { error: `${k} must be a string or null` };
+      data[k] = v as string | null;
+    } else if (k === "mainPlayerSlug") {
+      if (v !== null && typeof v !== "string") return { error: "mainPlayerSlug must be a string or null" };
+      refs.mainPlayerSlug = v as string | null;
+    } else if (k === "playerSlugs") {
+      if (!Array.isArray(v) || v.some((s) => typeof s !== "string")) return { error: "playerSlugs must be an array of slugs" };
+      refs.playerSlugs = v as string[];
+    } else {
+      return { error: `${k} cannot be edited here (allowed: ${[...EDIT_TEXT, ...EDIT_REFS].join(", ")})` };
+    }
+  }
+  if (!Object.keys(data).length && !Object.keys(refs).length) return { error: "nothing to edit" };
+  if ("title" in data && !data.title?.trim()) return { error: "title cannot be empty" };
+  return { data, refs };
+}

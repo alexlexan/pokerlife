@@ -1,6 +1,6 @@
 // api/src/lib/agentPost.test.ts
 import { describe, it, expect } from "vitest";
-import { parsePostBody, publishedOnUpsert } from "./agentPost";
+import { parsePostBody, publishedOnUpsert, parsePostEdit } from "./agentPost";
 
 describe("parsePostBody", () => {
   it("requires notionPageId on create", () => {
@@ -107,5 +107,20 @@ describe("publishedOnUpsert", () => {
     expect(publishedOnUpsert(undefined, { published: false })).toBe(false);
     expect(publishedOnUpsert(undefined, { published: true })).toBe(true);
     expect(publishedOnUpsert(true, { published: false })).toBe(true);
+  });
+});
+
+describe("parsePostEdit", () => {
+  it("accepts text fields and players", () => {
+    expect(parsePostEdit({ title: "A", textEn: "b", mainPlayerSlug: "x", playerSlugs: ["x", "y"] })).toEqual({
+      data: { title: "A", textEn: "b" }, refs: { mainPlayerSlug: "x", playerSlugs: ["x", "y"] },
+    });
+  });
+  it.each([["published", false], ["origin", "WEB"], ["mediaUrls", []], ["festivalSlug", "f"]])("refuses %s", (k, v) => {
+    expect(parsePostEdit({ [k]: v })).toEqual({ error: expect.stringContaining(k) });
+  });
+  it("needs at least one field and a non-empty title", () => {
+    expect(parsePostEdit({})).toEqual({ error: expect.stringContaining("nothing to edit") });
+    expect(parsePostEdit({ title: " " })).toEqual({ error: expect.stringContaining("title") });
   });
 });
