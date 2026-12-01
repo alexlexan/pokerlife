@@ -100,8 +100,9 @@ model PlayerResult {
   createdAt      DateTime  @default(now())
 
   @@unique([playerId, externalId])
-  @@index([playerId])
-  @@index([eventId])
+  @@index([playerId, date(sort: Desc)])
+  @@index([date])
+  @@index([eventId, position])
 }
 
 // ─── Events ──────────────────────────────────────────────────────────────────
@@ -162,7 +163,7 @@ model Event {
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
 
-  @@index([festivalId])
+  @@index([festivalId, startDate])
 }
 
 enum EventStatus {
@@ -224,6 +225,10 @@ model Post {
   @@index([category])
   @@index([playerId])
   @@index([mediaSourceId])
+  @@index([published, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([published, category, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([playerId, published, createdAt(sort: Desc)])
+  @@index([festivalId, published, createdAt(sort: Desc)])
 }
 
 /// A post can mention several players; it shows up on each of their profiles and feeds.

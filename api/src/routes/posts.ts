@@ -80,7 +80,7 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
         favoritesFilter,
       ],
     },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take,
     ...(cursor ? { skip: 1, cursor: { id: cursor as string } } : {}),
     include: postInclude(userId),
