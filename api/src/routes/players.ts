@@ -6,6 +6,7 @@ import { pickFields, startOfMonthUTC } from "../lib/aggregates";
 import { parseCursor, parseLimit } from "../lib/paging";
 import { Prisma } from "../generated/prisma/client";
 import { toPostSummary } from "../lib/postDto";
+import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
 
 const router = Router();
 
@@ -61,6 +62,17 @@ router.get("/", asyncHandler(async (req, res) => {
     : [];
   const rankOf = new Map(ranks.map((r) => [r.id, r.rank]));
   res.json(players.map((p) => ({ ...p, monthEarnings: monthTotals.get(p.id) ?? null, rank: rankOf.get(p.id) ?? null })));
+}));
+
+// GET /players/sitemap — every player's slug for the web sitemap (registered before /:slug)
+router.get("/sitemap", asyncHandler(async (_req, res) => {
+  const players = await prisma.player.findMany({
+    orderBy: { id: "asc" },
+    take: SITEMAP_SLUGS_MAX,
+    select: { slug: true, updatedAt: true, photoUrl: true },
+  });
+  res.setHeader("Cache-Control", SITEMAP_CACHE_CONTROL);
+  res.json(players);
 }));
 
 // GET /players/tg-channels — list players with a TG channel (internal)

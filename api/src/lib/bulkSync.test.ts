@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { changedFields, matchEvents } from "./bulkSync";
+import { changedFields, duplicateEventError, matchConflictError, matchEvents } from "./bulkSync";
 
 describe("changedFields", () => {
   it("keeps only fields whose value differs from the stored row", () => {
@@ -37,5 +37,36 @@ describe("matchEvents", () => {
   });
   it("falls back to slug when the externalId is unknown", () => {
     expect(matchEvents([{ slug: "a", externalId: "other" }], rows)[0]?.id).toBe("1");
+  });
+});
+
+describe("duplicateEventError", () => {
+  it("passes distinct slugs and externalIds (several without externalId are fine)", () => {
+    expect(duplicateEventError([{ slug: "a", externalId: "x1" }, { slug: "b" }, { slug: "c", externalId: null }])).toBeNull();
+  });
+  it("rejects a repeated slug or externalId", () => {
+    expect(duplicateEventError([{ slug: "a" }, { slug: "a", externalId: "x2" }])).toBe("duplicate event slug a in one payload");
+    expect(duplicateEventError([{ slug: "a", externalId: "x1" }, { slug: "b", externalId: "x1" }])).toBe(
+      "duplicate event externalId x1 in one payload",
+    );
+  });
+});
+
+describe("matchConflictError", () => {
+  const rows = [
+    { id: "1", slug: "a", externalId: "x1" },
+    { id: "2", slug: "b", externalId: null },
+  ];
+  const check = (incoming: { slug: string; externalId?: string | null }[]) =>
+    matchConflictError(incoming, matchEvents(incoming, rows));
+  it("passes matches by externalId, by slug with the same or a missing externalId, and new events", () => {
+    expect(check([{ slug: "renamed", externalId: "x1" }, { slug: "b", externalId: "x5" }, { slug: "new", externalId: "x9" }])).toBeNull();
+    expect(check([{ slug: "a" }, { slug: "a2", externalId: null }])).toBeNull();
+  });
+  it("rejects a slug match whose stored externalId differs from the incoming one", () => {
+    expect(check([{ slug: "a", externalId: "other" }])).toBe("event a already has externalId x1 (got other)");
+  });
+  it("rejects two incoming events resolving to the same stored row", () => {
+    expect(check([{ slug: "renamed", externalId: "x1" }, { slug: "a" }])).toBe("events renamed and a both match stored event a");
   });
 });

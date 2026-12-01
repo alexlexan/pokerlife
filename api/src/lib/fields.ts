@@ -1,6 +1,9 @@
 // api/src/lib/fields.ts
+import { mediaUrlError } from "./mediaHosts";
+
 export type EnumKind = { enum: readonly string[] };
-export type Kind = "string" | "number" | "int" | "bool" | "date" | "strings" | EnumKind;
+/** "mediaUrl": a string that must be an https URL on our media CDN (see mediaHosts.ts). */
+export type Kind = "string" | "number" | "int" | "bool" | "date" | "strings" | "mediaUrl" | EnumKind;
 
 // A date, or a date-time WITH a zone: a bare "2026-12-03T12:00" would be read in the server's own timezone.
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:?\d{2}))?$/;
@@ -39,6 +42,13 @@ export function parseFields(
         if (typeof value !== "string") return { error: `${key} must be a string` };
         data[key] = value;
         break;
+      case "mediaUrl": {
+        if (typeof value !== "string") return { error: `${key} must be a string` };
+        const err = mediaUrlError(key, value);
+        if (err) return { error: err };
+        data[key] = value;
+        break;
+      }
       case "number":
         if (typeof value !== "number" || !Number.isFinite(value)) return { error: `${key} must be a number` };
         data[key] = value;

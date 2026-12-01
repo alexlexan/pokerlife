@@ -50,7 +50,7 @@ router.get("/", asyncHandler(async (req: Request, res: Response) => {
 
   const stories = await prisma.story.findMany({
     where: typeof player === "string" && player ? { player: { slug: player } } : undefined,
-    orderBy: { date: "desc" },
+    orderBy: [{ date: "desc" }, { id: "desc" }],
     take: parseLimit(req.query.limit, 30, 100),
     ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
     include: {

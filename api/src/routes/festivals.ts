@@ -6,6 +6,7 @@ import { EventStatus, Prisma } from "../generated/prisma/client";
 import { postSummarySelect, toPostSummary } from "../lib/postDto";
 import { festivalTotals, pickFields } from "../lib/aggregates";
 import { oneOf, parseCursor, parseLimit } from "../lib/paging";
+import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
 
 const router = Router();
 
@@ -58,6 +59,17 @@ const festivalResultInclude = {
   player: { select: { slug: true, nameEn: true, nameRu: true, photoUrl: true, flagEmoji: true } },
   event: { select: { slug: true } },
 } as const;
+
+// GET /festivals/sitemap — every festival's slug for the web sitemap (registered before /:slug)
+router.get("/sitemap", asyncHandler(async (_req, res) => {
+  const festivals = await prisma.festival.findMany({
+    orderBy: { id: "asc" },
+    take: SITEMAP_SLUGS_MAX,
+    select: { slug: true, updatedAt: true, coverUrl: true },
+  });
+  res.setHeader("Cache-Control", SITEMAP_CACHE_CONTROL);
+  res.json(festivals);
+}));
 
 // GET /festivals/:slug — festival with its full schedule, the top of each event's results and its news
 router.get("/:slug", asyncHandler(async (req: Request, res: Response) => {

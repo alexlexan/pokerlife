@@ -15,7 +15,7 @@ router.get("/media-sources", asyncHandler(async (_req, res) => {
 
 router.patch("/media-sources/:slug", asyncHandler(async (req, res) => {
   const f = parseFields(req.body ?? {}, {
-    name: "string", avatarUrl: "string", description: "string", active: "bool",
+    name: "string", avatarUrl: "mediaUrl", description: "string", active: "bool",
     mode: oneOf(["VERBATIM", "REWRITE"] as const),
   }, ["name", "active", "mode"]);
   if ("error" in f) {

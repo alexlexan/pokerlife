@@ -7,7 +7,7 @@ export const PLAYER_FIELDS = {
   country: "string",
   flagEmoji: "string",
   city: "string",
-  photoUrl: "string",
+  photoUrl: "mediaUrl",
   bio: "string",
   bioRu: "string",
   aliases: "strings",

@@ -1,6 +1,11 @@
 /** Lean post rows for the web sitemaps: no text, no relations. */
 
-export const SITEMAP_CHUNK = 5000;
+/** Posts per sitemap chunk; the web reads the same `SITEMAP_CHUNK` env (default 5000, a tiny one tests chunking). */
+export const SITEMAP_CHUNK = Math.max(1, Math.min(Number(process.env.SITEMAP_CHUNK) || 5000, 5000));
+/** Max rows of the lean players/festivals sitemap lists (one sitemap file holds 50k URLs). */
+export const SITEMAP_SLUGS_MAX = 50_000;
+/** Shared caches may keep the lean sitemap lists for 5 minutes. */
+export const SITEMAP_CACHE_CONTROL = "public, s-maxage=300";
 /** Google News reads at most 1000 URLs per news sitemap. */
 export const NEWS_MAX = 1000;
 const NEWS_WINDOW_MS = 48 * 3600 * 1000;

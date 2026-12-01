@@ -33,7 +33,7 @@ router.post("/channels", asyncHandler(async (req, res) => {
   }
   const username = clean(body.username);
   const ms = body.mediaSource
-    ? parseFields(body.mediaSource, { name: "string", avatarUrl: "string", description: "string", mode: oneOf(["VERBATIM", "REWRITE"] as const) }, ["name", "mode"])
+    ? parseFields(body.mediaSource, { name: "string", avatarUrl: "mediaUrl", description: "string", mode: oneOf(["VERBATIM", "REWRITE"] as const) }, ["name", "mode"])
     : null;
   if (ms && "error" in ms) {
     res.status(400).json({ error: `mediaSource.${ms.error}` });

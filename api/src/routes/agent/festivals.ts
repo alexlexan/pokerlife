@@ -5,7 +5,7 @@ import { asyncHandler } from "../../lib/asyncHandler";
 import { parseFields, oneOf } from "../../lib/fields";
 import { Prisma } from "../../generated/prisma/client";
 import { toUsd } from "../../lib/fx";
-import { changedFields, matchEvents } from "../../lib/bulkSync";
+import { changedFields, duplicateEventError, matchConflictError, matchEvents } from "../../lib/bulkSync";
 
 const router = Router();
 const STATUS = oneOf(["UPCOMING", "ONGOING", "FINISHED"] as const);
@@ -13,7 +13,7 @@ const STATUS = oneOf(["UPCOMING", "ONGOING", "FINISHED"] as const);
 const FESTIVAL_NN = ["nameEn", "liveCoverage", "status"];
 const FESTIVAL_FIELDS = {
   nameEn: "string", nameRu: "string", series: "string", location: "string", country: "string",
-  startDate: "date", endDate: "date", status: STATUS, coverUrl: "string", guarantee: "number",
+  startDate: "date", endDate: "date", status: STATUS, coverUrl: "mediaUrl", guarantee: "number",
   guaranteeCurrency: "string", playersLeft: "int", sourceUrl: "string", hendonmobId: "string",
   venue: "string", timezone: "string", tier: oneOf(["WHITELIST", "THRESHOLD", "CIS"] as const), liveCoverage: "bool",
 } as const;
@@ -87,6 +87,13 @@ router.post("/festivals", asyncHandler(async (req, res) => {
     parsedEvents.push({ slug: events[i].slug as string, data: e.data });
   }
 
+  const incoming = parsedEvents.map((e) => ({ slug: e.slug, externalId: e.data.externalId as string | null | undefined }));
+  const duplicate = duplicateEventError(incoming);
+  if (duplicate) {
+    res.status(400).json({ error: duplicate });
+    return;
+  }
+
   const slug = festival.slug;
   const externalIds = parsedEvents.map((e) => e.data.externalId).filter((x): x is string => typeof x === "string");
   const outcome = await prisma.$transaction(async (tx) => {
@@ -99,7 +106,9 @@ router.post("/festivals", asyncHandler(async (req, res) => {
           select: EVENT_SELECT,
         })
       : [];
-    const matched = matchEvents(parsedEvents.map((e) => ({ slug: e.slug, externalId: e.data.externalId as string | undefined })), rows);
+    const matched = matchEvents(incoming, rows);
+    const conflict = matchConflictError(incoming, matched);
+    if (conflict) return { error: conflict };
     for (let i = 0; i < parsedEvents.length; i++) {
       if (!matched[i] && !parsedEvents[i].data.nameEn) return { error: `event ${parsedEvents[i].slug}: nameEn is required for a new event` };
     }
