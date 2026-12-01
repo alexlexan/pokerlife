@@ -8,7 +8,8 @@ set -u
 : "${BACKUP_INTERVAL:=86400}"
 : "${PGHOST:=postgres}"
 export AWS_ACCESS_KEY_ID="$S3_ACCESS_KEY" AWS_SECRET_ACCESS_KEY="$S3_SECRET_KEY" AWS_DEFAULT_REGION="${S3_REGION:-us-east-1}"
-PREFIX="s3://$S3_BUCKET/backups"
+# a PRIVATE bucket for backups (BACKUP_S3_BUCKET); falls back to the media bucket only if not set
+PREFIX="s3://${BACKUP_S3_BUCKET:-$S3_BUCKET}/backups"
 
 s3() { aws --endpoint-url "$S3_ENDPOINT" s3 "$@"; }
 
