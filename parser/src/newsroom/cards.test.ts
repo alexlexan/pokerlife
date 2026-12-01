@@ -277,6 +277,15 @@ describe("cards repo", () => {
     expect(res.id).toBe(old.id);
   });
 
+  it("update reads the page once per write", async () => {
+    const f = fakeNotion();
+    const repo = createCardsRepo({ http: f.http, dbId: "db", now });
+    const { id } = await repo.create({ title: "A", flow: "web", status: "found" }, "editor", "x");
+    f.calls.length = 0;
+    await repo.update(id, { status: "assigned" }, "editor", "x");
+    expect(f.calls.filter((c) => c === `GET /pages/${id}`)).toHaveLength(1);
+  });
+
   it("data cards are never deduped by source (one player profile → many big cashes)", async () => {
     const f = fakeNotion();
     const repo = createCardsRepo({ http: f.http, dbId: "db", now });

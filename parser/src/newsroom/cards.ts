@@ -106,6 +106,33 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
     }
   }
 
+  /** Applies `patch` to `current` (already fetched): status rules, body sections, journal line, unlock. */
+  async function write(current: Card, patch: CardPatch, agent: string, note: string): Promise<Card> {
+    const id = current.id;
+    const props: CardProps = {};
+    for (const [k, v] of Object.entries(patch)) if (!SECTION_KEYS.includes(k as any)) (props as any)[k] = v;
+    let status = current.status;
+    let reason = note;
+    if (patch.status) {
+      const next = nextStatus(current, patch.status);
+      status = next.status;
+      props.status = next.status;
+      props.attempts = next.attempts;
+      if (next.reason) {
+        props.reviewReason = next.reason;
+        reason = `${note} → ${next.reason}`;
+      }
+    }
+    props.lockedBy = null;
+    props.lockedAt = null;
+    // body first: if it fails the card keeps its old status (and lock) and the agent can retry
+    const sections: Partial<Sections> = {};
+    for (const k of SECTION_KEYS) if ((patch as any)[k] !== undefined) (sections as any)[k] = (patch as any)[k];
+    await writeBody(id, sections, logLine(agent, status, reason));
+    const page = await http.request("PATCH", `/pages/${id}`, { properties: cardPropsPatch(props) });
+    return cardFromPage(page);
+  }
+
   async function getCard(id: string): Promise<Card> {
     return cardFromPage(await http.request("GET", `/pages/${id}`));
   }
@@ -154,36 +181,14 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
     },
 
     async updateInternal(id, patch, agent, note) {
-      const current = await getCard(id);
-      const props: CardProps = {};
-      for (const [k, v] of Object.entries(patch)) if (!SECTION_KEYS.includes(k as any)) (props as any)[k] = v;
-      let status = current.status;
-      let reason = note;
-      if (patch.status) {
-        const next = nextStatus(current, patch.status);
-        status = next.status;
-        props.status = next.status;
-        props.attempts = next.attempts;
-        if (next.reason) {
-          props.reviewReason = next.reason;
-          reason = `${note} → ${next.reason}`;
-        }
-      }
-      props.lockedBy = null;
-      props.lockedAt = null;
-      // body first: if it fails the card keeps its old status (and lock) and the agent can retry
-      const sections: Partial<Sections> = {};
-      for (const k of SECTION_KEYS) if ((patch as any)[k] !== undefined) (sections as any)[k] = (patch as any)[k];
-      await writeBody(id, sections, logLine(agent, status, reason));
-      const page = await http.request("PATCH", `/pages/${id}`, { properties: cardPropsPatch(props) });
-      return cardFromPage(page);
+      return write(await getCard(id), patch, agent, note);
     },
 
     async update(id, patch, agent, note) {
       const valid = validateUpdate(patch); // invalid input fails before touching Notion
       const current = await getCard(id);
       if (isLockedByOther(current, agent, now().getTime())) throw new Error(`locked by ${current.lockedBy}`);
-      return this.updateInternal(id, valid, agent, note);
+      return write(current, valid, agent, note);
     },
 
     async claim(id, agent) {
