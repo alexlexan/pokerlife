@@ -22,6 +22,7 @@ argument-hint: "[stage] [site]"
 
 1. **scout** — прочитай шапки `newsroom/sources/*.md` (кроме README.md); для каждого `kind: news` и `status: active` (или только `[site]`, если задан) запусти `scout` с заданием «имя: scout-<site>; сайт: <site>». Live: `NR festivals list --live`; если есть серии — для каждой пары (live-источник, live-серия), где источник подходит серии (triton-live — только серии Triton; pokernews-live — любые), запусти `scout` с «имя: scout-<site>-<slug>; сайт: <site>; live-серия: <slug>».
 2. **data** — если с прошлого запуска data прошло ≥ `dataDeskEveryHours` (`NR state get newsroom:data-desk-last`; 404 = никогда) или этап задан явно: запусти `data-desk`; после, только если он завершился без фатальных ошибок, — `NR state set newsroom:data-desk-last --value <ISO now>`.
+2b. **players** (каждый полный запуск, после scout и data) — если в карточках `found` упомянуты игроки, которых нет в `NR players index`, запусти `data-desk` с заданием «имя: data-desk-players; выполни только шаги 9.0 и 10 раздела C (игроки, о которых мы пишем)». Так новые игроки появляются в базе до главреда.
 3. **editor** — запусти `editor` с заданием «weekly: true», если сегодня понедельник и `NR state get newsroom:weekly-last` старше 6 дней (404 = «никогда», т.е. тоже запускать; тогда после — `state set newsroom:weekly-last`), иначе «weekly: false».
 4. **write** — `NR cards list --status assigned`; по одной карточке на `writer`.
 5. **tg** — `NR cards list --status draft --flow tg --limit 100`; разбей на пачки по 10 id; по пачке на `tg-moderator`.
