@@ -97,6 +97,12 @@ async function readState(api: ReturnType<typeof agentApiFromEnv>, key: string): 
 export async function run(argv: string[], opts: { operator: boolean }) {
   const { cmd, positional, flags } = parseArgs(argv);
   if (!opts.operator) assertAgentCommand(cmd, flags, positional);
+  // `--role editor` (the proofreader): the CLI sends the narrow AGENT_EDIT_SECRET when it is configured.
+  // A flag, not an env prefix, so the command still matches the `npm run -s newsroom` allow rule in a headless run.
+  if (flags.role !== undefined) {
+    if (flags.role !== "editor") throw new Error('--role accepts only "editor"');
+    process.env.NEWSROOM_ROLE = "editor";
+  }
   const api = () => agentApiFromEnv();
   const repo = () => cardsRepoFromEnv(notionHttpFromEnv());
   const pos = () => needPos(positional, 0, cmd === "state get" || cmd === "state set" ? "<key>" : cmd.includes("upload") ? "<url>" : cmd.startsWith("cards") ? "<id>" : "<slug>/<id>");

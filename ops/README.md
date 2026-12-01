@@ -91,10 +91,10 @@ raises an alert.
 всё остальное — 403 `forbidden`.
 
 - Значение — в серверный `.env` (api) и в `parser/.env` на Mac. Пусто = роль выключена.
-- CLI берёт его, только когда в окружении `NEWSROOM_ROLE=editor` (иначе `AGENT_SECRET`; без `AGENT_EDIT_SECRET`
-  тоже `AGENT_SECRET`). Оркестратор задаёт это только для прогона корректора — в тексте задачи агенту:
-  команды вида `NEWSROOM_ROLE=editor npm run -s newsroom -- …`. Проверить, что такой префикс проходит
-  allow-list в `.claude/settings.json` (иначе добавить соответствующее правило).
+- CLI берёт его, когда вызван с флагом `--role editor` (`npm run -s newsroom -- --role editor <команда>`;
+  иначе `AGENT_SECRET`; без `AGENT_EDIT_SECRET` тоже `AGENT_SECRET`). Так делает корректор — это прописано в
+  `.claude/agents/proofreader.md`. Флаг, а не переменная перед командой: команда по-прежнему начинается с
+  `npm run -s newsroom` и проходит allow-list в `.claude/settings.json` без новых правил.
 
 ## Перед первым деплоем
 
