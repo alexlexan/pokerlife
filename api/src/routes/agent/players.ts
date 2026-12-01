@@ -1,0 +1,189 @@
+// api/src/routes/agent/players.ts
+import { Router } from "express";
+import { prisma } from "../../lib/prisma";
+import { asyncHandler } from "../../lib/asyncHandler";
+import { parsePlayerBody, parseResults, manualResultKey, mergeAliases } from "../../lib/agentPlayers";
+import { slugify } from "../../lib/slug";
+import { Prisma } from "../../generated/prisma/client";
+
+const router = Router();
+
+// GET /agent/players — index for matching names in news
+router.get("/players", asyncHandler(async (_req, res) => {
+  const players = await prisma.player.findMany({
+    orderBy: { nameEn: "asc" },
+    select: {
+      slug: true, nameEn: true, nameRu: true, aliases: true, country: true, region: true,
+      isActive: true, hendonmobId: true, tgChannel: true, photoUrl: true,
+    },
+  });
+  res.json(players);
+}));
+
+// POST /agent/players — upsert by hendonmobId, else by slug (given or from nameEn)
+router.post("/players", asyncHandler(async (req, res) => {
+  const parsed = parsePlayerBody(req.body ?? {}, "create");
+  if ("error" in parsed) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+  const data = parsed.data as Record<string, unknown> & { nameEn: string; hendonmobId?: string | null };
+  const wantedSlug = typeof req.body?.slug === "string" && req.body.slug ? req.body.slug : slugify(data.nameEn);
+  if (!wantedSlug) {
+    res.status(400).json({ error: "cannot build a slug from nameEn" });
+    return;
+  }
+
+  const byHm = data.hendonmobId ? await prisma.player.findUnique({ where: { hendonmobId: data.hendonmobId } }) : null;
+  const existing = byHm ?? (await prisma.player.findUnique({ where: { slug: wantedSlug } }));
+  if (existing) {
+    const player = await prisma.player.update({ where: { id: existing.id }, data, select: { slug: true } });
+    res.json({ slug: player.slug, created: false });
+    return;
+  }
+
+  let slug = wantedSlug;
+  for (let i = 2; await prisma.player.findUnique({ where: { slug }, select: { id: true } }); i++) slug = `${wantedSlug}-${i}`;
+  const player = await prisma.player.create({ data: { ...data, slug } as Prisma.PlayerUncheckedCreateInput, select: { slug: true } });
+  res.status(201).json({ slug: player.slug, created: true });
+}));
+
+// PATCH /agent/players/:slug — partial update (tgChannel, hendonmobId, names, aliases...)
+router.patch("/players/:slug", asyncHandler(async (req, res) => {
+  const parsed = parsePlayerBody(req.body ?? {}, "update");
+  if ("error" in parsed) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+  const slug = req.params.slug as string;
+  const exists = await prisma.player.findUnique({ where: { slug }, select: { id: true } });
+  if (!exists) {
+    res.status(404).json({ error: "Player not found" });
+    return;
+  }
+  await prisma.player.update({ where: { slug }, data: parsed.data });
+  res.json({ slug, ok: true });
+}));
+
+// POST /agent/players/:slug/results { results: [...] } — append/update, never deletes
+router.post("/players/:slug/results", asyncHandler(async (req, res) => {
+  const parsed = parseResults(req.body?.results);
+  if ("error" in parsed) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+  const player = await prisma.player.findUnique({ where: { slug: req.params.slug as string }, select: { id: true } });
+  if (!player) {
+    res.status(404).json({ error: "Player not found" });
+    return;
+  }
+
+  const eventSlugs = [...new Set(parsed.results.map((r) => r.eventSlug).filter((s): s is string => !!s))];
+  const events = await prisma.event.findMany({ where: { slug: { in: eventSlugs } }, select: { id: true, slug: true } });
+  const eventIds = new Map(events.map((e) => [e.slug, e.id]));
+
+  const manual = await prisma.playerResult.findMany({
+    where: { playerId: player.id, externalId: null },
+    select: { id: true, date: true, tournamentName: true, position: true },
+  });
+  const manualByKey = new Map(manual.map((m) => [manualResultKey(m), m.id]));
+
+  let created = 0;
+  let updated = 0;
+  for (const r of parsed.results) {
+    const { eventSlug, ...rest } = r;
+    const data = { ...rest, playerId: player.id, eventId: eventSlug ? eventIds.get(eventSlug) ?? null : null };
+    if (r.externalId) {
+      const before = await prisma.playerResult.findUnique({ where: { externalId: r.externalId }, select: { id: true } });
+      // A manual row for the same result gets adopted instead of duplicated
+      const adoptId = before ? null : manualByKey.get(manualResultKey(r));
+      if (before || adoptId) {
+        await prisma.playerResult.update({ where: { id: before?.id ?? adoptId! }, data });
+        updated++;
+      } else {
+        await prisma.playerResult.create({ data });
+        created++;
+      }
+      continue;
+    }
+    const sameId = manualByKey.get(manualResultKey(r));
+    if (sameId) {
+      await prisma.playerResult.update({ where: { id: sameId }, data });
+      updated++;
+    } else {
+      await prisma.playerResult.create({ data });
+      created++;
+    }
+  }
+  res.json({ created, updated });
+}));
+
+// DELETE /agent/players/:slug/results?source=HENDONMOB — used when the Hendon Mob link was wrong
+router.delete("/players/:slug/results", asyncHandler(async (req, res) => {
+  const source = req.query.source;
+  if (source !== "HENDONMOB" && source !== "MANUAL") {
+    res.status(400).json({ error: "source must be HENDONMOB or MANUAL" });
+    return;
+  }
+  const player = await prisma.player.findUnique({ where: { slug: req.params.slug as string }, select: { id: true } });
+  if (!player) {
+    res.status(404).json({ error: "Player not found" });
+    return;
+  }
+  const { count } = await prisma.playerResult.deleteMany({ where: { playerId: player.id, source } });
+  res.json({ deleted: count });
+}));
+
+// POST /agent/players/merge { keep, remove } — move everything to `keep`, delete `remove`
+router.post("/players/merge", asyncHandler(async (req, res) => {
+  const { keep, remove } = (req.body ?? {}) as { keep?: string; remove?: string };
+  if (!keep || !remove || keep === remove) {
+    res.status(400).json({ error: "keep and remove must be two different slugs" });
+    return;
+  }
+  const [k, r] = await Promise.all([
+    prisma.player.findUnique({ where: { slug: keep } }),
+    prisma.player.findUnique({ where: { slug: remove } }),
+  ]);
+  if (!k || !r) {
+    res.status(404).json({ error: `not found: ${[!k && keep, !r && remove].filter(Boolean).join(", ")}` });
+    return;
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.post.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
+    const links = await tx.postPlayer.findMany({ where: { playerId: r.id }, select: { postId: true } });
+    if (links.length) {
+      await tx.postPlayer.createMany({ data: links.map((l) => ({ postId: l.postId, playerId: k.id })), skipDuplicates: true });
+    }
+    await tx.postPlayer.deleteMany({ where: { playerId: r.id } });
+    await tx.playerResult.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
+    const keptSubs = await tx.subscription.findMany({ where: { playerId: k.id }, select: { userId: true } });
+    await tx.subscription.deleteMany({ where: { playerId: r.id, userId: { in: keptSubs.map((s) => s.userId) } } });
+    await tx.subscription.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
+    await tx.story.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
+    await tx.stream.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
+    await tx.mediaAsset.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
+    const account = await tx.user.findUnique({ where: { playerId: r.id }, select: { id: true } });
+    const keptAccount = await tx.user.findUnique({ where: { playerId: k.id }, select: { id: true } });
+    if (account && !keptAccount) await tx.user.update({ where: { id: account.id }, data: { playerId: k.id } });
+
+    await tx.player.delete({ where: { id: r.id } });
+    await tx.player.update({
+      where: { id: k.id },
+      data: {
+        aliases: mergeAliases(k, r),
+        nameRu: k.nameRu ?? r.nameRu,
+        hendonmobId: k.hendonmobId ?? r.hendonmobId,
+        hendonmobUrl: k.hendonmobUrl ?? r.hendonmobUrl,
+        tgChannel: k.tgChannel ?? r.tgChannel,
+        twitchChannel: k.twitchChannel ?? r.twitchChannel,
+        youtubeChannel: k.youtubeChannel ?? r.youtubeChannel,
+        photoUrl: k.photoUrl ?? r.photoUrl,
+      },
+    });
+  });
+  res.json({ slug: keep, merged: remove });
+}));
+
+export default router;
