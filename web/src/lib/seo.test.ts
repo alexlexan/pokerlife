@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { alternates, isInternalHref, localePath, metaDescription } from "./seo";
+import { alternates, internalRoute, isInternalHref, localePath, metaDescription } from "./seo";
 
 describe("localePath", () => {
   it("keeps Russian at the root", () => {
@@ -56,5 +56,30 @@ describe("isInternalHref", () => {
     expect(isInternalHref("https://pokerlife.ru.evil.example/", site)).toBe(false);
     expect(isInternalHref("mailto:hi@pokerlife.ru", site)).toBe(false);
     expect(isInternalHref(undefined, site)).toBe(false);
+  });
+});
+
+describe("internalRoute", () => {
+  const site = "https://pokerlife.ru";
+  it("bare paths keep the current locale", () => {
+    expect(internalRoute("/players/ivan", site)).toEqual({ href: "/players/ivan" });
+    expect(internalRoute("/posts/a?x=1#c", site)).toEqual({ href: "/posts/a?x=1#c" });
+  });
+  it("a locale prefix becomes an explicit locale", () => {
+    expect(internalRoute("/en/events", site)).toEqual({ href: "/events", locale: "en" });
+    expect(internalRoute("/en", site)).toEqual({ href: "/", locale: "en" });
+    expect(internalRoute("/en?x=1", site)).toEqual({ href: "/?x=1", locale: "en" });
+    expect(internalRoute("/ru/players", site)).toEqual({ href: "/players", locale: "ru" });
+    expect(internalRoute("/english", site)).toEqual({ href: "/english" });
+  });
+  it("our absolute URLs lose the origin", () => {
+    expect(internalRoute("https://www.pokerlife.ru/en/players/ivan#r", site)).toEqual({ href: "/players/ivan#r", locale: "en" });
+    expect(internalRoute("https://pokerlife.ru/", site)).toEqual({ href: "/" });
+  });
+  it("external links, anchors and relative paths are not routes", () => {
+    expect(internalRoute("https://t.me/pokerlife", site)).toBeNull();
+    expect(internalRoute("#comments", site)).toBeNull();
+    expect(internalRoute("players/ivan", site)).toBeNull();
+    expect(internalRoute(undefined, site)).toBeNull();
   });
 });

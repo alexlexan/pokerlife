@@ -1,15 +1,15 @@
 "use client";
 
 import type { Components } from "react-markdown";
-import { MarkdownBody, type MarkdownProps, linkClass, linkTarget, mdComponents } from "./markdown-body";
+import { MarkdownBody, MdLink, type MarkdownProps, mdComponents } from "./markdown-body";
 
 // Inside clickable cards a link must not also open the card.
 const components: Components = {
   ...mdComponents,
   a: ({ href, children }) => (
-    <a href={href} {...linkTarget(href)} className={linkClass} onClick={(e) => e.stopPropagation()}>
+    <MdLink href={href} onClick={(e) => e.stopPropagation()}>
       {children}
-    </a>
+    </MdLink>
   ),
 };
 

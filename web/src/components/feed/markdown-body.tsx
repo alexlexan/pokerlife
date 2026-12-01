@@ -1,12 +1,15 @@
+import type { MouseEventHandler, ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkBreaks from "remark-breaks";
-import { isInternalHref } from "@/lib/seo";
+import { Link } from "@/i18n/navigation";
+import { internalRoute, isInternalHref } from "@/lib/seo";
 import { ImageCarousel } from "./image-carousel";
 
 /**
  * Markdown rendering shared by the client `MarkdownText` (feed cards, post modal) and the server
  * `ServerMarkdownText` (the post page, which then ships no markdown parser to the browser).
- * No hooks and no event handlers here, so it renders in either environment.
+ * No hooks and no event handlers here, so it renders in either environment (the i18n `Link` has a
+ * server build that reads the request locale and a client one).
  */
 export interface MarkdownProps {
   children: string;
@@ -93,8 +96,31 @@ function splitSegments(text: string): Segment[] {
 
 export const linkClass = "text-primary underline underline-offset-2 hover:text-primary/80";
 
-/** Links to our own pages stay in the tab; everything else opens a new one. */
-export const linkTarget = (href?: string) => (isInternalHref(href) ? {} : { target: "_blank", rel: "noopener noreferrer" });
+/**
+ * A link in post text. Our own pages go through the i18n `Link` (soft navigation, and a bare
+ * "/players/x" keeps the reader's locale: /en/players/x on the English site); an internal anchor or
+ * relative link stays a plain same-tab <a>; anything else opens a new tab, nofollow (user/agent content).
+ */
+export function MdLink({ href, children, onClick }: { href?: string; children: ReactNode; onClick?: MouseEventHandler<HTMLAnchorElement> }) {
+  const route = internalRoute(href);
+  if (route) {
+    return (
+      <Link href={route.href} locale={route.locale} className={linkClass} onClick={onClick}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a
+      href={href}
+      {...(isInternalHref(href) ? {} : { target: "_blank", rel: "noopener noreferrer nofollow" })}
+      className={linkClass}
+      onClick={onClick}
+    >
+      {children}
+    </a>
+  );
+}
 
 export const mdComponents: Components = {
   h1: ({ children }) => <p className="font-bold mb-1">{children}</p>,
@@ -103,11 +129,7 @@ export const mdComponents: Components = {
   p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
   strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
   em: ({ children }) => <em>{children}</em>,
-  a: ({ href, children }) => (
-    <a href={href} {...linkTarget(href)} className={linkClass}>
-      {children}
-    </a>
-  ),
+  a: ({ href, children }) => <MdLink href={href}>{children}</MdLink>,
   img: ({ src, alt }) => (
     <span className="block my-3 overflow-hidden rounded-[10px]">
       <img src={String(src ?? "")} alt={alt ?? ""} loading="lazy" decoding="async" className="w-full h-auto" />

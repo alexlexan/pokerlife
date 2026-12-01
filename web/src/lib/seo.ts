@@ -28,6 +28,33 @@ export function isInternalHref(href: string | undefined, site: string = SITE_URL
   }
 }
 
+/**
+ * An internal link as a route for the i18n `Link`: our absolute URL loses its origin, a locale prefix
+ * ("/en/players") becomes an explicit `locale` (so Link doesn't prefix it twice); a bare path
+ * ("/players/x") gets no locale and Link keeps the reader's current one.
+ * Null for external links and for internal ones that aren't root-relative paths (anchors, "?q", "a/b"),
+ * which stay plain <a>.
+ */
+export function internalRoute(
+  href: string | undefined,
+  site: string = SITE_URL,
+): { href: string; locale?: Locale } | null {
+  if (!href || !isInternalHref(href, site)) return null;
+  let path = href;
+  if (/^[a-z][a-z\d+.-]*:/i.test(href)) {
+    const url = new URL(href);
+    path = url.pathname + url.search + url.hash;
+  }
+  if (!path.startsWith("/")) return null;
+  const m = path.match(/^\/([^/?#]+)(?=$|[/?#])/);
+  const first = m?.[1];
+  if (first && (routing.locales as readonly string[]).includes(first)) {
+    const rest = path.slice(first.length + 1);
+    return { href: rest.startsWith("/") ? rest : `/${rest}`, locale: first as Locale };
+  }
+  return { href: path };
+}
+
 export function absoluteUrl(path: string, locale: Locale): string {
   return `${SITE_URL}${localePath(path, locale)}`;
 }
