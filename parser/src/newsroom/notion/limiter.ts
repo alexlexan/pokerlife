@@ -58,7 +58,8 @@ export function createFileLimiter(opts: {
       try {
         const t = now();
         const next = fs.existsSync(stateFile) ? Number(fs.readFileSync(stateFile, "utf8")) || 0 : 0;
-        const slot = Math.min(Math.max(t, next), t + interval * 10);
+        // every caller gets its own slot, however long the queue; state > 60 s ahead is stale (clock jump / corrupt file) → reset
+        const slot = next - t > 60_000 ? t : Math.max(t, next);
         wait = slot - t;
         fs.writeFileSync(stateFile, String(slot + interval));
       } finally {

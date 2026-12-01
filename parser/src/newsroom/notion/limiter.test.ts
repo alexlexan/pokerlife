@@ -30,7 +30,7 @@ describe("createFileLimiter", () => {
     await expect(lim.acquire()).resolves.toBeUndefined();
   });
 
-  it("caps the wait when state is far in the future (backwards clock / corrupt file)", async () => {
+  it("does not wait for state far in the future (backwards clock / corrupt file)", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lim-"));
     fs.writeFileSync(path.join(dir, "next"), String(1_000_000 + 3_600_000));
     const waits: number[] = [];
@@ -47,5 +47,24 @@ describe("createFileLimiter", () => {
     const lim = createFileLimiter({ dir, ratePerSec: 3, sleep: async () => {} });
     await lim.acquire();
     expect(fs.readdirSync(dir).filter((n) => n.startsWith("lock"))).toEqual([]);
+  });
+
+  it("never hands two callers the same slot, however long the queue", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lim-"));
+    const waits: number[] = [];
+    const lim = createFileLimiter({ dir, ratePerSec: 3, now: () => 1_000_000, sleep: async (ms) => { waits.push(ms); } });
+    for (let i = 0; i < 25; i++) await lim.acquire();
+    expect(new Set(waits.map(Math.round)).size).toBe(25);
+    expect(Math.round(waits[24])).toBe(8000); // 24 × 333 ms
+  });
+
+  it("resets state more than 60 s in the future (clock jump) instead of waiting for it", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lim-"));
+    fs.writeFileSync(path.join(dir, "next"), String(1_000_000 + 61_000));
+    const waits: number[] = [];
+    const lim = createFileLimiter({ dir, ratePerSec: 3, now: () => 1_000_000, sleep: async (ms) => { waits.push(ms); } });
+    await lim.acquire();
+    await lim.acquire();
+    expect(waits.map(Math.round)).toEqual([0, 333]);
   });
 });
