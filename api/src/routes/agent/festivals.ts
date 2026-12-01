@@ -5,6 +5,7 @@ import { asyncHandler } from "../../lib/asyncHandler";
 import { parseFields, oneOf } from "../../lib/fields";
 import { Prisma } from "../../generated/prisma/client";
 import { toUsd } from "../../lib/fx";
+import { changedFields, matchEvents } from "../../lib/bulkSync";
 
 const router = Router();
 const STATUS = oneOf(["UPCOMING", "ONGOING", "FINISHED"] as const);
@@ -22,6 +23,12 @@ const EVENT_FIELDS = {
   buyIn: "number", currency: "string", status: STATUS, prizePool: "number", entries: "int",
   gameType: "string", guarantee: "number", flight: "string", reEntry: "bool",
 } as const;
+
+/** Everything a sync may write, so unchanged events can be skipped. */
+const EVENT_SELECT = {
+  id: true, slug: true, festivalId: true, series: true, prizePoolUsd: true,
+  ...Object.fromEntries(Object.keys(EVENT_FIELDS).map((k) => [k, true])),
+} as { [K in keyof typeof EVENT_FIELDS | "id" | "slug" | "festivalId" | "series" | "prizePoolUsd"]: true };
 
 /** parseFields + an IANA check of timezone ("Europe/Minsk"), which the schedule is rendered in. */
 function parseFestival(body: Record<string, unknown>) {
@@ -81,31 +88,49 @@ router.post("/festivals", asyncHandler(async (req, res) => {
   }
 
   const slug = festival.slug;
+  const externalIds = parsedEvents.map((e) => e.data.externalId).filter((x): x is string => typeof x === "string");
   const outcome = await prisma.$transaction(async (tx) => {
-    // Resolve + validate everything first; writes happen only if all of it passes
-    const existing = await tx.festival.findUnique({ where: { slug }, select: { id: true } });
+    // Resolve + validate everything first (one query per table); writes happen only if all of it passes
+    const existing = await tx.festival.findUnique({ where: { slug } });
     if (!existing && !f.data.nameEn) return { error: "festival.nameEn is required for a new festival" };
-    const plan: { id: string | null; slug: string; data: Record<string, unknown> }[] = [];
-    for (const ev of parsedEvents) {
-      const sel = { id: true, prizePool: true, currency: true } as const;
-      const byExternal = ev.data.externalId
-        ? await tx.event.findUnique({ where: { externalId: ev.data.externalId as string }, select: sel })
-        : null;
-      const found = byExternal ?? (await tx.event.findUnique({ where: { slug: ev.slug }, select: sel }));
-      if (!found && !ev.data.nameEn) return { error: `event ${ev.slug}: nameEn is required for a new event` };
-      plan.push({ id: found?.id ?? null, slug: ev.slug, data: withPrizePoolUsd(ev.data, found) });
+    const rows = parsedEvents.length
+      ? await tx.event.findMany({
+          where: { OR: [{ externalId: { in: externalIds } }, { slug: { in: parsedEvents.map((e) => e.slug) } }] },
+          select: EVENT_SELECT,
+        })
+      : [];
+    const matched = matchEvents(parsedEvents.map((e) => ({ slug: e.slug, externalId: e.data.externalId as string | undefined })), rows);
+    for (let i = 0; i < parsedEvents.length; i++) {
+      if (!matched[i] && !parsedEvents[i].data.nameEn) return { error: `event ${parsedEvents[i].slug}: nameEn is required for a new event` };
     }
 
-    const fest = existing
-      ? await tx.festival.update({ where: { slug }, data: f.data, select: { id: true } })
-      : await tx.festival.create({ data: { ...f.data, slug } as Prisma.FestivalUncheckedCreateInput, select: { id: true } });
-    for (const ev of plan) {
-      const data = { ...ev.data, festivalId: fest.id, series: (f.data.series as string | undefined) ?? undefined };
-      if (ev.id) await tx.event.update({ where: { id: ev.id }, data });
-      else await tx.event.create({ data: { ...data, slug: ev.slug } as Prisma.EventUncheckedCreateInput });
+    let festivalId: string;
+    if (!existing) {
+      festivalId = (await tx.festival.create({ data: { ...f.data, slug } as Prisma.FestivalUncheckedCreateInput, select: { id: true } })).id;
+    } else {
+      festivalId = existing.id;
+      const changed = changedFields(f.data, existing);
+      if (Object.keys(changed).length) await tx.festival.update({ where: { id: existing.id }, data: changed });
     }
-    return { created: !existing, eventsUpserted: plan.length };
-  });
+
+    const series = (f.data.series as string | undefined) ?? undefined;
+    const creates: Prisma.EventCreateManyInput[] = [];
+    let updated = 0;
+    for (let i = 0; i < parsedEvents.length; i++) {
+      const row = matched[i];
+      const data = { ...withPrizePoolUsd(parsedEvents[i].data, row), festivalId, series };
+      if (!row) {
+        creates.push({ ...data, slug: parsedEvents[i].slug } as Prisma.EventCreateManyInput);
+        continue;
+      }
+      const changed = changedFields(data, row);
+      if (!Object.keys(changed).length) continue;
+      await tx.event.update({ where: { id: row.id }, data: changed });
+      updated++;
+    }
+    if (creates.length) await tx.event.createMany({ data: creates });
+    return { created: !existing, eventsUpserted: parsedEvents.length, eventsCreated: creates.length, eventsUpdated: updated };
+  }, { timeout: 20_000, maxWait: 5_000 });
   if ("error" in outcome) {
     res.status(400).json({ error: outcome.error });
     return;

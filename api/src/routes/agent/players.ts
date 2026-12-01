@@ -5,6 +5,7 @@ import { asyncHandler } from "../../lib/asyncHandler";
 import { parsePlayerBody, parseResults, manualResultKey, mergeAliases, planResults, chooseFreeSlug, canReuseBySlug, mergeScalars } from "../../lib/agentPlayers";
 import { slugify } from "../../lib/slug";
 import { toUsd } from "../../lib/fx";
+import { changedFields } from "../../lib/bulkSync";
 import { Prisma } from "../../generated/prisma/client";
 
 const router = Router();
@@ -14,8 +15,8 @@ router.get("/players", asyncHandler(async (_req, res) => {
   const players = await prisma.player.findMany({
     orderBy: { nameEn: "asc" },
     select: {
-      slug: true, nameEn: true, nameRu: true, aliases: true, country: true, region: true,
-      isActive: true, hendonmobId: true, tgChannel: true, photoUrl: true,
+      // photoUrl stays: the data desk fills in players without a photo from this index
+      slug: true, nameEn: true, nameRu: true, aliases: true, isActive: true, hendonmobId: true, tgChannel: true, photoUrl: true,
     },
   });
   res.json(players);
@@ -95,27 +96,41 @@ router.post("/players/:slug/results", asyncHandler(async (req, res) => {
       select: { id: true, date: true, position: true, prize: true, online: true },
     });
     const ids = parsed.results.map((r) => r.externalId).filter((x): x is string => !!x);
-    const known = await tx.playerResult.findMany({ where: { playerId: player.id, externalId: { in: ids } }, select: { externalId: true } });
+    const known = await tx.playerResult.findMany({
+      where: { playerId: player.id, externalId: { in: ids } },
+      select: {
+        externalId: true, source: true, position: true, prize: true, prizeUsd: true, currency: true, date: true,
+        tournamentName: true, online: true, seriesName: true, country: true, eventId: true,
+      },
+    });
+    const knownById = new Map(known.map((k) => [k.externalId!, k]));
     const ops = planResults(
       parsed.results,
       manual.map((m) => ({ id: m.id, key: manualResultKey(m) })),
-      new Set(known.map((k) => k.externalId!)),
+      new Set(knownById.keys()),
     );
-    let created = 0;
+    const creates: Prisma.PlayerResultCreateManyInput[] = [];
     let updated = 0;
     for (const op of ops) {
       const { eventSlug, ...rest } = op.result;
       const data = { ...rest, prizeUsd: toUsd(rest.prize, rest.currency), playerId: player.id, eventId: eventSlug ? eventIds.get(eventSlug) ?? null : null };
       if (op.kind === "create") {
-        await tx.playerResult.create({ data });
-        created++;
+        creates.push(data);
+      } else if (op.kind === "updateById") {
+        await tx.playerResult.update({ where: { id: op.id }, data });
+        updated++;
       } else {
-        await tx.playerResult.update({ where: op.kind === "updateById" ? { id: op.id } : { playerId_externalId: { playerId: player.id, externalId: op.externalId } }, data });
+        // a re-sent Hendon Mob result is written only when something actually changed
+        const changed = changedFields(data, knownById.get(op.externalId)!);
+        delete changed.playerId;
+        if (!Object.keys(changed).length) continue;
+        await tx.playerResult.update({ where: { playerId_externalId: { playerId: player.id, externalId: op.externalId } }, data: changed });
         updated++;
       }
     }
-    return { created, updated };
-  });
+    if (creates.length) await tx.playerResult.createMany({ data: creates });
+    return { created: creates.length, updated };
+  }, { timeout: 20_000 });
   res.json({ created, updated });
 }));
 
