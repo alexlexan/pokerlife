@@ -258,5 +258,13 @@
       "title": "{name} — schedule, results and news",
       "description": "{name}: {details}. Tournament schedule, buy-ins, guarantees, results and news."
     }
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "text": "The server did not respond. Try again in a minute.",
+    "retry": "Retry",
+    "notFoundTitle": "Page not found",
+    "notFoundText": "It may have been removed, or the link is wrong.",
+    "home": "Home"
   }
 }

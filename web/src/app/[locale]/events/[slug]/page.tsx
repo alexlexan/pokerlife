@@ -35,6 +35,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale: l, slug } = await params;
   const locale = l as Locale;
   const f = await getFestival(slug);
+  // API down: minimal metadata (the page itself throws → error page); not the "not found" metadata.
+  if (f === undefined) return { title: { absolute: SITE_NAME } };
   if (!f) return {};
   const t = await getTranslations({ locale, namespace: "seo.festival" });
   const d = describe(f, locale);
@@ -55,7 +57,9 @@ export default async function FestivalPage({ params }: Params) {
   const { locale: l, slug } = await params;
   const locale = l as Locale;
   const f = await getFestival(slug);
-  if (!f) notFound();
+  if (f === null) notFound();
+  // API down or erroring: a 500 error page, never a 404 that search engines would drop the URL for.
+  if (!f) throw new Error("API unavailable: /festivals/" + slug);
 
   const tNav = await getTranslations({ locale, namespace: "nav" });
   const d = describe(f, locale);
