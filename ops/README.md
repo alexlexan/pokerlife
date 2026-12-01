@@ -59,9 +59,8 @@ calls `heartbeat --status fail:<code>`. The heartbeat records `newsroom:last-run
 if it is set (`/start`, `/fail` or the bare URL for success). The ping is sent even if the API is down
 (10 s timeout).
 
-The success heartbeat needs `NEWSROOM_ORCHESTRATOR=1`, so a manual `/newsroom` in a chat sends only `start`
-(its final `NR heartbeat` returns an error — expected); healthchecks.io then sees a start without a success,
-and the next scheduled run fixes that.
+Only the script sends the success ping, so a manual `/newsroom` in a chat sends only `start`;
+healthchecks.io then sees a start without a success, and the next scheduled run fixes that.
 
 1. Create a free check on https://healthchecks.io — type **Cron**, schedule `0 8,13,18,23 * * *`,
    time zone = this Mac's time zone (System Settings → General → Date & Time), grace time **2 h 30 min**.
