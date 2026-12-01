@@ -15,6 +15,7 @@ import { uploadFromUrl, generateImage } from "./media";
 import { uploadBuffer } from "../lib/s3";
 import { STATUSES, FLOWS } from "./card";
 import { assertAgentCommand } from "./guard";
+import { addLesson } from "./lessons";
 
 const HELP = `newsroom <command> — the agents' only way to Notion and the PokerLife API. Output: JSON on stdout.
 
@@ -27,6 +28,7 @@ cards publish <id> --agent NAME
 posts get|hide <slug>
 posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn?,imageCredit?,mainPlayerSlug?,playerSlugs?}'
 posts update <slug> --json '{...}'
+lessons add --post SLUG --json '{section:"author"|"translator", rule, bad, good}'   (good = verbatim from the post's current RU/EN text; commits lessons.md to git)
 players index
 players get <slug>   (public profile with results)
 players upsert --json '{nameEn,...}'
@@ -99,6 +101,15 @@ export async function run(argv: string[], opts: { operator: boolean }) {
       need(flags, "agent");
       need(flags, "note");
       return api().patch(`/agent/posts/${enc(slug)}/edit`, readJsonInput(flags));
+    }
+    case "lessons add": {
+      const slug = need(flags, "post");
+      const post = await api().get<{ text: string | null; textEn: string | null }>(`/agent/posts/${enc(slug)}`);
+      const res = addLesson(readJsonInput(flags), { slug, text: post.text, textEn: post.textEn });
+      const logKey = enc("newsroom:lessons-log");
+      const log = await api().get<{ value: string }>(`/agent/state/${logKey}`).then((r) => JSON.parse(r.value) as string[]).catch(() => [] as string[]);
+      await api().put(`/agent/state/${logKey}`, { value: JSON.stringify([...log, `${res.commit} ${res.added.section}: ${res.added.rule}`].slice(-50)) });
+      return res;
     }
     case "posts update": return api().patch(`/agent/posts/${enc(pos())}`, readJsonInput(flags));
     case "posts hide": return api().patch(`/agent/posts/${enc(pos())}`, { published: false });
