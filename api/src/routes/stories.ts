@@ -4,23 +4,18 @@ import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
 import { parseCursor, parseLimit } from "../lib/paging";
 import { sendError } from "../lib/httpError";
+import { parseStorySync } from "../lib/storySync";
 
 const router = Router();
 
 // POST /stories/sync — called by parser
 router.post("/sync", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
-  const { tgMessageId, tgChannelUsername, s3Url, duration, date } = req.body as {
-    tgMessageId: string;
-    tgChannelUsername: string;
-    s3Url: string;
-    duration: number | null;
-    date: string;
-  };
-
-  if (!tgMessageId || !tgChannelUsername || !s3Url || !date) {
+  const input = parseStorySync(req.body);
+  if (!input) {
     sendError(res, 400, "invalid_body", "tgMessageId, tgChannelUsername, s3Url, date required");
     return;
   }
+  const { tgMessageId, tgChannelUsername, s3Url, duration, date } = input;
 
   const player = await prisma.player.findFirst({
     where: { tgChannel: tgChannelUsername },
@@ -35,8 +30,8 @@ router.post("/sync", requireSyncSecret, asyncHandler(async (req: Request, res: R
       tgChannelUsername,
       playerId: player?.id ?? null,
       s3Url,
-      duration: duration ?? null,
-      date: new Date(date),
+      duration,
+      date,
     },
     update: { s3Url },
   });
