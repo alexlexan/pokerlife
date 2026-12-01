@@ -26,6 +26,24 @@ export function apiJwtSecret(): string {
   return process.env.NEXTAUTH_SECRET ?? "";
 }
 
+/** HS256 wants a key at least as long as its 256-bit output; anything shorter is brute-forceable. */
+export const MIN_API_JWT_SECRET_BYTES = 32;
+
+/**
+ * Startup check: warns (never printing the secret) when the effective API token secret is shorter than
+ * 32 bytes. Returns true when it warned.
+ */
+export function warnIfWeakApiJwtSecret(): boolean {
+  const secret = apiJwtSecret();
+  const bytes = Buffer.byteLength(secret, "utf8");
+  if (!secret || bytes >= MIN_API_JWT_SECRET_BYTES) return false;
+  const name = process.env.API_JWT_SECRET ? "API_JWT_SECRET" : "NEXTAUTH_SECRET";
+  console.warn(
+    `[auth] ${name} is ${bytes} bytes — use at least ${MIN_API_JWT_SECRET_BYTES} random bytes (e.g. \`openssl rand -base64 48\`)`,
+  );
+  return true;
+}
+
 /** Verifies the HS256 token signed by the web app: secret, algorithm, expiry, issuer and audience. */
 export function verifyApiToken(token: string): ApiClaims | "invalid" {
   const secret = apiJwtSecret();

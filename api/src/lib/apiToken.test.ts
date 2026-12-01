@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import jwt from "jsonwebtoken";
-import { verifyApiToken, apiJwtSecret, API_TOKEN_ISSUER, API_TOKEN_AUDIENCE, resetApiJwtWarning } from "./apiToken";
+import { verifyApiToken, apiJwtSecret, API_TOKEN_ISSUER, API_TOKEN_AUDIENCE, resetApiJwtWarning, warnIfWeakApiJwtSecret } from "./apiToken";
 
 const sign = (secret: string, opts: jwt.SignOptions = { issuer: API_TOKEN_ISSUER, audience: API_TOKEN_AUDIENCE }) =>
   jwt.sign({ email: "a@b.c", name: "A", picture: null }, secret, { algorithm: "HS256", subject: "g-1", expiresIn: "1h", ...opts });
@@ -49,5 +49,40 @@ describe("verifyApiToken", () => {
 
   it("rejects garbage", () => {
     expect(verifyApiToken("not.a.jwt")).toBe("invalid");
+  });
+});
+
+describe("warnIfWeakApiJwtSecret", () => {
+  beforeEach(() => {
+    delete process.env.API_JWT_SECRET;
+    resetApiJwtWarning();
+  });
+
+  it("warns about a short secret without printing it", () => {
+    process.env.API_JWT_SECRET = "short-secret-value";
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(warnIfWeakApiJwtSecret()).toBe(true);
+    expect(warn).toHaveBeenCalledOnce();
+    const msg = String(warn.mock.calls[0][0]);
+    expect(msg).toContain("API_JWT_SECRET");
+    expect(msg).toContain("18 bytes");
+    expect(msg).not.toContain("short-secret-value");
+    warn.mockRestore();
+  });
+
+  it("names NEXTAUTH_SECRET when it is the effective (fallback) secret", () => {
+    process.env.NEXTAUTH_SECRET = "nextauth-secret";
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(warnIfWeakApiJwtSecret()).toBe(true);
+    expect(String(warn.mock.calls.at(-1)?.[0])).toContain("NEXTAUTH_SECRET is 15 bytes");
+    warn.mockRestore();
+  });
+
+  it("stays quiet for a 32-byte secret", () => {
+    process.env.API_JWT_SECRET = "x".repeat(32);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(warnIfWeakApiJwtSecret()).toBe(false);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 });

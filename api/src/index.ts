@@ -17,7 +17,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
 import { startStreamsCron } from "./jobs/streams-cron";
 import { prisma, pool } from "./lib/prisma";
-import { apiJwtSecret } from "./lib/apiToken";
+import { apiJwtSecret, warnIfWeakApiJwtSecret } from "./lib/apiToken";
 
 // Validate required env vars at startup
 const REQUIRED_ENV = ["DATABASE_URL", "SYNC_SECRET", "AGENT_SECRET"];
@@ -32,6 +32,7 @@ if (!apiJwtSecret()) {
   console.error("Missing required env var: API_JWT_SECRET (or NEXTAUTH_SECRET)");
   process.exit(1);
 }
+warnIfWeakApiJwtSecret();
 
 const app = express();
 const PORT = process.env.PORT ?? 4000;
