@@ -4,6 +4,7 @@ import { useSession, signIn } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
 import { cn } from "@/lib/utils";
+import { pill } from "@/components/ui/pill";
 
 export function SubscribeButton({
   playerId,
@@ -36,13 +37,7 @@ export function SubscribeButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-semibold transition-colors",
-        sub
-          ? "bg-brand/15 text-brand"
-          : variant === "solid"
-            ? "bg-brand text-brand-foreground hover:opacity-90"
-            : "border border-ink/14 hover:border-ink/30",
-        variant === "solid" ? "h-11 px-5 text-sm" : "h-8 px-3 text-xs",
+        pill({ tone: sub ? "active" : variant === "solid" ? "solid" : "ghost", size: variant === "solid" ? "md" : "sm" }),
         className,
       )}
     >

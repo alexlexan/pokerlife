@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import type { FestivalDetail, FestivalEvent, FestivalResult } from "@/types/api";
 import { Avatar } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/chip";
+import { pill } from "@/components/ui/pill";
 import { GlassPill } from "@/components/ui/glass-pill";
 import { Tile } from "@/components/ui/tile";
 import { UnderlineTabs } from "@/components/ui/underline-tabs";
@@ -129,7 +130,7 @@ export function FestivalView({ festival }: { festival: FestivalDetail }) {
                 href={festival.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-4 text-[13px] font-semibold transition-colors hover:bg-surface-2"
+                className={pill({ tone: "ghost", size: "sm" })}
               >
                 {t("site")}
                 <ExternalLink className="size-3.5" />
@@ -238,7 +239,7 @@ function Schedule({
           <button
             type="button"
             onClick={() => setExpanded(true)}
-            className="inline-flex h-10 cursor-pointer items-center rounded-full border border-line px-5 text-sm font-semibold transition-colors hover:bg-surface-2"
+            className={pill({ tone: "ghost", size: "md" })}
           >
             {t("showAllEvents", { count: events.length })}
           </button>

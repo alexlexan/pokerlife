@@ -1,4 +1,5 @@
 "use client";
+import { pill } from "@/components/ui/pill";
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -68,7 +69,7 @@ export function FeaturedFestival({ festival, locale }: { festival: Festival; loc
         </div>
         <Link
           href="/streams"
-          className="mt-5 inline-flex h-11 w-fit items-center rounded-full bg-brand px-5 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90 md:mt-6"
+          className={cn(pill({ tone: "solid", size: "md" }), "mt-5 w-fit md:mt-6")}
         >
           {t("watch")}
         </Link>

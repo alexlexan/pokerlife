@@ -1,7 +1,7 @@
 "use client";
+import { pill } from "@/components/ui/pill";
 
 import { useSession, signIn, signOut } from "next-auth/react";
-import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 
@@ -21,16 +21,16 @@ export function AuthButton() {
             className="rounded-full"
           />
         )}
-        <Button variant="ghost" size="sm" className="rounded-full text-muted-foreground" onClick={() => signOut()}>
+        <button type="button" className={pill({ tone: "ghost", size: "sm" })} onClick={() => signOut()}>
           {t("signOut")}
-        </Button>
+        </button>
       </div>
     );
   }
 
   return (
-    <Button variant="outline" size="sm" className="h-9 rounded-full px-4" onClick={() => signIn("google")}>
+    <button type="button" className={pill({ tone: "ghost", size: "sm" })} onClick={() => signIn("google")}>
       {t("signIn")}
-    </Button>
+    </button>
   );
 }

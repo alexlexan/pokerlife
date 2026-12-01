@@ -7,9 +7,9 @@ import { LiveBadge } from "@/components/ui/live-badge";
 import { segmentedRing } from "@/components/stories/story-group-bubble";
 import { formatMoney, slugGradient } from "@/lib/derive";
 import { SubscribeButton } from "./subscribe-button";
+import { pill } from "@/components/ui/pill";
 
-const LINK_CLASS =
-  "inline-flex h-9 items-center rounded-full border border-ink/14 px-3.5 text-[13px] font-semibold transition-colors hover:border-ink/30";
+const LINK_CLASS = pill({ tone: "ghost", size: "md" });
 
 /** Instagram-style profile head: avatar with a story ring, name, numbers, bio, actions. */
 export function ProfileHeader({
