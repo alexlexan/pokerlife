@@ -74,6 +74,28 @@ describe("publishCard", () => {
   });
 });
 
+describe("publishCard and locks", () => {
+  const lockedNow = (by: string) => ({ ...web, card: { ...baseCard, lockedBy: by, lockedAt: new Date().toISOString() } });
+  it("refuses a card freshly locked by another agent", async () => {
+    const repo = { get: vi.fn(async () => lockedNow("translator-1")), updateInternal: vi.fn() };
+    const api = { post: vi.fn() };
+    await expect(publishCard(repo as never, api as never, baseCard.id, "publisher")).rejects.toThrow("locked by translator-1");
+    expect(api.post).not.toHaveBeenCalled();
+    expect(repo.updateInternal).not.toHaveBeenCalled();
+  });
+  it("lets the lock owner publish", async () => {
+    const repo = { get: vi.fn(async () => lockedNow("publisher")), updateInternal: vi.fn(async () => ({})) };
+    const api = { post: vi.fn(async () => ({ slug: "s", created: true })) };
+    await expect(publishCard(repo as never, api as never, baseCard.id, "publisher")).resolves.toEqual({ slug: "s", created: true });
+  });
+  it("ignores an expired lock (older than 2 h)", async () => {
+    const stale = { ...web, card: { ...baseCard, lockedBy: "translator-1", lockedAt: new Date(Date.now() - 3 * 3600_000).toISOString() } };
+    const repo = { get: vi.fn(async () => stale), updateInternal: vi.fn(async () => ({})) };
+    const api = { post: vi.fn(async () => ({ slug: "s", created: true })) };
+    await expect(publishCard(repo as never, api as never, baseCard.id, "publisher")).resolves.toBeTruthy();
+  });
+});
+
 describe("publishCard in hold mode", () => {
   it("parks a translated card in ready and never calls the API", async () => {
     const repo = { get: vi.fn(async () => web), updateInternal: vi.fn(async () => ({})) };

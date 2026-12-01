@@ -1,5 +1,5 @@
 // parser/src/newsroom/publish.ts
-import type { CardFull, CardsRepo } from "./cards";
+import { isLockedByOther, type CardFull, type CardsRepo } from "./cards";
 import type { AgentApi } from "./agentApi";
 import { nextStatus } from "./card";
 
@@ -46,6 +46,7 @@ export function buildPostPayload({ card, sections }: CardFull): Record<string, u
 
 export async function publishCard(repo: Pick<CardsRepo, "get" | "updateInternal">, api: Pick<AgentApi, "post">, id: string, agent: string, opts: { publish: boolean } = { publish: true }) {
   const full = await repo.get(id);
+  if (isLockedByOther(full.card, agent)) throw new Error(`locked by ${full.card.lockedBy}`);
   try {
     nextStatus(full.card, "published");
   } catch {

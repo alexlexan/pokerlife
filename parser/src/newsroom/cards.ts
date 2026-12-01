@@ -5,7 +5,18 @@ import { Card, CardProps, Flow, Status, cardFromPage, cardPropsPatch, nextStatus
 import { validateCreate, validateUpdate } from "./validate";
 import { Sections, SectionKey, SECTION_ORDER, parseBody, renderSection, headingBlock, MediaItem } from "./body";
 
-export const LOCK_TTL_MS = 60 * 60 * 1000;
+/** Writers + photo can exceed an hour on one card. */
+export const LOCK_TTL_MS = 2 * 60 * 60 * 1000;
+
+type LockFields = Pick<Card, "lockedBy" | "lockedAt">;
+/** True when `card` holds a fresh lock (younger than LOCK_TTL_MS). */
+export function isLockFresh(card: LockFields, nowMs: number = Date.now()): boolean {
+  return !!card.lockedBy && !!card.lockedAt && nowMs - Date.parse(card.lockedAt) < LOCK_TTL_MS;
+}
+/** True when `card` holds a fresh lock taken by someone other than `agent`: writes by `agent` must be refused. */
+export function isLockedByOther(card: LockFields, agent: string, nowMs: number = Date.now()): boolean {
+  return isLockFresh(card, nowMs) && card.lockedBy !== agent;
+}
 
 export interface CardFull { card: Card; sections: Sections }
 export type CardInput = CardProps & { title: string; flow: Flow; status: Status } & Partial<Omit<Sections, "log">>;
@@ -29,7 +40,7 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
   const { http, dbId } = opts;
   const now = opts.now ?? (() => new Date());
 
-  const isLocked = (c: Card) => !!c.lockedBy && !!c.lockedAt && now().getTime() - Date.parse(c.lockedAt) < LOCK_TTL_MS;
+  const isLocked = (c: Card) => isLockFresh(c, now().getTime());
   const logLine = (agent: string, status: Status, note: string) =>
     `${now().toISOString()} · ${agent} · ${status} · ${note.replace(/\s+/g, " ").trim()}`;
 
@@ -158,7 +169,10 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
     },
 
     async update(id, patch, agent, note) {
-      return this.updateInternal(id, validateUpdate(patch), agent, note);
+      const valid = validateUpdate(patch); // invalid input fails before touching Notion
+      const current = await getCard(id);
+      if (isLockedByOther(current, agent, now().getTime())) throw new Error(`locked by ${current.lockedBy}`);
+      return this.updateInternal(id, valid, agent, note);
     },
 
     async claim(id, agent) {

@@ -102,7 +102,7 @@ describe("cards repo", () => {
     await expect(repo.update(id, { status: "approved" }, "x", "y")).rejects.toThrow("found → approved is not allowed");
   });
 
-  it("list hides cards locked within the last hour", async () => {
+  it("list hides freshly locked cards", async () => {
     const { http } = fakeNotion();
     const repo = createCardsRepo({ http, dbId: "db", now });
     const a = await repo.create({ title: "A", flow: "web", status: "found" }, "scout", "x");
@@ -221,5 +221,34 @@ describe("cards repo", () => {
     f.pages.get(a.id).properties.Status = { type: "select", select: { name: "Zzz" } };
     await repo.create({ title: "B", flow: "web", status: "found" }, "s", "x");
     expect((await repo.list({ status: "review" })).map((c) => c.title)).toEqual(["A"]);
+  });
+
+  it("update refuses a card locked by another agent", async () => {
+    const { http } = fakeNotion();
+    const repo = createCardsRepo({ http, dbId: "db", now });
+    const { id } = await repo.create({ title: "A", flow: "web", status: "found" }, "editor", "x");
+    await repo.claim(id, "writer-1");
+    await expect(repo.update(id, { status: "assigned" }, "writer-2", "x")).rejects.toThrow(/locked by writer-1/);
+    expect((await repo.get(id)).card.status).toBe("found");
+  });
+
+  it("update by the lock owner passes", async () => {
+    const { http } = fakeNotion();
+    const repo = createCardsRepo({ http, dbId: "db", now });
+    const { id } = await repo.create({ title: "A", flow: "web", status: "found" }, "editor", "x");
+    await repo.claim(id, "writer-1");
+    await expect(repo.update(id, { status: "assigned" }, "writer-1", "x")).resolves.toBeTruthy();
+  });
+
+  it("a lock stays fresh for 2 hours, then anyone may write", async () => {
+    const f = fakeNotion();
+    let t = now();
+    const repo = createCardsRepo({ http: f.http, dbId: "db", now: () => t });
+    const { id } = await repo.create({ title: "A", flow: "web", status: "found" }, "editor", "x");
+    await repo.claim(id, "writer-1");
+    t = new Date(now().getTime() + 90 * 60_000);
+    await expect(repo.update(id, { status: "assigned" }, "writer-2", "x")).rejects.toThrow(/locked by writer-1/);
+    t = new Date(now().getTime() + 121 * 60_000);
+    await expect(repo.update(id, { status: "assigned" }, "writer-2", "x")).resolves.toBeTruthy();
   });
 });
