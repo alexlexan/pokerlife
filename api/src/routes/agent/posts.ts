@@ -1,0 +1,190 @@
+// api/src/routes/agent/posts.ts
+import { Router } from "express";
+import { prisma } from "../../lib/prisma";
+import { asyncHandler } from "../../lib/asyncHandler";
+import { parsePostBody, PostRefs } from "../../lib/agentPost";
+import { postSlug } from "../../lib/slug";
+import { Prisma } from "../../generated/prisma/client";
+
+const router = Router();
+
+type Tx = Prisma.TransactionClient;
+
+/** Resolve slugs → ids. Unknown slugs are an error so agents never silently lose links. */
+async function resolveRefs(tx: Tx, refs: PostRefs) {
+  const missing: string[] = [];
+  const result: {
+    playerIds?: string[];
+    playerId?: string | null;
+    mediaSourceId?: string | null;
+    festivalId?: string | null;
+    eventId?: string | null;
+  } = {};
+
+  if (refs.playerSlugs !== undefined) {
+    const players = await tx.player.findMany({ where: { slug: { in: refs.playerSlugs } }, select: { id: true, slug: true } });
+    const found = new Map(players.map((p) => [p.slug, p.id]));
+    refs.playerSlugs.forEach((s) => { if (!found.has(s)) missing.push(`player:${s}`); });
+    result.playerIds = refs.playerSlugs.map((s) => found.get(s)).filter((id): id is string => !!id);
+  }
+  const one = async (
+    slug: string | null | undefined,
+    kind: string,
+    find: (slug: string) => Promise<{ id: string } | null>,
+  ): Promise<string | null | undefined> => {
+    if (slug === undefined) return undefined;
+    if (slug === null) return null;
+    const row = await find(slug);
+    if (!row) missing.push(`${kind}:${slug}`);
+    return row?.id ?? null;
+  };
+  result.playerId = await one(refs.mainPlayerSlug, "player", (slug) => tx.player.findUnique({ where: { slug }, select: { id: true } }));
+  result.mediaSourceId = await one(refs.mediaSourceSlug, "mediaSource", (slug) => tx.mediaSource.findUnique({ where: { slug }, select: { id: true } }));
+  result.festivalId = await one(refs.festivalSlug, "festival", (slug) => tx.festival.findUnique({ where: { slug }, select: { id: true } }));
+  result.eventId = await one(refs.eventSlug, "event", (slug) => tx.event.findUnique({ where: { slug }, select: { id: true } }));
+  return { missing, ...result };
+}
+
+function relationData(r: Awaited<ReturnType<typeof resolveRefs>>) {
+  const d: Record<string, unknown> = {};
+  if (r.playerId !== undefined) d.playerId = r.playerId;
+  if (r.mediaSourceId !== undefined) d.mediaSourceId = r.mediaSourceId;
+  if (r.festivalId !== undefined) d.festivalId = r.festivalId;
+  if (r.eventId !== undefined) d.eventId = r.eventId;
+  return d;
+}
+
+async function setPlayers(tx: Tx, postId: string, playerIds: string[] | undefined) {
+  if (playerIds === undefined) return;
+  await tx.postPlayer.deleteMany({ where: { postId } });
+  if (playerIds.length) {
+    await tx.postPlayer.createMany({ data: playerIds.map((playerId) => ({ postId, playerId })), skipDuplicates: true });
+  }
+}
+
+const fullInclude = {
+  players: { select: { player: { select: { slug: true } } } },
+  player: { select: { slug: true } },
+  mediaSource: { select: { slug: true } },
+  festival: { select: { slug: true } },
+  event: { select: { slug: true } },
+} as const;
+
+// POST /agent/posts — publish or republish (upsert by notionPageId; legacy TG posts matched by TG slug)
+router.post("/posts", asyncHandler(async (req, res) => {
+  const parsed = parsePostBody(req.body ?? {}, "create");
+  if ("error" in parsed) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+  const { data, refs, date, tg } = parsed;
+  const notionPageId = data.notionPageId as string;
+  const origin = (data.origin as string | undefined) ?? "TG";
+
+  const result = await prisma.$transaction(async (tx) => {
+    const resolved = await resolveRefs(tx, refs);
+    if (resolved.missing.length) return { error: `unknown: ${resolved.missing.join(", ")}` };
+
+    const tgSlug = tg ? `tg-${tg.tgChannelId}-${tg.tgMessageId}` : null;
+    const existing =
+      (await tx.post.findFirst({ where: { notionPageId }, select: { id: true, slug: true } })) ??
+      (tgSlug ? await tx.post.findUnique({ where: { slug: tgSlug }, select: { id: true, slug: true } }) : null);
+
+    const scalar = { ...data, published: (data.published as boolean | undefined) ?? true, ...relationData(resolved) };
+    if (existing) {
+      const post = await tx.post.update({ where: { id: existing.id }, data: scalar, select: { id: true, slug: true } });
+      await setPlayers(tx, post.id, resolved.playerIds);
+      return { post, created: false };
+    }
+
+    const slug = tgSlug ?? postSlug((data.title as string) ?? "", notionPageId);
+    const post = await tx.post.create({
+      data: {
+        ...scalar,
+        slug,
+        origin: origin as "TG" | "WEB" | "DATA",
+        category: (data.category as never) ?? "LIFE",
+        ...(tg ?? {}),
+        ...(date ? { createdAt: date } : {}),
+      } as Prisma.PostUncheckedCreateInput,
+      select: { id: true, slug: true },
+    });
+    await setPlayers(tx, post.id, resolved.playerIds);
+    return { post, created: true };
+  });
+
+  if ("error" in result) {
+    res.status(400).json({ error: result.error });
+    return;
+  }
+  res.status(result.created ? 201 : 200).json({ id: result.post.id, slug: result.post.slug, created: result.created });
+}));
+
+// PATCH /agent/posts/:slug — partial edit; published:false hides the post
+router.patch("/posts/:slug", asyncHandler(async (req, res) => {
+  const parsed = parsePostBody(req.body ?? {}, "update");
+  if ("error" in parsed) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+  const slug = req.params.slug as string;
+  const result = await prisma.$transaction(async (tx) => {
+    const existing = await tx.post.findUnique({ where: { slug }, select: { id: true } });
+    if (!existing) return { status: 404 as const, error: "Post not found" };
+    const resolved = await resolveRefs(tx, parsed.refs);
+    if (resolved.missing.length) return { status: 400 as const, error: `unknown: ${resolved.missing.join(", ")}` };
+    const { notionPageId: _ignored, ...data } = parsed.data;
+    await tx.post.update({ where: { id: existing.id }, data: { ...data, ...relationData(resolved) } });
+    await setPlayers(tx, existing.id, resolved.playerIds);
+    return { status: 200 as const };
+  });
+  if (result.status !== 200) {
+    res.status(result.status).json({ error: result.error });
+    return;
+  }
+  res.json({ slug, ok: true });
+}));
+
+// GET /agent/posts/:slug — full post including hidden ones
+router.get("/posts/:slug", asyncHandler(async (req, res) => {
+  const post = await prisma.post.findUnique({ where: { slug: req.params.slug as string }, include: fullInclude });
+  if (!post) {
+    res.status(404).json({ error: "Post not found" });
+    return;
+  }
+  const { players, player, mediaSource, festival, event, ...rest } = post;
+  res.json({
+    ...rest,
+    playerSlugs: players.map((p) => p.player.slug),
+    mainPlayerSlug: player?.slug ?? null,
+    mediaSourceSlug: mediaSource?.slug ?? null,
+    festivalSlug: festival?.slug ?? null,
+    eventSlug: event?.slug ?? null,
+  });
+}));
+
+// GET /agent/recent?hours=72 — compact list of published posts for duplicate checks
+router.get("/recent", asyncHandler(async (req, res) => {
+  const hours = Math.max(1, Math.min(parseInt(String(req.query.hours ?? "72"), 10) || 72, 24 * 30));
+  const since = new Date(Date.now() - hours * 3600_000);
+  const posts = await prisma.post.findMany({
+    where: { published: true, createdAt: { gte: since } },
+    orderBy: { createdAt: "desc" },
+    select: {
+      slug: true, origin: true, title: true, text: true, sourceUrls: true, createdAt: true,
+      players: { select: { player: { select: { slug: true } } } },
+      player: { select: { slug: true } },
+    },
+  });
+  res.json(posts.map((p) => ({
+    slug: p.slug,
+    origin: p.origin,
+    title: p.title,
+    excerpt: (p.text ?? "").slice(0, 200),
+    sourceUrls: p.sourceUrls,
+    playerSlugs: [...new Set([...p.players.map((x) => x.player.slug), ...(p.player ? [p.player.slug] : [])])],
+    createdAt: p.createdAt,
+  })));
+}));
+
+export default router;
