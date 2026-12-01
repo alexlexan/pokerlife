@@ -129,7 +129,9 @@
     "showAllEvents": "Показать все {count, plural, one {# турнир} few {# турнира} many {# турниров} other {# турнира}}",
     "dateTbd": "Дата уточняется",
     "entriesCount": "{count, plural, one {# вход} few {# входа} many {# входов} other {# входа}}",
-    "noScheduleYet": "Расписание серии ещё не загружено."
+    "noScheduleYet": "Расписание серии ещё не загружено.",
+    "dayFlight": "День {flight}",
+    "finalDay": "Финальный день"
   },
   "streams": {
     "title": "Стримы",

@@ -15,7 +15,7 @@ import { Countdown } from "@/components/events/countdown";
 import { PostCard } from "@/components/feed/post-card";
 import { PostModal } from "@/components/feed/post-modal";
 import {
-  formatCount, formatDateRange, formatEventTime, formatMoney, groupEventsByDay, groupResultsByEvent, mainEventIds,
+  eventBaseName, eventFlight, formatCount, formatDateRange, formatEventTime, formatMoney, groupEventsByDay, groupResultsByEvent, mainEventIds,
   slugGradient, utcOffsetLabel,
 } from "@/lib/derive";
 import { PAGE } from "@/lib/ui";
@@ -28,6 +28,8 @@ const COLLAPSED_DAYS = 4;
 const COLLAPSE_FROM = 20;
 
 const pick = (o: { nameEn: string; nameRu: string | null }, locale: string) => (locale === "ru" && o.nameRu) || o.nameEn;
+/** Tournament name for display: without the day/flight tail that sources glue to it. */
+const eventName = (e: FestivalEvent, locale: string) => eventBaseName(pick(e, locale));
 const intlLocale = (locale: string) => (locale === "ru" ? "ru-RU" : "en-US");
 
 export function FestivalView({ festival }: { festival: FestivalDetail }) {
@@ -253,7 +255,8 @@ function TournamentRow({
   const cur = e.currency ?? currency;
   const live = e.status === "ONGOING";
   const done = e.status === "FINISHED";
-  const sub = [e.gameType, e.flight && `${t("flight")} ${e.flight}`, e.reEntry != null && (e.reEntry ? t("reEntry") : t("noReEntry"))]
+  const flight = eventFlight(e);
+  const sub = [e.gameType, flight && (flight === "final" ? t("finalDay") : /^\d/.test(flight) ? t("dayFlight", { flight }) : flight), e.reEntry != null && (e.reEntry ? t("reEntry") : t("noReEntry"))]
     .filter(Boolean)
     .join(" · ");
 
@@ -271,7 +274,7 @@ function TournamentRow({
       </span>
       <div className="min-w-0">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-sm font-semibold md:text-[15px]">{pick(e, locale)}</span>
+          <span className="truncate text-sm font-semibold md:text-[15px]">{eventName(e, locale)}</span>
           {main && (
             <span className="hidden shrink-0 rounded-full bg-brand/16 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-brand sm:inline">
               {t("mainBadge")}
@@ -310,7 +313,10 @@ function TournamentRow({
 function MainEvents({ events, currency, locale, tz }: { events: FestivalEvent[]; currency: string; locale: string; tz: string }) {
   const t = useTranslations("events");
   const byName = new Map<string, FestivalEvent[]>();
-  for (const e of events) byName.set(e.nameEn, [...(byName.get(e.nameEn) ?? []), e]);
+  for (const e of events) {
+    const key = eventBaseName(e.nameEn).replace(/\s*\d+-max$/i, "");
+    byName.set(key, [...(byName.get(key) ?? []), e]);
+  }
   const rows = [...byName.values()].slice(0, 5);
   if (rows.length === 0) return null;
 
@@ -328,7 +334,7 @@ function MainEvents({ events, currency, locale, tz }: { events: FestivalEvent[];
           return (
             <li key={first.id} className="flex items-baseline justify-between gap-3">
               <div className="min-w-0">
-                <div className="truncate text-sm font-semibold">{pick(first, locale)}</div>
+                <div className="truncate text-sm font-semibold">{eventBaseName(pick(first, locale)).replace(/\s*\d+-max$/i, "")}</div>
                 <div className="mt-0.5 text-xs text-muted-foreground">{from === to ? from : `${from} – ${to}`}</div>
               </div>
               <div className="shrink-0 text-right">
@@ -368,7 +374,7 @@ function ResultCard({ event, items, locale, tz }: { event: FestivalEvent; items:
       <div className="flex items-start justify-between gap-4 px-4 pb-3 pt-4 md:px-5">
         <div className="min-w-0">
           {eyebrow && <span className="eyebrow">{eyebrow}</span>}
-          <h2 className="mt-1.5 text-base md:text-lg">{pick(event, locale)}</h2>
+          <h2 className="mt-1.5 text-base md:text-lg">{eventName(event, locale)}</h2>
         </div>
         {(event.prizePool != null || event.entries != null) && (
           <div className="shrink-0 text-right">

@@ -138,13 +138,35 @@ export function utcOffsetLabel(timeZone: string, at: Date = new Date()): string 
   return label === "UTC" ? "UTC+0" : label;
 }
 
-const MAIN_EVENT_RE = /main event|high\s?rollers?|super high|championship$/i;
+// "(Day 1A)", "(Final Day)", "- Your Stack ➡ (Day 1A Or 1B)" — day/flight info that sources glue to the name
+const FLIGHT_TAIL_RE = /\s*(?:[-–—]\s*your stack\b.*|\((?:day|stage)\s+[^)]*\)|\(final day\)|\((?:day\s+)?\d+[a-z]?\))\s*$/i;
 
-/** Main events of a schedule: named so (Main Event, High Roller…) or among the three biggest guarantees. */
+/** Tournament name without the glued day/flight tail: "RPT Main Event (Day 1A) 9-Max" → "RPT Main Event 9-Max". */
+export function eventBaseName(name: string): string {
+  let n = name.replace(/\s*\((?:day|stage)\s+[^)]*\)|\s*\(final day\)/gi, "").replace(/\s*[-–—]\s*your stack\b.*$/i, "");
+  while (FLIGHT_TAIL_RE.test(n)) n = n.replace(FLIGHT_TAIL_RE, "");
+  return n.replace(/\s{2,}/g, " ").trim() || name;
+}
+
+/** Flight for display: "Day 1A" / "1A" → "1A", "Final Day" / "Final" → "final"; null when unknown. */
+export function eventFlight(e: { nameEn: string; flight: string | null }): string | null {
+  const raw = e.flight ?? e.nameEn.match(/\((?:day\s+)?(\d+[a-z]?|final day)[^)]*\)/i)?.[1] ?? null;
+  if (!raw) return null;
+  if (/final/i.test(raw)) return "final";
+  return raw.replace(/^day\s*/i, "").trim() || null;
+}
+
+const MAIN_EVENT_RE = /\bmain event\b|high\s?rollers?\b|super high/i;
+const NOT_MAIN_RE = /satellite|ticket to|\bmini\b|mega sat|qualifier/i;
+
+/** Main events of a schedule: Main Event / High Roller (not satellites or minis) or the biggest guarantee. */
 export function mainEventIds<T extends { id: string; nameEn: string; guarantee: number | null }>(events: T[]): Set<string> {
-  const top = [...new Set(events.map((e) => e.guarantee).filter((g): g is number => g != null))].sort((a, b) => b - a).slice(0, 3);
-  const floor = top.length ? top[top.length - 1] : Infinity;
-  return new Set(events.filter((e) => MAIN_EVENT_RE.test(e.nameEn) || (e.guarantee != null && e.guarantee >= floor)).map((e) => e.id));
+  const top = Math.max(-Infinity, ...events.map((e) => e.guarantee ?? -Infinity));
+  return new Set(
+    events
+      .filter((e) => !NOT_MAIN_RE.test(e.nameEn) && (MAIN_EVENT_RE.test(e.nameEn) || (e.guarantee != null && e.guarantee === top)))
+      .map((e) => e.id),
+  );
 }
 
 export function festivalMinBuyIn(f: Festival): { amount: number; currency: string } | null {

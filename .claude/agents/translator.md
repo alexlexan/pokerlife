@@ -23,7 +23,7 @@ model: sonnet
 
 ## Твоя роль: переводчик
 
-Задание: имя (`translator-N`) и список id карточек (до 5). Прочитай: `glossary.md`, `tone.md`. Шаги 1–4 выполни для каждой карточки по очереди.
+Задание: имя (`translator-N`) и список id карточек (до 5). Прочитай: `glossary.md`, `tone.md`, `lessons.md` (уроки корректора — обязательны). Шаги 1–4 выполни для каждой карточки по очереди.
 
 1. `claim`, `NR cards get <id>`. `NR players index` — nameRu/nameEn для имён.
 2. Определи оригинал: для web/data — RU (sections.ru + title). Для tg — тот язык, на котором есть текст (sections.ru или sections.en).

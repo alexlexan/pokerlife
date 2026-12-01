@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   rankByEarnings, monthPlayer, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl,
   nextFestival, countdownParts, earningsByYear, finalTables, bestResult,
-  groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds,
+  groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
   postTitleAndExcerpt, postHeadline, sourceHost, postText, postSourceName, formatMoney, formatCount, formatDateRange, isNavActive, relativeTime,
 } from "./derive";
 import type { Player, Stream, Festival, PlayerResult, TournamentEvent } from "@/types/api";
@@ -313,12 +313,28 @@ describe("utcOffsetLabel", () => {
 });
 
 describe("mainEventIds", () => {
-  it("takes named main events and the three biggest guarantees", () => {
+  it("takes Main Event / High Rollers and the biggest guarantee, never satellites or minis", () => {
     const ev = (id: string, nameEn: string, guarantee: number | null) => ({ id, nameEn, guarantee });
     const ids = mainEventIds([
-      ev("a", "RPT Main Event", 10), ev("b", "Turbo", 500), ev("c", "PKO", 400), ev("d", "Mystery", 300),
-      ev("e", "Deepstack", 100), ev("f", "Highrollers Battle", null),
+      ev("a", "RPT Main Event (Day 1A) 9-Max", 240000), ev("b", "Belarus Knockout Championship PKO (Day 1A)", 100000),
+      ev("c", "Highrollers Battle By Pokerdom (Day 1)", 110000), ev("d", "Satellite To Highrollers Battle (Day 1)", null),
+      ev("e", "Mini Main Event PKO", 30000), ev("f", "Super Highrollers Cup (Final Day)", 70000), ev("g", "Big One", 300000),
     ]);
-    expect([...ids].sort()).toEqual(["a", "b", "c", "d", "f"]);
+    expect([...ids].sort()).toEqual(["a", "c", "f", "g"]);
+  });
+});
+
+describe("eventBaseName / eventFlight", () => {
+  it("strips glued flights", () => {
+    expect(eventBaseName("RPT Main Event (Day 1A) 9-Max")).toBe("RPT Main Event 9-Max");
+    expect(eventBaseName("RPT Main Event (Stage 1A) - Your Stack ➡ (Day 1A)")).toBe("RPT Main Event");
+    expect(eventBaseName("Belarus Knockout Championship (Final Day)")).toBe("Belarus Knockout Championship");
+    expect(eventBaseName("Ofc Pineapple (Progressive 3-Max)")).toBe("Ofc Pineapple (Progressive 3-Max)");
+  });
+  it("reads the flight", () => {
+    expect(eventFlight({ nameEn: "X (Day 1A)", flight: "Day 1A" })).toBe("1A");
+    expect(eventFlight({ nameEn: "X (Final Day)", flight: null })).toBe("final");
+    expect(eventFlight({ nameEn: "X", flight: "1B" })).toBe("1B");
+    expect(eventFlight({ nameEn: "X", flight: null })).toBe(null);
   });
 });
