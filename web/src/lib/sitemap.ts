@@ -39,8 +39,18 @@ export async function sitemapFetch<T>(path: string, revalidate: number): Promise
   }
 }
 
+/**
+ * Like sitemapFetch, but an unreachable API is an error, not an empty list: the sitemap route answers 500 and the
+ * crawler retries later, instead of being told the site has no pages. The response itself is still data-cached.
+ */
+export async function sitemapFetchOrThrow<T>(path: string, revalidate: number): Promise<T> {
+  const data = await sitemapFetch<T>(path, revalidate);
+  if (data === null) throw new Error(`sitemap: API unavailable for ${path}`);
+  return data;
+}
+
 /** Chunk table of all published posts; cached for an hour (the sitemap chunks and the index share it). */
-export const chunkIndex = () => sitemapFetch<SitemapChunk[]>("/posts/sitemap?index=1", 3600);
+export const chunkIndex = () => sitemapFetchOrThrow<SitemapChunk[]>("/posts/sitemap?index=1", 3600);
 
 const XML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };
 export const xmlEscape = (s: string) => s.replace(/[&<>"']/g, (c) => XML_ESCAPES[c]);

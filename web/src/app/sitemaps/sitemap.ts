@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 import {
   SITEMAP_CHUNK,
   chunkIndex,
   pagesEntries,
   parsePostsId,
   postEntries,
-  sitemapFetch,
+  sitemapFetchOrThrow,
   sitemapIds,
   type SitemapFestival,
   type SitemapPlayer,
@@ -13,29 +14,32 @@ import {
 } from "@/lib/sitemap";
 
 // /sitemaps/sitemap/<id>.xml — `pages` and a fixed range `posts-0` … `posts-19` (ids are fixed at build
-// time; a chunk beyond the data is an empty urlset). Listed by /sitemap.xml; rebuilt at most once an hour.
-export const revalidate = 3600;
+// time; a chunk beyond the data is an empty urlset). Listed by /sitemap.xml.
+// Rendered per request (never prerendered at build, when the API may be unreachable); the API responses are
+// data-cached for an hour, so this costs the API at most one call per sitemap per hour.
+const revalidate = 3600;
 
 export async function generateSitemaps() {
   return sitemapIds().map((id) => ({ id }));
 }
 
 export default async function sitemap(props: { id: Promise<string> }): Promise<MetadataRoute.Sitemap> {
+  await connection();
   const id = await props.id;
   if (id === "pages") {
     const [players, festivals] = await Promise.all([
-      sitemapFetch<SitemapPlayer[]>("/players/sitemap", revalidate),
-      sitemapFetch<SitemapFestival[]>("/festivals/sitemap", revalidate),
+      sitemapFetchOrThrow<SitemapPlayer[]>("/players/sitemap", revalidate),
+      sitemapFetchOrThrow<SitemapFestival[]>("/festivals/sitemap", revalidate),
     ]);
-    return pagesEntries(players ?? [], festivals ?? []);
+    return pagesEntries(players, festivals);
   }
   const k = parsePostsId(id);
   if (k === null) return [];
   // Same URL as /sitemap.xml's call → shared through Next's data cache.
-  const start = (await chunkIndex())?.[k];
+  const start = (await chunkIndex())[k];
   // Chunk 0 starts at the beginning; a later one exists only while the index lists it.
   if (k > 0 && !start) return [];
   const cursor = start?.cursor ? `&cursor=${encodeURIComponent(start.cursor)}` : "";
-  const rows = (await sitemapFetch<SitemapPost[]>(`/posts/sitemap?limit=${SITEMAP_CHUNK}${cursor}`, revalidate)) ?? [];
+  const rows = await sitemapFetchOrThrow<SitemapPost[]>(`/posts/sitemap?limit=${SITEMAP_CHUNK}${cursor}`, revalidate);
   return rows.flatMap(postEntries);
 }
