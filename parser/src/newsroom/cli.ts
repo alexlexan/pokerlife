@@ -8,6 +8,7 @@ import { notionHttpFromEnv } from "./notion/http";
 import { cardsRepoFromEnv } from "./cards";
 import { publishCard } from "./publish";
 import { loadConfig } from "./config";
+import { mergeSeen } from "./seen";
 import { setupNotion, cleanupNotion } from "./admin";
 import { buildDigest, writeDigest } from "./digest";
 import { uploadFromUrl, generateImage } from "./media";
@@ -45,6 +46,8 @@ media add --json '{url, sourceUrl?, credit?, kind?, playerSlug?, festivalSlug?, 
 recent [--hours N]
 config show
 state get|set <key> [--value V]
+scout seen <site>
+scout mark <site> --urls URL1,URL2
 notion setup
 notion cleanup [--dry-run] [--yes]
 notion digest [--extra-file PATH]`;
@@ -55,6 +58,17 @@ function need(flags: Record<string, string | true>, name: string): string {
   return v;
 }
 const enc = encodeURIComponent;
+
+async function readSeen(api: ReturnType<typeof agentApiFromEnv>, site: string): Promise<string[]> {
+  try {
+    const r = await api.get<{ value: string }>(`/agent/state/${enc(`scout:${site}`)}`);
+    const v = JSON.parse(r.value);
+    return Array.isArray(v) ? v : [];
+  } catch (e: any) {
+    if (e?.status === 404) return [];
+    throw e;
+  }
+}
 
 async function main() {
   const { cmd, positional, flags } = parseArgs(process.argv.slice(2));
@@ -131,6 +145,16 @@ async function main() {
     case "recent": return api().get(`/agent/recent?hours=${enc(String(flags.hours ?? "72"))}`);
     case "state get": return api().get(`/agent/state/${enc(pos())}`);
     case "state set": return api().put(`/agent/state/${enc(pos())}`, { value: need(flags, "value") });
+
+    case "scout seen": return readSeen(api(), needPos(positional, 0, "<site>"));
+    case "scout mark": {
+      const site = needPos(positional, 0, "<site>");
+      const urls = need(flags, "urls").split(",").map((s) => s.trim()).filter(Boolean);
+      const current = await readSeen(api(), site);
+      const next = mergeSeen(current, urls);
+      await api().put(`/agent/state/${enc(`scout:${site}`)}`, { value: JSON.stringify(next) });
+      return { site, added: next.length - current.length, total: next.length };
+    }
 
     case "notion setup": {
       const dbId = process.env.NOTION_DATABASE_ID;
