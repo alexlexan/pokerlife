@@ -217,3 +217,43 @@ export function parseStreamBody(body: Record<string, unknown>, mode: "create" | 
   if (d.festivalSlug !== undefined) out.festivalSlug = d.festivalSlug;
   return out;
 }
+
+// ─── Public API ─────────────────────────────────────────────────────────────
+
+const KIND_ORDER: Record<StreamKindName, number> = { TOURNAMENT: 0, PLAYER: 1, STREAMER: 2 };
+
+/** List order: live first, then TOURNAMENT > PLAYER > STREAMER, then viewers desc, then name. */
+export function compareStreams(
+  a: { isLive: boolean; kind: StreamKindName; viewerCount: number | null; channelName: string },
+  b: { isLive: boolean; kind: StreamKindName; viewerCount: number | null; channelName: string },
+): number {
+  return Number(b.isLive) - Number(a.isLive)
+    || KIND_ORDER[a.kind] - KIND_ORDER[b.kind]
+    || (b.viewerCount ?? -1) - (a.viewerCount ?? -1)
+    || a.channelName.localeCompare(b.channelName);
+}
+
+/** `?live=true|false`; anything else = no filter. */
+export function parseLiveFilter(raw: unknown): boolean | undefined {
+  return raw === "true" ? true : raw === "false" ? false : undefined;
+}
+
+/** What the stream page's sidebar is about: the series if linked, else the player. */
+export function relatedTarget(s: { festivalId: string | null; playerId: string | null }): { festivalId: string } | { playerId: string } | null {
+  if (s.festivalId) return { festivalId: s.festivalId };
+  if (s.playerId) return { playerId: s.playerId };
+  return null;
+}
+
+/** Other live streams, in list order. */
+export function alsoLive<T extends { slug: string; isLive: boolean }>(sorted: T[], slug: string, max = 4): T[] {
+  return sorted.filter((s) => s.isLive && s.slug !== slug).slice(0, max);
+}
+
+/** Columns of a public stream (list item / page). */
+export const publicStreamSelect = {
+  slug: true, kind: true, platform: true, channelId: true, handle: true, channelName: true, avatarUrl: true, lang: true,
+  isLive: true, title: true, viewerCount: true, thumbnailUrl: true, videoId: true, startedAt: true,
+  player: { select: { slug: true, nameEn: true, nameRu: true, photoUrl: true, flagEmoji: true } },
+  festival: { select: { slug: true, nameEn: true, nameRu: true, coverUrl: true } },
+} as const;

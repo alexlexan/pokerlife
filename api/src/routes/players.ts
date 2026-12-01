@@ -137,7 +137,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
         where: { OR: [{ date: { gte: since } }, { date: null }] },
         orderBy: [{ date: { sort: "desc", nulls: "last" } }, { id: "desc" }],
       },
-      streams: true,
+      streams: { where: { active: true } },
       _count: { select: { subscriptions: true } },
     },
   });
