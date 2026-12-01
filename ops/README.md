@@ -83,12 +83,26 @@ raises an alert.
 Проверка перед первым ночным запуском: прогнать `./ops/run-newsroom.sh --force` днём и поискать в логе
 отказы в разрешениях.
 
+## Узкий токен корректора (необязательно)
+
+`AGENT_SECRET` даёт CLI полный доступ к `/agent/*`. Для корректора есть узкий токен `AGENT_EDIT_SECRET`
+(защита в глубину): API пускает с ним только `GET /agent/posts*`, `GET /agent/recent`, `GET /agent/players`,
+`PATCH /agent/posts/:slug/edit` и `GET/PUT /agent/state/` для ключей `scout:proofread` и `newsroom:lessons-log`;
+всё остальное — 403 `forbidden`.
+
+- Значение — в серверный `.env` (api) и в `parser/.env` на Mac. Пусто = роль выключена.
+- CLI берёт его, только когда в окружении `NEWSROOM_ROLE=editor` (иначе `AGENT_SECRET`; без `AGENT_EDIT_SECRET`
+  тоже `AGENT_SECRET`). Оркестратор задаёт это только для прогона корректора — в тексте задачи агенту:
+  команды вида `NEWSROOM_ROLE=editor npm run -s newsroom -- …`. Проверить, что такой префикс проходит
+  allow-list в `.claude/settings.json` (иначе добавить соответствующее правило).
+
 ## Перед первым деплоем
 
 - [ ] Сменить секреты (новые случайные значения в серверном `.env`, например `openssl rand -hex 32`):
       `SYNC_SECRET`, `NEXTAUTH_SECRET`, `AGENT_SECRET`; `TELEGRAM_API_HASH` — перевыпустить на my.telegram.org.
 - [ ] Серверный `.env`: `API_JWT_SECRET` — отдельный случайный секрет токена web → API (api и web берут одно
       значение из `.env`). Без него API работает на `NEXTAUTH_SECRET` и пишет предупреждение в лог при старте.
+- [ ] (Необязательно) `AGENT_EDIT_SECRET` — узкий токен корректора, см. раздел выше.
       Те же `SYNC_SECRET`/`AGENT_SECRET` прописать в `parser/.env` на Mac, с которого идут запуски редакции.
 - [ ] Серверный `.env`: S3 — европейский бакет и новые ключи (`S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`,
       `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PUBLIC_URL`); `API_INTERNAL_URL=http://api:4000`; `AGENT_SECRET`.

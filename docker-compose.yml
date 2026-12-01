@@ -56,6 +56,8 @@ services:
       FRONTEND_URL: ${FRONTEND_URL}
       SYNC_SECRET: ${SYNC_SECRET}
       AGENT_SECRET: ${AGENT_SECRET}
+      # Optional proofreader-only agent token (see .env.example); empty = disabled
+      AGENT_EDIT_SECRET: ${AGENT_EDIT_SECRET:-}
       # Optional (see .env.example): empty = the code defaults
       MEDIA_HOSTS: ${MEDIA_HOSTS:-}
       SITEMAP_CHUNK: ${SITEMAP_CHUNK:-}

@@ -1,9 +1,9 @@
 // api/src/middleware/agentSecret.test.ts
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { requireAgentSecret } from "./agentSecret";
+import { requireAgentSecret, editorMayAccess } from "./agentSecret";
 
-function run(header: string | undefined) {
-  const req = { headers: header === undefined ? {} : { "x-agent-secret": header } } as never;
+function run(header: string | undefined, method = "GET", path = "/players") {
+  const req = { method, path, headers: header === undefined ? {} : { "x-agent-secret": header } } as never;
   const res = { status: vi.fn().mockReturnThis(), json: vi.fn() };
   const next = vi.fn();
   requireAgentSecret(req, res as never, next);
@@ -14,6 +14,7 @@ describe("requireAgentSecret", () => {
   beforeEach(() => {
     process.env.AGENT_SECRET = "agent-secret-123";
     process.env.SYNC_SECRET = "sync-secret-456";
+    delete process.env.AGENT_EDIT_SECRET;
   });
 
   it("passes with the agent secret", () => {
@@ -47,4 +48,62 @@ describe("requireAgentSecret", () => {
     expect(next).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(401);
   });
+});
+
+describe("AGENT_EDIT_SECRET (editor role)", () => {
+  beforeEach(() => {
+    process.env.AGENT_SECRET = "agent-secret-123";
+    process.env.AGENT_EDIT_SECRET = "edit-secret-789";
+  });
+
+  it("passes the editor on its routes", () => {
+    const { next } = run("edit-secret-789", "PATCH", "/posts/some-slug/edit");
+    expect(next).toHaveBeenCalledOnce();
+  });
+
+  it("is 403 forbidden outside the editor routes", () => {
+    const { next, res } = run("edit-secret-789", "POST", "/players");
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.json).toHaveBeenCalledWith({ error: "forbidden", message: expect.any(String) });
+  });
+
+  it("the full secret still reaches everything", () => {
+    const { next } = run("agent-secret-123", "POST", "/players/merge");
+    expect(next).toHaveBeenCalledOnce();
+  });
+
+  it("an unset AGENT_EDIT_SECRET grants nothing", () => {
+    delete process.env.AGENT_EDIT_SECRET;
+    const { next, res } = run("", "GET", "/players");
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+  });
+});
+
+describe("editorMayAccess", () => {
+  it.each([
+    ["GET", "/posts"],
+    ["GET", "/posts/abc"],
+    ["GET", "/recent"],
+    ["PATCH", "/posts/abc/edit"],
+    ["GET", "/state/scout%3Aproofread"],
+    ["PUT", "/state/scout:proofread"],
+    ["GET", "/state/newsroom%3Alessons-log"],
+    ["PUT", "/state/newsroom%3Alessons-log"],
+    ["GET", "/players"],
+  ])("allows %s %s", (m, p) => expect(editorMayAccess(m, p)).toBe(true));
+
+  it.each([
+    ["PATCH", "/posts/abc"],
+    ["POST", "/posts"],
+    ["GET", "/state/scout%3Apokernews"],
+    ["PUT", "/state/tg%3Achannel"],
+    ["PUT", "/state/newsroom%3Alast-run"],
+    ["POST", "/players"],
+    ["GET", "/players/abc"],
+    ["POST", "/channels"],
+    ["DELETE", "/streams/x"],
+    ["GET", "/state/%E0%A4%A"],
+  ])("denies %s %s", (m, p) => expect(editorMayAccess(m, p)).toBe(false));
 });

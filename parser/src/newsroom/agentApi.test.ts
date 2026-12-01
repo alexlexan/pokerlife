@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { createAgentApi, ApiError } from "./agentApi";
+import { createAgentApi, ApiError, agentSecretFromEnv } from "./agentApi";
 
 function fakeFetch(status: number, body: unknown) {
   return vi.fn(async () => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } }));
@@ -52,5 +52,23 @@ describe("createAgentApi", () => {
   it("stringifies a non-string error field", async () => {
     const api = createAgentApi({ baseUrl: "http://api", secret: "s", fetchImpl: fakeFetch(400, { error: { code: 1 } }) });
     await expect(api.get("/x")).rejects.toEqual(new ApiError(400, '{"code":1}'));
+  });
+});
+
+describe("agentSecretFromEnv", () => {
+  it("uses AGENT_SECRET by default", () => {
+    expect(agentSecretFromEnv({ AGENT_SECRET: "full", AGENT_EDIT_SECRET: "edit" })).toBe("full");
+  });
+
+  it("uses AGENT_EDIT_SECRET for NEWSROOM_ROLE=editor when it is set", () => {
+    expect(agentSecretFromEnv({ AGENT_SECRET: "full", AGENT_EDIT_SECRET: "edit", NEWSROOM_ROLE: "editor" })).toBe("edit");
+  });
+
+  it("falls back to AGENT_SECRET for the editor role without AGENT_EDIT_SECRET", () => {
+    expect(agentSecretFromEnv({ AGENT_SECRET: "full", NEWSROOM_ROLE: "editor" })).toBe("full");
+  });
+
+  it("is empty when nothing is configured", () => {
+    expect(agentSecretFromEnv({})).toBe("");
   });
 });
