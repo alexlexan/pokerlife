@@ -91,10 +91,13 @@ async function pollTelegram(): Promise<void> {
           });
         }
 
+        // save the position after every message (oldest first): a crash on message N must not recreate 1…N-1
         const msgId = Number(msg.id);
-        if (!Number.isNaN(msgId) && msgId > lastId) lastId = msgId;
+        if (!Number.isNaN(msgId) && msgId > lastId) {
+          lastId = msgId;
+          await setConfig(key, String(lastId));
+        }
       }
-      if (lastId > minId) await setConfig(key, String(lastId));
     } catch (err) {
       console.error(`[tg] Error processing @${username}:`, err);
     }

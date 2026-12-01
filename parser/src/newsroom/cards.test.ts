@@ -46,7 +46,12 @@ function fakeNotion() {
       m = path.match(/^\/databases\/(.+)\/query$/);
       if (m) {
         const status = body.filter?.and?.find((f: any) => f.property === "Status")?.select?.equals;
-        const results = [...pages.values()].filter((pg) => !pg.archived && (!status || pg.properties.Status?.select?.name === status));
+        const sourceIn: string[] | undefined = body.filter?.or
+          ?.filter((f: any) => f.property === "Source")
+          .map((f: any) => f.url.equals);
+        const results = [...pages.values()].filter((pg) => !pg.archived
+          && (!status || pg.properties.Status?.select?.name === status)
+          && (!sourceIn || sourceIn.includes(pg.properties.Source?.url)));
         return { results, has_more: false, next_cursor: null };
       }
       throw new Error(`unexpected ${method} ${path}`);
@@ -250,5 +255,33 @@ describe("cards repo", () => {
     await expect(repo.update(id, { status: "assigned" }, "writer-2", "x")).rejects.toThrow(/locked by writer-1/);
     t = new Date(now().getTime() + 121 * 60_000);
     await expect(repo.update(id, { status: "assigned" }, "writer-2", "x")).resolves.toBeTruthy();
+  });
+
+  it("create returns the existing card when one with the same source exists", async () => {
+    const f = fakeNotion();
+    const repo = createCardsRepo({ http: f.http, dbId: "db", now });
+    const first = await repo.create({ title: "x", flow: "web", status: "found", source: "https://site.com/a" }, "scout-a", "n");
+    f.calls.length = 0;
+    const res = await repo.create({ title: "x", flow: "web", status: "found", source: "https://site.com/a/?utm_source=t" }, "scout-x", "n");
+    expect(res.id).toBe(first.id);
+    expect(res.existed).toBe(true);
+    expect(f.calls.some((c) => c === "POST /pages")).toBe(false);
+  });
+
+  it("create matches a legacy card whose stored source was not normalized", async () => {
+    const f = fakeNotion();
+    const repo = createCardsRepo({ http: f.http, dbId: "db", now });
+    const old = await repo.create({ title: "x", flow: "web", status: "found" }, "s", "n");
+    f.pages.get(old.id).properties.Source = { type: "url", url: "https://site.com/b/#top" };
+    const res = await repo.create({ title: "x", flow: "web", status: "found", source: "https://site.com/b/#top" }, "s", "n");
+    expect(res.id).toBe(old.id);
+  });
+
+  it("create stores the normalized source", async () => {
+    const f = fakeNotion();
+    const repo = createCardsRepo({ http: f.http, dbId: "db", now });
+    const c = await repo.create({ title: "x", flow: "web", status: "found", source: "https://Site.com/c/?utm_medium=x" }, "s", "n");
+    expect(c.source).toBe("https://site.com/c");
+    expect(c.existed).toBeUndefined();
   });
 });

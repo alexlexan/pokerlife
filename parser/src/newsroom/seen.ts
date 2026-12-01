@@ -1,4 +1,4 @@
-export const SEEN_CAP = 300;
+export const SEEN_CAP = 2000;
 
 export function normalizeUrl(raw: string): string {
   let u: URL;

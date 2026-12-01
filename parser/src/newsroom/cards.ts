@@ -3,6 +3,7 @@
 import type { NotionHttp } from "./notion/http";
 import { Card, CardProps, Flow, Status, cardFromPage, cardPropsPatch, nextStatus, P } from "./card";
 import { validateCreate, validateUpdate } from "./validate";
+import { normalizeUrl } from "./seen";
 import { Sections, SectionKey, SECTION_ORDER, parseBody, renderSection, headingBlock, MediaItem } from "./body";
 
 /** Writers + photo can exceed an hour on one card. */
@@ -27,7 +28,8 @@ export interface CardsRepo {
   list(q: { status?: Status; flow?: Flow; limit?: number; includeLocked?: boolean }): Promise<Card[]>;
   listAll(): Promise<Card[]>;
   get(id: string): Promise<CardFull>;
-  create(input: CardInput, agent: string, note: string): Promise<Card>;
+  /** Dedupes by source: if a card with the same (normalized) source exists, returns it with `existed: true`. */
+  create(input: CardInput, agent: string, note: string): Promise<Card & { existed?: true }>;
   update(id: string, patch: CardPatch, agent: string, note: string): Promise<Card>;
   updateInternal(id: string, patch: CardPatch, agent: string, note: string): Promise<Card>;
   claim(id: string, agent: string): Promise<Card>;
@@ -130,6 +132,14 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
 
     async create(raw, agent, note) {
       const input = validateCreate(raw);
+      if (input.source) {
+        const given = input.source;
+        input.source = normalizeUrl(given);
+        // Notion's url filter is exact-match: look for the normalized form and the raw one (legacy cards stored it as-is)
+        const or = [...new Set([input.source, given])].map((v) => ({ property: P.source, url: { equals: v } }));
+        const dup = (await query({ or }, 1))[0];
+        if (dup) return { ...dup, existed: true as const };
+      }
       const { ru, en, sources, media, ...props } = input;
       const body: Partial<Sections> = { ru: ru ?? null, en: en ?? null, sources: sources ?? [], media: (media ?? []) as MediaItem[], log: [logLine(agent, input.status, note)] };
       const children = SECTION_ORDER.flatMap((k) => [headingBlock(k), ...renderSection(k as SectionKey, body)]);

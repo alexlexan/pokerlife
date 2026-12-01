@@ -11,6 +11,9 @@ describe("normalizeUrl", () => {
 });
 
 describe("mergeSeen", () => {
+  it("keeps up to 2000 URLs per site", () => {
+    expect(SEEN_CAP).toBe(2000);
+  });
   it("appends new normalized URLs, keeps order, skips duplicates", () => {
     expect(mergeSeen(["https://a.com/1"], ["https://a.com/1/", "https://a.com/2"])).toEqual(["https://a.com/1", "https://a.com/2"]);
   });
