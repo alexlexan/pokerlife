@@ -5,7 +5,7 @@ import type { CardInput, CardPatch } from "./cards";
 
 const START_STATUSES = ["draft", "found"];
 const UPDATE_KEYS = [
-  "title", "titleEn", "status", "category", "players", "festival", "priority", "source", "image",
+  "title", "titleEn", "status", "category", "players", "mainPlayer", "festival", "priority", "source", "image",
   "reviewReason", "ru", "en", "sources", "media",
 ];
 const CREATE_KEYS = [...UPDATE_KEYS, "flow"];
@@ -44,7 +44,7 @@ function checkFields(o: Record<string, any>) {
   const strOrNull = (k: string) => {
     if (o[k] !== undefined && o[k] !== null && typeof o[k] !== "string") throw new Error(`${k} must be a string or null`);
   };
-  for (const k of ["titleEn", "festival", "reviewReason", "ru", "en"]) strOrNull(k);
+  for (const k of ["titleEn", "mainPlayer", "festival", "reviewReason", "ru", "en"]) strOrNull(k);
   for (const k of ["source", "image"]) {
     strOrNull(k);
     if (typeof o[k] === "string" && !isHttp(o[k])) throw new Error(`${k} must be an http(s) URL or null`);

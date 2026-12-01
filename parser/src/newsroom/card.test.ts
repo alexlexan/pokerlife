@@ -40,6 +40,7 @@ describe("cardFromPage", () => {
       flow: "web",
       category: "EVENTS",
       players: ["klenin"],
+      mainPlayer: null,
       festival: "triton-cyprus-2026",
       priority: 4,
       source: "https://cardplayer.com/a",

@@ -7,6 +7,7 @@ export function buildPostPayload({ card, sections }: CardFull): Record<string, u
   if (!sections.ru) throw new Error("RU text is missing");
   if (!sections.en) throw new Error("EN text is missing");
   const origin = card.flow === "tg" ? "TG" : card.flow === "data" ? "DATA" : "WEB";
+  const main = card.mainPlayer ?? card.tg.playerSlug ?? null;
   const base: Record<string, unknown> = {
     notionPageId: card.id,
     origin,
@@ -14,14 +15,15 @@ export function buildPostPayload({ card, sections }: CardFull): Record<string, u
     textEn: sections.en,
     category: card.category ?? "LIFE",
     sourceUrls: sections.sources,
-    playerSlugs: card.players,
+    playerSlugs: main && !card.players.includes(main) ? [...card.players, main] : card.players,
+    // the main person: only they get the post on their page; null = a post about nobody in particular
+    mainPlayerSlug: main,
   };
 
   if (origin === "TG") {
     return {
       ...base,
       mediaUrls: card.tg.mediaUrls,
-      ...(card.tg.playerSlug ? { mainPlayerSlug: card.tg.playerSlug } : {}),
       ...(card.tg.mediaSourceSlug ? { mediaSourceSlug: card.tg.mediaSourceSlug } : {}),
       ...(card.tg.channelId && card.tg.messageId ? { tgChannelId: card.tg.channelId, tgMessageId: card.tg.messageId } : {}),
       ...(card.tg.date ? { date: card.tg.date } : {}),

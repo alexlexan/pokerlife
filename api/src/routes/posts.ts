@@ -58,7 +58,7 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
     favoritesFilter = {
       OR: [
         ...(playerIds.length > 0
-          ? [{ playerId: { in: playerIds } }, { players: { some: { playerId: { in: playerIds } } } }]
+          ? [{ playerId: { in: playerIds } }]
           : []),
         ...(mediaSourceIds.length > 0 ? [{ mediaSourceId: { in: mediaSourceIds } }] : []),
       ],
@@ -75,7 +75,8 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
       published: true,
       ...(safeCategory ? { category: safeCategory } : {}),
       AND: [
-        playerId ? { OR: [{ playerId }, { players: { some: { playerId } } }] } : {},
+        // main person only: mentions do not count
+        playerId ? { playerId } : {},
         favoritesFilter,
       ],
     },

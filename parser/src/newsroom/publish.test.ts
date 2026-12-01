@@ -6,7 +6,7 @@ import type { Card } from "./card";
 
 const baseCard: Card = {
   id: "1f2e3d4c-aaaa-bbbb-cccc-0123456789ab", title: "Кленин берёт титул", titleEn: "Klenin wins", status: "translated",
-  flow: "web", category: "EVENTS", players: ["klenin"], festival: "triton-cyprus-2026", priority: 4,
+  flow: "web", category: "EVENTS", players: ["klenin"], mainPlayer: null, festival: "triton-cyprus-2026", priority: 4,
   source: "https://cardplayer.com/a", image: "https://s3/a.jpg", reviewReason: null, postSlug: null,
   lockedBy: null, lockedAt: null, attempts: 0, unknownStatus: null,
   tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: [], date: null },
@@ -23,8 +23,13 @@ describe("buildPostPayload", () => {
       notionPageId: baseCard.id, origin: "WEB", title: "Кленин берёт титул", titleEn: "Klenin wins",
       text: "Текст", textEn: "Text", category: "EVENTS", mediaUrls: ["https://s3/a.jpg"],
       sourceUrls: ["https://cardplayer.com/a", "https://triton.com/b"], imageCredit: "Фото: Triton",
-      playerSlugs: ["klenin"], festivalSlug: "triton-cyprus-2026",
+      playerSlugs: ["klenin"], mainPlayerSlug: null, festivalSlug: "triton-cyprus-2026",
     });
+  });
+
+  it("sends the main person and keeps them among the players", () => {
+    const p = buildPostPayload({ ...web, card: { ...baseCard, players: ["ivey"], mainPlayer: "klenin" } });
+    expect(p).toMatchObject({ mainPlayerSlug: "klenin", playerSlugs: ["ivey", "klenin"] });
   });
 
   it("maps a TG card with its own media and ids", () => {

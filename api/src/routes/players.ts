@@ -70,7 +70,8 @@ router.get("/:slug", asyncHandler(async (req, res) => {
     res.status(404).json({ error: "Player not found" });
     return;
   }
-  const postWhere = { published: true, OR: [{ playerId: player.id }, { players: { some: { playerId: player.id } } }] };
+  // only posts where the player is the main person; a mere mention does not put a post on their page
+  const postWhere = { published: true, playerId: player.id };
   const [posts, postsCount] = await Promise.all([
     prisma.post.findMany({
       where: postWhere,

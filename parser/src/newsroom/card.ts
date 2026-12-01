@@ -26,6 +26,8 @@ export interface Card {
   flow: Flow;
   category: string | null;
   players: string[];
+  /** Slug of the post's main person (the PlayerSlug property; for TG — the channel's player). Only they get the post on their page. */
+  mainPlayer: string | null;
   festival: string | null;
   priority: number | null;
   source: string | null;
@@ -44,7 +46,7 @@ export interface Card {
 
 export type CardProps = Partial<Pick<Card,
   "title" | "titleEn" | "status" | "flow" | "category" | "players" | "festival" | "priority" |
-  "source" | "image" | "reviewReason" | "postSlug" | "lockedBy" | "lockedAt" | "attempts">>;
+  "source" | "image" | "reviewReason" | "postSlug" | "lockedBy" | "lockedAt" | "attempts" | "mainPlayer">>;
 
 const plain = (arr: any[] | undefined) => (arr ?? []).map((t) => t.plain_text ?? t.text?.content ?? "").join("");
 const textOrNull = (p: any) => {
@@ -72,6 +74,7 @@ export function cardFromPage(page: any): Card {
     flow: (props[P.flow]?.select?.name ?? (tgMessageId ? "tg" : "web")) as Flow,
     category: props[P.category]?.select?.name ?? null,
     players: (props[P.players]?.multi_select ?? []).map((o: any) => o.name),
+    mainPlayer: textOrNull(props[P.playerSlug]),
     festival: textOrNull(props[P.festival]),
     priority: props[P.priority]?.number ?? null,
     source: props[P.source]?.url ?? null,
@@ -106,6 +109,7 @@ export function cardPropsPatch(patch: CardProps): Record<string, unknown> {
   if (patch.category !== undefined) out[P.category] = { select: patch.category ? { name: patch.category } : null };
   if (patch.players !== undefined) out[P.players] = { multi_select: patch.players.map((name) => ({ name })) };
   if (patch.festival !== undefined) out[P.festival] = rt(patch.festival);
+  if (patch.mainPlayer !== undefined) out[P.playerSlug] = rt(patch.mainPlayer);
   if (patch.priority !== undefined) out[P.priority] = { number: patch.priority };
   if (patch.source !== undefined) out[P.source] = { url: patch.source };
   if (patch.image !== undefined) out[P.image] = { url: patch.image };
