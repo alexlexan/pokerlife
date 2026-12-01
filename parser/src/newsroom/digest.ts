@@ -19,10 +19,13 @@ export function buildDigest(input: { now: Date; siteUrl: string; recent: RecentP
   out.push({ type: "heading", text: `Опубликовано за сутки: ${day.length} · за неделю: ${recent.length}` });
   for (const p of day) out.push({ type: "link", text: p.title ?? p.excerpt.slice(0, 80), url: `${siteUrl}/ru/posts/${p.slug}` });
 
-  const review = cards.filter((c) => c.status === "review");
-  out.push({ type: "heading", text: `Ждёт решения: ${review.length}` });
-  for (const c of review) {
-    out.push({ type: "link", text: `${c.title}${c.reviewReason ? ` — ${c.reviewReason}` : ""}`, url: `https://www.notion.so/${c.id.replace(/-/g, "")}` });
+  const waiting = cards.filter((c) => c.unknownStatus !== null || c.status === "review");
+  out.push({ type: "heading", text: `Ждёт решения: ${waiting.length}` });
+  for (const c of waiting) {
+    const text = c.unknownStatus !== null
+      ? `${c.title} — неизвестный статус «${c.unknownStatus}»`
+      : `${c.title}${c.reviewReason ? ` — ${c.reviewReason}` : ""}`;
+    out.push({ type: "link", text, url: `https://www.notion.so/${c.id.replace(/-/g, "")}` });
   }
 
   const reasons = new Map<string, number>();

@@ -41,4 +41,20 @@ describe("buildDigest", () => {
       { type: "text", text: "Не открылись: wsop.com" },
     ]);
   });
+
+  it("lists cards with an unknown status under «Ждёт решения»", () => {
+    const lines = buildDigest({
+      now: new Date("2026-11-30T12:00:00.000Z"),
+      siteUrl: "https://pokerlife.ru",
+      recent: [],
+      cards: [
+        card({ title: "Загадка", status: "draft", unknownStatus: "Zzz" }),
+        card({ title: "Обычная", status: "review", reviewReason: "причина" }),
+      ],
+      extra: [],
+    });
+    expect(lines).toContainEqual({ type: "heading", text: "Ждёт решения: 2" });
+    expect(lines).toContainEqual({ type: "link", text: "Загадка — неизвестный статус «Zzz»", url: "https://www.notion.so/1f2e3d4caaaabbbbcccc0123456789ab" });
+    expect(lines).toContainEqual({ type: "link", text: "Обычная — причина", url: "https://www.notion.so/1f2e3d4caaaabbbbcccc0123456789ab" });
+  });
 });
