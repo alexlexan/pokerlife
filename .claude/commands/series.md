@@ -1,0 +1,18 @@
+---
+description: Manage a series (festival) — add from PokerDiscover/name, update fields, live coverage on/off, wrap-up post.
+argument-hint: "add <PokerDiscover url | name> | update <series> <what> | live <series> [on|off] | wrap <series>"
+---
+
+Аргументы: `$ARGUMENTS`. Прочитай `newsroom/guides/operator.md`. `<серия>` — slug или название: `NR festivals list` (по `slug`, `nameEn`, `sourceUrl`; несколько → спроси).
+
+## add <ссылка PokerDiscover | название>
+Сначала `NR festivals list` — серия уже есть → скажи и предложи `update`. Нет — `data-desk` с заданием: «имя: data-desk-cmd; сделай только: серия <ссылка/название> — раздел A, шаг 3, только для этой серии (без проверки охвата и лимита в 10 серий): festivals sync с полным расписанием (время со смещением площадки, timezone), tier по coverage.md; затем обложка по разделу A2 (image-search, проверка глазами, `media upload --festival <slug> --tag cover` → `festivals update {coverUrl}`). Верни slug». Отчёт со ссылкой `https://pokerlife.ru/ru/events/<slug>`.
+
+## update <серия> <что>
+`NR festivals update <slug> --json '{…}'`. Поля: `startDate`/`endDate` (`YYYY-MM-DD`), `guarantee` (число) + `guaranteeCurrency`, `venue` (площадка), `location` (город), `country`, `tier` (`WHITELIST|THRESHOLD|CIS`), `timezone` (IANA: `Europe/Minsk`), `status` (`UPCOMING|ONGOING|FINISHED`), `nameEn`/`nameRu`, `series`. Обложка — только через `NR media upload <url> --festival <slug> --credit "Фото: <домен>" --source-url <страница> --tag cover` → `{"coverUrl":"<url из ответа>"}`. Новая ссылка PokerDiscover или Hendon Mob → обнови `sourceUrl`/`hendonmobId` и запусти `data-desk`: «имя: data-desk-cmd; сделай только: перечитай расписание серии <slug> по ссылке <url> (раздел A, шаг 3; festivals sync тем же slug)». Покажи «было → стало» (`NR festivals list`).
+
+## live <серия> [on|off]
+`NR festivals update <slug> --json '{"liveCoverage":true}'` (или `false`; без on/off — переключи). Объясни владельцу: пока включено, каждый `/newsroom` запускает live-скаутов по этой серии (`NR festivals list --live` — что сейчас включено); data-desk выключает флаг, когда серия закончилась.
+
+## wrap <серия>
+`data-desk`: «имя: data-desk-cmd; сделай только: итоговый повод по серии <slug>: собери итоги (официальный сайт серии / PokerDiscover / Hendon Mob в Chrome: победители главных турниров и их призовые, общий призовой; наши игроки — `NR players index` и их результаты этой серии в `NR players get <slug игрока>` по `seriesName`), затем `NR scout seen data-hooks` / `cards create --agent data-desk-cmd --note "/series wrap" --json-file …` с `{"title":"Итоги <серии>","flow":"data","status":"found","priority":5,"festival":"<slug>","source":"<sourceUrl серии>","sources":["<url итогов>"],"players":[<slug наших игроков>],"ru":"<факты>"}` / `scout mark data-hooks --urls <url итогов>`». Затем предложи владельцу `/newsroom card <id>` (сразу провести до публикации) или дождаться очередного запуска.
