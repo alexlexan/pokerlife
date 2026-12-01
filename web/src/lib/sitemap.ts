@@ -1,3 +1,4 @@
+import type { MetadataRoute } from "next";
 import { apiBase } from "@/lib/api-url";
 import { routing } from "@/i18n/routing";
 import { SITE_NAME, SITE_URL, absoluteUrl, type Locale } from "@/lib/seo";
@@ -76,64 +77,100 @@ export function newsSitemapXml(posts: SitemapPost[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
 
-/** Absolute URL of the non-post sitemap (app/sitemaps/pages.xml/route.ts). */
-export const pagesSitemapUrl = () => `${SITE_URL}/sitemaps/pages.xml`;
-/** Absolute URL of post chunk k (app/sitemaps/posts/[chunk]/route.ts). */
-export const postsSitemapUrl = (k: number) => `${SITE_URL}/sitemaps/posts/${k}.xml`;
+/**
+ * Post sitemaps declared by app/sitemaps/sitemap.ts. `generateSitemaps` ids are fixed at build time,
+ * so the range is fixed too: POST_SITEMAPS × SITEMAP_CHUNK posts (100k at the default 5000). A chunk
+ * beyond the data renders an empty `<urlset>`; the index lists only the non-empty ones.
+ */
+export const POST_SITEMAPS = 20;
 
-/** The index: the pages sitemap, then one entry per post chunk (at least one, even with no posts). */
+/** The `generateSitemaps` ids: `pages`, then `posts-0` … `posts-19`. */
+export const sitemapIds = (): string[] => ["pages", ...Array.from({ length: POST_SITEMAPS }, (_, k) => `posts-${k}`)];
+
+/** `posts-k` → k (within POST_SITEMAPS); null for anything else. */
+export function parsePostsId(id: string): number | null {
+  const m = /^posts-(\d{1,2})$/.exec(id);
+  const k = m ? Number(m[1]) : null;
+  return k !== null && k < POST_SITEMAPS ? k : null;
+}
+
+/** Absolute URL of sitemap `id` as Next serves it (`/sitemaps/sitemap/<id>.xml`). */
+export const sitemapUrl = (id: string) => `${SITE_URL}/sitemaps/sitemap/${id}.xml`;
+
+/** The index: the pages sitemap, then one entry per non-empty post chunk (within the fixed range). */
 export function sitemapIndexEntries(chunks: SitemapChunk[] | null): { url: string; lastModified?: string }[] {
-  const n = Math.max(chunks?.length ?? 0, 1);
-  return [
-    { url: pagesSitemapUrl() },
-    ...Array.from({ length: n }, (_, k) => ({ url: postsSitemapUrl(k), lastModified: chunks?.[k]?.lastModified })),
-  ];
+  const posts = (chunks ?? []).slice(0, POST_SITEMAPS);
+  if ((chunks?.length ?? 0) > POST_SITEMAPS) {
+    console.error(`sitemap: ${chunks!.length} post chunks but only ${POST_SITEMAPS} sitemap ids — raise POST_SITEMAPS or SITEMAP_CHUNK`);
+  }
+  return [{ url: sitemapUrl("pages") }, ...posts.map((c, k) => ({ url: sitemapUrl(`posts-${k}`), lastModified: c.lastModified }))];
 }
 
-/** `[chunk]` route param → chunk number: "3" or "3.xml"; null for anything else. */
-export function parseChunkParam(raw: string): number | null {
-  const m = /^(\d{1,6})(?:\.xml)?$/.exec(raw);
-  return m ? Number(m[1]) : null;
-}
+type SitemapEntry = MetadataRoute.Sitemap[number];
 
-export interface UrlEntry {
-  url: string;
-  lastModified?: string;
-  changeFrequency?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
-  priority?: number;
-  /** hreflang → absolute URL (written only with 2+ languages) */
-  alternates?: Record<string, string>;
-  images?: string[];
-}
-
-/** One entry per URL, each listing every language version (hreflang in the sitemap). */
+/**
+ * One entry per language version, each listing all of them (hreflang). Next writes these values into
+ * the XML verbatim, so URLs and images are escaped here.
+ */
 export function localizedEntries(
   path: string,
   locales: readonly Locale[] = routing.locales,
-  extra: Omit<UrlEntry, "url" | "alternates"> = {},
-): UrlEntry[] {
-  const alternates = Object.fromEntries(locales.map((l) => [l, absoluteUrl(path, l)]));
+  extra: Omit<SitemapEntry, "url" | "alternates"> = {},
+): MetadataRoute.Sitemap {
+  const languages = Object.fromEntries(locales.map((l) => [l, xmlEscape(absoluteUrl(path, l))]));
   return locales.map((locale) => ({
-    url: absoluteUrl(path, locale),
-    ...(locales.length > 1 ? { alternates } : {}),
+    url: xmlEscape(absoluteUrl(path, locale)),
+    ...(locales.length > 1 ? { alternates: { languages } } : {}),
     ...extra,
+    ...(extra.images ? { images: extra.images.map(xmlEscape) } : {}),
   }));
 }
 
-/** `<urlset>` with hreflang alternates (xhtml:link) and images (image:image). */
-export function urlsetXml(entries: UrlEntry[]): string {
-  const items = entries.map((e) => {
-    const parts = [`<loc>${xmlEscape(e.url)}</loc>`];
-    for (const [lang, href] of Object.entries(e.alternates ?? {})) {
-      parts.push(`<xhtml:link rel="alternate" hreflang="${xmlEscape(lang)}" href="${xmlEscape(href)}" />`);
-    }
-    if (e.lastModified) parts.push(`<lastmod>${xmlEscape(e.lastModified)}</lastmod>`);
-    if (e.changeFrequency) parts.push(`<changefreq>${e.changeFrequency}</changefreq>`);
-    if (e.priority !== undefined) parts.push(`<priority>${e.priority}</priority>`);
-    for (const img of e.images ?? []) parts.push(`<image:image><image:loc>${xmlEscape(img)}</image:loc></image:image>`);
-    return `<url>${parts.join("")}</url>`;
+/** A post → its sitemap entries; English only when the post is translated (the /en copy canonicalises to RU otherwise). */
+export const postEntries = (p: SitemapPost): MetadataRoute.Sitemap =>
+  localizedEntries(`/posts/${p.slug}`, p.hasEn ? routing.locales : ["ru"], {
+    lastModified: p.updatedAt,
+    changeFrequency: "monthly",
+    priority: 0.6,
+    ...(p.image ? { images: [p.image] } : {}),
   });
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${items.join("\n")}\n</urlset>\n`;
+
+/** Rows of the lean `GET /players/sitemap` and `GET /festivals/sitemap` (all slugs, not a page). */
+export interface SitemapPlayer {
+  slug: string;
+  updatedAt: string;
+  photoUrl: string | null;
+}
+export interface SitemapFestival {
+  slug: string;
+  updatedAt: string;
+  coverUrl: string | null;
+}
+
+/** The non-post sitemap: home, sections, every festival and player. */
+export function pagesEntries(players: SitemapPlayer[], festivals: SitemapFestival[]): MetadataRoute.Sitemap {
+  return [
+    ...localizedEntries("/", undefined, { changeFrequency: "hourly", priority: 1 }),
+    ...localizedEntries("/players", undefined, { changeFrequency: "daily", priority: 0.8 }),
+    ...localizedEntries("/events", undefined, { changeFrequency: "daily", priority: 0.8 }),
+    ...festivals.flatMap((f) =>
+      localizedEntries(`/events/${f.slug}`, undefined, {
+        lastModified: f.updatedAt,
+        changeFrequency: "daily",
+        priority: 0.7,
+        ...(f.coverUrl ? { images: [f.coverUrl] } : {}),
+      }),
+    ),
+    ...localizedEntries("/streams", undefined, { changeFrequency: "hourly", priority: 0.6 }),
+    ...players.flatMap((p) =>
+      localizedEntries(`/players/${p.slug}`, undefined, {
+        lastModified: p.updatedAt,
+        changeFrequency: "weekly",
+        priority: 0.7,
+        ...(p.photoUrl ? { images: [p.photoUrl] } : {}),
+      }),
+    ),
+  ];
 }
 
 /** XML response with the content type crawlers expect. */

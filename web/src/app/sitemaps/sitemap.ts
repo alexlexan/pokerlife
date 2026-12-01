@@ -1,0 +1,41 @@
+import type { MetadataRoute } from "next";
+import {
+  SITEMAP_CHUNK,
+  chunkIndex,
+  pagesEntries,
+  parsePostsId,
+  postEntries,
+  sitemapFetch,
+  sitemapIds,
+  type SitemapFestival,
+  type SitemapPlayer,
+  type SitemapPost,
+} from "@/lib/sitemap";
+
+// /sitemaps/sitemap/<id>.xml — `pages` and a fixed range `posts-0` … `posts-19` (ids are fixed at build
+// time; a chunk beyond the data is an empty urlset). Listed by /sitemap.xml; rebuilt at most once an hour.
+export const revalidate = 3600;
+
+export async function generateSitemaps() {
+  return sitemapIds().map((id) => ({ id }));
+}
+
+export default async function sitemap(props: { id: Promise<string> }): Promise<MetadataRoute.Sitemap> {
+  const id = await props.id;
+  if (id === "pages") {
+    const [players, festivals] = await Promise.all([
+      sitemapFetch<SitemapPlayer[]>("/players/sitemap", revalidate),
+      sitemapFetch<SitemapFestival[]>("/festivals/sitemap", revalidate),
+    ]);
+    return pagesEntries(players ?? [], festivals ?? []);
+  }
+  const k = parsePostsId(id);
+  if (k === null) return [];
+  // Same URL as /sitemap.xml's call → shared through Next's data cache.
+  const start = (await chunkIndex())?.[k];
+  // Chunk 0 starts at the beginning; a later one exists only while the index lists it.
+  if (k > 0 && !start) return [];
+  const cursor = start?.cursor ? `&cursor=${encodeURIComponent(start.cursor)}` : "";
+  const rows = (await sitemapFetch<SitemapPost[]>(`/posts/sitemap?limit=${SITEMAP_CHUNK}${cursor}`, revalidate)) ?? [];
+  return rows.flatMap(postEntries);
+}

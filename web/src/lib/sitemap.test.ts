@@ -1,14 +1,18 @@
 import { describe, it, expect } from "vitest";
 import {
   NEWS_MAX_URLS,
+  POST_SITEMAPS,
   localizedEntries,
   newsSitemapXml,
-  parseChunkParam,
+  pagesEntries,
+  parsePostsId,
+  postEntries,
+  sitemapIds,
   sitemapIndexEntries,
   sitemapIndexXml,
-  urlsetXml,
   xmlEscape,
 } from "./sitemap";
+import { absoluteUrl } from "./seo";
 
 const post = {
   slug: "a-b",
@@ -26,42 +30,89 @@ describe("xmlEscape", () => {
   });
 });
 
+describe("sitemapIds / parsePostsId", () => {
+  it("a fixed range: pages, posts-0 … posts-19", () => {
+    const ids = sitemapIds();
+    expect(ids).toHaveLength(POST_SITEMAPS + 1);
+    expect(ids[0]).toBe("pages");
+    expect(ids[1]).toBe("posts-0");
+    expect(ids.at(-1)).toBe(`posts-${POST_SITEMAPS - 1}`);
+  });
+  it("parses posts-k within the range only", () => {
+    expect(parsePostsId("posts-0")).toBe(0);
+    expect(parsePostsId("posts-19")).toBe(19);
+    expect(parsePostsId(`posts-${POST_SITEMAPS}`)).toBeNull();
+    expect(parsePostsId("pages")).toBeNull();
+    expect(parsePostsId("posts-1.xml")).toBeNull();
+    expect(parsePostsId("posts--1")).toBeNull();
+  });
+});
+
 describe("sitemapIndexEntries", () => {
-  it("lists the pages sitemap and at least one post chunk, with each chunk's lastmod", () => {
-    expect(sitemapIndexEntries(null).map((e) => e.url)).toEqual([
-      expect.stringMatching(/\/sitemaps\/pages\.xml$/),
-      expect.stringMatching(/\/sitemaps\/posts\/0\.xml$/),
-    ]);
+  it("lists the pages sitemap and only non-empty post chunks, with each chunk's lastmod", () => {
+    expect(sitemapIndexEntries(null).map((e) => e.url)).toEqual([expect.stringMatching(/\/sitemaps\/sitemap\/pages\.xml$/)]);
     const two = sitemapIndexEntries([{ cursor: null, lastModified: "x" }, { cursor: "c", lastModified: "y" }]);
     expect(two).toHaveLength(3);
-    expect(two[2]).toEqual({ url: expect.stringMatching(/\/sitemaps\/posts\/1\.xml$/), lastModified: "y" });
+    expect(two[1]).toEqual({ url: expect.stringMatching(/\/sitemaps\/sitemap\/posts-0\.xml$/), lastModified: "x" });
+    expect(two[2]).toEqual({ url: expect.stringMatching(/\/sitemaps\/sitemap\/posts-1\.xml$/), lastModified: "y" });
+  });
+  it("never lists more post chunks than there are sitemap ids", () => {
+    const many = Array.from({ length: POST_SITEMAPS + 3 }, () => ({ cursor: "c", lastModified: "x" }));
+    const err = console.error;
+    console.error = () => {};
+    try {
+      expect(sitemapIndexEntries(many)).toHaveLength(POST_SITEMAPS + 1);
+    } finally {
+      console.error = err;
+    }
   });
 });
 
-describe("parseChunkParam", () => {
-  it("accepts k and k.xml only", () => {
-    expect(parseChunkParam("0.xml")).toBe(0);
-    expect(parseChunkParam("12")).toBe(12);
-    expect(parseChunkParam("posts-1.xml")).toBeNull();
-    expect(parseChunkParam("-1")).toBeNull();
-    expect(parseChunkParam("1.json")).toBeNull();
-  });
-});
-
-describe("urlsetXml", () => {
-  it("writes hreflang alternates, lastmod and images, escaped", () => {
-    const xml = urlsetXml(
-      localizedEntries("/players/a&b", ["ru", "en"], { lastModified: "2026-12-01", priority: 0.7, images: ["https://x/a.jpg?w=1&h=2"] }),
-    );
-    expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
-    expect(xml.match(/<url>/g)).toHaveLength(2);
-    expect(xml).toContain('<xhtml:link rel="alternate" hreflang="en" href="');
-    expect(xml).toContain("/players/a&amp;b</loc>");
-    expect(xml).toContain("<lastmod>2026-12-01</lastmod><priority>0.7</priority>");
-    expect(xml).toContain("<image:image><image:loc>https://x/a.jpg?w=1&amp;h=2</image:loc></image:image>");
+describe("localizedEntries", () => {
+  it("one entry per locale with hreflang alternates, escaped URLs and images", () => {
+    const entries = localizedEntries("/players/a&b", ["ru", "en"], { lastModified: "2026-12-01", priority: 0.7, images: ["https://x/a.jpg?w=1&h=2"] });
+    expect(entries).toHaveLength(2);
+    expect(entries[0].url).toMatch(/\/players\/a&amp;b$/);
+    expect(entries[1].url).toMatch(/\/en\/players\/a&amp;b$/);
+    expect(Object.keys(entries[0].alternates!.languages!)).toEqual(["ru", "en"]);
+    expect(entries[1].alternates).toEqual(entries[0].alternates);
+    expect(entries[0].images).toEqual(["https://x/a.jpg?w=1&amp;h=2"]);
+    expect(entries[0]).toMatchObject({ lastModified: "2026-12-01", priority: 0.7 });
   });
   it("no alternates for a single-language page", () => {
-    expect(urlsetXml(localizedEntries("/posts/x", ["ru"]))).not.toContain("xhtml:link rel");
+    const [only] = localizedEntries("/posts/x", ["ru"]);
+    expect(only.alternates).toBeUndefined();
+  });
+});
+
+describe("postEntries", () => {
+  it("a translated post: RU + EN with hreflang, lastmod = updatedAt, image", () => {
+    const entries = postEntries({ ...post, image: "https://cdn/x.jpg" });
+    expect(entries.map((e) => e.url).sort()).toEqual([absoluteUrl("/posts/a-b", "en"), absoluteUrl("/posts/a-b", "ru")].sort());
+    expect(entries[0]).toMatchObject({ lastModified: post.updatedAt, images: ["https://cdn/x.jpg"], changeFrequency: "monthly" });
+    expect(Object.keys(entries[0].alternates!.languages!).sort()).toEqual(["en", "ru"]);
+  });
+  it("an untranslated post: RU only, no hreflang, no image", () => {
+    const entries = postEntries({ ...post, hasEn: false });
+    expect(entries.map((e) => e.url)).toEqual([absoluteUrl("/posts/a-b", "ru")]);
+    expect(entries[0].alternates).toBeUndefined();
+    expect(entries[0].images).toBeUndefined();
+  });
+});
+
+describe("pagesEntries", () => {
+  it("static sections in both languages plus festivals and players with lastmod and images", () => {
+    const entries = pagesEntries(
+      [{ slug: "ivey", updatedAt: "2026-11-01", photoUrl: "https://cdn/p.jpg" }],
+      [{ slug: "wsop", updatedAt: "2026-10-01", coverUrl: null }],
+    );
+    // home, players, events, streams, 1 festival, 1 player — each in 2 languages
+    expect(entries).toHaveLength(12);
+    const player = entries.find((e) => e.url.endsWith("/players/ivey"))!;
+    expect(player).toMatchObject({ lastModified: "2026-11-01", images: ["https://cdn/p.jpg"] });
+    const fest = entries.find((e) => e.url.endsWith("/events/wsop"))!;
+    expect(fest.lastModified).toBe("2026-10-01");
+    expect(fest.images).toBeUndefined();
   });
 });
 

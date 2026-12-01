@@ -1,6 +1,6 @@
 import { chunkIndex, sitemapIndexEntries, sitemapIndexXml, xmlResponse } from "@/lib/sitemap";
 
-// The sitemap index: /sitemaps/pages.xml and /sitemaps/posts/<k>.xml (route handlers in app/sitemaps).
+// The sitemap index: /sitemaps/sitemap/pages.xml and the non-empty /sitemaps/sitemap/posts-<k>.xml (app/sitemaps/sitemap.ts).
 export const revalidate = 3600;
 
 export async function GET() {
