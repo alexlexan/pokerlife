@@ -6,17 +6,19 @@ const API_TOKEN_TTL = "1h";
 
 /**
  * Token the browser sends to the Express API (`Authorization: Bearer …`).
- * A plain HS256 JWT signed with NEXTAUTH_SECRET — the API verifies it with `jsonwebtoken`
- * and upserts the user by Google id (`sub`). Auth.js' own session cookie is an encrypted JWE,
- * which the API cannot read, so it must not be forwarded.
+ * A plain HS256 JWT signed with API_JWT_SECRET (fallback NEXTAUTH_SECRET) — the API verifies it with
+ * `jsonwebtoken` (secret, iss, aud; see api/src/lib/apiToken.ts) and upserts the user by Google id (`sub`).
+ * Auth.js' own session cookie is an encrypted JWE, which the API cannot read, so it must not be forwarded.
  */
 async function signApiToken(claims: { sub: string; email?: string | null; name?: string | null; picture?: string | null }) {
   return new SignJWT({ email: claims.email, name: claims.name, picture: claims.picture })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(claims.sub)
+    .setIssuer("pokerlife-web")
+    .setAudience("pokerlife-api")
     .setIssuedAt()
     .setExpirationTime(API_TOKEN_TTL)
-    .sign(new TextEncoder().encode(process.env.NEXTAUTH_SECRET!));
+    .sign(new TextEncoder().encode(process.env.API_JWT_SECRET || process.env.NEXTAUTH_SECRET!));
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({

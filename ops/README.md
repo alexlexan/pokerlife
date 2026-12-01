@@ -87,6 +87,8 @@ raises an alert.
 
 - [ ] Сменить секреты (новые случайные значения в серверном `.env`, например `openssl rand -hex 32`):
       `SYNC_SECRET`, `NEXTAUTH_SECRET`, `AGENT_SECRET`; `TELEGRAM_API_HASH` — перевыпустить на my.telegram.org.
+- [ ] Серверный `.env`: `API_JWT_SECRET` — отдельный случайный секрет токена web → API (api и web берут одно
+      значение из `.env`). Без него API работает на `NEXTAUTH_SECRET` и пишет предупреждение в лог при старте.
       Те же `SYNC_SECRET`/`AGENT_SECRET` прописать в `parser/.env` на Mac, с которого идут запуски редакции.
 - [ ] Серверный `.env`: S3 — европейский бакет и новые ключи (`S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`,
       `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PUBLIC_URL`); `API_INTERNAL_URL=http://api:4000`; `AGENT_SECRET`.

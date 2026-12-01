@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
 import { resolveUser, type ApiClaims } from "../lib/users";
+import { verifyApiToken } from "../lib/apiToken";
 import type { Role } from "../generated/prisma/client";
 import { sendError } from "../lib/httpError";
 
@@ -11,23 +11,11 @@ export interface AuthRequest extends Request {
   userBanned?: boolean;
 }
 
-/** Verifies the HS256 token signed by the web app (see web/src/lib/auth.ts). */
+/** Bearer token from the web app (see web/src/lib/auth.ts), verified by lib/apiToken. */
 function readClaims(req: Request): ApiClaims | null | "invalid" {
   const token = req.headers.authorization?.replace("Bearer ", "");
   if (!token) return null;
-  try {
-    const payload = jwt.verify(token, process.env.NEXTAUTH_SECRET!, { algorithms: ["HS256"] }) as jwt.JwtPayload & {
-      email?: string | null;
-      name?: string | null;
-      picture?: string | null;
-      id?: string;
-    };
-    const sub = payload.sub ?? payload.id;
-    if (!sub) return "invalid";
-    return { sub, email: payload.email ?? null, name: payload.name ?? null, picture: payload.picture ?? null };
-  } catch {
-    return "invalid";
-  }
+  return verifyApiToken(token);
 }
 
 async function attachUser(req: AuthRequest, claims: ApiClaims) {

@@ -17,14 +17,20 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
 import { startStreamsCron } from "./jobs/streams-cron";
 import { prisma, pool } from "./lib/prisma";
+import { apiJwtSecret } from "./lib/apiToken";
 
 // Validate required env vars at startup
-const REQUIRED_ENV = ["DATABASE_URL", "NEXTAUTH_SECRET", "SYNC_SECRET", "AGENT_SECRET"];
+const REQUIRED_ENV = ["DATABASE_URL", "SYNC_SECRET", "AGENT_SECRET"];
 for (const key of REQUIRED_ENV) {
   if (!process.env[key]) {
     console.error(`Missing required env var: ${key}`);
     process.exit(1);
   }
+}
+// Web → API bearer token secret: API_JWT_SECRET, or NEXTAUTH_SECRET as a fallback (warns once).
+if (!apiJwtSecret()) {
+  console.error("Missing required env var: API_JWT_SECRET (or NEXTAUTH_SECRET)");
+  process.exit(1);
 }
 
 const app = express();

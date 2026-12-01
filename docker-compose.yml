@@ -51,6 +51,8 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pgbouncer:5432/${POSTGRES_DB}
       DIRECT_DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      # Verifies the web's API token; must match web. Empty = fallback to NEXTAUTH_SECRET
+      API_JWT_SECRET: ${API_JWT_SECRET:-}
       FRONTEND_URL: ${FRONTEND_URL}
       SYNC_SECRET: ${SYNC_SECRET}
       AGENT_SECRET: ${AGENT_SECRET}
@@ -95,6 +97,8 @@ services:
       NODE_ENV: production
       NEXTAUTH_URL: ${NEXTAUTH_URL}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      # Signs the API token; must match api. Empty = fallback to NEXTAUTH_SECRET
+      API_JWT_SECRET: ${API_JWT_SECRET:-}
       AUTH_TRUST_HOST: "true"
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
