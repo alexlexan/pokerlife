@@ -9,3 +9,9 @@ export const routing = defineRouting({
   // translation must not advertise an /en alternate, which the middleware header would.
   alternateLinks: false,
 });
+
+/**
+ * Default time zone for next-intl date formatting, the same on the server and in the browser so
+ * hydration never mismatches. Components that need the viewer's own zone or UTC pass it explicitly.
+ */
+export const TIME_ZONE = "Europe/Moscow";

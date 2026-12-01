@@ -7,7 +7,7 @@ import type { Subscription } from "@/types/api";
 
 export function useSubscriptions() {
   const { data: session } = useSession();
-  const token = (session as any)?.accessToken as string | undefined;
+  const token = (session as { accessToken?: string } | null)?.accessToken;
 
   return useQuery({
     queryKey: ["subscriptions"],
@@ -19,7 +19,7 @@ export function useSubscriptions() {
 
 export function useToggleSubscription() {
   const { data: session } = useSession();
-  const token = (session as any)?.accessToken as string | undefined;
+  const token = (session as { accessToken?: string } | null)?.accessToken;
   const queryClient = useQueryClient();
 
   const subscribe = useMutation({

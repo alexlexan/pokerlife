@@ -9,7 +9,7 @@ export const revalidate = (seconds: number): RequestInit => ({ next: { revalidat
 
 /**
  * The player for metadata and the page (React `cache` dedupes the two calls in one request).
- * `null` = the API says 404; `undefined` = the API is unreachable/failing, so render without data.
+ * `null` = the API says 404; `undefined` = the API is unreachable/failing (the page throws → error page).
  */
 export const getPlayer = cache(async (slug: string): Promise<PlayerDetail | null | undefined> => {
   try {

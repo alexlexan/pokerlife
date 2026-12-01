@@ -1,5 +1,5 @@
 import { getRequestConfig } from "next-intl/server";
-import { routing } from "./routing";
+import { TIME_ZONE, routing } from "./routing";
 
 export default getRequestConfig(async ({ requestLocale }) => {
   let locale = await requestLocale;
@@ -10,6 +10,10 @@ export default getRequestConfig(async ({ requestLocale }) => {
 
   return {
     locale,
+    timeZone: TIME_ZONE,
+    // No global `now`: next-intl then reads the clock per request on the server (getNow), and a
+    // fixed value here would be frozen into cached pages. Relative times in this app come from our
+    // own `useNow` hook (null until mounted), so no next-intl `relativeTime` falls back to the clock.
     messages: (await import(`../../messages/${locale}.json`)).default,
   };
 });

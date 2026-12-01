@@ -7,7 +7,7 @@ import type { Post } from "@/types/api";
 
 export function useLike(postId: string) {
   const { data: session } = useSession();
-  const token = (session as any)?.accessToken as string | undefined;
+  const token = (session as { accessToken?: string } | null)?.accessToken;
   const queryClient = useQueryClient();
 
   return useMutation({

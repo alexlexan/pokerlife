@@ -1,6 +1,6 @@
 "use client";
 
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import { ImageCarousel } from "./image-carousel";
 
@@ -93,25 +93,25 @@ function splitSegments(text: string): Segment[] {
   return segments;
 }
 
-const mdComponents = {
-  h1: ({ children }: any) => <p className="font-bold mb-1">{children}</p>,
-  h2: ({ children }: any) => <p className="font-semibold mb-1">{children}</p>,
-  h3: ({ children }: any) => <p className="font-semibold mb-0.5">{children}</p>,
-  p: ({ children }: any) => <p className="mb-2 last:mb-0">{children}</p>,
-  strong: ({ children }: any) => <strong className="font-semibold text-foreground">{children}</strong>,
-  em: ({ children }: any) => <em>{children}</em>,
-  a: ({ href, children }: any) => (
+const mdComponents: Components = {
+  h1: ({ children }) => <p className="font-bold mb-1">{children}</p>,
+  h2: ({ children }) => <p className="font-semibold mb-1">{children}</p>,
+  h3: ({ children }) => <p className="font-semibold mb-0.5">{children}</p>,
+  p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+  strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
+  em: ({ children }) => <em>{children}</em>,
+  a: ({ href, children }) => (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
       className="text-primary underline underline-offset-2 hover:text-primary/80"
-      onClick={(e: React.MouseEvent) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
     >
       {children}
     </a>
   ),
-  img: ({ src, alt }: any) => (
+  img: ({ src, alt }) => (
     <span className="block my-3 overflow-hidden rounded-[10px]">
       <img src={String(src ?? "")} alt={alt ?? ""} className="w-full h-auto" />
     </span>

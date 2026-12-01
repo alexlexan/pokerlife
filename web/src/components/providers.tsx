@@ -7,6 +7,7 @@ import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "@/components/theme-provider";
 import { NextIntlClientProvider } from "next-intl";
 import type { AbstractIntlMessages } from "next-intl";
+import { TIME_ZONE } from "@/i18n/routing";
 
 interface ProvidersProps {
   children: React.ReactNode;
@@ -21,7 +22,8 @@ export function Providers({ children, messages, locale }: ProvidersProps) {
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-          <NextIntlClientProvider messages={messages} locale={locale}>
+          {/* A client provider does not inherit i18n/request.ts: pass the same time zone explicitly. */}
+          <NextIntlClientProvider messages={messages} locale={locale} timeZone={TIME_ZONE}>
             {children}
           </NextIntlClientProvider>
         </ThemeProvider>

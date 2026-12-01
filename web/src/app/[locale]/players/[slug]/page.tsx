@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { playersQuery } from "@/lib/queries";
 import { breadcrumbList, getPlayer, localName, revalidate, seedPlayer } from "@/lib/server-data";
 import { bestResult, formatMoney } from "@/lib/derive";
-import { SITE_URL, absoluteUrl, metaDescription, type Locale } from "@/lib/seo";
+import { SITE_NAME, SITE_URL, absoluteUrl, metaDescription, type Locale } from "@/lib/seo";
 import type { PlayerDetail } from "@/types/api";
 import { PlayerView } from "./player-view";
 
@@ -43,6 +43,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: l, slug } = await params;
   const locale = l as Locale;
   const player = await getPlayer(slug);
+  // API down: minimal metadata (the page itself throws → error page); not the "not found" metadata.
+  if (player === undefined) return { title: { absolute: SITE_NAME } };
   if (!player) return {};
   const t = await getTranslations({ locale, namespace: "seo.player" });
   const name = localName(player, locale);
@@ -62,9 +64,11 @@ export default async function PlayerPage({ params }: Props) {
   const locale = l as Locale;
   const player = await getPlayer(slug);
   if (player === null) notFound();
+  // API down or erroring: a 500 error page, never a 404 that search engines would drop the URL for.
+  if (!player) throw new Error("API unavailable: /players/" + slug);
 
   const qc = makeQueryClient();
-  if (player) seedPlayer(qc, slug, player);
+  seedPlayer(qc, slug, player);
   // The rank in the header comes from the full list. Stories stay client-side: they are grouped
   // by the viewer's time zone, which the server does not know.
   await qc.prefetchQuery(playersQuery(revalidate(300)));
@@ -74,32 +78,30 @@ export default async function PlayerPage({ params }: Props) {
 
   return (
     <>
-      {player && (
-        <JsonLd
-          data={[
-            {
-              "@context": "https://schema.org",
-              "@type": "Person",
-              name: localName(player, locale),
-              ...(player.nameRu && player.nameRu !== player.nameEn
-                ? { alternateName: locale === "ru" ? player.nameEn : player.nameRu }
-                : {}),
-              ...(player.photoUrl ? { image: absolute(player.photoUrl) } : {}),
-              ...(player.country ? { nationality: { "@type": "Country", name: player.country } } : {}),
-              ...((locale === "ru" && player.bioRu) || player.bio
-                ? { description: metaDescription((locale === "ru" && player.bioRu) || player.bio, 300) }
-                : {}),
-              url,
-              ...(sameAs(player).length ? { sameAs: sameAs(player) } : {}),
-            },
-            breadcrumbList([
-              [nav("home"), absoluteUrl("/", locale)],
-              [nav("players"), absoluteUrl("/players", locale)],
-              [localName(player, locale), url],
-            ]),
-          ]}
-        />
-      )}
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Person",
+            name: localName(player, locale),
+            ...(player.nameRu && player.nameRu !== player.nameEn
+              ? { alternateName: locale === "ru" ? player.nameEn : player.nameRu }
+              : {}),
+            ...(player.photoUrl ? { image: absolute(player.photoUrl) } : {}),
+            ...(player.country ? { nationality: { "@type": "Country", name: player.country } } : {}),
+            ...((locale === "ru" && player.bioRu) || player.bio
+              ? { description: metaDescription((locale === "ru" && player.bioRu) || player.bio, 300) }
+              : {}),
+            url,
+            ...(sameAs(player).length ? { sameAs: sameAs(player) } : {}),
+          },
+          breadcrumbList([
+            [nav("home"), absoluteUrl("/", locale)],
+            [nav("players"), absoluteUrl("/players", locale)],
+            [localName(player, locale), url],
+          ]),
+        ]}
+      />
       <HydrationBoundary state={dehydrate(qc)}>
         <PlayerView slug={slug} />
       </HydrationBoundary>
