@@ -15,16 +15,18 @@ function postInclude(userId?: string) {
   return {
     player: { select: { id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true } },
     mediaSource: { select: { id: true, slug: true, name: true, avatarUrl: true } },
+    players: { select: { player: { select: { id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true } } } },
     _count: { select: { likes: true, comments: { where: { status: "VISIBLE" as const } } } },
     ...(userId ? { likes: { where: { userId }, select: { id: true } } } : {}),
   };
 }
 
 /** Prisma row → API shape: counters flattened, `likedByMe` instead of the raw likes relation. */
-function toPostDto<T extends { _count: { likes: number; comments: number }; likes?: unknown }>(p: T) {
-  const { _count, likes, ...rest } = p;
+function toPostDto<T extends { _count: { likes: number; comments: number }; likes?: unknown; players?: { player: unknown }[] }>(p: T) {
+  const { _count, likes, players, ...rest } = p;
   return {
     ...rest,
+    players: (players ?? []).map((x) => x.player),
     likeCount: _count.likes,
     commentsCount: _count.comments,
     likedByMe: Array.isArray(likes) && likes.length > 0,
@@ -52,7 +54,9 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
     const mediaSourceIds = subs.map((s) => s.mediaSourceId).filter(Boolean) as string[];
     favoritesFilter = {
       OR: [
-        ...(playerIds.length > 0 ? [{ playerId: { in: playerIds } }] : []),
+        ...(playerIds.length > 0
+          ? [{ playerId: { in: playerIds } }, { players: { some: { playerId: { in: playerIds } } } }]
+          : []),
         ...(mediaSourceIds.length > 0 ? [{ mediaSourceId: { in: mediaSourceIds } }] : []),
       ],
     };
@@ -67,8 +71,10 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
     where: {
       published: true,
       ...(safeCategory ? { category: safeCategory } : {}),
-      ...(playerId ? { playerId: playerId as string } : {}),
-      ...favoritesFilter,
+      AND: [
+        playerId ? { OR: [{ playerId: playerId as string }, { players: { some: { playerId: playerId as string } } }] } : {},
+        favoritesFilter,
+      ],
     },
     orderBy: { createdAt: "desc" },
     take,

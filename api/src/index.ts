@@ -8,7 +8,7 @@ import postsRouter from "./routes/posts";
 import eventsRouter from "./routes/events";
 import festivalsRouter from "./routes/festivals";
 import streamsRouter from "./routes/streams";
-import syncRouter from "./routes/sync";
+import agentRouter from "./routes/agent";
 import storiesRouter from "./routes/stories";
 import subscriptionsRouter from "./routes/subscriptions";
 import { commentsRouter, moderationRouter, postCommentsRouter } from "./routes/comments";
@@ -18,7 +18,7 @@ import { startTwitchCron } from "./jobs/twitch-cron";
 import { prisma, pool } from "./lib/prisma";
 
 // Validate required env vars at startup
-const REQUIRED_ENV = ["DATABASE_URL", "NEXTAUTH_SECRET", "SYNC_SECRET"];
+const REQUIRED_ENV = ["DATABASE_URL", "NEXTAUTH_SECRET", "SYNC_SECRET", "AGENT_SECRET"];
 for (const key of REQUIRED_ENV) {
   if (!process.env[key]) {
     console.error(`Missing required env var: ${key}`);
@@ -43,7 +43,7 @@ app.use("/moderation", moderationRouter);
 app.use("/events", eventsRouter);
 app.use("/festivals", festivalsRouter);
 app.use("/streams", streamsRouter);
-app.use("/posts/sync", syncRouter);
+app.use("/agent", agentRouter);
 app.use("/stories", storiesRouter);
 app.use("/subscriptions", subscriptionsRouter);
 app.use("/config", configRouter);
