@@ -1,0 +1,110 @@
+// parser/src/newsroom/admin.ts
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { NotionHttp } from "./notion/http";
+import type { CardsRepo } from "./cards";
+import { Card, CATEGORIES, FLOWS, P, STATUSES } from "./card";
+
+/** Desired non-title properties and their Notion type config. */
+export const DESK_PROPERTIES: Record<string, any> = {
+  [P.titleEn]: { rich_text: {} },
+  [P.status]: { select: { options: STATUSES.map((name) => ({ name })) } },
+  [P.flow]: { select: { options: FLOWS.map((name) => ({ name })) } },
+  [P.category]: { select: { options: CATEGORIES.map((name) => ({ name })) } },
+  [P.players]: { multi_select: { options: [] } },
+  [P.festival]: { rich_text: {} },
+  [P.priority]: { number: {} },
+  [P.source]: { url: {} },
+  [P.image]: { url: {} },
+  [P.reviewReason]: { rich_text: {} },
+  [P.postSlug]: { rich_text: {} },
+  [P.lockedBy]: { rich_text: {} },
+  [P.lockedAt]: { date: {} },
+  [P.attempts]: { number: {} },
+  [P.tgMessageId]: { rich_text: {} },
+  [P.tgChannelId]: { rich_text: {} },
+  [P.playerSlug]: { rich_text: {} },
+  [P.mediaSourceSlug]: { rich_text: {} },
+  [P.mediaUrls]: { rich_text: {} },
+  [P.tgDate]: { date: {} },
+};
+
+/** PATCH /databases body (properties part) that brings `db` to the desk schema. Empty = nothing to do. */
+export function planSchemaPatch(db: { properties: Record<string, any> }): Record<string, any> {
+  const patch: Record<string, any> = {};
+  const props = db.properties;
+  const [titleName] = Object.entries(props).find(([, v]) => v.type === "title") ?? [];
+  if (titleName && titleName !== P.title) patch[titleName] = { name: P.title };
+  if (props.Published) patch.Published = null;
+
+  for (const [name, config] of Object.entries(DESK_PROPERTIES)) {
+    const existing = props[name];
+    const type = Object.keys(config)[0];
+    if (!existing) {
+      patch[name] = config;
+      continue;
+    }
+    if (type === "select") {
+      const have: { name: string }[] = existing.select?.options ?? [];
+      const missing = config.select.options.filter((o: any) => !have.some((h) => h.name === o.name));
+      if (missing.length) patch[name] = { select: { options: [...have.map((o: any) => ({ name: o.name, ...(o.color ? { color: o.color } : {}) })), ...missing] } };
+    }
+  }
+  return patch;
+}
+
+export async function setupNotion(http: NotionHttp, dbId: string): Promise<{ changed: string[]; migratedPublished: number }> {
+  const db = await http.request("GET", `/databases/${dbId}`);
+  let migratedPublished = 0;
+  // Before dropping the checkbox: cards already synced become status=published
+  if (db.properties.Published) {
+    let cursor: string | undefined;
+    do {
+      const res = await http.request("POST", `/databases/${dbId}/query`, {
+        filter: { property: "Published", checkbox: { equals: true } },
+        page_size: 100,
+        ...(cursor ? { start_cursor: cursor } : {}),
+      });
+      for (const page of res.results) {
+        await http.request("PATCH", `/pages/${page.id}`, { properties: { [P.status]: { select: { name: "published" } } } });
+        migratedPublished++;
+      }
+      cursor = res.has_more ? res.next_cursor : undefined;
+    } while (cursor);
+  }
+  const patch = planSchemaPatch(db);
+  if (Object.keys(patch).length) await http.request("PATCH", `/databases/${dbId}`, { properties: patch });
+  return { changed: Object.keys(patch), migratedPublished };
+}
+
+export function selectForCleanup(cards: Card[], now: Date, opts: { retentionDays: number; reviewTimeoutHours: number }) {
+  const retentionCut = now.getTime() - opts.retentionDays * 86400_000;
+  const reviewCut = now.getTime() - opts.reviewTimeoutHours * 3600_000;
+  const timeoutReview: string[] = [];
+  const archive: string[] = [];
+  for (const c of cards) {
+    const edited = Date.parse(c.lastEditedAt);
+    if (c.status === "review") {
+      if (edited < reviewCut) timeoutReview.push(c.id);
+    } else if (edited < retentionCut) {
+      archive.push(c.id);
+    }
+  }
+  return { timeoutReview, archive };
+}
+
+export async function cleanupNotion(
+  repo: CardsRepo,
+  opts: { now?: Date; retentionDays: number; reviewTimeoutHours: number; dryRun: boolean; maxArchive: number; yes: boolean },
+) {
+  const now = opts.now ?? new Date();
+  const cards = await repo.listAll();
+  const plan = selectForCleanup(cards, now, opts);
+  if (plan.archive.length > opts.maxArchive && !opts.yes && !opts.dryRun) {
+    throw new Error(`cleanup would delete ${plan.archive.length} cards (> ${opts.maxArchive}); re-run with --yes after checking with --dry-run`);
+  }
+  if (!opts.dryRun) {
+    for (const id of plan.timeoutReview) await repo.update(id, { status: "rejected", reviewReason: "нет решения" }, "cleanup", "review истёк");
+    for (const id of plan.archive) await repo.archive(id);
+  }
+  return { dryRun: opts.dryRun, timedOutReview: plan.timeoutReview.length, archived: plan.archive.length };
+}
