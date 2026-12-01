@@ -105,6 +105,6 @@ export function parsePostEdit(body: Record<string, unknown>): { data: Record<str
     }
   }
   if (!Object.keys(data).length && !Object.keys(refs).length) return { error: "nothing to edit" };
-  if ("title" in data && !data.title?.trim()) return { error: "title cannot be empty" };
+  for (const k of ["title", "text"]) if (k in data && !data[k]?.trim()) return { error: `${k} cannot be empty` };
   return { data, refs };
 }

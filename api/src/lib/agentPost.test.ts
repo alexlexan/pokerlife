@@ -122,5 +122,7 @@ describe("parsePostEdit", () => {
   it("needs at least one field and a non-empty title", () => {
     expect(parsePostEdit({})).toEqual({ error: expect.stringContaining("nothing to edit") });
     expect(parsePostEdit({ title: " " })).toEqual({ error: expect.stringContaining("title") });
+    expect(parsePostEdit({ text: "" })).toEqual({ error: expect.stringContaining("text") });
+    expect(parsePostEdit({ text: null })).toEqual({ error: expect.stringContaining("text") });
   });
 });
