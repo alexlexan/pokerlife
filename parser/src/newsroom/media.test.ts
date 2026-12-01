@@ -73,3 +73,13 @@ describe("uploadFromUrl", () => {
     await expect(uploadFromUrl("http://172.32.0.1/a.jpg", { fetchImpl: vi.fn(async () => img(32)), upload: vi.fn(async () => "u") })).resolves.toBe("u");
   });
 });
+
+describe("uploadFromUrl content-type aliases", () => {
+  it("accepts image/jpg as image/jpeg", async () => {
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]);
+    const fetchImpl = (async () => new Response(jpeg, { status: 200, headers: { "content-type": "image/jpg" } })) as unknown as typeof fetch;
+    const upload = vi.fn(async (_b: Buffer, key: string, type: string) => `https://cdn/${key}|${type}`);
+    const url = await uploadFromUrl("https://pokerdb.thehendonmob.com/pictures/x.jpg", { fetchImpl, upload });
+    expect(url).toMatch(/\.jpg\|image\/jpeg$/);
+  });
+});

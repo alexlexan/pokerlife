@@ -68,7 +68,9 @@ export async function uploadFromUrl(url: string, deps: { fetchImpl?: typeof fetc
     signal: AbortSignal.timeout(30_000),
   });
   if (!res.ok) throw new Error(`download failed: ${res.status}`);
-  const type = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  const rawType = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  // Some servers (e.g. Hendon Mob) send non-standard aliases
+  const type = ({ "image/jpg": "image/jpeg", "image/pjpeg": "image/jpeg" } as Record<string, string>)[rawType] ?? rawType;
   if (!EXT[type]) throw new Error(`unsupported content type: ${type || "unknown"}; allowed: ${Object.keys(EXT).join(", ")}`);
   const buffer = await readLimited(res);
   if (!MAGIC[type](buffer)) throw new Error(`file content does not match ${type}`);
