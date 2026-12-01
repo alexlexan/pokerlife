@@ -82,3 +82,50 @@ raises an alert.
 
 Проверка перед первым ночным запуском: прогнать `./ops/run-newsroom.sh --force` днём и поискать в логе
 отказы в разрешениях.
+
+## Бэкапы
+
+Контейнер `pokerlife_backup` (`ops/backup/`) раз в сутки делает `pg_dump` базы, сжимает gzip и кладёт в
+`s3://$S3_BUCKET/backups/db-YYYYMMDD-HHMM.sql.gz` (тот же S3 и те же ключи, что у parser). Хранятся
+`BACKUP_KEEP_DAYS` дней (по умолчанию 14); старые удаляются только после успешной заливки нового. Первый бэкап
+делается сразу при старте контейнера, дальше — каждые 24 ч. Ошибка дампа или заливки пишется в лог и не
+останавливает контейнер: `docker logs pokerlife_backup | grep -E 'backup (ok|FAILED)'`.
+
+Бакет отдаёт картинки публично (`S3_PUBLIC_URL`) — проверьте, что `$S3_PUBLIC_URL/backups/<файл>` **не**
+открывается без ключей (объекты заливаются без public ACL, но публичная политика бакета это перекроет).
+
+Список бэкапов (на сервере, из корня проекта):
+
+```sh
+docker compose run --rm backup sh -c 'aws --endpoint-url "$S3_ENDPOINT" s3 ls "s3://$S3_BUCKET/backups/"'
+```
+
+Восстановление в рабочую базу (сначала остановить api и parser, чтобы они не писали во время заливки):
+
+```sh
+docker compose stop api parser
+docker compose run --rm backup sh -c 'aws --endpoint-url "$S3_ENDPOINT" s3 cp "s3://$S3_BUCKET/backups/<file>" -' \
+  | gunzip | docker exec -i pokerlife_postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+docker compose start api parser
+```
+
+Дамп — обычный SQL без `DROP`, поэтому заливать его нужно в **пустую** базу: пересоздать её
+(`docker exec pokerlife_postgres sh -c 'dropdb -U "$POSTGRES_USER" "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'`)
+перед командой выше.
+
+Проверка восстановления — раз в месяц, во временную базу, рабочую не трогаем:
+
+```sh
+docker exec pokerlife_postgres sh -c 'createdb -U "$POSTGRES_USER" restore_drill'
+docker compose run --rm backup sh -c 'aws --endpoint-url "$S3_ENDPOINT" s3 cp "s3://$S3_BUCKET/backups/<свежий file>" -' \
+  | gunzip | docker exec -i pokerlife_postgres sh -c 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d restore_drill'
+docker exec pokerlife_postgres sh -c 'psql -U "$POSTGRES_USER" -d restore_drill -c "select count(*) from \"Post\""'
+docker exec pokerlife_postgres sh -c 'dropdb -U "$POSTGRES_USER" restore_drill'
+```
+
+Перед деплоем с миграцией — внеочередной бэкап одним проходом (дамп + заливка + чистка, код выхода ≠ 0 при
+ошибке — тогда не деплоить):
+
+```sh
+docker compose run --rm backup /backup.sh --once
+```
