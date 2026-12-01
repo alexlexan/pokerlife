@@ -6,6 +6,7 @@ import { parsePostBody, parsePostEdit, PostRefs, publishedOnUpsert, missingEnWhe
 import { parseLimit } from "../../lib/paging";
 import { postSlug } from "../../lib/slug";
 import { Prisma } from "../../generated/prisma/client";
+import { sendError } from "../../lib/httpError";
 
 const router = Router();
 
@@ -75,7 +76,7 @@ const fullInclude = {
 router.post("/posts", asyncHandler(async (req, res) => {
   const parsed = parsePostBody(req.body ?? {}, "create");
   if ("error" in parsed) {
-    res.status(400).json({ error: parsed.error });
+    sendError(res, 400, "invalid_body", parsed.error);
     return;
   }
   const { data, refs, date, tg } = parsed;
@@ -116,7 +117,7 @@ router.post("/posts", asyncHandler(async (req, res) => {
   });
 
   if ("error" in result) {
-    res.status(400).json({ error: result.error });
+    sendError(res, 400, "invalid_body", result.error ?? "invalid request");
     return;
   }
   res.status(result.created ? 201 : 200).json({ id: result.post.id, slug: result.post.slug, created: result.created });
@@ -126,7 +127,7 @@ router.post("/posts", asyncHandler(async (req, res) => {
 router.patch("/posts/:slug", asyncHandler(async (req, res) => {
   const parsed = parsePostBody(req.body ?? {}, "update");
   if ("error" in parsed) {
-    res.status(400).json({ error: parsed.error });
+    sendError(res, 400, "invalid_body", parsed.error);
     return;
   }
   const slug = req.params.slug as string;
@@ -141,7 +142,7 @@ router.patch("/posts/:slug", asyncHandler(async (req, res) => {
     return { status: 200 as const };
   });
   if (result.status !== 200) {
-    res.status(result.status).json({ error: result.error });
+    sendError(res, result.status, result.status === 404 ? "not_found" : "unknown_ref", result.error);
     return;
   }
   res.json({ slug, ok: true });
@@ -151,7 +152,7 @@ router.patch("/posts/:slug", asyncHandler(async (req, res) => {
 router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
   const parsed = parsePostEdit(req.body ?? {});
   if ("error" in parsed) {
-    res.status(400).json({ error: parsed.error });
+    sendError(res, 400, "invalid_body", parsed.error);
     return;
   }
   const slug = req.params.slug as string;
@@ -165,7 +166,7 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
     return { status: 200 as const };
   });
   if (result.status !== 200) {
-    res.status(result.status).json({ error: result.error });
+    sendError(res, result.status, result.status === 404 ? "not_found" : "unknown_ref", result.error);
     return;
   }
   res.json({ slug, ok: true });
@@ -174,7 +175,7 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
 // GET /agent/posts?missingEn=true&limit=20 — posts to translate (oldest first)
 router.get("/posts", asyncHandler(async (req, res) => {
   if (req.query.missingEn !== "true") {
-    res.status(400).json({ error: "only ?missingEn=true is supported" });
+    sendError(res, 400, "invalid_query", "only ?missingEn=true is supported");
     return;
   }
   const limit = parseLimit(req.query.limit, 20, 100);
@@ -191,7 +192,7 @@ router.get("/posts", asyncHandler(async (req, res) => {
 router.get("/posts/:slug", asyncHandler(async (req, res) => {
   const post = await prisma.post.findUnique({ where: { slug: req.params.slug as string }, include: fullInclude });
   if (!post) {
-    res.status(404).json({ error: "Post not found" });
+    sendError(res, 404, "not_found", "Post not found");
     return;
   }
   const { players, player, mediaSource, festival, event, ...rest } = post;

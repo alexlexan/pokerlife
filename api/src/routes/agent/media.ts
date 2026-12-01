@@ -3,6 +3,7 @@ import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { parseFields, oneOf } from "../../lib/fields";
+import { sendError } from "../../lib/httpError";
 
 const router = Router();
 
@@ -33,21 +34,21 @@ router.post("/media", asyncHandler(async (req, res) => {
   const body = (req.body ?? {}) as Record<string, unknown>;
   const m = parseFields(body, MEDIA_FIELDS, ["url", "kind"]);
   if ("error" in m) {
-    res.status(400).json({ error: m.error });
+    sendError(res, 400, "invalid_body", m.error);
     return;
   }
   if (!m.data.url) {
-    res.status(400).json({ error: "url is required" });
+    sendError(res, 400, "invalid_body", "url is required");
     return;
   }
   const player = typeof body.playerSlug === "string" ? await prisma.player.findUnique({ where: { slug: body.playerSlug }, select: { id: true } }) : null;
   const festival = typeof body.festivalSlug === "string" ? await prisma.festival.findUnique({ where: { slug: body.festivalSlug }, select: { id: true } }) : null;
   if (typeof body.playerSlug === "string" && !player) {
-    res.status(400).json({ error: `unknown player:${body.playerSlug}` });
+    sendError(res, 400, "unknown_ref", `unknown player:${body.playerSlug}`);
     return;
   }
   if (typeof body.festivalSlug === "string" && !festival) {
-    res.status(400).json({ error: `unknown festival:${body.festivalSlug}` });
+    sendError(res, 400, "unknown_ref", `unknown festival:${body.festivalSlug}`);
     return;
   }
   const asset = await prisma.mediaAsset.create({

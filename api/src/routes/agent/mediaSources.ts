@@ -3,6 +3,7 @@ import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { oneOf, parseFields } from "../../lib/fields";
+import { sendError } from "../../lib/httpError";
 
 const router = Router();
 
@@ -19,13 +20,13 @@ router.patch("/media-sources/:slug", asyncHandler(async (req, res) => {
     mode: oneOf(["VERBATIM", "REWRITE"] as const),
   }, ["name", "active", "mode"]);
   if ("error" in f) {
-    res.status(400).json({ error: f.error });
+    sendError(res, 400, "invalid_body", f.error);
     return;
   }
   const slug = req.params.slug as string;
   const exists = await prisma.mediaSource.findUnique({ where: { slug }, select: { id: true } });
   if (!exists) {
-    res.status(404).json({ error: "Media source not found" });
+    sendError(res, 404, "not_found", "Media source not found");
     return;
   }
   await prisma.mediaSource.update({ where: { slug }, data: f.data });

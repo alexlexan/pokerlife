@@ -8,6 +8,7 @@ import { Prisma } from "../generated/prisma/client";
 import { toPostSummary } from "../lib/postDto";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
 import { checkChannelFields, syncPlayerStreams, withFreshLive } from "../lib/streams";
+import { sendError } from "../lib/httpError";
 
 const router = Router();
 
@@ -143,7 +144,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
     },
   });
   if (!player) {
-    res.status(404).json({ error: "Player not found" });
+    sendError(res, 404, "not_found", "Player not found");
     return;
   }
   // only posts where the player is the main person; a mere mention does not put a post on their page
@@ -194,7 +195,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
 router.get("/:slug/results", asyncHandler(async (req, res) => {
   const player = await prisma.player.findUnique({ where: { slug: req.params.slug as string }, select: { id: true } });
   if (!player) {
-    res.status(404).json({ error: "Player not found" });
+    sendError(res, 404, "not_found", "Player not found");
     return;
   }
   const cursor = parseCursor(req.query.cursor);
@@ -221,18 +222,18 @@ const PLAYER_MANUAL_FIELDS = {
 router.patch("/:slug", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
   const picked = pickFields(req.body ?? {}, PLAYER_MANUAL_FIELDS);
   if ("error" in picked) {
-    res.status(400).json({ error: picked.error });
+    sendError(res, 400, "invalid_body", picked.error);
     return;
   }
   const channelError = checkChannelFields(picked.data as Record<string, unknown>);
   if (channelError) {
-    res.status(400).json({ error: channelError });
+    sendError(res, 400, "invalid_body", channelError);
     return;
   }
   const slug = req.params.slug as string;
   const exists = await prisma.player.findUnique({ where: { slug }, select: { id: true } });
   if (!exists) {
-    res.status(404).json({ error: "Player not found" });
+    sendError(res, 404, "not_found", "Player not found");
     return;
   }
   // the player's Twitch/YouTube fields are mirrored into PLAYER streams in the same transaction

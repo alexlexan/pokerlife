@@ -30,13 +30,14 @@ export async function authApiFetch<T>(
   });
 }
 
-/** Non-2xx response carrying the HTTP status and the API's `{ error }` code, if any. */
+/** Non-2xx response carrying the HTTP status and the API's `{ error, message }` body (code + human text), if any. */
 export class ApiError extends Error {
   constructor(
     public status: number,
     public code: string | null,
+    public apiMessage: string | null = null,
   ) {
-    super(`API error: ${status}${code ? ` ${code}` : ""}`);
+    super(`API error: ${status}${code ? ` ${code}` : ""}${apiMessage ? ` — ${apiMessage}` : ""}`);
     this.name = "ApiError";
   }
 }
@@ -54,13 +55,15 @@ export async function apiFetchWithError<T>(path: string, token?: string, options
 
   if (!res.ok) {
     let code: string | null = null;
+    let message: string | null = null;
     try {
-      const body = (await res.json()) as { error?: unknown };
+      const body = (await res.json()) as { error?: unknown; message?: unknown };
       if (typeof body?.error === "string") code = body.error;
+      if (typeof body?.message === "string") message = body.message;
     } catch {
       // non-JSON body
     }
-    throw new ApiError(res.status, code);
+    throw new ApiError(res.status, code, message);
   }
 
   return res.json() as Promise<T>;

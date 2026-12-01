@@ -2,6 +2,7 @@ import { Router } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireAuth, AuthRequest } from "../middleware/auth";
+import { sendError } from "../lib/httpError";
 
 const router = Router();
 
@@ -22,7 +23,7 @@ router.post("/", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
   const { playerId, mediaSourceId } = req.body as { playerId?: string; mediaSourceId?: string };
 
   if (!playerId && !mediaSourceId) {
-    res.status(400).json({ error: "playerId or mediaSourceId required" });
+    sendError(res, 400, "invalid_body", "playerId or mediaSourceId required");
     return;
   }
 
@@ -43,7 +44,7 @@ router.delete("/:id", requireAuth, asyncHandler(async (req: AuthRequest, res) =>
   });
 
   if (!sub) {
-    res.status(404).json({ error: "Subscription not found" });
+    sendError(res, 404, "not_found", "Subscription not found");
     return;
   }
 

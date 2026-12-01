@@ -2,11 +2,12 @@ import { Router, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { forgetUser } from "../lib/users";
-import { validateComment } from "../lib/moderation";
+import { COMMENT_ERROR_MESSAGES, validateComment } from "../lib/moderation";
 import { commentCountDelta } from "../lib/postDto";
 import { optionalAuth, requireAuth, AuthRequest } from "../middleware/auth";
 import { requireSyncSecret } from "../middleware/syncSecret";
 import { Prisma } from "../generated/prisma/client";
+import { sendError } from "../lib/httpError";
 
 const PAGE_SIZE = 30;
 const RATE_LIMIT = { count: 5, windowMs: 60_000 };
@@ -45,7 +46,7 @@ function toDto(c: CommentRow, viewerId: string | undefined, postPlayerId: string
 
 async function findPublishedPost(id: string, res: Response) {
   const post = await prisma.post.findFirst({ where: { id, published: true }, select: { id: true, playerId: true } });
-  if (!post) res.status(404).json({ error: "Post not found" });
+  if (!post) sendError(res, 404, "not_found", "Post not found");
   return post;
 }
 
@@ -81,19 +82,19 @@ postCommentsRouter.get("/:id/comments", optionalAuth, asyncHandler(async (req: A
 // POST /posts/:id/comments { text }
 postCommentsRouter.post("/:id/comments", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
   if (req.userBanned) {
-    res.status(403).json({ error: "banned" });
+    sendError(res, 403, "banned", "You are banned from commenting");
     return;
   }
   const checked = validateComment((req.body as { text?: unknown } | undefined)?.text);
   if (!checked.ok) {
-    res.status(400).json({ error: checked.error });
+    sendError(res, 400, checked.error, COMMENT_ERROR_MESSAGES[checked.error]);
     return;
   }
   const recent = await prisma.comment.count({
     where: { userId: req.userId!, createdAt: { gte: new Date(Date.now() - RATE_LIMIT.windowMs) } },
   });
   if (recent >= RATE_LIMIT.count) {
-    res.status(429).json({ error: "rate_limited" });
+    sendError(res, 429, "rate_limited", "Too many comments — try again in a minute");
     return;
   }
   const post = await findPublishedPost(req.params.id as string, res);
@@ -118,12 +119,12 @@ commentsRouter.delete("/:id", requireAuth, asyncHandler(async (req: AuthRequest,
   const id = req.params.id as string;
   const comment = await prisma.comment.findUnique({ where: { id }, select: { userId: true } });
   if (!comment) {
-    res.status(404).json({ error: "Comment not found" });
+    sendError(res, 404, "not_found", "Comment not found");
     return;
   }
   const isModerator = req.userRole === "ADMIN" || req.userRole === "EDITOR";
   if (comment.userId !== req.userId && !isModerator) {
-    res.status(403).json({ error: "Forbidden" });
+    sendError(res, 403, "forbidden", "Forbidden");
     return;
   }
   try {
@@ -144,11 +145,11 @@ commentsRouter.post("/:id/report", requireAuth, asyncHandler(async (req: AuthReq
   const commentId = req.params.id as string;
   const comment = await prisma.comment.findUnique({ where: { id: commentId }, select: { userId: true } });
   if (!comment) {
-    res.status(404).json({ error: "Comment not found" });
+    sendError(res, 404, "not_found", "Comment not found");
     return;
   }
   if (comment.userId === req.userId) {
-    res.status(400).json({ error: "own_comment" });
+    sendError(res, 400, "own_comment", "You cannot report your own comment");
     return;
   }
   try {
@@ -191,7 +192,7 @@ moderationRouter.post("/comments/:id/hide", asyncHandler(async (req, res) => {
     return true;
   });
   if (!found) {
-    res.status(404).json({ error: "Comment not found" });
+    sendError(res, 404, "not_found", "Comment not found");
     return;
   }
   res.json({ ok: true, hidden });
@@ -201,12 +202,12 @@ moderationRouter.post("/comments/:id/hide", asyncHandler(async (req, res) => {
 moderationRouter.post("/users/ban", asyncHandler(async (req, res) => {
   const { email, banned = true } = (req.body ?? {}) as { email?: string; banned?: boolean };
   if (!email) {
-    res.status(400).json({ error: "email required" });
+    sendError(res, 400, "invalid_body", "email required");
     return;
   }
   const user = await prisma.user.findUnique({ where: { email }, select: { id: true, googleId: true } });
   if (!user) {
-    res.status(404).json({ error: "User not found" });
+    sendError(res, 404, "not_found", "User not found");
     return;
   }
   await prisma.user.update({ where: { id: user.id }, data: { bannedAt: banned ? new Date() : null } });
@@ -219,14 +220,14 @@ moderationRouter.post("/players/:slug/account", asyncHandler(async (req, res) =>
   const { email } = (req.body ?? {}) as { email?: string | null };
   const player = await prisma.player.findUnique({ where: { slug: req.params.slug as string }, select: { id: true } });
   if (!player) {
-    res.status(404).json({ error: "Player not found" });
+    sendError(res, 404, "not_found", "Player not found");
     return;
   }
   await prisma.user.updateMany({ where: { playerId: player.id }, data: { playerId: null } });
   if (email) {
     const linked = await prisma.user.updateMany({ where: { email }, data: { playerId: player.id } });
     if (!linked.count) {
-      res.status(404).json({ error: "User not found — the player must sign in once first" });
+      sendError(res, 404, "not_found", "User not found — the player must sign in once first");
       return;
     }
   }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateComment, COMMENT_MAX_LENGTH } from "./moderation";
+import { validateComment, COMMENT_MAX_LENGTH, COMMENT_ERROR_MESSAGES } from "./moderation";
 
 describe("validateComment", () => {
   it("trims and collapses blank lines", () => {
@@ -24,5 +24,11 @@ describe("validateComment", () => {
   it("rejects spam phrases regardless of case", () => {
     expect(validateComment("Лучший ПРОМОКОД на бонус")).toEqual({ ok: false, error: "blocked" });
     expect(validateComment("заработок без вложений, пиши в лс")).toEqual({ ok: false, error: "blocked" });
+  });
+});
+
+describe("COMMENT_ERROR_MESSAGES", () => {
+  it("has human text for every validation code", () => {
+    for (const code of ["empty", "too_long", "links", "blocked"] as const) expect(COMMENT_ERROR_MESSAGES[code]).toMatch(/\w/);
   });
 });

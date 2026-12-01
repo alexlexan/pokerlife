@@ -2,6 +2,7 @@ import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
+import { sendError } from "../lib/httpError";
 
 const router = Router();
 
@@ -11,7 +12,7 @@ router.get("/:key", requireSyncSecret, asyncHandler(async (req: Request, res: Re
     where: { key: req.params.key as string },
   });
   if (!record) {
-    res.status(404).json({ error: "Not found" });
+    sendError(res, 404, "not_found", "Not found");
     return;
   }
   res.json({ key: record.key, value: record.value });
@@ -21,7 +22,7 @@ router.get("/:key", requireSyncSecret, asyncHandler(async (req: Request, res: Re
 router.put("/:key", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
   const { value } = req.body as { value: string };
   if (typeof value !== "string") {
-    res.status(400).json({ error: "value must be a string" });
+    sendError(res, 400, "invalid_body", "value must be a string");
     return;
   }
   await prisma.config.upsert({

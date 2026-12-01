@@ -7,6 +7,7 @@ import { postSummarySelect, toPostSummary } from "../lib/postDto";
 import { festivalTotals, pickFields } from "../lib/aggregates";
 import { oneOf, parseCursor, parseLimit } from "../lib/paging";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
+import { sendError } from "../lib/httpError";
 
 const router = Router();
 
@@ -22,7 +23,7 @@ const FESTIVAL_MANUAL_FIELDS = {
 router.get("/", asyncHandler(async (req, res) => {
   const status = oneOf(req.query.status, Object.values(EventStatus));
   if (req.query.status !== undefined && !status) {
-    res.status(400).json({ error: "status must be one of " + Object.values(EventStatus).join(", ") });
+    sendError(res, 400, "invalid_query", "status must be one of " + Object.values(EventStatus).join(", "));
     return;
   }
 
@@ -79,7 +80,7 @@ router.get("/:slug", asyncHandler(async (req: Request, res: Response) => {
     include: { events: { orderBy: [{ startDate: "asc" }, { id: "asc" }] } },
   });
   if (!festival) {
-    res.status(404).json({ error: "not_found" });
+    sendError(res, 404, "not_found", "Festival not found");
     return;
   }
 
@@ -132,7 +133,7 @@ router.get("/:slug/events/:eventSlug/results", asyncHandler(async (req, res) => 
     select: { id: true },
   });
   if (!event) {
-    res.status(404).json({ error: "not_found" });
+    sendError(res, 404, "not_found", "Festival not found");
     return;
   }
   const cursor = parseCursor(req.query.cursor);
@@ -150,13 +151,13 @@ router.get("/:slug/events/:eventSlug/results", asyncHandler(async (req, res) => 
 router.patch("/:slug", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
   const picked = pickFields(req.body ?? {}, FESTIVAL_MANUAL_FIELDS);
   if ("error" in picked) {
-    res.status(400).json({ error: picked.error });
+    sendError(res, 400, "invalid_body", picked.error);
     return;
   }
   const slug = req.params.slug as string;
   const exists = await prisma.festival.findUnique({ where: { slug }, select: { id: true } });
   if (!exists) {
-    res.status(404).json({ error: "Festival not found" });
+    sendError(res, 404, "not_found", "Festival not found");
     return;
   }
   const festival = await prisma.festival.update({ where: { slug }, data: picked.data });

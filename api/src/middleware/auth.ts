@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { resolveUser, type ApiClaims } from "../lib/users";
 import type { Role } from "../generated/prisma/client";
+import { sendError } from "../lib/httpError";
 
 export interface AuthRequest extends Request {
   /** Internal User.id (not the Google id). */
@@ -45,11 +46,11 @@ export async function optionalAuth(req: AuthRequest, _res: Response, next: NextF
 export async function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
   const claims = readClaims(req);
   if (!claims) {
-    res.status(401).json({ error: "Unauthorized" });
+    sendError(res, 401, "unauthorized", "Unauthorized");
     return;
   }
   if (claims === "invalid") {
-    res.status(401).json({ error: "Invalid token" });
+    sendError(res, 401, "invalid_token", "Invalid or expired token");
     return;
   }
   await attachUser(req, claims);

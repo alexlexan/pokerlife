@@ -19,7 +19,7 @@ describe("createAgentApi", () => {
 
   it("throws ApiError with status and server message", async () => {
     const api = createAgentApi({ baseUrl: "http://api", secret: "s", fetchImpl: fakeFetch(400, { error: "unknown: player:x" }) });
-    await expect(api.get("/agent/players")).rejects.toEqual(new ApiError(400, "unknown: player:x"));
+    await expect(api.get("/agent/players")).rejects.toEqual(new ApiError(400, "unknown: player:x", "unknown: player:x"));
   });
 
   it("refuses to start without a secret", () => {
@@ -36,6 +36,17 @@ describe("createAgentApi", () => {
     const empty = async () => new Response("", { status: 504, statusText: "Gateway Timeout" });
     const api2 = createAgentApi({ baseUrl: "http://api", secret: "s", fetchImpl: empty as unknown as typeof fetch });
     await expect(api2.get("/x")).rejects.toEqual(new ApiError(504, "Gateway Timeout"));
+  });
+
+  it("prefers the human message of the { error, message } format", async () => {
+    const api = createAgentApi({ baseUrl: "http://api", secret: "s", fetchImpl: fakeFetch(404, { error: "not_found", message: "Player not found" }) });
+    await expect(api.get("/agent/players/x")).rejects.toEqual(new ApiError(404, "Player not found", "not_found"));
+  });
+
+  it("keeps the code on the error", async () => {
+    const api = createAgentApi({ baseUrl: "http://api", secret: "s", fetchImpl: fakeFetch(409, { error: "conflict", message: "Already exists" }) });
+    const err = await api.get("/x").catch((e) => e);
+    expect(err.code).toBe("conflict");
   });
 
   it("stringifies a non-string error field", async () => {

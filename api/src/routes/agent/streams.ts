@@ -3,6 +3,7 @@ import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { channelKey, freeStreamSlug, parseStreamBody, pickRegistryMatch, streamNote, type StreamBody } from "../../lib/streams";
+import { sendError } from "../../lib/httpError";
 
 const router = Router();
 
@@ -46,12 +47,12 @@ router.get("/streams", asyncHandler(async (_req, res) => {
 router.post("/streams", asyncHandler(async (req, res) => {
   const b = parseStreamBody(req.body ?? {}, "create");
   if ("error" in b) {
-    res.status(400).json({ error: b.error });
+    sendError(res, 400, "invalid_body", b.error);
     return;
   }
   const links = await resolveLinks(b);
   if ("error" in links) {
-    res.status(400).json({ error: links.error });
+    sendError(res, 400, "invalid_body", links.error);
     return;
   }
   const ch = b.channel!;
@@ -94,18 +95,18 @@ router.post("/streams", asyncHandler(async (req, res) => {
 router.patch("/streams/:slug", asyncHandler(async (req, res) => {
   const b = parseStreamBody(req.body ?? {}, "update");
   if ("error" in b) {
-    res.status(400).json({ error: b.error });
+    sendError(res, 400, "invalid_body", b.error);
     return;
   }
   const slug = req.params.slug as string;
   const exists = await prisma.stream.findUnique({ where: { slug }, select: { id: true } });
   if (!exists) {
-    res.status(404).json({ error: "Stream not found" });
+    sendError(res, 404, "not_found", "Stream not found");
     return;
   }
   const links = await resolveLinks(b);
   if ("error" in links) {
-    res.status(400).json({ error: links.error });
+    sendError(res, 400, "invalid_body", links.error);
     return;
   }
   const off = b.data.active === false ? { isLive: false, videoId: null, viewerCount: null, startedAt: null } : {};
@@ -118,7 +119,7 @@ router.delete("/streams/:slug", asyncHandler(async (req, res) => {
   const slug = req.params.slug as string;
   const exists = await prisma.stream.findUnique({ where: { slug }, select: { id: true } });
   if (!exists) {
-    res.status(404).json({ error: "Stream not found" });
+    sendError(res, 404, "not_found", "Stream not found");
     return;
   }
   await prisma.stream.update({ where: { slug }, data: { active: false, isLive: false, videoId: null, viewerCount: null, startedAt: null } });

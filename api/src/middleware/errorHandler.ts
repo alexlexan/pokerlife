@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { Prisma } from "../generated/prisma/client";
+import { HttpError, sendError } from "../lib/httpError";
 
 function conflictTarget(meta: Record<string, unknown> | undefined): unknown {
   if (meta?.target) return meta.target;
@@ -16,23 +17,40 @@ function clientError(err: unknown): { status: number; type: string } | null {
   return { status, type: typeof e.type === "string" ? e.type : "bad request" };
 }
 
+const PARSER_CODES: Record<string, { code: string; message: string }> = {
+  "entity.parse.failed": { code: "bad_json", message: "Request body is not valid JSON" },
+  "entity.too.large": { code: "too_large", message: "Request body is too large" },
+};
+
+/** Unknown route → JSON 404 in the common format (instead of Express's HTML page). */
+export function notFoundHandler(_req: Request, res: Response) {
+  sendError(res, 404, "not_found", "Route not found");
+}
+
 export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction) {
   if (res.headersSent) return;
+  if (err instanceof HttpError) {
+    sendError(res, err.status, err.code, err.message);
+    return;
+  }
   const client = clientError(err);
   if (client) {
-    res.status(client.status).json({ error: client.type });
+    const known = PARSER_CODES[client.type];
+    sendError(res, client.status, known?.code ?? "bad_request", known?.message ?? client.type);
     return;
   }
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === "P2002") {
-      res.status(409).json({ error: "conflict", target: conflictTarget(err.meta) });
+      const target = conflictTarget(err.meta);
+      const fields = Array.isArray(target) ? target.join(", ") : typeof target === "string" ? target : "a unique field";
+      sendError(res, 409, "conflict", `Already exists (unique: ${fields})`);
       return;
     }
     if (err.code === "P2025") {
-      res.status(404).json({ error: "not found" });
+      sendError(res, 404, "not_found", "Record not found");
       return;
     }
   }
   console.error(`[${req.method} ${req.path}]`, err);
-  res.status(500).json({ error: "Internal server error" });
+  sendError(res, 500, "internal", "Internal server error");
 }

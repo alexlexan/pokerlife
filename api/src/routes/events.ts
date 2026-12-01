@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { EventStatus } from "../generated/prisma/client";
 import { oneOf, parseLimit } from "../lib/paging";
+import { sendError } from "../lib/httpError";
 
 const router = Router();
 
@@ -10,7 +11,7 @@ const router = Router();
 router.get("/", asyncHandler(async (req, res) => {
   const status = oneOf(req.query.status, Object.values(EventStatus));
   if (req.query.status !== undefined && !status) {
-    res.status(400).json({ error: "status must be one of " + Object.values(EventStatus).join(", ") });
+    sendError(res, 400, "invalid_query", "status must be one of " + Object.values(EventStatus).join(", "));
     return;
   }
 
@@ -48,7 +49,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
   });
 
   if (!event) {
-    res.status(404).json({ error: "Event not found" });
+    sendError(res, 404, "not_found", "Event not found");
     return;
   }
 

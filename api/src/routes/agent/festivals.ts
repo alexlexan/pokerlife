@@ -6,6 +6,7 @@ import { parseFields, oneOf } from "../../lib/fields";
 import { Prisma } from "../../generated/prisma/client";
 import { toUsd } from "../../lib/fx";
 import { changedFields, duplicateEventError, matchConflictError, matchEvents } from "../../lib/bulkSync";
+import { sendError } from "../../lib/httpError";
 
 const router = Router();
 const STATUS = oneOf(["UPCOMING", "ONGOING", "FINISHED"] as const);
@@ -61,27 +62,27 @@ function withPrizePoolUsd(
 router.post("/festivals", asyncHandler(async (req, res) => {
   const { festival, events = [] } = (req.body ?? {}) as { festival?: Record<string, unknown>; events?: Record<string, unknown>[] };
   if (!festival || typeof festival.slug !== "string" || !festival.slug) {
-    res.status(400).json({ error: "festival.slug is required" });
+    sendError(res, 400, "invalid_body", "festival.slug is required");
     return;
   }
   const f = parseFestival(festival);
   if ("error" in f) {
-    res.status(400).json({ error: `festival.${f.error}` });
+    sendError(res, 400, "invalid_body", `festival.${f.error}`);
     return;
   }
   if (!Array.isArray(events)) {
-    res.status(400).json({ error: "events must be an array" });
+    sendError(res, 400, "invalid_body", "events must be an array");
     return;
   }
   const parsedEvents: { slug: string; data: Record<string, unknown> }[] = [];
   for (let i = 0; i < events.length; i++) {
     const e = parseFields(events[i] ?? {}, EVENT_FIELDS, ["nameEn", "status"]);
     if ("error" in e) {
-      res.status(400).json({ error: `events[${i}].${e.error}` });
+      sendError(res, 400, "invalid_body", `events[${i}].${e.error}`);
       return;
     }
     if (typeof events[i]?.slug !== "string") {
-      res.status(400).json({ error: `events[${i}].slug is required` });
+      sendError(res, 400, "invalid_body", `events[${i}].slug is required`);
       return;
     }
     parsedEvents.push({ slug: events[i].slug as string, data: e.data });
@@ -90,7 +91,7 @@ router.post("/festivals", asyncHandler(async (req, res) => {
   const incoming = parsedEvents.map((e) => ({ slug: e.slug, externalId: e.data.externalId as string | null | undefined }));
   const duplicate = duplicateEventError(incoming);
   if (duplicate) {
-    res.status(400).json({ error: duplicate });
+    sendError(res, 400, "invalid_body", duplicate);
     return;
   }
 
@@ -141,7 +142,7 @@ router.post("/festivals", asyncHandler(async (req, res) => {
     return { created: !existing, eventsUpserted: parsedEvents.length, eventsCreated: creates.length, eventsUpdated: updated };
   }, { timeout: 20_000, maxWait: 5_000 });
   if ("error" in outcome) {
-    res.status(400).json({ error: outcome.error });
+    sendError(res, 400, "invalid_body", outcome.error ?? "invalid request");
     return;
   }
   res.status(outcome.created ? 201 : 200).json({ slug, ...outcome });
@@ -151,13 +152,13 @@ router.post("/festivals", asyncHandler(async (req, res) => {
 router.patch("/festivals/:slug", asyncHandler(async (req, res) => {
   const f = parseFestival(req.body ?? {});
   if ("error" in f) {
-    res.status(400).json({ error: f.error });
+    sendError(res, 400, "invalid_body", f.error);
     return;
   }
   const slug = req.params.slug as string;
   const exists = await prisma.festival.findUnique({ where: { slug }, select: { id: true } });
   if (!exists) {
-    res.status(404).json({ error: "Festival not found" });
+    sendError(res, 404, "not_found", "Festival not found");
     return;
   }
   await prisma.festival.update({ where: { slug }, data: f.data });

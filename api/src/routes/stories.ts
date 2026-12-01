@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
 import { parseCursor, parseLimit } from "../lib/paging";
+import { sendError } from "../lib/httpError";
 
 const router = Router();
 
@@ -17,7 +18,7 @@ router.post("/sync", requireSyncSecret, asyncHandler(async (req: Request, res: R
   };
 
   if (!tgMessageId || !tgChannelUsername || !s3Url || !date) {
-    res.status(400).json({ error: "tgMessageId, tgChannelUsername, s3Url, date required" });
+    sendError(res, 400, "invalid_body", "tgMessageId, tgChannelUsername, s3Url, date required");
     return;
   }
 

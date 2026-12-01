@@ -8,6 +8,7 @@ import { toUsd } from "../../lib/fx";
 import { changedFields } from "../../lib/bulkSync";
 import { Prisma } from "../../generated/prisma/client";
 import { syncPlayerStreams } from "../../lib/streams";
+import { sendError } from "../../lib/httpError";
 
 const STREAM_FIELDS = ["twitchChannel", "youtubeChannel"];
 const touchesStreams = (data: Record<string, unknown>) => STREAM_FIELDS.some((f) => f in data);
@@ -31,18 +32,18 @@ router.get("/players", asyncHandler(async (_req, res) => {
 router.post("/players", asyncHandler(async (req, res) => {
   const parsed = parsePlayerBody(req.body ?? {}, "create");
   if ("error" in parsed) {
-    res.status(400).json({ error: parsed.error });
+    sendError(res, 400, "invalid_body", parsed.error);
     return;
   }
   const data = parsed.data as Record<string, unknown> & { nameEn: string; hendonmobId?: string | null };
   const rawSlug = req.body?.slug;
   if (rawSlug !== undefined && rawSlug !== null && typeof rawSlug !== "string") {
-    res.status(400).json({ error: "slug must be a string" });
+    sendError(res, 400, "invalid_body", "slug must be a string");
     return;
   }
   const wantedSlug = slugify(typeof rawSlug === "string" && rawSlug ? rawSlug : data.nameEn);
   if (!wantedSlug) {
-    res.status(400).json({ error: "cannot build a slug from " + (rawSlug ? "slug" : "nameEn") });
+    sendError(res, 400, "invalid_body", "cannot build a slug from " + (rawSlug ? "slug" : "nameEn"));
     return;
   }
 
@@ -73,13 +74,13 @@ router.post("/players", asyncHandler(async (req, res) => {
 router.patch("/players/:slug", asyncHandler(async (req, res) => {
   const parsed = parsePlayerBody(req.body ?? {}, "update");
   if ("error" in parsed) {
-    res.status(400).json({ error: parsed.error });
+    sendError(res, 400, "invalid_body", parsed.error);
     return;
   }
   const slug = req.params.slug as string;
   const exists = await prisma.player.findUnique({ where: { slug }, select: { id: true } });
   if (!exists) {
-    res.status(404).json({ error: "Player not found" });
+    sendError(res, 404, "not_found", "Player not found");
     return;
   }
   await prisma.$transaction(async (tx) => {
@@ -93,12 +94,12 @@ router.patch("/players/:slug", asyncHandler(async (req, res) => {
 router.post("/players/:slug/results", asyncHandler(async (req, res) => {
   const parsed = parseResults(req.body?.results);
   if ("error" in parsed) {
-    res.status(400).json({ error: parsed.error });
+    sendError(res, 400, "invalid_body", parsed.error);
     return;
   }
   const player = await prisma.player.findUnique({ where: { slug: req.params.slug as string }, select: { id: true } });
   if (!player) {
-    res.status(404).json({ error: "Player not found" });
+    sendError(res, 404, "not_found", "Player not found");
     return;
   }
 
@@ -154,12 +155,12 @@ router.post("/players/:slug/results", asyncHandler(async (req, res) => {
 router.delete("/players/:slug/results", asyncHandler(async (req, res) => {
   const source = req.query.source;
   if (source !== "HENDONMOB" && source !== "MANUAL") {
-    res.status(400).json({ error: "source must be HENDONMOB or MANUAL" });
+    sendError(res, 400, "invalid_body", "source must be HENDONMOB or MANUAL");
     return;
   }
   const player = await prisma.player.findUnique({ where: { slug: req.params.slug as string }, select: { id: true } });
   if (!player) {
-    res.status(404).json({ error: "Player not found" });
+    sendError(res, 404, "not_found", "Player not found");
     return;
   }
   const { count } = await prisma.playerResult.deleteMany({ where: { playerId: player.id, source } });
@@ -170,7 +171,7 @@ router.delete("/players/:slug/results", asyncHandler(async (req, res) => {
 router.post("/players/merge", asyncHandler(async (req, res) => {
   const { keep, remove } = (req.body ?? {}) as { keep?: unknown; remove?: unknown };
   if (typeof keep !== "string" || typeof remove !== "string" || !keep || !remove || keep === remove) {
-    res.status(400).json({ error: "keep and remove must be two different slugs" });
+    sendError(res, 400, "invalid_body", "keep and remove must be two different slugs");
     return;
   }
   const [k, r] = await Promise.all([
@@ -178,7 +179,7 @@ router.post("/players/merge", asyncHandler(async (req, res) => {
     prisma.player.findUnique({ where: { slug: remove } }),
   ]);
   if (!k || !r) {
-    res.status(404).json({ error: `not found: ${[!k && keep, !r && remove].filter(Boolean).join(", ")}` });
+    sendError(res, 404, "not_found", `not found: ${[!k && keep, !r && remove].filter(Boolean).join(", ")}`);
     return;
   }
 

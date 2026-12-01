@@ -5,6 +5,7 @@ import { requireAuth, optionalAuth, AuthRequest } from "../middleware/auth";
 import { Prisma, PostCategory } from "../generated/prisma/client";
 import { parseIds, parseLang, postAuthorsSelect, postSummarySelect, toPostDetail, toPostSummary } from "../lib/postDto";
 import { NEWS_MAX, SITEMAP_CACHE_CONTROL, SITEMAP_CHUNK, chunkIndex, newsSelect, parseLimit, parseSince, sitemapSelect, toSitemapItem } from "../lib/sitemap";
+import { sendError } from "../lib/httpError";
 
 const VALID_CATEGORIES = new Set<string>([
   "EVENTS", "EDUCATION", "HIGHLIGHTS", "OFFLINE", "LIFE", "ANALYSIS",
@@ -97,7 +98,7 @@ router.get("/likes", requireAuth, asyncHandler(async (req: AuthRequest, res) => 
 router.get("/sitemap", asyncHandler(async (req, res) => {
   const { cursor, index, since: rawSince, limit } = req.query;
   if (Array.isArray(cursor)) {
-    res.status(400).json({ error: "cursor must be a single value" });
+    sendError(res, 400, "invalid_query", "cursor must be a single value");
     return;
   }
   res.setHeader("Cache-Control", SITEMAP_CACHE_CONTROL);
@@ -137,7 +138,7 @@ router.get("/:slug", optionalAuth, asyncHandler(async (req: AuthRequest, res) =>
     include: { ...postAuthorsSelect, ...(userId ? { likes: { where: { userId }, select: { id: true } } } : {}) },
   });
   if (!post) {
-    res.status(404).json({ error: "not_found" });
+    sendError(res, 404, "not_found", "Post not found");
     return;
   }
   const { likes, ...rest } = post as typeof post & { likes?: unknown[] };
@@ -150,7 +151,7 @@ router.post("/:id/like", requireAuth, asyncHandler(async (req: AuthRequest, res)
   const userId = req.userId!;
   const post = await prisma.post.findFirst({ where: { id: postId, published: true }, select: { id: true } });
   if (!post) {
-    res.status(404).json({ error: "not_found" });
+    sendError(res, 404, "not_found", "Post not found");
     return;
   }
 

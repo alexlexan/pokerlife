@@ -13,7 +13,7 @@ import storiesRouter from "./routes/stories";
 import subscriptionsRouter from "./routes/subscriptions";
 import { commentsRouter, moderationRouter, postCommentsRouter } from "./routes/comments";
 import configRouter from "./routes/config";
-import { errorHandler } from "./middleware/errorHandler";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
 import { startStreamsCron } from "./jobs/streams-cron";
 import { prisma, pool } from "./lib/prisma";
@@ -61,6 +61,7 @@ app.use("/stories", storiesRouter);
 app.use("/subscriptions", subscriptionsRouter);
 app.use("/config", configRouter);
 
+app.use(notFoundHandler);
 app.use(errorHandler);
 
 const server = app.listen(PORT, () => {

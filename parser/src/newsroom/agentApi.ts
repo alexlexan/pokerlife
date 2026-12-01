@@ -1,5 +1,6 @@
+/** Non-2xx from the API. `message` is the API's human text (`{ error, message }`), `code` its stable `error` code. */
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public code: string | null = null) {
     super(message);
   }
 }
@@ -28,9 +29,11 @@ export function createAgentApi(opts: { baseUrl: string; secret: string; fetchImp
       data = text ? JSON.parse(text) : null;
     } catch { /* non-JSON body */ }
     if (!res.ok) {
-      const e = data && typeof data === "object" ? data.error : undefined;
+      const body = data && typeof data === "object" ? data : {};
+      const code = typeof body.error === "string" && body.error ? body.error : null;
+      const e = typeof body.message === "string" && body.message ? body.message : body.error;
       const msg = e === undefined || e === null || e === "" ? (text.slice(0, 200) || res.statusText) : typeof e === "string" ? e : JSON.stringify(e);
-      throw new ApiError(res.status, msg);
+      throw new ApiError(res.status, msg, code);
     }
     return data as T;
   }

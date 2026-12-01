@@ -4,6 +4,7 @@ import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { oneOf, parseFields } from "../../lib/fields";
 import { movePostsWhere } from "../../lib/agentPlayers";
+import { sendError } from "../../lib/httpError";
 
 const router = Router();
 const clean = (u: string) => u.replace(/^@/, "").trim().toLowerCase();
@@ -24,11 +25,11 @@ const channelMatch = (username: string) => ({
 router.post("/channels", asyncHandler(async (req, res) => {
   const body = (req.body ?? {}) as { username?: string; playerSlug?: string; mediaSource?: Record<string, unknown>; movePosts?: boolean; tgChannelId?: string };
   if (typeof body.username !== "string" || !body.username || (!body.playerSlug && !body.mediaSource) || (body.playerSlug && body.mediaSource)) {
-    res.status(400).json({ error: "username and exactly one of playerSlug / mediaSource are required" });
+    sendError(res, 400, "invalid_body", "username and exactly one of playerSlug / mediaSource are required");
     return;
   }
   if (body.movePosts && (typeof body.tgChannelId !== "string" || !body.tgChannelId)) {
-    res.status(400).json({ error: "tgChannelId is required with movePosts" });
+    sendError(res, 400, "invalid_body", "tgChannelId is required with movePosts");
     return;
   }
   const username = clean(body.username);
@@ -36,7 +37,7 @@ router.post("/channels", asyncHandler(async (req, res) => {
     ? parseFields(body.mediaSource, { name: "string", avatarUrl: "mediaUrl", description: "string", mode: oneOf(["VERBATIM", "REWRITE"] as const) }, ["name", "mode"])
     : null;
   if (ms && "error" in ms) {
-    res.status(400).json({ error: `mediaSource.${ms.error}` });
+    sendError(res, 400, "invalid_body", `mediaSource.${ms.error}`);
     return;
   }
 
@@ -86,7 +87,7 @@ router.post("/channels", asyncHandler(async (req, res) => {
   });
 
   if ("error" in result) {
-    res.status(400).json({ error: result.error });
+    sendError(res, 400, "invalid_body", result.error ?? "invalid request");
     return;
   }
   res.json({ username, ...result });

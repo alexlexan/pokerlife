@@ -5,6 +5,7 @@ import { asyncHandler } from "../lib/asyncHandler";
 import { postSummarySelect, toPostSummary } from "../lib/postDto";
 import { alsoLive, compareStreams, parseLiveFilter, publicStreamSelect, relatedTarget, toPublicStream } from "../lib/streams";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
+import { sendError } from "../lib/httpError";
 
 const router = Router();
 
@@ -52,7 +53,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
     select: { ...publicStreamSelect, active: true, playerId: true, festivalId: true },
   });
   if (!stream || !stream.active) {
-    res.status(404).json({ error: "Stream not found" });
+    sendError(res, 404, "not_found", "Stream not found");
     return;
   }
   const { active: _active, playerId: _playerId, festivalId: _festivalId, ...row } = stream;
