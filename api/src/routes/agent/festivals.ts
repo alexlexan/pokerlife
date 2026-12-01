@@ -170,7 +170,11 @@ router.get("/festivals", asyncHandler(async (req, res) => {
   const list = await prisma.festival.findMany({
     where: live ? { liveCoverage: true } : {},
     orderBy: { startDate: "asc" },
-    select: { slug: true, nameEn: true, timezone: true, startDate: true, endDate: true, status: true, tier: true, liveCoverage: true, sourceUrl: true, hendonmobId: true },
+    select: {
+      slug: true, nameEn: true, nameRu: true, series: true, timezone: true, startDate: true, endDate: true, status: true, tier: true,
+      liveCoverage: true, sourceUrl: true, hendonmobId: true, coverUrl: true, guarantee: true, guaranteeCurrency: true,
+      venue: true, location: true, country: true,
+    },
   });
   res.json(list);
 }));
