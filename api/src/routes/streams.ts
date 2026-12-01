@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
 import { Platform } from "../generated/prisma/client";
+import { streamSlug } from "../lib/streams";
 
 const router = Router();
 
@@ -53,6 +54,7 @@ router.post("/sync", requireSyncSecret, asyncHandler(async (req, res) => {
         ...(playerId !== undefined && { playerId }),
       },
       create: {
+        slug: streamSlug(s.platform, s.channelId),
         channelId: s.channelId,
         channelName: s.channelName,
         platform: s.platform,

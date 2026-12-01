@@ -302,6 +302,7 @@ async function main() {
   // Streams
   for (const s of streams) {
     const data = {
+      slug: `twitch-${s.channelId.toLowerCase()}`,
       platform: Platform.TWITCH,
       channelId: s.channelId,
       channelName: s.channelName,

@@ -133,6 +133,7 @@ model Festival {
   liveCoverage  Boolean       @default(false)
   posts         Post[]
   media         MediaAsset[]
+  streams       Stream[]
   events    Event[]
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
@@ -338,22 +339,45 @@ model Subscription {
 
 // ─── Streams ─────────────────────────────────────────────────────────────────
 
+enum StreamKind {
+  PLAYER
+  TOURNAMENT
+  STREAMER
+}
+
 model Stream {
-  id           String    @id @default(cuid())
-  playerId     String?
-  player       Player?   @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  id           String     @id @default(cuid())
+  /// URL: /streams/<slug>
+  slug         String     @unique
+  kind         StreamKind @default(PLAYER)
   platform     Platform
+  /// Twitch login (lowercase) | YouTube UC… id | `handle:<handle>` until the checker resolves it
   channelId    String
+  /// YouTube @handle (resolved to channelId by the checker)
+  handle       String?
   channelName  String
-  isLive       Boolean   @default(false)
+  avatarUrl    String?
+  /// "ru" | "en" | …
+  lang         String?
+  playerId     String?
+  player       Player?    @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  festivalId   String?
+  festival     Festival?  @relation(fields: [festivalId], references: [id], onDelete: SetNull)
+  active       Boolean    @default(true)
+  isLive       Boolean    @default(false)
   title        String?
   viewerCount  Int?
   thumbnailUrl String?
+  /// YouTube live video id (embed), null for Twitch
+  videoId      String?
+  startedAt    DateTime?
   lastChecked  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 
   @@unique([channelId, platform])
+  @@index([isLive, viewerCount(sort: Desc)])
+  @@index([playerId])
 }
 
 enum Platform {
