@@ -110,7 +110,7 @@ export function apiBase(onServer: boolean = typeof window === "undefined"): stri
 
 ---
 
-### Task 3: Daily DB backup to S3
+### Task 3: Daily DB backup to S3 — REMOVED (2026-12-01: the server/novps already backs up the DB; owner decision)
 
 **Files:** Create `ops/backup/backup.sh`, `ops/backup/Dockerfile`; Modify `docker-compose.yml`, `.env.example`, `ops/README.md`
 
