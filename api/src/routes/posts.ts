@@ -4,7 +4,7 @@ import { asyncHandler } from "../lib/asyncHandler";
 import { requireAuth, optionalAuth, AuthRequest } from "../middleware/auth";
 import { Prisma, PostCategory } from "../generated/prisma/client";
 import { parseIds, parseLang, postAuthorsSelect, postSummarySelect, toPostDetail, toPostSummary } from "../lib/postDto";
-import { NEWS_MAX, SITEMAP_CHUNK, chunkIndex, newsSelect, parseLimit, parseSince, sitemapSelect, toSitemapItem } from "../lib/sitemap";
+import { NEWS_MAX, SITEMAP_CACHE_CONTROL, SITEMAP_CHUNK, chunkIndex, newsSelect, parseLimit, parseSince, sitemapSelect, toSitemapItem } from "../lib/sitemap";
 
 const VALID_CATEGORIES = new Set<string>([
   "EVENTS", "EDUCATION", "HIGHLIGHTS", "OFFLINE", "LIFE", "ANALYSIS",
@@ -96,7 +96,12 @@ router.get("/likes", requireAuth, asyncHandler(async (req: AuthRequest, res) => 
 //   ?since=<ISO>            → posts of the last 48 h at most, newest first, with titles (news sitemap)
 router.get("/sitemap", asyncHandler(async (req, res) => {
   const { cursor, index, since: rawSince, limit } = req.query;
-  if (index) {
+  if (Array.isArray(cursor)) {
+    res.status(400).json({ error: "cursor must be a single value" });
+    return;
+  }
+  res.setHeader("Cache-Control", SITEMAP_CACHE_CONTROL);
+  if (index === "1" || index === "true") {
     const rows = await prisma.$queryRaw<{ chunk: bigint; lastId: string; lastModified: Date }[]>`
       SELECT (rn - 1) / ${SITEMAP_CHUNK} AS chunk, max(id) AS "lastId", max("updatedAt") AS "lastModified"
       FROM (SELECT id, "updatedAt", row_number() OVER (ORDER BY id) AS rn FROM "Post" WHERE published) t
