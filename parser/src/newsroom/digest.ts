@@ -11,13 +11,19 @@ const fmt = (d: Date) =>
   `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")}.${d.getUTCFullYear()} ` +
   `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} UTC`;
 
+/** First non-empty line of a post without Markdown marks, ≤ 80 chars — for posts that have no title. */
+export function headline(text: string): string {
+  const line = text.split("\n").map((l) => l.replace(/^#{1,6}\s+/, "").replace(/[*_`~>]/g, "").trim()).find(Boolean) ?? "";
+  return line.length > 80 ? `${Array.from(line).slice(0, 79).join("")}…` : line;
+}
+
 export function buildDigest(input: { now: Date; siteUrl: string; recent: RecentPost[]; cards: Card[]; extra: string[] }): DigestLine[] {
   const { now, siteUrl, recent, cards, extra } = input;
   const day = recent.filter((p) => now.getTime() - Date.parse(p.createdAt) < 86400_000);
   const out: DigestLine[] = [{ type: "heading", text: `Обновлено ${fmt(now)}` }];
 
   out.push({ type: "heading", text: `Опубликовано за сутки: ${day.length} · за неделю: ${recent.length}` });
-  for (const p of day) out.push({ type: "link", text: p.title ?? p.excerpt.slice(0, 80), url: `${siteUrl}/ru/posts/${p.slug}` });
+  for (const p of day) out.push({ type: "link", text: p.title ?? headline(p.excerpt), url: `${siteUrl}/ru/posts/${p.slug}` });
 
   const waiting = cards.filter((c) => c.unknownStatus !== null || c.status === "review");
   out.push({ type: "heading", text: `Ждёт решения: ${waiting.length}` });

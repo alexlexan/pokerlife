@@ -1,6 +1,6 @@
 // parser/src/newsroom/digest.test.ts
 import { describe, it, expect } from "vitest";
-import { buildDigest, writeDigest } from "./digest";
+import { buildDigest, writeDigest, headline } from "./digest";
 import type { Card } from "./card";
 
 const card = (over: Partial<Card>): Card => ({
@@ -70,5 +70,15 @@ describe("writeDigest", () => {
     };
     await writeDigest(http as never, "page", [{ type: "text", text: "x" }]);
     expect(calls).toEqual(["GET /blocks/page/children?page_size=100", "PATCH /blocks/page/children", "DELETE /blocks/old1"]);
+  });
+});
+
+describe("headline", () => {
+  it("takes the first line without Markdown", () => {
+    expect(headline("**Победа на WSOP Paradise!** 🏆\n\nТри дня борьбы")).toBe("Победа на WSOP Paradise! 🏆");
+    expect(headline("## Разбор руки: блеф на ривере\nтекст")).toBe("Разбор руки: блеф на ривере");
+  });
+  it("cuts long lines to 80 chars", () => {
+    expect(Array.from(headline("x".repeat(200))).length).toBe(80);
   });
 });
