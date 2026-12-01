@@ -1,0 +1,62 @@
+// parser/src/newsroom/publish.test.ts
+import { describe, it, expect, vi } from "vitest";
+import { buildPostPayload, publishCard } from "./publish";
+import type { CardFull } from "./cards";
+import type { Card } from "./card";
+
+const baseCard: Card = {
+  id: "1f2e3d4c-aaaa-bbbb-cccc-0123456789ab", title: "Кленин берёт титул", titleEn: "Klenin wins", status: "translated",
+  flow: "web", category: "EVENTS", players: ["klenin"], festival: "triton-cyprus-2026", priority: 4,
+  source: "https://cardplayer.com/a", image: "https://s3/a.jpg", reviewReason: null, postSlug: null,
+  lockedBy: null, lockedAt: null, attempts: 0,
+  tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: [], date: null },
+  createdAt: "2026-11-30T10:00:00.000Z", lastEditedAt: "2026-11-30T10:00:00.000Z",
+};
+const web: CardFull = {
+  card: baseCard,
+  sections: { ru: "Текст", en: "Text", sources: ["https://cardplayer.com/a", "https://triton.com/b"], media: [{ url: "https://s3/a.jpg", credit: "Фото: Triton" }], log: [] },
+};
+
+describe("buildPostPayload", () => {
+  it("maps a WEB card", () => {
+    expect(buildPostPayload(web)).toEqual({
+      notionPageId: baseCard.id, origin: "WEB", title: "Кленин берёт титул", titleEn: "Klenin wins",
+      text: "Текст", textEn: "Text", category: "EVENTS", mediaUrls: ["https://s3/a.jpg"],
+      sourceUrls: ["https://cardplayer.com/a", "https://triton.com/b"], imageCredit: "Фото: Triton",
+      playerSlugs: ["klenin"], festivalSlug: "triton-cyprus-2026",
+    });
+  });
+
+  it("maps a TG card with its own media and ids", () => {
+    const tg: CardFull = {
+      card: { ...baseCard, flow: "tg", title: "пост", titleEn: null, image: null, festival: null, players: ["inner"],
+        tg: { messageId: "45", channelId: "123", playerSlug: "inner", mediaSourceSlug: null, mediaUrls: ["https://s3/m.jpg"], date: "2026-11-29T08:00:00.000Z" } },
+      sections: { ru: "привет", en: "hi", sources: [], media: [], log: [] },
+    };
+    expect(buildPostPayload(tg)).toEqual({
+      notionPageId: baseCard.id, origin: "TG", text: "привет", textEn: "hi", category: "EVENTS",
+      mediaUrls: ["https://s3/m.jpg"], sourceUrls: [], playerSlugs: ["inner"], mainPlayerSlug: "inner",
+      tgChannelId: "123", tgMessageId: "45", date: "2026-11-29T08:00:00.000Z",
+    });
+  });
+
+  it.each([
+    [{ ...web, sections: { ...web.sections, en: null } }, "EN text is missing"],
+    [{ ...web, sections: { ...web.sections, ru: null } }, "RU text is missing"],
+    [{ ...web, sections: { ...web.sections, media: [] }, card: { ...baseCard, image: null } }, "WEB/DATA post needs an image"],
+    [{ ...web, card: { ...baseCard, titleEn: null } }, "WEB/DATA post needs TitleEn"],
+  ])("refuses an incomplete card (%#)", (full, msg) => {
+    expect(() => buildPostPayload(full as CardFull)).toThrow(msg);
+  });
+});
+
+describe("publishCard", () => {
+  it("posts to the API, then marks the card published with the slug", async () => {
+    const repo = { get: vi.fn(async () => web), update: vi.fn(async () => ({})) };
+    const api = { post: vi.fn(async () => ({ slug: "klenin-beryot-titul-6789ab", created: true })) };
+    const res = await publishCard(repo as never, api as never, baseCard.id, "publisher");
+    expect(api.post).toHaveBeenCalledWith("/agent/posts", expect.objectContaining({ origin: "WEB" }));
+    expect(repo.update).toHaveBeenCalledWith(baseCard.id, { status: "published", postSlug: "klenin-beryot-titul-6789ab", reviewReason: null }, "publisher", "опубликовано (новый пост)");
+    expect(res).toEqual({ slug: "klenin-beryot-titul-6789ab", created: true });
+  });
+});

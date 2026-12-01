@@ -1,0 +1,49 @@
+// parser/src/newsroom/publish.ts
+import type { CardFull, CardsRepo } from "./cards";
+import type { AgentApi } from "./agentApi";
+
+export function buildPostPayload({ card, sections }: CardFull): Record<string, unknown> {
+  if (!sections.ru) throw new Error("RU text is missing");
+  if (!sections.en) throw new Error("EN text is missing");
+  const origin = card.flow === "tg" ? "TG" : card.flow === "data" ? "DATA" : "WEB";
+  const base: Record<string, unknown> = {
+    notionPageId: card.id,
+    origin,
+    text: sections.ru,
+    textEn: sections.en,
+    category: card.category ?? "LIFE",
+    sourceUrls: sections.sources,
+    playerSlugs: card.players,
+  };
+
+  if (origin === "TG") {
+    return {
+      ...base,
+      mediaUrls: card.tg.mediaUrls,
+      ...(card.tg.playerSlug ? { mainPlayerSlug: card.tg.playerSlug } : {}),
+      ...(card.tg.mediaSourceSlug ? { mediaSourceSlug: card.tg.mediaSourceSlug } : {}),
+      ...(card.tg.channelId && card.tg.messageId ? { tgChannelId: card.tg.channelId, tgMessageId: card.tg.messageId } : {}),
+      ...(card.tg.date ? { date: card.tg.date } : {}),
+      ...(card.festival ? { festivalSlug: card.festival } : {}),
+    };
+  }
+
+  if (!card.titleEn) throw new Error("WEB/DATA post needs TitleEn");
+  const images = sections.media.length ? sections.media : card.image ? [{ url: card.image }] : [];
+  if (!images.length) throw new Error("WEB/DATA post needs an image");
+  return {
+    ...base,
+    title: card.title,
+    titleEn: card.titleEn,
+    mediaUrls: images.map((m) => m.url),
+    ...(images[0] && "credit" in images[0] && images[0].credit ? { imageCredit: images[0].credit } : {}),
+    ...(card.festival ? { festivalSlug: card.festival } : {}),
+  };
+}
+
+export async function publishCard(repo: Pick<CardsRepo, "get" | "update">, api: Pick<AgentApi, "post">, id: string, agent: string) {
+  const full = await repo.get(id);
+  const res = await api.post<{ slug: string; created: boolean }>("/agent/posts", buildPostPayload(full));
+  await repo.update(id, { status: "published", postSlug: res.slug, reviewReason: null }, agent, res.created ? "опубликовано (новый пост)" : "опубликовано (обновление)");
+  return res;
+}
