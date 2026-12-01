@@ -1,25 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useFormatter, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, Heart, MessageCircle, X } from "lucide-react";
-import type { PostSummary } from "@/types/api";
+import type { AnyPost, Post } from "@/types/api";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { usePostDetail } from "@/hooks/use-post-detail";
 import { Avatar } from "@/components/ui/avatar";
 import { useComments } from "@/hooks/use-comments";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { localePath, type Locale } from "@/lib/seo";
-import { ImageCarousel } from "./image-carousel";
 import { MarkdownText } from "./markdown-text";
-import { isVideoUrl, usePostActions } from "./use-post-actions";
+import { usePostActions } from "./use-post-actions";
+import { PostMedia } from "./post-media";
 import { PostExtras } from "./post-extras";
 import { CommentInput, type CommentInputHandle } from "./comments/comment-input";
 import { CommentList } from "./comments/comment-list";
+import { postHref, postLists } from "./use-open-post";
 
-interface Props {
-  /** The card's summary; the full post is fetched (or already prefetched) by slug. */
-  post: PostSummary;
+interface ViewProps {
+  /** The full post once loaded, else the card's summary from the list it was opened from. */
+  post: AnyPost;
+  full: Post | undefined;
   onClose: () => void;
   onPrev?: () => void;
   onNext?: () => void;
@@ -39,75 +41,65 @@ function useIsDesktop(): boolean {
   );
 }
 
-/** Module-level so a StrictMode remount (dev) reuses the entry instead of pushing a second one. */
-let pushedPath: string | null = null;
-let owner = 0;
-
 /**
- * Keeps the address bar on the open post's page (/posts/<slug>, /en/posts/<slug>), Instagram-style:
- * opening pushes one history entry, prev/next replace it, and closing — by Back, X, Esc or the backdrop —
- * pops that entry, so history ends up exactly as before the modal opened.
- * Next.js patches pushState/replaceState: the current route tree is copied into the entry, so the page
- * underneath stays as it is and only usePathname changes.
+ * The @modal slot's intercepted /posts/<slug>: Instagram-style post view with comments, two-column
+ * overlay on desktop, full-screen sheet on mobile. The URL is the post's own; Back/X/Esc/backdrop go
+ * back in history; prev/next replace the URL within the list the post was opened from.
+ * A soft navigation away (a link inside the post) leaves the slot's state behind, so it renders
+ * only while the address bar is still on this post.
  */
-function usePostUrl(slug: string, onClose: () => void) {
-  const locale = useLocale() as Locale;
-  const url = localePath(`/posts/${slug}`, locale);
-  const onCloseRef = useRef(onClose);
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  }, [onClose]);
-
-  useEffect(() => {
-    const id = ++owner;
-    if (pushedPath === null || window.location.pathname !== pushedPath) {
-      window.history.pushState(null, "", url);
-      pushedPath = window.location.pathname;
-    }
-    const onPop = () => {
-      // Back already removed our entry.
-      pushedPath = null;
-      onCloseRef.current();
-    };
-    window.addEventListener("popstate", onPop);
-    return () => {
-      window.removeEventListener("popstate", onPop);
-      // Deferred: a StrictMode remount takes ownership in between and keeps the entry.
-      setTimeout(() => {
-        if (owner !== id || pushedPath === null) return;
-        const ours = window.location.pathname === pushedPath;
-        pushedPath = null;
-        // Only pop if the address bar is still ours — a link inside the post may have navigated away.
-        if (ours) window.history.back();
-      }, 0);
-    };
-    // Mount/unmount only: switching posts is handled below with replaceState.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Prev/next: same history entry, new URL — Back still closes the modal in one step.
-  useEffect(() => {
-    if (pushedPath === null || pushedPath === new URL(url, window.location.href).pathname) return;
-    window.history.replaceState(null, "", url);
-    pushedPath = window.location.pathname;
-  }, [url]);
+export function PostModal({ slug }: { slug: string }) {
+  const pathname = usePathname();
+  if (safeDecode(pathname) !== safeDecode(postHref(slug))) return null;
+  return <OpenPostModal slug={slug} />;
 }
 
-/** Instagram-style post view with comments: two-column overlay on desktop, full-screen sheet on mobile. */
-export function PostModal({ post, onClose, onPrev, onNext }: Props) {
-  usePostUrl(post.slug, onClose);
+function safeDecode(path: string): string {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
+function OpenPostModal({ slug }: { slug: string }) {
+  const router = useRouter();
+  const t = useTranslations("feed");
+  useSyncExternalStore(postLists.subscribe, postLists.getVersion, postLists.getVersion);
+  const hit = postLists.find(slug);
+  // Full text, mentioned players and the viewer's like; the summary's excerpt shows until it arrives.
+  const { data: full, isError } = usePostDetail(slug);
+  const post = full ?? hit?.post;
+
+  const closing = useRef(false);
+  const onClose = useCallback(() => {
+    if (closing.current) return;
+    closing.current = true;
+    router.back();
+  }, [router]);
+  const go = useCallback(
+    (to: string | undefined, forward: boolean) => {
+      if (!to) return;
+      if (forward && hit?.nearEnd) hit.onNearEnd?.();
+      router.replace(postHref(to), { scroll: false });
+    },
+    [hit, router],
+  );
+  const prevSlug = hit?.prev?.slug;
+  const nextSlug = hit?.next?.slug;
+  const onPrev = prevSlug ? () => go(prevSlug, false) : undefined;
+  const onNext = nextSlug ? () => go(nextSlug, true) : undefined;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      const target = e.target as HTMLElement | null;
-      if (target?.closest("input, textarea, [contenteditable=true]")) return;
-      if (e.key === "ArrowLeft" && onPrev) onPrev();
-      if (e.key === "ArrowRight" && onNext) onNext();
+      if (e.target instanceof Element && e.target.closest("input, textarea, [contenteditable=true]")) return;
+      if (e.key === "ArrowLeft") go(prevSlug, false);
+      if (e.key === "ArrowRight") go(nextSlug, true);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onClose, onPrev, onNext]);
+  }, [onClose, go, prevSlug, nextSlug]);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -117,15 +109,31 @@ export function PostModal({ post, onClose, onPrev, onNext }: Props) {
     };
   }, []);
 
+  if (!post) {
+    // Opened without a card summary (e.g. a link inside another post): wait for the full post.
+    return (
+      <div
+        className="fixed inset-0 z-[60] grid place-items-center bg-[rgb(7_6_11/0.92)] text-white/80"
+        onClick={onClose}
+        role="dialog"
+        aria-modal="true"
+        aria-busy={!isError}
+      >
+        {isError ? (
+          <p className="text-sm">{t("error")}</p>
+        ) : (
+          <span className="size-8 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+        )}
+      </div>
+    );
+  }
+
   // Keyed by post so drafts / expanded state reset on prev/next.
-  return <PostView key={post.id} post={post} onClose={onClose} onPrev={onPrev} onNext={onNext} />;
+  return <PostView key={slug} post={post} full={full} onClose={onClose} onPrev={onPrev} onNext={onNext} />;
 }
 
-function PostView({ post: summary, onClose, onPrev, onNext }: Props) {
+function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
   const desktop = useIsDesktop();
-  // Full text, mentioned players and the viewer's like; the summary's excerpt shows until it arrives.
-  const { data: full } = usePostDetail(summary.slug);
-  const post = full ?? summary;
   const a = usePostActions(post);
   const t = useTranslations("comments");
   const format = useFormatter();
@@ -229,7 +237,7 @@ function PostView({ post: summary, onClose, onPrev, onNext }: Props) {
         >
           {hasMedia && (
             <div className="flex min-h-0 items-center justify-center overflow-hidden bg-black">
-              <Media urls={post.mediaUrls} alt={a.title || a.sourceName} fill />
+              <PostMedia urls={post.mediaUrls} alt={a.title || a.sourceName} fill />
             </div>
           )}
           <div className={cn("flex min-h-0 flex-col", hasMedia && "border-l border-ink/9")}>
@@ -277,7 +285,7 @@ function PostView({ post: summary, onClose, onPrev, onNext }: Props) {
         {header}
         {hasMedia && (
           <div className="flex aspect-[4/5] max-h-[70vh] w-full items-center justify-center overflow-hidden bg-black">
-            <Media urls={post.mediaUrls} alt={a.title || a.sourceName} fill />
+            <PostMedia urls={post.mediaUrls} alt={a.title || a.sourceName} fill />
           </div>
         )}
         {actions}
@@ -341,31 +349,4 @@ function NavArrow({ side, label, onClick }: { side: "left" | "right"; label: str
       <Icon className="size-5" />
     </button>
   );
-}
-
-/** Single image/video fills the frame; several images become a carousel. */
-export function Media({ urls, alt, fill }: { urls: string[]; alt: string; fill?: boolean }) {
-  const first = urls[0];
-  const images = urls.filter((u) => !isVideoUrl(u));
-
-  if (isVideoUrl(first)) {
-    return (
-      <video
-        src={first}
-        controls
-        playsInline
-        preload="metadata"
-        className={cn("max-h-full max-w-full", fill && "size-full object-contain")}
-      />
-    );
-  }
-  if (images.length > 1) {
-    return (
-      <div className="w-full">
-        <ImageCarousel urls={images} alt={alt} />
-      </div>
-    );
-  }
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={first} alt={alt} loading="lazy" decoding="async" className="size-full object-contain" />;
 }

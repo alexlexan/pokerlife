@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, ChevronLeft } from "lucide-react";
@@ -11,7 +10,7 @@ import { GlassPill } from "@/components/ui/glass-pill";
 import { pill } from "@/components/ui/pill";
 import { Tile } from "@/components/ui/tile";
 import { PostCard } from "@/components/feed/post-card";
-import { PostModal } from "@/components/feed/post-modal";
+import { useOpenPost } from "@/components/feed/use-open-post";
 import { PlayerRow } from "@/components/players/player-row";
 import { SubscribeButton } from "@/components/players/subscribe-button";
 import { LiveRow } from "@/components/streams/live-row";
@@ -29,12 +28,12 @@ export function StreamView({ stream }: { stream: StreamDetail }) {
   const t = useTranslations("streams");
   const locale = useLocale();
   const now = useNow();
-  const [openPost, setOpenPost] = useState<number | null>(null);
 
   const platform = PLATFORM_NAME[stream.platform];
   const duration = stream.isLive && now !== null ? liveDuration(stream.startedAt, now) : null;
   const related = stream.related;
   const posts = stream.posts;
+  const openPost = useOpenPost(`stream:${stream.slug}`, posts);
 
   const meta = [
     stream.channelName,
@@ -144,20 +143,12 @@ export function StreamView({ stream }: { stream: StreamDetail }) {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((post, i) => (
-              <PostCard key={post.id} post={post} onExpand={() => setOpenPost(i)} />
+              <PostCard key={post.id} post={post} onExpand={() => openPost(i)} />
             ))}
           </div>
         </section>
       )}
 
-      {openPost !== null && posts[openPost] && (
-        <PostModal
-          post={posts[openPost]}
-          onClose={() => setOpenPost(null)}
-          onPrev={openPost > 0 ? () => setOpenPost(openPost - 1) : undefined}
-          onNext={openPost < posts.length - 1 ? () => setOpenPost(openPost + 1) : undefined}
-        />
-      )}
     </div>
   );
 }

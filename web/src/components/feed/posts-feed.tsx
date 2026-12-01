@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useSession, signIn } from "next-auth/react";
 import { usePosts } from "@/hooks/use-posts";
@@ -12,7 +12,7 @@ import { Tile } from "@/components/ui/tile";
 import { ViewToggle } from "@/components/ui/view-toggle";
 import { PostCard } from "./post-card";
 import { PostsCarousel } from "./posts-carousel";
-import { PostModal } from "./post-modal";
+import { useOpenPost } from "./use-open-post";
 
 const CATEGORIES = ["EVENTS", "EDUCATION", "HIGHLIGHTS", "OFFLINE", "LIFE", "ANALYSIS"] as const;
 
@@ -23,13 +23,16 @@ export function PostsFeed() {
   const [view, setView] = useFeedView();
   const [category, setCategory] = useState<string | undefined>();
   const [favorites, setFavorites] = useState(false);
-  const [selected, setSelected] = useState<number | null>(null);
 
   const { data, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = usePosts({
     category,
     favorites,
   });
-  const posts = data?.pages.flat() ?? [];
+  const posts = useMemo(() => data?.pages.flat() ?? [], [data]);
+  const loadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const open = useOpenPost(`feed:${category ?? ""}:${favorites}`, posts, loadMore);
 
   const sentinel = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -48,20 +51,7 @@ export function PostsFeed() {
   const pick = (cat?: string, fav = false) => {
     setCategory(cat);
     setFavorites(fav);
-    setSelected(null);
   };
-
-  const step = useCallback(
-    (delta: number) =>
-      setSelected((cur) => {
-        if (cur === null) return null;
-        const next = cur + delta;
-        if (next < 0 || next >= posts.length) return cur;
-        if (hasNextPage && !isFetchingNextPage && next >= posts.length - 5) fetchNextPage();
-        return next;
-      }),
-    [posts.length, hasNextPage, isFetchingNextPage, fetchNextPage],
-  );
 
   return (
     <section>
@@ -108,13 +98,13 @@ export function PostsFeed() {
         view === "carousel" ? (
           <PostsCarousel
             posts={posts}
-            onExpand={setSelected}
-            onNearEnd={() => hasNextPage && !isFetchingNextPage && fetchNextPage()}
+            onExpand={open}
+            onNearEnd={loadMore}
           />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((post, i) => (
-              <PostCard key={post.id} post={post} eager={i === 0} onExpand={() => setSelected(i)} />
+              <PostCard key={post.id} post={post} eager={i === 0} onExpand={() => open(i)} />
             ))}
           </div>
         )
@@ -123,14 +113,6 @@ export function PostsFeed() {
       {view === "grid" && <div ref={sentinel} className="h-px" />}
       {view === "grid" && isFetchingNextPage && <FeedSkeleton count={3} />}
 
-      {selected !== null && posts[selected] && (
-        <PostModal
-          post={posts[selected]}
-          onClose={() => setSelected(null)}
-          onPrev={selected > 0 ? () => step(-1) : undefined}
-          onNext={selected < posts.length - 1 ? () => step(1) : undefined}
-        />
-      )}
     </section>
   );
 }

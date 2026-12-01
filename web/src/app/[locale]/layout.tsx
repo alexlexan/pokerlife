@@ -67,9 +67,12 @@ export const viewport: Viewport = {
 
 export default async function LocaleLayout({
   children,
+  modal,
   params,
 }: {
   children: React.ReactNode;
+  /** @modal slot: a post opened from a list, over the current page (see @modal/(.)posts). */
+  modal: React.ReactNode;
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
@@ -115,6 +118,7 @@ export default async function LocaleLayout({
           <Header />
           <main className="flex-1 pb-24 md:pb-0">{children}</main>
           <MobileTabBar />
+          {modal}
         </Providers>
       </body>
     </html>
