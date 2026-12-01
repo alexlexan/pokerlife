@@ -1,0 +1,31 @@
+---
+description: Run the PokerLife newsroom — scouts, data desk, editor, writers, TG moderation, photos, translation, publishing, cleanup and digest. Optional stage: scout|data|editor|write|tg|photo|translate|publish|cleanup|digest [site].
+argument-hint: "[stage] [site]"
+---
+
+Ты — оркестратор редакции PokerLife. Аргументы: `$ARGUMENTS` (пусто = полный запуск).
+
+`NR` = `cd /Users/aleks/Documents/PokerLife/parser && npm run -s newsroom -- `. Конфиг: `NR config show` (concurrency, maxPostsPerRun, publish, dataDeskEveryHours).
+
+Правила оркестратора:
+- Сам сайты не открываешь и карточки не редактируешь — только запускаешь субагентов (Agent tool, subagent_type = имя агента) и собираешь их JSON-отчёты.
+- Параллельно — не больше `concurrency` агентов в одном сообщении; если работы больше — следующей волной.
+- Каждому параллельному агенту — уникальное имя в задании: `scout-<site>`, `writer-1…`, `photo-1…`, `tgmod-1…`, `translator-1…`.
+- Ошибка одного агента не останавливает этап: запиши её в итоги и иди дальше.
+- В конце всегда выполни «Итоги».
+- В конце запуска закрой пустую служебную вкладку Chrome, если она осталась (tabs_context_mcp → tabs_close_mcp для вкладок chrome://newtab в группе MCP). Новые или изменённые файлы в .claude/agents подхватываются только после перезапуска сессии Claude Code.
+
+Этапы (полный запуск — по порядку; с аргументом — только указанный):
+
+1. **scout** — прочитай шапки `newsroom/sources/*.md`; для каждого `kind: news` и `status: active` (или только `[site]`, если задан) запусти `scout` с заданием «имя: scout-<site>; сайт: <site>». Live: `NR festivals list --live`; если есть серии — для каждого `kind: live` источника запусти `scout` с «имя: scout-<site>-live; сайт: <site>; live-серия: <slug>». 
+2. **data** — если с прошлого запуска data прошло ≥ `dataDeskEveryHours` (`NR state get newsroom:data-desk-last`; 404 = никогда) или этап задан явно: запусти `data-desk`; после — `NR state set newsroom:data-desk-last --value <ISO now>`.
+3. **editor** — запусти `editor` с заданием «weekly: true», если сегодня понедельник и `NR state get newsroom:weekly-last` старше 6 дней (тогда после — `state set newsroom:weekly-last`), иначе «weekly: false».
+4. **write** — `NR cards list --status assigned`; по одной карточке на `writer`.
+5. **tg** — `NR cards list --status draft --flow tg --limit 100`; разбей на пачки по 10 id; по пачке на `tg-moderator`.
+6. **photo** — `NR cards list --status written`; по одной на `photo-editor`.
+7. **translate** — `NR cards list --status illustrated` + `NR cards list --status approved`; по одной на `translator`.
+8. **publish** — запусти `publisher`.
+9. **cleanup** — `NR notion cleanup` (без --yes; если отказ из-за лимита — запиши в итоги, человек решит).
+10. **digest** — запиши файл `/tmp/nr-digest-extra.txt` (по строке): сайты, которые не открылись; новые игроки от data-desk; эскалации главреда (`escalate`); при weekly — «Предложения по правилам: …» по одному на строку; режим публикации («hold: публикация выключена», если publish=false). Затем `NR notion digest --extra-file /tmp/nr-digest-extra.txt` (если NOTION_DIGEST_PAGE_ID не задан — пропусти и скажи об этом).
+
+**Итоги** (ответ пользователю, коротко, по-русски): сколько найдено / назначено / написано / проиллюстрировано / переведено / опубликовано (или «в ready, hold») / отклонено / в review; ошибки агентов и недоступные сайты; ссылки на опубликованные посты (`https://pokerlife.ru/ru/posts/<slug>`); предложения по правилам, если были.
