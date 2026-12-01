@@ -1,21 +1,8 @@
-import { Client } from "@notionhq/client";
-
-export const notion = new Client({
-  auth: process.env.NOTION_TOKEN!,
-});
-
-export const NOTION_DB_ID = process.env.NOTION_DATABASE_ID!;
-
-function safeParseJsonArray(raw: string | undefined): string[] {
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    console.warn("[notion] Failed to parse MediaUrls:", raw);
-    return [];
-  }
-}
+// parser/src/notion/client.ts
+import { createNotionHttp } from "../newsroom/notion/http";
+import { cardPropsPatch, P } from "../newsroom/card";
+import { headingBlock, renderSection, SECTION_ORDER } from "../newsroom/body";
+import { detectLang } from "../lib/lang";
 
 export interface CreatePostParams {
   tgMessageId: string;
@@ -28,126 +15,28 @@ export interface CreatePostParams {
   date: Date;
 }
 
-/**
- * Creates a new page in the Notion content database.
- * Editor fills in: TitleRu/En, BodyRu/En, Category, Status=ready
- */
+const rt = (s: string) => ({ rich_text: s ? [{ type: "text", text: { content: s.slice(0, 2000) } }] : [] });
+
+/** New TG message → desk card (Flow=tg, Status=draft) with the text under ## RU or ## EN. */
 export async function createNotionPost(params: CreatePostParams): Promise<string> {
   const { tgMessageId, tgChannelId, playerSlug, mediaSourceSlug, text, transcription, mediaUrls, date } = params;
+  const http = createNotionHttp({ token: process.env.NOTION_TOKEN! });
+  const lang = detectLang(text || transcription || "");
+  const body = [text, transcription ? `🎙 Транскрипция:\n${transcription}` : ""].filter(Boolean).join("\n\n");
+  const sections = { ru: lang === "ru" ? body : null, en: lang === "en" ? body : null, sources: [], media: [], log: [`${new Date().toISOString()} · parser · draft · TG-канал ${tgChannelId}`] };
 
-  const response = await notion.pages.create({
-    parent: { database_id: NOTION_DB_ID },
+  const page = await http.request("POST", "/pages", {
+    parent: { database_id: process.env.NOTION_DATABASE_ID! },
     properties: {
-      Text: {
-        title: [{ text: { content: text.slice(0, 2000) || `Post ${tgMessageId}` } }],
-      },
-      TgMessageId: {
-        rich_text: [{ text: { content: tgMessageId } }],
-      },
-      TgChannelId: {
-        rich_text: [{ text: { content: tgChannelId } }],
-      },
-      PlayerSlug: {
-        rich_text: [{ text: { content: playerSlug ?? "" } }],
-      },
-      MediaSourceSlug: {
-        rich_text: [{ text: { content: mediaSourceSlug ?? "" } }],
-      },
-      MediaUrls: {
-        rich_text: [{ text: { content: JSON.stringify(mediaUrls) } }],
-      },
-      TgDate: {
-        date: { start: date.toISOString() },
-      },
-      Status: {
-        select: { name: "draft" },
-      },
-      Category: {
-        select: { name: "LIFE" },
-      },
-      Published: { checkbox: false },
+      ...cardPropsPatch({ title: (text || transcription || `Post ${tgMessageId}`).replace(/\s+/g, " ").slice(0, 80), flow: "tg", status: "draft", category: "LIFE", attempts: 0 }),
+      [P.tgMessageId]: rt(tgMessageId),
+      [P.tgChannelId]: rt(tgChannelId),
+      [P.playerSlug]: rt(playerSlug ?? ""),
+      [P.mediaSourceSlug]: rt(mediaSourceSlug ?? ""),
+      [P.mediaUrls]: rt(JSON.stringify(mediaUrls)),
+      [P.tgDate]: { date: { start: date.toISOString() } },
     },
-    children: [
-      ...(text ? [{
-        object: "block" as const,
-        type: "paragraph" as const,
-        paragraph: { rich_text: [{ text: { content: text.slice(0, 2000) } }] },
-      }] : []),
-      ...(transcription ? [
-        {
-          object: "block" as const,
-          type: "heading_3" as const,
-          heading_3: { rich_text: [{ text: { content: "🎙 Транскрипция" } }] },
-        },
-        {
-          object: "block" as const,
-          type: "paragraph" as const,
-          paragraph: { rich_text: [{ text: { content: transcription.slice(0, 2000) } }] },
-        },
-      ] : []),
-    ],
+    children: SECTION_ORDER.flatMap((k) => [headingBlock(k), ...renderSection(k, sections)]).slice(0, 100),
   });
-
-  return response.id;
-}
-
-/**
- * Fetches pages with Status=ready and Published=false.
- * Uses raw fetch because databases.query was removed in Notion SDK v5.
- */
-export async function getReadyPosts() {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 30_000);
-
-  const res = await fetch(`https://api.notion.com/v1/databases/${NOTION_DB_ID}/query`, {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${process.env.NOTION_TOKEN}`,
-      "Content-Type": "application/json",
-      "Notion-Version": "2022-06-28",
-    },
-    body: JSON.stringify({
-      filter: {
-        and: [
-          { property: "Status", select: { equals: "ready" } },
-          { property: "Published", checkbox: { equals: false } },
-        ],
-      },
-    }),
-    signal: controller.signal,
-  }).finally(() => clearTimeout(timeout));
-
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`Notion query failed: ${res.status} ${err}`);
-  }
-
-  const response = await res.json() as { results: unknown[] };
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return response.results.map((page: any) => {
-    const props = page.properties;
-    return {
-      notionPageId: page.id as string,
-      tgMessageId: (props.TgMessageId?.rich_text?.[0]?.text?.content ?? "") as string,
-      tgChannelId: (props.TgChannelId?.rich_text?.[0]?.text?.content ?? "") as string,
-      playerSlug: (props.PlayerSlug?.rich_text?.[0]?.text?.content || null) as string | null,
-      mediaSourceSlug: (props.MediaSourceSlug?.rich_text?.[0]?.text?.content || null) as string | null,
-      text: (props.Text?.title?.[0]?.text?.content || null) as string | null,
-      category: (props.Category?.select?.name ?? "LIFE") as string,
-      mediaUrls: safeParseJsonArray(props.MediaUrls?.rich_text?.[0]?.text?.content),
-    };
-  });
-}
-
-/**
- * Marks a Notion page as Published after syncing to DB
- */
-export async function markAsPublished(pageId: string) {
-  await notion.pages.update({
-    page_id: pageId,
-    properties: {
-      Published: { checkbox: true },
-    },
-  });
+  return page.id;
 }

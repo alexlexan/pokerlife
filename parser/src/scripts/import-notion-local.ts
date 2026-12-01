@@ -1,6 +1,6 @@
 /**
  * Dev-only, READ-ONLY import: copies every row of the Notion posts database into the
- * local API (POST /posts/sync). Unlike the regular sync it never writes to Notion
+ * local API (POST /agent/posts). Unlike the regular sync it never writes to Notion
  * (no markAsPublished) and ignores Status, so a fresh local DB gets real content.
  *
  *   API_URL=http://localhost:4000 npm run import:notion
@@ -8,7 +8,7 @@
 import "dotenv/config";
 
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
-const SYNC_SECRET = process.env.SYNC_SECRET!;
+const AGENT_SECRET = process.env.AGENT_SECRET!;
 const DB_ID = process.env.NOTION_DATABASE_ID!;
 
 if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(API_URL)) {
@@ -54,7 +54,7 @@ async function queryAll(): Promise<{ id: string; properties: Props }[]> {
 }
 
 async function localSlugs(path: string): Promise<Set<string>> {
-  const res = await fetch(`${API_URL}${path}`, { headers: { "x-sync-secret": SYNC_SECRET } });
+  const res = await fetch(`${API_URL}${path}`, { headers: { "x-agent-secret": AGENT_SECRET } });
   if (!res.ok) return new Set();
   const list = (await res.json()) as { slug?: string; playerSlug?: string; mediaSourceSlug?: string }[];
   return new Set(list.map((x) => x.slug ?? x.playerSlug ?? x.mediaSourceSlug ?? "").filter(Boolean));
@@ -63,8 +63,8 @@ async function localSlugs(path: string): Promise<Set<string>> {
 async function main() {
   const [pages, players, sources] = await Promise.all([
     queryAll(),
-    localSlugs("/players"),
-    localSlugs("/players/media-channels"),
+    localSlugs("/agent/players"),
+    localSlugs("/agent/media-sources"),
   ]);
   console.log(`Notion rows: ${pages.length}; local players: ${players.size}; media sources: ${sources.size}`);
 
@@ -72,7 +72,7 @@ async function main() {
   for (const page of pages) {
     const p = page.properties;
     const tgMessageId = text(p.TgMessageId);
-    const body = text(p.Text);
+    const body = text(p.Title ?? p.Text);
     const urls = mediaUrls(text(p.MediaUrls));
     if (!tgMessageId || (!body && urls.length === 0)) {
       skipped++;
@@ -82,19 +82,20 @@ async function main() {
     const mediaSourceSlug = text(p.MediaSourceSlug) || null;
     if (playerSlug && !players.has(playerSlug)) unlinkedPlayers++;
 
-    const res = await fetch(`${API_URL}/posts/sync`, {
+    const res = await fetch(`${API_URL}/agent/posts`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-sync-secret": SYNC_SECRET },
+      headers: { "Content-Type": "application/json", "x-agent-secret": AGENT_SECRET },
       body: JSON.stringify({
         notionPageId: page.id,
+        origin: "TG",
         tgMessageId,
         tgChannelId: text(p.TgChannelId),
-        playerSlug: playerSlug && players.has(playerSlug) ? playerSlug : undefined,
-        mediaSourceSlug: mediaSourceSlug && sources.has(mediaSourceSlug) ? mediaSourceSlug : undefined,
+        ...(playerSlug && players.has(playerSlug) ? { mainPlayerSlug: playerSlug, playerSlugs: [playerSlug] } : {}),
+        ...(mediaSourceSlug && sources.has(mediaSourceSlug) ? { mediaSourceSlug } : {}),
         text: body,
         category: p.Category?.select?.name ?? "LIFE",
         mediaUrls: urls,
-        date: p.TgDate?.date?.start ?? undefined,
+        ...(p.TgDate?.date?.start ? { date: p.TgDate.date.start } : {}),
       }),
     });
     if (res.ok) ok++;

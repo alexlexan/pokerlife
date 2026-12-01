@@ -2,31 +2,12 @@ import "dotenv/config";
 import { getTelegramClient, disconnectTelegram, saveCurrentSession } from "./telegram/client";
 import { fetchChannelMessages, TgMessage } from "./telegram/channel";
 import { createNotionPost } from "./notion/client";
-import { syncNotionToDB } from "./sync/notion-to-db";
-import { startScraperScheduler } from "./scraper/scheduler";
 import { uploadVideoNote } from "./stories/uploader";
 import { syncStory } from "./stories/sync";
 import { getConfig, setConfig, getTgChannels, getMediaChannels } from "./lib/api";
+import { channelKey, migrateLegacyState } from "./lib/tgState";
 
-const STATE_KEY = "tg_poll_state";
 const TG_POLL_INTERVAL = 5 * 60 * 1000;
-const NOTION_POLL_INTERVAL = 5 * 60 * 1000;
-
-type PollState = Record<string, number>; // channelUsername → lastMessageId
-
-async function loadState(): Promise<PollState> {
-  const raw = await getConfig(STATE_KEY);
-  if (!raw) return {};
-  try {
-    return JSON.parse(raw) as PollState;
-  } catch {
-    return {};
-  }
-}
-
-async function saveState(state: PollState): Promise<void> {
-  await setConfig(STATE_KEY, JSON.stringify(state));
-}
 
 async function handleStory(msg: TgMessage, channelUsername: string): Promise<void> {
   if (!msg.rawBuffer) {
@@ -56,8 +37,7 @@ interface ChannelEntry {
 }
 
 async function pollTelegram(): Promise<void> {
-  const [state, playerChannels, mediaChannels] = await Promise.all([
-    loadState(),
+  const [playerChannels, mediaChannels] = await Promise.all([
     getTgChannels(),
     getMediaChannels(),
   ]);
@@ -81,7 +61,9 @@ async function pollTelegram(): Promise<void> {
   }
 
   for (const { username, playerSlug, mediaSourceSlug } of channels) {
-    const minId = state[username] ?? 0;
+    const key = channelKey(username);
+    const minId = Number(await getConfig(key)) || 0;
+    let lastId = minId;
 
     try {
       const messages = await fetchChannelMessages(client, username, 50, minId);
@@ -110,24 +92,23 @@ async function pollTelegram(): Promise<void> {
         }
 
         const msgId = Number(msg.id);
-        if (!Number.isNaN(msgId) && msgId > (state[username] ?? 0)) {
-          state[username] = msgId;
-        }
+        if (!Number.isNaN(msgId) && msgId > lastId) lastId = msgId;
       }
+      if (lastId > minId) await setConfig(key, String(lastId));
     } catch (err) {
       console.error(`[tg] Error processing @${username}:`, err);
     }
   }
 
-  await saveState(state);
   await saveCurrentSession();
 }
 
 async function main() {
   console.log("🃏 PokerLife Parser starting...");
 
+  await migrateLegacyState({ get: getConfig, set: setConfig });
+
   await pollTelegram();
-  await syncNotionToDB();
 
   setInterval(async () => {
     try {
@@ -138,20 +119,7 @@ async function main() {
     }
   }, TG_POLL_INTERVAL);
 
-  setInterval(async () => {
-    try {
-      console.log("[notion] Syncing ready posts to DB...");
-      await syncNotionToDB();
-    } catch (err) {
-      console.error("[notion] Sync failed:", err);
-    }
-  }, NOTION_POLL_INTERVAL);
-
-  startScraperScheduler();
-
-  console.log(
-    `✅ Running — TG poll every ${TG_POLL_INTERVAL / 60000}m, Notion sync every ${NOTION_POLL_INTERVAL / 60000}m`
-  );
+  console.log(`✅ Running — TG poll every ${TG_POLL_INTERVAL / 60000}m`);
 
   process.on("SIGTERM", async () => {
     console.log("Shutting down...");
