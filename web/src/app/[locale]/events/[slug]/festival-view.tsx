@@ -1,52 +1,48 @@
-"use client";
-
-import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import Image from "next/image";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { FestivalDetail, FestivalEvent, FestivalResult } from "@/types/api";
-import { Avatar } from "@/components/ui/avatar";
-import { Chip } from "@/components/ui/chip";
 import { pill } from "@/components/ui/pill";
 import { GlassPill } from "@/components/ui/glass-pill";
 import { Tile } from "@/components/ui/tile";
-import { UnderlineTabs } from "@/components/ui/underline-tabs";
+import { TabPanels } from "@/components/ui/tab-panels";
 import { Countdown } from "@/components/events/countdown";
-import { PostCard } from "@/components/feed/post-card";
-import { PostModal } from "@/components/feed/post-modal";
-import { useEventResults } from "@/hooks/use-festivals";
 import {
   eventBaseName, eventFlight, formatEventTime, groupEventsByDay, groupResultsByEvent, localName, mainEventIds, slugGradient, utcOffsetLabel,
 } from "@/lib/derive";
 import { type Formatter, formatDate, formatDateRange, formatMoney, formatNumber } from "@/lib/format";
+import type { Locale } from "@/lib/seo";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
+import { FestivalPostCard, FestivalPosts } from "./festival-posts";
+import { FestivalResultRow } from "./festival-result-row";
+import { ResultRowsMore } from "./festival-results";
+import { ScheduleFilter, type ScheduleDay } from "./festival-schedule";
 
 type Tab = "schedule" | "results" | "news";
-type Filter = "all" | "main" | string; // string = a game type
-/** Days shown before «Show all» on a long schedule. */
-const COLLAPSED_DAYS = 4;
-const COLLAPSE_FROM = 20;
+type T = Awaited<ReturnType<typeof getTranslations<"events">>>;
 
 /** Tournament name for display: without the day/flight tail that sources glue to it. */
 const eventName = (e: FestivalEvent, locale: string) => eventBaseName(localName(e, locale));
 
-export function FestivalView({ festival }: { festival: FestivalDetail }) {
-  const t = useTranslations("events");
-  const locale = useLocale();
-  const format = useFormatter();
+/**
+ * Festival page, rendered on the server: hero, facts, the schedule, results tables and news are all in
+ * the HTML (every tab; the tab bar only toggles visibility). Client islands: tabs, schedule filters and
+ * «Show all», «Show all results», the countdown, the post cards and their modal.
+ */
+export async function FestivalView({ festival, locale }: { festival: FestivalDetail; locale: Locale }) {
+  const [t, format] = await Promise.all([getTranslations({ locale, namespace: "events" }), getFormatter({ locale })]);
   const tz = festival.timezone ?? "UTC";
   const hasResults = festival.results.length > 0;
   const hasNews = festival.posts.length > 0;
-  const [tab, setTab] = useState<Tab>(festival.status === "FINISHED" && hasResults ? "results" : "schedule");
-  const [openPost, setOpenPost] = useState<number | null>(null);
 
   const name = localName(festival, locale);
   const currency = festival.guaranteeCurrency ?? festival.events.find((e) => e.currency)?.currency ?? "USD";
   const place = [festival.venue, festival.location, festival.country].filter(Boolean).join(" · ");
   // A highlight only means something while it picks out a minority of the schedule.
-  const allMain = useMemo(() => mainEventIds(festival.events), [festival.events]);
+  const allMain = mainEventIds(festival.events);
   const mainIds = allMain.size * 2 <= festival.events.length ? allMain : new Set<string>();
 
   const buyIns = festival.events.map((e) => e.buyIn).filter((b): b is number => b != null);
@@ -72,7 +68,42 @@ export function FestivalView({ festival }: { festival: FestivalDetail }) {
     ...(hasNews ? [{ value: "news" as const, label: t("tabNews"), count: festival.posts.length }] : []),
   ];
 
-  const openPostAt = (i: number) => setOpenPost(i);
+  const panels: Partial<Record<Tab, ReactNode>> = {
+    schedule: (
+      <div className="grid items-start gap-8 lg:grid-cols-[1fr_340px]">
+        <Schedule events={festival.events} upcoming={festival.status === "UPCOMING"} mainIds={mainIds} currency={currency} locale={locale} tz={tz} t={t} format={format} />
+        <aside className="flex flex-col gap-4">
+          <MainEvents events={festival.events.filter((e) => allMain.has(e.id))} currency={currency} locale={locale} tz={tz} t={t} format={format} />
+          <Tile className="p-5">
+            <span className="eyebrow">{t("venue")}</span>
+            <div className="mt-2.5 text-15 font-semibold">{festival.venue ?? [festival.location, festival.country].filter(Boolean).join(", ")}</div>
+            <div className="mt-1 text-13 leading-relaxed text-muted-foreground">
+              {festival.venue && [festival.location, festival.country].filter(Boolean).join(", ")}
+              {festival.timezone && (
+                <>
+                  {festival.venue && <br />}
+                  {t("localTime", { offset: utcOffsetLabel(festival.timezone) })}
+                </>
+              )}
+            </div>
+          </Tile>
+          {hasNews && <FestivalPostCard index={0} />}
+        </aside>
+      </div>
+    ),
+    ...(hasResults ? { results: <Results festival={festival} locale={locale} tz={tz} t={t} format={format} /> } : {}),
+    ...(hasNews
+      ? {
+          news: (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {festival.posts.map((post, i) => (
+                <FestivalPostCard key={post.id} index={i} />
+              ))}
+            </div>
+          ),
+        }
+      : {}),
+  };
 
   return (
     <div className={cn(PAGE, "pb-16 pt-4 md:pt-7")}>
@@ -140,49 +171,15 @@ export function FestivalView({ festival }: { festival: FestivalDetail }) {
         </div>
       </Tile>
 
-      {tabs.length > 1 && <UnderlineTabs className="mt-6 md:mt-8 md:justify-start" value={tab} onChange={setTab} items={tabs} />}
-
-      <div className="pt-5">
-        {tab === "schedule" && (
-          <div className="grid items-start gap-8 lg:grid-cols-[1fr_340px]">
-            <Schedule events={festival.events} upcoming={festival.status === "UPCOMING"} mainIds={mainIds} currency={currency} locale={locale} tz={tz} />
-            <aside className="flex flex-col gap-4">
-              <MainEvents events={festival.events.filter((e) => allMain.has(e.id))} currency={currency} locale={locale} tz={tz} />
-              <Tile className="p-5">
-                <span className="eyebrow">{t("venue")}</span>
-                <div className="mt-2.5 text-15 font-semibold">{festival.venue ?? [festival.location, festival.country].filter(Boolean).join(", ")}</div>
-                <div className="mt-1 text-13 leading-relaxed text-muted-foreground">
-                  {festival.venue && [festival.location, festival.country].filter(Boolean).join(", ")}
-                  {festival.timezone && (
-                    <>
-                      {festival.venue && <br />}
-                      {t("localTime", { offset: utcOffsetLabel(festival.timezone) })}
-                    </>
-                  )}
-                </div>
-              </Tile>
-              {hasNews && <PostCard post={festival.posts[0]} onExpand={() => openPostAt(0)} />}
-            </aside>
-          </div>
-        )}
-        {tab === "results" && hasResults && <Results festival={festival} locale={locale} tz={tz} />}
-        {tab === "news" && hasNews && (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {festival.posts.map((post, i) => (
-              <PostCard key={post.id} post={post} onExpand={() => openPostAt(i)} />
-            ))}
-          </div>
-        )}
-      </div>
-
-      {openPost !== null && festival.posts[openPost] && (
-        <PostModal
-          post={festival.posts[openPost]}
-          onClose={() => setOpenPost(null)}
-          onPrev={openPost > 0 ? () => setOpenPost(openPost - 1) : undefined}
-          onNext={openPost < festival.posts.length - 1 ? () => setOpenPost(openPost + 1) : undefined}
+      <FestivalPosts posts={festival.posts}>
+        <TabPanels
+          className="mt-6 md:mt-8 md:justify-start"
+          panelsClassName="pt-5"
+          items={tabs}
+          initial={festival.status === "FINISHED" && hasResults ? "results" : "schedule"}
+          panels={panels}
         />
-      )}
+      </FestivalPosts>
     </div>
   );
 }
@@ -196,63 +193,31 @@ function shortDate(format: Formatter, iso: string | null, tz: string): string {
   return iso ? formatDate(format, iso, { day: "numeric", month: "short", timeZone: tz }) : "";
 }
 
-function Schedule({
-  events, upcoming, mainIds, currency, locale, tz,
-}: { events: FestivalEvent[]; upcoming: boolean; mainIds: Set<string>; currency: string; locale: string; tz: string }) {
-  const t = useTranslations("events");
-  const format = useFormatter();
-  const [filter, setFilter] = useState<Filter>("all");
-  const [expanded, setExpanded] = useState(false);
-  if (events.length === 0) return <p className="py-16 text-center text-muted-foreground">{t(upcoming ? "noSchedule" : "noScheduleYet")}</p>;
-
-  const games = [...new Set(events.map((e) => e.gameType).filter((g): g is string => !!g))];
-  const shown = events.filter((e) => (filter === "all" ? true : filter === "main" ? mainIds.has(e.id) : e.gameType === filter));
-  const days = groupEventsByDay(shown, tz);
-  const collapsed = !expanded && filter === "all" && events.length >= COLLAPSE_FROM && days.length > COLLAPSED_DAYS;
-
-  return (
-    <div className="min-w-0">
-      <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
-        <Chip active={filter === "all"} onClick={() => setFilter("all")}>{t("filterAll")}</Chip>
-        {mainIds.size > 0 && <Chip active={filter === "main"} onClick={() => setFilter("main")}>{t("filterMain")}</Chip>}
-        {games.length > 1 && games.map((g) => (
-          <Chip key={g} active={filter === g} onClick={() => setFilter(g)}>{g}</Chip>
-        ))}
-      </div>
-
-      {(collapsed ? days.slice(0, COLLAPSED_DAYS) : days).map((day) => (
-        <section key={day.key || "tbd"}>
-          <div className="mb-3 mt-7 flex items-baseline gap-3.5 after:h-px after:flex-1 after:bg-ink/9">
-            <h2 className="text-lg first-letter:uppercase md:text-xl">{day.key ? dayLabel(format, day.key) : t("dateTbd")}</h2>
-            <span className="eyebrow">{t("eventsCount", { count: day.items.length })}</span>
-          </div>
-          <ul className="flex flex-col gap-2">
-            {day.items.map((e) => (
-              <TournamentRow key={e.id} event={e} main={mainIds.has(e.id)} currency={currency} locale={locale} tz={tz} />
-            ))}
-          </ul>
-        </section>
-      ))}
-
-      {collapsed && (
-        <div className="mt-5 text-center">
-          <button
-            type="button"
-            onClick={() => setExpanded(true)}
-            className={pill({ tone: "ghost", size: "md" })}
-          >
-            {t("showAllEvents", { count: events.length })}
-          </button>
-        </div>
-      )}
-    </div>
-  );
+interface Ctx {
+  currency: string;
+  locale: string;
+  tz: string;
+  t: T;
+  format: Formatter;
 }
 
-function TournamentRow({
-  event: e, main, currency, locale, tz,
-}: { event: FestivalEvent; main: boolean; currency: string; locale: string; tz: string }) {
-  const t = useTranslations("events");
+/** The whole schedule, grouped by venue-zone day; the client island filters and collapses it. */
+function Schedule({ events, upcoming, mainIds, ...ctx }: Ctx & { events: FestivalEvent[]; upcoming: boolean; mainIds: Set<string> }) {
+  const { t, format, tz } = ctx;
+  if (events.length === 0) return <p className="py-16 text-center text-muted-foreground">{t(upcoming ? "noSchedule" : "noScheduleYet")}</p>;
+
+  const days: ScheduleDay[] = groupEventsByDay(events, tz).map((day) => ({
+    key: day.key,
+    label: day.key ? dayLabel(format, day.key) : t("dateTbd"),
+    events: day.items.map((e) => ({ id: e.id, game: e.gameType, main: mainIds.has(e.id) })),
+  }));
+  const rows = Object.fromEntries(events.map((e) => [e.id, <TournamentRow key={e.id} event={e} main={mainIds.has(e.id)} {...ctx} />]));
+  const games = [...new Set(events.map((e) => e.gameType).filter((g): g is string => !!g))];
+
+  return <ScheduleFilter days={days} rows={rows} games={games} hasMain={mainIds.size > 0} total={events.length} />;
+}
+
+function TournamentRow({ event: e, main, currency, locale, tz, t }: Ctx & { event: FestivalEvent; main: boolean }) {
   const cur = e.currency ?? currency;
   const live = e.status === "ONGOING";
   const done = e.status === "FINISHED";
@@ -311,9 +276,7 @@ function TournamentRow({
 }
 
 /** Sidebar list: one line per distinct main event (flights collapsed into a date range). */
-function MainEvents({ events, currency, locale, tz }: { events: FestivalEvent[]; currency: string; locale: string; tz: string }) {
-  const t = useTranslations("events");
-  const format = useFormatter();
+function MainEvents({ events, currency, locale, tz, t, format }: Ctx & { events: FestivalEvent[] }) {
   const byName = new Map<string, FestivalEvent[]>();
   for (const e of events) {
     const key = eventBaseName(e.nameEn).replace(/\s*\d+-max$/i, "");
@@ -351,33 +314,25 @@ function MainEvents({ events, currency, locale, tz }: { events: FestivalEvent[];
   );
 }
 
-function Results({ festival, locale, tz }: { festival: FestivalDetail; locale: string; tz: string }) {
+function Results({ festival, ...ctx }: Omit<Ctx, "currency"> & { festival: FestivalDetail }) {
   const groups = groupResultsByEvent(festival.results, festival.events.map((e) => e.id));
   const byId = new Map(festival.events.map((e) => [e.id, e]));
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
       {groups.map(({ eventId, items }) => (
-        <ResultCard key={eventId} festivalSlug={festival.slug} event={byId.get(eventId)!} items={items} locale={locale} tz={tz} />
+        <ResultCard key={eventId} festivalSlug={festival.slug} event={byId.get(eventId)!} items={items} {...ctx} />
       ))}
     </div>
   );
 }
 
 function ResultCard({
-  festivalSlug, event, items, locale, tz,
-}: { festivalSlug: string; event: FestivalEvent; items: FestivalResult[]; locale: string; tz: string }) {
-  const t = useTranslations("events");
-  const tp = useTranslations("players");
-  const format = useFormatter();
+  festivalSlug, event, items, locale, tz, t, format,
+}: Omit<Ctx, "currency"> & { festivalSlug: string; event: FestivalEvent; items: FestivalResult[] }) {
   const cur = event.currency ?? "USD";
   // `items` is the event's top 20; «Show all» loads the full table page by page
-  const [expanded, setExpanded] = useState(false);
   const total = event.resultsTotal ?? items.length;
-  const fetchAll = expanded && total > items.length;
-  const full = useEventResults(festivalSlug, event.slug, fetchAll);
-  const rows = fetchAll && full.data ? full.data.pages.flat() : items;
-  const more = "w-full cursor-pointer border-t border-ink/7 py-3.5 text-center text-13 font-semibold text-brand disabled:opacity-60";
   const eyebrow = [shortDate(format, event.startDate, tz), event.gameType, event.buyIn != null && formatMoney(event.buyIn, cur, locale, event.buyIn >= 10000)]
     .filter(Boolean)
     .join(" · ");
@@ -396,44 +351,11 @@ function ResultCard({
           </div>
         )}
       </div>
-      <ul>
-        {rows.map((r) => {
-          const top = r.position != null && r.position <= 3;
-          return (
-            <li key={r.id} className="border-t border-ink/7">
-              <Link href={`/players/${r.player.slug}`} className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-2/60 md:px-5">
-                <span
-                  aria-label={t("place")}
-                  className={cn(
-                    "num grid h-7 min-w-[34px] place-items-center rounded-full bg-surface-2 px-2 text-13",
-                    top && "bg-brand text-brand-foreground shadow-[0_0_14px_color-mix(in_srgb,var(--color-brand)_45%,transparent)]",
-                  )}
-                >
-                  {r.position ?? "—"}
-                </span>
-                <Avatar src={r.player.photoUrl} name={localName(r.player, locale)} className="size-9 ring-2 ring-brand ring-offset-2 ring-offset-surface" />
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold">
-                  {r.player.flagEmoji && <span className="mr-1.5">{r.player.flagEmoji}</span>}
-                  {localName(r.player, locale)}
-                </span>
-                <b className="num text-sm md:text-15">
-                  {r.prize != null ? formatMoney(r.prize, r.currency ?? cur, locale) : "—"}
-                </b>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      {!expanded && total > items.length && (
-        <button type="button" onClick={() => setExpanded(true)} className={more}>
-          {t("showAllResults", { count: total })}
-        </button>
-      )}
-      {fetchAll && full.hasNextPage && (
-        <button type="button" onClick={() => full.fetchNextPage()} disabled={full.isFetchingNextPage} className={more}>
-          {tp("showMore")}
-        </button>
-      )}
+      <ResultRowsMore festivalSlug={festivalSlug} eventSlug={event.slug} total={total} shown={items.length} currency={cur}>
+        {items.map((r) => (
+          <FestivalResultRow key={r.id} result={r} currency={cur} locale={locale} placeLabel={t("place")} />
+        ))}
+      </ResultRowsMore>
     </Tile>
   );
 }

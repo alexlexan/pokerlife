@@ -1,7 +1,5 @@
 import { cache } from "react";
-import type { QueryClient } from "@tanstack/react-query";
 import { ApiError, apiFetchWithError } from "@/lib/api";
-import { playerQuery } from "@/lib/queries";
 import type { PlayerDetail } from "@/types/api";
 
 /** Server fetch options: cached by Next's data cache and refreshed in the background. */
@@ -18,11 +16,6 @@ export const getPlayer = cache(async (slug: string): Promise<PlayerDetail | null
     return e instanceof ApiError && e.status === 404 ? null : undefined;
   }
 });
-
-/** Seed the client's `usePlayer(slug)` cache with an already fetched player. */
-export function seedPlayer(qc: QueryClient, slug: string, player: PlayerDetail) {
-  qc.setQueryData(playerQuery(slug).queryKey, player);
-}
 
 export { localName } from "@/lib/derive";
 

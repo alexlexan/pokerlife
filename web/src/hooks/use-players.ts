@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { monthPlayersQuery, playerQuery, playerResultsQuery, playersPagesQuery, playersQuery } from "@/lib/queries";
+import { monthPlayersQuery, playerResultsQuery, playersPagesQuery, playersQuery } from "@/lib/queries";
 import type { Player } from "@/types/api";
 
 /** «Игрок месяца» candidates, best first (the home page). */
@@ -24,10 +24,6 @@ export function usePlayersPages(q: string) {
     initialDataUpdatedAt: () => qc.getQueryState(playersQuery().queryKey)?.dataUpdatedAt,
     placeholderData: keepPreviousData, // keep the tiles while a new search loads
   });
-}
-
-export function usePlayer(slug: string) {
-  return useQuery(playerQuery(slug));
 }
 
 /** Full result history, fetched only once `enabled` (the «Show all» click). */

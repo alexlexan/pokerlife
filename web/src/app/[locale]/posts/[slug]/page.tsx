@@ -7,7 +7,7 @@ import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
 import { ApiError, apiFetchWithError } from "@/lib/api";
 import { JsonLd } from "@/components/seo/json-ld";
-import { PostPageView } from "@/components/feed/post-page-view";
+import { PostPageView } from "./post-page-view";
 import { isVideoUrl, postSourceName, postText, postHeadline } from "@/lib/derive";
 import { OG_LOCALE, SITE_NAME, SITE_URL, absoluteUrl, alternates, metaDescription, type Locale } from "@/lib/seo";
 import { revalidate } from "@/lib/server-data";
@@ -140,7 +140,7 @@ export default async function PostPage({ params }: Params) {
           {tFeed("title")}
         </Link>
       </nav>
-      <PostPageView post={post} />
+      <PostPageView post={post} locale={locale} />
     </div>
   );
 }

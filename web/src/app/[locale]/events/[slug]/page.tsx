@@ -121,7 +121,7 @@ export default async function FestivalPage({ params }: Params) {
           ]),
         ]}
       />
-      <FestivalView festival={f} />
+      <FestivalView festival={f} locale={locale} />
     </>
   );
 }

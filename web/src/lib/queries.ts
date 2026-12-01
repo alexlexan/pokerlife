@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { apiFetch, apiFetchWithError } from "@/lib/api";
-import type { Festival, FestivalResult, MonthPlayer, Player, PlayerDetail, PlayerResult, Post, PostSummary, Story, Stream } from "@/types/api";
+import type { Festival, FestivalResult, MonthPlayer, Player, PlayerResult, Post, PostSummary, Story, Stream } from "@/types/api";
 
 /**
  * Query definitions shared by the client hooks and the server prefetch in pages.
@@ -72,13 +72,6 @@ export const eventResultsQuery = (festivalSlug: string, eventSlug: string) =>
     },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => (lastPage.length === RESULTS_PAGE ? lastPage[lastPage.length - 1].id : undefined),
-    staleTime: 5 * 60 * 1000,
-  });
-
-export const playerQuery = (slug: string, init?: RequestInit) =>
-  queryOptions({
-    queryKey: ["player", slug],
-    queryFn: () => apiFetch<PlayerDetail>(`/players/${slug}`, init),
     staleTime: 5 * 60 * 1000,
   });
 

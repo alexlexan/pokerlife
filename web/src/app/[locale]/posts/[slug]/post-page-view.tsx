@@ -1,0 +1,67 @@
+import { getFormatter, getTranslations } from "next-intl/server";
+import type { Post } from "@/types/api";
+import { Link } from "@/i18n/navigation";
+import { Avatar } from "@/components/ui/avatar";
+import { ServerMarkdownText } from "@/components/feed/markdown-server";
+import { PostMedia } from "@/components/feed/post-media";
+import { PostExtras } from "@/components/feed/post-extras";
+import { postHeadline, postSourceName } from "@/lib/derive";
+import { formatDate } from "@/lib/format";
+import type { Locale } from "@/lib/seo";
+import { PostEngagement, PostSubscribe } from "./post-page-actions";
+
+/**
+ * Full-page post (the SSR landing for /posts/<slug>): same visual language as PostModal, single column.
+ * Header, media, title and the markdown body render on the server; subscribe, likes and comments are
+ * client islands (they re-read the post with the viewer's token, see PostEngagement).
+ */
+export async function PostPageView({ post, locale }: { post: Post; locale: Locale }) {
+  const [t, format] = await Promise.all([getTranslations({ locale, namespace: "feed" }), getFormatter({ locale })]);
+  const sourceName = postSourceName(post, locale);
+  const sourceAvatar = post.player?.photoUrl ?? post.mediaSource?.avatarUrl ?? null;
+  const { title, body } = postHeadline(post, locale);
+
+  const source = (
+    <>
+      <Avatar
+        src={sourceAvatar}
+        name={sourceName}
+        className="size-10 shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--accent-brand)]"
+      />
+      <b className="block truncate text-sm font-semibold">{sourceName}</b>
+    </>
+  );
+
+  return (
+    <article className="mx-auto w-full max-w-[720px] overflow-hidden rounded-tile border border-ink/9 bg-surface text-foreground">
+      <header className="flex items-center gap-3 px-4 py-3 md:px-6 md:py-4">
+        {post.player ? (
+          <Link href={`/players/${post.player.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
+            {source}
+          </Link>
+        ) : (
+          <div className="flex min-w-0 flex-1 items-center gap-3">{source}</div>
+        )}
+        <PostSubscribe post={post} />
+      </header>
+
+      {post.mediaUrls.length > 0 && (
+        <div className="flex aspect-[4/3] max-h-[75vh] w-full items-center justify-center overflow-hidden bg-black">
+          <PostMedia urls={post.mediaUrls} alt={title || sourceName} fill />
+        </div>
+      )}
+
+      <div className="px-4 pt-5 md:px-6">
+        <p className="eyebrow text-muted-foreground">
+          {t(`categories.${post.category}` as "categories.EVENTS")} ·{" "}
+          <time dateTime={post.createdAt}>{formatDate(format, post.createdAt)}</time>
+        </p>
+        <h1 className="mt-2 font-display text-[24px] leading-tight md:text-[30px]">{title || sourceName}</h1>
+        {body && <ServerMarkdownText className="mt-4 text-15 leading-relaxed text-muted-foreground">{body}</ServerMarkdownText>}
+        <PostExtras post={post} />
+      </div>
+
+      <PostEngagement post={post} />
+    </article>
+  );
+}

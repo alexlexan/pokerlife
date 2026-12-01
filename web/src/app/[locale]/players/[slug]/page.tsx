@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/seo/json-ld";
-import { makeQueryClient } from "@/lib/query-client";
 import { pageMetadata } from "@/lib/page-metadata";
-import { breadcrumbList, getPlayer, localName, seedPlayer } from "@/lib/server-data";
+import { breadcrumbList, getPlayer, localName } from "@/lib/server-data";
 import { playerChannelUrl } from "@/lib/derive";
 import { formatMoney } from "@/lib/format";
 import { SITE_NAME, SITE_URL, absoluteUrl, metaDescription, type Locale } from "@/lib/seo";
@@ -74,10 +72,6 @@ export default async function PlayerPage({ params }: Props) {
   // API down or erroring: a 500 error page, never a 404 that search engines would drop the URL for.
   if (!player) throw new Error("API unavailable: /players/" + slug);
 
-  const qc = makeQueryClient();
-  seedPlayer(qc, slug, player);
-  // Stories stay client-side: they are grouped by the viewer's time zone, which the server does not know.
-
   const nav = await getTranslations({ locale, namespace: "nav" });
   const url = absoluteUrl(`/players/${slug}`, locale);
 
@@ -107,9 +101,7 @@ export default async function PlayerPage({ params }: Props) {
           ]),
         ]}
       />
-      <HydrationBoundary state={dehydrate(qc)}>
-        <PlayerView slug={slug} />
-      </HydrationBoundary>
+      <PlayerView player={player} locale={locale} />
     </>
   );
 }
