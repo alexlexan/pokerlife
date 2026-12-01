@@ -4276,8 +4276,193 @@ Expected: everything green.
 
 ---
 
+## Phase C — Web
+
+### Task 25: Show agent post fields on the site (title, players, sources, photo credit)
+
+Web conventions: Next.js 16 App Router, next-intl (`messages/ru.json`, `messages/en.json`), Tailwind v4, tests `cd web && npx vitest run <file>`. Read `web/AGENTS.md` first.
+
+**Files:**
+- Modify: `web/src/types/api.ts`
+- Modify: `web/src/lib/derive.ts` (+ `web/src/lib/derive.test.ts`)
+- Create: `web/src/components/feed/post-extras.tsx`
+- Modify: `web/src/components/feed/use-post-actions.ts`, `post-modal.tsx`, `post-page-view.tsx`
+- Modify: `web/src/components/players/post-grid-tile.tsx`
+- Modify: `web/src/app/[locale]/posts/[slug]/page.tsx`
+- Modify: `web/messages/ru.json`, `web/messages/en.json`
+
+- [ ] **Step 1: Types** — in `web/src/types/api.ts` add to `interface Post` (after `textEn`):
+
+```ts
+  /** Set for WEB/DATA posts (rewritten news); TG posts keep the headline in the text */
+  title?: string | null;
+  titleEn?: string | null;
+  origin?: "TG" | "WEB" | "DATA";
+  sourceUrls?: string[];
+  imageCredit?: string | null;
+  /** Every player the post is about (besides the TG author in `player`) */
+  players?: Array<{ id: string; slug: string; nameEn: string; nameRu: string | null; photoUrl: string | null }>;
+```
+
+and to `interface PlayerPost` (after `text`): `textEn?: string | null; title?: string | null; titleEn?: string | null;`
+
+- [ ] **Step 2: Write the failing test** — append to `web/src/lib/derive.test.ts` (add `postHeadline, sourceHost` to the import from `./derive`):
+
+```ts
+describe("postHeadline", () => {
+  it("uses the explicit title and keeps the whole text as body", () => {
+    expect(postHeadline({ title: "Кленин берёт титул", titleEn: "Klenin wins", text: "Первый абзац.\nВторой.", textEn: "First.\nSecond." }, "ru")).toEqual({
+      title: "Кленин берёт титул", excerpt: "Первый абзац. Второй.", body: "Первый абзац.\nВторой.",
+    });
+    expect(postHeadline({ title: "Кленин", titleEn: "Klenin wins", text: "Текст", textEn: "Text" }, "en").title).toBe("Klenin wins");
+  });
+  it("falls back to the Russian title on /en when there is no English one", () => {
+    expect(postHeadline({ title: "Кленин", titleEn: null, text: "Текст", textEn: null }, "en").title).toBe("Кленин");
+  });
+  it("derives title from the first line for TG posts", () => {
+    expect(postHeadline({ text: "Заголовок\nТело поста" }, "ru")).toEqual({ title: "Заголовок", excerpt: "Тело поста", body: "Тело поста" });
+  });
+});
+
+describe("sourceHost", () => {
+  it("shows a bare host", () => {
+    expect(sourceHost("https://www.cardplayer.com/poker-news/1")).toBe("cardplayer.com");
+    expect(sourceHost("not a url")).toBe("not a url");
+  });
+});
+```
+
+- [ ] **Step 3: Run it to make sure it fails**
+
+Run: `cd web && npx vitest run src/lib/derive.test.ts`
+Expected: FAIL — `postHeadline` is not exported.
+
+- [ ] **Step 4: Implement** — in `web/src/lib/derive.ts` after `postTitleAndExcerpt` add:
+
+```ts
+/**
+ * Headline, card excerpt and full body for a post.
+ * WEB/DATA posts carry an explicit title (RU/EN); TG posts take it from the text's first line.
+ */
+export function postHeadline(
+  post: Pick<Post, "text" | "textEn" | "title" | "titleEn">,
+  locale: string,
+): { title: string; excerpt: string; body: string } {
+  const text = postText(post, locale) ?? "";
+  const explicit = (locale === "en" && post.titleEn) || post.title;
+  if (explicit) {
+    const excerpt = text.split("\n").map(stripMarkdown).filter(Boolean).join(" ");
+    return { title: explicit, excerpt, body: text.trim() };
+  }
+  const { title, excerpt } = postTitleAndExcerpt(text);
+  const lines = text.split("\n");
+  const first = lines.findIndex((l) => l.trim() !== "");
+  return { title, excerpt, body: first === -1 ? "" : lines.slice(first + 1).join("\n").trim() };
+}
+
+export function sourceHost(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+```
+
+Note: the TG branch reproduces `bodyWithoutTitle` from `post-modal.tsx`; that helper is removed in Step 7.
+
+- [ ] **Step 5: Run the test**
+
+Run: `cd web && npx vitest run src/lib/derive.test.ts`
+Expected: all passed.
+
+- [ ] **Step 6: Messages** — in both `web/messages/ru.json` and `web/messages/en.json`, inside `"feed"` add:
+
+```json
+    "inPost": "В посте",
+    "sources": "Источники",
+```
+
+(en: `"inPost": "In this post"`, `"sources": "Sources"`).
+
+- [ ] **Step 7: Extras component and wiring**
+
+```tsx
+// web/src/components/feed/post-extras.tsx
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import type { Post } from "@/types/api";
+import { Link } from "@/i18n/navigation";
+import { Avatar } from "@/components/ui/avatar";
+import { sourceHost } from "@/lib/derive";
+
+/** Mentioned players, sources and photo credit under a post body. Renders nothing for plain TG posts. */
+export function PostExtras({ post }: { post: Post }) {
+  const t = useTranslations("feed");
+  const locale = useLocale();
+  const players = (post.players ?? []).filter((p) => p.id !== post.player?.id);
+  const sources = post.sourceUrls ?? [];
+  if (!players.length && !sources.length && !post.imageCredit) return null;
+
+  return (
+    <div className="mt-4 flex flex-col gap-3 text-[13px]">
+      {players.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="eyebrow text-muted-foreground">{t("inPost")}</span>
+          {players.map((p) => (
+            <Link
+              key={p.id}
+              href={`/players/${p.slug}`}
+              className="flex items-center gap-1.5 rounded-full bg-surface-2 py-1 pr-3 pl-1 font-semibold transition-colors hover:text-brand"
+            >
+              <Avatar src={p.photoUrl} name={p.nameEn} className="size-6" />
+              {(locale === "ru" && p.nameRu) || p.nameEn}
+            </Link>
+          ))}
+        </div>
+      )}
+      {sources.length > 0 && (
+        <p className="text-muted-foreground">
+          {t("sources")}:{" "}
+          {sources.map((url, i) => (
+            <span key={url}>
+              {i > 0 && ", "}
+              <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="underline-offset-2 hover:text-brand hover:underline">
+                {sourceHost(url)}
+              </a>
+            </span>
+          ))}
+        </p>
+      )}
+      {post.imageCredit && <p className="text-xs text-muted-foreground">{post.imageCredit}</p>}
+    </div>
+  );
+}
+```
+
+Wiring:
+- `web/src/components/feed/use-post-actions.ts`: import `postHeadline` instead of `postTitleAndExcerpt`; replace `const { title, excerpt } = postTitleAndExcerpt(text);` with `const { title, excerpt, body } = postHeadline(post, locale);` and add `body` to the returned object.
+- `web/src/components/feed/post-modal.tsx`: delete the exported `bodyWithoutTitle` function; replace `const body = bodyWithoutTitle(a.text);` with `const body = a.body;`; import `PostExtras` from `./post-extras` and render `<PostExtras post={post} />` directly after every `{body && (<MarkdownText ...>{body}</MarkdownText>)}` block in the file (desktop and mobile branches).
+- `web/src/components/feed/post-page-view.tsx`: change the import to `import { Media } from "./post-modal";`, replace `const body = bodyWithoutTitle(a.text);` with `const body = a.body;`, import `PostExtras` and render `<PostExtras post={post} />` right after its `{body && (...)}` block.
+- `web/src/components/players/post-grid-tile.tsx`: add `import { useLocale } from "next-intl";`, use `postHeadline` instead of `postTitleAndExcerpt`: `const locale = useLocale(); const { title } = postHeadline(post, locale);`.
+- `web/src/app/[locale]/posts/[slug]/page.tsx` `describe()`: replace `postTitleAndExcerpt` with `postHeadline`: `const { title, excerpt } = postHeadline(post, locale);` (keep `text` for the description fallback). Update the import line accordingly.
+
+- [ ] **Step 8: Type check, tests, lint**
+
+Run: `cd web && npx tsc --noEmit && npx vitest run && npx eslint src/components/feed src/lib/derive.ts src/components/players/post-grid-tile.tsx "src/app/[locale]/posts"`
+Expected: no errors.
+
+- [ ] **Step 9: Visual check** — with the API from Phase A running and the smoke WEB post from Task 10 re-published (`published: true`, add a `mediaUrls` image and `sourceUrls`), run `cd web && npm run dev`, open `http://localhost:3000/posts/<slug>`: the headline is the post title, body shows the full text, «В посте» chips link to players, «Источники» lists hosts, credit under them. Check `/en/posts/<slug>` shows `titleEn`. A TG post page looks exactly as before.
+
+- [ ] **Step 10: Commit**
+
+```bash
+git add web/src web/messages
+git commit -m "feat(web): show post title, mentioned players, sources and photo credit"
+```
+
 ## Not in this plan (later parts)
 
 - Agents (`.claude/agents/*`, `/newsroom`, `newsroom/guides/*`, `newsroom/sources/*`) — Part 2.
 - Operator commands (`/channel`, `/player`, `/series`, `/source`, `/post`) — Part 3.
-- Web UI for `title`, `titleEn`, `sourceUrls`, `imageCredit`, `players` on post cards and post pages: the API returns them after Task 10; rendering is a separate web task.
