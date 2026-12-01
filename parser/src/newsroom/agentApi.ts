@@ -23,8 +23,15 @@ export function createAgentApi(opts: { baseUrl: string; secret: string; fetchImp
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     const text = await res.text();
-    const data = text ? JSON.parse(text) : null;
-    if (!res.ok) throw new ApiError(res.status, (data && data.error) || text || res.statusText);
+    let data: any = null; // eslint-disable-line @typescript-eslint/no-explicit-any
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch { /* non-JSON body */ }
+    if (!res.ok) {
+      const e = data && typeof data === "object" ? data.error : undefined;
+      const msg = e === undefined || e === null || e === "" ? (text.slice(0, 200) || res.statusText) : typeof e === "string" ? e : JSON.stringify(e);
+      throw new ApiError(res.status, msg);
+    }
     return data as T;
   }
 

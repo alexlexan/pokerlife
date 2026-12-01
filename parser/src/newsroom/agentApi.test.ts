@@ -25,4 +25,21 @@ describe("createAgentApi", () => {
   it("refuses to start without a secret", () => {
     expect(() => createAgentApi({ baseUrl: "http://api", secret: "" })).toThrow("AGENT_SECRET is not set");
   });
+
+  it("turns a non-JSON error body into ApiError with the text (max 200 chars)", async () => {
+    const f = async () => new Response("<html>" + "x".repeat(500) + "</html>", { status: 502, statusText: "Bad Gateway" });
+    const api = createAgentApi({ baseUrl: "http://api", secret: "s", fetchImpl: f as unknown as typeof fetch });
+    const err = await api.get("/x").catch((e) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.status).toBe(502);
+    expect(err.message).toHaveLength(200);
+    const empty = async () => new Response("", { status: 504, statusText: "Gateway Timeout" });
+    const api2 = createAgentApi({ baseUrl: "http://api", secret: "s", fetchImpl: empty as unknown as typeof fetch });
+    await expect(api2.get("/x")).rejects.toEqual(new ApiError(504, "Gateway Timeout"));
+  });
+
+  it("stringifies a non-string error field", async () => {
+    const api = createAgentApi({ baseUrl: "http://api", secret: "s", fetchImpl: fakeFetch(400, { error: { code: 1 } }) });
+    await expect(api.get("/x")).rejects.toEqual(new ApiError(400, '{"code":1}'));
+  });
 });

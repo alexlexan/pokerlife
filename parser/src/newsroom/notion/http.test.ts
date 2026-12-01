@@ -40,4 +40,37 @@ describe("createNotionHttp", () => {
     await expect(http.request("GET", "/x")).rejects.toEqual(new NotionError(400, "validation"));
     expect(fetchImpl).toHaveBeenCalledOnce();
   });
+
+  it("retries a non-JSON 502 HTML page like any 5xx", async () => {
+    const fetchImpl = vi.fn()
+      .mockResolvedValueOnce(new Response("<html>502 Bad Gateway</html>", { status: 502 }))
+      .mockResolvedValueOnce(json(200, { ok: 1 }));
+    const http = createNotionHttp({ token: "t", fetchImpl, limiter: noLimit, sleep: async () => {} });
+    await expect(http.request("GET", "/x")).resolves.toEqual({ ok: 1 });
+    const bad = vi.fn(async () => new Response("<html>504</html>", { status: 504 }));
+    const http2 = createNotionHttp({ token: "t", fetchImpl: bad, limiter: noLimit, sleep: async () => {}, maxRetries: 1 });
+    await expect(http2.request("GET", "/x")).rejects.toEqual(new NotionError(504, "<html>504</html>"));
+  });
+
+  it("retries network errors with backoff, then rethrows NotionError(0)", async () => {
+    const sleeps: number[] = [];
+    const fetchImpl = vi.fn()
+      .mockRejectedValueOnce(new TypeError("fetch failed"))
+      .mockResolvedValueOnce(json(200, { ok: 1 }));
+    const http = createNotionHttp({ token: "t", fetchImpl, limiter: noLimit, sleep: async (ms) => { sleeps.push(ms); } });
+    await expect(http.request("GET", "/x")).resolves.toEqual({ ok: 1 });
+    expect(sleeps).toEqual([1000]);
+    const down = vi.fn(async () => { throw new Error("ECONNRESET"); });
+    const http2 = createNotionHttp({ token: "t", fetchImpl: down, limiter: noLimit, sleep: async () => {}, maxRetries: 2 });
+    await expect(http2.request("GET", "/x")).rejects.toEqual(new NotionError(0, "ECONNRESET"));
+    expect(down).toHaveBeenCalledTimes(3);
+  });
+
+  it("retries 409 conflict_error", async () => {
+    const fetchImpl = vi.fn()
+      .mockResolvedValueOnce(json(409, { message: "conflict" }))
+      .mockResolvedValueOnce(json(200, { ok: 1 }));
+    const http = createNotionHttp({ token: "t", fetchImpl, limiter: noLimit, sleep: async () => {} });
+    await expect(http.request("PATCH", "/x", {})).resolves.toEqual({ ok: 1 });
+  });
 });

@@ -26,20 +26,31 @@ export function createNotionHttp(opts: {
     async request(method, path, body) {
       for (let attempt = 0; ; attempt++) {
         await limiter.acquire();
-        const res = await f(`https://api.notion.com/v1${path}`, {
-          method,
-          headers: {
-            Authorization: `Bearer ${opts.token}`,
-            "Content-Type": "application/json",
-            "Notion-Version": "2022-06-28",
-          },
-          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-        });
+        let res: Response;
+        try {
+          res = await f(`https://api.notion.com/v1${path}`, {
+            method,
+            headers: {
+              Authorization: `Bearer ${opts.token}`,
+              "Content-Type": "application/json",
+              "Notion-Version": "2022-06-28",
+            },
+            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+          });
+        } catch (e) {
+          // network failure (ECONNRESET, "fetch failed", ...)
+          if (attempt >= maxRetries) throw new NotionError(0, e instanceof Error ? e.message : String(e));
+          await sleep(1000 * 2 ** attempt);
+          continue;
+        }
         const text = await res.text();
-        const data = text ? JSON.parse(text) : null;
+        let data: any = null; // eslint-disable-line @typescript-eslint/no-explicit-any
+        try {
+          data = text ? JSON.parse(text) : null;
+        } catch { /* non-JSON (HTML error page) */ }
         if (res.ok) return data;
 
-        const retryable = res.status === 429 || res.status >= 500;
+        const retryable = res.status === 429 || res.status === 409 || res.status >= 500;
         if (!retryable || attempt >= maxRetries) throw new NotionError(res.status, data?.message ?? text);
         const retryAfter = Number(res.headers.get("retry-after"));
         await sleep(res.status === 429 && retryAfter > 0 ? retryAfter * 1000 : 1000 * 2 ** attempt);
