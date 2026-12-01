@@ -19,6 +19,33 @@ const FESTIVAL_MANUAL_FIELDS = {
   playersLeft: "int",
 } as const;
 
+/**
+ * Festival columns of the public endpoints. Internal ones stay out: tier and liveCoverage (newsroom
+ * selection), hendonmobId (data desk) — agents read them via /agent/festivals. sourceUrl stays: the
+ * festival hero links «Сайт серии».
+ */
+const FESTIVAL_PUBLIC_SELECT = {
+  id: true,
+  slug: true,
+  nameEn: true,
+  nameRu: true,
+  series: true,
+  location: true,
+  country: true,
+  startDate: true,
+  endDate: true,
+  status: true,
+  coverUrl: true,
+  guarantee: true,
+  guaranteeCurrency: true,
+  playersLeft: true,
+  sourceUrl: true,
+  venue: true,
+  timezone: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
 // GET /festivals?status=UPCOMING&limit=50 — past festivals newest first, the rest soonest first
 router.get("/", asyncHandler(async (req, res) => {
   const status = oneOf(req.query.status, Object.values(EventStatus));
@@ -31,7 +58,8 @@ router.get("/", asyncHandler(async (req, res) => {
     where: status ? { status } : undefined,
     orderBy: [{ status: "asc" }, { startDate: status === "FINISHED" ? "desc" : "asc" }, { id: "asc" }],
     take: parseLimit(req.query.limit, 50, 100),
-    include: {
+    select: {
+      ...FESTIVAL_PUBLIC_SELECT,
       events: {
         orderBy: { startDate: "asc" },
         select: {
@@ -77,7 +105,7 @@ router.get("/:slug", asyncHandler(async (req: Request, res: Response) => {
   const slug = req.params.slug as string;
   const festival = await prisma.festival.findUnique({
     where: { slug },
-    include: { events: { orderBy: [{ startDate: "asc" }, { id: "asc" }] } },
+    select: { ...FESTIVAL_PUBLIC_SELECT, events: { orderBy: [{ startDate: "asc" }, { id: "asc" }] } },
   });
   if (!festival) {
     sendError(res, 404, "not_found", "Festival not found");

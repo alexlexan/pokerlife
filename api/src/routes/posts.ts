@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireAuth, optionalAuth, AuthRequest } from "../middleware/auth";
 import { Prisma, PostCategory } from "../generated/prisma/client";
-import { parseIds, parseLang, postAuthorsSelect, postSummarySelect, toPostDetail, toPostSummary } from "../lib/postDto";
+import { parseIds, parseLang, postDetailSelect, postSummarySelect, toPostDetail, toPostSummary } from "../lib/postDto";
 import { NEWS_MAX, SITEMAP_CACHE_CONTROL, SITEMAP_CHUNK, chunkIndex, newsSelect, parseLimit, parseSince, sitemapSelect, toSitemapItem } from "../lib/sitemap";
 import { sendError } from "../lib/httpError";
 
@@ -135,7 +135,7 @@ router.get("/:slug", optionalAuth, asyncHandler(async (req: AuthRequest, res) =>
   const userId = req.userId;
   const post = await prisma.post.findFirst({
     where: { slug: req.params.slug as string, published: true },
-    include: { ...postAuthorsSelect, ...(userId ? { likes: { where: { userId }, select: { id: true } } } : {}) },
+    select: { ...postDetailSelect, ...(userId ? { likes: { where: { userId }, select: { id: true } } } : {}) },
   });
   if (!post) {
     sendError(res, 404, "not_found", "Post not found");

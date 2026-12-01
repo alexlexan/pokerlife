@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { int, isoDate, nullableDate, num, platformSchema, playerResultSchema, postCategorySchema, postOriginSchema, str, streamKindSchema } from "./common";
 
-/** GET /players — a list item (`PLAYER_LIST_SELECT` + `rank`). */
+/** GET /players — a list item (`PLAYER_LIST_SELECT` + `rank`): what a players-page tile shows. */
 export const playerSchema = z.object({
   id: z.string(),
   slug: z.string(),
@@ -12,14 +12,6 @@ export const playerSchema = z.object({
   flagEmoji: str,
   photoUrl: str,
   totalLive: num,
-  totalOnline: num,
-  bestCash: num,
-  hendonmobId: str,
-  tgChannel: str,
-  twitchChannel: str,
-  youtubeChannel: str,
-  city: str,
-  titles: int,
   rank: int.describe("Place in the all-time live earnings ranking; null without totalLive"),
 });
 
@@ -78,7 +70,10 @@ export const playerStreamSchema = z.object({
   updatedAt: isoDate,
 });
 
-/** GET /players/:slug — the profile: every Player column plus results, stats, posts and channels. */
+/**
+ * GET /players/:slug — the profile: the public Player columns (`PLAYER_PROFILE_SELECT`; no aliases, region,
+ * activity flags, HM/GPI ranks or hendonmobUrl) plus results, stats, posts and channels.
+ */
 export const playerDetailSchema = z.object({
   id: z.string(),
   slug: z.string(),
@@ -92,20 +87,12 @@ export const playerDetailSchema = z.object({
   tgChannel: str,
   twitchChannel: str,
   youtubeChannel: str,
-  hendonmobId: str,
-  hendonmobUrl: str,
+  hendonmobId: str.describe("The web links the Hendon Mob profile by it"),
   totalLive: num,
   totalOnline: num,
   bestCash: num,
   city: str,
   titles: int,
-  aliases: z.array(z.string()),
-  region: z.enum(["CIS", "OTHER"]).nullable(),
-  isActive: z.boolean(),
-  lastActiveAt: nullableDate,
-  hmAllTimeRank: int,
-  hmCountryRank: int,
-  gpiRank: int,
   createdAt: isoDate,
   updatedAt: isoDate,
   results: z.array(playerResultSchema).describe("Only the last 2 years; older ones via GET /players/:slug/results"),

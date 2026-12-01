@@ -39,24 +39,18 @@ export const postSummarySchema = z.object({
   excerptEn: str.optional().describe("Only when the list was requested without `?lang`"),
 });
 
-/** GET /posts/:slug — the full post (post page, feed modal). */
+/** GET /posts/:slug — the full post (post page, feed modal); `postDetailSelect` in lib/postDto.ts. */
 export const postSchema = z.object({
   id: z.string(),
   slug: z.string(),
-  playerId: str,
-  mediaSourceId: str,
   category: postCategorySchema,
   text: str,
   textEn: str.describe("English translation; null until translated"),
   mediaUrls: z.array(z.string()),
-  published: z.boolean(),
   origin: postOriginSchema,
   title: str,
   titleEn: str,
-  sourceUrls: z.array(z.string()),
   imageCredit: str,
-  festivalId: str,
-  eventId: str,
   likeCount: z.int(),
   createdAt: isoDate,
   updatedAt: isoDate,

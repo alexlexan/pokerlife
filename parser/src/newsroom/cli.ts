@@ -34,7 +34,7 @@ posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn
 posts update <slug> --json '{...}'   (operator: nr-admin)
 lessons add --post SLUG --json '{section:"author"|"translator", rule, bad, good}'   (good = verbatim from the post's current RU/EN text; commits lessons.md to git)
 players index
-players get <slug>   (public profile with results)
+players get <slug>   (public profile with results; no aliases/isActive/HM ranks — see players index)
 players upsert --json '{nameEn,...}'
 players update <slug> --json '{...}'
 players merge --keep SLUG --remove SLUG   (operator: nr-admin)

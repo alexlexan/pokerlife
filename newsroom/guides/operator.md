@@ -6,7 +6,7 @@
 
 **Картинки.** `photoUrl`, `coverUrl`, `avatarUrl` API принимает только с нашего CDN. Любую картинку сначала загружай: `NR media upload <прямой URL картинки> [--player <slug> | --festival <slug>] --credit "Фото: <домен>" --source-url <страница> --tag <portrait|cover|avatar>` — и в поле пиши `url` из ответа.
 
-**Списки заменяются целиком.** `aliases` в `players update` перезаписывает весь список: сначала прочитай текущие (`NR players index` или `NR players get <slug>`), добавь новое, отправь полный список.
+**Списки заменяются целиком.** `aliases` в `players update` перезаписывает весь список: сначала прочитай текущие (`NR players index`; в публичном `NR players get` aliases нет), добавь новое, отправь полный список.
 
 **Сайты.** Только через Chrome (claude-in-chrome), в своей вкладке, закрой её в конце. Никаких fetch/curl/WebFetch по сайтам. Тяжёлый сбор данных отдавай агентам: `data-desk` (Hendon Mob, PokerDiscover, игроки, серии), `photo-editor` (фото), `scout` (пробный обход источника), `translator` (переводы) — через Agent tool с узким заданием «имя: <агент>-cmd; сделай только: …».
 

@@ -13,6 +13,7 @@ import { normalizeTgChannelField } from "../lib/tgChannel";
 
 const router = Router();
 
+/** Fields of a players-page tile (internal columns — aliases, region, HM ranks… — stay in /agent/players). */
 const PLAYER_LIST_SELECT = {
   id: true,
   slug: true,
@@ -22,14 +23,6 @@ const PLAYER_LIST_SELECT = {
   flagEmoji: true,
   photoUrl: true,
   totalLive: true,
-  totalOnline: true,
-  bestCash: true,
-  hendonmobId: true,
-  tgChannel: true,
-  twitchChannel: true,
-  youtubeChannel: true,
-  city: true,
-  titles: true,
 } as const;
 
 // GET /players?limit=60&cursor=<id>&q= — by live earnings, paged; `q` searches the names
@@ -126,6 +119,34 @@ router.get("/media-channels", requireSyncSecret, asyncHandler(async (_req, res) 
   res.json(sources.map((s) => ({ username: s.tgChannel!, mediaSourceSlug: s.slug })));
 }));
 
+/**
+ * Player columns of the public profile. Internal ones stay out: aliases, region, isActive, lastActiveAt,
+ * Hendon Mob / GPI ranks and hendonmobUrl (the web builds the HM link from hendonmobId) — agents read
+ * those via /agent/players.
+ */
+const PLAYER_PROFILE_SELECT = {
+  id: true,
+  slug: true,
+  nameEn: true,
+  nameRu: true,
+  country: true,
+  flagEmoji: true,
+  bio: true,
+  bioRu: true,
+  photoUrl: true,
+  tgChannel: true,
+  twitchChannel: true,
+  youtubeChannel: true,
+  hendonmobId: true,
+  totalLive: true,
+  totalOnline: true,
+  bestCash: true,
+  city: true,
+  titles: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
 /** Results shown inline on the profile; older ones come from GET /players/:slug/results. */
 const RESULTS_YEARS = 2;
 
@@ -135,7 +156,8 @@ router.get("/:slug", asyncHandler(async (req, res) => {
   since.setUTCFullYear(since.getUTCFullYear() - RESULTS_YEARS);
   const player = await prisma.player.findUnique({
     where: { slug: req.params.slug as string },
-    include: {
+    select: {
+      ...PLAYER_PROFILE_SELECT,
       results: {
         where: { OR: [{ date: { gte: since } }, { date: null }] },
         orderBy: [{ date: { sort: "desc", nulls: "last" } }, { id: "desc" }],

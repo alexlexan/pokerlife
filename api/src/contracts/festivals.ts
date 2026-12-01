@@ -3,7 +3,10 @@ import { z } from "zod";
 import { eventRowSchema, eventStatusSchema, int, isoDate, nullableDate, num, playerResultSchema, str } from "./common";
 import { postSummarySchema } from "./posts";
 
-/** Festival columns (both endpoints send the whole row) plus the totals over its events. */
+/**
+ * Festival columns (`FESTIVAL_PUBLIC_SELECT`; tier, liveCoverage and hendonmobId are internal) plus the
+ * totals over its events.
+ */
 const festivalBase = z.object({
   id: z.string(),
   slug: z.string(),
@@ -19,12 +22,9 @@ const festivalBase = z.object({
   guarantee: num,
   guaranteeCurrency: str,
   playersLeft: int,
-  sourceUrl: str,
-  hendonmobId: str,
+  sourceUrl: str.describe("Official site of the series (the hero's «Сайт серии» link)"),
   venue: str,
   timezone: str.describe("IANA zone of the venue; schedule times are shown in it"),
-  tier: z.enum(["WHITELIST", "THRESHOLD", "CIS"]).nullable(),
-  liveCoverage: z.boolean(),
   createdAt: isoDate,
   updatedAt: isoDate,
   prizePool: num.describe("Sum of the events' prize pools in USD; null when none is known"),

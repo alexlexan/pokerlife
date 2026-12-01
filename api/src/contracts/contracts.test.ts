@@ -109,7 +109,11 @@ describe("posts", () => {
   });
 
   it("GET /posts/:slug anonymous and signed in", async () => {
-    expectContract(postSchema, await call({ "post.findFirst": postRow() }, "/posts/big-win"));
+    const anon = await call({ "post.findFirst": postRow() }, "/posts/big-win");
+    expectContract(postSchema, anon);
+    for (const k of ["published", "festivalId", "eventId", "sourceUrls", "notionPageId", "tgMessageId", "tgChannelId", "playerId", "mediaSourceId"]) {
+      expect(anon).not.toHaveProperty(k);
+    }
     const liked = await call(
       { ...userUpsert, "post.findFirst": { ...webPostRow(), likes: [{ id: "l1" }] } },
       "/posts/news",
@@ -194,6 +198,9 @@ describe("players", () => {
       "/players/ivan-petrov",
     );
     expectContract(playerDetailSchema, body);
+    for (const k of ["aliases", "region", "isActive", "lastActiveAt", "hmAllTimeRank", "hmCountryRank", "gpiRank", "hendonmobUrl"]) {
+      expect(body).not.toHaveProperty(k);
+    }
     expect(body.rank).toBe(12);
     expect(body.streams[1].isLive).toBe(false);
   });
@@ -224,6 +231,7 @@ describe("festivals", () => {
       "/festivals/merit-classic-2026",
     );
     expectContract(festivalDetailSchema, body);
+    for (const k of ["tier", "liveCoverage", "hendonmobId"]) expect(body).not.toHaveProperty(k);
     expect(body.events.map((e: { resultsTotal: number }) => e.resultsTotal)).toEqual([41, 0]);
   });
 

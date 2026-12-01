@@ -28,6 +28,29 @@ export const postAuthorsSelect = {
   players: { select: { player: { select: authorSelect } } },
 } as const;
 
+/**
+ * Columns of the full post (GET /posts/:slug). Internal ones stay out: published (always true there),
+ * festivalId/eventId, sourceUrls (newsroom provenance), notionPageId, TG ids, and playerId/mediaSourceId
+ * (the `player` / `mediaSource` blocks carry them). Agents read the whole row via /agent/posts.
+ */
+export const postDetailSelect = {
+  id: true,
+  slug: true,
+  category: true,
+  origin: true,
+  title: true,
+  titleEn: true,
+  text: true,
+  textEn: true,
+  mediaUrls: true,
+  imageCredit: true,
+  likeCount: true,
+  commentCount: true,
+  createdAt: true,
+  updatedAt: true,
+  ...postAuthorsSelect,
+} as const;
+
 /** Columns a summary is built from (the text is read only to cut the excerpt). */
 export const postSummarySelect = {
   id: true,
@@ -108,13 +131,8 @@ export function toPostSummary<T extends PostRow>(p: T, lang?: Lang) {
   return { ...base, excerpt: excerpt(text), excerptEn: excerpt(textEn) };
 }
 
-/** Single post: full text, counters, the viewer's like; internal ids left out. */
+/** Single post (`postDetailSelect` row): full text, counters, mentioned players, the viewer's like. */
 export function toPostDetail<T extends PostRow>(p: T, likedByMe: boolean) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { commentCount, players, notionPageId, tgMessageId, tgChannelId, ...rest } = p as T & {
-    notionPageId?: unknown;
-    tgMessageId?: unknown;
-    tgChannelId?: unknown;
-  };
+  const { commentCount, players, ...rest } = p;
   return { ...rest, players: (players ?? []).map((x) => x.player), commentsCount: commentCount, likedByMe };
 }

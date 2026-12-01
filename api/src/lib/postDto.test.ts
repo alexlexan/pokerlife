@@ -100,11 +100,9 @@ describe("toPostSummary", () => {
 });
 
 describe("toPostDetail", () => {
-  it("keeps the full text, hides internal ids, adds likedByMe", () => {
-    const d = toPostDetail({ ...row, players: [{ player: author }], notionPageId: "n", tgMessageId: "m", tgChannelId: "c" }, true);
+  it("keeps the full text, flattens players, renames the counter, adds likedByMe", () => {
+    const d = toPostDetail({ ...row, players: [{ player: author }] }, true);
     expect(d).toMatchObject({ text: row.text, textEn: row.textEn, likeCount: 3, commentsCount: 2, likedByMe: true, players: [author] });
-    expect(d).not.toHaveProperty("notionPageId");
-    expect(d).not.toHaveProperty("tgMessageId");
     expect(d).not.toHaveProperty("commentCount");
   });
 });

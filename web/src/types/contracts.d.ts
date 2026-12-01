@@ -69,21 +69,15 @@ export type PostSummary = {
 export type Post = {
   id: string;
   slug: string;
-  playerId: string | null;
-  mediaSourceId: string | null;
   category: PostCategory;
   text: string | null;
   /** English translation; null until translated */
   textEn: string | null;
   mediaUrls: string[];
-  published: boolean;
   origin: PostOrigin;
   title: string | null;
   titleEn: string | null;
-  sourceUrls: string[];
   imageCredit: string | null;
-  festivalId: string | null;
-  eventId: string | null;
   likeCount: number;
   createdAt: string;
   updatedAt: string;
@@ -113,14 +107,6 @@ export type Player = {
   flagEmoji: string | null;
   photoUrl: string | null;
   totalLive: number | null;
-  totalOnline: number | null;
-  bestCash: number | null;
-  hendonmobId: string | null;
-  tgChannel: string | null;
-  twitchChannel: string | null;
-  youtubeChannel: string | null;
-  city: string | null;
-  titles: number | null;
   /** Place in the all-time live earnings ranking; null without totalLive */
   rank: number | null;
 };
@@ -188,20 +174,13 @@ export type PlayerDetail = {
   tgChannel: string | null;
   twitchChannel: string | null;
   youtubeChannel: string | null;
+  /** The web links the Hendon Mob profile by it */
   hendonmobId: string | null;
-  hendonmobUrl: string | null;
   totalLive: number | null;
   totalOnline: number | null;
   bestCash: number | null;
   city: string | null;
   titles: number | null;
-  aliases: string[];
-  region: "CIS" | "OTHER" | null;
-  isActive: boolean;
-  lastActiveAt: string | null;
-  hmAllTimeRank: number | null;
-  hmCountryRank: number | null;
-  gpiRank: number | null;
   createdAt: string;
   updatedAt: string;
   /** Only the last 2 years; older ones via GET /players/:slug/results */
@@ -252,13 +231,11 @@ export type Festival = {
   guarantee: number | null;
   guaranteeCurrency: string | null;
   playersLeft: number | null;
+  /** Official site of the series (the hero's «Сайт серии» link) */
   sourceUrl: string | null;
-  hendonmobId: string | null;
   venue: string | null;
   /** IANA zone of the venue; schedule times are shown in it */
   timezone: string | null;
-  tier: "WHITELIST" | "THRESHOLD" | "CIS" | null;
-  liveCoverage: boolean;
   createdAt: string;
   updatedAt: string;
   /** Sum of the events' prize pools in USD; null when none is known */
@@ -342,13 +319,11 @@ export type FestivalDetail = {
   guarantee: number | null;
   guaranteeCurrency: string | null;
   playersLeft: number | null;
+  /** Official site of the series (the hero's «Сайт серии» link) */
   sourceUrl: string | null;
-  hendonmobId: string | null;
   venue: string | null;
   /** IANA zone of the venue; schedule times are shown in it */
   timezone: string | null;
-  tier: "WHITELIST" | "THRESHOLD" | "CIS" | null;
-  liveCoverage: boolean;
   createdAt: string;
   updatedAt: string;
   /** Sum of the events' prize pools in USD; null when none is known */
