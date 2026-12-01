@@ -101,7 +101,24 @@
     "guarantee": "Guarantee",
     "entries": "Entries",
     "prizePool": "Prize pool",
-    "playersLeft": "Left"
+    "playersLeft": "Left",
+    "allSeries": "All series",
+    "tabSchedule": "Schedule",
+    "tabResults": "Results",
+    "tabNews": "News",
+    "noSchedule": "The schedule has not been published yet. Check back closer to the start.",
+    "startsIn": "Starts in",
+    "venue": "Venue",
+    "place": "Place",
+    "prize": "Prize",
+    "game": "Game",
+    "flight": "Flight",
+    "reEntry": "Re-entry",
+    "noReEntry": "Freezeout",
+    "eventsCount": "{count, plural, one {# event} other {# events}}",
+    "site": "Series website",
+    "time": "Local time",
+    "event": "Event"
   },
   "streams": {
     "title": "Streams",
@@ -224,6 +241,10 @@
     },
     "post": {
       "title": "{title}"
+    },
+    "festival": {
+      "title": "{name} — schedule, results and news",
+      "description": "{name}: {details}. Tournament schedule, buy-ins, guarantees, results and news."
     }
   }
 }

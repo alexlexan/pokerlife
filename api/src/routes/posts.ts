@@ -11,7 +11,7 @@ const VALID_CATEGORIES = new Set<string>([
 const router = Router();
 
 /** Author blocks, counters and the viewer's like — shared by the list and the single post. */
-function postInclude(userId?: string) {
+export function postInclude(userId?: string) {
   return {
     player: { select: { id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true } },
     mediaSource: { select: { id: true, slug: true, name: true, avatarUrl: true } },
@@ -22,7 +22,7 @@ function postInclude(userId?: string) {
 }
 
 /** Prisma row → API shape: counters flattened, `likedByMe` instead of the raw likes relation. */
-function toPostDto<T extends { _count: { likes: number; comments: number }; likes?: unknown; players?: { player: unknown }[] }>(p: T) {
+export function toPostDto<T extends { _count: { likes: number; comments: number }; likes?: unknown; players?: { player: unknown }[] }>(p: T) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { _count, likes, players, notionPageId, tgMessageId, tgChannelId, ...rest } = p as T & { notionPageId?: unknown; tgMessageId?: unknown; tgChannelId?: unknown };
   return {

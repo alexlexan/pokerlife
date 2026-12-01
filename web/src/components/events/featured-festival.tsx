@@ -44,7 +44,9 @@ export function FeaturedFestival({ festival, locale }: { festival: Festival; loc
       </div>
       <div className="flex flex-col p-5 md:px-[30px] md:py-7">
         {festival.location && <span className="eyebrow">{festival.location}</span>}
-        <h2 className="mt-2.5 text-2xl leading-tight md:text-[34px]">{name}</h2>
+        <h2 className="mt-2.5 text-2xl leading-tight md:text-[34px]">
+          <Link href={`/events/${festival.slug}`} className="hover:underline">{name}</Link>
+        </h2>
         <div className="mt-5 grid grid-cols-3 gap-4 md:mt-auto">
           {stats.map(([label, value, accent], i) => {
             const isDates = !hasLiveStats && i === 2;

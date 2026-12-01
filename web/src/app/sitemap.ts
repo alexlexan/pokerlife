@@ -16,6 +16,10 @@ interface SitemapPost {
   textEn?: string | null;
   mediaUrls: string[];
 }
+interface SitemapFestival {
+  slug: string;
+  coverUrl?: string | null;
+}
 interface SitemapPlayer {
   slug: string;
   photoUrl: string | null;
@@ -57,12 +61,23 @@ const isImage = (u: string) => !/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const locales = routing.locales;
-  const [players, posts] = await Promise.all([get<SitemapPlayer[]>("/players"), allPosts()]);
+  const [players, posts, festivals] = await Promise.all([
+    get<SitemapPlayer[]>("/players"),
+    allPosts(),
+    get<SitemapFestival[]>("/festivals"),
+  ]);
 
   return [
     ...entry("/", locales, { changeFrequency: "hourly", priority: 1 }),
     ...entry("/players", locales, { changeFrequency: "daily", priority: 0.8 }),
     ...entry("/events", locales, { changeFrequency: "daily", priority: 0.8 }),
+    ...(festivals ?? []).flatMap((f) =>
+      entry(`/events/${f.slug}`, locales, {
+        changeFrequency: "daily",
+        priority: 0.7,
+        ...(f.coverUrl ? { images: [f.coverUrl] } : {}),
+      }),
+    ),
     ...entry("/streams", locales, { changeFrequency: "hourly", priority: 0.6 }),
     ...(players ?? []).flatMap((p) =>
       entry(`/players/${p.slug}`, locales, {

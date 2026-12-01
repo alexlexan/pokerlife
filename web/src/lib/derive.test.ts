@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   rankByEarnings, monthPlayer, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl,
   nextFestival, countdownParts, earningsByYear, finalTables, bestResult,
-  groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient,
+  groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime,
   postTitleAndExcerpt, postHeadline, sourceHost, postText, postSourceName, formatMoney, formatCount, formatDateRange, isNavActive, relativeTime,
 } from "./derive";
 import type { Player, Stream, Festival, PlayerResult, TournamentEvent } from "@/types/api";
@@ -255,5 +255,39 @@ describe("sourceHost", () => {
   it("shows a bare host", () => {
     expect(sourceHost("https://www.cardplayer.com/poker-news/1")).toBe("cardplayer.com");
     expect(sourceHost("not a url")).toBe("not a url");
+  });
+});
+
+describe("groupEventsByDay", () => {
+  it("groups by UTC day ascending, undated last, keeps order inside a day", () => {
+    const rows = [
+      { id: 1, startDate: "2026-12-05T10:00:00.000Z" },
+      { id: 2, startDate: null },
+      { id: 3, startDate: "2026-12-03T23:30:00.000Z" },
+      { id: 4, startDate: "2026-12-05T08:00:00.000Z" },
+    ];
+    const g = groupEventsByDay(rows);
+    expect(g.map((x) => x.key)).toEqual(["2026-12-03", "2026-12-05", ""]);
+    expect(g[1].items.map((x) => x.id)).toEqual([1, 4]);
+  });
+  it("empty in, empty out", () => expect(groupEventsByDay([])).toEqual([]));
+});
+
+describe("groupResultsByEvent", () => {
+  it("follows schedule order and drops events without results", () => {
+    const r = [
+      { eventId: "b", n: 1 }, { eventId: "a", n: 2 }, { eventId: "b", n: 3 }, { eventId: null, n: 4 },
+    ];
+    const g = groupResultsByEvent(r, ["a", "c", "b"]);
+    expect(g.map((x) => x.eventId)).toEqual(["a", "b"]);
+    expect(g[1].items.map((x) => x.n)).toEqual([1, 3]);
+  });
+});
+
+describe("formatEventTime", () => {
+  it("formats UTC HH:MM", () => expect(formatEventTime("2026-12-03T09:05:00.000Z")).toBe("09:05"));
+  it("hides midnight and null", () => {
+    expect(formatEventTime("2026-12-03T00:00:00.000Z")).toBe("");
+    expect(formatEventTime(null)).toBe("");
   });
 });

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import type { Festival } from "@/types/api";
 import { Tile } from "@/components/ui/tile";
 import { GlassPill } from "@/components/ui/glass-pill";
@@ -26,6 +27,7 @@ export function EventTile({ festival, locale }: { festival: Festival; locale: st
   ];
 
   return (
+    <Link href={`/events/${festival.slug}`} className="block">
     <Tile className="transition-transform motion-safe:hover:-translate-y-[3px]">
       <div className="relative aspect-video overflow-hidden" style={{ background: slugGradient(festival.slug) }}>
         {festival.coverUrl && (
@@ -67,5 +69,6 @@ export function EventTile({ festival, locale }: { festival: Festival; locale: st
         </div>
       </div>
     </Tile>
+    </Link>
   );
 }

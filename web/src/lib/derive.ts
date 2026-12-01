@@ -82,6 +82,44 @@ export function groupFestivalsByMonth(festivals: Festival[], locale: string): Mo
   return [...groups.values()].sort((a, b) => (a.key === "tbd" ? 1 : b.key === "tbd" ? -1 : a.key.localeCompare(b.key)));
 }
 
+export interface DayGroup<T> {
+  /** UTC day, YYYY-MM-DD; "" for events without a date */
+  key: string;
+  items: T[];
+}
+
+/**
+ * Group schedule rows by UTC calendar day (dates are stored as local wall-clock time tagged UTC),
+ * days ascending, undated rows last. Order inside a day is kept.
+ */
+export function groupEventsByDay<T extends { startDate: string | null }>(events: T[]): DayGroup<T>[] {
+  const map = new Map<string, T[]>();
+  for (const e of events) {
+    const key = e.startDate ? new Date(e.startDate).toISOString().slice(0, 10) : "";
+    map.set(key, [...(map.get(key) ?? []), e]);
+  }
+  return [...map.entries()]
+    .sort(([a], [b]) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)))
+    .map(([key, items]) => ({ key, items }));
+}
+
+/** Results grouped by event id, in the order of `eventIds` (the schedule); events without results are dropped. */
+export function groupResultsByEvent<T extends { eventId: string | null }>(
+  results: T[],
+  eventIds: string[],
+): { eventId: string; items: T[] }[] {
+  return eventIds
+    .map((eventId) => ({ eventId, items: results.filter((r) => r.eventId === eventId) }))
+    .filter((g) => g.items.length > 0);
+}
+
+/** "HH:MM" in UTC; "" without a date or when the stored time is midnight (= time unknown). */
+export function formatEventTime(iso: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return d.getUTCHours() === 0 && d.getUTCMinutes() === 0 ? "" : d.toISOString().slice(11, 16);
+}
+
 export function festivalMinBuyIn(f: Festival): { amount: number; currency: string } | null {
   const priced = f.events.filter((e) => e.buyIn != null).sort((a, b) => a.buyIn! - b.buyIn!);
   return priced[0] ? { amount: priced[0].buyIn!, currency: priced[0].currency ?? "USD" } : null;

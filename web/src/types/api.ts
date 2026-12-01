@@ -132,6 +132,36 @@ export interface Festival {
   playersLeft?: number | null;
 }
 
+/** Event as listed inside a festival page (full schedule row). */
+export interface FestivalEvent extends TournamentEvent {
+  nameRu: string | null;
+  gameType: string | null;
+  guarantee: number | null;
+  flight: string | null;
+  reEntry: boolean | null;
+  prizePool: number | null;
+  entries: number | null;
+}
+
+export interface FestivalResult {
+  id: string;
+  eventId: string | null;
+  eventSlug: string | null;
+  position: number | null;
+  prize: number | null;
+  currency: string | null;
+  player: Pick<Player, "slug" | "nameEn" | "nameRu" | "photoUrl" | "flagEmoji">;
+}
+
+/** GET /festivals/:slug */
+export interface FestivalDetail extends Omit<Festival, "events"> {
+  venue: string | null;
+  sourceUrl: string | null;
+  events: FestivalEvent[];
+  results: FestivalResult[];
+  posts: Post[];
+}
+
 export interface Event {
   id: string;
   slug: string;

@@ -102,7 +102,24 @@
     "guarantee": "Гарантия",
     "entries": "Входов",
     "prizePool": "Призовой",
-    "playersLeft": "Осталось"
+    "playersLeft": "Осталось",
+    "allSeries": "Все серии",
+    "tabSchedule": "Расписание",
+    "tabResults": "Результаты",
+    "tabNews": "Новости",
+    "noSchedule": "Расписание пока не опубликовано. Загляните ближе к началу серии.",
+    "startsIn": "До старта",
+    "venue": "Площадка",
+    "place": "Место",
+    "prize": "Приз",
+    "game": "Игра",
+    "flight": "Флайт",
+    "reEntry": "Ре-энтри",
+    "noReEntry": "Без ре-энтри",
+    "eventsCount": "{count, plural, one {# турнир} few {# турнира} many {# турниров} other {# турнира}}",
+    "site": "Сайт серии",
+    "time": "Время (местное)",
+    "event": "Турнир"
   },
   "streams": {
     "title": "Стримы",
@@ -225,6 +242,10 @@
     },
     "post": {
       "title": "{title}"
+    },
+    "festival": {
+      "title": "{name} — расписание, результаты и новости",
+      "description": "{name}: {details}. Расписание турниров, бай-ины, гарантии, результаты и новости."
     }
   }
 }
