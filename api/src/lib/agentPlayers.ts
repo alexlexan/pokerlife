@@ -1,6 +1,7 @@
 // api/src/lib/agentPlayers.ts
 import { parseFields, oneOf } from "./fields";
 import { checkChannelFields } from "./channelUrl";
+import { normalizeTgChannelField } from "./tgChannel";
 
 export const PLAYER_FIELDS = {
   nameEn: "string",
@@ -35,7 +36,7 @@ export function parsePlayerBody(body: Record<string, unknown>, mode: "create" | 
   if (mode === "create" && !r.data.nameEn) return { error: "nameEn is required" };
   const channelError = checkChannelFields(r.data as Record<string, unknown>);
   if (channelError) return { error: channelError };
-  return r;
+  return { data: normalizeTgChannelField(r.data) };
 }
 
 export interface ResultInput {

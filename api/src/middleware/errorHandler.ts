@@ -46,6 +46,10 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       sendError(res, 409, "conflict", `Already exists (unique: ${fields})`);
       return;
     }
+    if (err.code === "P2003") {
+      sendError(res, 409, "in_use", "Still referenced by other records (delete or move them first)");
+      return;
+    }
     if (err.code === "P2025") {
       sendError(res, 404, "not_found", "Record not found");
       return;

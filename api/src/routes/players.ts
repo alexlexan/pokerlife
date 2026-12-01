@@ -9,6 +9,7 @@ import { toPostSummary } from "../lib/postDto";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
 import { checkChannelFields, syncPlayerStreams, withFreshLive } from "../lib/streams";
 import { sendError } from "../lib/httpError";
+import { normalizeTgChannelField } from "../lib/tgChannel";
 
 const router = Router();
 
@@ -239,7 +240,7 @@ router.patch("/:slug", requireSyncSecret, asyncHandler(async (req: Request, res:
   // the player's Twitch/YouTube fields are mirrored into PLAYER streams in the same transaction
   const touchesStreams = "twitchChannel" in picked.data || "youtubeChannel" in picked.data;
   const player = await prisma.$transaction(async (tx) => {
-    const p = await tx.player.update({ where: { slug }, data: picked.data });
+    const p = await tx.player.update({ where: { slug }, data: normalizeTgChannelField(picked.data) });
     if (touchesStreams) await syncPlayerStreams(tx, p);
     return p;
   });

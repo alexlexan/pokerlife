@@ -5,16 +5,12 @@ import { asyncHandler } from "../../lib/asyncHandler";
 import { oneOf, parseFields } from "../../lib/fields";
 import { movePostsWhere } from "../../lib/agentPlayers";
 import { sendError } from "../../lib/httpError";
+import { normalizeTgChannel } from "../../lib/tgChannel";
 
 const router = Router();
-const clean = (u: string) => u.replace(/^@/, "").trim().toLowerCase();
-/** Players whose tgChannel equals the username, case-insensitively, with or without a leading "@". */
-const channelMatch = (username: string) => ({
-  OR: [
-    { tgChannel: { equals: username, mode: "insensitive" as const } },
-    { tgChannel: { equals: `@${username}`, mode: "insensitive" as const } },
-  ],
-});
+const clean = (u: string) => normalizeTgChannel(u) ?? "";
+/** Players whose tgChannel is the username (stored normalized — see lib/tgChannel — so plain equality). */
+const channelMatch = (username: string) => ({ tgChannel: username });
 
 /**
  * POST /agent/channels
@@ -33,6 +29,10 @@ router.post("/channels", asyncHandler(async (req, res) => {
     return;
   }
   const username = clean(body.username);
+  if (!username) {
+    sendError(res, 400, "invalid_body", "username is empty");
+    return;
+  }
   const ms = body.mediaSource
     ? parseFields(body.mediaSource, { name: "string", avatarUrl: "mediaUrl", description: "string", mode: oneOf(["VERBATIM", "REWRITE"] as const) }, ["name", "mode"])
     : null;

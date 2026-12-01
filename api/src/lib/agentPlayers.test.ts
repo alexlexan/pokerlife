@@ -15,6 +15,9 @@ describe("parsePlayerBody", () => {
       data: { nameEn: "Nikita Kuznetsov", aliases: ["Иннер"], region: "CIS", isActive: true, gpiRank: 86, tgChannel: "inner", hendonmobId: "556446" },
     });
   });
+  it("normalizes tgChannel (lowercase, no @)", () => {
+    expect(parsePlayerBody({ tgChannel: " @Inner_Poker" }, "update")).toEqual({ data: { tgChannel: "inner_poker" } });
+  });
   it("rejects a bad region", () => {
     expect(parsePlayerBody({ region: "EU" }, "update")).toEqual({ error: "region must be one of CIS, OTHER" });
   });

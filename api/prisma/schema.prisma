@@ -47,7 +47,7 @@ model Player {
   bio            String?
   bioRu          String?
   photoUrl       String?
-  tgChannel      String?
+  tgChannel      String?        @unique
   twitchChannel  String?
   youtubeChannel String?
   hendonmobId    String?        @unique
@@ -75,8 +75,6 @@ model Player {
   media          MediaAsset[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
-
-  @@index([tgChannel])
 }
 
 model PlayerResult {
@@ -117,8 +115,8 @@ model Festival {
   series    String?
   location  String?
   country   String?
-  startDate DateTime?
-  endDate   DateTime?
+  startDate DateTime? @db.Timestamptz(3)
+  endDate   DateTime? @db.Timestamptz(3)
   status    EventStatus @default(UPCOMING)
   coverUrl          String?
   guarantee         Float?
@@ -147,8 +145,8 @@ model Event {
   series     String?
   location   String?
   country    String?
-  startDate  DateTime?
-  endDate    DateTime?
+  startDate  DateTime? @db.Timestamptz(3)
+  endDate    DateTime? @db.Timestamptz(3)
   buyIn      Float?
   prizePool  Float?
   /// `prizePool` converted to USD at write time (lib/fx.ts) — festival totals sum this
@@ -157,7 +155,7 @@ model Event {
   currency   String?        @default("USD")
   status     EventStatus    @default(UPCOMING)
   festivalId String?
-  festival   Festival?      @relation(fields: [festivalId], references: [id], onDelete: SetNull)
+  festival   Festival?      @relation(fields: [festivalId], references: [id], onDelete: Restrict)
   externalId String?       @unique
   gameType   String?
   guarantee  Float?
@@ -227,7 +225,7 @@ model Post {
   /// Denormalized counters, kept in the same transaction as like/comment writes (comments: VISIBLE only)
   likeCount     Int          @default(0)
   commentCount  Int          @default(0)
-  createdAt     DateTime     @default(now())
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime     @updatedAt
 
   @@index([category])
@@ -319,7 +317,6 @@ model Like {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([postId, userId])
-  @@index([postId])
   @@index([userId])
 }
 
@@ -334,7 +331,6 @@ model Subscription {
 
   @@unique([userId, playerId])
   @@unique([userId, mediaSourceId])
-  @@index([userId])
 }
 
 // ─── Streams ─────────────────────────────────────────────────────────────────
@@ -370,7 +366,7 @@ model Stream {
   thumbnailUrl String?
   /// YouTube live video id (embed), null for Twitch
   videoId      String?
-  startedAt    DateTime?
+  startedAt    DateTime? @db.Timestamptz(3)
   lastChecked  DateTime?
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt

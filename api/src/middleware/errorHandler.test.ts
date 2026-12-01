@@ -60,6 +60,12 @@ describe("errorHandler: thrown errors", () => {
     expect(r.body).toEqual({ error: "conflict", message: expect.stringContaining("slug") });
   });
 
+  it("Prisma P2003 (still referenced, onDelete: Restrict) is a 409 in_use", async () => {
+    const err = new Prisma.PrismaClientKnownRequestError("fk", { code: "P2003", clientVersion: "x" });
+    const r = await call(throwing(err), { method: "GET" });
+    expect(r).toEqual({ status: 409, body: { error: "in_use", message: expect.any(String) } });
+  });
+
   it("Prisma P2025 is a 404 not_found", async () => {
     const err = new Prisma.PrismaClientKnownRequestError("gone", { code: "P2025", clientVersion: "x" });
     const r = await call(throwing(err), { method: "GET" });
