@@ -10,7 +10,8 @@
     "start": "node dist/index.js",
     "import:notion": "ts-node --transpile-only src/scripts/import-notion-local.ts",
     "test": "vitest run",
-    "newsroom": "ts-node --transpile-only src/newsroom/cli.ts"
+    "newsroom": "ts-node --transpile-only src/newsroom/cli.ts",
+    "nr-admin": "ts-node --transpile-only src/newsroom/cli-admin.ts"
   },
   "keywords": [],
   "author": "",

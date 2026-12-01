@@ -1,0 +1,23 @@
+import { describe, it, expect } from "vitest";
+import { assertAgentCommand, OPERATOR_COMMANDS } from "./guard";
+
+describe("assertAgentCommand", () => {
+  it.each(["posts hide", "posts update", "players merge", "players results-clear", "channels add", "channels remove", "media-sources update", "notion setup"])(
+    "refuses operator command %s", (cmd) => {
+      expect(() => assertAgentCommand(cmd, {})).toThrow(/operator command/);
+    });
+  it("refuses cleanup --yes but allows a plain cleanup", () => {
+    expect(() => assertAgentCommand("notion cleanup", { yes: true })).toThrow(/operator command/);
+    expect(() => assertAgentCommand("notion cleanup", {})).not.toThrow();
+  });
+  it("refuses state set on scout:* keys (that would wipe the seen lists)", () => {
+    expect(() => assertAgentCommand("state set", {}, ["scout:pokernews"])).toThrow(/scout mark/);
+    expect(() => assertAgentCommand("state set", {}, ["newsroom:data-desk-last"])).not.toThrow();
+  });
+  it("lets the everyday commands through", () => {
+    for (const c of ["cards list", "cards update", "cards publish", "posts get", "posts edit", "players upsert", "lessons add"]) {
+      expect(() => assertAgentCommand(c, {})).not.toThrow();
+    }
+  });
+  it("keeps the list in one place", () => expect(OPERATOR_COMMANDS).toContain("players merge"));
+});

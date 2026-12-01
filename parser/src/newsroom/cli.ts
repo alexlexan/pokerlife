@@ -14,6 +14,7 @@ import { buildDigest, writeDigest } from "./digest";
 import { uploadFromUrl, generateImage } from "./media";
 import { uploadBuffer } from "../lib/s3";
 import { STATUSES, FLOWS } from "./card";
+import { assertAgentCommand } from "./guard";
 
 const HELP = `newsroom <command> — the agents' only way to Notion and the PokerLife API. Output: JSON on stdout.
 
@@ -70,8 +71,9 @@ async function readSeen(api: ReturnType<typeof agentApiFromEnv>, site: string): 
   }
 }
 
-async function main() {
-  const { cmd, positional, flags } = parseArgs(process.argv.slice(2));
+export async function run(argv: string[], opts: { operator: boolean }) {
+  const { cmd, positional, flags } = parseArgs(argv);
+  if (!opts.operator) assertAgentCommand(cmd, flags, positional);
   const api = () => agentApiFromEnv();
   const repo = () => cardsRepoFromEnv(notionHttpFromEnv());
   const pos = () => needPos(positional, 0, cmd === "state get" || cmd === "state set" ? "<key>" : cmd.includes("upload") ? "<url>" : cmd.startsWith("cards") ? "<id>" : "<slug>/<id>");
@@ -187,11 +189,14 @@ async function main() {
   }
 }
 
-main()
-  .then((out) => {
-    if (out !== undefined) process.stdout.write(`${JSON.stringify(out, null, 2)}\n`);
-  })
-  .catch((err: any) => {
-    process.stderr.write(`${JSON.stringify({ error: err?.message ?? String(err), status: err?.status })}\n`);
-    process.exit(1);
-  });
+export function runCli(operator: boolean) {
+  run(process.argv.slice(2), { operator })
+    .then((out) => {
+      if (out !== undefined) process.stdout.write(`${JSON.stringify(out, null, 2)}\n`);
+    })
+    .catch((err: any) => {
+      process.stderr.write(`${JSON.stringify({ error: err?.message ?? String(err), status: err?.status })}\n`);
+      process.exit(1);
+    });
+}
+if (require.main === module) runCli(false);
