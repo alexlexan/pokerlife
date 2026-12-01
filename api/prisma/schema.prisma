@@ -63,6 +63,16 @@ model Player {
   stories        Story[]
   subscriptions  Subscription[]
   account        User?          @relation("PlayerAccount")
+  /// Nicknames and spellings used to recognise the player in news ("Иннер", "Kuznetsov")
+  aliases        String[]       @default([])
+  region         Region?
+  isActive       Boolean        @default(true)
+  lastActiveAt   DateTime?
+  hmAllTimeRank  Int?
+  hmCountryRank  Int?
+  gpiRank        Int?
+  postLinks      PostPlayer[]
+  media          MediaAsset[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
@@ -82,6 +92,9 @@ model PlayerResult {
   country        String?
   tournamentName String?
   seriesName     String?
+  /// Hendon Mob result id — lets agents append results without duplicates
+  externalId     String?       @unique
+  source         ResultSource  @default(MANUAL)
   createdAt      DateTime  @default(now())
 
   @@index([playerId])
@@ -105,6 +118,13 @@ model Festival {
   guarantee         Float?
   guaranteeCurrency String?
   playersLeft       Int?
+  sourceUrl     String?
+  hendonmobId   String?       @unique
+  venue         String?
+  tier          FestivalTier?
+  liveCoverage  Boolean       @default(false)
+  posts         Post[]
+  media         MediaAsset[]
   events    Event[]
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
@@ -127,6 +147,12 @@ model Event {
   status     EventStatus    @default(UPCOMING)
   festivalId String?
   festival   Festival?      @relation(fields: [festivalId], references: [id], onDelete: SetNull)
+  externalId String?       @unique
+  gameType   String?
+  guarantee  Float?
+  flight     String?
+  reEntry    Boolean?
+  posts      Post[]
   results    PlayerResult[]
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
@@ -150,6 +176,7 @@ model MediaSource {
   avatarUrl     String?
   description   String?
   active        Boolean        @default(true)
+  mode          SourceMode     @default(VERBATIM)
   posts         Post[]
   subscriptions Subscription[]
   createdAt     DateTime       @default(now())
@@ -174,6 +201,16 @@ model Post {
   tgChannelId   String?
   notionPageId  String?
   published     Boolean      @default(false)
+  origin        PostOrigin   @default(TG)
+  title         String?
+  titleEn       String?
+  sourceUrls    String[]     @default([])
+  imageCredit   String?
+  festivalId    String?
+  festival      Festival?    @relation(fields: [festivalId], references: [id], onDelete: SetNull)
+  eventId       String?
+  event         Event?       @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  players       PostPlayer[]
   likes         Like[]
   comments      Comment[]
   createdAt     DateTime     @default(now())
@@ -182,6 +219,39 @@ model Post {
   @@index([category])
   @@index([playerId])
   @@index([mediaSourceId])
+  @@index([notionPageId])
+}
+
+/// A post can mention several players; it shows up on each of their profiles and feeds.
+model PostPlayer {
+  postId   String
+  playerId String
+  post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([postId, playerId])
+  @@index([playerId])
+}
+
+/// Media library filled by the photo-editor agent.
+model MediaAsset {
+  id            String     @id @default(cuid())
+  url           String
+  sourceUrl     String?
+  credit        String?
+  kind          MediaKind  @default(PHOTO)
+  playerId      String?
+  player        Player?    @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  festivalId    String?
+  festival      Festival?  @relation(fields: [festivalId], references: [id], onDelete: SetNull)
+  tags          String[]   @default([])
+  width         Int?
+  height        Int?
+  usedInPostIds String[]   @default([])
+  createdAt     DateTime   @default(now())
+
+  @@index([playerId])
+  @@index([festivalId])
 }
 
 enum PostCategory {
@@ -191,6 +261,38 @@ enum PostCategory {
   OFFLINE
   LIFE
   ANALYSIS
+}
+
+enum PostOrigin {
+  TG
+  WEB
+  DATA
+}
+
+enum Region {
+  CIS
+  OTHER
+}
+
+enum MediaKind {
+  PHOTO
+  GENERATED
+}
+
+enum FestivalTier {
+  WHITELIST
+  THRESHOLD
+  CIS
+}
+
+enum SourceMode {
+  VERBATIM
+  REWRITE
+}
+
+enum ResultSource {
+  HENDONMOB
+  MANUAL
 }
 
 model Like {
