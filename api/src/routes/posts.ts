@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireAuth, optionalAuth, AuthRequest } from "../middleware/auth";
 import { PostCategory } from "../generated/prisma/client";
+import { NEWS_MAX, SITEMAP_CHUNK, chunkIndex, newsSelect, parseLimit, parseSince, sitemapSelect, toSitemapItem } from "../lib/sitemap";
 
 const VALID_CATEGORIES = new Set<string>([
   "EVENTS", "EDUCATION", "HIGHLIGHTS", "OFFLINE", "LIFE", "ANALYSIS",
@@ -87,6 +88,40 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
   });
 
   res.json(posts.map(toPostDto));
+}));
+
+// GET /posts/sitemap — lean rows for the web sitemaps (registered before /:slug).
+//   ?cursor=<id>&limit=5000 → posts ordered by id after `cursor` (one sitemap chunk)
+//   ?index=1                → one { cursor, lastModified } per 5000 posts (the sitemap index)
+//   ?since=<ISO>            → posts of the last 48 h at most, newest first, with titles (news sitemap)
+router.get("/sitemap", asyncHandler(async (req, res) => {
+  const { cursor, index, since: rawSince, limit } = req.query;
+  if (index) {
+    const rows = await prisma.$queryRaw<{ chunk: bigint; lastId: string; lastModified: Date }[]>`
+      SELECT (rn - 1) / ${SITEMAP_CHUNK} AS chunk, max(id) AS "lastId", max("updatedAt") AS "lastModified"
+      FROM (SELECT id, "updatedAt", row_number() OVER (ORDER BY id) AS rn FROM "Post" WHERE published) t
+      GROUP BY 1`;
+    res.json(chunkIndex(rows.map((r) => ({ ...r, chunk: Number(r.chunk) }))));
+    return;
+  }
+  const since = parseSince(rawSince);
+  if (since) {
+    const posts = await prisma.post.findMany({
+      where: { published: true, createdAt: { gte: since } },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: NEWS_MAX,
+      select: newsSelect,
+    });
+    res.json(posts.map(toSitemapItem));
+    return;
+  }
+  const posts = await prisma.post.findMany({
+    where: { published: true, ...(typeof cursor === "string" && cursor ? { id: { gt: cursor } } : {}) },
+    orderBy: { id: "asc" },
+    take: parseLimit(limit),
+    select: sitemapSelect,
+  });
+  res.json(posts.map(toSitemapItem));
 }));
 
 // GET /posts/:slug — one published post, same shape as a /posts item (used by the SSR post page)
