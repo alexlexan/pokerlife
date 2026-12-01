@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import "dotenv/config";
 import fs from "fs";
-import { parseArgs, readJsonInput } from "./args";
+import { parseArgs, readJsonInput, needPos, parseLimit, parseEnum } from "./args";
 import { agentApiFromEnv } from "./agentApi";
 import { notionHttpFromEnv } from "./notion/http";
 import { cardsRepoFromEnv } from "./cards";
@@ -11,17 +11,17 @@ import { setupNotion, cleanupNotion } from "./admin";
 import { buildDigest, writeDigest } from "./digest";
 import { uploadFromUrl, generateImage } from "./media";
 import { uploadBuffer } from "../lib/s3";
-import type { Status, Flow } from "./card";
+import { STATUSES, FLOWS } from "./card";
 
 const HELP = `newsroom <command> — the agents' only way to Notion and the PokerLife API. Output: JSON on stdout.
 
 cards list [--status S] [--flow web|tg|data] [--limit N] [--include-locked]
 cards get <id>
-cards claim <id> --agent NAME
+cards claim <id> --agent NAME   (--agent must be UNIQUE per parallel worker, e.g. writer-1, writer-2: a fresh lock blocks even the same name)
 cards create --agent NAME --note TEXT --json '{title,flow,status,...,ru,en,sources,media}'
 cards update <id> --agent NAME --note TEXT --json '{status?,...,ru?,en?,sources?,media?}'
 cards publish <id> --agent NAME
-posts get|hide <slug> [--reason TEXT]
+posts get|hide <slug>
 posts update <slug> --json '{...}'
 players index
 players upsert --json '{nameEn,...}'
@@ -36,7 +36,7 @@ channels add --json '{username, playerSlug | mediaSource:{slug,...}, movePosts?}
 channels remove <username>
 media-sources list
 media-sources update <slug> --json '{...}'
-media find [--player SLUG] [--festival SLUG] [--tag T]
+media find [--player SLUG] [--festival SLUG] [--tag T] [--limit N]
 media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag T]
 media generate --prompt TEXT [--festival SLUG] [--tag T]
 media add --json '{url, sourceUrl?, credit?, kind?, playerSlug?, festivalSlug?, tags?}'
@@ -57,51 +57,54 @@ async function main() {
   const { cmd, positional, flags } = parseArgs(process.argv.slice(2));
   const api = () => agentApiFromEnv();
   const repo = () => cardsRepoFromEnv(notionHttpFromEnv());
-  const id = positional[0];
+  const pos = () => needPos(positional, 0, cmd === "state get" || cmd === "state set" ? "<key>" : cmd.includes("upload") ? "<url>" : cmd.startsWith("cards") ? "<id>" : "<slug>/<id>");
 
   switch (cmd) {
     case "cards list":
       return repo().list({
-        status: flags.status as Status | undefined,
-        flow: flags.flow as Flow | undefined,
-        limit: flags.limit ? Number(flags.limit) : undefined,
+        status: parseEnum("status", flags.status, STATUSES),
+        flow: parseEnum("flow", flags.flow, FLOWS),
+        limit: parseLimit(flags.limit),
         includeLocked: flags["include-locked"] === true,
       });
-    case "cards get": return repo().get(id);
-    case "cards claim": return repo().claim(id, need(flags, "agent"));
+    case "cards get": return repo().get(pos());
+    case "cards claim": return repo().claim(pos(), need(flags, "agent"));
     case "cards create": return repo().create(readJsonInput(flags), need(flags, "agent"), need(flags, "note"));
-    case "cards update": return repo().update(id, readJsonInput(flags), need(flags, "agent"), need(flags, "note"));
-    case "cards publish": return publishCard(repo(), api(), id, need(flags, "agent"));
+    case "cards update": return repo().update(pos(), readJsonInput(flags), need(flags, "agent"), need(flags, "note"));
+    case "cards publish": return publishCard(repo(), api(), pos(), need(flags, "agent"));
 
-    case "posts get": return api().get(`/agent/posts/${enc(id)}`);
-    case "posts update": return api().patch(`/agent/posts/${enc(id)}`, readJsonInput(flags));
-    case "posts hide": return api().patch(`/agent/posts/${enc(id)}`, { published: false });
+    case "posts get": return api().get(`/agent/posts/${enc(pos())}`);
+    case "posts update": return api().patch(`/agent/posts/${enc(pos())}`, readJsonInput(flags));
+    case "posts hide": return api().patch(`/agent/posts/${enc(pos())}`, { published: false });
 
     case "players index": return api().get("/agent/players");
     case "players upsert": return api().post("/agent/players", readJsonInput(flags));
-    case "players update": return api().patch(`/agent/players/${enc(id)}`, readJsonInput(flags));
+    case "players update": return api().patch(`/agent/players/${enc(pos())}`, readJsonInput(flags));
     case "players merge": return api().post("/agent/players/merge", { keep: need(flags, "keep"), remove: need(flags, "remove") });
-    case "players results-add": return api().post(`/agent/players/${enc(id)}/results`, readJsonInput(flags));
-    case "players results-clear": return api().del(`/agent/players/${enc(id)}/results?source=${enc(need(flags, "source"))}`);
+    case "players results-add": return api().post(`/agent/players/${enc(pos())}/results`, readJsonInput(flags));
+    case "players results-clear": return api().del(`/agent/players/${enc(pos())}/results?source=${enc(need(flags, "source"))}`);
 
     case "festivals list": return api().get(`/agent/festivals${flags.live ? "?liveCoverage=true" : ""}`);
     case "festivals sync": return api().post("/agent/festivals", readJsonInput(flags));
-    case "festivals update": return api().patch(`/agent/festivals/${enc(id)}`, readJsonInput(flags));
+    case "festivals update": return api().patch(`/agent/festivals/${enc(pos())}`, readJsonInput(flags));
 
     case "channels add": return api().post("/agent/channels", readJsonInput(flags));
-    case "channels remove": return api().del(`/agent/channels/${enc(id)}`);
+    case "channels remove": return api().del(`/agent/channels/${enc(pos())}`);
     case "media-sources list": return api().get("/agent/media-sources");
-    case "media-sources update": return api().patch(`/agent/media-sources/${enc(id)}`, readJsonInput(flags));
+    case "media-sources update": return api().patch(`/agent/media-sources/${enc(pos())}`, readJsonInput(flags));
 
     case "media find": {
       const q = new URLSearchParams();
       for (const k of ["player", "festival", "tag"]) if (typeof flags[k] === "string") q.set(k, flags[k] as string);
+      const limit = parseLimit(flags.limit);
+      if (limit) q.set("limit", String(limit));
       return api().get(`/agent/media?${q}`);
     }
     case "media upload": {
-      const url = await uploadFromUrl(id, { upload: uploadBuffer });
+      const src = pos();
+      const url = await uploadFromUrl(src, { upload: uploadBuffer });
       return api().post("/agent/media", {
-        url, kind: "PHOTO", sourceUrl: (flags["source-url"] as string) ?? id,
+        url, kind: "PHOTO", sourceUrl: (flags["source-url"] as string) ?? src,
         ...(typeof flags.credit === "string" ? { credit: flags.credit } : {}),
         ...(typeof flags.player === "string" ? { playerSlug: flags.player } : {}),
         ...(typeof flags.festival === "string" ? { festivalSlug: flags.festival } : {}),
@@ -120,10 +123,14 @@ async function main() {
     case "media add": return api().post("/agent/media", readJsonInput(flags));
 
     case "recent": return api().get(`/agent/recent?hours=${enc(String(flags.hours ?? "72"))}`);
-    case "state get": return api().get(`/agent/state/${enc(id)}`);
-    case "state set": return api().put(`/agent/state/${enc(id)}`, { value: need(flags, "value") });
+    case "state get": return api().get(`/agent/state/${enc(pos())}`);
+    case "state set": return api().put(`/agent/state/${enc(pos())}`, { value: need(flags, "value") });
 
-    case "notion setup": return setupNotion(notionHttpFromEnv(), process.env.NOTION_DATABASE_ID!);
+    case "notion setup": {
+      const dbId = process.env.NOTION_DATABASE_ID;
+      if (!dbId) throw new Error("NOTION_DATABASE_ID is not set");
+      return setupNotion(notionHttpFromEnv(), dbId);
+    }
     case "notion cleanup":
       return cleanupNotion(repo(), {
         retentionDays: Number(process.env.NOTION_RETENTION_DAYS ?? 7),
