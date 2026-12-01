@@ -314,6 +314,13 @@ parser/src/newsroom/*.ts            # CLI
 - CLI и API: unit-тесты на валидацию полей, переходы статусов, разбиение и склейку длинного текста, upsert результатов по `externalId` без удаления, `/agent/posts` для WEB и TG (создание, повторная публикация как обновление), `published: false`, 401 без секрета и с чужим `SYNC_SECRET`.
 - Агенты: прогон на 2–3 сайтах с `MAX_POSTS_PER_RUN=3` и ручной проверкой карточек в Notion до включения полной автономии. Правила шлифуем по `AgentLog`.
 
+## Проверено (спайк, 2026-12-01)
+
+- Три субагента параллельно открыли gipsyteam.ru/news, cardplayer.com/poker-news и tritonpokerseries.com/news/headlines в своих вкладках Chrome, вызвали CLI (`npm run -s newsroom -- players index`) и закрыли вкладки. Время — около 20–25 с на агента, ошибок и запросов разрешений не было.
+- Инструменты claude-in-chrome у субагентов отложенные: каждый агент один раз загружает их через ToolSearch (поэтому ToolSearch в списке tools у всех агентов с браузером). Агенты сами подгружают скилл chrome-browser — это нормально.
+- Первый вызов `tabs_context_mcp` с createIfEmpty создаёт пустую служебную вкладку; оркестратор закрывает её в конце запуска.
+- Новые файлы `.claude/agents/*.md` Claude Code подхватывает только после перезапуска сессии: после создания агентов сессию нужно перезапустить, иначе `subagent_type` не найден.
+
 ## Порядок реализации
 
 1. **Данные:** миграция Prisma, `/agent/*` с `AGENT_SECRET`, `newsroom notion setup` и `cleanup`, CLI, удаление `posts/sync`, `syncNotionToDB` и старых скрейперов.
