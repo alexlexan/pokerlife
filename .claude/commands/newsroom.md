@@ -11,19 +11,22 @@ argument-hint: "[stage] [site]"
 - Сам сайты не открываешь и карточки не редактируешь — только запускаешь субагентов (Agent tool, subagent_type = имя агента) и собираешь их JSON-отчёты.
 - Параллельно — не больше `concurrency` агентов в одном сообщении; если работы больше — следующей волной.
 - Каждому параллельному агенту — уникальное имя в задании: `scout-<site>`, `writer-1…`, `photo-1…`, `tgmod-1…`, `translator-1…`.
+- После запуска волны дождись отчётов ВСЕХ её агентов и только потом запускай следующую волну или следующий этап.
 - Ошибка одного агента не останавливает этап: запиши её в итоги и иди дальше.
 - В конце всегда выполни «Итоги».
 - В конце запуска закрой пустую служебную вкладку Chrome, если она осталась (tabs_context_mcp → tabs_close_mcp для вкладок chrome://newtab в группе MCP). Новые или изменённые файлы в .claude/agents подхватываются только после перезапуска сессии Claude Code.
 
 Этапы (полный запуск — по порядку; с аргументом — только указанный):
 
-1. **scout** — прочитай шапки `newsroom/sources/*.md`; для каждого `kind: news` и `status: active` (или только `[site]`, если задан) запусти `scout` с заданием «имя: scout-<site>; сайт: <site>». Live: `NR festivals list --live`; если есть серии — для каждого `kind: live` источника запусти `scout` с «имя: scout-<site>-live; сайт: <site>; live-серия: <slug>». 
-2. **data** — если с прошлого запуска data прошло ≥ `dataDeskEveryHours` (`NR state get newsroom:data-desk-last`; 404 = никогда) или этап задан явно: запусти `data-desk`; после — `NR state set newsroom:data-desk-last --value <ISO now>`.
-3. **editor** — запусти `editor` с заданием «weekly: true», если сегодня понедельник и `NR state get newsroom:weekly-last` старше 6 дней (тогда после — `state set newsroom:weekly-last`), иначе «weekly: false».
+0. **подготовка** (только полный запуск) — `rm -f /tmp/nr-*.json` (старые временные файлы агентов).
+
+1. **scout** — прочитай шапки `newsroom/sources/*.md` (кроме README.md); для каждого `kind: news` и `status: active` (или только `[site]`, если задан) запусти `scout` с заданием «имя: scout-<site>; сайт: <site>». Live: `NR festivals list --live`; если есть серии — для каждой пары (live-источник, live-серия), где источник подходит серии (triton-live — только серии Triton; pokernews-live — любые), запусти `scout` с «имя: scout-<site>-<slug>; сайт: <site>; live-серия: <slug>».
+2. **data** — если с прошлого запуска data прошло ≥ `dataDeskEveryHours` (`NR state get newsroom:data-desk-last`; 404 = никогда) или этап задан явно: запусти `data-desk`; после, только если он завершился без фатальных ошибок, — `NR state set newsroom:data-desk-last --value <ISO now>`.
+3. **editor** — запусти `editor` с заданием «weekly: true», если сегодня понедельник и `NR state get newsroom:weekly-last` старше 6 дней (404 = «никогда», т.е. тоже запускать; тогда после — `state set newsroom:weekly-last`), иначе «weekly: false».
 4. **write** — `NR cards list --status assigned`; по одной карточке на `writer`.
 5. **tg** — `NR cards list --status draft --flow tg --limit 100`; разбей на пачки по 10 id; по пачке на `tg-moderator`.
 6. **photo** — `NR cards list --status written`; по одной на `photo-editor`.
-7. **translate** — `NR cards list --status illustrated` + `NR cards list --status approved`; по одной на `translator`.
+7. **translate** — `NR cards list --status illustrated` + `NR cards list --status approved`; раздели id на пачки по 5, по пачке на `translator` («имя: translator-N; id: …»).
 8. **publish** — запусти `publisher`.
 9. **cleanup** — `NR notion cleanup` (без --yes; если отказ из-за лимита — запиши в итоги, человек решит).
 10. **digest** — запиши файл `/tmp/nr-digest-extra.txt` (по строке): сайты, которые не открылись; новые игроки от data-desk; эскалации главреда (`escalate`); при weekly — «Предложения по правилам: …» по одному на строку; режим публикации («hold: публикация выключена», если publish=false). Затем `NR notion digest --extra-file /tmp/nr-digest-extra.txt` (если NOTION_DIGEST_PAGE_ID не задан — пропусти и скажи об этом).

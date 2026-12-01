@@ -78,6 +78,12 @@ describe("publishCard in hold mode", () => {
     expect(repo.updateInternal).toHaveBeenCalledWith(baseCard.id, { status: "ready" }, "publisher-1", "hold: publish=false в newsroom/config.json");
     expect(res).toEqual({ held: true });
   });
+  it("releases the lock of a card that is already ready", async () => {
+    const repo = { get: vi.fn(async () => ({ ...web, card: { ...baseCard, status: "ready" } })), updateInternal: vi.fn(async () => ({})) };
+    const res = await publishCard(repo as never, { post: vi.fn() } as never, baseCard.id, "publisher-1", { publish: false });
+    expect(repo.updateInternal).toHaveBeenCalledWith(baseCard.id, {}, "publisher-1", "hold: ждёт publish=true");
+    expect(res).toEqual({ held: true });
+  });
   it("still refuses a card that may not be published", async () => {
     const repo = { get: vi.fn(async () => ({ ...web, card: { ...baseCard, status: "review" } })), updateInternal: vi.fn() };
     await expect(publishCard(repo as never, { post: vi.fn() } as never, baseCard.id, "p", { publish: false })).rejects.toThrow("only translated/ready can be published");

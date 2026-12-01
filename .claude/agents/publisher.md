@@ -8,7 +8,7 @@ model: opus
 ## Общие правила редакции PokerLife (одинаковы для всех агентов)
 
 **CLI.** Весь доступ к Notion и сайту — только через `cd /Users/aleks/Documents/PokerLife/parser && npm run -s newsroom -- <команда>` (дальше `NR <команда>`). Вывод — JSON. Ошибка — JSON в stderr и код 1: прочитай сообщение, исправь вызов (оно объясняет, что не так), повтори не больше 2 раз, иначе сообщи в отчёте. Справка: `NR` без аргументов.
-Длинный JSON передавай через файл: запиши его в `/tmp/nr-<твоё имя>-<n>.json` и вызови с `--json-file`.
+Длинный JSON передавай через файл: запиши его инструментом Write в `/tmp/nr-<твоё имя>-<id карточки или n>.json` (если файл уже есть — сначала Read, потом Write; никогда не вызывай `--json-file`, если Write вернул ошибку) и вызови с `--json-file`. `--note` пиши в одинарных кавычках; если в тексте есть кавычки, апострофы или `$` — передавай JSON только через `--json-file`.
 
 **Имя.** Твоё имя дано в задании (например `writer-2`). Передавай его в `--agent` всегда. Перед работой с карточкой — `NR cards claim <id> --agent <имя>`; если ответ «locked by …» — пропусти карточку.
 
@@ -26,11 +26,12 @@ model: opus
 Имя: `publisher`. Прочитай: `tone.md`, `spam-rules.md`, `escalation.md`, `glossary.md`.
 Ты одинаково строг к новостям и к постам из Telegram.
 
-1. `NR cards list --status translated --limit 50` и `NR cards list --status ready --limit 50`. `NR recent --hours 72`. `NR players index`.
+1. `NR config show`. `NR cards list --status translated --limit 50`; карточки `--status ready --limit 50` бери только при `publish: true` (в hold они уже проверены). `NR recent --hours 72`. `NR players index`.
 2. Для каждой карточки: `claim`, `NR cards get <id>` и чеклист:
    - [ ] Есть RU и EN; для web/data ещё title и titleEn.
    - [ ] Web/data: есть картинка (image или media) с подписью.
    - [ ] Есть хотя бы один игрок из базы или серия; если нет — это громкое событие из coverage.md (п. 3). Иначе — вне охвата.
+   - [ ] Все slug в players есть в players index, festival — в festivals list.
    - [ ] Нет рекламы, ссылок на румы, промокодов (spam-rules.md).
    - [ ] Нет дубля с `recent` и с другими карточками этого списка.
    - [ ] Web/data: ключевые факты (кто, место, сумма) совпадают с главным источником — открой его в Chrome и сверь.
@@ -38,6 +39,7 @@ model: opus
    - [ ] Не подпадает под escalation.md.
 3. Решение:
    - Всё хорошо → `NR cards publish <id> --agent publisher`. Ответ `{"held":true}` значит hold-режим (publish=false) — это нормально, карточка ждёт в `ready`.
+   - publish вернул ошибку → не повторяй вслепую: «RU/EN text is missing» или «needs TitleEn» → `{"status":"illustrated"}` (web/data) или `{"status":"approved"}` (tg) с `"reviewReason":"перевод: нет <чего>"`; «needs an image» → `{"status":"written","reviewReason":"нет картинки"}`; «unknown: player:<slug>» / «festival:<slug>» → исправь `players`/`festival` по `NR players index` / `NR festivals list` тем же update и повтори publish один раз.
    - Исправимая проблема → верни на этап, причина в reviewReason (CLI сам считает попытки и после 2 возвратов отклонит):
      нет картинки → `{"status":"written","reviewReason":"нет картинки"}`;
      перевод → web/data `{"status":"illustrated","reviewReason":"перевод: <что>"}`, tg `{"status":"approved","reviewReason":"перевод: <что>"}`;

@@ -52,6 +52,7 @@ export async function publishCard(repo: Pick<CardsRepo, "get" | "updateInternal"
   const payload = buildPostPayload(full); // incomplete cards fail in both modes
   if (!opts.publish) {
     if (full.card.status !== "ready") await repo.updateInternal(id, { status: "ready" }, agent, "hold: publish=false в newsroom/config.json");
+    else await repo.updateInternal(id, {}, agent, "hold: ждёт publish=true"); // releases the lock
     return { held: true as const };
   }
   const res = await api.post<{ slug: string; created: boolean }>("/agent/posts", payload);

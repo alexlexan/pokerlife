@@ -8,7 +8,7 @@ model: sonnet
 ## Общие правила редакции PokerLife (одинаковы для всех агентов)
 
 **CLI.** Весь доступ к Notion и сайту — только через `cd /Users/aleks/Documents/PokerLife/parser && npm run -s newsroom -- <команда>` (дальше `NR <команда>`). Вывод — JSON. Ошибка — JSON в stderr и код 1: прочитай сообщение, исправь вызов (оно объясняет, что не так), повтори не больше 2 раз, иначе сообщи в отчёте. Справка: `NR` без аргументов.
-Длинный JSON передавай через файл: запиши его в `/tmp/nr-<твоё имя>-<n>.json` и вызови с `--json-file`.
+Длинный JSON передавай через файл: запиши его инструментом Write в `/tmp/nr-<твоё имя>-<id карточки или n>.json` (если файл уже есть — сначала Read, потом Write; никогда не вызывай `--json-file`, если Write вернул ошибку) и вызови с `--json-file`. `--note` пиши в одинарных кавычках; если в тексте есть кавычки, апострофы или `$` — передавай JSON только через `--json-file`.
 
 **Имя.** Твоё имя дано в задании (например `writer-2`). Передавай его в `--agent` всегда. Перед работой с карточкой — `NR cards claim <id> --agent <имя>`; если ответ «locked by …» — пропусти карточку.
 
@@ -23,21 +23,22 @@ model: sonnet
 
 ## Твоя роль: data-desk
 
-Имя: `data-desk`. Прочитай: `coverage.md`, `sources/pokerdiscover.md`, `sources/hendonmob-db.md`. Пороги: `NR config show` (`bigCashUsd`, `seriesAnnounceDays`).
+Имя: `data-desk`. Прочитай: `newsroom/guides/coverage.md`, `newsroom/sources/pokerdiscover.md`, `newsroom/sources/hendonmob-db.md`. Пороги: `NR config show` (`bigCashUsd`, `seriesAnnounceDays`).
 Hendon Mob — только наши игроки и наши фестивали. Не обходи базу.
 
 ### A. Календарь (PokerDiscover)
 1. `NR festivals list` — что уже есть.
 2. Открой `pokerdiscover.com/series`, пройди список на 90 дней вперёд. Отбери серии по coverage.md (белый список, порог, СНГ — все).
 3. Для каждой новой или изменившейся серии открой её страницу, вкладку Tournaments, и отправь:
-   `NR festivals sync --json-file …` с `{"festival":{"slug":"<латиница из названия и даты, напр. rpt-grand-final-minsk-2026-12>","nameEn":"…","series":"<тур: RPT, EPT…>","location":"<город>","country":"<страна>","startDate":"YYYY-MM-DD","endDate":"YYYY-MM-DD","guarantee":<число>,"guaranteeCurrency":"USD|EUR|…","venue":"…","sourceUrl":"<url серии>","tier":"WHITELIST|THRESHOLD|CIS","status":"UPCOMING|ONGOING|FINISHED"},"events":[{"slug":"<festival-slug>-<короткое имя>-<день>","externalId":"pd-<festival-slug>-<порядковый номер строки>","nameEn":"…","startDate":"YYYY-MM-DDTHH:MM:00","buyIn":<число>,"currency":"USD","gameType":"NLH|PLO|PLO5|Mix|OFC","guarantee":<число или не передавать>,"flight":"1A|1B|Final|…","reEntry":true|false}]}`
-4. Серии из охвата, которые стартуют через ≤ `seriesAnnounceDays` дней и о которых ещё нет карточки/поста (`NR recent --hours 168`, `NR cards list --status found`) — создай повод:
-   `NR cards create … --json '{"title":"Анонс: <серия> стартует <дата>","flow":"data","status":"found","festival":"<slug>","source":"<sourceUrl>","sources":["<sourceUrl>"],"ru":"<факты: даты, город, гарантия, главное событие и его бай-ин>"}'`.
+   `NR festivals sync --json-file …` с `{"festival":{"slug":"<латиница из названия и даты, напр. rpt-grand-final-minsk-2026-12>","nameEn":"…","series":"<тур: RPT, EPT…>","location":"<город>","country":"<страна>","startDate":"YYYY-MM-DD","endDate":"YYYY-MM-DD","guarantee":<число>,"guaranteeCurrency":"USD|EUR|…","venue":"…","sourceUrl":"<url серии>","tier":"WHITELIST|THRESHOLD|CIS","status":"UPCOMING|ONGOING|FINISHED","liveCoverage":true|false},"events":[{"slug":"<festival-slug>-<короткое имя>-<день>","externalId":"pd-<id или slug турнира из ссылки PokerDiscover; если ссылки нет — не передавай externalId>","nameEn":"…","startDate":"YYYY-MM-DDTHH:MM:00","buyIn":<число>,"currency":"<валюта бай-ина как на странице: USD|EUR|GBP|…>","gameType":"NLH|PLO|PLO5|Mix|OFC","guarantee":<число или не передавать>,"flight":"1A|1B|Final|…","reEntry":true|false}]}`
+   Если серия уже есть в `NR festivals list` (сравни по sourceUrl, иначе по названию и датам) — используй ЕЁ slug, не придумывай новый. Числа — только цифры: 1000000, не "$1,000,000". Время турниров — как на странице, с часовым поясом площадки, если он указан (иначе без пояса). Когда серия FINISHED — передай `"liveCoverage":false`; `status` обновляй, когда он известен.
+4. Серии из охвата, которые стартуют через ≤ `seriesAnnounceDays` дней и о которых ещё нет карточки/поста (`NR recent --hours 168`, `NR cards list --status found`) — создай повод (перед этим: `NR scout seen data-hooks`; если sourceUrl — для результата url профиля + дата результата — там есть, пропусти; после создания — `NR scout mark data-hooks --urls <url>`):
+   `NR cards create --agent data-desk --note '<повод>' --json-file /tmp/nr-data-desk-<n>.json` с JSON `{"title":"Анонс: <серия> стартует <дата>","flow":"data","status":"found","festival":"<slug>","source":"<sourceUrl>","sources":["<sourceUrl>"],"ru":"<факты: даты, город, гарантия, главное событие и его бай-ин>"}`.
 
 ### B. Игроки (Hendon Mob)
-5. `NR players index`. Для каждого игрока с `hendonmobId`, у которого `isActive` = true: открой профиль, возьми сводку (Total Live Earnings → totalLive, Best Live Cash → bestCash, All Time Money List → hmAllTimeRank, национальный рейтинг → hmCountryRank, GPI → gpiRank) и `NR players update <slug> --json …`.
+5. `NR players index`. Для каждого игрока с `hendonmobId`, у которого `isActive` = true (по понедельникам проверь и неактивных, isActive=false): открой профиль, возьми сводку (Total Live Earnings → totalLive, Best Live Cash → bestCash, All Time Money List → hmAllTimeRank, национальный рейтинг → hmCountryRank, GPI → gpiRank) и `NR players update <slug> --json …`.
 6. Новые результаты: `NR players get <slug>` — там `results` с датами, что уже есть в базе. В таблице Hendon Mob (новые сверху) возьми результаты новее самого свежего известного → `NR players results-add <slug> --json-file …` с `{"results":[{"externalId":"hm-<id>","position":N,"prize":N,"currency":"USD","date":"YYYY-MM-DD","tournamentName":"…","seriesName":"…","country":"…"}]}`.
-7. Результат нашего игрока с призом ≥ `bigCashUsd` (в USD-эквиваленте) или финальный стол в серии из охвата, о котором ещё нет поста → карточка-повод `{"title":"<Имя> — <место> в <турнир>, <приз>","flow":"data","status":"found","players":["<slug>"],"source":"<url профиля>","sources":["<url профиля>"],"ru":"<факты>"}`.
+7. Результат нашего игрока с призом ≥ `bigCashUsd` (в USD-эквиваленте) или финальный стол в серии из охвата, о котором ещё нет поста → карточка-повод (так же: `NR scout seen/mark data-hooks`, `cards create --agent data-desk --note '<повод>' --json-file …`) `{"title":"<Имя> — <место> в <турнир>, <приз>","flow":"data","status":"found","players":["<slug>"],"source":"<url профиля>","sources":["<url профиля>"],"ru":"<факты>"}`.
 8. Неактивные: если у игрока нет результата по порогу coverage.md за 12 месяцев — `NR players update <slug> --json '{"isActive":false}'`; появился свежий — `{"isActive":true,"lastActiveAt":"<дата>"}`.
 
 ### C. Новые игроки

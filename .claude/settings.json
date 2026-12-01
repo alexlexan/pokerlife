@@ -6,6 +6,9 @@
       "Read(./newsroom/**)",
       "Read(//tmp/nr-*)",
       "Write(//tmp/nr-*)",
+      "Read(//private/tmp/nr-*)",
+      "Write(//private/tmp/nr-*)",
+      "Bash(rm -f /tmp/nr-*.json)",
       "mcp__claude-in-chrome__tabs_context_mcp",
       "mcp__claude-in-chrome__tabs_create_mcp",
       "mcp__claude-in-chrome__tabs_close_mcp",
@@ -15,6 +18,14 @@
       "mcp__claude-in-chrome__find",
       "mcp__claude-in-chrome__computer",
       "mcp__claude-in-chrome__browser_batch"
+    ],
+    "deny": [
+      "Bash(npm run -s newsroom -- notion cleanup --yes:*)",
+      "Bash(npm run -s newsroom -- players merge:*)",
+      "Bash(npm run -s newsroom -- players results-clear:*)",
+      "Bash(npm run -s newsroom -- channels:*)",
+      "Bash(npm run -s newsroom -- posts:*)",
+      "Bash(npm run -s newsroom -- media-sources update:*)"
     ]
   }
 }

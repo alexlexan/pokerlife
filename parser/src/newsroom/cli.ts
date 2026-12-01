@@ -20,8 +20,8 @@ const HELP = `newsroom <command> — the agents' only way to Notion and the Poke
 cards list [--status S] [--flow web|tg|data] [--limit N] [--include-locked]
 cards get <id>
 cards claim <id> --agent NAME   (--agent must be UNIQUE per parallel worker, e.g. writer-1, writer-2: a fresh lock blocks even the same name)
-cards create --agent NAME --note TEXT --json '{title,flow,status,...,ru,en,sources,media}'
-cards update <id> --agent NAME --note TEXT --json '{status?,...,ru?,en?,sources?,media?}'
+cards create --agent NAME --note TEXT --json '{title,flow,status,...,ru,en,sources,media}' | --json-file PATH
+cards update <id> --agent NAME --note TEXT --json '{status?,...,ru?,en?,sources?,media?}' | --json-file PATH
 cards publish <id> --agent NAME
 posts get|hide <slug>
 posts update <slug> --json '{...}'

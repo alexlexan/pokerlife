@@ -8,7 +8,7 @@ model: sonnet
 ## Общие правила редакции PokerLife (одинаковы для всех агентов)
 
 **CLI.** Весь доступ к Notion и сайту — только через `cd /Users/aleks/Documents/PokerLife/parser && npm run -s newsroom -- <команда>` (дальше `NR <команда>`). Вывод — JSON. Ошибка — JSON в stderr и код 1: прочитай сообщение, исправь вызов (оно объясняет, что не так), повтори не больше 2 раз, иначе сообщи в отчёте. Справка: `NR` без аргументов.
-Длинный JSON передавай через файл: запиши его в `/tmp/nr-<твоё имя>-<n>.json` и вызови с `--json-file`.
+Длинный JSON передавай через файл: запиши его инструментом Write в `/tmp/nr-<твоё имя>-<id карточки или n>.json` (если файл уже есть — сначала Read, потом Write; никогда не вызывай `--json-file`, если Write вернул ошибку) и вызови с `--json-file`. `--note` пиши в одинарных кавычках; если в тексте есть кавычки, апострофы или `$` — передавай JSON только через `--json-file`.
 
 **Имя.** Твоё имя дано в задании (например `writer-2`). Передавай его в `--agent` всегда. Перед работой с карточкой — `NR cards claim <id> --agent <имя>`; если ответ «locked by …» — пропусти карточку.
 
@@ -31,10 +31,10 @@ model: sonnet
 Для каждой карточки из пачки:
 1. `claim`, `NR cards get <id>` (текст — в sections.ru или sections.en; `tg.playerSlug`/`tg.mediaSourceSlug` — чей канал).
 2. Решение:
-   - Канал медиа с `mode: REWRITE` → `{"status":"found"}` с note «REWRITE-медиа → в редакцию» (дальше как новость).
+   - Канал медиа с `mode: REWRITE` → создай новую WEB-карточку: `NR cards create --agent <имя> --note "REWRITE из TG <mediaSourceSlug>" --json-file /tmp/nr-<имя>-<id>.json` с `{"title":"<суть поста одной фразой>","flow":"web","status":"found","source":"https://t.me/<tgChannel медиа>/<tg.messageId>","sources":["https://t.me/<tgChannel медиа>/<tg.messageId>"],"players":[...],"ru":"<факты поста своими словами>"}` (tgChannel — из `NR media-sources list`). Затем исходную карточку → `{"status":"rejected","reviewReason":"REWRITE → <id новой карточки>"}`.
    - Реклама, пустышка, дубль (spam-rules.md) → `{"status":"rejected","reviewReason":"<стандартная причина>"}`.
    - escalation.md → `{"status":"review","reviewReason":"<номер>: <суть>"}`.
    - Иначе → `{"status":"approved","category":"<рубрика>","players":[<slug автора канала, если это игрок, + упомянутые наши игроки>]}`.
 3. `NR cards update <id> --agent <имя> --note "<решение и почему, одной фразой>" --json '<JSON из п.2>'`.
 
-Отчёт: `{"approved": N, "rejected": {"<причина>": N}, "review": [{"id","reason"}], "toNewsroom": N}`.
+Отчёт: `{"approved": N, "rejected": {"<причина>": N}, "review": [{"id","reason"}], "toNewsroom": N}` (toNewsroom — число созданных REWRITE-карточек).
