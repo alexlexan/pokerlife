@@ -17,6 +17,7 @@ import { uploadBuffer } from "../lib/s3";
 import { STATUSES, FLOWS } from "./card";
 import { assertAgentCommand } from "./guard";
 import { addLesson } from "./lessons";
+import { channelKey } from "../lib/tgState";
 
 const HELP = `newsroom <command> — the agents' only way to Notion and the PokerLife API. Output: JSON on stdout.
 
@@ -27,6 +28,7 @@ cards create --agent NAME --note TEXT --json '{title,flow,status,...,ru,en,sourc
 cards update <id> --agent NAME --note TEXT --json '{status?,...,ru?,en?,sources?,media?}' | --json-file PATH
 cards publish <id> --agent NAME
 posts get <slug>
+posts list --missing-en [--limit N]   (published posts without EN text, oldest first)
 posts hide <slug>   (operator: nr-admin)
 posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn?,imageCredit?,mainPlayerSlug?,playerSlugs?}'
 posts update <slug> --json '{...}'   (operator: nr-admin)
@@ -50,6 +52,7 @@ media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-u
 media generate --prompt TEXT [--festival SLUG] [--tag T]
 media add --json '{url, sourceUrl?, credit?, kind?, playerSlug?, festivalSlug?, tags?}'
 recent [--hours N]
+tg position <username> [--set N]   (read or set the TG reading position; N = last message id already read; --set: operator, nr-admin)
 config show
 state get|set <key> [--value V]
 scout seen <site>
@@ -109,6 +112,11 @@ export async function run(argv: string[], opts: { operator: boolean }) {
     case "cards publish": return publishCard(repo(), api(), pos(), need(flags, "agent"), { publish: loadConfig().publish });
 
     case "posts get": return api().get(`/agent/posts/${enc(pos())}`);
+    case "posts list": {
+      if (flags["missing-en"] !== true) throw new Error("posts list needs --missing-en");
+      const limit = parseLimit(flags.limit);
+      return api().get(`/agent/posts?missingEn=true${limit ? `&limit=${limit}` : ""}`);
+    }
     case "posts edit": {
       const slug = pos();
       need(flags, "agent");
@@ -187,6 +195,17 @@ export async function run(argv: string[], opts: { operator: boolean }) {
     case "media add": return api().post("/agent/media", readJsonInput(flags));
 
     case "recent": return api().get(`/agent/recent?hours=${enc(String(flags.hours ?? "72"))}`);
+    case "tg position": {
+      const key = channelKey(needPos(positional, 0, "<username>"));
+      const username = key.slice("tg:".length);
+      if (flags.set !== undefined) {
+        if (typeof flags.set !== "string" || !/^\d+$/.test(flags.set)) throw new Error("--set must be a message id (digits)");
+        await api().put(`/agent/state/${enc(key)}`, { value: flags.set });
+        return { username, position: Number(flags.set) };
+      }
+      const v = await readState(api(), key);
+      return { username, position: v === null ? null : Number(v) };
+    }
     case "state get": return api().get(`/agent/state/${enc(pos())}`);
     case "state set": return api().put(`/agent/state/${enc(pos())}`, { value: need(flags, "value") });
 

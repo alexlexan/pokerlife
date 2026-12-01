@@ -9,7 +9,9 @@ export const OPERATOR_COMMANDS = [
 export const PROTECTED_STATE_KEYS = ["newsroom:lessons-log", "newsroom:last-run"];
 
 export function assertAgentCommand(cmd: string, flags: Record<string, string | true>, positional: string[] = []): void {
-  const op = (OPERATOR_COMMANDS as readonly string[]).includes(cmd) || (cmd === "notion cleanup" && flags.yes === true);
+  const op = (OPERATOR_COMMANDS as readonly string[]).includes(cmd)
+    || (cmd === "notion cleanup" && flags.yes === true)
+    || (cmd === "tg position" && flags.set !== undefined);
   if (op) throw new Error(`"${cmd}" is an operator command: the owner runs it via \`npm run -s nr-admin -- ${cmd} …\``);
   if (cmd === "state set" && (positional[0] ?? "").startsWith("scout:")) {
     throw new Error("scout:* keys are written only by `scout mark`");

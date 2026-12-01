@@ -1,6 +1,6 @@
 // api/src/lib/agentPost.test.ts
 import { describe, it, expect } from "vitest";
-import { parsePostBody, publishedOnUpsert, parsePostEdit } from "./agentPost";
+import { parsePostBody, publishedOnUpsert, parsePostEdit, missingEnWhere } from "./agentPost";
 
 describe("parsePostBody", () => {
   it("requires notionPageId on create", () => {
@@ -124,5 +124,15 @@ describe("parsePostEdit", () => {
     expect(parsePostEdit({ title: " " })).toEqual({ error: expect.stringContaining("title") });
     expect(parsePostEdit({ text: "" })).toEqual({ error: expect.stringContaining("text") });
     expect(parsePostEdit({ text: null })).toEqual({ error: expect.stringContaining("text") });
+  });
+});
+
+describe("missingEnWhere", () => {
+  it("selects published posts with RU text and no EN text", () => {
+    expect(missingEnWhere()).toEqual({
+      published: true,
+      text: { not: null },
+      OR: [{ textEn: null }, { textEn: "" }],
+    });
   });
 });

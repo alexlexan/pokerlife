@@ -18,8 +18,13 @@ describe("assertAgentCommand", () => {
     expect(() => assertAgentCommand("state set", {}, ["newsroom:lessons-log"])).toThrow(/lessons add/);
     expect(() => assertAgentCommand("state set", {}, ["newsroom:last-run"])).toThrow();
   });
+  it("refuses setting the TG reading position but allows reading it", () => {
+    expect(() => assertAgentCommand("tg position", { set: "123" }, ["somechannel"])).toThrow(/operator command/);
+    expect(() => assertAgentCommand("tg position", { set: true }, ["somechannel"])).toThrow(/operator command/);
+    expect(() => assertAgentCommand("tg position", {}, ["somechannel"])).not.toThrow();
+  });
   it("lets the everyday commands through", () => {
-    for (const c of ["cards list", "cards update", "cards publish", "posts get", "posts edit", "players upsert", "lessons add"]) {
+    for (const c of ["posts list", "cards list", "cards update", "cards publish", "posts get", "posts edit", "players upsert", "lessons add"]) {
       expect(() => assertAgentCommand(c, {})).not.toThrow();
     }
   });

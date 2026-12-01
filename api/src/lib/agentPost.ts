@@ -108,3 +108,8 @@ export function parsePostEdit(body: Record<string, unknown>): { data: Record<str
   for (const k of ["title", "text"]) if (k in data && !data[k]?.trim()) return { error: `${k} cannot be empty` };
   return { data, refs };
 }
+
+/** Published posts that still need an English version (for /post backfill-en). */
+export function missingEnWhere() {
+  return { published: true, text: { not: null }, OR: [{ textEn: null }, { textEn: "" }] };
+}

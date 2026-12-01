@@ -2,7 +2,8 @@
 import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
-import { parsePostBody, parsePostEdit, PostRefs, publishedOnUpsert } from "../../lib/agentPost";
+import { parsePostBody, parsePostEdit, PostRefs, publishedOnUpsert, missingEnWhere } from "../../lib/agentPost";
+import { parseLimit } from "../../lib/paging";
 import { postSlug } from "../../lib/slug";
 import { Prisma } from "../../generated/prisma/client";
 
@@ -168,6 +169,22 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
     return;
   }
   res.json({ slug, ok: true });
+}));
+
+// GET /agent/posts?missingEn=true&limit=20 — posts to translate (oldest first)
+router.get("/posts", asyncHandler(async (req, res) => {
+  if (req.query.missingEn !== "true") {
+    res.status(400).json({ error: "only ?missingEn=true is supported" });
+    return;
+  }
+  const limit = parseLimit(req.query.limit, 20, 100);
+  const posts = await prisma.post.findMany({
+    where: missingEnWhere(),
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    take: limit,
+    select: { slug: true, origin: true, title: true, createdAt: true },
+  });
+  res.json(posts);
 }));
 
 // GET /agent/posts/:slug — full post including hidden ones
