@@ -6,6 +6,14 @@ describe("slugify", () => {
   it("transliterates Russian", () => {
     expect(slugify("Никита Кузнецов выиграл Triton")).toBe("nikita-kuznetsov-vyigral-triton");
   });
+  it("strips Latin diacritics", () => {
+    expect(slugify("Négreanu")).toBe("negreanu");
+  });
+  it("handles Ukrainian/Belarusian and keeps й/ё", () => {
+    expect(slugify("Їжак Євген")).toBe("yizhak-yevgen");
+    expect(slugify("Ґанна Ўлад")).toBe("ganna-ulad");
+    expect(slugify("Йоджи Ёлка")).toBe("yodzhi-yolka");
+  });
   it("drops symbols and collapses dashes", () => {
     expect(slugify("  $25,000 PLO — Six-Max!  ")).toBe("25-000-plo-six-max");
   });

@@ -17,7 +17,7 @@ router.patch("/media-sources/:slug", asyncHandler(async (req, res) => {
   const f = parseFields(req.body ?? {}, {
     name: "string", avatarUrl: "string", description: "string", active: "bool",
     mode: oneOf(["VERBATIM", "REWRITE"] as const),
-  });
+  }, ["name", "active", "mode"]);
   if ("error" in f) {
     res.status(400).json({ error: f.error });
     return;

@@ -41,4 +41,22 @@ describe("parseFields", () => {
   ])("rejects %j", (body, error) => {
     expect(parseFields(body, spec)).toEqual({ error });
   });
+
+  it("rejects null on nonNull fields only", () => {
+    expect(parseFields({ n: null }, spec, ["n"])).toEqual({ error: "n cannot be null" });
+    expect(parseFields({ n: null }, spec)).toEqual({ data: { n: null } });
+  });
+
+  it("requires ISO dates", () => {
+    expect(parseFields({ at: "2026" }, spec)).toEqual({ error: "at must be an ISO date" });
+    expect(parseFields({ at: "March 7" }, spec)).toEqual({ error: "at must be an ISO date" });
+    expect(parseFields({ at: "2026-13-45" }, spec)).toEqual({ error: "at must be an ISO date" });
+    expect(parseFields({ at: "2026-11-29" }, spec)).toEqual({ data: { at: new Date("2026-11-29") } });
+    expect(parseFields({ at: "2026-11-29T10:00:00Z" }, spec)).toEqual({ data: { at: new Date("2026-11-29T10:00:00Z") } });
+  });
+
+  it("rejects ints above Postgres INTEGER", () => {
+    expect(parseFields({ k: 2147483648 }, spec)).toEqual({ error: "k must be a non-negative integer" });
+    expect(parseFields({ k: 2147483647 }, spec)).toEqual({ data: { k: 2147483647 } });
+  });
 });

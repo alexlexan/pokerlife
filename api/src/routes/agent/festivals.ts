@@ -8,6 +8,7 @@ import { Prisma } from "../../generated/prisma/client";
 const router = Router();
 const STATUS = oneOf(["UPCOMING", "ONGOING", "FINISHED"] as const);
 
+const FESTIVAL_NN = ["nameEn", "liveCoverage", "status"];
 const FESTIVAL_FIELDS = {
   nameEn: "string", nameRu: "string", series: "string", location: "string", country: "string",
   startDate: "date", endDate: "date", status: STATUS, coverUrl: "string", guarantee: "number",
@@ -28,7 +29,7 @@ router.post("/festivals", asyncHandler(async (req, res) => {
     res.status(400).json({ error: "festival.slug is required" });
     return;
   }
-  const f = parseFields(festival, FESTIVAL_FIELDS);
+  const f = parseFields(festival, FESTIVAL_FIELDS, FESTIVAL_NN);
   if ("error" in f) {
     res.status(400).json({ error: `festival.${f.error}` });
     return;
@@ -39,7 +40,7 @@ router.post("/festivals", asyncHandler(async (req, res) => {
   }
   const parsedEvents: { slug: string; data: Record<string, unknown> }[] = [];
   for (let i = 0; i < events.length; i++) {
-    const e = parseFields(events[i] ?? {}, EVENT_FIELDS);
+    const e = parseFields(events[i] ?? {}, EVENT_FIELDS, ["nameEn", "status"]);
     if ("error" in e) {
       res.status(400).json({ error: `events[${i}].${e.error}` });
       return;
@@ -83,7 +84,7 @@ router.post("/festivals", asyncHandler(async (req, res) => {
 
 // PATCH /agent/festivals/:slug — status, totals, liveCoverage...
 router.patch("/festivals/:slug", asyncHandler(async (req, res) => {
-  const f = parseFields(req.body ?? {}, FESTIVAL_FIELDS);
+  const f = parseFields(req.body ?? {}, FESTIVAL_FIELDS, FESTIVAL_NN);
   if ("error" in f) {
     res.status(400).json({ error: f.error });
     return;

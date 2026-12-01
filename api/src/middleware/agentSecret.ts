@@ -7,12 +7,9 @@ export function requireAgentSecret(req: Request, res: Response, next: () => void
   const secret = req.headers["x-agent-secret"];
   const expected = process.env.AGENT_SECRET;
 
-  if (
-    !expected ||
-    typeof secret !== "string" ||
-    secret.length !== expected.length ||
-    !timingSafeEqual(Buffer.from(secret), Buffer.from(expected))
-  ) {
+  const a = typeof secret === "string" ? Buffer.from(secret) : null;
+  const b = expected ? Buffer.from(expected) : null;
+  if (!a || !b || a.length !== b.length || !timingSafeEqual(a, b)) {
     res.status(401).json({ error: "Unauthorized" });
     return;
   }

@@ -40,4 +40,11 @@ describe("requireAgentSecret", () => {
     expect(next).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(401);
   });
+
+  it("returns 401 for a multibyte header with equal char length", () => {
+    process.env.AGENT_SECRET = "x";
+    const { next, res } = run("é");
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+  });
 });

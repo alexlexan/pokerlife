@@ -69,4 +69,21 @@ describe("parsePostBody", () => {
   it("allows partial updates with published flag", () => {
     expect(parsePostBody({ published: false }, "update")).toEqual({ data: { published: false }, refs: {}, date: null, tg: null });
   });
+
+  it.each(["notionPageId", "origin", "category", "published"])("rejects null %s", (f) => {
+    for (const mode of ["create", "update"] as const) {
+      expect(parsePostBody({ notionPageId: "p1", [f]: null }, mode)).toEqual({ error: `${f} cannot be null` });
+    }
+  });
+
+  it("makes origin immutable and title non-clearable on update", () => {
+    expect(parsePostBody({ origin: "WEB" }, "update")).toEqual({ error: "origin cannot be changed" });
+    expect(parsePostBody({ title: null }, "update")).toEqual({ error: "title cannot be cleared" });
+    expect("data" in parsePostBody({ title: "x" }, "update")).toBe(true);
+  });
+
+  it("requires tgChannelId and tgMessageId together", () => {
+    expect(parsePostBody({ notionPageId: "p1", tgChannelId: "1" }, "create")).toEqual({ error: "tgChannelId and tgMessageId go together" });
+    expect(parsePostBody({ tgMessageId: "1" }, "update")).toEqual({ error: "tgChannelId and tgMessageId go together" });
+  });
 });

@@ -42,12 +42,20 @@ export interface ParsedPost {
 }
 
 export function parsePostBody(body: Record<string, unknown>, mode: "create" | "update"): ParsedPost | { error: string } {
-  const fields = parseFields(body, POST_FIELDS);
+  const fields = parseFields(body, POST_FIELDS, ["notionPageId", "origin", "category", "published"]);
   if ("error" in fields) return fields;
   const refs = parseFields(body, REF_FIELDS);
   if ("error" in refs) return refs;
   const extra = parseFields(body, { date: "date", tgChannelId: "string", tgMessageId: "string" });
   if ("error" in extra) return extra;
+
+  if (mode === "update") {
+    if (body.origin !== undefined) return { error: "origin cannot be changed" };
+    if (body.title === null) return { error: "title cannot be cleared" };
+  }
+  if ((body.tgChannelId != null) !== (body.tgMessageId != null)) {
+    return { error: "tgChannelId and tgMessageId go together" };
+  }
 
   const data = fields.data;
   if (mode === "create") {

@@ -2,23 +2,27 @@
 export type EnumKind = { enum: readonly string[] };
 export type Kind = "string" | "number" | "int" | "bool" | "date" | "strings" | EnumKind;
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:?\d{2})?)?$/;
+
 export function oneOf<T extends readonly string[]>(values: T): { enum: T } {
   return { enum: values };
 }
 
 /**
  * Whitelist + type-check a JSON body for the agent API.
- * undefined → skipped (leave as is), null → null (clear), strings[] null → [].
+ * undefined → skipped (leave as is), null → null (clear, unless listed in nonNull → error), strings[] null → [].
  */
 export function parseFields(
   body: Record<string, unknown>,
   spec: Record<string, Kind>,
+  nonNull: readonly string[] = [],
 ): { data: Record<string, unknown> } | { error: string } {
   const data: Record<string, unknown> = {};
   for (const [key, kind] of Object.entries(spec)) {
     const value = body[key];
     if (value === undefined) continue;
     if (value === null) {
+      if (nonNull.includes(key)) return { error: `${key} cannot be null` };
       data[key] = kind === "strings" ? [] : null;
       continue;
     }
@@ -39,7 +43,7 @@ export function parseFields(
         data[key] = value;
         break;
       case "int":
-        if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+        if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > 2147483647) {
           return { error: `${key} must be a non-negative integer` };
         }
         data[key] = value;
@@ -49,7 +53,7 @@ export function parseFields(
         data[key] = value;
         break;
       case "date": {
-        const d = typeof value === "string" ? new Date(value) : null;
+        const d = typeof value === "string" && ISO_DATE.test(value) ? new Date(value) : null;
         if (!d || Number.isNaN(d.getTime())) return { error: `${key} must be an ISO date` };
         data[key] = d;
         break;

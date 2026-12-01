@@ -29,7 +29,7 @@ export const PLAYER_FIELDS = {
 } as const;
 
 export function parsePlayerBody(body: Record<string, unknown>, mode: "create" | "update") {
-  const r = parseFields(body, PLAYER_FIELDS);
+  const r = parseFields(body, PLAYER_FIELDS, ["nameEn", "isActive"]);
   if ("error" in r) return r;
   if (mode === "create" && !r.data.nameEn) return { error: "nameEn is required" };
   return r;

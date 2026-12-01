@@ -31,7 +31,7 @@ router.get("/media", asyncHandler(async (req, res) => {
 // POST /agent/media { url, playerSlug?, festivalSlug?, ... }
 router.post("/media", asyncHandler(async (req, res) => {
   const body = (req.body ?? {}) as Record<string, unknown>;
-  const m = parseFields(body, MEDIA_FIELDS);
+  const m = parseFields(body, MEDIA_FIELDS, ["url", "kind"]);
   if ("error" in m) {
     res.status(400).json({ error: m.error });
     return;
