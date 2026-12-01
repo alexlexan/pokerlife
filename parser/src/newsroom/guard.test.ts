@@ -14,6 +14,9 @@ describe("assertAgentCommand", () => {
     expect(() => assertAgentCommand("state set", {}, ["scout:pokernews"])).toThrow(/scout mark/);
     expect(() => assertAgentCommand("state set", {}, ["newsroom:data-desk-last"])).not.toThrow();
   });
+  it("refuses TG reading positions through state set", () => {
+    expect(() => assertAgentCommand("state set", {}, ["tg:somechannel"])).toThrow(/tg position/);
+  });
   it("refuses forging the digest's state keys", () => {
     expect(() => assertAgentCommand("state set", {}, ["newsroom:lessons-log"])).toThrow(/lessons add/);
     expect(() => assertAgentCommand("state set", {}, ["newsroom:last-run"])).toThrow();

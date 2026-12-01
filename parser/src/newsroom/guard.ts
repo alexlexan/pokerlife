@@ -13,6 +13,9 @@ export function assertAgentCommand(cmd: string, flags: Record<string, string | t
     || (cmd === "notion cleanup" && flags.yes === true)
     || (cmd === "tg position" && flags.set !== undefined);
   if (op) throw new Error(`"${cmd}" is an operator command: the owner runs it via \`npm run -s nr-admin -- ${cmd} …\``);
+  if (cmd === "state set" && (positional[0] ?? "").startsWith("tg:")) {
+    throw new Error("tg:* reading positions are set only by the operator: `nr-admin -- tg position <channel> --set N`");
+  }
   if (cmd === "state set" && (positional[0] ?? "").startsWith("scout:")) {
     throw new Error("scout:* keys are written only by `scout mark`");
   }
