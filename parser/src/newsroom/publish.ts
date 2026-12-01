@@ -42,14 +42,19 @@ export function buildPostPayload({ card, sections }: CardFull): Record<string, u
   };
 }
 
-export async function publishCard(repo: Pick<CardsRepo, "get" | "updateInternal">, api: Pick<AgentApi, "post">, id: string, agent: string) {
+export async function publishCard(repo: Pick<CardsRepo, "get" | "updateInternal">, api: Pick<AgentApi, "post">, id: string, agent: string, opts: { publish: boolean } = { publish: true }) {
   const full = await repo.get(id);
   try {
     nextStatus(full.card, "published");
   } catch {
     throw new Error(`card is ${full.card.status}; only translated/ready can be published`);
   }
-  const res = await api.post<{ slug: string; created: boolean }>("/agent/posts", buildPostPayload(full));
+  const payload = buildPostPayload(full); // incomplete cards fail in both modes
+  if (!opts.publish) {
+    if (full.card.status !== "ready") await repo.updateInternal(id, { status: "ready" }, agent, "hold: publish=false в newsroom/config.json");
+    return { held: true as const };
+  }
+  const res = await api.post<{ slug: string; created: boolean }>("/agent/posts", payload);
   await repo.updateInternal(id, { status: "published", postSlug: res.slug, reviewReason: null }, agent, res.created ? "опубликовано (новый пост)" : "опубликовано (обновление)");
   return res;
 }

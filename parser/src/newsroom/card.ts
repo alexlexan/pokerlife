@@ -119,12 +119,12 @@ export function cardPropsPatch(patch: CardProps): Record<string, unknown> {
 
 const TRANSITIONS: Record<Status, Status[]> = {
   draft: ["approved", "rejected", "review", "found"],
-  found: ["assigned", "rejected"],
-  assigned: ["written", "rejected"],
-  written: ["illustrated", "rejected"],
+  found: ["assigned", "rejected", "review"],
+  assigned: ["written", "rejected", "review"],
+  written: ["illustrated", "rejected", "review"],
   illustrated: ["translated", "rejected"],
   approved: ["translated", "rejected", "review"],
-  translated: ["published", "review", "rejected", "assigned", "written", "illustrated", "approved"],
+  translated: ["published", "ready", "review", "rejected", "assigned", "written", "illustrated", "approved"],
   ready: ["published", "review", "rejected", "assigned", "written", "illustrated", "approved"],
   published: ["ready", "rejected"],
   review: ["ready", "rejected", "approved", "found"],

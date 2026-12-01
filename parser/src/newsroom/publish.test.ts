@@ -68,3 +68,23 @@ describe("publishCard", () => {
     expect(repo.updateInternal).not.toHaveBeenCalled();
   });
 });
+
+describe("publishCard in hold mode", () => {
+  it("parks a translated card in ready and never calls the API", async () => {
+    const repo = { get: vi.fn(async () => web), updateInternal: vi.fn(async () => ({})) };
+    const api = { post: vi.fn() };
+    const res = await publishCard(repo as never, api as never, baseCard.id, "publisher-1", { publish: false });
+    expect(api.post).not.toHaveBeenCalled();
+    expect(repo.updateInternal).toHaveBeenCalledWith(baseCard.id, { status: "ready" }, "publisher-1", "hold: publish=false в newsroom/config.json");
+    expect(res).toEqual({ held: true });
+  });
+  it("still refuses a card that may not be published", async () => {
+    const repo = { get: vi.fn(async () => ({ ...web, card: { ...baseCard, status: "review" } })), updateInternal: vi.fn() };
+    await expect(publishCard(repo as never, { post: vi.fn() } as never, baseCard.id, "p", { publish: false })).rejects.toThrow("only translated/ready can be published");
+  });
+  it("still refuses an incomplete card", async () => {
+    const repo = { get: vi.fn(async () => ({ ...web, sections: { ...web.sections, en: null } })), updateInternal: vi.fn() };
+    await expect(publishCard(repo as never, { post: vi.fn() } as never, baseCard.id, "p", { publish: false })).rejects.toThrow("EN text is missing");
+    expect(repo.updateInternal).not.toHaveBeenCalled();
+  });
+});

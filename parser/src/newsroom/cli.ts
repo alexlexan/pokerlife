@@ -7,6 +7,7 @@ import { agentApiFromEnv } from "./agentApi";
 import { notionHttpFromEnv } from "./notion/http";
 import { cardsRepoFromEnv } from "./cards";
 import { publishCard } from "./publish";
+import { loadConfig } from "./config";
 import { setupNotion, cleanupNotion } from "./admin";
 import { buildDigest, writeDigest } from "./digest";
 import { uploadFromUrl, generateImage } from "./media";
@@ -24,6 +25,7 @@ cards publish <id> --agent NAME
 posts get|hide <slug>
 posts update <slug> --json '{...}'
 players index
+players get <slug>   (public profile with results)
 players upsert --json '{nameEn,...}'
 players update <slug> --json '{...}'
 players merge --keep SLUG --remove SLUG
@@ -41,6 +43,7 @@ media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-u
 media generate --prompt TEXT [--festival SLUG] [--tag T]
 media add --json '{url, sourceUrl?, credit?, kind?, playerSlug?, festivalSlug?, tags?}'
 recent [--hours N]
+config show
 state get|set <key> [--value V]
 notion setup
 notion cleanup [--dry-run] [--yes]
@@ -71,12 +74,15 @@ async function main() {
     case "cards claim": return repo().claim(pos(), need(flags, "agent"));
     case "cards create": return repo().create(readJsonInput(flags), need(flags, "agent"), need(flags, "note"));
     case "cards update": return repo().update(pos(), readJsonInput(flags), need(flags, "agent"), need(flags, "note"));
-    case "cards publish": return publishCard(repo(), api(), pos(), need(flags, "agent"));
+    case "cards publish": return publishCard(repo(), api(), pos(), need(flags, "agent"), { publish: loadConfig().publish });
 
     case "posts get": return api().get(`/agent/posts/${enc(pos())}`);
     case "posts update": return api().patch(`/agent/posts/${enc(pos())}`, readJsonInput(flags));
     case "posts hide": return api().patch(`/agent/posts/${enc(pos())}`, { published: false });
 
+    case "config show": return loadConfig();
+
+    case "players get": return api().get(`/players/${enc(pos())}`);
     case "players index": return api().get("/agent/players");
     case "players upsert": return api().post("/agent/players", readJsonInput(flags));
     case "players update": return api().patch(`/agent/players/${enc(pos())}`, readJsonInput(flags));
