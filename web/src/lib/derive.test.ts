@@ -101,6 +101,13 @@ describe("results", () => {
     result({ id: "c", date: "2026-02-01", prize: 50, position: 9 }),
     result({ id: "d", date: null, prize: 999 }),
   ];
+  const online = [...rs, result({ id: "o", date: "2026-11-20", prize: 99999, position: 1, online: true })];
+  it("ignores online results in stats", () => {
+    expect(earningsByYear(online)).toEqual(earningsByYear(rs));
+    expect(finalTables(online)).toBe(finalTables(rs));
+    expect(bestResult(online)?.id).toBe("b");
+    expect(bestResult([online[4]])).toBeNull();
+  });
   it("earningsByYear sums prizes per year ascending and skips undated", () => {
     expect(earningsByYear(rs)).toEqual([{ year: 2024, total: 100 }, { year: 2026, total: 1050 }]);
   });

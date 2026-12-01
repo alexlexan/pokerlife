@@ -43,6 +43,7 @@ export interface ResultInput {
   currency: string;
   date: Date | null;
   tournamentName: string;
+  online: boolean;
   seriesName: string | null;
   country: string | null;
   eventSlug: string | null;
@@ -56,6 +57,7 @@ const RESULT_FIELDS = {
   currency: "string",
   date: "date",
   tournamentName: "string",
+  online: "bool",
   seriesName: "string",
   country: "string",
   eventSlug: "string",
@@ -77,6 +79,7 @@ export function parseResults(raw: unknown): { results: ResultInput[] } | { error
       currency: d.currency ?? "USD",
       date: d.date ?? null,
       tournamentName: d.tournamentName,
+      online: d.online ?? false,
       seriesName: d.seriesName ?? null,
       country: d.country ?? null,
       eventSlug: d.eventSlug ?? null,
@@ -85,11 +88,11 @@ export function parseResults(raw: unknown): { results: ResultInput[] } | { error
   return { results };
 }
 
-/** Identity of a result without externalId: same day + same tournament + same place. */
-export function manualResultKey(r: { date: Date | null; tournamentName: string | null; position: number | null }): string {
+/** Identity of a result without externalId: same day + place + prize (rounded) + online flag. Names vary between sources. */
+export function manualResultKey(r: { date: Date | null; position: number | null; prize: number | null; online: boolean }): string {
   const day = r.date ? r.date.toISOString().slice(0, 10) : "";
-  const name = (r.tournamentName ?? "").toLowerCase().replace(/\s+/g, " ").trim();
-  return `${day}|${name}|${r.position ?? ""}`;
+  const prize = r.prize == null ? "" : Math.round(r.prize);
+  return `${day}|${r.position ?? ""}|${prize}|${r.online ? "online" : "live"}`;
 }
 
 type Names = { nameEn: string; nameRu: string | null; aliases: string[] };

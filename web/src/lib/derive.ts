@@ -109,7 +109,7 @@ export function slugGradient(slug: string): string {
 export function earningsByYear(results: PlayerResult[]): { year: number; total: number }[] {
   const byYear = new Map<number, number>();
   for (const r of results) {
-    if (!r.date) continue;
+    if (!r.date || r.online) continue;
     const year = new Date(r.date).getUTCFullYear();
     byYear.set(year, (byYear.get(year) ?? 0) + (r.prize ?? 0));
   }
@@ -117,11 +117,11 @@ export function earningsByYear(results: PlayerResult[]): { year: number; total: 
 }
 
 export function finalTables(results: PlayerResult[]): number {
-  return results.filter((r) => r.position != null && r.position >= 1 && r.position <= 9).length;
+  return results.filter((r) => !r.online && r.position != null && r.position >= 1 && r.position <= 9).length;
 }
 
 export function bestResult(results: PlayerResult[]): PlayerResult | null {
-  return results.reduce<PlayerResult | null>((best, r) => ((r.prize ?? 0) > (best?.prize ?? 0) ? r : best), null);
+  return results.reduce<PlayerResult | null>((best, r) => (!r.online && (r.prize ?? 0) > (best?.prize ?? 0) ? r : best), null);
 }
 
 // ── posts ────────────────────────────────────────────────

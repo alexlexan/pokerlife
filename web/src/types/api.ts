@@ -29,6 +29,7 @@ export interface PlayerResult {
   country: string | null;
   tournamentName: string | null;
   seriesName: string | null;
+  online?: boolean;
 }
 
 export interface Post {

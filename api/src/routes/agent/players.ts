@@ -91,7 +91,7 @@ router.post("/players/:slug/results", asyncHandler(async (req, res) => {
   const { created, updated } = await prisma.$transaction(async (tx) => {
     const manual = await tx.playerResult.findMany({
       where: { playerId: player.id, externalId: null },
-      select: { id: true, date: true, tournamentName: true, position: true },
+      select: { id: true, date: true, position: true, prize: true, online: true },
     });
     const ids = parsed.results.map((r) => r.externalId).filter((x): x is string => !!x);
     const known = await tx.playerResult.findMany({ where: { externalId: { in: ids } }, select: { externalId: true } });

@@ -31,7 +31,7 @@ router.get("/", asyncHandler(async (_req, res) => {
   });
   // «Игрок месяца» on the home page: prize sum of results dated this calendar month (UTC)
   const monthly = await prisma.playerResult.findMany({
-    where: { date: { gte: startOfMonthUTC() } },
+    where: { date: { gte: startOfMonthUTC() }, online: false },
     select: { playerId: true, prize: true },
   });
   const monthTotals = sumPrizesByPlayer(monthly);

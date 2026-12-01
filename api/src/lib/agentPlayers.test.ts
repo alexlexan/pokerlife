@@ -28,10 +28,14 @@ describe("parseResults", () => {
     ]);
     expect(r).toEqual({
       results: [
-        { externalId: "hm-1", source: "HENDONMOB", position: 1, prize: 481000, currency: "USD", date: new Date("2026-11-29"), tournamentName: "$25K PLO", seriesName: "Triton", country: null, eventSlug: null },
-        { externalId: null, source: "MANUAL", position: 3, prize: 1000, currency: "EUR", date: new Date("2026-01-02"), tournamentName: "Main", seriesName: null, country: null, eventSlug: null },
+        { externalId: "hm-1", source: "HENDONMOB", position: 1, prize: 481000, currency: "USD", date: new Date("2026-11-29"), tournamentName: "$25K PLO", online: false, seriesName: "Triton", country: null, eventSlug: null },
+        { externalId: null, source: "MANUAL", position: 3, prize: 1000, currency: "EUR", date: new Date("2026-01-02"), tournamentName: "Main", online: false, seriesName: null, country: null, eventSlug: null },
       ],
     });
+  });
+  it("accepts online flag", () => {
+    const r = parseResults([{ tournamentName: "X", online: true }]);
+    expect("results" in r && r.results[0].online).toBe(true);
   });
   it("requires tournamentName", () => {
     expect(parseResults([{ position: 1 }])).toEqual({ error: "results[0].tournamentName is required" });
@@ -42,10 +46,16 @@ describe("parseResults", () => {
 });
 
 describe("manualResultKey", () => {
-  it("matches the same result regardless of case and spacing", () => {
-    const a = manualResultKey({ date: new Date("2026-11-29T00:00:00Z"), tournamentName: "  $25K  PLO ", position: 1 });
-    const b = manualResultKey({ date: new Date("2026-11-29T18:00:00Z"), tournamentName: "$25k plo", position: 1 });
+  it("ignores tournament names and time of day", () => {
+    const a = manualResultKey({ date: new Date("2026-11-29T00:00:00Z"), position: 1, prize: 1000.4, online: false });
+    const b = manualResultKey({ date: new Date("2026-11-29T18:00:00Z"), position: 1, prize: 999.6, online: false });
     expect(a).toBe(b);
+  });
+  it("separates online from live", () => {
+    const d = new Date("2026-11-29");
+    expect(manualResultKey({ date: d, position: 1, prize: 5, online: true })).not.toBe(
+      manualResultKey({ date: d, position: 1, prize: 5, online: false }),
+    );
   });
 });
 
@@ -64,7 +74,7 @@ import { planResults, chooseFreeSlug, canReuseBySlug, mergeScalars, movePostsWhe
 
 const mk = (o: Partial<RI>): RI => ({
   externalId: null, source: "MANUAL", position: 1, prize: null, currency: "USD",
-  date: new Date("2026-01-01"), tournamentName: "Main", seriesName: null, country: null, eventSlug: null, ...o,
+  date: new Date("2026-01-01"), tournamentName: "Main", online: false, seriesName: null, country: null, eventSlug: null, ...o,
 });
 
 describe("planResults", () => {
@@ -82,6 +92,19 @@ describe("planResults", () => {
     const ops = planResults([mk({ externalId: "a" }), mk({ externalId: "a", prize: 5 })], [], new Set());
     expect(ops).toHaveLength(1);
     expect(ops[0].result.prize).toBe(5);
+  });
+  it("same date/place/prize with a differently spelled name collapses", () => {
+    expect(planResults([mk({ tournamentName: "A", prize: 100 }), mk({ tournamentName: "B", prize: 100 })], [], new Set())).toHaveLength(1);
+  });
+  it("adopts an existing row despite a different tournament name", () => {
+    const ops = planResults(
+      [mk({ externalId: "a", source: "HENDONMOB", tournamentName: "Other spelling", prize: 100 })],
+      [{ id: "m1", key: mrk(mk({ tournamentName: "Main", prize: 100 })) }], new Set(),
+    );
+    expect(ops.map((o) => o.kind)).toEqual(["updateById"]);
+  });
+  it("online and live rows with the same date/place/prize stay separate", () => {
+    expect(planResults([mk({ prize: 5 }), mk({ prize: 5, online: true })], [], new Set())).toHaveLength(2);
   });
   it("known externalId updates", () => {
     expect(planResults([mk({ externalId: "a" })], [], new Set(["a"]))[0].kind).toBe("updateByExternalId");

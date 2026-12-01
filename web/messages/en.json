@@ -75,7 +75,9 @@
     "posts": "Posts",
     "stats": "Stats",
     "noPosts": "No posts yet",
-    "noResults": "No results yet"
+    "noResults": "No results yet",
+    "online": "Online",
+    "onlineResults": "Online results"
   },
   "events": {
     "title": "Events",

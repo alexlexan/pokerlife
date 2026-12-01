@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import type { PlayerDetail, PlayerPost, Post } from "@/types/api";
+import type { PlayerDetail, PlayerPost, PlayerResult, Post } from "@/types/api";
 import { usePlayer, usePlayers } from "@/hooks/use-players";
 import { useStories } from "@/hooks/use-stories";
 import { useSeenStories } from "@/hooks/use-seen-stories";
@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 
 type Tab = "posts" | "results" | "stats";
 const RESULTS_PREVIEW = 10;
+const ONLINE_MAX = 50;
 
 /** Player post → feed Post shape, so the shared PostModal can open it. */
 function toPost(post: PlayerPost, player: PlayerDetail): Post {
@@ -51,7 +52,9 @@ export function PlayerView({ slug }: { slug: string }) {
   if (!player) return <div className={cn(PAGE, "py-16 text-center text-muted-foreground")}>{t("notFound")}</div>;
 
   const rank = rankByEarnings(players ?? []).findIndex((p) => p.slug === player.slug) + 1;
-  const results = [...player.results].sort((a, b) => (b.date ? Date.parse(b.date) : 0) - (a.date ? Date.parse(a.date) : 0));
+  const byDateDesc = (a: PlayerResult, b: PlayerResult) => (b.date ? Date.parse(b.date) : 0) - (a.date ? Date.parse(a.date) : 0);
+  const results = player.results.filter((r) => !r.online).sort(byDateDesc);
+  const onlineResults = player.results.filter((r) => r.online).sort(byDateDesc);
   const visibleResults = showAll ? results : results.slice(0, RESULTS_PREVIEW);
   const best = bestResult(player.results);
   const posts = player.posts.map((p) => toPost(p, player));
@@ -96,8 +99,9 @@ export function PlayerView({ slug }: { slug: string }) {
             <p className="py-16 text-center text-muted-foreground">{t("noPosts")}</p>
           ))}
 
-        {tab === "results" &&
-          (results.length ? (
+        {tab === "results" && (
+          <>
+          {results.length ? (
             <Tile className="mt-4">
               <div className="hidden grid-cols-[120px_1fr_70px_140px] gap-4 border-b border-ink/7 px-5 py-3 md:grid">
                 {(["date", "tournament", "place", "prize"] as const).map((k, i) => (
@@ -121,7 +125,21 @@ export function PlayerView({ slug }: { slug: string }) {
             </Tile>
           ) : (
             <p className="py-16 text-center text-muted-foreground">{t("noResults")}</p>
-          ))}
+          )}
+          {onlineResults.length > 0 && (
+            <details className="mt-6">
+              <summary className="cursor-pointer text-[13px] font-semibold text-brand">
+                {t("online")} ({onlineResults.length})
+              </summary>
+              <Tile className="mt-3">
+                {onlineResults.slice(0, ONLINE_MAX).map((r) => (
+                  <ResultRow key={r.id} result={r} locale={locale} />
+                ))}
+              </Tile>
+            </details>
+          )}
+          </>
+        )}
 
         {tab === "stats" && (
           <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_360px]">
@@ -137,7 +155,7 @@ export function PlayerView({ slug }: { slug: string }) {
                 value={best?.prize != null ? formatMoney(best.prize, best.currency ?? "USD", locale) : "—"}
                 sub={best?.tournamentName ?? undefined}
               />
-              <StatTile label={t("cashes")} value={String(player.results.length)} />
+              <StatTile label={t("cashes")} value={String(results.length)} />
               {player.titles != null ? (
                 <StatTile label={t("titles")} value={String(player.titles)} sub={t("finalsSub", { count: finalTables(player.results) })} />
               ) : (

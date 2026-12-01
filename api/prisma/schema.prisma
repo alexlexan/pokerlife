@@ -92,6 +92,8 @@ model PlayerResult {
   country        String?
   tournamentName String?
   seriesName     String?
+  /// Online result (kept apart from live stats)
+  online         Boolean   @default(false)
   /// Hendon Mob result id — lets agents append results without duplicates
   externalId     String?       @unique
   source         ResultSource  @default(MANUAL)
