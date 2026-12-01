@@ -76,3 +76,9 @@ export function parsePostBody(body: Record<string, unknown>, mode: "create" | "u
     tg: tgChannelId && tgMessageId ? { tgChannelId, tgMessageId } : null,
   };
 }
+
+/** Visibility after POST /agent/posts: a republish never re-shows a post the owner hid. */
+export function publishedOnUpsert(passed: boolean | undefined, existing: { published: boolean } | null): boolean {
+  if (passed !== undefined) return passed;
+  return existing ? existing.published : true;
+}

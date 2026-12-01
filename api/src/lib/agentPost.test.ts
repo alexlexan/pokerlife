@@ -1,6 +1,6 @@
 // api/src/lib/agentPost.test.ts
 import { describe, it, expect } from "vitest";
-import { parsePostBody } from "./agentPost";
+import { parsePostBody, publishedOnUpsert } from "./agentPost";
 
 describe("parsePostBody", () => {
   it("requires notionPageId on create", () => {
@@ -95,5 +95,17 @@ describe("parsePostBody URL lists", () => {
       error: 'sourceUrls must contain only http(s) URLs, got "javascript:alert(1)"',
     });
     expect("data" in parsePostBody({ mediaUrls: ["https://s3/x.jpg"], sourceUrls: [] }, "update")).toBe(true);
+  });
+});
+
+describe("publishedOnUpsert", () => {
+  it("new posts are published unless told otherwise", () => {
+    expect(publishedOnUpsert(undefined, null)).toBe(true);
+    expect(publishedOnUpsert(false, null)).toBe(false);
+  });
+  it("an existing post keeps its visibility unless published is passed", () => {
+    expect(publishedOnUpsert(undefined, { published: false })).toBe(false);
+    expect(publishedOnUpsert(undefined, { published: true })).toBe(true);
+    expect(publishedOnUpsert(true, { published: false })).toBe(true);
   });
 });

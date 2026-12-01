@@ -2,7 +2,7 @@
 import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
-import { parsePostBody, PostRefs } from "../../lib/agentPost";
+import { parsePostBody, PostRefs, publishedOnUpsert } from "../../lib/agentPost";
 import { postSlug } from "../../lib/slug";
 import { Prisma } from "../../generated/prisma/client";
 
@@ -87,10 +87,10 @@ router.post("/posts", asyncHandler(async (req, res) => {
 
     const tgSlug = tg ? `tg-${tg.tgChannelId}-${tg.tgMessageId}` : null;
     const existing =
-      (await tx.post.findFirst({ where: { notionPageId }, select: { id: true, slug: true, origin: true } })) ??
-      (tgSlug ? await tx.post.findUnique({ where: { slug: tgSlug }, select: { id: true, slug: true, origin: true } }) : null);
+      (await tx.post.findFirst({ where: { notionPageId }, select: { id: true, slug: true, origin: true, published: true } })) ??
+      (tgSlug ? await tx.post.findUnique({ where: { slug: tgSlug }, select: { id: true, slug: true, origin: true, published: true } }) : null);
 
-    const scalar = { ...data, published: (data.published as boolean | undefined) ?? true, ...relationData(resolved) };
+    const scalar = { ...data, published: publishedOnUpsert(data.published as boolean | undefined, existing), ...relationData(resolved) };
     if (existing) {
       if (data.origin !== undefined && data.origin !== existing.origin) return { error: "origin cannot be changed" };
       const post = await tx.post.update({ where: { id: existing.id }, data: scalar, select: { id: true, slug: true } });
