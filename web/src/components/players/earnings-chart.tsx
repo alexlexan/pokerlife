@@ -1,11 +1,11 @@
-import type { PlayerResult } from "@/types/api";
-import { earningsByYear, formatMoney } from "@/lib/derive";
+import { formatMoney } from "@/lib/derive";
 import { cn } from "@/lib/utils";
 
 const MAX_BAR = 138;
 
-export function EarningsChart({ results, locale, label }: { results: PlayerResult[]; locale: string; label: string }) {
-  const years = earningsByYear(results).slice(-6);
+/** Bars of the last 6 years; `years` = live winnings per year, ascending. */
+export function EarningsChart({ years: all, locale, label }: { years: { year: number; total: number }[]; locale: string; label: string }) {
+  const years = all.slice(-6);
   if (years.length === 0) return null;
   const max = Math.max(...years.map((y) => y.total), 1);
   const last = years[years.length - 1];

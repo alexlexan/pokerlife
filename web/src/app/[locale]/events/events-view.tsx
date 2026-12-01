@@ -22,7 +22,7 @@ export function EventsView() {
   const { data: finished } = useFestivals("FINISHED");
   const { data: ongoing } = useFestivals("ONGOING");
 
-  const list = tab === "FINISHED" ? [...(festivals ?? [])].reverse() : festivals ?? [];
+  const list = festivals ?? []; // the API lists past festivals newest first
   const groups = groupFestivalsByMonth(list, locale);
   const featured = tab === "UPCOMING" ? ongoing?.[0] : undefined;
 

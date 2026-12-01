@@ -2,10 +2,11 @@ import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
-import { EventStatus } from "../generated/prisma/client";
+import { EventStatus, Prisma } from "../generated/prisma/client";
 import { optionalAuth, AuthRequest } from "../middleware/auth";
 import { postInclude, toPostDto } from "./posts";
 import { festivalTotals, pickFields } from "../lib/aggregates";
+import { oneOf, parseCursor, parseLimit } from "../lib/paging";
 
 const router = Router();
 
@@ -17,13 +18,18 @@ const FESTIVAL_MANUAL_FIELDS = {
   playersLeft: "int",
 } as const;
 
-// GET /festivals?status=UPCOMING
+// GET /festivals?status=UPCOMING&limit=50 — past festivals newest first, the rest soonest first
 router.get("/", asyncHandler(async (req, res) => {
-  const { status } = req.query;
+  const status = oneOf(req.query.status, Object.values(EventStatus));
+  if (req.query.status !== undefined && !status) {
+    res.status(400).json({ error: "status must be one of " + Object.values(EventStatus).join(", ") });
+    return;
+  }
 
   const festivals = await prisma.festival.findMany({
-    where: status ? { status: status as EventStatus } : undefined,
-    orderBy: [{ status: "asc" }, { startDate: "asc" }],
+    where: status ? { status } : undefined,
+    orderBy: [{ status: "asc" }, { startDate: status === "FINISHED" ? "desc" : "asc" }, { id: "asc" }],
+    take: parseLimit(req.query.limit, 50, 100),
     include: {
       events: {
         orderBy: { startDate: "asc" },
@@ -47,7 +53,14 @@ router.get("/", asyncHandler(async (req, res) => {
   res.json(festivals.map((f) => ({ ...f, ...festivalTotals(f.events) })));
 }));
 
-// GET /festivals/:slug — festival with its full schedule, results of its events and its news
+/** Places per event inline on the festival page; the full table comes from …/events/:eventSlug/results. */
+const EVENT_RESULTS_PREVIEW = 20;
+const festivalResultInclude = {
+  player: { select: { slug: true, nameEn: true, nameRu: true, photoUrl: true, flagEmoji: true } },
+  event: { select: { slug: true } },
+} as const;
+
+// GET /festivals/:slug — festival with its full schedule, the top of each event's results and its news
 router.get("/:slug", optionalAuth, asyncHandler(async (req: AuthRequest, res: Response) => {
   const slug = req.params.slug as string;
   const festival = await prisma.festival.findUnique({
@@ -60,16 +73,24 @@ router.get("/:slug", optionalAuth, asyncHandler(async (req: AuthRequest, res: Re
   }
 
   const eventIds = festival.events.map((e) => e.id);
-  const [results, posts] = await Promise.all([
-    eventIds.length
+  // the first EVENT_RESULTS_PREVIEW rows of each event by place, picked in one query
+  const topIds = eventIds.length
+    ? await prisma.$queryRaw<{ id: string }[]>`
+        SELECT id FROM (
+          SELECT id, ROW_NUMBER() OVER (PARTITION BY "eventId" ORDER BY "position" ASC NULLS LAST, id ASC) AS n
+          FROM "PlayerResult" WHERE "eventId" IN (${Prisma.join(eventIds)})
+        ) ranked WHERE n <= ${EVENT_RESULTS_PREVIEW}`
+    : [];
+  const [results, counts, posts] = await Promise.all([
+    topIds.length
       ? prisma.playerResult.findMany({
-          where: { eventId: { in: eventIds } },
+          where: { id: { in: topIds.map((r) => r.id) } },
           orderBy: [{ position: { sort: "asc", nulls: "last" } }, { id: "asc" }],
-          include: {
-            player: { select: { slug: true, nameEn: true, nameRu: true, photoUrl: true, flagEmoji: true } },
-            event: { select: { slug: true } },
-          },
+          include: festivalResultInclude,
         })
+      : Promise.resolve([]),
+    eventIds.length
+      ? prisma.playerResult.groupBy({ by: ["eventId"], where: { eventId: { in: eventIds } }, _count: { _all: true } })
       : Promise.resolve([]),
     prisma.post.findMany({
       where: { festivalId: festival.id, published: true },
@@ -82,13 +103,36 @@ router.get("/:slug", optionalAuth, asyncHandler(async (req: AuthRequest, res: Re
   // Results come ordered by place; regroup by the schedule's event order (stable, so places stay sorted inside).
   const order = new Map(eventIds.map((id, i) => [id, i]));
   results.sort((a, b) => (order.get(a.eventId!) ?? 0) - (order.get(b.eventId!) ?? 0));
+  const totals = new Map(counts.map((c) => [c.eventId, c._count._all]));
 
   res.json({
     ...festival,
     ...festivalTotals(festival.events),
+    events: festival.events.map((e) => ({ ...e, resultsTotal: totals.get(e.id) ?? 0 })),
     results: results.map(({ event, ...r }) => ({ ...r, eventSlug: event?.slug ?? null })),
     posts: posts.map(toPostDto),
   });
+}));
+
+// GET /festivals/:slug/events/:eventSlug/results?cursor=<id>&limit=100 — an event's full table, by place
+router.get("/:slug/events/:eventSlug/results", asyncHandler(async (req, res) => {
+  const event = await prisma.event.findFirst({
+    where: { slug: req.params.eventSlug as string, festival: { slug: req.params.slug as string } },
+    select: { id: true },
+  });
+  if (!event) {
+    res.status(404).json({ error: "not_found" });
+    return;
+  }
+  const cursor = parseCursor(req.query.cursor);
+  const results = await prisma.playerResult.findMany({
+    where: { eventId: event.id },
+    orderBy: [{ position: { sort: "asc", nulls: "last" } }, { id: "asc" }],
+    take: parseLimit(req.query.limit, 100, 500),
+    ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+    include: festivalResultInclude,
+  });
+  res.json(results.map(({ event: ev, ...r }) => ({ ...r, eventSlug: ev?.slug ?? null })));
 }));
 
 // PATCH /festivals/:slug — manual design fields (internal)

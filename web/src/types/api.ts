@@ -13,6 +13,8 @@ export interface Player {
   twitchChannel: string | null;
   youtubeChannel: string | null;
   hendonmobId: string | null;
+  /** Place in the all-time live earnings ranking (GET /players; PlayerDetail: null without totalLive) */
+  rank?: number | null;
   // ── design fields pending API support (docs/superpowers/specs/2026-11-30-backend-gaps.md)
   monthEarnings?: number | null;
   followersCount?: number;
@@ -87,7 +89,15 @@ export interface PlayerPost {
 export interface PlayerDetail extends Player {
   bio: string | null;
   bioRu: string | null;
+  /** Only the last 2 years; older ones via GET /players/:slug/results */
   results: PlayerResult[];
+  /** All-time counts and stats (live results unless named online) */
+  resultsTotal?: number;
+  onlineResultsTotal?: number;
+  finalTablesTotal?: number;
+  bestResult?: PlayerResult | null;
+  /** Live winnings per year in USD, ascending */
+  earningsByYear?: { year: number; total: number }[];
   posts: PlayerPost[];
   postsCount?: number;
   streams: Array<{
@@ -137,6 +147,8 @@ export interface Festival {
 /** Event as listed inside a festival page (full schedule row). */
 export interface FestivalEvent extends TournamentEvent {
   nameRu: string | null;
+  /** All results of the event; `FestivalDetail.results` holds only its top 20 */
+  resultsTotal?: number;
   gameType: string | null;
   guarantee: number | null;
   flight: string | null;

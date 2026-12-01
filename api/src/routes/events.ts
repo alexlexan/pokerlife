@@ -2,32 +2,35 @@ import { Router } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { EventStatus } from "../generated/prisma/client";
-
-const VALID_EVENT_STATUSES = new Set(["UPCOMING", "ONGOING", "FINISHED"]);
+import { oneOf, parseLimit } from "../lib/paging";
 
 const router = Router();
 
-// GET /events?status=UPCOMING
+// GET /events?status=UPCOMING&limit=50 — events with their top 3
 router.get("/", asyncHandler(async (req, res) => {
-  const { status } = req.query;
+  const status = oneOf(req.query.status, Object.values(EventStatus));
+  if (req.query.status !== undefined && !status) {
+    res.status(400).json({ error: "status must be one of " + Object.values(EventStatus).join(", ") });
+    return;
+  }
 
   const events = await prisma.event.findMany({
-    where: status && VALID_EVENT_STATUSES.has(status as string)
-      ? { status: status as EventStatus }
-      : undefined,
-    orderBy: [{ status: "asc" }, { startDate: "desc" }],
-    include: {
-      results: {
-        take: 3,
-        orderBy: { position: "asc" },
-        include: {
-          player: { select: { slug: true, nameEn: true, nameRu: true, photoUrl: true } },
-        },
-      },
-    },
+    where: status ? { status } : undefined,
+    orderBy: [{ status: "asc" }, { startDate: "desc" }, { id: "asc" }],
+    take: parseLimit(req.query.limit, 50, 100),
   });
+  // podiums of all listed events in one query (no per-event subquery)
+  const podium = events.length
+    ? await prisma.playerResult.findMany({
+        where: { eventId: { in: events.map((e) => e.id) }, position: { gte: 1, lte: 3 } },
+        orderBy: [{ position: "asc" }, { id: "asc" }],
+        include: { player: { select: { slug: true, nameEn: true, nameRu: true, photoUrl: true } } },
+      })
+    : [];
+  const byEvent = new Map<string, typeof podium>();
+  for (const r of podium) byEvent.set(r.eventId!, [...(byEvent.get(r.eventId!) ?? []), r]);
 
-  res.json(events);
+  res.json(events.map((e) => ({ ...e, results: (byEvent.get(e.id) ?? []).slice(0, 3) })));
 }));
 
 // GET /events/:slug

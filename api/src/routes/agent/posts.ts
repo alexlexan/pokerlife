@@ -188,13 +188,15 @@ router.get("/posts/:slug", asyncHandler(async (req, res) => {
   });
 }));
 
-// GET /agent/recent?hours=72 — compact list of published posts for duplicate checks
+// GET /agent/recent?hours=72 — compact list of published posts for duplicate checks (newest RECENT_MAX)
+const RECENT_MAX = 300;
 router.get("/recent", asyncHandler(async (req, res) => {
   const hours = Math.max(1, Math.min(parseInt(String(req.query.hours ?? "72"), 10) || 72, 24 * 30));
   const since = new Date(Date.now() - hours * 3600_000);
   const posts = await prisma.post.findMany({
     where: { published: true, createdAt: { gte: since } },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: RECENT_MAX,
     select: {
       slug: true, origin: true, title: true, text: true, sourceUrls: true, createdAt: true,
       players: { select: { player: { select: { slug: true } } } },

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { PlayerDetail, PlayerPost, PlayerResult, Post } from "@/types/api";
-import { usePlayer, usePlayers } from "@/hooks/use-players";
+import { usePlayer, usePlayerResults } from "@/hooks/use-players";
 import { useStories } from "@/hooks/use-stories";
 import { useSeenStories } from "@/hooks/use-seen-stories";
 import { Tile } from "@/components/ui/tile";
@@ -16,7 +16,7 @@ import { EarningsChart } from "@/components/players/earnings-chart";
 import { StoryRail } from "@/components/stories/story-rail";
 import { StoryViewer } from "@/components/stories/story-viewer";
 import { PostModal } from "@/components/feed/post-modal";
-import { bestResult, finalTables, formatMoney, rankByEarnings } from "@/lib/derive";
+import { bestResult, earningsByYear, finalTables, formatMoney } from "@/lib/derive";
 import { groupStories, type StoryGroup } from "@/lib/stories";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -39,11 +39,9 @@ export function PlayerView({ slug }: { slug: string }) {
   const locale = useLocale();
   const t = useTranslations("players");
   const { data: player, isLoading } = usePlayer(slug);
-  const { data: players } = usePlayers();
   const { data: stories } = useStories({ player: slug });
   const { seen, markSeen } = useSeenStories();
   const [tab, setTab] = useState<Tab>("posts");
-  const [showAll, setShowAll] = useState(false);
   const [openPost, setOpenPost] = useState<number | null>(null);
   const [viewer, setViewer] = useState<{ groups: StoryGroup[]; start: number } | null>(null);
   const groups = useMemo(() => groupStories(stories ?? [], seen), [stories, seen]);
@@ -51,12 +49,15 @@ export function PlayerView({ slug }: { slug: string }) {
   if (isLoading) return <ProfileSkeleton />;
   if (!player) return <div className={cn(PAGE, "py-16 text-center text-muted-foreground")}>{t("notFound")}</div>;
 
-  const rank = rankByEarnings(players ?? []).findIndex((p) => p.slug === player.slug) + 1;
+  const rank = player.rank ?? 0;
   const byDateDesc = (a: PlayerResult, b: PlayerResult) => (b.date ? Date.parse(b.date) : 0) - (a.date ? Date.parse(a.date) : 0);
+  // `player.results` covers the last 2 years; counts and stats come all-time from the API
   const results = player.results.filter((r) => !r.online).sort(byDateDesc);
   const onlineResults = player.results.filter((r) => r.online).sort(byDateDesc);
-  const visibleResults = showAll ? results : results.slice(0, RESULTS_PREVIEW);
-  const best = bestResult(player.results);
+  const resultsTotal = player.resultsTotal ?? results.length;
+  const onlineTotal = player.onlineResultsTotal ?? onlineResults.length;
+  const finals = player.finalTablesTotal ?? finalTables(player.results);
+  const best = player.bestResult !== undefined ? player.bestResult : bestResult(player.results);
   const posts = player.posts.map((p) => toPost(p, player));
   const latestGroup = groups[0];
 
@@ -82,7 +83,7 @@ export function PlayerView({ slug }: { slug: string }) {
         onChange={setTab}
         items={[
           { value: "posts", label: t("posts"), count: player.postsCount ?? player.posts.length },
-          { value: "results", label: t("results"), count: results.length },
+          { value: "results", label: t("results"), count: resultsTotal },
           { value: "stats", label: t("stats") },
         ]}
       />
@@ -101,7 +102,7 @@ export function PlayerView({ slug }: { slug: string }) {
 
         {tab === "results" && (
           <>
-          {results.length ? (
+          {resultsTotal ? (
             <Tile className="mt-4">
               <div className="hidden grid-cols-[120px_1fr_70px_140px] gap-4 border-b border-ink/7 px-5 py-3 md:grid">
                 {(["date", "tournament", "place", "prize"] as const).map((k, i) => (
@@ -110,31 +111,18 @@ export function PlayerView({ slug }: { slug: string }) {
                   </span>
                 ))}
               </div>
-              {visibleResults.map((r) => (
-                <ResultRow key={r.id} result={r} locale={locale} />
-              ))}
-              {results.length > RESULTS_PREVIEW && !showAll && (
-                <button
-                  type="button"
-                  onClick={() => setShowAll(true)}
-                  className="w-full cursor-pointer py-4 text-center text-[13px] font-semibold text-brand"
-                >
-                  {t("showAll", { count: results.length })}
-                </button>
-              )}
+              <ResultHistory slug={player.slug} online={false} initial={results} total={resultsTotal} preview={RESULTS_PREVIEW} locale={locale} />
             </Tile>
           ) : (
             <p className="py-16 text-center text-muted-foreground">{t("noResults")}</p>
           )}
-          {onlineResults.length > 0 && (
+          {onlineTotal > 0 && (
             <details className="mt-6">
               <summary className="cursor-pointer text-[13px] font-semibold text-brand">
-                {t("online")} ({onlineResults.length})
+                {t("online")} ({onlineTotal})
               </summary>
               <Tile className="mt-3">
-                {onlineResults.slice(0, ONLINE_MAX).map((r) => (
-                  <ResultRow key={r.id} result={r} locale={locale} />
-                ))}
+                <ResultHistory slug={player.slug} online initial={onlineResults} total={onlineTotal} preview={ONLINE_MAX} locale={locale} />
               </Tile>
             </details>
           )}
@@ -155,16 +143,16 @@ export function PlayerView({ slug }: { slug: string }) {
                 value={best?.prize != null ? formatMoney(best.prize, best.currency ?? "USD", locale) : "—"}
                 sub={best?.tournamentName ?? undefined}
               />
-              <StatTile label={t("cashes")} value={String(results.length)} />
+              <StatTile label={t("cashes")} value={String(resultsTotal)} />
               {player.titles != null ? (
-                <StatTile label={t("titles")} value={String(player.titles)} sub={t("finalsSub", { count: finalTables(player.results) })} />
+                <StatTile label={t("titles")} value={String(player.titles)} sub={t("finalsSub", { count: finals })} />
               ) : (
-                <StatTile label={t("finals")} value={String(finalTables(player.results))} />
+                <StatTile label={t("finals")} value={String(finals)} />
               )}
             </div>
-            {results.length > 0 && (
+            {resultsTotal > 0 && (
               <Tile className="p-5">
-                <EarningsChart results={player.results} locale={locale} label={t("byYear")} />
+                <EarningsChart years={player.earningsByYear ?? earningsByYear(player.results)} locale={locale} label={t("byYear")} />
               </Tile>
             )}
           </div>
@@ -184,6 +172,40 @@ export function PlayerView({ slug }: { slug: string }) {
         <StoryViewer groups={viewer.groups} startGroup={viewer.start} onSeen={markSeen} onClose={() => setViewer(null)} />
       )}
     </div>
+  );
+}
+
+/**
+ * Result rows: the first `preview` of the profile's recent results, then «Show all (N)» loads the whole
+ * history from the API page by page (only when the profile does not already hold all of it).
+ */
+function ResultHistory({
+  slug, online, initial, total, preview, locale,
+}: { slug: string; online: boolean; initial: PlayerResult[]; total: number; preview: number; locale: string }) {
+  const t = useTranslations("players");
+  const [expanded, setExpanded] = useState(false);
+  const fetchAll = expanded && total > initial.length;
+  const history = usePlayerResults(slug, online, fetchAll);
+  const rows = fetchAll && history.data ? history.data.pages.flat() : initial;
+  const shown = expanded ? rows : rows.slice(0, preview);
+  const more = "w-full cursor-pointer py-4 text-center text-[13px] font-semibold text-brand disabled:opacity-60";
+
+  return (
+    <>
+      {shown.map((r) => (
+        <ResultRow key={r.id} result={r} locale={locale} />
+      ))}
+      {!expanded && total > shown.length && (
+        <button type="button" onClick={() => setExpanded(true)} className={more}>
+          {t("showAll", { count: total })}
+        </button>
+      )}
+      {fetchAll && history.hasNextPage && (
+        <button type="button" onClick={() => history.fetchNextPage()} disabled={history.isFetchingNextPage} className={more}>
+          {t("showMore")}
+        </button>
+      )}
+    </>
   );
 }
 

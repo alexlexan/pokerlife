@@ -15,6 +15,7 @@ import { UnderlineTabs } from "@/components/ui/underline-tabs";
 import { Countdown } from "@/components/events/countdown";
 import { PostCard } from "@/components/feed/post-card";
 import { PostModal } from "@/components/feed/post-modal";
+import { useEventResults } from "@/hooks/use-festivals";
 import {
   eventBaseName, eventFlight, formatCount, formatDateRange, formatEventTime, formatMoney, groupEventsByDay, groupResultsByEvent, mainEventIds,
   slugGradient, utcOffsetLabel,
@@ -62,7 +63,7 @@ export function FestivalView({ festival }: { festival: FestivalDetail }) {
       [t("tournaments"), festival.events.length ? String(festival.events.length) : "", false],
       [t("buyIns"), buyInRange, false],
       [t("entries"), festival.entries != null ? formatCount(festival.entries, locale) : "", false],
-      [t("prizePool"), festival.prizePool != null ? formatMoney(festival.prizePool, currency, locale, true) : "", true],
+      [t("prizePool"), festival.prizePool != null ? formatMoney(festival.prizePool, "USD", locale, true) : "", true],
     ] as [string, string, boolean][]
   ).filter(([, value]) => value);
 
@@ -357,15 +358,25 @@ function Results({ festival, locale, tz }: { festival: FestivalDetail; locale: s
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
       {groups.map(({ eventId, items }) => (
-        <ResultCard key={eventId} event={byId.get(eventId)!} items={items} locale={locale} tz={tz} />
+        <ResultCard key={eventId} festivalSlug={festival.slug} event={byId.get(eventId)!} items={items} locale={locale} tz={tz} />
       ))}
     </div>
   );
 }
 
-function ResultCard({ event, items, locale, tz }: { event: FestivalEvent; items: FestivalResult[]; locale: string; tz: string }) {
+function ResultCard({
+  festivalSlug, event, items, locale, tz,
+}: { festivalSlug: string; event: FestivalEvent; items: FestivalResult[]; locale: string; tz: string }) {
   const t = useTranslations("events");
+  const tp = useTranslations("players");
   const cur = event.currency ?? "USD";
+  // `items` is the event's top 20; «Show all» loads the full table page by page
+  const [expanded, setExpanded] = useState(false);
+  const total = event.resultsTotal ?? items.length;
+  const fetchAll = expanded && total > items.length;
+  const full = useEventResults(festivalSlug, event.slug, fetchAll);
+  const rows = fetchAll && full.data ? full.data.pages.flat() : items;
+  const more = "w-full cursor-pointer border-t border-ink/7 py-3.5 text-center text-[13px] font-semibold text-brand disabled:opacity-60";
   const eyebrow = [shortDate(event.startDate, tz, locale), event.gameType, event.buyIn != null && formatMoney(event.buyIn, cur, locale, event.buyIn >= 10000)]
     .filter(Boolean)
     .join(" · ");
@@ -385,7 +396,7 @@ function ResultCard({ event, items, locale, tz }: { event: FestivalEvent; items:
         )}
       </div>
       <ul>
-        {items.map((r) => {
+        {rows.map((r) => {
           const top = r.position != null && r.position <= 3;
           return (
             <li key={r.id} className="border-t border-ink/7">
@@ -412,6 +423,16 @@ function ResultCard({ event, items, locale, tz }: { event: FestivalEvent; items:
           );
         })}
       </ul>
+      {!expanded && total > items.length && (
+        <button type="button" onClick={() => setExpanded(true)} className={more}>
+          {t("showAllResults", { count: total })}
+        </button>
+      )}
+      {fetchAll && full.hasNextPage && (
+        <button type="button" onClick={() => full.fetchNextPage()} disabled={full.isFetchingNextPage} className={more}>
+          {tp("showMore")}
+        </button>
+      )}
     </Tile>
   );
 }

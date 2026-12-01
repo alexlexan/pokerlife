@@ -2,40 +2,64 @@ import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
-import { pickFields, startOfMonthUTC, sumPrizesByPlayer } from "../lib/aggregates";
+import { pickFields, startOfMonthUTC } from "../lib/aggregates";
+import { parseCursor, parseLimit } from "../lib/paging";
+import { Prisma } from "../generated/prisma/client";
 
 const router = Router();
 
-// GET /players
-router.get("/", asyncHandler(async (_req, res) => {
+const PLAYER_LIST_SELECT = {
+  id: true,
+  slug: true,
+  nameEn: true,
+  nameRu: true,
+  country: true,
+  flagEmoji: true,
+  photoUrl: true,
+  totalLive: true,
+  totalOnline: true,
+  bestCash: true,
+  hendonmobId: true,
+  tgChannel: true,
+  twitchChannel: true,
+  youtubeChannel: true,
+  city: true,
+  titles: true,
+} as const;
+
+// GET /players?limit=60&cursor=<id>&q= — by live earnings, paged; `q` searches the names
+router.get("/", asyncHandler(async (req, res) => {
+  const take = parseLimit(req.query.limit, 60, 200);
+  const cursor = parseCursor(req.query.cursor);
+  const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
   const players = await prisma.player.findMany({
-    orderBy: { totalLive: "desc" },
-    select: {
-      id: true,
-      slug: true,
-      nameEn: true,
-      nameRu: true,
-      country: true,
-      flagEmoji: true,
-      photoUrl: true,
-      totalLive: true,
-      totalOnline: true,
-      bestCash: true,
-      hendonmobId: true,
-      tgChannel: true,
-      twitchChannel: true,
-      youtubeChannel: true,
-      city: true,
-      titles: true,
-    },
+    where: q
+      ? { OR: [{ nameEn: { contains: q, mode: "insensitive" } }, { nameRu: { contains: q, mode: "insensitive" } }] }
+      : undefined,
+    orderBy: [{ totalLive: { sort: "desc", nulls: "last" } }, { id: "asc" }],
+    take,
+    ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+    select: PLAYER_LIST_SELECT,
   });
-  // «Игрок месяца» on the home page: prize sum of results dated this calendar month (UTC)
-  const monthly = await prisma.playerResult.findMany({
-    where: { date: { gte: startOfMonthUTC() }, online: false },
-    select: { playerId: true, prize: true },
-  });
-  const monthTotals = sumPrizesByPlayer(monthly);
-  res.json(players.map((p) => ({ ...p, monthEarnings: monthTotals.get(p.id) ?? null })));
+  // «Игрок месяца» on the home page: USD sum of this calendar month's (UTC) live results, for this page's players
+  const ids = players.map((p) => p.id);
+  const monthly = ids.length
+    ? await prisma.playerResult.groupBy({
+        by: ["playerId"],
+        where: { playerId: { in: ids }, date: { gte: startOfMonthUTC() }, online: false },
+        _sum: { prizeUsd: true },
+      })
+    : [];
+  const monthTotals = new Map(monthly.map((m) => [m.playerId, m._sum.prizeUsd ?? 0]));
+  // place in the all-time live earnings ranking (also for search hits, which are not a ranked page)
+  const ranks = ids.length
+    ? await prisma.$queryRaw<{ id: string; rank: number }[]>`
+        SELECT id, rank::int AS rank FROM (
+          SELECT id, RANK() OVER (ORDER BY "totalLive" DESC NULLS LAST) AS rank FROM "Player"
+        ) r WHERE id IN (${Prisma.join(ids)})`
+    : [];
+  const rankOf = new Map(ranks.map((r) => [r.id, r.rank]));
+  res.json(players.map((p) => ({ ...p, monthEarnings: monthTotals.get(p.id) ?? null, rank: rankOf.get(p.id) ?? null })));
 }));
 
 // GET /players/tg-channels — list players with a TG channel (internal)
@@ -56,12 +80,20 @@ router.get("/media-channels", requireSyncSecret, asyncHandler(async (_req, res) 
   res.json(sources.map((s) => ({ username: s.tgChannel!, mediaSourceSlug: s.slug })));
 }));
 
-// GET /players/:slug
+/** Results shown inline on the profile; older ones come from GET /players/:slug/results. */
+const RESULTS_YEARS = 2;
+
+// GET /players/:slug — profile with the last 2 years of results and all-time result stats
 router.get("/:slug", asyncHandler(async (req, res) => {
+  const since = new Date();
+  since.setUTCFullYear(since.getUTCFullYear() - RESULTS_YEARS);
   const player = await prisma.player.findUnique({
     where: { slug: req.params.slug as string },
     include: {
-      results: { orderBy: { date: "desc" } },
+      results: {
+        where: { OR: [{ date: { gte: since } }, { date: null }] },
+        orderBy: [{ date: { sort: "desc", nulls: "last" } }, { id: "desc" }],
+      },
       streams: true,
       _count: { select: { subscriptions: true } },
     },
@@ -72,14 +104,28 @@ router.get("/:slug", asyncHandler(async (req, res) => {
   }
   // only posts where the player is the main person; a mere mention does not put a post on their page
   const postWhere = { published: true, playerId: player.id };
-  const [posts, postsCount] = await Promise.all([
+  const live = { playerId: player.id, online: false };
+  const [posts, postsCount, resultsTotal, onlineResultsTotal, finalTablesTotal, bestResult, byYear, above] = await Promise.all([
     prisma.post.findMany({
       where: postWhere,
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: 30,
       select: { id: true, slug: true, category: true, title: true, titleEn: true, text: true, textEn: true, mediaUrls: true, createdAt: true, _count: { select: { likes: true } } },
     }),
     prisma.post.count({ where: postWhere }),
+    prisma.playerResult.count({ where: live }),
+    prisma.playerResult.count({ where: { playerId: player.id, online: true } }),
+    prisma.playerResult.count({ where: { ...live, position: { gte: 1, lte: 9 } } }),
+    prisma.playerResult.findFirst({
+      where: { ...live, prizeUsd: { gt: 0 } },
+      orderBy: [{ prizeUsd: "desc" }, { id: "asc" }],
+    }),
+    prisma.$queryRaw<{ year: number; total: number }[]>`
+      SELECT EXTRACT(YEAR FROM "date")::int AS year, COALESCE(SUM("prizeUsd"), 0)::float8 AS total
+      FROM "PlayerResult"
+      WHERE "playerId" = ${player.id} AND "online" = false AND "date" IS NOT NULL
+      GROUP BY 1 ORDER BY 1`,
+    player.totalLive != null ? prisma.player.count({ where: { totalLive: { gt: player.totalLive } } }) : Promise.resolve(null),
   ]);
   const { _count, ...rest } = player;
   res.json({
@@ -87,7 +133,31 @@ router.get("/:slug", asyncHandler(async (req, res) => {
     followersCount: _count.subscriptions,
     postsCount,
     posts: posts.map(({ _count: c, ...post }) => ({ ...post, likeCount: c.likes })),
+    // all-time, while `results` holds only the last RESULTS_YEARS years
+    resultsTotal,
+    onlineResultsTotal,
+    finalTablesTotal,
+    bestResult,
+    earningsByYear: byYear,
+    rank: above == null ? null : above + 1,
   });
+}));
+
+// GET /players/:slug/results?online=false&cursor=<id>&limit=100 — full result history, newest first
+router.get("/:slug/results", asyncHandler(async (req, res) => {
+  const player = await prisma.player.findUnique({ where: { slug: req.params.slug as string }, select: { id: true } });
+  if (!player) {
+    res.status(404).json({ error: "Player not found" });
+    return;
+  }
+  const cursor = parseCursor(req.query.cursor);
+  const results = await prisma.playerResult.findMany({
+    where: { playerId: player.id, online: req.query.online === "true" },
+    orderBy: [{ date: { sort: "desc", nulls: "last" } }, { id: "desc" }],
+    take: parseLimit(req.query.limit, 100, 500),
+    ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+  });
+  res.json(results);
 }));
 
 // PATCH /players/:slug — manual fields not covered by the HendonMob scraper (internal)

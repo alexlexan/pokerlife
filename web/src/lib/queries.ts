@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
-import type { Festival, Player, PlayerDetail, Post, Story, Stream } from "@/types/api";
+import type { Festival, FestivalResult, Player, PlayerDetail, PlayerResult, Post, Story, Stream } from "@/types/api";
 
 /**
  * Query definitions shared by the client hooks and the server prefetch in pages.
@@ -14,6 +14,56 @@ export const playersQuery = (init?: RequestInit) =>
   queryOptions({
     queryKey: ["players"],
     queryFn: () => apiFetch<Player[]>("/players", init),
+    staleTime: 5 * 60 * 1000,
+  });
+
+/** Page size of GET /players (its default, so `playersQuery` is exactly the first page). */
+export const PLAYERS_PAGE = 60;
+
+/** Players list by earnings, page by page; `q` searches the names on the server. */
+export const playersPagesQuery = (q: string) =>
+  infiniteQueryOptions({
+    queryKey: ["players", "pages", q],
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams({ limit: String(PLAYERS_PAGE) });
+      if (q) params.set("q", q);
+      if (pageParam) params.set("cursor", pageParam);
+      return apiFetch<Player[]>(`/players?${params}`);
+    },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => (lastPage.length === PLAYERS_PAGE ? lastPage[lastPage.length - 1].id : undefined),
+    staleTime: 5 * 60 * 1000,
+  });
+
+const RESULTS_PAGE = 100;
+
+/** A player's whole result history (the profile itself carries only the last 2 years). */
+export const playerResultsQuery = (slug: string, online = false) =>
+  infiniteQueryOptions({
+    queryKey: ["player", slug, "results", online],
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams({ limit: String(RESULTS_PAGE), online: String(online) });
+      if (pageParam) params.set("cursor", pageParam);
+      return apiFetch<PlayerResult[]>(`/players/${slug}/results?${params}`);
+    },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => (lastPage.length === RESULTS_PAGE ? lastPage[lastPage.length - 1].id : undefined),
+    staleTime: 5 * 60 * 1000,
+  });
+
+/** One festival event's full results table (the festival page carries its top 20). */
+export const eventResultsQuery = (festivalSlug: string, eventSlug: string) =>
+  infiniteQueryOptions({
+    queryKey: ["festival", festivalSlug, "results", eventSlug],
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams({ limit: String(RESULTS_PAGE) });
+      if (pageParam) params.set("cursor", pageParam);
+      return apiFetch<FestivalResult[]>(
+        `/festivals/${encodeURIComponent(festivalSlug)}/events/${encodeURIComponent(eventSlug)}/results?${params}`,
+      );
+    },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => (lastPage.length === RESULTS_PAGE ? lastPage[lastPage.length - 1].id : undefined),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -54,7 +104,8 @@ export interface PostsFilters {
   favorites?: boolean;
 }
 
-const POSTS_PAGE = 50;
+// 18 = full rows in the 2- and 3-column grids; small enough for a fast first HTML.
+const POSTS_PAGE = 18;
 
 /**
  * Feed pages. The key carries the auth state: a guest page (what the server renders) has no

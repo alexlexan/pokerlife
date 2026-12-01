@@ -22,7 +22,7 @@ export function FeaturedFestival({ festival, locale }: { festival: Festival; loc
   const stats: [string, string, boolean][] = hasLiveStats
     ? [
         [t("entries"), festival.entries != null ? formatCount(festival.entries, locale) : "—", false],
-        [t("prizePool"), festival.prizePool != null ? formatMoney(festival.prizePool, buyIn?.currency ?? "USD", locale, true) : "—", true],
+        [t("prizePool"), festival.prizePool != null ? formatMoney(festival.prizePool, "USD", locale, true) : "—", true],
         [t("playersLeft"), festival.playersLeft != null ? String(festival.playersLeft) : "—", false],
       ]
     : [

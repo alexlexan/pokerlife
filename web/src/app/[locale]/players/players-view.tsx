@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { usePlayers } from "@/hooks/use-players";
+import { usePlayersPages } from "@/hooks/use-players";
 import { useStreams } from "@/hooks/use-streams";
 import { PlayerTile } from "@/components/players/player-tile";
 import { PageHeading } from "@/components/ui/page-heading";
@@ -17,12 +17,14 @@ type Tab = "all" | "live";
 export function PlayersView() {
   const t = useTranslations("players");
   const locale = useLocale();
-  const { data: players, isLoading } = usePlayers();
   const { data: streams } = useStreams();
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<Tab>("all");
+  // the list is paged on the server, so a search asks the server (loaded tiles still filter instantly below)
+  const serverQuery = useDeferredValue(search.trim());
+  const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = usePlayersPages(serverQuery);
 
-  const ranked = useMemo(() => rankByEarnings(players ?? []), [players]);
+  const ranked = useMemo(() => rankByEarnings(data?.pages.flat() ?? []), [data]);
   const live = useMemo(() => livePlayerSlugs(streams ?? []), [streams]);
   const query = search.trim().toLowerCase();
   const visible = ranked.filter((p) => {
@@ -30,6 +32,20 @@ export function PlayersView() {
     if (!query) return true;
     return [p.nameEn, p.nameRu ?? ""].some((n) => n.toLowerCase().includes(query));
   });
+
+  const sentinel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && hasNextPage && !isFetchingNextPage) fetchNextPage();
+      },
+      { rootMargin: "600px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
     <div className={cn(PAGE, "pb-16")}>
@@ -58,13 +74,18 @@ export function PlayersView() {
               <PlayerTile
                 key={p.id}
                 player={p}
-                rank={ranked.indexOf(p) + 1}
+                rank={p.rank ?? ranked.indexOf(p) + 1}
                 live={live.has(p.slug)}
                 locale={locale}
                 liveLabel={t("live")}
               />
             ))}
+        {isFetchingNextPage &&
+          Array.from({ length: 4 }).map((_, i) => (
+            <div key={`more-${i}`} className="aspect-[3/4] animate-pulse rounded-[22px] bg-surface-2" />
+          ))}
       </div>
+      <div ref={sentinel} className="h-px" />
 
       {!isLoading && visible.length === 0 && (
         <p className="py-16 text-center text-muted-foreground">{t("empty")}</p>
