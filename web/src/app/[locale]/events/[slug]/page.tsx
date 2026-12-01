@@ -1,7 +1,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { FestivalDetail } from "@/types/api";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ApiError, apiFetchWithError } from "@/lib/api";
@@ -31,6 +31,11 @@ function describe(f: FestivalDetail, locale: Locale) {
   return { name, place, details: [dates, place, gtd && `GTD ${gtd}`].filter(Boolean).join(", ") };
 }
 
+// No paths at build time: each one is rendered on first visit, then served from cache (ISR).
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale: l, slug } = await params;
   const locale = l as Locale;
@@ -55,6 +60,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function FestivalPage({ params }: Params) {
   const { locale: l, slug } = await params;
+  setRequestLocale(l);
   const locale = l as Locale;
   const f = await getFestival(slug);
   if (f === null) notFound();

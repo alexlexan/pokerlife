@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/seo/json-ld";
 import { makeQueryClient } from "@/lib/query-client";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -62,6 +62,7 @@ function festivalEvent(f: Festival, locale: Locale, pageUrl: string) {
 
 export default async function EventsPage({ params }: Props) {
   const locale = (await params).locale as Locale;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "nav" });
   const qc = makeQueryClient();
   // Same three lists the view reads: the active tab (UPCOMING by default), the tab counts and the featured one.

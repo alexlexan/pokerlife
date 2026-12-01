@@ -1,7 +1,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChevronLeft } from "lucide-react";
 import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
@@ -49,6 +49,11 @@ function describe(post: Post, locale: Locale) {
   };
 }
 
+// No paths at build time: each one is rendered on first visit, then served from cache (ISR).
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale: l, slug } = await params;
   const locale = l as Locale;
@@ -84,6 +89,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function PostPage({ params }: Params) {
   const { locale: l, slug } = await params;
+  setRequestLocale(l);
   const locale = l as Locale;
   const post = await getPost(slug);
   if (!post) notFound();

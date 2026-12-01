@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { makeQueryClient } from "@/lib/query-client";
 import { pageMetadata } from "@/lib/page-metadata";
 import { streamsQuery } from "@/lib/queries";
@@ -16,7 +16,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({ locale, path: "/streams", title: t("title"), description: t("description") });
 }
 
-export default async function StreamsPage() {
+export default async function StreamsPage({ params }: Props) {
+  setRequestLocale((await params).locale);
   const qc = makeQueryClient();
   await qc.prefetchQuery(streamsQuery(revalidate(60))); // never throws; the client retries on failure
   return (

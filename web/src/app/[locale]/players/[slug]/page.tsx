@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/seo/json-ld";
 import { makeQueryClient } from "@/lib/query-client";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -39,6 +39,11 @@ function sameAs(player: PlayerDetail): string[] {
   ].filter((u): u is string => !!u);
 }
 
+// No paths at build time: each one is rendered on first visit, then served from cache (ISR).
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: l, slug } = await params;
   const locale = l as Locale;
@@ -61,6 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PlayerPage({ params }: Props) {
   const { locale: l, slug } = await params;
+  setRequestLocale(l);
   const locale = l as Locale;
   const player = await getPlayer(slug);
   if (player === null) notFound();

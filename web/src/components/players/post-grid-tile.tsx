@@ -13,6 +13,7 @@ export function PostGridTile({ post, onClick }: { post: PlayerPost; onClick: () 
   const locale = useLocale();
   const { title } = postHeadline(post, locale);
   const video = media ? isVideoUrl(media) : false;
+  const poster = post.mediaUrls.find((u) => !isVideoUrl(u));
 
   return (
     <button
@@ -22,7 +23,7 @@ export function PostGridTile({ post, onClick }: { post: PlayerPost; onClick: () 
     >
       {media ? (
         video ? (
-          <video src={media} muted playsInline preload="metadata" className="size-full object-cover" />
+          <video src={media} poster={poster} muted playsInline preload={poster ? "none" : "metadata"} className="size-full object-cover" />
         ) : (
           <Image
             src={media}

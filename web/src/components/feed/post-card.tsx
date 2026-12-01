@@ -26,7 +26,7 @@ export function PostCard({ post, onExpand, eager }: { post: Post; onExpand: () =
       {a.preview && (
         <div className="relative aspect-[16/10] shrink-0 overflow-hidden bg-surface-2">
           {isVideoUrl(a.preview) ? (
-            <video src={a.preview} muted playsInline preload="metadata" className="size-full object-cover" />
+            <video src={a.preview} poster={a.poster} muted playsInline preload={a.poster ? "none" : "metadata"} className="size-full object-cover" />
           ) : (
             <Image
               src={a.preview}

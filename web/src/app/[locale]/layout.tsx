@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Onest, Unbounded } from "next/font/google";
 import "../globals.css";
-import { getMessages, getTranslations } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/seo/json-ld";
 import { OG_LOCALE, SITE_NAME, SITE_URL, absoluteUrl, alternates, type Locale } from "@/lib/seo";
 import { notFound } from "next/navigation";
@@ -21,6 +21,11 @@ const unbounded = Unbounded({
   subsets: ["latin", "cyrillic"],
   weight: ["500", "600", "700"],
 });
+
+// Both locales are prerendered; pages under them are static/ISR (revalidated by their fetches).
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const locale = (await params).locale as Locale;
@@ -72,6 +77,7 @@ export default async function LocaleLayout({
   if (!routing.locales.includes(locale as "en" | "ru")) {
     notFound();
   }
+  setRequestLocale(locale);
 
   const messages = await getMessages();
 

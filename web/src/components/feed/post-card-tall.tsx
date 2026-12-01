@@ -67,7 +67,7 @@ export function PostCardTall({
       {a.preview && (
         <div className="relative mt-3.5 h-[180px] shrink-0 overflow-hidden rounded-[14px] bg-surface-2 md:h-[230px]">
           {isVideoUrl(a.preview) ? (
-            <video src={a.preview} muted playsInline preload="metadata" className="size-full object-cover" />
+            <video src={a.preview} poster={a.poster} muted playsInline preload={a.poster ? "none" : "metadata"} className="size-full object-cover" />
           ) : (
             <Image src={a.preview} alt={a.title || a.sourceName} fill sizes="520px" loading={eager ? "eager" : undefined} fetchPriority={eager ? "high" : undefined} className="object-cover" />
           )}

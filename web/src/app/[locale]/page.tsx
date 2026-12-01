@@ -1,5 +1,5 @@
 import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { StoriesSection } from "@/components/stories/stories-section";
 import { HomeBento } from "@/components/home/home-bento";
 // import { HomeSidebar } from "@/components/home/home-sidebar"; // TODO(ads): вернуть вместе с рекламой и партнёрами
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "seo" });
   const qc = makeQueryClient();
   // prefetch* never throw: a failed query is left out of the dehydrated state and the client retries it.
