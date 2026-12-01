@@ -1,5 +1,16 @@
+// api/src/lib/twitch.ts — Twitch Helix (app access token, client credentials)
 let cachedToken: string | null = null;
 let tokenExpiry = 0;
+
+export function twitchConfigured(): boolean {
+  return !!process.env.TWITCH_CLIENT_ID && !!process.env.TWITCH_CLIENT_SECRET;
+}
+
+/** Tests only. */
+export function resetTwitchToken() {
+  cachedToken = null;
+  tokenExpiry = 0;
+}
 
 async function getAccessToken(): Promise<string> {
   if (cachedToken && Date.now() < tokenExpiry) return cachedToken;
@@ -19,48 +30,45 @@ async function getAccessToken(): Promise<string> {
   return cachedToken;
 }
 
+async function helix<T>(path: string): Promise<T> {
+  if (!twitchConfigured()) throw new Error("Twitch is not configured (TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET)");
+  const token = await getAccessToken();
+  const res = await fetch(`https://api.twitch.tv/helix/${path}`, {
+    headers: { Authorization: `Bearer ${token}`, "Client-Id": process.env.TWITCH_CLIENT_ID! },
+  });
+  if (res.status === 401) resetTwitchToken();
+  if (!res.ok) throw new Error(`Twitch ${path.split("?")[0]} API error: ${res.status}`);
+  return (await res.json()) as T;
+}
+
+function batches<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
 export interface TwitchStreamStatus {
   channelId: string;
   isLive: boolean;
   title: string | null;
   viewerCount: number | null;
   thumbnailUrl: string | null;
+  startedAt: Date | null;
 }
 
+/** Live status per login (lowercase), 100 logins per Helix call. */
 export async function checkTwitchLive(channelIds: string[]): Promise<TwitchStreamStatus[]> {
   if (!channelIds.length) return [];
-
-  const clientId = process.env.TWITCH_CLIENT_ID;
-  const clientSecret = process.env.TWITCH_CLIENT_SECRET;
-  if (!clientId || !clientSecret) {
-    console.warn("[twitch] TWITCH_CLIENT_ID or TWITCH_CLIENT_SECRET not set, skipping");
-    return channelIds.map((id) => ({ channelId: id, isLive: false, title: null, viewerCount: null, thumbnailUrl: null }));
-  }
-
-  const token = await getAccessToken();
+  if (!twitchConfigured()) throw new Error("Twitch is not configured (TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET)");
   const results: TwitchStreamStatus[] = [];
 
-  // Twitch allows up to 100 per request
-  for (let i = 0; i < channelIds.length; i += 100) {
-    const batch = channelIds.slice(i, i + 100);
+  for (const batch of batches(channelIds, 100)) {
     const params = batch.map((id) => `user_login=${encodeURIComponent(id)}`).join("&");
-
-    const res = await fetch(`https://api.twitch.tv/helix/streams?${params}`, {
-      headers: { Authorization: `Bearer ${token}`, "Client-Id": clientId },
-    });
-    if (!res.ok) throw new Error(`Twitch streams API error: ${res.status}`);
-
-    const data = (await res.json()) as {
-      data: Array<{
-        user_login: string;
-        title: string;
-        viewer_count: number;
-        thumbnail_url: string;
-      }>;
-    };
+    const data = await helix<{
+      data: Array<{ user_login: string; title: string; viewer_count: number; thumbnail_url: string; started_at: string }>;
+    }>(`streams?first=100&${params}`);
 
     const liveMap = new Map(data.data.map((s) => [s.user_login.toLowerCase(), s]));
-
     for (const channelId of batch) {
       const live = liveMap.get(channelId.toLowerCase());
       results.push({
@@ -68,12 +76,23 @@ export async function checkTwitchLive(channelIds: string[]): Promise<TwitchStrea
         isLive: !!live,
         title: live?.title ?? null,
         viewerCount: live?.viewer_count ?? null,
-        thumbnailUrl: live
-          ? live.thumbnail_url.replace("{width}", "640").replace("{height}", "360")
-          : null,
+        startedAt: live?.started_at ? new Date(live.started_at) : null,
+        thumbnailUrl: live ? live.thumbnail_url.replace("{width}x{height}", "640x360").replace("{width}", "640").replace("{height}", "360") : null,
       });
     }
   }
-
   return results;
+}
+
+/** Display name + avatar per login (lowercase key), 100 logins per call. */
+export async function twitchUsers(logins: string[]): Promise<Map<string, { displayName: string; avatarUrl: string | null }>> {
+  const out = new Map<string, { displayName: string; avatarUrl: string | null }>();
+  for (const batch of batches(logins, 100)) {
+    const params = batch.map((l) => `login=${encodeURIComponent(l)}`).join("&");
+    const data = await helix<{ data: Array<{ login: string; display_name: string; profile_image_url: string }> }>(`users?${params}`);
+    for (const u of data.data) {
+      out.set(u.login.toLowerCase(), { displayName: u.display_name, avatarUrl: u.profile_image_url || null });
+    }
+  }
+  return out;
 }

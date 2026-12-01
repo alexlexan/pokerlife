@@ -15,7 +15,7 @@ import { commentsRouter, moderationRouter, postCommentsRouter } from "./routes/c
 import configRouter from "./routes/config";
 import { errorHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
-import { startTwitchCron } from "./jobs/twitch-cron";
+import { startStreamsCron } from "./jobs/streams-cron";
 import { prisma, pool } from "./lib/prisma";
 
 // Validate required env vars at startup
@@ -65,7 +65,7 @@ app.use(errorHandler);
 
 const server = app.listen(PORT, () => {
   console.log(`API running on http://localhost:${PORT}`);
-  startTwitchCron();
+  startStreamsCron();
 });
 
 // Graceful shutdown
