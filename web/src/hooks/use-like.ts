@@ -3,10 +3,10 @@
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { authApiFetch } from "@/lib/api";
-import type { Post, PostSummary } from "@/types/api";
+import type { LikeToggle, Post, PostSummary } from "@/types/api";
 
 type Feed = { pages: PostSummary[][]; pageParams: unknown[] };
-type LikeState = { liked: boolean; likeCount: number };
+type LikeState = LikeToggle;
 type Patch = (p: { likedByMe?: boolean; likeCount: number }) => LikeState;
 
 /** Apply `patch` to the post in every feed page (["posts"]) and every full-post cache (["post"]). */

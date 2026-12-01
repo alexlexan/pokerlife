@@ -2,6 +2,20 @@ import type { MetadataRoute } from "next";
 import { apiBase } from "@/lib/api-url";
 import { routing } from "@/i18n/routing";
 import { SITE_NAME, SITE_URL, absoluteUrl, type Locale } from "@/lib/seo";
+import type {
+  NewsSitemapPost,
+  SitemapChunk,
+  SitemapFestival,
+  SitemapPlayer,
+  SitemapPost,
+  SitemapStream,
+} from "@/types/contracts";
+
+/**
+ * Rows of the lean sitemap endpoints (contracts in api/src/contracts/sitemap.ts): `GET /posts/sitemap` (a chunk;
+ * `NewsSitemapPost` with `?since`, `SitemapChunk` with `?index=1`) and `GET /players|festivals|streams/sitemap`.
+ */
+export type { NewsSitemapPost, SitemapChunk, SitemapFestival, SitemapPlayer, SitemapPost, SitemapStream };
 
 /**
  * Posts per sitemap chunk; the API's `/posts/sitemap?index=1` must use the same size (both read the
@@ -11,23 +25,6 @@ export const SITEMAP_CHUNK = Math.max(1, Math.min(Number(process.env.SITEMAP_CHU
 
 /** Google News reads at most 1000 `<url>`s per news sitemap. */
 export const NEWS_MAX_URLS = 1000;
-
-/** A row of `GET /posts/sitemap` (`title`/`titleEn` only in the `since` = news variant). */
-export interface SitemapPost {
-  slug: string;
-  createdAt: string;
-  updatedAt: string;
-  hasEn: boolean;
-  image: string | null;
-  title?: string | null;
-  titleEn?: string | null;
-}
-
-/** A row of `GET /posts/sitemap?index=1`: where chunk k starts (exclusive id cursor) and its newest edit. */
-export interface SitemapChunk {
-  cursor: string | null;
-  lastModified: string;
-}
 
 /** Server-side GET through Next's data cache; null when the API is down or answers non-2xx. */
 export async function sitemapFetch<T>(path: string, revalidate: number): Promise<T | null> {
@@ -70,10 +67,10 @@ export function sitemapIndexXml(entries: { url: string; lastModified?: string }[
  * Google News sitemap: one `<url>` per post and language that has a title in it
  * (Russian always is the original; English only for translated posts), at most NEWS_MAX_URLS.
  */
-export function newsSitemapXml(posts: SitemapPost[]): string {
+export function newsSitemapXml(posts: NewsSitemapPost[]): string {
   const urls = posts
     .flatMap((p) => {
-      const langs: [Locale, string | null | undefined][] = [["ru", p.title]];
+      const langs: [Locale, string | null][] = [["ru", p.title]];
       if (p.hasEn) langs.push(["en", p.titleEn]);
       return langs
         .filter(([, title]) => title?.trim())
@@ -144,23 +141,6 @@ export const postEntries = (p: SitemapPost): MetadataRoute.Sitemap =>
     priority: 0.6,
     ...(p.image ? { images: [p.image] } : {}),
   });
-
-/** Rows of the lean `GET /players/sitemap` and `GET /festivals/sitemap` (all slugs, not a page). */
-export interface SitemapPlayer {
-  slug: string;
-  updatedAt: string;
-  photoUrl: string | null;
-}
-export interface SitemapFestival {
-  slug: string;
-  updatedAt: string;
-  coverUrl: string | null;
-}
-
-/** A row of the lean `GET /streams/sitemap`: active player channels and series broadcasts linked to a series. */
-export interface SitemapStream {
-  slug: string;
-}
 
 /** The non-post sitemap: home, sections, every festival, player and indexable stream page. */
 export function pagesEntries(

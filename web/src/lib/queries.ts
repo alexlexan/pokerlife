@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { apiFetch, apiFetchWithError } from "@/lib/api";
-import type { Festival, FestivalResult, MonthPlayer, Player, PlayerResult, Post, PostSummary, Story, Stream } from "@/types/api";
+import type { EventStatus, Festival, FestivalResult, MonthPlayer, Player, PlayerResult, Post, PostLikes, PostSummary, Story, Stream } from "@/types/api";
 
 /**
  * Query definitions shared by the client hooks and the server prefetch in pages.
@@ -8,7 +8,7 @@ import type { Festival, FestivalResult, MonthPlayer, Player, PlayerResult, Post,
  * so the dehydrated server data lands exactly where the client hook looks for it.
  */
 
-type FestivalStatus = "UPCOMING" | "ONGOING" | "FINISHED";
+type FestivalStatus = EventStatus;
 
 export const playersQuery = (init?: RequestInit) =>
   queryOptions({
@@ -111,7 +111,7 @@ const POSTS_PAGE = 18;
 /** Which of these posts the viewer liked (GET /posts/likes, auth). */
 async function likedIds(ids: string[], token: string): Promise<Set<string>> {
   if (!ids.length) return new Set();
-  const { liked } = await apiFetch<{ liked: string[] }>(`/posts/likes?ids=${ids.map(encodeURIComponent).join(",")}`, {
+  const { liked } = await apiFetch<PostLikes>(`/posts/likes?ids=${ids.map(encodeURIComponent).join(",")}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   return new Set(liked);

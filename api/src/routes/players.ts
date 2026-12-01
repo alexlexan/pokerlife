@@ -7,7 +7,7 @@ import { parseCursor, parseLimit } from "../lib/paging";
 import { Prisma } from "../generated/prisma/client";
 import { toPostSummary } from "../lib/postDto";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
-import { checkChannelFields, syncPlayerStreams, withFreshLive } from "../lib/streams";
+import { checkChannelFields, syncPlayerStreams, toPublicStream } from "../lib/streams";
 import { sendError } from "../lib/httpError";
 import { normalizeTgChannelField } from "../lib/tgChannel";
 
@@ -156,7 +156,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
       where: postWhere,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: 30,
-      select: { id: true, slug: true, category: true, title: true, titleEn: true, text: true, textEn: true, mediaUrls: true, createdAt: true, likeCount: true, commentCount: true },
+      select: { id: true, slug: true, category: true, origin: true, title: true, titleEn: true, text: true, textEn: true, mediaUrls: true, createdAt: true, likeCount: true, commentCount: true },
     }),
     prisma.post.count({ where: postWhere }),
     prisma.playerResult.count({ where: live }),
@@ -177,8 +177,8 @@ router.get("/:slug", asyncHandler(async (req, res) => {
   const now = new Date();
   res.json({
     ...rest,
-    // a live flag the checker has not confirmed for 10 min reads as offline (as on /streams)
-    streams: rest.streams.map((s) => withFreshLive(s, now)),
+    // a live flag the checker has not confirmed for 10 min reads as offline; `lastChecked` stays internal (as on /streams)
+    streams: rest.streams.map((s) => toPublicStream(s, now)),
     followersCount: _count.subscriptions,
     postsCount,
     posts: posts.map((p) => toPostSummary(p)),

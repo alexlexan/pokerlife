@@ -3,7 +3,7 @@
 import { useInfiniteQuery, useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { apiFetchWithError } from "@/lib/api";
-import type { Comment, CommentsPage, Post, PostSummary } from "@/types/api";
+import type { Comment, CommentDeleted, CommentReported, CommentsPage, Post, PostSummary } from "@/types/api";
 
 const PAGE_SIZE = 30;
 
@@ -67,7 +67,7 @@ export function useDeleteComment(postId: string) {
   return useMutation({
     mutationFn: (commentId: string) => {
       if (!token) throw new Error("Not authenticated");
-      return apiFetchWithError<{ deleted: boolean }>(`/comments/${commentId}`, token, { method: "DELETE" });
+      return apiFetchWithError<CommentDeleted>(`/comments/${commentId}`, token, { method: "DELETE" });
     },
     onMutate: async (commentId) => {
       await queryClient.cancelQueries({ queryKey: ["comments", postId] });
@@ -103,7 +103,7 @@ export function useReportComment() {
   return useMutation({
     mutationFn: (commentId: string) => {
       if (!token) throw new Error("Not authenticated");
-      return apiFetchWithError<{ reported: boolean }>(`/comments/${commentId}/report`, token, { method: "POST" });
+      return apiFetchWithError<CommentReported>(`/comments/${commentId}/report`, token, { method: "POST" });
     },
   });
 }

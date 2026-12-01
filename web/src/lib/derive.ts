@@ -279,8 +279,8 @@ export function slugGradient(slug: string): string {
 }
 
 // ── results ──────────────────────────────────────────────
-/** Prize in USD for sums and comparisons: the API's prizeUsd; raw prize only for rows without that field. */
-const prizeInUsd = (r: PlayerResult): number => (r.prizeUsd !== undefined ? r.prizeUsd ?? 0 : r.prize ?? 0);
+/** Prize in USD for sums and comparisons (the API's prizeUsd; a prize in an unknown currency counts as 0). */
+const prizeInUsd = (r: PlayerResult): number => r.prizeUsd ?? 0;
 
 /** Yearly live earnings, in USD. */
 export function earningsByYear(results: PlayerResult[]): { year: number; total: number }[] {
@@ -353,7 +353,7 @@ export function postTitleAndExcerpt(text: string | null): { title: string; excer
  * WEB/DATA posts carry an explicit title (RU/EN); TG posts take it from the text's first line.
  */
 export function postHeadline(
-  post: PostTexts & Pick<Post, "title" | "titleEn">,
+  post: PostTexts & Partial<Pick<Post, "title" | "titleEn">>,
   locale: string,
 ): { title: string; excerpt: string; body: string } {
   const text = postText(post, locale) ?? "";

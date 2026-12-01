@@ -1,0 +1,75 @@
+/** Festivals (series): GET /festivals, /festivals/:slug, /festivals/:slug/events/:eventSlug/results (routes/festivals.ts). */
+import { z } from "zod";
+import { eventRowSchema, eventStatusSchema, int, isoDate, nullableDate, num, playerResultSchema, str } from "./common";
+import { postSummarySchema } from "./posts";
+
+/** Festival columns (both endpoints send the whole row) plus the totals over its events. */
+const festivalBase = z.object({
+  id: z.string(),
+  slug: z.string(),
+  nameEn: z.string(),
+  nameRu: str,
+  series: str,
+  location: str,
+  country: str,
+  startDate: nullableDate,
+  endDate: nullableDate,
+  status: eventStatusSchema,
+  coverUrl: str,
+  guarantee: num,
+  guaranteeCurrency: str,
+  playersLeft: int,
+  sourceUrl: str,
+  hendonmobId: str,
+  venue: str,
+  timezone: str.describe("IANA zone of the venue; schedule times are shown in it"),
+  tier: z.enum(["WHITELIST", "THRESHOLD", "CIS"]).nullable(),
+  liveCoverage: z.boolean(),
+  createdAt: isoDate,
+  updatedAt: isoDate,
+  prizePool: num.describe("Sum of the events' prize pools in USD; null when none is known"),
+  entries: int.describe("Sum of the events' entries; null when none is known"),
+});
+
+/** An event inside a festival list item. */
+export const tournamentEventSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  nameEn: z.string(),
+  startDate: nullableDate,
+  endDate: nullableDate,
+  buyIn: num,
+  currency: str,
+  status: eventStatusSchema,
+  prizePool: num,
+  entries: int,
+});
+
+/** GET /festivals — a list item. */
+export const festivalSchema = festivalBase.extend({ events: z.array(tournamentEventSchema) });
+
+/** Event as listed on a festival page (full schedule row). */
+export const festivalEventSchema = eventRowSchema.extend({
+  resultsTotal: z.int().describe("All results of the event; `FestivalDetail.results` holds only its top 20"),
+});
+
+export const resultPlayerSchema = z.object({
+  slug: z.string(),
+  nameEn: z.string(),
+  nameRu: str,
+  photoUrl: str,
+  flagEmoji: str,
+});
+
+/** A place in an event's table (festival page, GET …/events/:eventSlug/results). */
+export const festivalResultSchema = playerResultSchema.extend({
+  eventSlug: str,
+  player: resultPlayerSchema,
+});
+
+/** GET /festivals/:slug */
+export const festivalDetailSchema = festivalBase.extend({
+  events: z.array(festivalEventSchema),
+  results: z.array(festivalResultSchema),
+  posts: z.array(postSummarySchema),
+});

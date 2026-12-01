@@ -10,7 +10,7 @@ import type { Player, Stream, Festival, PlayerResult, TournamentEvent } from "@/
 const player = (o: Partial<Player>): Player => ({
   id: "p", slug: "p", nameEn: "P", nameRu: null, country: null, flagEmoji: null, photoUrl: null,
   totalLive: null, totalOnline: null, bestCash: null, tgChannel: null, twitchChannel: null,
-  youtubeChannel: null, hendonmobId: null, ...o,
+  youtubeChannel: null, hendonmobId: null, city: null, titles: null, rank: null, ...o,
 });
 const stream = (o: Partial<Stream>): Stream => ({
   slug: "s", kind: "PLAYER", channelId: "c", handle: null, channelName: "c", avatarUrl: null, lang: null,
@@ -19,15 +19,18 @@ const stream = (o: Partial<Stream>): Stream => ({
 });
 const festival = (o: Partial<Festival>): Festival => ({
   id: "f", slug: "f", nameEn: "F", nameRu: null, series: null, location: null, country: null,
-  startDate: null, endDate: null, status: "UPCOMING", events: [], ...o,
+  startDate: null, endDate: null, status: "UPCOMING", coverUrl: null, guarantee: null, guaranteeCurrency: null,
+  playersLeft: null, sourceUrl: null, hendonmobId: null, venue: null, timezone: null, tier: null, liveCoverage: false,
+  createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z", prizePool: null, entries: null, events: [], ...o,
 });
 const result = (o: Partial<PlayerResult>): PlayerResult => ({
-  id: "r", position: null, prize: null, currency: "USD", date: null, country: null,
-  tournamentName: null, seriesName: null, ...o,
+  id: "r", playerId: "p", eventId: null, position: null, prize: null, currency: "USD", prizeUsd: o.prize ?? null, date: null,
+  country: null, tournamentName: null, seriesName: null, online: false, externalId: null, source: "MANUAL",
+  createdAt: "2026-01-01T00:00:00.000Z", ...o,
 });
 const tEvent = (o: Partial<TournamentEvent>): TournamentEvent => ({
   id: "e", slug: "e", nameEn: "E", startDate: null, endDate: null, buyIn: null, currency: null,
-  status: "UPCOMING", ...o,
+  status: "UPCOMING", prizePool: null, entries: null, ...o,
 });
 
 describe("rankByEarnings", () => {
