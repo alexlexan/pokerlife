@@ -1,21 +1,88 @@
 #!/bin/zsh
 # Runs one newsroom pass in a fresh Claude Code session. Called by launchd 4×/day (ops/launchd/ru.pokerlife.newsroom.plist).
+# By hand: ./ops/run-newsroom.sh --force   (without --force a run far from its slot is skipped, see below)
 set -u
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 cd /Users/aleks/Documents/PokerLife || exit 1
 mkdir -p ops/logs
-LOG=ops/logs/newsroom-$(date +%Y%m%d-%H%M).log
 
-# macOS has no `timeout`; `gtimeout` comes with `brew install coreutils`. Without it the run has no 2 h cap.
-if command -v gtimeout >/dev/null 2>&1; then
-  LIMIT=(gtimeout 7200)
-else
-  LIMIT=()
-  echo "gtimeout not found: running without a time limit" >>"$LOG"
+LIMIT_SEC=7200
+SLOTS=(8 13 18 23)       # keep in sync with StartCalendarInterval in the plist
+MAX_LATE_MIN=75
+
+# launchd runs a missed slot once when the Mac wakes up. A catch-up hours later lands while the owner works:
+# skip it (exit 0, no fail ping) — the next slot runs normally.
+if [ "${1:-}" != "--force" ]; then
+  now=$(( 10#$(date +%H) * 60 + 10#$(date +%M) ))
+  late=-1
+  for h in $SLOTS; do
+    [ $(( h * 60 )) -le $now ] && late=$(( now - h * 60 ))
+  done
+  # before the first slot of the day the last slot was yesterday's
+  [ $late -lt 0 ] && late=$(( now + 24 * 60 - SLOTS[-1] * 60 ))
+  if [ $late -gt $MAX_LATE_MIN ]; then
+    echo "$(date '+%F %T') skip: ${late} min after the scheduled slot (> ${MAX_LATE_MIN}), probably launchd's on-wake catch-up"
+    exit 0
+  fi
 fi
 
-/usr/bin/caffeinate -i "${LIMIT[@]}" claude -p "/newsroom" --output-format text >>"$LOG" 2>&1
-code=$?
+# one run at a time; a lock older than 3 h is left by a crashed run (a run is capped at 2 h)
+LOCK=ops/logs/.lock
+if [ -d $LOCK ] && [ -n "$(find $LOCK -maxdepth 0 -mmin +180)" ]; then
+  echo "$(date '+%F %T') removing a stale lock"
+  rm -rf $LOCK
+fi
+mkdir $LOCK 2>/dev/null || { echo "$(date '+%F %T') already running"; exit 0; }
+
+LOG=ops/logs/newsroom-$(date +%Y%m%d-%H%M).log
+PGID=""
+WATCHDOG=""
+# the watchdog subshell and its `sleep` (killed together, so the sleep does not linger for 2 h)
+stop_watchdog() {
+  [ -n "$WATCHDOG" ] && kill $WATCHDOG $(pgrep -P $WATCHDOG) 2>/dev/null
+  WATCHDOG=""
+}
+cleanup() {
+  stop_watchdog
+  rm -rf $LOCK
+}
+trap cleanup EXIT
+# launchctl stop / logout: take the whole claude process group down with us
+trap '[ -n "$PGID" ] && kill -TERM -$PGID 2>/dev/null; exit 143' INT TERM HUP
+
+# the final `NR heartbeat` (success ping) is accepted only from this script's run
+export NEWSROOM_ORCHESTRATOR=1
+
+# the agents work in Chrome: start it in the background (no focus) and let the extension connect
+open -ga "Google Chrome"
+sleep 5
+
+CMD=(claude -p "/newsroom" --chrome --permission-mode dontAsk --output-format text)
+
+if command -v gtimeout >/dev/null 2>&1; then
+  # gtimeout signals the command's whole process group; -k: KILL 30 s after TERM
+  /usr/bin/caffeinate -i gtimeout -k 30 $LIMIT_SEC "${CMD[@]}" >>"$LOG" 2>&1
+  code=$?
+else
+  # built-in watchdog: claude in its own process group (pgid = its pid), killed as a group after LIMIT_SEC
+  /usr/bin/perl -e 'setpgrp(0, 0); exec @ARGV or die "exec: $!\n"' /usr/bin/caffeinate -i "${CMD[@]}" >>"$LOG" 2>&1 &
+  PGID=$!
+  (
+    sleep $LIMIT_SEC
+    echo "$(date '+%F %T') time limit ${LIMIT_SEC}s reached: stopping the run" >>"$LOG"
+    touch $LOCK/timeout
+    kill -TERM -$PGID 2>/dev/null
+    sleep 30
+    kill -KILL -$PGID 2>/dev/null
+  ) &
+  WATCHDOG=$!
+  wait $PGID
+  code=$?
+  stop_watchdog
+  [ -e $LOCK/timeout ] && code=124
+  PGID=""
+fi
+
 if [ $code -ne 0 ]; then
   (cd parser && npm run -s newsroom -- heartbeat --status "fail:$code") >>"$LOG" 2>&1
 fi
