@@ -277,6 +277,16 @@ describe("cards repo", () => {
     expect(res.id).toBe(old.id);
   });
 
+  it("data cards are never deduped by source (one player profile → many big cashes)", async () => {
+    const f = fakeNotion();
+    const repo = createCardsRepo({ http: f.http, dbId: "db", now });
+    const a = await repo.create({ title: "Cash 1", flow: "data", status: "found", source: "https://hendonmob.com/player.php?n=1" }, "data-desk", "n");
+    const b = await repo.create({ title: "Cash 2", flow: "data", status: "found", source: "https://hendonmob.com/player.php?n=1" }, "data-desk", "n");
+    expect(b.id).not.toBe(a.id);
+    expect(b.existed).toBeUndefined();
+    expect(f.calls.filter((c) => c === "POST /pages")).toHaveLength(2);
+  });
+
   it("create stores the normalized source", async () => {
     const f = fakeNotion();
     const repo = createCardsRepo({ http: f.http, dbId: "db", now });

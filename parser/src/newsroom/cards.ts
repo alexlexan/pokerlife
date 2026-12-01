@@ -28,7 +28,7 @@ export interface CardsRepo {
   list(q: { status?: Status; flow?: Flow; limit?: number; includeLocked?: boolean }): Promise<Card[]>;
   listAll(): Promise<Card[]>;
   get(id: string): Promise<CardFull>;
-  /** Dedupes by source: if a card with the same (normalized) source exists, returns it with `existed: true`. */
+  /** Dedupes by source (except flow=data): if a card with the same (normalized) source exists, returns it with `existed: true`. */
   create(input: CardInput, agent: string, note: string): Promise<Card & { existed?: true }>;
   update(id: string, patch: CardPatch, agent: string, note: string): Promise<Card>;
   updateInternal(id: string, patch: CardPatch, agent: string, note: string): Promise<Card>;
@@ -137,7 +137,8 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
         input.source = normalizeUrl(given);
         // Notion's url filter is exact-match: look for the normalized form and the raw one (legacy cards stored it as-is)
         const or = [...new Set([input.source, given])].map((v) => ({ property: P.source, url: { equals: v } }));
-        const dup = (await query({ or }, 1))[0];
+        // data cards share a source (player profile, series page) across many hooks; data-desk dedupes them via `scout seen data-hooks`
+        const dup = input.flow === "data" ? undefined : (await query({ or }, 1))[0];
         if (dup) return { ...dup, existed: true as const };
       }
       const { ru, en, sources, media, ...props } = input;
