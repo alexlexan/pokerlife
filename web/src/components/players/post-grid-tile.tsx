@@ -29,7 +29,6 @@ export function PostGridTile({ post, onClick }: { post: PlayerPost; onClick: () 
             alt={title}
             fill
             sizes="(min-width: 768px) 320px, 33vw"
-            unoptimized
             className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
           />
         )

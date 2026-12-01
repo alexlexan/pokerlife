@@ -363,5 +363,5 @@ export function Media({ urls, alt, fill }: { urls: string[]; alt: string; fill?:
     );
   }
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={first} alt={alt} className="size-full object-contain" />;
+  return <img src={first} alt={alt} loading="lazy" decoding="async" className="size-full object-contain" />;
 }

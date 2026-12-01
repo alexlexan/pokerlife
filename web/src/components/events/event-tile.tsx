@@ -32,7 +32,7 @@ export function EventTile({ festival, locale }: { festival: Festival; locale: st
       <div className="relative aspect-video overflow-hidden" style={{ background: slugGradient(festival.slug) }}>
         {festival.coverUrl && (
           <>
-            <Image src={festival.coverUrl} alt={name} fill sizes="(min-width: 1024px) 400px, 100vw" unoptimized className="object-cover" />
+            <Image src={festival.coverUrl} alt={name} fill sizes="(min-width: 1024px) 400px, 100vw" className="object-cover" />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgb(10_9_16/0.6))]" />
           </>
         )}

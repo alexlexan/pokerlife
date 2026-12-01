@@ -49,7 +49,7 @@ export function StoryGroupBubble({
         />
         <span className="absolute inset-[7px] overflow-hidden rounded-full bg-surface-2">
           {photo ? (
-            <Image src={photo} alt={name} fill sizes="64px" unoptimized className="object-cover" />
+            <Image src={photo} alt={name} fill sizes="64px" className="object-cover" />
           ) : (
             <video
               src={group.stories[group.stories.length - 1].s3Url}

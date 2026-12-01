@@ -53,7 +53,7 @@ export function ProfileHeader({
   const avatar = (
     <span className="absolute inset-[8px] overflow-hidden rounded-full bg-surface-2 md:inset-[10px]">
       {player.photoUrl ? (
-        <Image src={player.photoUrl} alt={name} fill sizes="168px" unoptimized className="object-cover" />
+        <Image src={player.photoUrl} alt={name} fill preload sizes="168px" className="object-cover" />
       ) : (
         <span className="num grid size-full place-items-center text-4xl text-white" style={{ background: slugGradient(player.slug) }}>
           {name[0]}

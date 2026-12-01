@@ -44,6 +44,7 @@ export function LiveTile({
           alt={stream.title ?? name}
           fill
           sizes={lg ? "(min-width: 1024px) 800px, 100vw" : "(min-width: 1024px) 400px, 50vw"}
+          // Twitch live previews change every few minutes under a fixed URL; the optimizer's day-long cache would freeze them.
           unoptimized
           className="object-cover"
         />

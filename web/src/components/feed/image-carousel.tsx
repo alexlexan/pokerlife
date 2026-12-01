@@ -40,7 +40,7 @@ export function ImageCarousel({ urls }: Props) {
   if (urls.length === 1) {
     return (
       <div className="my-3 overflow-hidden rounded-[10px]">
-        <img src={urls[0]} alt="" className="w-full h-auto" />
+        <img src={urls[0]} alt="" loading="lazy" decoding="async" className="w-full h-auto" />
       </div>
     );
   }
@@ -64,6 +64,8 @@ export function ImageCarousel({ urls }: Props) {
             <img
               src={url}
               alt={`Slide ${i + 1}`}
+              loading={i === 0 ? undefined : "lazy"}
+              decoding="async"
               className="absolute inset-0 w-full h-full object-contain"
             />
           </div>

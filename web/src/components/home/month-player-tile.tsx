@@ -17,7 +17,7 @@ export function MonthPlayerTile({ player, locale, label }: { player: Player; loc
       >
         {player.photoUrl && (
           <div className="relative hidden lg:block">
-            <Image src={player.photoUrl} alt={name} fill sizes="132px" unoptimized className="object-cover" />
+            <Image src={player.photoUrl} alt={name} fill sizes="132px" className="object-cover" />
           </div>
         )}
         <div className="flex h-full flex-col lg:px-5 lg:py-5">

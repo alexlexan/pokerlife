@@ -113,7 +113,7 @@ const mdComponents: Components = {
   ),
   img: ({ src, alt }) => (
     <span className="block my-3 overflow-hidden rounded-[10px]">
-      <img src={String(src ?? "")} alt={alt ?? ""} className="w-full h-auto" />
+      <img src={String(src ?? "")} alt={alt ?? ""} loading="lazy" decoding="async" className="w-full h-auto" />
     </span>
   ),
 };

@@ -9,7 +9,18 @@ import { isVideoUrl, usePostActions } from "./use-post-actions";
 import { PostLink } from "./post-link";
 
 /** Tall carousel card (the pre-redesign feed, D2 style): long text with fade, media at the bottom. */
-export function PostCardTall({ post, active, onExpand }: { post: Post; active: boolean; onExpand: () => void }) {
+export function PostCardTall({
+  post,
+  active,
+  onExpand,
+  eager,
+}: {
+  post: Post;
+  active: boolean;
+  onExpand: () => void;
+  /** First slide — likely LCP: eager, high-priority image. */
+  eager?: boolean;
+}) {
   const a = usePostActions(post);
 
   return (
@@ -58,7 +69,7 @@ export function PostCardTall({ post, active, onExpand }: { post: Post; active: b
           {isVideoUrl(a.preview) ? (
             <video src={a.preview} muted playsInline preload="metadata" className="size-full object-cover" />
           ) : (
-            <Image src={a.preview} alt={a.title || a.sourceName} fill sizes="520px" unoptimized className="object-cover" />
+            <Image src={a.preview} alt={a.title || a.sourceName} fill sizes="520px" loading={eager ? "eager" : undefined} fetchPriority={eager ? "high" : undefined} className="object-cover" />
           )}
         </div>
       )}

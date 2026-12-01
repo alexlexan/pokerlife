@@ -57,7 +57,7 @@ export function PostsCarousel({
         <div className="flex">
           {posts.map((post, i) => (
             <div key={post.id} className="h-[520px] min-w-0 flex-[0_0_85%] px-1.5 md:h-[640px] md:flex-[0_0_540px] md:px-2.5">
-              <PostCardTall post={post} active={i === selected} onExpand={() => (i === selected ? onExpand(i) : embla?.scrollTo(i))} />
+              <PostCardTall post={post} active={i === selected} eager={i === 0} onExpand={() => (i === selected ? onExpand(i) : embla?.scrollTo(i))} />
             </div>
           ))}
         </div>

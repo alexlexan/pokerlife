@@ -15,7 +15,7 @@ export function Avatar({ src, name, className }: { src?: string | null; name: st
         className,
       )}
     >
-      {src ? <Image src={src} alt={name} fill sizes="64px" unoptimized className="object-cover" /> : initials}
+      {src ? <Image src={src} alt={name} fill sizes="64px" className="object-cover" /> : initials}
     </span>
   );
 }

@@ -13,7 +13,8 @@ import { PostLink } from "./post-link";
  * Grid card: media on top, glass category, title + excerpt, likes.
  * Cards in a row share the tallest card's height; the text fills it and is cut on a whole line.
  */
-export function PostCard({ post, onExpand }: { post: Post; onExpand: () => void }) {
+/** `eager`: first card in the feed — likely LCP, so fetch its image eagerly at high priority. */
+export function PostCard({ post, onExpand, eager }: { post: Post; onExpand: () => void; eager?: boolean }) {
   const a = usePostActions(post);
   const media = Boolean(a.preview);
 
@@ -32,7 +33,8 @@ export function PostCard({ post, onExpand }: { post: Post; onExpand: () => void 
               alt={a.title || a.sourceName}
               fill
               sizes="(min-width: 1024px) 400px, 100vw"
-              unoptimized
+              loading={eager ? "eager" : undefined}
+              fetchPriority={eager ? "high" : undefined}
               className="object-cover"
             />
           )}
