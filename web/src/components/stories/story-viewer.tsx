@@ -218,7 +218,7 @@ export function StoryViewer({
             </button>
           </div>
 
-          <div className="num mb-4 mt-4 text-[13px] text-white/75">
+          <div className="num mb-4 mt-4 text-13 text-white/75">
             {fmt(progress.time)} / {fmt(progress.duration)}
           </div>
 
@@ -286,8 +286,8 @@ function SideGroup({ group, name, day, onClick }: { group: StoryGroup; name: str
           )}
         </span>
       </span>
-      <b className="text-[13px]">{name}</b>
-      <span className="-mt-1.5 text-[11px] text-white/70">
+      <b className="text-13">{name}</b>
+      <span className="-mt-1.5 text-xs-plus text-white/70">
         {day} · {group.stories.length}
       </span>
     </button>

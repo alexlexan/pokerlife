@@ -167,7 +167,7 @@ function PostView({ post: summary, onClose, onPrev, onNext }: Props) {
           type="button"
           onClick={a.toggleSub}
           className={cn(
-            "shrink-0 cursor-pointer text-[13px] font-semibold transition-opacity hover:opacity-80",
+            "shrink-0 cursor-pointer text-13 font-semibold transition-opacity hover:opacity-80",
             a.subscribed ? "text-muted-foreground" : "text-brand",
           )}
         >
@@ -184,6 +184,7 @@ function PostView({ post: summary, onClose, onPrev, onNext }: Props) {
           type="button"
           onClick={a.toggleLike}
           aria-label={a.t("like")}
+          aria-pressed={post.likedByMe}
           className="cursor-pointer transition-transform active:scale-90"
         >
           <Heart className={cn("size-6", post.likedByMe && "fill-brand text-brand")} />
@@ -214,13 +215,13 @@ function PostView({ post: summary, onClose, onPrev, onNext }: Props) {
         >
           <X className="size-6" />
         </button>
-        {onPrev && <NavArrow side="left" onClick={onPrev} />}
-        {onNext && <NavArrow side="right" onClick={onNext} />}
+        {onPrev && <NavArrow side="left" label={a.t("prev")} onClick={onPrev} />}
+        {onNext && <NavArrow side="right" label={a.t("next")} onClick={onNext} />}
 
         <article
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            "overflow-hidden rounded-[22px] border border-ink/9 bg-surface text-foreground shadow-2xl",
+            "overflow-hidden rounded-tile border border-ink/9 bg-surface text-foreground shadow-2xl",
             hasMedia
               ? "grid h-full w-full max-w-[1100px] grid-cols-[minmax(0,1fr)_420px]"
               : "flex max-h-full w-full max-w-[640px] flex-col",
@@ -269,7 +270,7 @@ function PostView({ post: summary, onClose, onPrev, onNext }: Props) {
         >
           <ChevronLeft className="size-6" />
         </button>
-        <span className="flex-1 pr-10 text-center text-[15px] font-semibold">{t("back")}</span>
+        <span className="flex-1 pr-10 text-center text-15 font-semibold">{t("back")}</span>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -322,7 +323,7 @@ function PostView({ post: summary, onClose, onPrev, onNext }: Props) {
   );
 }
 
-function NavArrow({ side, onClick }: { side: "left" | "right"; onClick: () => void }) {
+function NavArrow({ side, label, onClick }: { side: "left" | "right"; label: string; onClick: () => void }) {
   const Icon = side === "left" ? ChevronLeft : ChevronRight;
   return (
     <button
@@ -331,7 +332,7 @@ function NavArrow({ side, onClick }: { side: "left" | "right"; onClick: () => vo
         e.stopPropagation();
         onClick();
       }}
-      aria-label={side === "left" ? "Previous" : "Next"}
+      aria-label={label}
       className={cn(
         "absolute top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-black shadow-lg transition-colors hover:bg-white",
         side === "left" ? "left-8" : "right-8",
@@ -361,7 +362,7 @@ export function Media({ urls, alt, fill }: { urls: string[]; alt: string; fill?:
   if (images.length > 1) {
     return (
       <div className="w-full">
-        <ImageCarousel urls={images} />
+        <ImageCarousel urls={images} alt={alt} />
       </div>
     );
   }

@@ -14,6 +14,20 @@ export function localePath(path: string, locale: Locale): string {
   return locale === routing.defaultLocale ? clean || "/" : `/${locale}${clean}`;
 }
 
+/** A link that stays on this site (relative, an anchor, or our host with/without www): open it in the same tab. */
+export function isInternalHref(href: string | undefined, site: string = SITE_URL): boolean {
+  if (!href) return false;
+  if (href.startsWith("//")) return false;
+  if (!/^[a-z][a-z\d+.-]*:/i.test(href)) return true;
+  try {
+    const url = new URL(href);
+    const host = (h: string) => h.toLowerCase().replace(/^www\./, "");
+    return /^https?:$/.test(url.protocol) && host(url.hostname) === host(new URL(site).hostname);
+  } catch {
+    return false;
+  }
+}
+
 export function absoluteUrl(path: string, locale: Locale): string {
   return `${SITE_URL}${localePath(path, locale)}`;
 }

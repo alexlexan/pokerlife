@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { FOCUS_RING } from "@/lib/ui";
 
 /**
  * The site's button, 1:1 with the Doop `Button` component (canvas xokAQoqFkI):
@@ -7,7 +8,10 @@ import { cva, type VariantProps } from "class-variance-authority";
  * `icon` = the 40px round icon link next to buttons in the profile (Telegram, Twitch…).
  */
 export const pill = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border font-semibold tracking-[0.01em] transition-opacity hover:opacity-88 disabled:pointer-events-none disabled:opacity-50",
+  [
+    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border font-semibold tracking-[0.01em] transition-opacity hover:opacity-88 disabled:pointer-events-none disabled:opacity-50",
+    FOCUS_RING,
+  ],
   {
     variants: {
       tone: {
@@ -17,7 +21,7 @@ export const pill = cva(
       },
       size: {
         md: "h-11 px-[22px] text-sm",
-        sm: "h-[34px] px-3.5 text-[13px]",
+        sm: "h-[34px] px-3.5 text-13",
         icon: "size-10 border-ink/14 [&_svg]:size-[18px]",
       },
     },

@@ -2,6 +2,7 @@
 
 import { GalleryHorizontal, LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FOCUS_RING } from "@/lib/ui";
 
 export type ViewMode = "grid" | "carousel";
 
@@ -31,6 +32,7 @@ export function ViewToggle({
           onClick={() => onChange(mode)}
           className={cn(
             "grid h-[30px] w-9 cursor-pointer place-items-center rounded-full transition-colors",
+            FOCUS_RING,
             value === mode ? "bg-ink text-ground" : "text-muted-foreground hover:text-foreground",
           )}
         >

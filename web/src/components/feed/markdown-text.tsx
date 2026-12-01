@@ -2,6 +2,7 @@
 
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkBreaks from "remark-breaks";
+import { isInternalHref } from "@/lib/seo";
 import { ImageCarousel } from "./image-carousel";
 
 interface Props {
@@ -100,11 +101,11 @@ const mdComponents: Components = {
   p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
   strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
   em: ({ children }) => <em>{children}</em>,
+  // Links to our own pages stay in the tab; everything else opens a new one.
   a: ({ href, children }) => (
     <a
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      {...(isInternalHref(href) ? {} : { target: "_blank", rel: "noopener noreferrer" })}
       className="text-primary underline underline-offset-2 hover:text-primary/80"
       onClick={(e) => e.stopPropagation()}
     >

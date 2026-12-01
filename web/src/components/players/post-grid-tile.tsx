@@ -7,6 +7,8 @@ import type { PlayerPost } from "@/types/api";
 import { postHeadline, slugGradient } from "@/lib/derive";
 import { isVideoUrl } from "@/components/feed/use-post-actions";
 import { usePrefetchPost } from "@/hooks/use-post-detail";
+import { FOCUS_RING_INSET } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 
 /** Square tile of a player's post grid (Instagram-style). Text-only posts get a gradient tile with the title. */
 export function PostGridTile({ post, onClick }: { post: PlayerPost; onClick: () => void }) {
@@ -23,7 +25,7 @@ export function PostGridTile({ post, onClick }: { post: PlayerPost; onClick: () 
       onClick={onClick}
       onPointerEnter={() => prefetch(post.slug)}
       onFocus={() => prefetch(post.slug)}
-      className="group relative block aspect-square cursor-pointer overflow-hidden bg-surface-2 md:rounded-md"
+      className={cn(FOCUS_RING_INSET, "group relative block aspect-square cursor-pointer overflow-hidden bg-surface-2 md:rounded-md")}
     >
       {media ? (
         video ? (
@@ -49,7 +51,7 @@ export function PostGridTile({ post, onClick }: { post: PlayerPost; onClick: () 
       {video && <Play className="absolute right-2.5 top-2.5 size-5 fill-white text-white drop-shadow" />}
       {!video && post.mediaUrls.length > 1 && <Copy className="absolute right-2.5 top-2.5 size-5 text-white drop-shadow" />}
 
-      <span className="absolute inset-0 flex items-center justify-center gap-1.5 bg-[rgb(10_9_16/0.45)] text-[15px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
+      <span className="absolute inset-0 flex items-center justify-center gap-1.5 bg-[rgb(10_9_16/0.45)] text-15 font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
         <Heart className="size-[18px] fill-white" />
         {post.likeCount}
       </span>

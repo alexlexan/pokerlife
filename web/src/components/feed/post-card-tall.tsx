@@ -30,7 +30,7 @@ export function PostCardTall({
       onClick={onExpand}
       onPointerEnter={() => active && prefetch(post.slug)}
       className={cn(
-        "flex h-full cursor-pointer flex-col rounded-[22px] border border-ink/9 bg-surface px-5 pb-[18px] pt-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_30px_60px_-30px_rgb(0_0_0/0.5)] transition duration-300 md:px-[22px]",
+        "flex h-full cursor-pointer flex-col rounded-tile border border-ink/9 bg-surface px-5 pb-[18px] pt-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_30px_60px_-30px_rgb(0_0_0/0.5)] transition duration-300 md:px-[22px]",
         !active && "scale-95 opacity-45",
       )}
     >
@@ -49,20 +49,22 @@ export function PostCardTall({
             type="button"
             onClick={a.toggleSub}
             title={a.subscribed ? a.t("unsubscribe") : a.t("subscribe")}
+            aria-label={a.t("subscribe")}
+            aria-pressed={a.subscribed}
             className="cursor-pointer text-muted-foreground transition-colors hover:text-brand"
           >
             {a.subscribed ? <BellOff className="size-4 text-brand" /> : <BellPlus className="size-4" />}
           </button>
         )}
-        <span className="ml-auto shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+        <span className="ml-auto shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-xs-plus font-semibold text-muted-foreground">
           {a.category}
         </span>
       </header>
 
       {a.title && <h3 className="mb-2 mt-4 line-clamp-3 text-[19px] leading-tight md:text-[22px]"><PostLink slug={post.slug}>{a.title}</PostLink></h3>}
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        <p className="text-[15px] leading-relaxed text-ink/80">{a.excerpt}</p>
-        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-surface from-60% to-transparent pt-10 text-[13px] font-semibold text-brand">
+        <p className="text-15 leading-relaxed text-ink/80">{a.excerpt}</p>
+        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-surface from-60% to-transparent pt-10 text-13 font-semibold text-brand">
           {a.t("readMore")}
         </span>
       </div>
@@ -77,11 +79,12 @@ export function PostCardTall({
         </div>
       )}
 
-      <footer className="mt-3.5 flex gap-4 text-[13px] text-muted-foreground">
+      <footer className="mt-3.5 flex gap-4 text-13 text-muted-foreground">
         <button
           type="button"
           onClick={a.toggleLike}
           aria-label={a.t("like")}
+          aria-pressed={post.likedByMe}
           className="flex cursor-pointer items-center gap-1.5 transition-colors hover:text-brand"
         >
           <Heart className={cn("size-4", post.likedByMe && "fill-brand text-brand")} />

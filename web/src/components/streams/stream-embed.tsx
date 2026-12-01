@@ -33,7 +33,7 @@ export function StreamEmbed({ stream, name }: { stream: Stream; name: string }) 
   const pending = stream.isLive && !src && stream.platform === "TWITCH" && !host;
 
   return (
-    <div className="group relative aspect-video overflow-hidden rounded-[22px] border border-ink/9 bg-black">
+    <div className="group relative aspect-video overflow-hidden rounded-tile border border-ink/9 bg-black">
       {src ? (
         <iframe
           key={src}
@@ -85,12 +85,12 @@ export function StreamEmbed({ stream, name }: { stream: Stream; name: string }) 
         {stream.isLive ? (
           <LiveBadge />
         ) : (
-          <GlassPill className="px-2.5 py-1 text-[11px] uppercase tracking-[0.12em]">{t("offlineBadge")}</GlassPill>
+          <GlassPill className="px-2.5 py-1 text-xs-plus uppercase tracking-[0.12em]">{t("offlineBadge")}</GlassPill>
         )}
         {stream.isLive && stream.viewerCount != null && (
-          <GlassPill className="hidden px-2.5 py-1 text-[11px] sm:inline-flex">{t("viewers", { count: stream.viewerCount })}</GlassPill>
+          <GlassPill className="hidden px-2.5 py-1 text-xs-plus sm:inline-flex">{t("viewers", { count: stream.viewerCount })}</GlassPill>
         )}
-        <GlassPill className="ml-auto hidden px-2.5 py-1 text-[11px] sm:inline-flex">{platform}</GlassPill>
+        <GlassPill className="ml-auto hidden px-2.5 py-1 text-xs-plus sm:inline-flex">{platform}</GlassPill>
       </div>
     </div>
   );

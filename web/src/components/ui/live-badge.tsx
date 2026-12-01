@@ -4,7 +4,7 @@ export function LiveBadge({ label = "LIVE", className }: { label?: string; class
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full bg-live px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-live-foreground shadow-[0_0_16px_color-mix(in_srgb,var(--live)_45%,transparent)]",
+        "inline-flex items-center gap-1.5 rounded-full bg-live px-2.5 py-1 text-xs-plus font-bold uppercase tracking-[0.12em] text-live-foreground shadow-[0_0_16px_color-mix(in_srgb,var(--live)_45%,transparent)]",
         className,
       )}
     >

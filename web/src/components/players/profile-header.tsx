@@ -87,9 +87,9 @@ export function ProfileHeader({
             </Link>
           )}
         </div>
-        {meta && <div className="mt-2 text-xs text-muted-foreground md:text-[13px]">{meta}</div>}
+        {meta && <div className="mt-2 text-xs text-muted-foreground md:text-13">{meta}</div>}
         <Stats stats={stats} className="my-5 hidden gap-8 md:flex" />
-        {bio && <p className="mt-2 max-w-[520px] text-sm leading-relaxed md:mt-0 md:text-[15px]">{bio}</p>}
+        {bio && <p className="mt-2 max-w-[520px] text-sm leading-relaxed md:mt-0 md:text-15">{bio}</p>}
         <div className="mt-4 flex flex-wrap items-center gap-2.5 md:mt-5">
           <SubscribeButton playerId={player.id} variant="solid" />
           {live && (

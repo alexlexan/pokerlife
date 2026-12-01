@@ -52,7 +52,7 @@ export function EventsView() {
       {isLoading ? (
         <div className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-[360px] animate-pulse rounded-[22px] bg-surface-2" />
+            <div key={i} className="h-[360px] animate-pulse rounded-tile bg-surface-2" />
           ))}
         </div>
       ) : groups.length === 0 ? (

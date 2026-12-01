@@ -11,6 +11,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { PLATFORM_NAME, localName, slugGradient, streamUrl } from "@/lib/derive";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { FOCUS_RING } from "@/lib/ui";
 
 export function LiveTile({
   stream,
@@ -31,7 +32,8 @@ export function LiveTile({
     <Link
       href={streamUrl(stream)}
       className={cn(
-        "group relative block min-h-[200px] overflow-hidden rounded-[22px] border border-ink/9 bg-surface text-white transition duration-300 motion-safe:hover:-translate-y-[3px] hover:shadow-[0_0_0_1px_color-mix(in_srgb,var(--accent-brand)_50%,transparent),0_20px_50px_-20px_color-mix(in_srgb,var(--accent-brand)_45%,transparent)]",
+        FOCUS_RING,
+        "group relative block min-h-[200px] overflow-hidden rounded-tile border border-ink/9 bg-surface text-white transition duration-300 motion-safe:hover:-translate-y-[3px] hover:shadow-[0_0_0_1px_color-mix(in_srgb,var(--accent-brand)_50%,transparent),0_20px_50px_-20px_color-mix(in_srgb,var(--accent-brand)_45%,transparent)]",
         className,
       )}
     >
@@ -53,12 +55,12 @@ export function LiveTile({
       <div className={cn("absolute inset-x-3.5 top-3.5 flex items-center gap-1.5", lg && "md:inset-x-5 md:top-5")}>
         <LiveBadge />
         {stream.viewerCount != null && (
-          <GlassPill className="px-2.5 py-1 text-[11px]">
+          <GlassPill className="px-2.5 py-1 text-xs-plus">
             {formatNumber(format, stream.viewerCount)}
             {lg && <span className="hidden sm:inline"> {t("watching")}</span>}
           </GlassPill>
         )}
-        <GlassPill className="ml-auto hidden px-2.5 py-1 text-[11px] sm:inline-flex">{PLATFORM_NAME[stream.platform]}</GlassPill>
+        <GlassPill className="ml-auto hidden px-2.5 py-1 text-xs-plus sm:inline-flex">{PLATFORM_NAME[stream.platform]}</GlassPill>
       </div>
 
       {lg && (

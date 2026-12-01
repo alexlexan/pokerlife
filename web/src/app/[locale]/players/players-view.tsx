@@ -68,7 +68,7 @@ export function PlayersView() {
       <div className="mt-4 grid grid-cols-2 gap-2.5 md:mt-5 md:gap-4 lg:grid-cols-4">
         {isLoading
           ? Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="aspect-[3/4] animate-pulse rounded-[22px] bg-surface-2" />
+              <div key={i} className="aspect-[3/4] animate-pulse rounded-tile bg-surface-2" />
             ))
           : visible.map((p) => (
               <PlayerTile
@@ -82,7 +82,7 @@ export function PlayersView() {
             ))}
         {isFetchingNextPage &&
           Array.from({ length: 4 }).map((_, i) => (
-            <div key={`more-${i}`} className="aspect-[3/4] animate-pulse rounded-[22px] bg-surface-2" />
+            <div key={`more-${i}`} className="aspect-[3/4] animate-pulse rounded-tile bg-surface-2" />
           ))}
       </div>
       <div ref={sentinel} className="h-px" />

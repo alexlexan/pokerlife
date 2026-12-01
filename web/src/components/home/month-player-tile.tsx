@@ -5,11 +5,12 @@ import { Tile } from "@/components/ui/tile";
 import { localName } from "@/lib/derive";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { FOCUS_RING } from "@/lib/ui";
 
 export function MonthPlayerTile({ player, locale, label }: { player: MonthPlayer; locale: string; label: string }) {
   const name = localName(player, locale);
   return (
-    <Link href={`/players/${player.slug}`} className="block h-full">
+    <Link href={`/players/${player.slug}`} className={cn(FOCUS_RING, "block h-full rounded-tile")}>
       <Tile
         className={cn(
           "flex h-full flex-col p-3.5 transition-transform motion-safe:hover:-translate-y-[3px] lg:p-0",
@@ -22,8 +23,8 @@ export function MonthPlayerTile({ player, locale, label }: { player: MonthPlayer
           </div>
         )}
         <div className="flex h-full flex-col lg:px-5 lg:py-5">
-          <span className="eyebrow text-[10px] lg:text-[11px]">{label}</span>
-          <h3 className="mt-2 line-clamp-2 text-[13px] leading-tight lg:text-xl">{name}</h3>
+          <span className="eyebrow text-2xs lg:text-xs-plus">{label}</span>
+          <h3 className="mt-2 line-clamp-2 text-13 leading-tight lg:text-xl">{name}</h3>
           {(player.monthEarnings ?? player.totalLive) != null && (
             <div className="num mt-auto text-2xl text-brand lg:text-[30px]">
               {formatMoney((player.monthEarnings ?? player.totalLive)!, "USD", locale, true)}

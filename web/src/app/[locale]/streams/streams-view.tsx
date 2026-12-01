@@ -47,7 +47,7 @@ export function StreamsView() {
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className={cn("animate-pulse rounded-[22px] bg-surface-2", i === 0 && "col-span-2 lg:row-span-2")}
+                className={cn("animate-pulse rounded-tile bg-surface-2", i === 0 && "col-span-2 lg:row-span-2")}
               />
             ))}
           </div>

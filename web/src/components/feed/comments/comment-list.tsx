@@ -44,7 +44,7 @@ export function CommentList({ postId, query, onReply }: Props) {
           type="button"
           onClick={() => query.fetchNextPage()}
           disabled={query.isFetchingNextPage}
-          className="mt-4 cursor-pointer text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+          className="mt-4 cursor-pointer text-13 font-semibold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
         >
           {t("showMore")}
         </button>

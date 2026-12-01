@@ -37,7 +37,7 @@ export function CommentRow({ postId, comment, onReply }: Props) {
         <p className="text-[13.5px] leading-snug break-words">
           <b className="mr-1.5 font-semibold">{name}</b>
           {comment.isAuthor && (
-            <span className="mr-1.5 inline-block rounded-full bg-brand/18 px-1.5 py-px align-[1px] text-[10px] font-semibold tracking-wide text-brand uppercase">
+            <span className="mr-1.5 inline-block rounded-full bg-brand/18 px-1.5 py-px align-[1px] text-2xs font-semibold tracking-wide text-brand uppercase">
               {t("author")}
             </span>
           )}

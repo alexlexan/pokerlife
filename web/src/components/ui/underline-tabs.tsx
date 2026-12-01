@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { FOCUS_RING } from "@/lib/ui";
 
 export interface UnderlineTab<T extends string> {
   value: T;
@@ -32,7 +33,8 @@ export function UnderlineTabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(item.value)}
             className={cn(
-              "-mb-px inline-flex h-11 cursor-pointer items-center gap-2 border-b-2 px-1 text-[13px] font-semibold tracking-[0.02em] transition-colors md:h-[52px] md:text-sm",
+              "-mb-px inline-flex h-11 cursor-pointer items-center gap-2 border-b-2 px-1 text-13 font-semibold tracking-[0.02em] transition-colors md:h-[52px] md:text-sm",
+              FOCUS_RING,
               active ? "border-brand text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >

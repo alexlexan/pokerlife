@@ -217,7 +217,10 @@
     "main": "Top",
     "following": "Following",
     "viewGrid": "Grid",
-    "viewCarousel": "Carousel"
+    "viewCarousel": "Carousel",
+    "prev": "Previous",
+    "next": "Next",
+    "slide": "Slide {n} of {total}"
   },
   "countdown": {
     "days": "days",

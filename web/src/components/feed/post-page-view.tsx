@@ -50,7 +50,7 @@ export function PostPageView({ post: initial }: { post: Post }) {
   );
 
   return (
-    <article className="mx-auto w-full max-w-[720px] overflow-hidden rounded-[22px] border border-ink/9 bg-surface text-foreground">
+    <article className="mx-auto w-full max-w-[720px] overflow-hidden rounded-tile border border-ink/9 bg-surface text-foreground">
       <header className="flex items-center gap-3 px-4 py-3 md:px-6 md:py-4">
         {post.player ? (
           <Link href={`/players/${post.player.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
@@ -64,7 +64,7 @@ export function PostPageView({ post: initial }: { post: Post }) {
             type="button"
             onClick={a.toggleSub}
             className={cn(
-              "shrink-0 cursor-pointer text-[13px] font-semibold transition-opacity hover:opacity-80",
+              "shrink-0 cursor-pointer text-13 font-semibold transition-opacity hover:opacity-80",
               a.subscribed ? "text-muted-foreground" : "text-brand",
             )}
           >
@@ -85,7 +85,7 @@ export function PostPageView({ post: initial }: { post: Post }) {
         </p>
         <h1 className="mt-2 font-display text-[24px] leading-tight md:text-[30px]">{a.title || a.sourceName}</h1>
         {body && (
-          <MarkdownText className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{body}</MarkdownText>
+          <MarkdownText className="mt-4 text-15 leading-relaxed text-muted-foreground">{body}</MarkdownText>
         )}
         <PostExtras post={post} />
       </div>

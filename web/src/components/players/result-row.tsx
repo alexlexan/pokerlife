@@ -12,7 +12,7 @@ export function ResultRow({ result, locale }: { result: PlayerResult; locale: st
   const place = (
     <span
       className={cn(
-        "num grid h-7 min-w-[34px] place-items-center rounded-full px-2 text-[13px]",
+        "num grid h-7 min-w-[34px] place-items-center rounded-full px-2 text-13",
         top
           ? "bg-brand text-brand-foreground shadow-[0_0_14px_color-mix(in_srgb,var(--accent-brand)_45%,transparent)]"
           : "bg-surface-2",
@@ -37,7 +37,7 @@ export function ResultRow({ result, locale }: { result: PlayerResult; locale: st
       </div>
       {/* desktop */}
       <div className="hidden grid-cols-[120px_1fr_70px_140px] items-center gap-4 px-5 py-3.5 md:grid">
-        <span className="text-[13px] text-muted-foreground">{date}</span>
+        <span className="text-13 text-muted-foreground">{date}</span>
         <div className="min-w-0">
           <div className="truncate text-sm font-semibold">{name}</div>
           {result.seriesName && result.tournamentName && (
@@ -45,7 +45,7 @@ export function ResultRow({ result, locale }: { result: PlayerResult; locale: st
           )}
         </div>
         <span className="justify-self-center">{place}</span>
-        <span className="num justify-self-end text-[15px]">{prize}</span>
+        <span className="num justify-self-end text-15">{prize}</span>
       </div>
     </div>
   );

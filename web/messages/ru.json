@@ -218,7 +218,10 @@
     "main": "Главное",
     "following": "Подписки",
     "viewGrid": "Сетка",
-    "viewCarousel": "Карусель"
+    "viewCarousel": "Карусель",
+    "prev": "Предыдущий",
+    "next": "Следующий",
+    "slide": "Слайд {n} из {total}"
   },
   "countdown": {
     "days": "дн",

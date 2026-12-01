@@ -12,7 +12,7 @@ export function Avatar({ src, name, className }: { src?: string | null; name: st
   return (
     <span
       className={cn(
-        "relative inline-grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 text-[11px] font-semibold text-muted-foreground",
+        "relative inline-grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 text-xs-plus font-semibold text-muted-foreground",
         className,
       )}
     >

@@ -118,7 +118,7 @@ export function PlayerView({ slug }: { slug: string }) {
           )}
           {onlineTotal > 0 && (
             <details className="mt-6">
-              <summary className="cursor-pointer text-[13px] font-semibold text-brand">
+              <summary className="cursor-pointer text-13 font-semibold text-brand">
                 {t("online")} ({onlineTotal})
               </summary>
               <Tile className="mt-3">
@@ -188,7 +188,7 @@ function ResultHistory({
   const history = usePlayerResults(slug, online, fetchAll);
   const rows = fetchAll && history.data ? history.data.pages.flat() : initial;
   const shown = expanded ? rows : rows.slice(0, preview);
-  const more = "w-full cursor-pointer py-4 text-center text-[13px] font-semibold text-brand disabled:opacity-60";
+  const more = "w-full cursor-pointer py-4 text-center text-13 font-semibold text-brand disabled:opacity-60";
 
   return (
     <>

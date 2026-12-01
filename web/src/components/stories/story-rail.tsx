@@ -27,7 +27,7 @@ export function StoryRail({
             {showSeparator && (
               <span
                 aria-hidden
-                className="flex h-[76px] w-4 shrink-0 rotate-180 items-center justify-center text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground [writing-mode:vertical-rl]"
+                className="flex h-[76px] w-4 shrink-0 rotate-180 items-center justify-center text-2xs font-semibold uppercase tracking-[0.14em] text-muted-foreground [writing-mode:vertical-rl]"
               >
                 {day}
               </span>

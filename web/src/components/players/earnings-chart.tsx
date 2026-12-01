@@ -17,7 +17,7 @@ export function EarningsChart({ years: all, locale, label }: { years: { year: nu
       <div className="flex items-baseline justify-between">
         <span className="eyebrow">{label}</span>
         {growth !== null && (
-          <span className={cn("num text-[13px]", growth >= 0 ? "text-brand" : "text-muted-foreground")}>
+          <span className={cn("num text-13", growth >= 0 ? "text-brand" : "text-muted-foreground")}>
             {growth >= 0 ? "+" : ""}
             {growth}%
           </span>
@@ -27,7 +27,7 @@ export function EarningsChart({ years: all, locale, label }: { years: { year: nu
         {years.map((y, i) => {
           const isLast = i === years.length - 1;
           return (
-            <div key={y.year} className="flex flex-1 flex-col items-center gap-2 text-[11px] text-muted-foreground">
+            <div key={y.year} className="flex flex-1 flex-col items-center gap-2 text-xs-plus text-muted-foreground">
               <i
                 title={formatMoney(y.total, "USD", locale)}
                 className={cn(
@@ -43,7 +43,7 @@ export function EarningsChart({ years: all, locale, label }: { years: { year: nu
       </div>
       <div className="mt-3.5 flex justify-between text-xs text-muted-foreground">
         <span>{last.year}</span>
-        <b className="num text-[15px] text-foreground">{formatMoney(last.total, "USD", locale)}</b>
+        <b className="num text-15 text-foreground">{formatMoney(last.total, "USD", locale)}</b>
       </div>
     </div>
   );

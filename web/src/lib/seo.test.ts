@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { alternates, localePath, metaDescription } from "./seo";
+import { alternates, isInternalHref, localePath, metaDescription } from "./seo";
 
 describe("localePath", () => {
   it("keeps Russian at the root", () => {
@@ -36,5 +36,25 @@ describe("metaDescription", () => {
     const out = metaDescription("слово ".repeat(60), 50);
     expect(out.length).toBeLessThanOrEqual(50);
     expect(out.endsWith("слово…")).toBe(true);
+  });
+});
+
+describe("isInternalHref", () => {
+  const site = "https://pokerlife.ru";
+  it("relative paths and anchors are ours", () => {
+    expect(isInternalHref("/posts/abc", site)).toBe(true);
+    expect(isInternalHref("#comments", site)).toBe(true);
+    expect(isInternalHref("players/ivan", site)).toBe(true);
+  });
+  it("our host, with or without www", () => {
+    expect(isInternalHref("https://pokerlife.ru/en/events", site)).toBe(true);
+    expect(isInternalHref("https://www.pokerlife.ru/", site)).toBe(true);
+  });
+  it("other hosts, protocol-relative and non-http links are external", () => {
+    expect(isInternalHref("https://t.me/pokerlife", site)).toBe(false);
+    expect(isInternalHref("//evil.example/pokerlife.ru", site)).toBe(false);
+    expect(isInternalHref("https://pokerlife.ru.evil.example/", site)).toBe(false);
+    expect(isInternalHref("mailto:hi@pokerlife.ru", site)).toBe(false);
+    expect(isInternalHref(undefined, site)).toBe(false);
   });
 });

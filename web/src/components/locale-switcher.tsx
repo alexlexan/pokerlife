@@ -13,7 +13,7 @@ export function LocaleSwitcher() {
   };
 
   return (
-    <button type="button" onClick={toggle} className="h-[34px] cursor-pointer px-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground">
+    <button type="button" onClick={toggle} className="h-[34px] cursor-pointer px-2 text-13 font-semibold text-muted-foreground transition-colors hover:text-foreground">
       {locale === "ru" ? "EN" : "RU"}
     </button>
   );

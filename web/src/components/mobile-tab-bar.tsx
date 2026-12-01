@@ -24,7 +24,7 @@ export function MobileTabBar() {
           key={key}
           href={href}
           className={cn(
-            "flex flex-1 flex-col items-center gap-1 pb-2 pt-2.5 text-[10px] font-semibold",
+            "flex flex-1 flex-col items-center gap-1 pb-2 pt-2.5 text-2xs font-semibold",
             isNavActive(pathname, href) ? "text-brand" : "text-muted-foreground",
           )}
         >

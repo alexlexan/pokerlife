@@ -27,7 +27,7 @@ export function Countdown({ target, className }: { target: string; className?: s
           {i > 0 && <span className="num pb-4 text-2xl text-muted-foreground/50">:</span>}
           <div>
             <div className="num text-[26px] leading-none md:text-[34px]">{String(value).padStart(2, "0")}</div>
-            <div className="mt-1 text-[11px] text-muted-foreground">{label}</div>
+            <div className="mt-1 text-xs-plus text-muted-foreground">{label}</div>
           </div>
         </Fragment>
       ))}

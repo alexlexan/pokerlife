@@ -7,6 +7,7 @@ import { GlassPill } from "@/components/ui/glass-pill";
 import { festivalMinBuyIn, localName, slugGradient } from "@/lib/derive";
 import { formatDateRange, formatMoney, formatMonthShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { FOCUS_RING } from "@/lib/ui";
 
 export function EventTile({ festival, locale }: { festival: Festival; locale: string }) {
   const t = useTranslations("events");
@@ -24,7 +25,7 @@ export function EventTile({ festival, locale }: { festival: Festival; locale: st
   ];
 
   return (
-    <Link href={`/events/${festival.slug}`} className="block">
+    <Link href={`/events/${festival.slug}`} className={cn(FOCUS_RING, "block rounded-tile")}>
     <Tile className="transition-transform motion-safe:hover:-translate-y-[3px]">
       <div className="relative aspect-video overflow-hidden" style={{ background: slugGradient(festival.slug) }}>
         {festival.coverUrl && (
@@ -38,7 +39,7 @@ export function EventTile({ festival, locale }: { festival: Festival; locale: st
         </span>
         <GlassPill
           className={cn(
-            "absolute left-3 top-3 px-2.5 py-1 text-[11px]",
+            "absolute left-3 top-3 px-2.5 py-1 text-xs-plus",
             festival.status === "ONGOING" && "border-transparent bg-live text-live-foreground",
           )}
         >
@@ -47,7 +48,7 @@ export function EventTile({ festival, locale }: { festival: Festival; locale: st
         {start && (
           <div className="glass absolute bottom-3 right-3 flex h-14 w-[52px] flex-col items-center justify-center rounded-[14px] leading-none">
             <b className="num text-xl">{String(start.getUTCDate()).padStart(2, "0")}</b>
-            <span className="mt-1 text-[10px] opacity-75">{month}</span>
+            <span className="mt-1 text-2xs opacity-75">{month}</span>
           </div>
         )}
       </div>
@@ -59,7 +60,7 @@ export function EventTile({ festival, locale }: { festival: Festival; locale: st
         <div className="grid grid-cols-3 gap-2 border-t border-ink/8 pt-3">
           {meta.map(([label, value]) => (
             <div key={label} className="min-w-0">
-              <span className="block text-[11px] text-muted-foreground">{label}</span>
+              <span className="block text-xs-plus text-muted-foreground">{label}</span>
               <b className="num block truncate text-sm">{value}</b>
             </div>
           ))}

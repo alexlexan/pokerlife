@@ -14,7 +14,7 @@ export function PostExtras({ post }: { post: Post }) {
   if (!players.length && !post.imageCredit) return null;
 
   return (
-    <div className="mt-4 flex flex-col gap-3 text-[13px]">
+    <div className="mt-4 flex flex-col gap-3 text-13">
       {players.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="eyebrow text-muted-foreground">{t("inPost")}</span>

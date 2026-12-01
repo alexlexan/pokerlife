@@ -5,6 +5,8 @@ import { GlassPill } from "@/components/ui/glass-pill";
 import { localName, slugGradient } from "@/lib/derive";
 import { formatMoney } from "@/lib/format";
 import { SubscribeButton } from "./subscribe-button";
+import { FOCUS_RING } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 
 export function PlayerTile({
   player,
@@ -23,7 +25,7 @@ export function PlayerTile({
   return (
     <Link
       href={`/players/${player.slug}`}
-      className="group block overflow-hidden rounded-[22px] border border-ink/9 bg-surface shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] transition-transform motion-safe:hover:-translate-y-[3px]"
+      className={cn(FOCUS_RING, "group block overflow-hidden rounded-tile border border-ink/9 bg-surface shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] transition-transform motion-safe:hover:-translate-y-[3px]")}
     >
       <div className="relative aspect-square overflow-hidden bg-surface-2">
         {player.photoUrl ? (
@@ -39,7 +41,7 @@ export function PlayerTile({
         <div className="absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-surface to-transparent" />
         <GlassPill className="num absolute left-3 top-3 px-2.5 py-1 text-xs">#{rank}</GlassPill>
         {live && (
-          <span className="absolute right-3 top-3 rounded-full bg-live px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-live-foreground">
+          <span className="absolute right-3 top-3 rounded-full bg-live px-2 py-1 text-2xs font-bold uppercase tracking-[0.12em] text-live-foreground">
             {liveLabel}
           </span>
         )}

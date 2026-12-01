@@ -19,7 +19,7 @@ import { StreamEmbed } from "@/components/streams/stream-embed";
 import { useNow } from "@/hooks/use-now";
 import { PLATFORM_NAME, liveDuration, localName, platformLabel, platformUrl, slugGradient } from "@/lib/derive";
 import { formatDateRange, formatMoney } from "@/lib/format";
-import { PAGE } from "@/lib/ui";
+import { FOCUS_RING, PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
 type FestivalRelated = Extract<StreamRelated, { festival: unknown }>;
@@ -57,7 +57,7 @@ export function StreamView({ stream }: { stream: StreamDetail }) {
         <div className="min-w-0">
           <StreamEmbed stream={stream} name={stream.channelName} />
           <h1 className="mt-4 text-[22px] leading-[1.15] md:mt-5 md:text-[28px]">{stream.title ?? stream.channelName}</h1>
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted-foreground">
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-13 text-muted-foreground">
             {meta.map((m, i) => (
               <span key={i} className="flex items-center gap-2.5">
                 {i > 0 && <span aria-hidden className="size-[3px] rounded-full bg-current opacity-60" />}
@@ -69,7 +69,7 @@ export function StreamView({ stream }: { stream: StreamDetail }) {
           <Tile className="mt-4 flex items-center gap-3.5 px-4 py-3.5 md:mt-[18px] md:px-[18px] md:py-4">
             <Avatar src={stream.avatarUrl ?? stream.player?.photoUrl} name={stream.channelName} className="size-12" />
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[15px] font-semibold">{stream.channelName}</div>
+              <div className="truncate text-15 font-semibold">{stream.channelName}</div>
               <div className="mt-0.5 truncate text-xs text-muted-foreground">
                 {t(`channelKind.${stream.kind}`)} · {platformLabel(stream)}
               </div>
@@ -174,17 +174,17 @@ function SeriesCard({ related, locale }: { related: FestivalRelated; locale: str
   ].filter(Boolean).join(" · ");
 
   return (
-    <Link href={`/events/${f.slug}`} className="group block">
+    <Link href={`/events/${f.slug}`} className={cn(FOCUS_RING, "group block rounded-tile")}>
       <Tile>
         <div className="relative h-[120px]" style={{ background: slugGradient(f.slug) }}>
           {f.coverUrl && <Image src={f.coverUrl} alt="" fill sizes="340px" className="object-cover" />}
           <div className="absolute inset-0 bg-[linear-gradient(transparent_30%,var(--color-surface))]" />
-          <GlassPill className="absolute left-3 top-3 px-2.5 py-1 text-[11px]">{t("series")}</GlassPill>
+          <GlassPill className="absolute left-3 top-3 px-2.5 py-1 text-xs-plus">{t("series")}</GlassPill>
         </div>
         <div className="px-[18px] pb-[18px] pt-1">
-          <div className="text-[15px] font-semibold leading-snug">{name}</div>
+          <div className="text-15 font-semibold leading-snug">{name}</div>
           {facts && <div className="mt-1 text-xs text-muted-foreground">{facts}</div>}
-          <div className="mt-2.5 inline-flex items-center gap-1 text-[13px] font-semibold text-brand">
+          <div className="mt-2.5 inline-flex items-center gap-1 text-13 font-semibold text-brand">
             {t("seriesLink")}
             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
           </div>

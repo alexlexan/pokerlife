@@ -28,7 +28,7 @@ export function HomeBento() {
     <section className="mt-4 grid gap-3 md:gap-4 lg:grid-cols-12">
       <div className="h-[236px] md:h-[452px] lg:col-span-8">
         {isLoading ? (
-          <div className="h-full animate-pulse rounded-[22px] bg-surface-2" />
+          <div className="h-full animate-pulse rounded-tile bg-surface-2" />
         ) : live ? (
           <LiveTile stream={live} size="lg" className="h-full" />
         ) : (

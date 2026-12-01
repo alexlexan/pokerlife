@@ -6,6 +6,7 @@ import type { PostSummary } from "@/types/api";
 import { usePrefetchPost } from "@/hooks/use-post-detail";
 import { Avatar } from "@/components/ui/avatar";
 import { FitLines } from "@/components/ui/fit-lines";
+import { Tile } from "@/components/ui/tile";
 import { cn } from "@/lib/utils";
 import { isVideoUrl, usePostActions } from "./use-post-actions";
 import { PostLink } from "./post-link";
@@ -21,11 +22,12 @@ export function PostCard({ post, onExpand, eager }: { post: PostSummary; onExpan
   const media = Boolean(a.preview);
 
   return (
-    <article
+    <Tile
+      as="article"
       onClick={onExpand}
       onPointerEnter={() => prefetch(post.slug)}
       onFocus={() => prefetch(post.slug)}
-      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[22px] border border-ink/9 bg-surface shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_20px_40px_-24px_rgb(0_0_0/0.35)] transition-transform motion-safe:hover:-translate-y-[3px]"
+      className="group flex h-full cursor-pointer flex-col shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_20px_40px_-24px_rgb(0_0_0/0.35)] transition-transform motion-safe:hover:-translate-y-[3px]"
     >
       {a.preview && (
         <div className="relative aspect-[16/10] shrink-0 overflow-hidden bg-surface-2">
@@ -42,14 +44,14 @@ export function PostCard({ post, onExpand, eager }: { post: PostSummary; onExpan
               className="object-cover"
             />
           )}
-          <span className="glass absolute left-3.5 top-3.5 rounded-full px-2.5 py-1 text-[11px] font-semibold">
+          <span className="glass absolute left-3.5 top-3.5 rounded-full px-2.5 py-1 text-xs-plus font-semibold">
             {a.category}
           </span>
         </div>
       )}
 
       <div className="flex min-h-0 flex-1 flex-col p-5">
-        <header className="flex items-center gap-2.5 text-[13px]">
+        <header className="flex items-center gap-2.5 text-13">
           <Avatar src={a.sourceAvatar} name={a.sourceName} className="size-[30px]" />
           <b className="truncate font-semibold">{a.sourceName}</b>
           <span className="shrink-0 text-xs text-muted-foreground">{a.time}</span>
@@ -58,13 +60,15 @@ export function PostCard({ post, onExpand, eager }: { post: PostSummary; onExpan
               type="button"
               onClick={a.toggleSub}
               title={a.subscribed ? a.t("unsubscribe") : a.t("subscribe")}
+              aria-label={a.t("subscribe")}
+              aria-pressed={a.subscribed}
               className="cursor-pointer text-muted-foreground transition-colors hover:text-brand"
             >
               {a.subscribed ? <BellOff className="size-3.5 text-brand" /> : <BellPlus className="size-3.5" />}
             </button>
           )}
           {!a.preview && (
-            <span className="ml-auto shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+            <span className="ml-auto shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-xs-plus font-semibold text-muted-foreground">
               {a.category}
             </span>
           )}
@@ -90,11 +94,12 @@ export function PostCard({ post, onExpand, eager }: { post: PostSummary; onExpan
           )}
         </div>
 
-        <footer className="mt-4 flex shrink-0 items-center gap-4 border-t border-ink/8 pt-3.5 text-[13px] text-muted-foreground">
+        <footer className="mt-4 flex shrink-0 items-center gap-4 border-t border-ink/8 pt-3.5 text-13 text-muted-foreground">
           <button
             type="button"
             onClick={a.toggleLike}
             aria-label={a.t("like")}
+            aria-pressed={post.likedByMe}
             className="flex cursor-pointer items-center gap-1.5 transition-colors hover:text-brand"
           >
             <Heart className={cn("size-4", post.likedByMe && "fill-brand text-brand")} />
@@ -111,6 +116,6 @@ export function PostCard({ post, onExpand, eager }: { post: PostSummary; onExpan
           </span>
         </footer>
       </div>
-    </article>
+    </Tile>
   );
 }

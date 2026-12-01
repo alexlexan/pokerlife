@@ -8,6 +8,7 @@ import { useFeedView } from "@/hooks/use-feed-view";
 import { useSubscriptions } from "@/hooks/use-subscription";
 import { Chip } from "@/components/ui/chip";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { Tile } from "@/components/ui/tile";
 import { ViewToggle } from "@/components/ui/view-toggle";
 import { PostCard } from "./post-card";
 import { PostsCarousel } from "./posts-carousel";
@@ -138,14 +139,14 @@ function FeedSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="overflow-hidden rounded-[22px] border border-ink/9 bg-surface">
+        <Tile key={i}>
           <div className="aspect-[16/10] animate-pulse bg-surface-2" />
           <div className="space-y-2.5 p-5">
             <div className="h-3 w-32 animate-pulse rounded bg-surface-2" />
             <div className="h-5 w-4/5 animate-pulse rounded bg-surface-2" />
             <div className="h-3 w-full animate-pulse rounded bg-surface-2" />
           </div>
-        </div>
+        </Tile>
       ))}
     </div>
   );

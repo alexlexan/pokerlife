@@ -93,7 +93,7 @@ export function FestivalView({ festival }: { festival: FestivalDetail }) {
           <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,var(--color-surface))] md:bg-[linear-gradient(90deg,transparent_50%,var(--color-surface))]" />
           <GlassPill
             className={cn(
-              "absolute left-4 top-4 px-2.5 py-1 text-[11px] md:left-5 md:top-5",
+              "absolute left-4 top-4 px-2.5 py-1 text-xs-plus md:left-5 md:top-5",
               festival.status === "ONGOING" && "border-transparent bg-live text-live-foreground",
             )}
           >
@@ -150,8 +150,8 @@ export function FestivalView({ festival }: { festival: FestivalDetail }) {
               <MainEvents events={festival.events.filter((e) => allMain.has(e.id))} currency={currency} locale={locale} tz={tz} />
               <Tile className="p-5">
                 <span className="eyebrow">{t("venue")}</span>
-                <div className="mt-2.5 text-[15px] font-semibold">{festival.venue ?? [festival.location, festival.country].filter(Boolean).join(", ")}</div>
-                <div className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+                <div className="mt-2.5 text-15 font-semibold">{festival.venue ?? [festival.location, festival.country].filter(Boolean).join(", ")}</div>
+                <div className="mt-1 text-13 leading-relaxed text-muted-foreground">
                   {festival.venue && [festival.location, festival.country].filter(Boolean).join(", ")}
                   {festival.timezone && (
                     <>
@@ -270,19 +270,19 @@ function TournamentRow({
         done && "opacity-60",
       )}
     >
-      <span className={cn("num text-sm font-semibold text-muted-foreground md:text-[15px]", live && "text-live")}>
+      <span className={cn("num text-sm font-semibold text-muted-foreground md:text-15", live && "text-live")}>
         {formatEventTime(e.startDate, tz) || "—"}
       </span>
       <div className="min-w-0">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-sm font-semibold md:text-[15px]">{eventName(e, locale)}</span>
+          <span className="truncate text-sm font-semibold md:text-15">{eventName(e, locale)}</span>
           {main && (
-            <span className="hidden shrink-0 rounded-full bg-brand/16 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-brand sm:inline">
+            <span className="hidden shrink-0 rounded-full bg-brand/16 px-2 py-0.5 text-2xs font-bold uppercase tracking-[0.08em] text-brand sm:inline">
               {t("mainBadge")}
             </span>
           )}
           {live && (
-            <span className="shrink-0 rounded-full bg-live px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-live-foreground">
+            <span className="shrink-0 rounded-full bg-live px-2 py-0.5 text-2xs font-bold uppercase tracking-[0.08em] text-live-foreground">
               {t("status.ONGOING")}
             </span>
           )}
@@ -291,11 +291,11 @@ function TournamentRow({
       </div>
       <div className="text-right">
         <span className="eyebrow hidden tracking-[0.12em] md:block">{t("buyIn")}</span>
-        <b className="num text-sm md:text-[15px]">{e.buyIn != null ? formatMoney(e.buyIn, cur, locale, e.buyIn >= 10000) : "—"}</b>
+        <b className="num text-sm md:text-15">{e.buyIn != null ? formatMoney(e.buyIn, cur, locale, e.buyIn >= 10000) : "—"}</b>
       </div>
       <div className="col-start-2 md:col-start-auto md:text-right">
         <span className="eyebrow hidden tracking-[0.12em] md:block">{t("guarantee")}</span>
-        <b className={cn("num text-sm md:text-[15px]", e.guarantee != null && !done && "text-brand")}>
+        <b className={cn("num text-sm md:text-15", e.guarantee != null && !done && "text-brand")}>
           {e.guarantee != null ? (
             <>
               <span className="text-muted-foreground md:hidden">GTD </span>
@@ -377,7 +377,7 @@ function ResultCard({
   const fetchAll = expanded && total > items.length;
   const full = useEventResults(festivalSlug, event.slug, fetchAll);
   const rows = fetchAll && full.data ? full.data.pages.flat() : items;
-  const more = "w-full cursor-pointer border-t border-ink/7 py-3.5 text-center text-[13px] font-semibold text-brand disabled:opacity-60";
+  const more = "w-full cursor-pointer border-t border-ink/7 py-3.5 text-center text-13 font-semibold text-brand disabled:opacity-60";
   const eyebrow = [shortDate(format, event.startDate, tz), event.gameType, event.buyIn != null && formatMoney(event.buyIn, cur, locale, event.buyIn >= 10000)]
     .filter(Boolean)
     .join(" · ");
@@ -405,7 +405,7 @@ function ResultCard({
                 <span
                   aria-label={t("place")}
                   className={cn(
-                    "num grid h-7 min-w-[34px] place-items-center rounded-full bg-surface-2 px-2 text-[13px]",
+                    "num grid h-7 min-w-[34px] place-items-center rounded-full bg-surface-2 px-2 text-13",
                     top && "bg-brand text-brand-foreground shadow-[0_0_14px_color-mix(in_srgb,var(--color-brand)_45%,transparent)]",
                   )}
                 >
@@ -416,7 +416,7 @@ function ResultCard({
                   {r.player.flagEmoji && <span className="mr-1.5">{r.player.flagEmoji}</span>}
                   {localName(r.player, locale)}
                 </span>
-                <b className="num text-sm md:text-[15px]">
+                <b className="num text-sm md:text-15">
                   {r.prize != null ? formatMoney(r.prize, r.currency ?? cur, locale) : "—"}
                 </b>
               </Link>

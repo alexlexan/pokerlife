@@ -67,7 +67,7 @@ export function StoryGroupBubble({
       <b className={cn("mt-2 max-w-[84px] truncate text-xs font-semibold", group.seen && "font-medium text-muted-foreground")}>
         {name}
       </b>
-      <small className="text-[10px] text-muted-foreground">{dayLabel}</small>
+      <small className="text-2xs text-muted-foreground">{dayLabel}</small>
     </button>
   );
 }

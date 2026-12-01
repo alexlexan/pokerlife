@@ -1,5 +1,6 @@
 "use client";
 
+import { FOCUS_RING_INSET } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
 export interface SegmentedItem<T extends string> {
@@ -32,6 +33,7 @@ export function SegmentedTabs<T extends string>({
             onClick={() => onChange(item.value)}
             className={cn(
               "inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors",
+              FOCUS_RING_INSET,
               active ? "bg-ink text-ground" : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -39,7 +41,7 @@ export function SegmentedTabs<T extends string>({
             {item.count !== undefined && (
               <span
                 className={cn(
-                  "rounded-full px-1.5 py-0.5 text-[11px]",
+                  "rounded-full px-1.5 py-0.5 text-xs-plus",
                   active ? "bg-brand text-brand-foreground" : "bg-surface-2 text-muted-foreground",
                 )}
               >
