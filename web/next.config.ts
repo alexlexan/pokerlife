@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { IMAGE_HOSTS } from "./src/lib/image-hosts";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -8,17 +9,8 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 86400,
-    remotePatterns: [
-      // Media library / post media / player photos / festival covers (S3 behind the novps CDN).
-      { protocol: "https", hostname: "life-ynoig.cdn.europe.novps.app" },
-      // Direct S3 public URLs (stories uploads, legacy media).
-      { protocol: "https", hostname: "nl.s3.novps.app" },
-      { protocol: "https", hostname: "s3.novps.io" },
-      // Legacy HendonMob player photos.
-      { protocol: "https", hostname: "pokerdb.thehendonmob.com" },
-      // Google account avatars (auth button).
-      { protocol: "https", hostname: "lh3.googleusercontent.com" },
-    ],
+    // One list for next.config and the Avatar's unoptimized fallback (src/lib/image-hosts.ts).
+    remotePatterns: IMAGE_HOSTS.map((hostname) => ({ protocol: "https" as const, hostname })),
   },
 };
 

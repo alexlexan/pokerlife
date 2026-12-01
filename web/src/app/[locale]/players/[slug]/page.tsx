@@ -5,9 +5,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/seo/json-ld";
 import { makeQueryClient } from "@/lib/query-client";
 import { pageMetadata } from "@/lib/page-metadata";
-import { playersQuery } from "@/lib/queries";
-import { breadcrumbList, getPlayer, localName, revalidate, seedPlayer } from "@/lib/server-data";
-import { bestResult, formatMoney } from "@/lib/derive";
+import { breadcrumbList, getPlayer, localName, seedPlayer } from "@/lib/server-data";
+import { formatMoney } from "@/lib/derive";
 import { SITE_NAME, SITE_URL, absoluteUrl, metaDescription, type Locale } from "@/lib/seo";
 import type { PlayerDetail } from "@/types/api";
 import { PlayerView } from "./player-view";
@@ -16,10 +15,11 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 
 const absolute = (url: string) => new URL(url, SITE_URL).toString();
 
-/** Total live + online earnings and the best cash, formatted; null when the player has no numbers. */
+/** Total live + online earnings and the best cash (all-time), formatted; null when the player has no numbers. */
 function earnings(player: PlayerDetail, locale: Locale): { total: string; best: string } | null {
   const total = (player.totalLive ?? 0) + (player.totalOnline ?? 0);
-  const top = bestResult(player.results);
+  // `results` holds only the last few years; the API's bestResult is all-time
+  const top = player.bestResult;
   const best =
     player.bestCash != null
       ? formatMoney(player.bestCash, "USD", locale)
@@ -75,9 +75,7 @@ export default async function PlayerPage({ params }: Props) {
 
   const qc = makeQueryClient();
   seedPlayer(qc, slug, player);
-  // The rank in the header comes from the full list. Stories stay client-side: they are grouped
-  // by the viewer's time zone, which the server does not know.
-  await qc.prefetchQuery(playersQuery(revalidate(300)));
+  // Stories stay client-side: they are grouped by the viewer's time zone, which the server does not know.
 
   const nav = await getTranslations({ locale, namespace: "nav" });
   const url = absoluteUrl(`/players/${slug}`, locale);
