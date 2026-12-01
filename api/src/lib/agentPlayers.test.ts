@@ -18,6 +18,24 @@ describe("parsePlayerBody", () => {
   it("rejects a bad region", () => {
     expect(parsePlayerBody({ region: "EU" }, "update")).toEqual({ error: "region must be one of CIS, OTHER" });
   });
+  it("accepts channel links, bare logins, @handles and UC ids; blank clears", () => {
+    expect(parsePlayerBody({ twitchChannel: " https://twitch.tv/Spraggy ", youtubeChannel: "@Lex" }, "update"))
+      .toEqual({ data: { twitchChannel: "https://twitch.tv/Spraggy", youtubeChannel: "@Lex" } });
+    expect(parsePlayerBody({ twitchChannel: "spraggy", youtubeChannel: "UCabc" }, "update"))
+      .toEqual({ data: { twitchChannel: "spraggy", youtubeChannel: "UCabc" } });
+    expect(parsePlayerBody({ twitchChannel: "  ", youtubeChannel: null }, "update"))
+      .toEqual({ data: { twitchChannel: null, youtubeChannel: null } });
+  });
+  it.each([
+    ["twitchChannel", "https://youtube.com/@Lex"],
+    ["twitchChannel", "twitch.tv/videos/123"],
+    ["twitchChannel", "/spraggy page"],
+    ["youtubeChannel", "Lex Veldhuis"],
+    ["youtubeChannel", "https://youtube.com/watch?v=abc"],
+  ])("rejects an unparseable %s %s", (field, value) => {
+    expect(parsePlayerBody({ [field]: value }, "update"))
+      .toEqual({ error: `${field}: use twitch.tv/<login> | youtube.com/@handle | youtube.com/channel/UC…` });
+  });
 });
 
 describe("parseResults", () => {

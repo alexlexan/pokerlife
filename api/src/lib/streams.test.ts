@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { alsoLive, compareStreams, parseChannelUrl, parseLiveFilter, parseStreamBody, playerChannel, playerStreamOps, relatedTarget, streamSlug } from "./streams";
+import {
+  absorbHandleRow, alsoLive, compareStreams, handleDue, isStaleLive, mergeHandleRow, parseChannelUrl, parseLiveFilter, parseStreamBody,
+  pickRegistryMatch, playerChannel, playerStreamOps, relatedTarget, streamNote, streamSlug, syncPlayerStreams, toPublicStream, withFreshLive,
+} from "./streams";
+import { fakeStreamDb } from "../../test/fakeStreamDb";
+import type { Prisma } from "../generated/prisma/client";
 
 describe("parseChannelUrl", () => {
   it.each([
@@ -12,6 +17,9 @@ describe("parseChannelUrl", () => {
   it("rejects other hosts", () => expect(() => parseChannelUrl("https://kick.com/x")).toThrow(/Twitch or YouTube/));
   it("rejects a youtube url without a channel", () => expect(() => parseChannelUrl("https://www.youtube.com/watch?v=abc")).toThrow(/channel/));
   it("rejects a twitch url without a login", () => expect(() => parseChannelUrl("https://www.twitch.tv/")).toThrow(/channel/));
+  it.each(["https://www.twitch.tv/videos/123456", "twitch.tv/directory/category/poker", "twitch.tv/settings/profile", "twitch.tv/search?term=poker", "twitch.tv/popout/x/chat", "twitch.tv/moderator/x"])(
+    "rejects the Twitch page %s", (url) => expect(() => parseChannelUrl(url)).toThrow(/no Twitch channel/),
+  );
 });
 
 describe("streamSlug", () => {
@@ -35,6 +43,7 @@ describe("playerChannel", () => {
     expect(playerChannel("TWITCH", "  ")).toBeNull();
     expect(playerChannel("TWITCH", "https://youtube.com/@Lex")).toBeNull();
     expect(playerChannel("YOUTUBE", "just words")).toBeNull();
+    expect(playerChannel("TWITCH", "videos")).toBeNull();
   });
 });
 
@@ -69,6 +78,153 @@ describe("playerStreamOps", () => {
       s("TWITCH", "gone", { active: false }),
     ]);
     expect(ops).toEqual([]);
+  });
+
+  it("reuses the registry row that already tracks the channel (any owner), e.g. a resolved UC… row by handle", () => {
+    const ops = playerStreamOps({ twitchChannel: null, youtubeChannel: "@Lex" }, [s("YOUTUBE", "handle:lex")], {
+      YOUTUBE: s("YOUTUBE", "UClex", { handle: "lex", kind: "STREAMER" }),
+    });
+    expect(ops).toEqual([
+      { op: "upsert", platform: "YOUTUBE", channelId: "UClex", handle: "Lex" },
+      { op: "deactivate", platform: "YOUTUBE", channelId: "handle:lex" },
+    ]);
+  });
+
+  it("skips a tournament/streamer row the operator switched off (no claim, no revival)", () => {
+    const ops = playerStreamOps({ twitchChannel: "wsop", youtubeChannel: null }, [s("TWITCH", "oldone")], {
+      TWITCH: s("TWITCH", "wsop", { kind: "TOURNAMENT", active: false }),
+    });
+    expect(ops).toEqual([
+      { op: "skip", platform: "TWITCH", channelId: "wsop" },
+      { op: "deactivate", platform: "TWITCH", channelId: "oldone" },
+    ]);
+  });
+
+  it("an inactive PLAYER row is reused (the player set the channel again)", () => {
+    const ops = playerStreamOps({ twitchChannel: "spraggy", youtubeChannel: null }, [], { TWITCH: s("TWITCH", "spraggy", { active: false }) });
+    expect(ops).toEqual([{ op: "upsert", platform: "TWITCH", channelId: "spraggy" }]);
+  });
+});
+
+describe("pickRegistryMatch", () => {
+  it("resolved over handle:, then active; none → null", () => {
+    expect(pickRegistryMatch([{ channelId: "handle:x", active: true }, { channelId: "UCx", active: false }])).toEqual({ channelId: "UCx", active: false });
+    expect(pickRegistryMatch([{ channelId: "UCa", active: false }, { channelId: "UCb", active: true }])).toEqual({ channelId: "UCb", active: true });
+    expect(pickRegistryMatch([])).toBeNull();
+  });
+});
+
+describe("mergeHandleRow", () => {
+  const row = (extra: Partial<Parameters<typeof mergeHandleRow>[0]> = {}) =>
+    ({ kind: "PLAYER" as const, active: true, playerId: null, festivalId: null, lang: null, avatarUrl: null, ...extra });
+
+  it("kept's non-null fields win, gaps are filled from the handle row", () => {
+    const kept = row({ kind: "STREAMER", lang: "en", avatarUrl: "a" });
+    const h = row({ playerId: "p1", festivalId: "f1", lang: "ru", avatarUrl: "b" });
+    expect(mergeHandleRow(kept, h, "Lex")).toEqual({
+      handle: "Lex", playerId: "p1", festivalId: "f1", lang: "en", avatarUrl: "a", kind: "STREAMER", active: true,
+    });
+  });
+  it("an inactive kept row comes back with the handle row's kind", () => {
+    expect(mergeHandleRow(row({ active: false }), row({ kind: "TOURNAMENT", festivalId: "f" }), "x"))
+      .toMatchObject({ kind: "TOURNAMENT", active: true, festivalId: "f" });
+  });
+  it("a tournament/streamer row the operator switched off is not revived by a player's handle row", () => {
+    expect(mergeHandleRow(row({ kind: "TOURNAMENT", active: false }), row({ playerId: "p1" }), "x"))
+      .toMatchObject({ kind: "TOURNAMENT", active: false, playerId: "p1" });
+  });
+});
+
+describe("live freshness", () => {
+  const now = new Date("2026-12-01T12:00:00Z");
+  const ago = (min: number) => new Date(now.getTime() - min * 60_000);
+  const st = (isLive: boolean, lastChecked: Date | null) =>
+    ({ slug: "x", isLive, lastChecked, videoId: isLive ? "v" : null, viewerCount: isLive ? 5 : null, startedAt: isLive ? ago(60) : null, title: "T" });
+
+  it("live and confirmed within 10 min = fresh; older or never checked = stale; offline is never stale", () => {
+    expect(isStaleLive(st(true, ago(9)), now)).toBe(false);
+    expect(isStaleLive(st(true, ago(11)), now)).toBe(true);
+    expect(isStaleLive(st(true, null), now)).toBe(true);
+    expect(isStaleLive(st(false, ago(600)), now)).toBe(false);
+  });
+  it("withFreshLive clears the live fields of a stale row, keeps the title", () => {
+    expect(withFreshLive(st(true, ago(30)), now)).toEqual({ slug: "x", isLive: false, lastChecked: ago(30), videoId: null, viewerCount: null, startedAt: null, title: "T" });
+    const fresh = st(true, ago(2));
+    expect(withFreshLive(fresh, now)).toBe(fresh);
+  });
+  it("toPublicStream drops lastChecked", () => {
+    expect(toPublicStream(st(true, ago(30)), now)).toEqual({ slug: "x", isLive: false, videoId: null, viewerCount: null, startedAt: null, title: "T" });
+    expect(toPublicStream(st(true, ago(1)), now)).not.toHaveProperty("lastChecked");
+  });
+});
+
+describe("unresolved handles", () => {
+  const now = new Date("2026-12-01T12:00:00Z");
+  const h = (lastChecked: Date | null, channelId = "handle:nobody") => ({ channelId, handle: "nobody", lastChecked });
+  it("handleDue: never tried, or the last miss is ≥ 24 h old; resolved rows never", () => {
+    expect(handleDue(h(null), now)).toBe(true);
+    expect(handleDue(h(new Date(now.getTime() - 23 * 3600_000)), now)).toBe(false);
+    expect(handleDue(h(new Date(now.getTime() - 24 * 3600_000)), now)).toBe(true);
+    expect(handleDue(h(null, "UCx"), now)).toBe(false);
+  });
+  it("streamNote flags a missed handle only", () => {
+    expect(streamNote(h(now))).toMatch(/^handle not found: YouTube has no @nobody/);
+    expect(streamNote(h(null))).toBeNull();
+    expect(streamNote(h(now, "UCx"))).toBeNull();
+  });
+});
+
+describe("syncPlayerStreams + absorbHandleRow (in-memory db)", () => {
+  const player = (youtubeChannel: string | null, twitchChannel: string | null = null) =>
+    ({ id: "p1", slug: "lex-veldhuis", nameEn: "Lex Veldhuis", twitchChannel, youtubeChannel });
+  const tx = (db: ReturnType<typeof fakeStreamDb>) => db as unknown as Prisma.TransactionClient;
+
+  it("no ping-pong: a handle row merged into the tracked UC… row is not re-created by the next profile sync", async () => {
+    const db = fakeStreamDb([{ id: "U", slug: "youtube-lex", kind: "STREAMER", channelId: "UClex", channelName: "Lex", lang: "en" }]);
+    // 1) the profile names @Lex; nobody knows yet that it is UClex → a handle row
+    await syncPlayerStreams(tx(db), player("@Lex"));
+    const h = db.rows.find((r) => r.channelId === "handle:lex")!;
+    expect(h).toMatchObject({ kind: "PLAYER", playerId: "p1", handle: "Lex" });
+    // 2) the checker resolves @Lex → UClex (already tracked): merge and delete the handle row
+    await absorbHandleRow(tx(db), h.id, "U", "Lex");
+    expect(db.rows).toHaveLength(1);
+    expect(db.rows[0]).toMatchObject({ id: "U", kind: "STREAMER", handle: "Lex", playerId: "p1", lang: "en", active: true });
+    // 3) the profile is saved again: the UC… row is found by its handle, nothing new is created
+    for (let i = 0; i < 2; i++) {
+      const ops = await syncPlayerStreams(tx(db), player("https://youtube.com/@lex"));
+      expect(ops).toEqual([{ op: "upsert", platform: "YOUTUBE", channelId: "UClex", handle: "lex" }]);
+      expect(db.rows.map((r) => r.id)).toEqual(["U"]);
+      expect(db.rows[0]).toMatchObject({ active: true, playerId: "p1" });
+    }
+  });
+
+  it("finds a channel tracked by another owner by UC… id instead of creating a duplicate", async () => {
+    const db = fakeStreamDb([{ id: "T", kind: "TOURNAMENT", channelId: "UCwsop", festivalId: "f1", playerId: "other" }]);
+    await syncPlayerStreams(tx(db), player("UCwsop"));
+    expect(db.rows).toHaveLength(1);
+    // a tournament row keeps the player it is linked to
+    expect(db.rows[0]).toMatchObject({ kind: "TOURNAMENT", playerId: "other", active: true });
+  });
+
+  it("an active streamer row without a player is claimed", async () => {
+    const db = fakeStreamDb([{ id: "S", kind: "STREAMER", platform: "TWITCH", channelId: "spraggy" }]);
+    await syncPlayerStreams(tx(db), player(null, "Spraggy"));
+    expect(db.rows[0]).toMatchObject({ playerId: "p1", active: true, kind: "STREAMER" });
+  });
+
+  it("M7: a tournament/streamer row the operator switched off is neither claimed nor reactivated", async () => {
+    const db = fakeStreamDb([{ id: "T", kind: "TOURNAMENT", platform: "TWITCH", channelId: "wsop", active: false }]);
+    const ops = await syncPlayerStreams(tx(db), player(null, "twitch.tv/wsop"));
+    expect(ops).toEqual([{ op: "skip", platform: "TWITCH", channelId: "wsop" }]);
+    expect(db.rows).toHaveLength(1);
+    expect(db.rows[0]).toMatchObject({ active: false, playerId: null });
+  });
+
+  it("changing the channel deactivates the player's old PLAYER row and creates the new one", async () => {
+    const db = fakeStreamDb([{ id: "old", slug: "twitch-old", platform: "TWITCH", channelId: "oldone", playerId: "p1" }]);
+    await syncPlayerStreams(tx(db), player(null, "newone"));
+    expect(db.rows.find((r) => r.id === "old")).toMatchObject({ active: false });
+    expect(db.rows.find((r) => r.channelId === "newone")).toMatchObject({ slug: "twitch-newone", kind: "PLAYER", playerId: "p1", active: true });
   });
 });
 

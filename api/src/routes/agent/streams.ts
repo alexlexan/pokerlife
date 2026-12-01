@@ -2,7 +2,7 @@
 import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
-import { channelKey, freeStreamSlug, parseStreamBody, type StreamBody } from "../../lib/streams";
+import { channelKey, freeStreamSlug, parseStreamBody, pickRegistryMatch, streamNote, type StreamBody } from "../../lib/streams";
 
 const router = Router();
 
@@ -34,10 +34,12 @@ async function resolveLinks(b: StreamBody): Promise<{ playerId?: string | null; 
   return out;
 }
 
-// GET /agent/streams — all tracked channels
+// GET /agent/streams — all tracked channels; `note` flags a YouTube @handle the checker could not find
 router.get("/streams", asyncHandler(async (_req, res) => {
   const rows = await prisma.stream.findMany({ orderBy: [{ active: "desc" }, { kind: "asc" }, { channelName: "asc" }], select: ROW_SELECT });
-  res.json(rows.map(({ player, festival, ...r }) => ({ ...r, playerSlug: player?.slug ?? null, festivalSlug: festival?.slug ?? null })));
+  res.json(rows.map(({ player, festival, ...r }) => ({
+    ...r, playerSlug: player?.slug ?? null, festivalSlug: festival?.slug ?? null, note: streamNote(r),
+  })));
 }));
 
 // POST /agent/streams {url, kind, lang?, displayName?, avatarUrl?, playerSlug?, festivalSlug?} — upsert by channel
@@ -55,13 +57,19 @@ router.post("/streams", asyncHandler(async (req, res) => {
   const ch = b.channel!;
   const handle = "handle" in ch ? ch.handle : null;
   // a YouTube channel added by @handle may already be resolved to its UC… id
-  const existing = handle
-    ? await prisma.stream.findFirst({ where: { platform: "YOUTUBE", handle: { equals: handle, mode: "insensitive" } }, select: { id: true } })
-      ?? await prisma.stream.findUnique({ where: { channelId_platform: { channelId: channelKey(ch), platform: ch.platform } }, select: { id: true } })
-    : await prisma.stream.findUnique({ where: { channelId_platform: { channelId: channelKey(ch), platform: ch.platform } }, select: { id: true } });
+  // same channel by key, or (YouTube) by @handle — a resolved UC… row wins over a `handle:` row
+  const existing = pickRegistryMatch(await prisma.stream.findMany({
+    where: {
+      platform: ch.platform,
+      OR: [{ channelId: channelKey(ch) }, ...(handle ? [{ handle: { equals: handle, mode: "insensitive" as const } }] : [])],
+    },
+    select: { id: true, channelId: true, active: true },
+  }));
 
   if (existing) {
-    const row = await prisma.stream.update({ where: { id: existing.id }, data: { active: true, ...b.data, ...links }, select: { slug: true } });
+    // re-adding an unresolved @handle clears its last miss, so the checker tries it on the next run
+    const retry = existing.channelId.startsWith("handle:") ? { lastChecked: null } : {};
+    const row = await prisma.stream.update({ where: { id: existing.id }, data: { active: true, ...b.data, ...links, ...retry }, select: { slug: true } });
     res.json({ slug: row.slug, created: false });
     return;
   }

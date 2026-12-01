@@ -7,6 +7,7 @@ import { parseCursor, parseLimit } from "../lib/paging";
 import { Prisma } from "../generated/prisma/client";
 import { toPostSummary } from "../lib/postDto";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
+import { checkChannelFields, syncPlayerStreams, withFreshLive } from "../lib/streams";
 
 const router = Router();
 
@@ -171,8 +172,11 @@ router.get("/:slug", asyncHandler(async (req, res) => {
     player.totalLive != null ? prisma.player.count({ where: { totalLive: { gt: player.totalLive } } }) : Promise.resolve(null),
   ]);
   const { _count, ...rest } = player;
+  const now = new Date();
   res.json({
     ...rest,
+    // a live flag the checker has not confirmed for 10 min reads as offline (as on /streams)
+    streams: rest.streams.map((s) => withFreshLive(s, now)),
     followersCount: _count.subscriptions,
     postsCount,
     posts: posts.map((p) => toPostSummary(p)),
@@ -220,13 +224,24 @@ router.patch("/:slug", requireSyncSecret, asyncHandler(async (req: Request, res:
     res.status(400).json({ error: picked.error });
     return;
   }
+  const channelError = checkChannelFields(picked.data as Record<string, unknown>);
+  if (channelError) {
+    res.status(400).json({ error: channelError });
+    return;
+  }
   const slug = req.params.slug as string;
   const exists = await prisma.player.findUnique({ where: { slug }, select: { id: true } });
   if (!exists) {
     res.status(404).json({ error: "Player not found" });
     return;
   }
-  const player = await prisma.player.update({ where: { slug }, data: picked.data });
+  // the player's Twitch/YouTube fields are mirrored into PLAYER streams in the same transaction
+  const touchesStreams = "twitchChannel" in picked.data || "youtubeChannel" in picked.data;
+  const player = await prisma.$transaction(async (tx) => {
+    const p = await tx.player.update({ where: { slug }, data: picked.data });
+    if (touchesStreams) await syncPlayerStreams(tx, p);
+    return p;
+  });
   res.json(player);
 }));
 

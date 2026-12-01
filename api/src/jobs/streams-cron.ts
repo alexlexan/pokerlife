@@ -3,6 +3,7 @@ import cron from "node-cron";
 import { prisma } from "../lib/prisma";
 import { checkTwitchLive, twitchConfigured, twitchUsers } from "../lib/twitch";
 import { channelsById, latestVideoIds, liveStatus, resolveHandles, youtubeConfigured, type YoutubeVideoStatus } from "../lib/youtube";
+import { STALE_LIVE_MS, absorbHandleRow, handleDue } from "../lib/streams";
 
 type Platform = "TWITCH" | "YOUTUBE";
 
@@ -59,7 +60,7 @@ async function pool<T, R>(items: T[], size: number, fn: (x: T) => Promise<R>): P
   return out;
 }
 
-type Row = { id: string; channelId: string; handle: string | null; channelName: string; avatarUrl: string | null };
+type Row = { id: string; channelId: string; handle: string | null; channelName: string; avatarUrl: string | null; lastChecked: Date | null };
 
 async function checkTwitch(rows: Row[]) {
   const now = new Date();
@@ -74,6 +75,9 @@ async function checkTwitch(rows: Row[]) {
   const missing = rows.filter((r) => !r.avatarUrl);
   if (missing.length) {
     const users = await twitchUsers(missing.map((r) => r.channelId));
+    const unknown = missing.filter((r) => !users.has(r.channelId)).map((r) => r.channelId);
+    // one line per run: a renamed or banned login, or a typo in the link
+    if (unknown.length) console.warn(`[streams] twitch: no such user(s): ${unknown.join(", ")} — check the channel links`);
     for (const r of missing) {
       const u = users.get(r.channelId);
       if (!u) continue;
@@ -90,23 +94,25 @@ async function checkYoutube(rows: Row[]) {
   const now = new Date();
   let units = 0;
 
-  // 1) @handle → UC… id (1 unit each, once per channel)
-  const pending = rows.filter((r) => r.channelId.startsWith("handle:") && r.handle);
+  // 1) @handle → UC… id (1 unit each, once per channel; a miss is retried after 24 h, see handleDue)
+  const pending = rows.filter((r) => handleDue(r, now));
   if (pending.length) {
     const resolved = await resolveHandles(pending.map((r) => r.handle!));
     units += pending.length;
     for (const r of pending) {
       const c = resolved[r.handle!];
-      if (!c) {
-        console.warn(`[streams] youtube: handle @${r.handle} not found`);
+      if (c === undefined) continue; // the request failed (already logged): retry next run
+      if (c === null) {
+        // lastChecked on a `handle:` row = the last miss; `streams list` shows it as «handle not found»
+        await prisma.stream.update({ where: { id: r.id }, data: { lastChecked: now } });
+        console.warn(`[streams] youtube: handle @${r.handle} not found (next try in 24 h)`);
         continue;
       }
       const dup = await prisma.stream.findUnique({ where: { channelId_platform: { channelId: c.channelId, platform: "YOUTUBE" } }, select: { id: true } });
       if (dup) {
-        // the same channel is already tracked by its UC… id: keep that row, retire this one
-        await prisma.stream.update({ where: { id: dup.id }, data: { handle: r.handle } });
-        await prisma.stream.update({ where: { id: r.id }, data: { active: false } });
-        console.warn(`[streams] youtube: @${r.handle} is already tracked as ${c.channelId}; the handle row was deactivated`);
+        // the same channel is already tracked by its UC… id: fold this row's links into that one and delete it
+        await prisma.$transaction((tx) => absorbHandleRow(tx, r.id, dup.id, r.handle!));
+        console.warn(`[streams] youtube: @${r.handle} is already tracked as ${c.channelId}; merged the handle row into it`);
         continue;
       }
       await prisma.stream.update({
@@ -114,6 +120,7 @@ async function checkYoutube(rows: Row[]) {
         data: {
           channelId: c.channelId,
           avatarUrl: r.avatarUrl ?? c.avatarUrl,
+          lastChecked: null,
           ...(r.channelName === r.handle && { channelName: c.title }),
         },
       });
@@ -123,14 +130,17 @@ async function checkYoutube(rows: Row[]) {
   }
   const ready = rows.filter((r) => !r.channelId.startsWith("handle:"));
 
-  // 2) avatars of channels added by UC… id (50 per unit)
-  const noAvatar = ready.filter((r) => !r.avatarUrl);
-  if (noAvatar.length) {
-    const { channels, units: u } = await channelsById(noAvatar.map((r) => r.channelId));
+  // 2) avatar and handle (snippet.customUrl → the short «youtube.com/@x» label) of channels added by UC… id
+  //    (50 per unit; a channel without a custom URL is asked again each run, ≤ 1 unit per 50 such channels)
+  const incomplete = ready.filter((r) => !r.avatarUrl || !r.handle);
+  if (incomplete.length) {
+    const { channels, units: u } = await channelsById(incomplete.map((r) => r.channelId));
     units += u;
-    for (const r of noAvatar) {
+    for (const r of incomplete) {
       const c = channels.get(r.channelId);
-      if (c?.avatarUrl) await prisma.stream.update({ where: { id: r.id }, data: { avatarUrl: c.avatarUrl } });
+      if (!c) continue;
+      const data = { ...(!r.avatarUrl && c.avatarUrl && { avatarUrl: c.avatarUrl }), ...(!r.handle && c.handle && { handle: c.handle }) };
+      if (Object.keys(data).length) await prisma.stream.update({ where: { id: r.id }, data });
     }
   }
 
@@ -157,10 +167,24 @@ async function checkYoutube(rows: Row[]) {
   console.log(`[streams] youtube: ${live.size} live of ${ready.length}; ${ids.length} videos checked; quota units used: ${units}`);
 }
 
+/**
+ * Where-clause of live rows the checker has not confirmed within STALE_LIVE_MS (their platform failed,
+ * its keys were removed, or the channel's RSS keeps failing).
+ */
+export function staleLiveWhere(now: Date) {
+  return { isLive: true, lastChecked: { lt: new Date(now.getTime() - STALE_LIVE_MS) } };
+}
+
+/** Switch stale live flags off, so a broken platform never leaves channels «live» forever. */
+async function clearStaleLive(now: Date) {
+  const { count } = await prisma.stream.updateMany({ where: staleLiveWhere(now), data: liveData(null, now) });
+  if (count) console.warn(`[streams] ${count} live flag(s) not confirmed for ${STALE_LIVE_MS / 60_000} min — set offline`);
+}
+
 export async function checkStreams() {
   const streams = await prisma.stream.findMany({
     where: { active: true },
-    select: { id: true, platform: true, channelId: true, handle: true, channelName: true, avatarUrl: true },
+    select: { id: true, platform: true, channelId: true, handle: true, channelName: true, avatarUrl: true, lastChecked: true },
   });
   const of = (p: Platform) => streams.filter((s) => s.platform === p);
   // one failing platform never stops the other
@@ -170,6 +194,8 @@ export async function checkStreams() {
   if (of("YOUTUBE").length && platformReady("YOUTUBE")) {
     await checkYoutube(of("YOUTUBE")).catch((e) => console.error("[streams] youtube check failed:", e));
   }
+  // after both checks (whether they failed or not): a refreshed row is never stale
+  await clearStaleLive(new Date());
 }
 
 let running = false;
@@ -185,7 +211,24 @@ async function tick() {
   }
 }
 
+/**
+ * Run the checker in this process? `STREAMS_CRON` = off | false | 0 disables it (default on).
+ *
+ * Exactly one API instance may run the checker (two would double the YouTube quota and race on the rows).
+ * A Postgres advisory lock is not used: session locks (`pg_try_advisory_lock`) are unreliable through PgBouncer
+ * in transaction pooling — lock and unlock can land on different server connections — and
+ * `pg_try_advisory_xact_lock` only holds while one transaction stays open, i.e. a pooled connection would be
+ * pinned for the whole run of slow Twitch/YouTube calls. So: an env switch, set to on for exactly one service.
+ */
+export function streamsCronEnabled(env: string | undefined = process.env.STREAMS_CRON): boolean {
+  return !/^(off|false|0|no)$/i.test((env ?? "").trim());
+}
+
 export function startStreamsCron() {
+  if (!streamsCronEnabled()) {
+    console.log("[streams] Cron disabled (STREAMS_CRON=off): another instance checks live status");
+    return;
+  }
   void tick();
   cron.schedule("*/3 * * * *", () => void tick());
   console.log("[streams] Cron started (every 3 min)");

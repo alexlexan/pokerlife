@@ -3,78 +3,13 @@ import { slugify } from "./slug";
 import { chooseFreeSlug } from "./agentPlayers";
 import { oneOf, parseFields } from "./fields";
 import type { Prisma } from "../generated/prisma/client";
+import { channelKey, parseChannelUrl, playerChannel, type ParsedChannel, type StreamPlatform } from "./channelUrl";
 
-export type StreamPlatform = "TWITCH" | "YOUTUBE";
-
-export type ParsedChannel =
-  | { platform: "TWITCH"; channelId: string }
-  | { platform: "YOUTUBE"; channelId: string }
-  | { platform: "YOUTUBE"; handle: string };
-
-const TWITCH_LOGIN = /^[a-z0-9_]{3,25}$/i;
-const YT_CHANNEL_ID = /^UC[\w-]+$/;
-const YT_HANDLE = /^[\w.-]{3,30}$/;
-
-/** Twitch / YouTube channel URL → platform + Twitch login (lowercase) | YouTube UC… id | YouTube @handle. */
-export function parseChannelUrl(raw: string): ParsedChannel {
-  const text = raw.trim();
-  let url: URL;
-  try {
-    url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
-  } catch {
-    throw new Error(`not a URL: ${raw} (expected a Twitch or YouTube channel link)`);
-  }
-  const host = url.hostname.toLowerCase().replace(/^(www|m)\./, "");
-  const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
-
-  if (host === "twitch.tv") {
-    const login = parts[0];
-    if (!login || !TWITCH_LOGIN.test(login)) throw new Error(`no Twitch channel in ${raw}`);
-    return { platform: "TWITCH", channelId: login.toLowerCase() };
-  }
-  if (host === "youtube.com") {
-    if (parts[0] === "channel" && parts[1] && YT_CHANNEL_ID.test(parts[1])) {
-      return { platform: "YOUTUBE", channelId: parts[1] };
-    }
-    if (parts[0]?.startsWith("@") && YT_HANDLE.test(parts[0].slice(1))) {
-      return { platform: "YOUTUBE", handle: parts[0].slice(1) };
-    }
-    throw new Error(`no YouTube channel in ${raw}: use youtube.com/@handle or youtube.com/channel/UC…`);
-  }
-  throw new Error(`${raw} is not a Twitch or YouTube channel link`);
-}
-
-/** Registry key for a YouTube channel added by @handle, until the checker resolves it to UC…. */
-export function handleKey(handle: string): string {
-  return `handle:${handle.toLowerCase()}`;
-}
-
-/** channelId stored for a parsed channel (handle → `handle:<handle>`). */
-export function channelKey(p: ParsedChannel): string {
-  return "handle" in p ? handleKey(p.handle) : p.channelId;
-}
+export * from "./channelUrl";
 
 /** URL slug: `<platform>-<name>`, latin. */
 export function streamSlug(platform: StreamPlatform, name: string): string {
   return slugify(`${platform.toLowerCase()} ${name}`);
-}
-
-/**
- * A player's profile field (`twitchChannel` / `youtubeChannel`) → channel on that platform.
- * Accepts a channel URL, a bare Twitch login, a bare `UC…` id or `@handle`. null when empty or unusable.
- */
-export function playerChannel(platform: StreamPlatform, value: string | null | undefined): ParsedChannel | null {
-  const v = (value ?? "").trim();
-  if (!v) return null;
-  if (platform === "TWITCH" && TWITCH_LOGIN.test(v)) return { platform, channelId: v.toLowerCase() };
-  if (platform === "YOUTUBE" && YT_CHANNEL_ID.test(v)) return { platform, channelId: v };
-  if (platform === "YOUTUBE" && v.startsWith("@") && YT_HANDLE.test(v.slice(1))) return { platform, handle: v.slice(1) };
-  try {
-    const p = parseChannelUrl(v);
-    return p.platform === platform ? p : null;
-  } catch {
-    return null;
-  }
 }
 
 export interface RegistryRow {
@@ -87,16 +22,33 @@ export interface RegistryRow {
 
 export type PlayerStreamOp =
   | { op: "upsert"; platform: StreamPlatform; channelId: string; handle?: string }
-  | { op: "deactivate"; platform: StreamPlatform; channelId: string };
+  | { op: "deactivate"; platform: StreamPlatform; channelId: string }
+  /** the channel is tracked as a tournament/streamer row the operator switched off: left alone */
+  | { op: "skip"; platform: StreamPlatform; channelId: string };
+
+/** The operator switched off a tournament/streamer channel: a player's profile must not revive or claim it. */
+const operatorOff = (r: Pick<RegistryRow, "kind" | "active">) => !r.active && r.kind !== "PLAYER";
 
 /**
- * Mirror a player's Twitch/YouTube fields into the registry. `existing` = streams linked to this player.
- * Upsert the wanted channel per platform (a resolved YouTube row is matched by its handle);
- * deactivate this player's other active PLAYER streams on that platform. Tournament/streamer rows are never touched.
+ * Of the registry rows matching one wanted channel (same key, or a YouTube row with the same handle),
+ * the one to reuse: a resolved UC… row over a `handle:` row, then an active one.
+ */
+export function pickRegistryMatch<T extends Pick<RegistryRow, "channelId" | "active">>(rows: T[]): T | null {
+  const rank = (r: T) => (r.channelId.startsWith("handle:") ? 2 : 0) + (r.active ? 0 : 1);
+  return [...rows].sort((a, b) => rank(a) - rank(b))[0] ?? null;
+}
+
+/**
+ * Mirror a player's Twitch/YouTube fields into the registry. `existing` = streams linked to this player;
+ * `matches` = per platform, the registry row (any owner) already tracking the wanted channel (see pickRegistryMatch).
+ * Upsert the wanted channel per platform (reusing the matched row, so a resolved YouTube channel is never added
+ * again as a `handle:` row); deactivate this player's other active PLAYER streams on that platform.
+ * Tournament/streamer rows are never deactivated, and one the operator switched off is skipped.
  */
 export function playerStreamOps(
   player: { twitchChannel: string | null; youtubeChannel: string | null },
   existing: RegistryRow[],
+  matches: Partial<Record<StreamPlatform, RegistryRow | null>> = {},
 ): PlayerStreamOp[] {
   const ops: PlayerStreamOp[] = [];
   const wanted: [StreamPlatform, string | null][] = [["TWITCH", player.twitchChannel], ["YOUTUBE", player.youtubeChannel]];
@@ -104,15 +56,13 @@ export function playerStreamOps(
     const ch = playerChannel(platform, value);
     let keepId: string | null = null;
     if (ch) {
-      if ("handle" in ch) {
-        const h = ch.handle.toLowerCase();
-        const resolved = existing.find((e) => e.platform === platform && e.handle?.toLowerCase() === h && !e.channelId.startsWith("handle:"));
-        keepId = resolved?.channelId ?? handleKey(ch.handle);
-        ops.push({ op: "upsert", platform, channelId: keepId, handle: ch.handle });
-      } else {
-        keepId = ch.channelId;
-        ops.push({ op: "upsert", platform, channelId: keepId });
-      }
+      const handle = "handle" in ch ? ch.handle : undefined;
+      const h = handle?.toLowerCase();
+      const match = matches[platform]
+        ?? (h ? existing.find((e) => e.platform === platform && e.handle?.toLowerCase() === h && !e.channelId.startsWith("handle:")) : undefined);
+      keepId = match?.channelId ?? channelKey(ch);
+      if (match && operatorOff(match)) ops.push({ op: "skip", platform, channelId: keepId });
+      else ops.push({ op: "upsert", platform, channelId: keepId, ...(handle && { handle }) });
     }
     for (const e of existing) {
       if (e.platform === platform && e.kind === "PLAYER" && e.active && e.channelId !== keepId) {
@@ -130,25 +80,43 @@ export async function freeStreamSlug(db: Prisma.TransactionClient, platform: Str
   return chooseFreeSlug(wanted, new Set(similar.map((x) => x.slug)));
 }
 
+const REGISTRY_SELECT = { platform: true, channelId: true, handle: true, kind: true, active: true } as const;
+
 /** Apply `playerStreamOps` for one player (call inside the transaction that wrote the player). */
 export async function syncPlayerStreams(
   tx: Prisma.TransactionClient,
   player: { id: string; slug: string; nameEn: string; twitchChannel: string | null; youtubeChannel: string | null },
 ): Promise<PlayerStreamOp[]> {
-  const existing = await tx.stream.findMany({
-    where: { playerId: player.id },
-    select: { platform: true, channelId: true, handle: true, kind: true, active: true },
-  });
-  const ops = playerStreamOps(player, existing);
+  const existing = await tx.stream.findMany({ where: { playerId: player.id }, select: REGISTRY_SELECT });
+  // the wanted channel may already be tracked under any owner: by key, or (YouTube) by its handle, case-insensitive
+  const matches: Partial<Record<StreamPlatform, RegistryRow | null>> = {};
+  const wanted = [["TWITCH", player.twitchChannel], ["YOUTUBE", player.youtubeChannel]] as const;
+  for (const [platform, value] of wanted) {
+    const ch = playerChannel(platform, value);
+    if (!ch) continue;
+    const rows = await tx.stream.findMany({
+      where: {
+        platform,
+        OR: [{ channelId: channelKey(ch) }, ...("handle" in ch ? [{ handle: { equals: ch.handle, mode: "insensitive" as const } }] : [])],
+      },
+      select: REGISTRY_SELECT,
+    });
+    matches[platform] = pickRegistryMatch(rows);
+  }
+  const ops = playerStreamOps(player, existing, matches);
   for (const op of ops) {
+    if (op.op === "skip") continue;
     const key = { channelId_platform: { channelId: op.channelId, platform: op.platform } };
     if (op.op === "deactivate") {
       await tx.stream.update({ where: key, data: { active: false, isLive: false, videoId: null, viewerCount: null, startedAt: null } });
       continue;
     }
-    const found = await tx.stream.findUnique({ where: key, select: { id: true } });
+    const found = await tx.stream.findUnique({ where: key, select: { kind: true, active: true, playerId: true } });
     if (found) {
-      await tx.stream.update({ where: key, data: { playerId: player.id, active: true, ...(op.handle && { handle: op.handle }) } });
+      if (operatorOff(found)) continue;
+      // a tournament/streamer row keeps the player it is already linked to
+      const claim = found.kind === "PLAYER" || !found.playerId;
+      await tx.stream.update({ where: key, data: { active: true, ...(claim && { playerId: player.id }), ...(op.handle && { handle: op.handle }) } });
       continue;
     }
     const name = op.handle ?? (op.platform === "TWITCH" ? op.channelId : player.slug);
@@ -165,6 +133,79 @@ export async function syncPlayerStreams(
     });
   }
   return ops;
+}
+
+export interface HandleMergeRow {
+  kind: "PLAYER" | "TOURNAMENT" | "STREAMER";
+  active: boolean;
+  playerId: string | null;
+  festivalId: string | null;
+  lang: string | null;
+  avatarUrl: string | null;
+}
+
+/**
+ * A `handle:` row resolved to a UC… channel that another row (`kept`) already tracks: the fields to write on
+ * `kept` before the handle row is deleted. Links/lang/avatar: kept's own non-null values win, gaps are filled from
+ * the handle row. An inactive kept row takes the handle row's kind and comes back on — unless the operator
+ * switched off a tournament/streamer row and the handle row only mirrors a player's profile.
+ */
+export function mergeHandleRow(kept: HandleMergeRow, handleRow: HandleMergeRow, handle: string) {
+  const revive = !kept.active && handleRow.active && !(operatorOff(kept) && handleRow.kind === "PLAYER");
+  return {
+    handle,
+    playerId: kept.playerId ?? handleRow.playerId,
+    festivalId: kept.festivalId ?? handleRow.festivalId,
+    lang: kept.lang ?? handleRow.lang,
+    avatarUrl: kept.avatarUrl ?? handleRow.avatarUrl,
+    kind: revive ? handleRow.kind : kept.kind,
+    active: kept.active || revive,
+  };
+}
+
+const MERGE_SELECT = { kind: true, active: true, playerId: true, festivalId: true, lang: true, avatarUrl: true } as const;
+
+/** Fold the `handle:` row `handleRowId` into the row `keptId` that tracks the same channel by UC… id, then delete it. */
+export async function absorbHandleRow(tx: Prisma.TransactionClient, handleRowId: string, keptId: string, handle: string): Promise<void> {
+  const [kept, h] = await Promise.all([
+    tx.stream.findUniqueOrThrow({ where: { id: keptId }, select: MERGE_SELECT }),
+    tx.stream.findUniqueOrThrow({ where: { id: handleRowId }, select: MERGE_SELECT }),
+  ]);
+  await tx.stream.update({ where: { id: keptId }, data: mergeHandleRow(kept, h, handle) });
+  await tx.stream.delete({ where: { id: handleRowId } });
+}
+
+// ─── Liveness bookkeeping ───────────────────────────────────────────────────
+
+/** A live flag older than this is not trusted (the checker runs every 3 min; a failing platform stops refreshing it). */
+export const STALE_LIVE_MS = 10 * 60_000;
+
+/** Live, but not confirmed by the checker within STALE_LIVE_MS. */
+export function isStaleLive(s: { isLive: boolean; lastChecked: Date | null }, now: Date): boolean {
+  return s.isLive && (!s.lastChecked || now.getTime() - s.lastChecked.getTime() > STALE_LIVE_MS);
+}
+
+/** Public view of a row: a stale live flag reads as offline (same fields the checker clears). */
+export function withFreshLive<T extends { isLive: boolean; lastChecked: Date | null; videoId: string | null; viewerCount: number | null; startedAt: Date | null }>(
+  s: T,
+  now: Date,
+): T {
+  return isStaleLive(s, now) ? { ...s, isLive: false, videoId: null, viewerCount: null, startedAt: null } : s;
+}
+
+/** An unresolved YouTube @handle is looked up again only after this long (1 quota unit per try). */
+export const HANDLE_RETRY_MS = 24 * 3600_000;
+
+/** Should the checker try to resolve this `handle:` row now? `lastChecked` on such a row = the last miss. */
+export function handleDue(r: { channelId: string; handle: string | null; lastChecked: Date | null }, now: Date): boolean {
+  if (!r.channelId.startsWith("handle:") || !r.handle) return false;
+  return !r.lastChecked || now.getTime() - r.lastChecked.getTime() >= HANDLE_RETRY_MS;
+}
+
+/** Operator note for `streams list`: a YouTube @handle the checker could not find. */
+export function streamNote(r: { channelId: string; handle: string | null; lastChecked: Date | null }): string | null {
+  if (!r.channelId.startsWith("handle:") || !r.lastChecked) return null;
+  return `handle not found: YouTube has no @${r.handle ?? r.channelId.slice(7)} (last try ${r.lastChecked.toISOString()}, retried every 24 h) — fix the link or remove the stream`;
 }
 
 export const STREAM_KINDS = ["PLAYER", "TOURNAMENT", "STREAMER"] as const;
@@ -253,7 +294,16 @@ export function alsoLive<T extends { slug: string; isLive: boolean }>(sorted: T[
 /** Columns of a public stream (list item / page). */
 export const publicStreamSelect = {
   slug: true, kind: true, platform: true, channelId: true, handle: true, channelName: true, avatarUrl: true, lang: true,
-  isLive: true, title: true, viewerCount: true, thumbnailUrl: true, videoId: true, startedAt: true,
+  isLive: true, title: true, viewerCount: true, thumbnailUrl: true, videoId: true, startedAt: true, lastChecked: true,
   player: { select: { slug: true, nameEn: true, nameRu: true, photoUrl: true, flagEmoji: true } },
   festival: { select: { slug: true, nameEn: true, nameRu: true, coverUrl: true } },
 } as const;
+
+/** A public list item / page: stale live flag cleared, `lastChecked` not exposed. */
+export function toPublicStream<T extends { isLive: boolean; lastChecked: Date | null; videoId: string | null; viewerCount: number | null; startedAt: Date | null }>(
+  row: T,
+  now: Date,
+): Omit<T, "lastChecked"> {
+  const { lastChecked: _lastChecked, ...rest } = withFreshLive(row, now);
+  return rest;
+}

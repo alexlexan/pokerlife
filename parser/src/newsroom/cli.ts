@@ -47,7 +47,7 @@ channels add --json '{username, playerSlug | mediaSource:{slug,name?,avatarUrl?,
 channels remove <username>   (operator: nr-admin; channels add too)
 media-sources list
 media-sources update <slug> --json '{...}'   (operator: nr-admin)
-streams list   (tracked Twitch/YouTube channels: kind, platform, live, last checked)
+streams list   (tracked Twitch/YouTube channels: kind, platform, live, last checked; note = problem, e.g. «handle not found»)
 streams add --json '{url, kind:"TOURNAMENT"|"STREAMER"|"PLAYER", lang?, displayName?, avatarUrl? (our CDN), playerSlug?, festivalSlug?}'   (operator: nr-admin)
 streams update <slug> --json '{kind?, lang?, displayName?, avatarUrl?, playerSlug?, festivalSlug?, active?}'   (operator: nr-admin)
 streams remove <slug>   (operator: nr-admin; stops tracking, the row stays)

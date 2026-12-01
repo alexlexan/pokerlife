@@ -61,6 +61,8 @@ services:
       TWITCH_CLIENT_ID: ${TWITCH_CLIENT_ID:-}
       TWITCH_CLIENT_SECRET: ${TWITCH_CLIENT_SECRET:-}
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      # The checker runs in exactly one api process (see .env.example). Scaling api out: set off on all but one.
+      STREAMS_CRON: ${STREAMS_CRON:-on}
     expose:
       - "4000"
     depends_on:
@@ -97,7 +99,7 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
-      NEXT_PUBLIC_SITE_HOSTS: ${NEXT_PUBLIC_SITE_HOSTS:-pokerlife.ru,www.pokerlife.ru}
+      # NEXT_PUBLIC_SITE_HOSTS is build-time only (the build arg above): Next inlines it, a runtime value is ignored
       # Server-side rendering calls the API inside Docker (no TLS hop, no nginx rate limit)
       API_INTERNAL_URL: http://api:4000
       # Optional, must match the api's value (see .env.example); empty = 5000

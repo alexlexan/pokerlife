@@ -1,5 +1,6 @@
 // api/src/lib/agentPlayers.ts
 import { parseFields, oneOf } from "./fields";
+import { checkChannelFields } from "./channelUrl";
 
 export const PLAYER_FIELDS = {
   nameEn: "string",
@@ -32,6 +33,8 @@ export function parsePlayerBody(body: Record<string, unknown>, mode: "create" | 
   const r = parseFields(body, PLAYER_FIELDS, ["nameEn", "isActive"]);
   if ("error" in r) return r;
   if (mode === "create" && !r.data.nameEn) return { error: "nameEn is required" };
+  const channelError = checkChannelFields(r.data as Record<string, unknown>);
+  if (channelError) return { error: channelError };
   return r;
 }
 
