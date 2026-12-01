@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { logLine, headerText, requestId } from "./requestLog";
+import { logLine, headerText, requestId, fieldNames } from "./requestLog";
 
 describe("logLine", () => {
   it("logs method, path, status, ms and request id", () => {
@@ -37,6 +37,37 @@ describe("logLine", () => {
     const l = JSON.parse(logLine({ method: "GET", path: "/agent/posts", status: 200, ms: 1, id: "r6", body: { a: 1 } }));
     expect(l.agent).toBeUndefined();
     expect(l.fields).toBeUndefined();
+  });
+});
+
+describe("fieldNames", () => {
+  it("lists sorted keys of plain objects only", () => {
+    expect(fieldNames({ b: 1, a: 2 })).toEqual(["a", "b"]);
+    expect(fieldNames([{ a: 1 }, { b: 2 }])).toEqual([]);
+    expect(fieldNames("text")).toEqual([]);
+    expect(fieldNames(null)).toEqual([]);
+    expect(fieldNames(undefined)).toEqual([]);
+  });
+
+  it("caps the number of keys at 50 and each key at 40 chars", () => {
+    const many = Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`k${String(i).padStart(2, "0")}`, i]));
+    expect(fieldNames(many)).toHaveLength(50);
+    expect(fieldNames({ ["x".repeat(500)]: 1 })).toEqual(["x".repeat(40)]);
+  });
+});
+
+describe("logLine fields", () => {
+  it("omits fields for rejected agent writes (status >= 400)", () => {
+    for (const status of [400, 401, 413, 500]) {
+      const l = JSON.parse(logLine({ method: "POST", path: "/agent/cards", status, ms: 1, id: "e", body: { a: 1 } }));
+      expect(l.agent).toBe(true);
+      expect(l).not.toHaveProperty("fields");
+    }
+  });
+
+  it("logs no fields for an array body", () => {
+    const l = JSON.parse(logLine({ method: "POST", path: "/agent/cards", status: 200, ms: 1, id: "a", body: [{ x: 1 }] }));
+    expect(l.fields).toEqual([]);
   });
 });
 

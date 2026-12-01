@@ -23,11 +23,21 @@ export function logLine(e: LogEntry): string {
           agent: true,
           ...(e.agentName ? { agentName: e.agentName } : {}),
           ...(e.note ? { note: e.note } : {}),
-          // Field names only — never values (post bodies, secrets).
-          fields: e.body && typeof e.body === "object" ? Object.keys(e.body).sort() : [],
+          // Field names only — never values (post bodies, secrets) — and only for accepted writes:
+          // a rejected body (4xx/5xx) is attacker-shaped input, not a record of what changed.
+          ...(e.status < 400 ? { fields: fieldNames(e.body) } : {}),
         }
       : {}),
   });
+}
+
+const MAX_FIELDS = 50;
+const MAX_FIELD_NAME = 40;
+
+/** Top-level keys of a plain-object body, sorted, at most 50, each cut to 40 chars. Arrays/scalars: []. */
+export function fieldNames(body: unknown): string[] {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return [];
+  return Object.keys(body).sort().slice(0, MAX_FIELDS).map((k) => k.slice(0, MAX_FIELD_NAME));
 }
 
 const MAX_HEADER_TEXT = 120;

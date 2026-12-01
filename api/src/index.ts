@@ -32,8 +32,10 @@ const PORT = process.env.PORT ?? 4000;
 
 app.use(helmet());
 app.use(cors({ origin: process.env.FRONTEND_URL ?? "http://localhost:3000" }));
-app.use(express.json({ limit: "1mb" }));
+// Before the body parser: a 400 (bad JSON) or 413 (too large) from it is still logged with a request id.
 app.use(requestLog);
+// Same cap as nginx `client_max_body_size 1m` on /agent/ (1mb = 1m = 1 MiB).
+app.use(express.json({ limit: "1mb" }));
 
 app.get("/health", (_req, res) => res.json({ ok: true }));
 /** Readiness: the API can reach the DB (docker healthcheck). /health stays a pure liveness check. */
