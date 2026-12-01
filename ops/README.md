@@ -26,7 +26,7 @@ see below; `launchctl start ru.pokerlife.newsroom` has no `--force`).
    A lock older than 3 h is left by a crashed run and is removed.
 3. Starts Chrome in the background (`open -ga "Google Chrome"`, 5 s for the extension to connect):
    the agents read sites through Claude in Chrome (`--chrome`).
-4. Exports `NEWSROOM_ORCHESTRATOR=1` — the final `NR heartbeat` (success ping) is accepted only with it.
+4. Sends the success ping itself (`heartbeat --status ok` with `NEWSROOM_ORCHESTRATOR=1` set only for that command) after claude exits 0; the run and its agents never get that variable, so a misled agent cannot fake a healthy run.
 5. Runs `claude` under `caffeinate -i` (the Mac does not idle-sleep during a run) with a 2 h limit.
 6. If `claude` exits non-zero (124 = time limit), sends `heartbeat --status fail:<code>`.
 

@@ -50,8 +50,9 @@ trap cleanup EXIT
 # launchctl stop / logout: take the whole claude process group down with us
 trap '[ -n "$PGID" ] && kill -TERM -$PGID 2>/dev/null; exit 143' INT TERM HUP
 
-# the final `NR heartbeat` (success ping) is accepted only from this script's run
-export NEWSROOM_ORCHESTRATOR=1
+# The success ping is sent by THIS script after claude exits 0 — never by the run itself, so an agent misled by a
+# web page cannot report a dead run as healthy. NEWSROOM_ORCHESTRATOR=1 is set only for that one command below.
+unset NEWSROOM_ORCHESTRATOR
 
 # the agents work in Chrome: start it in the background (no focus) and let the extension connect
 open -ga "Google Chrome"
@@ -83,7 +84,9 @@ else
   PGID=""
 fi
 
-if [ $code -ne 0 ]; then
+if [ $code -eq 0 ]; then
+  (cd parser && NEWSROOM_ORCHESTRATOR=1 npm run -s newsroom -- heartbeat --status ok) >>"$LOG" 2>&1
+else
   (cd parser && npm run -s newsroom -- heartbeat --status "fail:$code") >>"$LOG" 2>&1
 fi
 find ops/logs -name 'newsroom-*.log' -mtime +14 -delete
