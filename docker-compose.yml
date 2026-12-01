@@ -53,6 +53,7 @@ services:
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
       FRONTEND_URL: ${FRONTEND_URL}
       SYNC_SECRET: ${SYNC_SECRET}
+      AGENT_SECRET: ${AGENT_SECRET}
     ports:
       - "4000:4000"
     depends_on:
