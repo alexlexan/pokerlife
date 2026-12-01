@@ -1,6 +1,6 @@
 // parser/src/newsroom/digest.test.ts
 import { describe, it, expect } from "vitest";
-import { buildDigest, writeDigest, headline } from "./digest";
+import { buildDigest, writeDigest, headline, parseLastRun, parseLessonsLog, lessonsLeft } from "./digest";
 import type { Card } from "./card";
 
 const card = (over: Partial<Card>): Card => ({
@@ -96,5 +96,57 @@ describe("headline", () => {
   });
   it("cuts long lines to 80 chars", () => {
     expect(Array.from(headline("x".repeat(200))).length).toBe(80);
+  });
+});
+
+describe("last run", () => {
+  const base = { siteUrl: "https://pokerlife.ru", recent: [], cards: [], extra: [] };
+  const runLine = (lastRun: string | null, now = "2026-12-10T12:00:00Z") =>
+    buildDigest({ ...base, now: new Date(now), lastRun }).filter((l) => l.text.startsWith("Последний") || l.text.startsWith("Предыдущий")).map((l) => l.text);
+
+  it("parses the JSON value and the old plain ISO value", () => {
+    expect(parseLastRun('{"at":"2026-12-10T08:00:00.000Z","status":"ok"}')).toEqual({ at: "2026-12-10T08:00:00.000Z", status: "ok", prev: null });
+    expect(parseLastRun("2026-12-10T08:00:00.000Z")).toEqual({ at: "2026-12-10T08:00:00.000Z", status: null, prev: null });
+    expect(parseLastRun(null)).toBeNull();
+    expect(parseLastRun("garbage")).toBeNull();
+    expect(parseLastRun('{"status":"ok"}')).toBeNull();
+  });
+
+  it("shows the status of the last run", () => {
+    expect(runLine('{"at":"2026-12-10T08:00:00Z","status":"ok"}')).toEqual(["Последний запуск: 10.12.2026 08:00 UTC (ok)"]);
+    expect(runLine('{"at":"2026-12-10T08:00:00Z","status":"fail:124"}')).toEqual(["Последний запуск: 10.12.2026 08:00 UTC (fail:124)"]);
+    expect(runLine('{"at":"2026-12-10T03:00:00Z","status":"start"}')).toEqual(["Последний запуск: 10.12.2026 03:00 UTC (start — не завершился)"]);
+    expect(runLine("2026-12-10T08:00:00Z")).toEqual(["Последний запуск: 10.12.2026 08:00 UTC"]);
+    expect(runLine(null)).toEqual(["Последний запуск: нет данных"]);
+  });
+
+  it("during a run shows the current start and the previous run's result", () => {
+    const v = JSON.stringify({ at: "2026-12-10T11:30:00Z", status: "start", prev: { at: "2026-12-10T06:00:00Z", status: "start" } });
+    expect(runLine(v)).toEqual([
+      "Последний запуск: 10.12.2026 11:30 UTC (start — идёт сейчас)",
+      "Предыдущий запуск: 10.12.2026 06:00 UTC (start — не завершился)",
+    ]);
+  });
+});
+
+describe("lessons log", () => {
+  it("parses a JSON array and reports a damaged value", () => {
+    expect(parseLessonsLog('["a","b"]')).toEqual({ lessons: ["a", "b"], corrupt: false });
+    expect(parseLessonsLog(null)).toEqual({ lessons: [], corrupt: false });
+    expect(parseLessonsLog("{oops")).toEqual({ lessons: [], corrupt: true });
+    expect(parseLessonsLog('{"a":1}')).toEqual({ lessons: [], corrupt: true });
+  });
+
+  it("digest says the log is damaged", () => {
+    const lines = buildDigest({ now: new Date("2026-12-10T12:00:00Z"), siteUrl: "x", recent: [], cards: [], extra: [], lessonsCorrupt: true });
+    expect(lines).toContainEqual({ type: "text", text: "журнал уроков повреждён (newsroom:lessons-log сброшен)" });
+  });
+
+  it("keeps lessons added after the digest read the log", () => {
+    expect(lessonsLeft(["a", "b", "c"], ["a", "b"])).toEqual(["c"]);
+    expect(lessonsLeft(["a", "b"], ["a", "b"])).toEqual([]);
+    // the 50-entry cap rotated the head away: keep what was not shown
+    expect(lessonsLeft(["b", "c", "d"], ["a", "b"])).toEqual(["c", "d"]);
+    expect(lessonsLeft([], ["a"])).toEqual([]);
   });
 });

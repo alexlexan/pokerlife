@@ -10,7 +10,8 @@ import { publishCard } from "./publish";
 import { loadConfig } from "./config";
 import { mergeSeen } from "./seen";
 import { setupNotion, cleanupNotion } from "./admin";
-import { buildDigest, writeDigest } from "./digest";
+import { buildDigest, writeDigest, parseLessonsLog, lessonsLeft } from "./digest";
+import { heartbeat } from "./heartbeat";
 import { uploadFromUrl, generateImage } from "./media";
 import { uploadBuffer } from "../lib/s3";
 import { STATUSES, FLOWS } from "./card";
@@ -56,7 +57,7 @@ scout mark <site> --urls URL1,URL2
 notion setup   (operator: nr-admin)
 notion cleanup [--dry-run] [--yes]   (--yes: operator, nr-admin)
 notion digest [--extra-file PATH]   (also shows the last run and lessons added since the previous digest, then clears that log)
-heartbeat [--status start|ok|fail:CODE]   (records newsroom:last-run; pings HEALTHCHECK_URL if set)`;
+heartbeat [--status start|ok|fail:CODE]   (records newsroom:last-run {at,status}; pings HEALTHCHECK_URL if set; ok = default, only with NEWSROOM_ORCHESTRATOR=1)`;
 
 function need(flags: Record<string, string | true>, name: string): string {
   const v = flags[name];
@@ -213,16 +214,12 @@ export async function run(argv: string[], opts: { operator: boolean }) {
         yes: flags.yes === true,
         maxArchive: 100,
       });
-    case "heartbeat": {
-      const at = new Date().toISOString();
-      await api().put(`/agent/state/${enc("newsroom:last-run")}`, { value: at });
-      const url = process.env.HEALTHCHECK_URL;
-      const status = typeof flags.status === "string" ? flags.status : "ok";
-      // healthchecks.io: /start marks the beginning, /fail an error, the bare URL a success
-      const ping = !url ? null : status === "start" ? `${url}/start` : status.startsWith("fail") ? `${url}/fail` : url;
-      if (ping) await fetch(ping, { method: "POST", body: status }).catch(() => undefined);
-      return { at, status, pinged: !!ping };
-    }
+    case "heartbeat":
+      return heartbeat(typeof flags.status === "string" ? flags.status : "ok", {
+        env: process.env, now: new Date(), fetch,
+        getState: (key) => readState(api(), key),
+        putState: (key, value) => api().put(`/agent/state/${enc(key)}`, { value }),
+      });
     case "notion digest": {
       const pageId = process.env.NOTION_DIGEST_PAGE_ID;
       if (!pageId) throw new Error("NOTION_DIGEST_PAGE_ID is not set");
@@ -233,16 +230,19 @@ export async function run(argv: string[], opts: { operator: boolean }) {
         api().get<any[]>("/agent/recent?hours=168"), repo().listAll(),
         readState(api(), "newsroom:last-run"), readState(api(), "newsroom:lessons-log"),
       ]);
-      let lessons: string[] = [];
-      if (lessonsRaw) {
-        const v = JSON.parse(lessonsRaw);
-        if (Array.isArray(v)) lessons = v.map(String);
-      }
-      const lines = buildDigest({ now: new Date(), siteUrl: process.env.SITE_URL ?? "https://pokerlife.ru", recent, cards, extra, lastRun, lessons });
+      const { lessons, corrupt } = parseLessonsLog(lessonsRaw);
+      const lines = buildDigest({
+        now: new Date(), siteUrl: process.env.SITE_URL ?? "https://pokerlife.ru", recent, cards, extra, lastRun, lessons, lessonsCorrupt: corrupt,
+      });
       await writeDigest(notionHttpFromEnv(), pageId, lines);
-      // the owner has seen these lessons; the next digest lists only new ones
-      if (lessons.length) await api().put(`/agent/state/${enc("newsroom:lessons-log")}`, { value: "[]" });
-      return { ok: true, lines: lines.length, lessons: lessons.length };
+      // the owner has seen these lessons; the next digest lists only new ones. Re-read: `lessons add` may have
+      // appended while the digest was being written. A damaged log is reset so `lessons add` can append again.
+      if (lessons.length || corrupt) {
+        const fresh = parseLessonsLog(await readState(api(), "newsroom:lessons-log"));
+        const rest = fresh.corrupt ? [] : lessonsLeft(fresh.lessons, lessons);
+        await api().put(`/agent/state/${enc("newsroom:lessons-log")}`, { value: JSON.stringify(rest) });
+      }
+      return { ok: true, lines: lines.length, lessons: lessons.length, ...(corrupt ? { lessonsLogCorrupt: true } : {}) };
     }
     default:
       process.stdout.write(`${HELP}\n`);
