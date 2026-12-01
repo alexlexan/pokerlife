@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { Heart, BellPlus, BellOff, MessageCircle } from "lucide-react";
-import type { Post } from "@/types/api";
+import type { PostSummary } from "@/types/api";
+import { usePrefetchPost } from "@/hooks/use-post-detail";
 import { Avatar } from "@/components/ui/avatar";
 import { FitLines } from "@/components/ui/fit-lines";
 import { cn } from "@/lib/utils";
@@ -14,13 +15,16 @@ import { PostLink } from "./post-link";
  * Cards in a row share the tallest card's height; the text fills it and is cut on a whole line.
  */
 /** `eager`: first card in the feed — likely LCP, so fetch its image eagerly at high priority. */
-export function PostCard({ post, onExpand, eager }: { post: Post; onExpand: () => void; eager?: boolean }) {
+export function PostCard({ post, onExpand, eager }: { post: PostSummary; onExpand: () => void; eager?: boolean }) {
   const a = usePostActions(post);
+  const prefetch = usePrefetchPost();
   const media = Boolean(a.preview);
 
   return (
     <article
       onClick={onExpand}
+      onPointerEnter={() => prefetch(post.slug)}
+      onFocus={() => prefetch(post.slug)}
       className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[22px] border border-ink/9 bg-surface shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_20px_40px_-24px_rgb(0_0_0/0.35)] transition-transform motion-safe:hover:-translate-y-[3px]"
     >
       {a.preview && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { Heart, MessageCircle } from "lucide-react";
@@ -8,8 +8,7 @@ import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { useAccessToken, useComments } from "@/hooks/use-comments";
-import { useLike } from "@/hooks/use-like";
-import { apiFetchWithError } from "@/lib/api";
+import { postDetailQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { MarkdownText } from "./markdown-text";
 import { Media } from "./post-modal";
@@ -20,22 +19,15 @@ import { CommentList } from "./comments/comment-list";
 
 /**
  * Full-page post (the SSR landing for /posts/<slug>): same visual language as PostModal, single column.
- * `post` comes from the server without auth, so likedByMe is re-read once the viewer's token is known.
+ * `post` comes from the server without auth, so likedByMe is re-read once the viewer's token is known;
+ * likes patch that cached copy (see useLike).
  */
 export function PostPageView({ post: initial }: { post: Post }) {
   const token = useAccessToken();
-  const { data: fresh } = useQuery({
-    // Not under ["posts"]: feed caches there are infinite-query pages and get mapped by like/comment hooks.
-    queryKey: ["post", initial.slug, Boolean(token)],
-    queryFn: () => apiFetchWithError<Post>(`/posts/${initial.slug}`, token),
-    enabled: Boolean(token),
-    staleTime: 30 * 1000,
-  });
-  const [likeOverride, setLikeOverride] = useState<{ liked: boolean; likeCount: number } | null>(null);
-  const post: Post = { ...initial, ...fresh, ...(likeOverride && { likedByMe: likeOverride.liked, likeCount: likeOverride.likeCount }) };
+  const { data: fresh } = useQuery({ ...postDetailQuery(initial.slug, token), enabled: Boolean(token) });
+  const post: Post = fresh ?? initial;
 
   const a = usePostActions(post);
-  const like = useLike(post.id);
   const t = useTranslations("comments");
   const locale = useLocale();
   const comments = useComments(post.id);
@@ -49,20 +41,6 @@ export function PostPageView({ post: initial }: { post: Post }) {
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(post.createdAt));
-
-  // usePostActions' toggleLike only patches feed caches; this page keeps its own optimistic state.
-  const toggleLike = (e: React.MouseEvent) => {
-    if (!token) {
-      a.toggleLike(e); // → sign-in
-      return;
-    }
-    const prev = { liked: post.likedByMe, likeCount: post.likeCount };
-    setLikeOverride({ liked: !prev.liked, likeCount: prev.likeCount + (prev.liked ? -1 : 1) });
-    like.mutate(undefined, {
-      onSuccess: (r) => setLikeOverride(r),
-      onError: () => setLikeOverride(prev),
-    });
-  };
 
   const source = (
     <>
@@ -120,7 +98,7 @@ export function PostPageView({ post: initial }: { post: Post }) {
         <div className="flex items-center gap-4">
           <button
             type="button"
-            onClick={toggleLike}
+            onClick={a.toggleLike}
             aria-label={a.t("like")}
             aria-pressed={post.likedByMe}
             className="cursor-pointer transition-transform active:scale-90"

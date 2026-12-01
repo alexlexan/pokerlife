@@ -1,8 +1,9 @@
-import { Router } from "express";
+import { Router, type Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireAuth, optionalAuth, AuthRequest } from "../middleware/auth";
-import { PostCategory } from "../generated/prisma/client";
+import { Prisma, PostCategory } from "../generated/prisma/client";
+import { parseIds, parseLang, postAuthorsSelect, postSummarySelect, toPostDetail, toPostSummary } from "../lib/postDto";
 import { NEWS_MAX, SITEMAP_CHUNK, chunkIndex, newsSelect, parseLimit, parseSince, sitemapSelect, toSitemapItem } from "../lib/sitemap";
 
 const VALID_CATEGORIES = new Set<string>([
@@ -11,32 +12,20 @@ const VALID_CATEGORIES = new Set<string>([
 
 const router = Router();
 
-/** Author blocks, counters and the viewer's like — shared by the list and the single post. */
-export function postInclude(userId?: string) {
-  return {
-    player: { select: { id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true } },
-    mediaSource: { select: { id: true, slug: true, name: true, avatarUrl: true } },
-    players: { select: { player: { select: { id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true } } } },
-    _count: { select: { likes: true, comments: { where: { status: "VISIBLE" as const } } } },
-    ...(userId ? { likes: { where: { userId }, select: { id: true } } } : {}),
-  };
+/** Max ids per GET /posts/likes call (a few feed pages). */
+const LIKES_IDS_MAX = 100;
+
+/** Lists are the same for every viewer: shared caches may keep them briefly unless the request is personal. */
+function cacheList(req: AuthRequest, res: Response) {
+  res.vary("Authorization");
+  if (!req.headers.authorization) res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=120");
+  else res.setHeader("Cache-Control", "private, no-store");
 }
 
-/** Prisma row → API shape: counters flattened, `likedByMe` instead of the raw likes relation. */
-export function toPostDto<T extends { _count: { likes: number; comments: number }; likes?: unknown; players?: { player: unknown }[] }>(p: T) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { _count, likes, players, notionPageId, tgMessageId, tgChannelId, ...rest } = p as T & { notionPageId?: unknown; tgMessageId?: unknown; tgChannelId?: unknown };
-  return {
-    ...rest,
-    players: (players ?? []).map((x) => x.player),
-    likeCount: _count.likes,
-    commentsCount: _count.comments,
-    likedByMe: Array.isArray(likes) && likes.length > 0,
-  };
-}
-
-// GET /posts?category=LIFE&limit=20&cursor=...&favorites=true
+// GET /posts?category=LIFE&limit=20&cursor=...&favorites=true&lang=ru|en — summaries (excerpts, no viewer state;
+// `likedByMe` comes from GET /posts/likes). Only `favorites` needs the token.
 router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
+  cacheList(req, res);
   const { category, limit = "20", cursor, favorites } = req.query;
   const rawPlayerId = req.query.playerId;
   const playerId = typeof rawPlayerId === "string" ? rawPlayerId : Array.isArray(rawPlayerId) && typeof rawPlayerId[0] === "string" ? rawPlayerId[0] : undefined;
@@ -84,10 +73,21 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take,
     ...(cursor ? { skip: 1, cursor: { id: cursor as string } } : {}),
-    include: postInclude(userId),
+    select: postSummarySelect,
   });
 
-  res.json(posts.map(toPostDto));
+  const lang = parseLang(req.query.lang);
+  res.json(posts.map((p) => toPostSummary(p, lang)));
+}));
+
+// GET /posts/likes?ids=a,b,c — which of these posts the viewer liked: { liked: string[] }
+router.get("/likes", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
+  const ids = parseIds(req.query.ids, LIKES_IDS_MAX);
+  const rows = ids.length
+    ? await prisma.like.findMany({ where: { userId: req.userId!, postId: { in: ids } }, select: { postId: true } })
+    : [];
+  res.setHeader("Cache-Control", "private, no-store");
+  res.json({ liked: rows.map((r) => r.postId) });
 }));
 
 // GET /posts/sitemap — lean rows for the web sitemaps (registered before /:slug).
@@ -124,36 +124,53 @@ router.get("/sitemap", asyncHandler(async (req, res) => {
   res.json(posts.map(toSitemapItem));
 }));
 
-// GET /posts/:slug — one published post, same shape as a /posts item (used by the SSR post page)
+// GET /posts/:slug — one published post with the full text (the post page, the feed modal) + the viewer's like
 router.get("/:slug", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
+  const userId = req.userId;
   const post = await prisma.post.findFirst({
     where: { slug: req.params.slug as string, published: true },
-    include: postInclude(req.userId),
+    include: { ...postAuthorsSelect, ...(userId ? { likes: { where: { userId }, select: { id: true } } } : {}) },
   });
   if (!post) {
     res.status(404).json({ error: "not_found" });
     return;
   }
-  res.json(toPostDto(post));
+  const { likes, ...rest } = post as typeof post & { likes?: unknown[] };
+  res.json(toPostDetail(rest, Boolean(likes?.length)));
 }));
 
-// POST /posts/:id/like — toggle like
+// POST /posts/:id/like — toggle like; the counter moves in the same transaction
 router.post("/:id/like", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
   const postId = req.params.id as string;
   const userId = req.userId!;
-
-  const existing = await prisma.like.findUnique({
-    where: { postId_userId: { postId, userId } },
-  });
-
-  if (existing) {
-    await prisma.like.delete({ where: { id: existing.id } });
-  } else {
-    await prisma.like.create({ data: { postId, userId } });
+  const post = await prisma.post.findFirst({ where: { id: postId, published: true }, select: { id: true } });
+  if (!post) {
+    res.status(404).json({ error: "not_found" });
+    return;
   }
 
-  const likeCount = await prisma.like.count({ where: { postId } });
-  res.json({ liked: !existing, likeCount });
+  const toggle = () =>
+    prisma.$transaction(async (tx) => {
+      const removed = await tx.like.deleteMany({ where: { postId, userId } });
+      if (!removed.count) await tx.like.create({ data: { postId, userId } });
+      const liked = removed.count === 0;
+      const { likeCount } = await tx.post.update({
+        where: { id: postId },
+        data: { likeCount: liked ? { increment: 1 } : { decrement: removed.count } },
+        select: { likeCount: true },
+      });
+      return { liked, likeCount };
+    });
+
+  // A parallel request may like it first (unique postId+userId → P2002): toggle again on the new state.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      res.json(await toggle());
+      return;
+    } catch (e) {
+      if (attempt >= 3 || !(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
+    }
+  }
 }));
 
 export default router;

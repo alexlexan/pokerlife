@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api";
-import type { Festival, FestivalResult, Player, PlayerDetail, PlayerResult, Post, Story, Stream } from "@/types/api";
+import { apiFetch, apiFetchWithError } from "@/lib/api";
+import type { Festival, FestivalResult, Player, PlayerDetail, PlayerResult, Post, PostSummary, Story, Stream } from "@/types/api";
 
 /**
  * Query definitions shared by the client hooks and the server prefetch in pages.
@@ -107,25 +107,50 @@ export interface PostsFilters {
 // 18 = full rows in the 2- and 3-column grids; small enough for a fast first HTML.
 const POSTS_PAGE = 18;
 
+/** Which of these posts the viewer liked (GET /posts/likes, auth). */
+async function likedIds(ids: string[], token: string): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const { liked } = await apiFetch<{ liked: string[] }>(`/posts/likes?ids=${ids.map(encodeURIComponent).join(",")}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return new Set(liked);
+}
+
 /**
- * Feed pages. The key carries the auth state: a guest page (what the server renders) has no
- * `likedByMe`, so a signed-in user must not reuse it. Everything that patches the feed
- * matches on the `["posts"]` prefix, so it reaches both variants.
+ * Feed pages: summaries in the page language. The list itself goes without a token (the same for everyone,
+ * cacheable) except for "following", which the API resolves per user; a signed-in viewer's `likedByMe`
+ * is merged in from GET /posts/likes for the page. The key carries the auth state, so a guest page (what the
+ * server renders) is never reused for a user. Everything that patches the feed matches the `["posts"]` prefix.
  */
-export const postsQuery = (filters: PostsFilters, token: string | undefined, init?: RequestInit) =>
+export const postsQuery = (filters: PostsFilters, locale: string, token: string | undefined, init?: RequestInit) =>
   infiniteQueryOptions({
-    queryKey: ["posts", filters, token ? "user" : "guest"],
-    queryFn: ({ pageParam }) => {
-      const params = new URLSearchParams({ limit: String(POSTS_PAGE) });
+    queryKey: ["posts", filters, locale, token ? "user" : "guest"],
+    queryFn: async ({ pageParam }) => {
+      const params = new URLSearchParams({ limit: String(POSTS_PAGE), lang: locale === "en" ? "en" : "ru" });
       if (filters.category) params.set("category", filters.category);
       if (filters.playerId) params.set("playerId", filters.playerId);
       if (filters.favorites) params.set("favorites", "true");
       if (pageParam) params.set("cursor", pageParam);
       const headers: Record<string, string> = {};
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-      return apiFetch<Post[]>(`/posts?${params}`, { ...init, headers });
+      if (token && filters.favorites) headers["Authorization"] = `Bearer ${token}`;
+      const page = await apiFetch<PostSummary[]>(`/posts?${params}`, { ...init, headers });
+      if (!token) return page;
+      // Likes are a decoration: an expired token must not take the feed down with it.
+      const liked = await likedIds(page.map((p) => p.id), token).catch(() => new Set<string>());
+      return page.map((p) => ({ ...p, likedByMe: liked.has(p.id) }));
     },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => (lastPage.length === POSTS_PAGE ? lastPage[lastPage.length - 1].id : undefined),
     staleTime: 2 * 60 * 1000,
+  });
+
+/**
+ * One full post (GET /posts/:slug): the modal and the post page. Not under ["posts"] — those are feed pages;
+ * the like/comment hooks patch this key separately.
+ */
+export const postDetailQuery = (slug: string, token: string | undefined) =>
+  queryOptions({
+    queryKey: ["post", slug, Boolean(token)],
+    queryFn: () => apiFetchWithError<Post>(`/posts/${encodeURIComponent(slug)}`, token),
+    staleTime: 30 * 1000,
   });

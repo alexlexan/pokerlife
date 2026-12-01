@@ -3,8 +3,7 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
 import { EventStatus, Prisma } from "../generated/prisma/client";
-import { optionalAuth, AuthRequest } from "../middleware/auth";
-import { postInclude, toPostDto } from "./posts";
+import { postSummarySelect, toPostSummary } from "../lib/postDto";
 import { festivalTotals, pickFields } from "../lib/aggregates";
 import { oneOf, parseCursor, parseLimit } from "../lib/paging";
 
@@ -61,7 +60,7 @@ const festivalResultInclude = {
 } as const;
 
 // GET /festivals/:slug — festival with its full schedule, the top of each event's results and its news
-router.get("/:slug", optionalAuth, asyncHandler(async (req: AuthRequest, res: Response) => {
+router.get("/:slug", asyncHandler(async (req: Request, res: Response) => {
   const slug = req.params.slug as string;
   const festival = await prisma.festival.findUnique({
     where: { slug },
@@ -94,9 +93,9 @@ router.get("/:slug", optionalAuth, asyncHandler(async (req: AuthRequest, res: Re
       : Promise.resolve([]),
     prisma.post.findMany({
       where: { festivalId: festival.id, published: true },
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: 20,
-      include: postInclude(req.userId),
+      select: postSummarySelect,
     }),
   ]);
 
@@ -110,7 +109,7 @@ router.get("/:slug", optionalAuth, asyncHandler(async (req: AuthRequest, res: Re
     ...festivalTotals(festival.events),
     events: festival.events.map((e) => ({ ...e, resultsTotal: totals.get(e.id) ?? 0 })),
     results: results.map(({ event, ...r }) => ({ ...r, eventSlug: event?.slug ?? null })),
-    posts: posts.map(toPostDto),
+    posts: posts.map((p) => toPostSummary(p)),
   });
 }));
 

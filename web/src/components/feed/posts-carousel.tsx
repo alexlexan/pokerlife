@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { Post } from "@/types/api";
+import type { PostSummary } from "@/types/api";
 import { cn } from "@/lib/utils";
 import { PostCardTall } from "./post-card-tall";
 
@@ -24,7 +24,7 @@ export function PostsCarousel({
   onExpand,
   onNearEnd,
 }: {
-  posts: Post[];
+  posts: PostSummary[];
   onExpand: (index: number) => void;
   onNearEnd: () => void;
 }) {

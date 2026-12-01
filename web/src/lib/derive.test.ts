@@ -228,6 +228,16 @@ describe("postText", () => {
   it("keeps the original on ru", () => {
     expect(postText({ text: "Привет", textEn: "Hello" }, "ru")).toBe("Привет");
   });
+  it("reads the excerpts of a feed summary (no full text)", () => {
+    expect(postText({ excerpt: "Привет…", excerptEn: "Hello…" }, "en")).toBe("Hello…");
+    expect(postText({ excerpt: "Привет…", excerptEn: "Hello…" }, "ru")).toBe("Привет…");
+    // ?lang=en: the API already put the English excerpt (or the original) into `excerpt`
+    expect(postText({ excerpt: "Hello…" }, "en")).toBe("Hello…");
+    expect(postText({ excerpt: null }, "ru")).toBeNull();
+  });
+  it("prefers the full text when both are there", () => {
+    expect(postText({ text: "Полный текст", excerpt: "Полный…" }, "ru")).toBe("Полный текст");
+  });
 });
 
 describe("postSourceName", () => {
@@ -253,6 +263,13 @@ describe("postHeadline", () => {
   });
   it("falls back to the Russian title on /en when there is no English one", () => {
     expect(postHeadline({ title: "Кленин", titleEn: null, text: "Текст", textEn: null }, "en").title).toBe("Кленин");
+  });
+  it("gives a summary the same headline and excerpt as the full post", () => {
+    const text = "**Заголовок** поста\n\nТело [поста](https://x.y) и ещё текст";
+    const full = postHeadline({ text }, "ru");
+    const summary = postHeadline({ excerpt: "Заголовок поста\nТело поста и ещё текст" }, "ru");
+    expect(summary.title).toBe(full.title);
+    expect(summary.excerpt).toBe(full.excerpt);
   });
   it("derives title from the first line for TG posts", () => {
     expect(postHeadline({ text: "Заголовок\nТело поста" }, "ru")).toEqual({ title: "Заголовок", excerpt: "Тело поста", body: "Тело поста" });

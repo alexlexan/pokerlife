@@ -2,14 +2,14 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useSession, signIn } from "next-auth/react";
-import type { Post } from "@/types/api";
+import type { AnyPost } from "@/types/api";
 import { useLike } from "@/hooks/use-like";
 import { useNow } from "@/hooks/use-now";
 import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
 import { isVideoUrl, postSourceName, postHeadline, postText, relativeTime } from "@/lib/derive";
 
 /** Everything a feed card needs: source, texts, category, like/subscribe handlers. */
-export function usePostActions(post: Post) {
+export function usePostActions(post: AnyPost) {
   const t = useTranslations("feed");
   const locale = useLocale();
   const now = useNow();

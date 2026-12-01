@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, Heart, MessageCircle, X } from "lucide-react";
-import type { Post } from "@/types/api";
+import type { PostSummary } from "@/types/api";
+import { usePostDetail } from "@/hooks/use-post-detail";
 import { Avatar } from "@/components/ui/avatar";
 import { useComments } from "@/hooks/use-comments";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,8 @@ import { CommentInput, type CommentInputHandle } from "./comments/comment-input"
 import { CommentList } from "./comments/comment-list";
 
 interface Props {
-  post: Post;
+  /** The card's summary; the full post is fetched (or already prefetched) by slug. */
+  post: PostSummary;
   onClose: () => void;
   onPrev?: () => void;
   onNext?: () => void;
@@ -118,8 +120,11 @@ export function PostModal({ post, onClose, onPrev, onNext }: Props) {
   return <PostView key={post.id} post={post} onClose={onClose} onPrev={onPrev} onNext={onNext} />;
 }
 
-function PostView({ post, onClose, onPrev, onNext }: Props) {
+function PostView({ post: summary, onClose, onPrev, onNext }: Props) {
   const desktop = useIsDesktop();
+  // Full text, mentioned players and the viewer's like; the summary's excerpt shows until it arrives.
+  const { data: full } = usePostDetail(summary.slug);
+  const post = full ?? summary;
   const a = usePostActions(post);
   const t = useTranslations("comments");
   const locale = useLocale();
@@ -235,7 +240,7 @@ function PostView({ post, onClose, onPrev, onNext }: Props) {
               {body && (
                 <MarkdownText className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</MarkdownText>
               )}
-              <PostExtras post={post} />
+              {full && <PostExtras post={full} />}
               <div className={cn((title || body) && "mt-5 border-t border-ink/9 pt-5")}>
                 <CommentList postId={post.id} query={comments} onReply={reply} />
               </div>
@@ -297,7 +302,7 @@ function PostView({ post, onClose, onPrev, onNext }: Props) {
               )}
             </div>
           )}
-          <PostExtras post={post} />
+          {full && <PostExtras post={full} />}
           <p className="eyebrow mt-2 text-muted-foreground">{date}</p>
         </div>
         <div className="px-4 pb-6">

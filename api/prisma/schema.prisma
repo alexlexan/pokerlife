@@ -223,6 +223,9 @@ model Post {
   players       PostPlayer[]
   likes         Like[]
   comments      Comment[]
+  /// Denormalized counters, kept in the same transaction as like/comment writes (comments: VISIBLE only)
+  likeCount     Int          @default(0)
+  commentCount  Int          @default(0)
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 

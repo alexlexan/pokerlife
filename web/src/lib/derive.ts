@@ -1,5 +1,13 @@
 import type { Festival, Player, PlayerResult, Post, Stream } from "@/types/api";
 
+/** Text fields of a full post (`text`) or of a list summary (`excerpt`). */
+type PostTexts = {
+  text?: string | null;
+  textEn?: string | null;
+  excerpt?: string | null;
+  excerptEn?: string | null;
+};
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -229,9 +237,13 @@ function stripMarkdown(line: string): string {
 
 export const isVideoUrl = (url: string) => /\.(mp4|webm|ogg|mov)(\?|$)/i.test(url);
 
-/** Post body in the page locale: the English translation on /en when there is one, else the original. */
-export function postText(post: Pick<Post, "text" | "textEn">, locale: string): string | null {
-  return (locale === "en" && post.textEn) || post.text;
+/**
+ * Post body in the page locale: the English translation on /en when there is one, else the original.
+ * A list summary has only excerpts (already in the requested language when the list was fetched with `?lang`).
+ */
+export function postText(post: PostTexts, locale: string): string | null {
+  if (post.text !== undefined) return (locale === "en" && post.textEn) || post.text;
+  return (locale === "en" && post.excerptEn) || post.excerpt || null;
 }
 
 /** Who the post is from: the player (Russian name on ru), else the media source, else the site. */
@@ -263,7 +275,7 @@ export function postTitleAndExcerpt(text: string | null): { title: string; excer
  * WEB/DATA posts carry an explicit title (RU/EN); TG posts take it from the text's first line.
  */
 export function postHeadline(
-  post: Pick<Post, "text" | "textEn" | "title" | "titleEn">,
+  post: PostTexts & Pick<Post, "title" | "titleEn">,
   locale: string,
 ): { title: string; excerpt: string; body: string } {
   const text = postText(post, locale) ?? "";

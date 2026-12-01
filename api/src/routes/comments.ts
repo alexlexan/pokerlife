@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { forgetUser } from "../lib/users";
 import { validateComment } from "../lib/moderation";
+import { commentCountDelta } from "../lib/postDto";
 import { optionalAuth, requireAuth, AuthRequest } from "../middleware/auth";
 import { requireSyncSecret } from "../middleware/syncSecret";
 import { Prisma } from "../generated/prisma/client";
@@ -21,6 +22,15 @@ const commentSelect = {
 } satisfies Prisma.CommentSelect;
 
 type CommentRow = Prisma.CommentGetPayload<{ select: typeof commentSelect }>;
+
+type Tx = Prisma.TransactionClient;
+type Status = "VISIBLE" | "HIDDEN";
+
+/** Moves a post's visible-comment counter for a comment going from `from` to `to` (null = created/deleted). */
+async function bumpCommentCount(tx: Tx, postId: string, from: Status | null, to: Status | null) {
+  const delta = commentCountDelta(from, to);
+  if (delta) await tx.post.update({ where: { id: postId }, data: { commentCount: { increment: delta } } });
+}
 
 function toDto(c: CommentRow, viewerId: string | undefined, postPlayerId: string | null) {
   return {
@@ -89,9 +99,13 @@ postCommentsRouter.post("/:id/comments", requireAuth, asyncHandler(async (req: A
   const post = await findPublishedPost(req.params.id as string, res);
   if (!post) return;
 
-  const comment = await prisma.comment.create({
-    data: { postId: post.id, userId: req.userId!, text: checked.text },
-    select: commentSelect,
+  const comment = await prisma.$transaction(async (tx) => {
+    const created = await tx.comment.create({
+      data: { postId: post.id, userId: req.userId!, text: checked.text },
+      select: commentSelect,
+    });
+    await bumpCommentCount(tx, post.id, null, "VISIBLE");
+    return created;
   });
   res.status(201).json(toDto(comment, req.userId, post.playerId));
 }));
@@ -101,7 +115,8 @@ export const commentsRouter = Router();
 
 // DELETE /comments/:id — author, editor or admin
 commentsRouter.delete("/:id", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
-  const comment = await prisma.comment.findUnique({ where: { id: req.params.id as string }, select: { userId: true } });
+  const id = req.params.id as string;
+  const comment = await prisma.comment.findUnique({ where: { id }, select: { userId: true } });
   if (!comment) {
     res.status(404).json({ error: "Comment not found" });
     return;
@@ -111,7 +126,16 @@ commentsRouter.delete("/:id", requireAuth, asyncHandler(async (req: AuthRequest,
     res.status(403).json({ error: "Forbidden" });
     return;
   }
-  await prisma.comment.delete({ where: { id: req.params.id as string } });
+  try {
+    await prisma.$transaction(async (tx) => {
+      // DELETE … RETURNING: the status as it was at deletion, after any parallel hide committed
+      const row = await tx.comment.delete({ where: { id }, select: { postId: true, status: true } });
+      await bumpCommentCount(tx, row.postId, row.status, null);
+    });
+  } catch (e) {
+    // Deleted in parallel — the counter was moved by that request
+    if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025")) throw e;
+  }
   res.json({ deleted: true });
 }));
 
@@ -133,10 +157,12 @@ commentsRouter.post("/:id/report", requireAuth, asyncHandler(async (req: AuthReq
       const updated = await tx.comment.update({
         where: { id: commentId },
         data: { reportCount: { increment: 1 } },
-        select: { reportCount: true },
+        select: { reportCount: true, postId: true },
       });
       if (updated.reportCount >= AUTO_HIDE_REPORTS) {
-        await tx.comment.update({ where: { id: commentId }, data: { status: "HIDDEN" } });
+        // Conditional update: only an actual VISIBLE → HIDDEN change moves the counter
+        const hid = await tx.comment.updateMany({ where: { id: commentId, status: "VISIBLE" }, data: { status: "HIDDEN" } });
+        if (hid.count) await bumpCommentCount(tx, updated.postId, "VISIBLE", "HIDDEN");
       }
     });
   } catch (e) {
@@ -153,11 +179,18 @@ moderationRouter.use(requireSyncSecret);
 // POST /moderation/comments/:id/hide { hidden: boolean }
 moderationRouter.post("/comments/:id/hide", asyncHandler(async (req, res) => {
   const hidden = (req.body as { hidden?: unknown } | undefined)?.hidden !== false;
-  const updated = await prisma.comment.updateMany({
-    where: { id: req.params.id as string },
-    data: { status: hidden ? "HIDDEN" : "VISIBLE", ...(hidden ? {} : { reportCount: 0 }) },
+  const id = req.params.id as string;
+  const to: Status = hidden ? "HIDDEN" : "VISIBLE";
+  const found = await prisma.$transaction(async (tx) => {
+    const row = await tx.comment.findUnique({ where: { id }, select: { postId: true } });
+    if (!row) return false;
+    // Conditional update: only an actual status change (two statuses → the other one) moves the counter
+    const changed = await tx.comment.updateMany({ where: { id, status: { not: to } }, data: { status: to } });
+    if (!hidden) await tx.comment.updateMany({ where: { id }, data: { reportCount: 0 } });
+    if (changed.count) await bumpCommentCount(tx, row.postId, hidden ? "VISIBLE" : "HIDDEN", to);
+    return true;
   });
-  if (!updated.count) {
+  if (!found) {
     res.status(404).json({ error: "Comment not found" });
     return;
   }

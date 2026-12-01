@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { Heart, BellPlus, BellOff, MessageCircle } from "lucide-react";
-import type { Post } from "@/types/api";
+import type { PostSummary } from "@/types/api";
+import { usePrefetchPost } from "@/hooks/use-post-detail";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { isVideoUrl, usePostActions } from "./use-post-actions";
@@ -15,17 +16,19 @@ export function PostCardTall({
   onExpand,
   eager,
 }: {
-  post: Post;
+  post: PostSummary;
   active: boolean;
   onExpand: () => void;
   /** First slide — likely LCP: eager, high-priority image. */
   eager?: boolean;
 }) {
   const a = usePostActions(post);
+  const prefetch = usePrefetchPost();
 
   return (
     <article
       onClick={onExpand}
+      onPointerEnter={() => active && prefetch(post.slug)}
       className={cn(
         "flex h-full cursor-pointer flex-col rounded-[22px] border border-ink/9 bg-surface px-5 pb-[18px] pt-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_30px_60px_-30px_rgb(0_0_0/0.5)] transition duration-300 md:px-[22px]",
         !active && "scale-95 opacity-45",

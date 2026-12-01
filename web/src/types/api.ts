@@ -36,34 +36,30 @@ export interface PlayerResult {
   online?: boolean;
 }
 
-export interface Post {
+type PostAuthor = { id: string; slug: string; nameEn: string; nameRu: string | null; photoUrl: string | null };
+
+/**
+ * Post as listed (GET /posts, festival news, player grid): excerpts instead of the full text and no viewer
+ * state, so lists are cacheable. `likedByMe` is merged in on the client from GET /posts/likes.
+ */
+export interface PostSummary {
   id: string;
   slug: string;
   category: string;
-  text: string | null;
-  /** English translation; null until translated */
-  textEn?: string | null;
   /** Set for WEB/DATA posts (rewritten news); TG posts keep the headline in the text */
   title?: string | null;
   titleEn?: string | null;
   origin?: "TG" | "WEB" | "DATA";
-  sourceUrls?: string[];
-  imageCredit?: string | null;
-  /** Every player the post is about (besides the TG author in `player`) */
-  players?: Array<{ id: string; slug: string; nameEn: string; nameRu: string | null; photoUrl: string | null }>;
+  /** Plain-text start of the post (markdown stripped, line breaks kept, ≤ 600 chars). With `?lang` it is that language's. */
+  excerpt: string | null;
+  /** Only when the list was requested without `?lang` */
+  excerptEn?: string | null;
   mediaUrls: string[];
   createdAt: string;
-  updatedAt?: string;
   likeCount: number;
-  likedByMe: boolean;
-  commentsCount?: number; // pending API support
-  player: {
-    id: string;
-    slug: string;
-    nameEn: string;
-    nameRu: string | null;
-    photoUrl: string | null;
-  } | null;
+  likedByMe?: boolean;
+  commentsCount?: number;
+  player: PostAuthor | null;
   mediaSource: {
     id: string;
     slug: string;
@@ -72,19 +68,27 @@ export interface Post {
   } | null;
 }
 
-/** Post as returned inside a player profile (no author block — it is the player). */
-export interface PlayerPost {
-  id: string;
-  slug: string;
-  category: string;
+/** GET /posts/:slug — the full post (post page, feed modal). */
+export interface Post extends Omit<PostSummary, "excerpt" | "excerptEn" | "likedByMe"> {
   text: string | null;
+  /** English translation; null until translated */
   textEn?: string | null;
-  title?: string | null;
-  titleEn?: string | null;
-  mediaUrls: string[];
-  createdAt: string;
-  likeCount: number;
+  sourceUrls?: string[];
+  imageCredit?: string | null;
+  /** Every player the post is about (besides the TG author in `player`) */
+  players?: PostAuthor[];
+  updatedAt?: string;
+  likedByMe: boolean;
 }
+
+/** Anything a card or the modal can render: a list summary or a full post. */
+export type AnyPost = PostSummary | Post;
+
+/** Post as returned inside a player profile (no author block — it is the player). */
+export type PlayerPost = Pick<
+  PostSummary,
+  "id" | "slug" | "category" | "title" | "titleEn" | "excerpt" | "excerptEn" | "mediaUrls" | "createdAt" | "likeCount" | "commentsCount"
+>;
 
 export interface PlayerDetail extends Player {
   bio: string | null;
@@ -175,7 +179,7 @@ export interface FestivalDetail extends Omit<Festival, "events"> {
   sourceUrl: string | null;
   events: FestivalEvent[];
   results: FestivalResult[];
-  posts: Post[];
+  posts: PostSummary[];
 }
 
 export interface Event {

@@ -6,6 +6,7 @@ import { Copy, Heart, Play } from "lucide-react";
 import type { PlayerPost } from "@/types/api";
 import { postHeadline, slugGradient } from "@/lib/derive";
 import { isVideoUrl } from "@/components/feed/use-post-actions";
+import { usePrefetchPost } from "@/hooks/use-post-detail";
 
 /** Square tile of a player's post grid (Instagram-style). Text-only posts get a gradient tile with the title. */
 export function PostGridTile({ post, onClick }: { post: PlayerPost; onClick: () => void }) {
@@ -14,11 +15,14 @@ export function PostGridTile({ post, onClick }: { post: PlayerPost; onClick: () 
   const { title } = postHeadline(post, locale);
   const video = media ? isVideoUrl(media) : false;
   const poster = post.mediaUrls.find((u) => !isVideoUrl(u));
+  const prefetch = usePrefetchPost();
 
   return (
     <button
       type="button"
       onClick={onClick}
+      onPointerEnter={() => prefetch(post.slug)}
+      onFocus={() => prefetch(post.slug)}
       className="group relative block aspect-square cursor-pointer overflow-hidden bg-surface-2 md:rounded-md"
     >
       {media ? (

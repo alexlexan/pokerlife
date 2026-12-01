@@ -3,7 +3,7 @@
 import { useInfiniteQuery, useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { apiFetchWithError } from "@/lib/api";
-import type { Comment, CommentsPage, Post } from "@/types/api";
+import type { Comment, CommentsPage, Post, PostSummary } from "@/types/api";
 
 const PAGE_SIZE = 30;
 
@@ -13,21 +13,15 @@ export function useAccessToken(): string | undefined {
   return (session as (typeof session & { accessToken?: string }) | null)?.accessToken;
 }
 
-/** Shift `commentsCount` of a post in every cached feed page. */
+/** Shift `commentsCount` of a post in every cached feed page and full-post cache. */
 function bumpCommentsCount(queryClient: QueryClient, postId: string, delta: number) {
-  queryClient.setQueriesData<{ pages: Post[][]; pageParams: unknown[] }>({ queryKey: ["posts"] }, (old) => {
+  const bump = <T extends { id: string; commentsCount?: number }>(p: T): T =>
+    p.id === postId ? { ...p, commentsCount: Math.max(0, (p.commentsCount ?? 0) + delta) } : p;
+  queryClient.setQueriesData<{ pages: PostSummary[][]; pageParams: unknown[] }>({ queryKey: ["posts"] }, (old) => {
     if (!old?.pages) return old;
-    return {
-      ...old,
-      pages: old.pages.map((page) =>
-        Array.isArray(page)
-          ? page.map((p) =>
-              p.id === postId ? { ...p, commentsCount: Math.max(0, (p.commentsCount ?? 0) + delta) } : p,
-            )
-          : page,
-      ),
-    };
+    return { ...old, pages: old.pages.map((page) => (Array.isArray(page) ? page.map(bump) : page)) };
   });
+  queryClient.setQueriesData<Post>({ queryKey: ["post"] }, (old) => (old?.id ? bump(old) : old));
 }
 
 /** Comments of a post, oldest first, paged by cursor. */

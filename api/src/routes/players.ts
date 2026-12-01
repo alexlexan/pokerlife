@@ -5,6 +5,7 @@ import { requireSyncSecret } from "../middleware/syncSecret";
 import { pickFields, startOfMonthUTC } from "../lib/aggregates";
 import { parseCursor, parseLimit } from "../lib/paging";
 import { Prisma } from "../generated/prisma/client";
+import { toPostSummary } from "../lib/postDto";
 
 const router = Router();
 
@@ -110,7 +111,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
       where: postWhere,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: 30,
-      select: { id: true, slug: true, category: true, title: true, titleEn: true, text: true, textEn: true, mediaUrls: true, createdAt: true, _count: { select: { likes: true } } },
+      select: { id: true, slug: true, category: true, title: true, titleEn: true, text: true, textEn: true, mediaUrls: true, createdAt: true, likeCount: true, commentCount: true },
     }),
     prisma.post.count({ where: postWhere }),
     prisma.playerResult.count({ where: live }),
@@ -132,7 +133,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
     ...rest,
     followersCount: _count.subscriptions,
     postsCount,
-    posts: posts.map(({ _count: c, ...post }) => ({ ...post, likeCount: c.likes })),
+    posts: posts.map((p) => toPostSummary(p)),
     // all-time, while `results` holds only the last RESULTS_YEARS years
     resultsTotal,
     onlineResultsTotal,

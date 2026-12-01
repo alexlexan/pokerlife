@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import type { PlayerDetail, PlayerPost, PlayerResult, Post } from "@/types/api";
+import type { PlayerDetail, PlayerPost, PlayerResult, PostSummary } from "@/types/api";
 import { usePlayer, usePlayerResults } from "@/hooks/use-players";
 import { useStories } from "@/hooks/use-stories";
 import { useSeenStories } from "@/hooks/use-seen-stories";
@@ -25,11 +25,10 @@ type Tab = "posts" | "results" | "stats";
 const RESULTS_PREVIEW = 10;
 const ONLINE_MAX = 50;
 
-/** Player post → feed Post shape, so the shared PostModal can open it. */
-function toPost(post: PlayerPost, player: PlayerDetail): Post {
+/** Player post → feed summary shape, so the shared PostModal can open it (it fetches the full post itself). */
+function toPost(post: PlayerPost, player: PlayerDetail): PostSummary {
   return {
     ...post,
-    likedByMe: false,
     player: { id: player.id, slug: player.slug, nameEn: player.nameEn, nameRu: player.nameRu, photoUrl: player.photoUrl },
     mediaSource: null,
   };

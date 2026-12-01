@@ -1,9 +1,26 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { authApiFetch } from "@/lib/api";
-import type { Post } from "@/types/api";
+import type { Post, PostSummary } from "@/types/api";
+
+type Feed = { pages: PostSummary[][]; pageParams: unknown[] };
+type LikeState = { liked: boolean; likeCount: number };
+type Patch = (p: { likedByMe?: boolean; likeCount: number }) => LikeState;
+
+/** Apply `patch` to the post in every feed page (["posts"]) and every full-post cache (["post"]). */
+function patchPost(queryClient: QueryClient, postId: string, patch: Patch) {
+  const apply = <T extends { id: string; likedByMe?: boolean; likeCount: number }>(p: T): T => {
+    if (p.id !== postId) return p;
+    const { liked, likeCount } = patch(p);
+    return { ...p, likedByMe: liked, likeCount };
+  };
+  queryClient.setQueriesData<Feed>({ queryKey: ["posts"] }, (old) =>
+    old?.pages ? { ...old, pages: old.pages.map((page) => (Array.isArray(page) ? page.map(apply) : page)) } : old,
+  );
+  queryClient.setQueriesData<Post>({ queryKey: ["post"] }, (old) => (old?.id ? apply(old) : old));
+}
 
 export function useLike(postId: string) {
   const { data: session } = useSession();
@@ -13,50 +30,28 @@ export function useLike(postId: string) {
   return useMutation({
     mutationFn: () => {
       if (!token) throw new Error("Not authenticated");
-      return authApiFetch<{ liked: boolean; likeCount: number }>(
-        `/posts/${postId}/like`,
-        token,
-        { method: "POST" },
-      );
+      return authApiFetch<LikeState>(`/posts/${postId}/like`, token, { method: "POST" });
     },
     onMutate: async () => {
-      // Cancel outgoing queries
-      await queryClient.cancelQueries({ queryKey: ["posts"] });
-
-      // Snapshot previous data
-      const previousData = queryClient.getQueriesData<{ pages: Post[][] }>({ queryKey: ["posts"] });
-
-      // Optimistic update across all post queries
-      queryClient.setQueriesData<{ pages: Post[][]; pageParams: unknown[] }>(
-        { queryKey: ["posts"] },
-        (old) => {
-          if (!old) return old;
-          return {
-            ...old,
-            pages: old.pages.map((page) =>
-              page.map((p) =>
-                p.id === postId
-                  ? {
-                      ...p,
-                      likedByMe: !p.likedByMe,
-                      likeCount: p.likedByMe ? p.likeCount - 1 : p.likeCount + 1,
-                    }
-                  : p,
-              ),
-            ),
-          };
-        },
-      );
-
-      return { previousData };
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: ["posts"] }),
+        queryClient.cancelQueries({ queryKey: ["post"] }),
+      ]);
+      const previous = [
+        ...queryClient.getQueriesData({ queryKey: ["posts"] }),
+        ...queryClient.getQueriesData({ queryKey: ["post"] }),
+      ];
+      // Optimistic toggle everywhere the post is cached
+      patchPost(queryClient, postId, (p) => ({
+        liked: !p.likedByMe,
+        likeCount: Math.max(0, p.likeCount + (p.likedByMe ? -1 : 1)),
+      }));
+      return { previous };
     },
+    // The server's answer is the truth (another tab may have toggled too)
+    onSuccess: (r) => patchPost(queryClient, postId, () => r),
     onError: (_err, _vars, context) => {
-      // Rollback on error
-      if (context?.previousData) {
-        for (const [key, data] of context.previousData) {
-          queryClient.setQueryData(key, data);
-        }
-      }
+      for (const [key, data] of context?.previous ?? []) queryClient.setQueryData(key, data);
     },
   });
 }
