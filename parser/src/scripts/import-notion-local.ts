@@ -6,6 +6,8 @@
  *   API_URL=http://localhost:4000 npm run import:notion
  */
 import "dotenv/config";
+import { createNotionHttp } from "../newsroom/notion/http";
+import { parseBody } from "../newsroom/body";
 
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
 const AGENT_SECRET = process.env.AGENT_SECRET!;
@@ -53,6 +55,18 @@ async function queryAll(): Promise<{ id: string; properties: Props }[]> {
   return pages;
 }
 
+/** RU section of the page body (new desk cards); empty string for legacy cards. */
+async function ruBody(http: ReturnType<typeof createNotionHttp>, pageId: string): Promise<string> {
+  const blocks: any[] = []; // eslint-disable-line @typescript-eslint/no-explicit-any
+  let cursor: string | undefined;
+  do {
+    const res = await http.request("GET", `/blocks/${pageId}/children?page_size=100${cursor ? `&start_cursor=${cursor}` : ""}`);
+    blocks.push(...res.results);
+    cursor = res.has_more ? res.next_cursor : undefined;
+  } while (cursor);
+  return (parseBody(blocks).sections.ru ?? "").trim();
+}
+
 async function localSlugs(path: string): Promise<Set<string>> {
   const res = await fetch(`${API_URL}${path}`, { headers: { "x-agent-secret": AGENT_SECRET } });
   if (!res.ok) return new Set();
@@ -68,11 +82,12 @@ async function main() {
   ]);
   console.log(`Notion rows: ${pages.length}; local players: ${players.size}; media sources: ${sources.size}`);
 
+  const http = createNotionHttp({ token: process.env.NOTION_TOKEN! });
   let ok = 0, skipped = 0, failed = 0, unlinkedPlayers = 0;
   for (const page of pages) {
     const p = page.properties;
     const tgMessageId = text(p.TgMessageId);
-    const body = text(p.Title ?? p.Text);
+    const body = (await ruBody(http, page.id)) || text(p.Title ?? p.Text);
     const urls = mediaUrls(text(p.MediaUrls));
     if (!tgMessageId || (!body && urls.length === 0)) {
       skipped++;

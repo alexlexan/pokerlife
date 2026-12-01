@@ -99,7 +99,7 @@ describe("cards repo", () => {
     const { http } = fakeNotion();
     const repo = createCardsRepo({ http, dbId: "db", now });
     const { id } = await repo.create({ title: "T", flow: "web", status: "found" }, "scout", "x");
-    await expect(repo.update(id, { status: "published" }, "x", "y")).rejects.toThrow("found → published is not allowed");
+    await expect(repo.update(id, { status: "approved" }, "x", "y")).rejects.toThrow("found → approved is not allowed");
   });
 
   it("list hides cards locked within the last hour", async () => {

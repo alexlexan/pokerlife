@@ -160,7 +160,7 @@ Slash-команды Claude Code в `.claude/commands/`. Аргументы в �
 
 ### Что нужно для команд
 
-- API: `POST /agent/channels` (привязать канал к игроку или к `MediaSource`; если канал уже у другого владельца, отвязывает его; `movePosts: true` переносит посты), `DELETE /agent/channels/:username`, `PATCH /agent/players/:slug` (все поля игрока, включая `tgChannel` и `hendonmobId`), `DELETE /agent/players/:slug/results?source=hendonmob`, `PATCH /agent/media-sources/:slug`, `POST /agent/players/merge`, `PATCH /agent/festivals/:slug` с `liveCoverage`.
+- API: `POST /agent/channels` (привязать канал к игроку или к `MediaSource`; если канал уже у другого владельца, отвязывает его; `movePosts: true` переносит посты), `DELETE /agent/channels/:username`, `PATCH /agent/players/:slug` (все поля игрока, включая `tgChannel` и `hendonmobId`), `DELETE /agent/players/:slug/results?source=HENDONMOB`, `PATCH /agent/media-sources/:slug`, `POST /agent/players/merge`, `PATCH /agent/festivals/:slug` с `liveCoverage`.
 - `PlayerResult.source` (`HENDONMOB | MANUAL`), чтобы при смене ссылки на Hendon Mob удалять только пришедшие оттуда результаты.
 - Prisma: `Festival.liveCoverage Boolean @default(false)`.
 - Parser: состояние чтения хранится по ключу на канал (`Config` `tg:<username>`) вместо общего JSON `tg_poll_state`. Иначе запись команды и сохранение parser'а затирают друг друга. При старте parser один раз переносит старый JSON в новые ключи.

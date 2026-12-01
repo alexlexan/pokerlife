@@ -24,6 +24,9 @@ describe("validateUpdate", () => {
     const p = { title: "T", titleEn: "E", status: "written", category: "LIFE", players: ["a"], festival: "f", priority: 5, source: "https://a.com", image: "https://a.com/i.jpg", reviewReason: "r", ru: "x", en: "y", sources: ["https://a.com"], media: [{ url: "https://a.com/i.jpg" }] };
     expect(validateUpdate(p)).toEqual(p);
   });
+  it("rejects status published with an actionable message", () => {
+    expect(() => validateUpdate({ status: "published" })).toThrow("cards publish <id>");
+  });
   it("rejects unknown keys and lists the allowed ones", () => {
     expect(() => validateUpdate({ titleRu: "x" })).toThrow(/titleRu.*allowed keys: .*titleEn/s);
   });

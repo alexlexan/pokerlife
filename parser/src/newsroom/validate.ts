@@ -50,6 +50,7 @@ function checkFields(o: Record<string, any>) {
     if (typeof o[k] === "string" && !isHttp(o[k])) throw new Error(`${k} must be an http(s) URL or null`);
   }
   if (o.title !== undefined && (typeof o.title !== "string" || !o.title.trim())) throw new Error("title must be a non-empty string");
+  if (o.status === "published") throw new Error("status published is set only by `cards publish <id>`");
   if (o.status !== undefined && !(STATUSES as readonly string[]).includes(o.status)) {
     throw new Error(`status must be one of: ${list(STATUSES)}`);
   }

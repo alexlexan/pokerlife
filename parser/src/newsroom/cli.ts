@@ -32,7 +32,7 @@ players results-clear <slug> --source HENDONMOB|MANUAL
 festivals list [--live]
 festivals sync --json '{"festival":{slug,...},"events":[...]}'
 festivals update <slug> --json '{...}'
-channels add --json '{username, playerSlug | mediaSource:{slug,...}, movePosts?}'
+channels add --json '{username, playerSlug | mediaSource:{slug,name?,avatarUrl?,description?,mode?}, movePosts?, tgChannelId? (required with movePosts; numeric TG channel id, see posts get)}'
 channels remove <username>
 media-sources list
 media-sources update <slug> --json '{...}'

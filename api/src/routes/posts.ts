@@ -23,7 +23,8 @@ function postInclude(userId?: string) {
 
 /** Prisma row → API shape: counters flattened, `likedByMe` instead of the raw likes relation. */
 function toPostDto<T extends { _count: { likes: number; comments: number }; likes?: unknown; players?: { player: unknown }[] }>(p: T) {
-  const { _count, likes, players, ...rest } = p;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { _count, likes, players, notionPageId, tgMessageId, tgChannelId, ...rest } = p as T & { notionPageId?: unknown; tgMessageId?: unknown; tgChannelId?: unknown };
   return {
     ...rest,
     players: (players ?? []).map((x) => x.player),
