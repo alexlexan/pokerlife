@@ -104,7 +104,7 @@ export function selectForCleanup(cards: Card[], now: Date, opts: { retentionDays
 }
 
 export async function cleanupNotion(
-  repo: Pick<CardsRepo, "listAll" | "update" | "updateInternal" | "archive">,
+  repo: Pick<CardsRepo, "listAll" | "getCard" | "update" | "updateInternal" | "archive">,
   opts: { now?: Date; retentionDays: number; reviewTimeoutHours: number; stuckHours: number; dryRun: boolean; maxArchive: number; yes: boolean },
 ) {
   const now = opts.now ?? new Date();
@@ -113,15 +113,31 @@ export async function cleanupNotion(
   if (plan.archive.length > opts.maxArchive && !opts.yes && !opts.dryRun) {
     throw new Error(`cleanup would delete ${plan.archive.length} cards (> ${opts.maxArchive}); re-run with --yes after checking with --dry-run`);
   }
+  const errors: { id: string; error: string }[] = [];
+  let skipped = 0;
+  const listed = new Map(cards.map((c) => [c.id, c]));
+  /** Re-reads the card and runs `write` only if nobody touched it since listAll; a failure is recorded, not thrown. */
+  const safely = async (id: string, write: (c: Card) => Promise<unknown>) => {
+    try {
+      const was = listed.get(id)!;
+      const fresh = await repo.getCard(id);
+      if (fresh.status !== was.status || fresh.lastEditedAt !== was.lastEditedAt) {
+        skipped++;
+        return;
+      }
+      await write(fresh);
+    } catch (err) {
+      errors.push({ id, error: err instanceof Error ? err.message : String(err) });
+    }
+  };
   if (!opts.dryRun) {
-    for (const id of plan.timeoutReview) await repo.update(id, { status: "rejected", reviewReason: "нет решения" }, "cleanup", "review истёк");
+    for (const id of plan.timeoutReview) await safely(id, () => repo.update(id, { status: "rejected", reviewReason: "нет решения" }, "cleanup", "review истёк"));
     // updateInternal still runs nextStatus (every IN_PROGRESS status may go → review); it only skips agent key validation
     // (reviewReason is agent-settable anyway) and the lock check — a card untouched for stuckHours has no live lock.
     for (const id of plan.stuck) {
-      const c = cards.find((x) => x.id === id)!;
-      await repo.updateInternal(id, { status: "review", reviewReason: `застряла в ${c.status} больше ${opts.stuckHours} ч` }, "cleanup", "застряла");
+      await safely(id, (c) => repo.updateInternal(id, { status: "review", reviewReason: `застряла в ${c.status} больше ${opts.stuckHours} ч` }, "cleanup", "застряла"));
     }
-    for (const id of plan.archive) await repo.archive(id);
+    for (const id of plan.archive) await safely(id, () => repo.archive(id));
   }
-  return { dryRun: opts.dryRun, timedOutReview: plan.timeoutReview.length, stuck: plan.stuck.length, archived: plan.archive.length };
+  return { dryRun: opts.dryRun, timedOutReview: plan.timeoutReview.length, stuck: plan.stuck.length, archived: plan.archive.length, skipped, errors };
 }

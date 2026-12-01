@@ -90,8 +90,9 @@ describe("cleanupNotion", () => {
   const now = new Date("2026-12-10T00:00:00Z");
   const old = "2026-12-01T00:00:00.000Z";
   const base = { now, retentionDays: 7, reviewTimeoutHours: 168, stuckHours: 48, maxArchive: 100, yes: false };
-  const makeRepo = (cards: Card[]) => ({
+  const makeRepo = (cards: Card[], fresh: Record<string, Partial<Card>> = {}) => ({
     listAll: vi.fn(async () => cards),
+    getCard: vi.fn(async (id: string) => ({ ...cards.find((c) => c.id === id)!, ...fresh[id] })),
     update: vi.fn(async () => ({})),
     updateInternal: vi.fn(async () => ({})),
     archive: vi.fn(async () => {}),
@@ -104,6 +105,39 @@ describe("cleanupNotion", () => {
     expect(repo.archive).toHaveBeenCalledWith("p");
     expect(repo.archive).not.toHaveBeenCalledWith("w");
     expect(res).toMatchObject({ archived: 1, stuck: 1 });
+  });
+
+  it("one failing card does not stop the others; errors are collected", async () => {
+    const repo = makeRepo([
+      card({ id: "w1", status: "written", lastEditedAt: old }),
+      card({ id: "w2", status: "written", lastEditedAt: old }),
+      card({ id: "p", status: "published", lastEditedAt: old }),
+    ]);
+    repo.updateInternal.mockImplementation(async (id: string) => {
+      if (id === "w1") throw new Error("boom");
+      return {};
+    });
+    const res = await cleanupNotion(repo as never, { ...base, dryRun: false });
+    expect(repo.updateInternal).toHaveBeenCalledWith("w2", expect.anything(), "cleanup", expect.any(String));
+    expect(repo.archive).toHaveBeenCalledWith("p");
+    expect(res.errors).toEqual([{ id: "w1", error: "boom" }]);
+  });
+
+  it("skips a card changed since listing (status or lastEditedAt)", async () => {
+    const repo = makeRepo(
+      [
+        card({ id: "w", status: "written", lastEditedAt: old }),
+        card({ id: "p", status: "published", lastEditedAt: old }),
+        card({ id: "r", status: "review", lastEditedAt: old }),
+      ],
+      { w: { lastEditedAt: "2026-12-09T23:00:00.000Z" }, p: { status: "ready" }, r: { status: "approved" } },
+    );
+    const res = await cleanupNotion(repo as never, { ...base, reviewTimeoutHours: 24, dryRun: false });
+    expect(repo.updateInternal).not.toHaveBeenCalled();
+    expect(repo.update).not.toHaveBeenCalled();
+    expect(repo.archive).not.toHaveBeenCalled();
+    expect(res.skipped).toBe(3);
+    expect(res.errors).toEqual([]);
   });
 
   it("dry run touches nothing", async () => {

@@ -28,6 +28,8 @@ export interface CardsRepo {
   list(q: { status?: Status; flow?: Flow; limit?: number; includeLocked?: boolean }): Promise<Card[]>;
   listAll(): Promise<Card[]>;
   get(id: string): Promise<CardFull>;
+  /** Properties only (one GET, no body). */
+  getCard(id: string): Promise<Card>;
   /** Dedupes by source (except flow=data): if a card with the same (normalized) source exists, returns it with `existed: true`. */
   create(input: CardInput, agent: string, note: string): Promise<Card & { existed?: true }>;
   update(id: string, patch: CardPatch, agent: string, note: string): Promise<Card>;
@@ -151,6 +153,8 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
     async listAll() {
       return query(undefined, 10_000);
     },
+
+    getCard,
 
     async get(id) {
       const [card, blocks] = await Promise.all([getCard(id), listChildren(id)]);
