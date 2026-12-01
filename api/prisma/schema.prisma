@@ -230,7 +230,6 @@ model Post {
   updatedAt     DateTime     @updatedAt
 
   @@index([category])
-  @@index([playerId])
   @@index([mediaSourceId])
   @@index([published, createdAt(sort: Desc), id(sort: Desc)])
   @@index([published, category, createdAt(sort: Desc), id(sort: Desc)])
