@@ -33,6 +33,19 @@ describe("parseBody", () => {
   });
 });
 
+describe("parseBody filtering", () => {
+  const para = (id: string, text: string) => ({ id, type: "paragraph", paragraph: { rich_text: [{ plain_text: text }] } });
+  it("accepts only link-like lines as sources", () => {
+    const parsed = parseBody([h("h", "Источники"), para("a", "просто заметка"), para("b", "https://x.com/2"), li("c", "https://x.com/1")]);
+    expect(parsed.sections.sources).toEqual(["https://x.com/2", "https://x.com/1"]);
+  });
+  it("ignores Notion-hosted (expiring) images in Медиа", () => {
+    const file = { id: "f", type: "image", image: { type: "file", file: { url: "https://prod-files.notion/x.png" }, caption: [] } };
+    const parsed = parseBody([h("h", "Медиа"), file, img("e", "https://s3/a.jpg", "")]);
+    expect(parsed.sections.media).toEqual([{ url: "https://s3/a.jpg" }]);
+  });
+});
+
 describe("renderSection", () => {
   it("renders paragraphs split on blank lines", () => {
     expect(renderSection("ru", { ru: "a\n\nb" })).toEqual([
@@ -56,6 +69,15 @@ describe("renderSection", () => {
 });
 
 describe("richText", () => {
+  it("does not split a surrogate pair at the 2000 boundary", () => {
+    const parts = richText("a".repeat(1999) + "😀" + "b");
+    expect(parts.map((x) => x.text.content).join("")).toBe("a".repeat(1999) + "😀" + "b");
+    for (const x of parts) {
+      const c = x.text.content;
+      expect(c.charCodeAt(c.length - 1) >= 0xd800 && c.charCodeAt(c.length - 1) < 0xdc00).toBe(false);
+      expect(c.length).toBeLessThanOrEqual(2000);
+    }
+  });
   it("splits long text into 2000-char chunks", () => {
     const parts = richText("x".repeat(4500));
     expect(parts.map((t) => t.text.content.length)).toEqual([2000, 2000, 500]);

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { chunkSafe } from "./text";
 export type SectionKey = "ru" | "en" | "sources" | "media" | "log";
 export const SECTION_ORDER: SectionKey[] = ["ru", "en", "sources", "media", "log"];
 export const SECTION_TITLES: Record<SectionKey, string> = { ru: "RU", en: "EN", sources: "Источники", media: "Медиа", log: "Журнал" };
@@ -17,12 +18,8 @@ const plain = (arr: any[] | undefined) => (arr ?? []).map((t) => t.plain_text ??
 const blockText = (b: any) => plain(b[b.type]?.rich_text);
 
 export function richText(text: string, link?: string) {
-  const out: { type: "text"; text: { content: string; link?: { url: string } } }[] = [];
-  for (let i = 0; i < text.length || (i === 0 && text.length === 0); i += 2000) {
-    out.push({ type: "text", text: { content: text.slice(i, i + 2000), ...(link ? { link: { url: link } } : {}) } });
-    if (text.length === 0) break;
-  }
-  return out;
+  const chunks = text.length ? chunkSafe(text) : [""];
+  return chunks.map((c) => ({ type: "text" as const, text: { content: c, ...(link ? { link: { url: link } } : {}) } }));
 }
 
 export function parseBody(blocks: any[]): { sections: Sections; index: Partial<Record<SectionKey, SectionIndex>> } {
@@ -47,10 +44,11 @@ export function parseBody(blocks: any[]): { sections: Sections; index: Partial<R
       if (t) texts[key].push(t);
     } else if (key === "sources") {
       const rich = b[b.type]?.rich_text ?? [];
-      const url = rich.find((t: any) => t.href)?.href ?? plain(rich).trim();
+      const text = plain(rich).trim();
+      const url = rich.find((t: any) => t.href)?.href ?? (/^https?:\/\//.test(text) ? text : "");
       if (url) sections.sources.push(url);
     } else if (key === "media" && b.type === "image") {
-      const url = b.image?.external?.url ?? b.image?.file?.url;
+      const url = b.image?.external?.url;
       const credit = plain(b.image?.caption).trim();
       if (url) sections.media.push(credit ? { url, credit } : { url });
     } else if (key === "log") {
