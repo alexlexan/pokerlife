@@ -129,3 +129,19 @@ docker exec pokerlife_postgres sh -c 'dropdb -U "$POSTGRES_USER" restore_drill'
 ```sh
 docker compose run --rm backup /backup.sh --once
 ```
+
+## Перед первым деплоем
+
+- [ ] Сменить секреты (новые случайные значения в серверном `.env`, например `openssl rand -hex 32`):
+      `SYNC_SECRET`, `NEXTAUTH_SECRET`, `AGENT_SECRET`; `TELEGRAM_API_HASH` — перевыпустить на my.telegram.org.
+      Те же `SYNC_SECRET`/`AGENT_SECRET` прописать в `parser/.env` на Mac, с которого идут запуски редакции.
+- [ ] Серверный `.env`: S3 — европейский бакет и новые ключи (`S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`,
+      `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PUBLIC_URL`); `API_INTERNAL_URL=http://api:4000`; `AGENT_SECRET`.
+- [ ] `nginx/agent-allow.conf` — если у Mac статический IP, вписать `allow <IP>;` и `deny all;`
+      (пустой файл = `/agent/*` открыт всем, защищает только `AGENT_SECRET`).
+- [ ] `newsroom/config.json` → `"publish": false`, пока первый прод-запуск редакции не проверен вручную;
+      потом вернуть `true`.
+- [ ] Старый parser на сервере: перестать писать устаревшее свойство Notion `Text` (доска редакции
+      реорганизована).
+- [ ] Бэкап: после `docker compose up -d` в `docker logs pokerlife_backup` есть `backup ok`, файл виден в
+      `s3://$S3_BUCKET/backups/` и не открывается по публичной ссылке (см. «Бэкапы»).
