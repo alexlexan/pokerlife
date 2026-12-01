@@ -87,3 +87,13 @@ describe("parsePostBody", () => {
     expect(parsePostBody({ tgMessageId: "1" }, "update")).toEqual({ error: "tgChannelId and tgMessageId go together" });
   });
 });
+
+describe("parsePostBody URL lists", () => {
+  it("rejects empty or non-http media and source URLs", () => {
+    expect(parsePostBody({ mediaUrls: [""] }, "update")).toEqual({ error: 'mediaUrls must contain only http(s) URLs, got ""' });
+    expect(parsePostBody({ sourceUrls: ["javascript:alert(1)"] }, "update")).toEqual({
+      error: 'sourceUrls must contain only http(s) URLs, got "javascript:alert(1)"',
+    });
+    expect("data" in parsePostBody({ mediaUrls: ["https://s3/x.jpg"], sourceUrls: [] }, "update")).toBe(true);
+  });
+});

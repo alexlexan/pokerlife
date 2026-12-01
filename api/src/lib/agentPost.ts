@@ -58,6 +58,10 @@ export function parsePostBody(body: Record<string, unknown>, mode: "create" | "u
   }
 
   const data = fields.data;
+  for (const key of ["mediaUrls", "sourceUrls"] as const) {
+    const bad = ((data[key] as string[] | undefined) ?? []).find((u) => !/^https?:\/\/\S+$/.test(u));
+    if (bad !== undefined) return { error: `${key} must contain only http(s) URLs, got ${JSON.stringify(bad)}` };
+  }
   if (mode === "create") {
     if (!data.notionPageId) return { error: "notionPageId is required" };
     const origin = (data.origin as string | undefined) ?? "TG";
