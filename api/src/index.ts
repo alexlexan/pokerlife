@@ -14,6 +14,7 @@ import subscriptionsRouter from "./routes/subscriptions";
 import { commentsRouter, moderationRouter, postCommentsRouter } from "./routes/comments";
 import configRouter from "./routes/config";
 import { errorHandler } from "./middleware/errorHandler";
+import { requestLog } from "./middleware/requestLog";
 import { startTwitchCron } from "./jobs/twitch-cron";
 import { prisma, pool } from "./lib/prisma";
 
@@ -32,8 +33,18 @@ const PORT = process.env.PORT ?? 4000;
 app.use(helmet());
 app.use(cors({ origin: process.env.FRONTEND_URL ?? "http://localhost:3000" }));
 app.use(express.json({ limit: "1mb" }));
+app.use(requestLog);
 
 app.get("/health", (_req, res) => res.json({ ok: true }));
+/** Readiness: the API can reach the DB (docker healthcheck). /health stays a pure liveness check. */
+app.get("/health/ready", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ ok: true, db: true });
+  } catch {
+    res.status(503).json({ ok: false, db: false });
+  }
+});
 
 app.use("/players", playersRouter);
 app.use("/posts", postsRouter);
