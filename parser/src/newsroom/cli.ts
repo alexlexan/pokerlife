@@ -105,12 +105,23 @@ export async function run(argv: string[], opts: { operator: boolean }) {
     }
     case "lessons add": {
       const slug = need(flags, "post");
-      const post = await api().get<{ text: string | null; textEn: string | null }>(`/agent/posts/${enc(slug)}`);
-      const res = addLesson(readJsonInput(flags), { slug, text: post.text, textEn: post.textEn });
+      const post = await api().get<{ text: string | null; textEn: string | null; published: boolean; origin: string }>(`/agent/posts/${enc(slug)}`);
+      const res = addLesson(readJsonInput(flags), { slug, text: post.text, textEn: post.textEn, published: post.published, origin: post.origin });
+      // the lesson is committed; a failure to log it must not lose the earlier log entries or hide the commit
       const logKey = enc("newsroom:lessons-log");
-      const log = await api().get<{ value: string }>(`/agent/state/${logKey}`).then((r) => JSON.parse(r.value) as string[]).catch(() => [] as string[]);
-      await api().put(`/agent/state/${logKey}`, { value: JSON.stringify([...log, `${res.commit} ${res.added.section}: ${res.added.rule}`].slice(-50)) });
-      return res;
+      try {
+        let log: string[] = [];
+        try {
+          const v = JSON.parse((await api().get<{ value: string }>(`/agent/state/${logKey}`)).value);
+          if (Array.isArray(v)) log = v;
+        } catch (e: any) {
+          if (e?.status !== 404) throw e;
+        }
+        await api().put(`/agent/state/${logKey}`, { value: JSON.stringify([...log, `${res.commit} ${res.added.section}: ${res.added.rule}`].slice(-50)) });
+        return res;
+      } catch (e: any) {
+        return { ...res, logError: e?.message ?? String(e) };
+      }
     }
     case "posts update": return api().patch(`/agent/posts/${enc(pos())}`, readJsonInput(flags));
     case "posts hide": return api().patch(`/agent/posts/${enc(pos())}`, { published: false });

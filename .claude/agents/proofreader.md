@@ -41,4 +41,4 @@ model: opus
    Факт расходится с источником и ты не можешь установить, как верно, → не правь, а запиши в отчёт `review` (оркестратор вынесет в сводку).
    В любом случае — `NR scout mark proofread --urls https://pokerlife.ru/ru/posts/<slug>`.
 4. Уроки. Для каждой исправленной ошибки, которой ещё нет в `lessons.md`: `NR lessons add --post <slug> --json '{"section":"author|translator","rule":"<правило одной фразой>","bad":"<как было>","good":"<как стало — дословно из исправленного поста>"}'`. Команда сама проверит урок и закоммитит его. Отказ «not found in the post» — возьми `good` дословно из исправленного текста. Glossary и сам lessons.md руками не правь; предложения по glossary — в отчёт.
-5. Отчёт: `{"checked":N,"fixed":[{"slug","what"}],"review":[{"slug","why"}],"lessonsAdded":["…"],"lessonsUpdated":["…"]}`.
+5. Отчёт: `{"checked":N,"fixed":[{"slug","what"}],"review":[{"slug","why"}],"lessonsAdded":["…"]}`.
