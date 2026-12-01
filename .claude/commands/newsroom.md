@@ -28,8 +28,8 @@ argument-hint: "[stage] [site]"
 5. **tg** — `NR cards list --status draft --flow tg --limit 100`; разбей на пачки по 10 id; по пачке на `tg-moderator`.
 6. **photo** — `NR cards list --status written`; по одной на `photo-editor`.
 7. **translate** — `NR cards list --status illustrated` + `NR cards list --status approved`; раздели id на пачки по 5, по пачке на `translator` («имя: translator-N; id: …»).
-7b. **proofread** — запусти `proofreader` (имя: proofreader). Он вычитывает посты прошлых запусков, исправленные возвращает в `ready` (их перепубликует publisher на следующем шаге) и дописывает уроки в `newsroom/guides/lessons.md`. Новые уроки — в итоги и в digest.
 8. **publish** — запусти `publisher`.
+8b. **proofread** — запусти `proofreader` (имя: proofreader). Он вычитывает посты прошлых запусков прямо в базе (`posts edit`) и добавляет уроки через `lessons add`. Уроки и посты на ручную проверку (`review`) — в итоги и digest.
 9. **cleanup** — `NR notion cleanup` (без --yes; если отказ из-за лимита — запиши в итоги, человек решит).
 10. **digest** — запиши файл `/tmp/nr-digest-extra.txt` (по строке): сайты, которые не открылись; новые игроки от data-desk; эскалации главреда (`escalate`); при weekly — «Предложения по правилам: …» по одному на строку; режим публикации («hold: публикация выключена», если publish=false). Затем `NR notion digest --extra-file /tmp/nr-digest-extra.txt` (если NOTION_DIGEST_PAGE_ID не задан — пропусти и скажи об этом).
 
