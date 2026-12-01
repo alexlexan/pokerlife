@@ -27,16 +27,25 @@ export function createFileLimiter(opts: {
   const stateFile = path.join(dir, "next");
   fs.mkdirSync(dir, { recursive: true });
 
+  const STALE_MS = 10_000;
+  const TIMEOUT_MS = 30_000;
+
   async function lock() {
-    for (let i = 0; ; i++) {
+    const deadline = Date.now() + TIMEOUT_MS;
+    for (;;) {
       try {
         fs.mkdirSync(lockDir);
         return;
       } catch {
         try {
-          if (Date.now() - fs.statSync(lockDir).mtimeMs > 5_000) fs.rmSync(lockDir, { recursive: true, force: true });
-        } catch { /* lock vanished between calls */ }
-        if (i > 500) throw new Error("Notion limiter lock timeout");
+          if (Date.now() - fs.statSync(lockDir).mtimeMs > STALE_MS) {
+            // rename is atomic: only one process wins; the others fail and retry mkdir
+            const dead = `${lockDir}.stale-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            fs.renameSync(lockDir, dead);
+            fs.rmSync(dead, { recursive: true, force: true });
+          }
+        } catch { /* lock vanished or someone else took it */ }
+        if (Date.now() > deadline) throw new Error("Notion limiter lock timeout");
         await realSleep(10);
       }
     }
@@ -49,7 +58,7 @@ export function createFileLimiter(opts: {
       try {
         const t = now();
         const next = fs.existsSync(stateFile) ? Number(fs.readFileSync(stateFile, "utf8")) || 0 : 0;
-        const slot = Math.max(t, next);
+        const slot = Math.min(Math.max(t, next), t + interval * 10);
         wait = slot - t;
         fs.writeFileSync(stateFile, String(slot + interval));
       } finally {
