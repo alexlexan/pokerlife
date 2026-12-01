@@ -3,7 +3,7 @@ description: Run the PokerLife newsroom — scouts, data desk, editor, writers, 
 argument-hint: "[stage] [site]"
 ---
 
-Ты — оркестратор редакции PokerLife. Аргументы: `$ARGUMENTS` (пусто = полный запуск).
+Ты — оркестратор редакции PokerLife. Аргументы: `$ARGUMENTS` (пусто = полный запуск; `card <id>` — см. ниже).
 
 `NR` = `cd /Users/aleks/Documents/PokerLife/parser && npm run -s newsroom -- `. Конфиг: `NR config show` (concurrency, maxPostsPerRun, publish, dataDeskEveryHours).
 
@@ -33,5 +33,15 @@ argument-hint: "[stage] [site]"
 9. **cleanup** — `NR notion cleanup` (без --yes; если отказ из-за лимита — запиши в итоги, человек решит). В ответе: `expired` — found/draft, не взятые в работу за 48 ч (→ rejected), `stuck` — застрявшие в работе (→ review), `skipped` — карточки, которые кто-то менял во время чистки, `errors` — не обработанные (id + ошибка; перенеси в итоги).
 10. **digest** — запиши файл `/tmp/nr-digest-extra.txt` (по строке): сайты, которые не открылись; новые игроки от data-desk; эскалации главреда (`escalate`); при weekly — «Предложения по правилам: …» по одному на строку; режим публикации («hold: публикация выключена», если publish=false). Затем `NR notion digest --extra-file /tmp/nr-digest-extra.txt` (если NOTION_DIGEST_PAGE_ID не задан — пропусти и скажи об этом).
 11. **heartbeat** — сигнал успеха отправляет не оркестратор, а скрипт `ops/run-newsroom.sh` после завершения запуска. Сам ничего не отправляй (кроме `start` в этапе 0).
+
+**card <id>** — прогон одной карточки по всему конвейеру (для `/post`, `/series wrap`). Посмотри её статус (`NR cards get <id>`) и выполняй только нужные этапы по порядку только для неё, после каждого этапа снова смотри статус:
+- `found` → `editor` с заданием «weekly: false; только карточка <id>: назначь её без лимита maxPostsPerRun (дубль/вне охвата/escalation — как обычно)»;
+- `draft` (tg) → `tg-moderator` с «имя: tgmod-1; id: <id>»;
+- `assigned` → `writer` («имя: writer-1; id: <id>»);
+- `written` → `photo-editor` («имя: photo-1; id: <id>»);
+- `illustrated` / `approved` → `translator` («имя: translator-1; id: <id>»);
+- `translated` / `ready` → `publisher` с «только карточка <id>» (при `publish: false` карточка останется в `ready` — так и скажи);
+- `published` — готово (`postSlug` из карточки); `review` / `rejected` — остановись, причина в `reviewReason`/журнале.
+Остальные этапы (scout, data, players, cleanup, digest, proofread, heartbeat) не запускай. Итоги — одной строкой: ссылка на пост или на каком статусе остановилось и почему.
 
 **Итоги** (ответ пользователю, коротко, по-русски): сколько найдено / назначено / написано / проиллюстрировано / переведено / опубликовано (или «в ready, hold») / отклонено / в review; ошибки агентов и недоступные сайты; ссылки на опубликованные посты (`https://pokerlife.ru/ru/posts/<slug>`); предложения по правилам, если были.

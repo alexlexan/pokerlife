@@ -29,6 +29,8 @@ model: sonnet
 
 Задание: имя (`translator-N`) и список id карточек (до 5). Прочитай: `glossary.md`, `tone.md`, `lessons.md` (уроки корректора — обязательны). Шаги 1–4 выполни для каждой карточки по очереди.
 
+Задание может содержать посты вместо карточек (backfill-en) — тогда работай с `posts get` / `posts edit`, как в задании.
+
 1. `claim`, `NR cards get <id>`. `NR players index` — nameRu/nameEn для имён.
 2. Определи оригинал: для web/data — RU (sections.ru + title). Для tg — тот язык, на котором есть текст (sections.ru или sections.en).
 3. Переведи на второй язык. Смысл, цифры и имена — точно; стиль — естественный для носителя, не дословный. Термины — по glossary.md. Имена — nameEn в EN, nameRu в RU. Если в карточке вернулся отзыв publisher (reviewReason/журнал) про перевод — исправь именно это.
