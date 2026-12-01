@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { NotionHttp } from "./notion/http";
 import { Card, CardProps, Flow, Status, cardFromPage, cardPropsPatch, nextStatus, P } from "./card";
+import { validateCreate, validateUpdate } from "./validate";
 import { Sections, SectionKey, SECTION_ORDER, parseBody, renderSection, headingBlock, MediaItem } from "./body";
 
 export const LOCK_TTL_MS = 60 * 60 * 1000;
@@ -9,6 +10,7 @@ export const LOCK_TTL_MS = 60 * 60 * 1000;
 export interface CardFull { card: Card; sections: Sections }
 export type CardInput = CardProps & { title: string; flow: Flow; status: Status } & Partial<Omit<Sections, "log">>;
 export type CardPatch = CardProps & Partial<Omit<Sections, "log">>;
+/** Agent input is validated (see validate.ts); `updateInternal` is for our own code (publish sets postSlug) and skips key checks. */
 
 export interface CardsRepo {
   list(q: { status?: Status; flow?: Flow; limit?: number; includeLocked?: boolean }): Promise<Card[]>;
@@ -16,6 +18,7 @@ export interface CardsRepo {
   get(id: string): Promise<CardFull>;
   create(input: CardInput, agent: string, note: string): Promise<Card>;
   update(id: string, patch: CardPatch, agent: string, note: string): Promise<Card>;
+  updateInternal(id: string, patch: CardPatch, agent: string, note: string): Promise<Card>;
   claim(id: string, agent: string): Promise<Card>;
   archive(id: string): Promise<void>;
 }
@@ -78,13 +81,14 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       const content = key === "log" ? renderSection("log", { log: [log] }) : renderSection(key, patch);
       const idx = index[key];
       if (idx?.headingId) {
-        if (key !== "log") for (const bid of idx.blockIds) await http.request("DELETE", `/blocks/${bid}`);
         const after = key === "log" ? idx.blockIds[idx.blockIds.length - 1] ?? idx.headingId : idx.headingId;
         await append(id, content, after);
+        // old blocks go only after the new ones are safely written
+        if (key !== "log") for (const bid of idx.blockIds) await http.request("DELETE", `/blocks/${bid}`);
       } else {
-        // Legacy card or missing section: delete the heading-less RU text when replacing it, add heading + content at the end
-        if (key === "ru" && idx && !idx.headingId) for (const bid of idx.blockIds) await http.request("DELETE", `/blocks/${bid}`);
+        // Legacy card or missing section: add heading + content at the end, then delete the heading-less RU text being replaced
         await append(id, [headingBlock(key), ...content]);
+        if (key === "ru" && idx && !idx.headingId) for (const bid of idx.blockIds) await http.request("DELETE", `/blocks/${bid}`);
       }
     }
   }
@@ -96,10 +100,12 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
   return {
     async list({ status, flow, limit = 50, includeLocked = false }) {
       const and: any[] = [];
-      if (status) and.push({ property: P.status, select: { equals: status } });
+      // "review" also covers cards whose raw Notion status is unknown (cardFromPage maps them to review) → filter client-side
+      if (status && status !== "review") and.push({ property: P.status, select: { equals: status } });
       if (flow) and.push({ property: P.flow, select: { equals: flow } });
-      const cards = await query(and.length ? { and } : undefined, includeLocked ? limit : limit * 2);
-      return cards.filter((c) => includeLocked || !isLocked(c)).slice(0, limit);
+      const reviewOnly = status === "review";
+      const cards = await query(and.length ? { and } : undefined, reviewOnly ? 10_000 : includeLocked ? limit : limit * 2);
+      return cards.filter((c) => (!reviewOnly || c.status === "review") && (includeLocked || !isLocked(c))).slice(0, limit);
     },
 
     async listAll() {
@@ -111,7 +117,8 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       return { card, sections: parseBody(blocks).sections };
     },
 
-    async create(input, agent, note) {
+    async create(raw, agent, note) {
+      const input = validateCreate(raw);
       const { ru, en, sources, media, ...props } = input;
       const body: Partial<Sections> = { ru: ru ?? null, en: en ?? null, sources: sources ?? [], media: (media ?? []) as MediaItem[], log: [logLine(agent, input.status, note)] };
       const children = SECTION_ORDER.flatMap((k) => [headingBlock(k), ...renderSection(k as SectionKey, body)]);
@@ -124,7 +131,7 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       return cardFromPage(page);
     },
 
-    async update(id, patch, agent, note) {
+    async updateInternal(id, patch, agent, note) {
       const current = await getCard(id);
       const props: CardProps = {};
       for (const [k, v] of Object.entries(patch)) if (!SECTION_KEYS.includes(k as any)) (props as any)[k] = v;
@@ -142,20 +149,28 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       }
       props.lockedBy = null;
       props.lockedAt = null;
-      const page = await http.request("PATCH", `/pages/${id}`, { properties: cardPropsPatch(props) });
+      // body first: if it fails the card keeps its old status (and lock) and the agent can retry
       const sections: Partial<Sections> = {};
       for (const k of SECTION_KEYS) if ((patch as any)[k] !== undefined) (sections as any)[k] = (patch as any)[k];
       await writeBody(id, sections, logLine(agent, status, reason));
+      const page = await http.request("PATCH", `/pages/${id}`, { properties: cardPropsPatch(props) });
       return cardFromPage(page);
+    },
+
+    async update(id, patch, agent, note) {
+      return this.updateInternal(id, validateUpdate(patch), agent, note);
     },
 
     async claim(id, agent) {
       const current = await getCard(id);
-      if (isLocked(current) && current.lockedBy !== agent) throw new Error(`locked by ${current.lockedBy}`);
-      const page = await http.request("PATCH", `/pages/${id}`, {
+      // any fresh lock blocks, even one with the same name: parallel workers must use unique --agent names
+      if (isLocked(current)) throw new Error(`locked by ${current.lockedBy}`);
+      await http.request("PATCH", `/pages/${id}`, {
         properties: cardPropsPatch({ lockedBy: agent, lockedAt: now().toISOString() }),
       });
-      return cardFromPage(page);
+      const after = await getCard(id);
+      if (after.lockedBy !== agent) throw new Error(`lost the lock to ${after.lockedBy}`);
+      return after;
     },
 
     async archive(id) {

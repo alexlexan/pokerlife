@@ -1,6 +1,6 @@
 // parser/src/newsroom/digest.test.ts
 import { describe, it, expect } from "vitest";
-import { buildDigest } from "./digest";
+import { buildDigest, writeDigest } from "./digest";
 import type { Card } from "./card";
 
 const card = (over: Partial<Card>): Card => ({
@@ -56,5 +56,19 @@ describe("buildDigest", () => {
     expect(lines).toContainEqual({ type: "heading", text: "Ждёт решения: 2" });
     expect(lines).toContainEqual({ type: "link", text: "Загадка — неизвестный статус «Zzz»", url: "https://www.notion.so/1f2e3d4caaaabbbbcccc0123456789ab" });
     expect(lines).toContainEqual({ type: "link", text: "Обычная — причина", url: "https://www.notion.so/1f2e3d4caaaabbbbcccc0123456789ab" });
+  });
+});
+
+describe("writeDigest", () => {
+  it("appends the new blocks before deleting the old ones", async () => {
+    const calls: string[] = [];
+    const http = {
+      async request(method: string, path: string) {
+        calls.push(`${method} ${path}`);
+        return method === "GET" ? { results: [{ id: "old1" }], has_more: false } : {};
+      },
+    };
+    await writeDigest(http as never, "page", [{ type: "text", text: "x" }]);
+    expect(calls).toEqual(["GET /blocks/page/children?page_size=100", "PATCH /blocks/page/children", "DELETE /blocks/old1"]);
   });
 });

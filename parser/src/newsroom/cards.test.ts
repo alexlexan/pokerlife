@@ -84,14 +84,15 @@ describe("cards repo", () => {
   it("updates status, rewrites only the changed section, appends to the journal, clears the lock", async () => {
     const { http } = fakeNotion();
     const repo = createCardsRepo({ http, dbId: "db", now });
-    const { id } = await repo.create({ title: "T", flow: "web", status: "assigned", ru: "старое" }, "editor", "назначено");
+    const { id } = await repo.create({ title: "T", flow: "web", status: "found", ru: "старое" }, "editor", "найдено");
+    await repo.update(id, { status: "assigned" }, "editor", "назначено");
     await repo.claim(id, "writer");
     await repo.update(id, { status: "written", ru: "новый текст\n\nвторой абзац" }, "writer", "написано");
     const full = await repo.get(id);
     expect(full.card.status).toBe("written");
     expect(full.card.lockedBy).toBeNull();
     expect(full.sections.ru).toBe("новый текст\n\nвторой абзац");
-    expect(full.sections.log).toHaveLength(2);
+    expect(full.sections.log).toHaveLength(3);
   });
 
   it("refuses illegal transitions", async () => {
@@ -116,5 +117,109 @@ describe("cards repo", () => {
     const { id } = await repo.create({ title: "A", flow: "web", status: "found" }, "scout", "x");
     await repo.claim(id, "editor");
     await expect(repo.claim(id, "writer")).rejects.toThrow("locked by editor");
+  });
+
+  it("claim fails even for the same agent name while the lock is fresh", async () => {
+    const { http } = fakeNotion();
+    const repo = createCardsRepo({ http, dbId: "db", now });
+    const { id } = await repo.create({ title: "A", flow: "web", status: "found" }, "scout", "x");
+    await repo.claim(id, "writer");
+    await expect(repo.claim(id, "writer")).rejects.toThrow("locked by writer");
+  });
+
+  it("claim detects a lost race by re-reading the lock", async () => {
+    const f = fakeNotion();
+    const racing: NotionHttp = {
+      async request(method, path, body) {
+        const res = await f.http.request(method, path, body);
+        if (method === "PATCH" && path.startsWith("/pages/") && body?.properties?.LockedBy) {
+          f.pages.get(path.slice(7)).properties.LockedBy = { type: "rich_text", rich_text: [{ plain_text: "rival" }] };
+        }
+        return res;
+      },
+    };
+    const repo = createCardsRepo({ http: racing, dbId: "db", now });
+    const { id } = await repo.create({ title: "A", flow: "web", status: "found" }, "scout", "x");
+    await expect(repo.claim(id, "writer")).rejects.toThrow("lost the lock to rival");
+  });
+
+  it("update writes the body before the properties", async () => {
+    const f = fakeNotion();
+    const repo = createCardsRepo({ http: f.http, dbId: "db", now });
+    const { id } = await repo.create({ title: "A", flow: "web", status: "found" }, "s", "x");
+    await repo.update(id, { status: "assigned", ru: "текст" }, "s", "y");
+    const iBody = f.calls.findIndex((c, i) => i > 0 && c.startsWith("PATCH /blocks/"));
+    const iProps = f.calls.findIndex((c) => c === `PATCH /pages/${id}`);
+    expect(iBody).toBeGreaterThan(-1);
+    expect(iBody).toBeLessThan(iProps);
+  });
+
+  it("a failed body write leaves the card in its old status", async () => {
+    const f = fakeNotion();
+    const failing: NotionHttp = {
+      async request(method, path, body) {
+        if (method === "PATCH" && path.endsWith("/children")) throw new Error("boom");
+        return f.http.request(method, path, body);
+      },
+    };
+    const ok = createCardsRepo({ http: f.http, dbId: "db", now });
+    const { id } = await ok.create({ title: "A", flow: "web", status: "found" }, "s", "x");
+    const bad = createCardsRepo({ http: failing, dbId: "db", now });
+    await expect(bad.update(id, { status: "assigned", ru: "t" }, "s", "y")).rejects.toThrow("boom");
+    expect((await ok.get(id)).card.status).toBe("found");
+  });
+
+  it("replacing a section appends the new blocks before deleting the old ones", async () => {
+    const f = fakeNotion();
+    const repo = createCardsRepo({ http: f.http, dbId: "db", now });
+    const { id } = await repo.create({ title: "A", flow: "web", status: "found", ru: "старое" }, "s", "x");
+    f.calls.length = 0;
+    await repo.update(id, { ru: "новое" }, "s", "y");
+    const firstDelete = f.calls.findIndex((c) => c.startsWith("DELETE"));
+    const firstAppend = f.calls.findIndex((c) => c.startsWith("PATCH /blocks/"));
+    expect(firstAppend).toBeLessThan(firstDelete);
+    expect((await repo.get(id)).sections.ru).toBe("новое");
+  });
+
+  it("a failed delete never loses the new text", async () => {
+    const f = fakeNotion();
+    const failing: NotionHttp = {
+      async request(method, path, body) {
+        if (method === "DELETE") throw new Error("boom");
+        return f.http.request(method, path, body);
+      },
+    };
+    const repo = createCardsRepo({ http: failing, dbId: "db", now });
+    const { id } = await repo.create({ title: "A", flow: "web", status: "found", ru: "старое" }, "s", "x");
+    await expect(repo.update(id, { ru: "новое" }, "s", "y")).rejects.toThrow("boom");
+    expect((await repo.get(id)).sections.ru).toContain("новое");
+  });
+
+  it("rejects invalid agent input before touching Notion", async () => {
+    const f = fakeNotion();
+    const repo = createCardsRepo({ http: f.http, dbId: "db", now });
+    await expect(repo.create({ title: "", flow: "web", status: "found" } as never, "s", "x")).rejects.toThrow("title");
+    const { id } = await repo.create({ title: "A", flow: "web", status: "found" }, "s", "x");
+    f.calls.length = 0;
+    await expect(repo.update(id, { titleRu: "x" } as never, "s", "y")).rejects.toThrow("allowed keys");
+    await expect(repo.update(id, { postSlug: "x" } as never, "s", "y")).rejects.toThrow("postSlug");
+    expect(f.calls).toEqual([]);
+  });
+
+  it("updateInternal may set postSlug", async () => {
+    const f = fakeNotion();
+    const repo = createCardsRepo({ http: f.http, dbId: "db", now });
+    const { id } = await repo.create({ title: "A", flow: "web", status: "found" }, "s", "x");
+    await repo.updateInternal(id, { postSlug: "slug-1" }, "s", "y");
+    expect((await repo.get(id)).card.postSlug).toBe("slug-1");
+  });
+
+  it("list({status:review}) includes cards with an unknown raw status", async () => {
+    const f = fakeNotion();
+    const repo = createCardsRepo({ http: f.http, dbId: "db", now });
+    const a = await repo.create({ title: "A", flow: "web", status: "found" }, "s", "x");
+    f.pages.get(a.id).properties.Status = { type: "select", select: { name: "Zzz" } };
+    await repo.create({ title: "B", flow: "web", status: "found" }, "s", "x");
+    expect((await repo.list({ status: "review" })).map((c) => c.title)).toEqual(["A"]);
   });
 });

@@ -52,11 +52,19 @@ describe("buildPostPayload", () => {
 
 describe("publishCard", () => {
   it("posts to the API, then marks the card published with the slug", async () => {
-    const repo = { get: vi.fn(async () => web), update: vi.fn(async () => ({})) };
+    const repo = { get: vi.fn(async () => web), updateInternal: vi.fn(async () => ({})) };
     const api = { post: vi.fn(async () => ({ slug: "klenin-beryot-titul-6789ab", created: true })) };
     const res = await publishCard(repo as never, api as never, baseCard.id, "publisher");
     expect(api.post).toHaveBeenCalledWith("/agent/posts", expect.objectContaining({ origin: "WEB" }));
-    expect(repo.update).toHaveBeenCalledWith(baseCard.id, { status: "published", postSlug: "klenin-beryot-titul-6789ab", reviewReason: null }, "publisher", "опубликовано (новый пост)");
+    expect(repo.updateInternal).toHaveBeenCalledWith(baseCard.id, { status: "published", postSlug: "klenin-beryot-titul-6789ab", reviewReason: null }, "publisher", "опубликовано (новый пост)");
     expect(res).toEqual({ slug: "klenin-beryot-titul-6789ab", created: true });
+  });
+
+  it.each(["review", "found", "rejected", "written"] as const)("refuses a card in %s without calling the API", async (status) => {
+    const repo = { get: vi.fn(async () => ({ ...web, card: { ...baseCard, status } })), updateInternal: vi.fn() };
+    const api = { post: vi.fn() };
+    await expect(publishCard(repo as never, api as never, baseCard.id, "p")).rejects.toThrow(`card is ${status}; only translated/ready can be published`);
+    expect(api.post).not.toHaveBeenCalled();
+    expect(repo.updateInternal).not.toHaveBeenCalled();
   });
 });

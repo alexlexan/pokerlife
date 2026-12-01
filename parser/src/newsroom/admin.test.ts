@@ -1,7 +1,7 @@
 // parser/src/newsroom/admin.test.ts
 import { describe, it, expect } from "vitest";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { planSchemaPatch, selectForCleanup, DESK_PROPERTIES } from "./admin";
+import { setupNotion, planSchemaPatch, selectForCleanup, DESK_PROPERTIES } from "./admin";
 import type { Card } from "./card";
 
 describe("planSchemaPatch", () => {
@@ -57,5 +57,29 @@ describe("selectForCleanup", () => {
     ], now, opts);
     expect(r.timeoutReview).toEqual(["old-review"]);
     expect(r.archive).toEqual(["old-pub", "stuck-found"]);
+  });
+});
+
+describe("setupNotion", () => {
+  it("patches the schema first, then migrates Published cards, then drops Published", async () => {
+    const calls: string[] = [];
+    const db = { properties: { Title: { type: "title", title: {} }, Published: { type: "checkbox", checkbox: {} } } };
+    const http = {
+      async request(method: string, path: string, body?: any) {
+        calls.push(`${method} ${path}${body?.properties && path.startsWith("/databases") ? ` ${JSON.stringify(Object.keys(body.properties).includes("Published"))}` : ""}`);
+        if (method === "GET") return db;
+        if (path.endsWith("/query")) return { results: [{ id: "pg1" }], has_more: false };
+        return {};
+      },
+    };
+    const res = await setupNotion(http as never, "db");
+    expect(res.migratedPublished).toBe(1);
+    expect(calls).toEqual([
+      "GET /databases/db",
+      "PATCH /databases/db false",
+      "POST /databases/db/query",
+      "PATCH /pages/pg1",
+      "PATCH /databases/db true",
+    ]);
   });
 });

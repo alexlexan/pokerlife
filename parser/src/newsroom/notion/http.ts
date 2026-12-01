@@ -22,8 +22,13 @@ export function createNotionHttp(opts: {
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const maxRetries = opts.maxRetries ?? 5;
 
+  // Blind retries of non-idempotent writes could duplicate pages/blocks; only 429 (request was refused) is safe to retry.
+  const isUnsafeToRetry = (method: string, path: string) =>
+    (method === "POST" && !path.endsWith("/query")) || (method === "PATCH" && path.endsWith("/children"));
+
   return {
     async request(method, path, body) {
+      const unsafe = isUnsafeToRetry(method, path);
       for (let attempt = 0; ; attempt++) {
         await limiter.acquire();
         let res: Response;
@@ -39,7 +44,7 @@ export function createNotionHttp(opts: {
           });
         } catch (e) {
           // network failure (ECONNRESET, "fetch failed", ...)
-          if (attempt >= maxRetries) throw new NotionError(0, e instanceof Error ? e.message : String(e));
+          if (unsafe || attempt >= maxRetries) throw new NotionError(0, e instanceof Error ? e.message : String(e));
           await sleep(1000 * 2 ** attempt);
           continue;
         }
@@ -50,7 +55,7 @@ export function createNotionHttp(opts: {
         } catch { /* non-JSON (HTML error page) */ }
         if (res.ok) return data;
 
-        const retryable = res.status === 429 || res.status === 409 || res.status >= 500;
+        const retryable = res.status === 429 || (!unsafe && (res.status === 409 || res.status >= 500));
         if (!retryable || attempt >= maxRetries) throw new NotionError(res.status, data?.message ?? text);
         const retryAfter = Number(res.headers.get("retry-after"));
         await sleep(res.status === 429 && retryAfter > 0 ? retryAfter * 1000 : 1000 * 2 ** attempt);

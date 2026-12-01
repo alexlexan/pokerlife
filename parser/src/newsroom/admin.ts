@@ -54,8 +54,11 @@ export function planSchemaPatch(db: { properties: Record<string, any> }): Record
 
 export async function setupNotion(http: NotionHttp, dbId: string): Promise<{ changed: string[]; migratedPublished: number }> {
   const db = await http.request("GET", `/databases/${dbId}`);
+  const { Published: dropPublished, ...schema } = planSchemaPatch(db);
+  // 1. schema first (adds the "published" Status option the migration needs)
+  if (Object.keys(schema).length) await http.request("PATCH", `/databases/${dbId}`, { properties: schema });
+  // 2. cards already synced via the old checkbox become status=published
   let migratedPublished = 0;
-  // Before dropping the checkbox: cards already synced become status=published
   if (db.properties.Published) {
     let cursor: string | undefined;
     do {
@@ -70,10 +73,10 @@ export async function setupNotion(http: NotionHttp, dbId: string): Promise<{ cha
       }
       cursor = res.has_more ? res.next_cursor : undefined;
     } while (cursor);
+    // 3. only now drop the checkbox
+    if (dropPublished === null) await http.request("PATCH", `/databases/${dbId}`, { properties: { Published: null } });
   }
-  const patch = planSchemaPatch(db);
-  if (Object.keys(patch).length) await http.request("PATCH", `/databases/${dbId}`, { properties: patch });
-  return { changed: Object.keys(patch), migratedPublished };
+  return { changed: [...Object.keys(schema), ...(db.properties.Published ? ["Published"] : [])], migratedPublished };
 }
 
 export function selectForCleanup(cards: Card[], now: Date, opts: { retentionDays: number; reviewTimeoutHours: number }) {

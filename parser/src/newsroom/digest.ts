@@ -57,9 +57,10 @@ export async function writeDigest(http: NotionHttp, pageId: string, lines: Diges
     old.push(...res.results.map((b: any) => b.id));
     cursor = res.has_more ? res.next_cursor : undefined;
   } while (cursor);
-  for (const id of old) await http.request("DELETE", `/blocks/${id}`);
   const blocks = lines.map(toBlock);
+  // new content first, then remove the old blocks: a failure never leaves the page empty
   for (let i = 0; i < blocks.length; i += 100) {
     await http.request("PATCH", `/blocks/${pageId}/children`, { children: blocks.slice(i, i + 100) });
   }
+  for (const id of old) await http.request("DELETE", `/blocks/${id}`);
 }

@@ -73,4 +73,38 @@ describe("createNotionHttp", () => {
     const http = createNotionHttp({ token: "t", fetchImpl, limiter: noLimit, sleep: async () => {} });
     await expect(http.request("PATCH", "/x", {})).resolves.toEqual({ ok: 1 });
   });
+
+  it("does not retry POST on 5xx, 409 or network errors, but retries 429", async () => {
+    for (const status of [500, 502, 409]) {
+      const fetchImpl = vi.fn(async () => json(status, { message: "x" }));
+      const http = createNotionHttp({ token: "t", fetchImpl, limiter: noLimit, sleep: async () => {} });
+      await expect(http.request("POST", "/pages", {})).rejects.toBeInstanceOf(NotionError);
+      expect(fetchImpl).toHaveBeenCalledOnce();
+    }
+    const down = vi.fn(async () => { throw new Error("ECONNRESET"); });
+    const http = createNotionHttp({ token: "t", fetchImpl: down, limiter: noLimit, sleep: async () => {} });
+    await expect(http.request("POST", "/pages", {})).rejects.toEqual(new NotionError(0, "ECONNRESET"));
+    expect(down).toHaveBeenCalledOnce();
+    const f429 = vi.fn()
+      .mockResolvedValueOnce(json(429, { message: "rate" }, { "retry-after": "1" }))
+      .mockResolvedValueOnce(json(200, { ok: 1 }));
+    const http2 = createNotionHttp({ token: "t", fetchImpl: f429, limiter: noLimit, sleep: async () => {} });
+    await expect(http2.request("POST", "/pages", {})).resolves.toEqual({ ok: 1 });
+  });
+
+  it("does not retry PATCH .../children on 5xx, but PATCH /pages still retries", async () => {
+    const bad = vi.fn(async () => json(503, { message: "x" }));
+    const http = createNotionHttp({ token: "t", fetchImpl: bad, limiter: noLimit, sleep: async () => {} });
+    await expect(http.request("PATCH", "/blocks/b/children", {})).rejects.toBeInstanceOf(NotionError);
+    expect(bad).toHaveBeenCalledOnce();
+    const ok = vi.fn().mockResolvedValueOnce(json(503, { message: "x" })).mockResolvedValueOnce(json(200, { ok: 1 }));
+    const http2 = createNotionHttp({ token: "t", fetchImpl: ok, limiter: noLimit, sleep: async () => {} });
+    await expect(http2.request("PATCH", "/pages/p", {})).resolves.toEqual({ ok: 1 });
+  });
+
+  it("still retries POST database queries (read-only)", async () => {
+    const ok = vi.fn().mockResolvedValueOnce(json(503, { message: "x" })).mockResolvedValueOnce(json(200, { ok: 1 }));
+    const http = createNotionHttp({ token: "t", fetchImpl: ok, limiter: noLimit, sleep: async () => {} });
+    await expect(http.request("POST", "/databases/d/query", {})).resolves.toEqual({ ok: 1 });
+  });
 });

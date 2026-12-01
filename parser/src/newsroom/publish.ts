@@ -1,6 +1,7 @@
 // parser/src/newsroom/publish.ts
 import type { CardFull, CardsRepo } from "./cards";
 import type { AgentApi } from "./agentApi";
+import { nextStatus } from "./card";
 
 export function buildPostPayload({ card, sections }: CardFull): Record<string, unknown> {
   if (!sections.ru) throw new Error("RU text is missing");
@@ -41,9 +42,14 @@ export function buildPostPayload({ card, sections }: CardFull): Record<string, u
   };
 }
 
-export async function publishCard(repo: Pick<CardsRepo, "get" | "update">, api: Pick<AgentApi, "post">, id: string, agent: string) {
+export async function publishCard(repo: Pick<CardsRepo, "get" | "updateInternal">, api: Pick<AgentApi, "post">, id: string, agent: string) {
   const full = await repo.get(id);
+  try {
+    nextStatus(full.card, "published");
+  } catch {
+    throw new Error(`card is ${full.card.status}; only translated/ready can be published`);
+  }
   const res = await api.post<{ slug: string; created: boolean }>("/agent/posts", buildPostPayload(full));
-  await repo.update(id, { status: "published", postSlug: res.slug, reviewReason: null }, agent, res.created ? "опубликовано (новый пост)" : "опубликовано (обновление)");
+  await repo.updateInternal(id, { status: "published", postSlug: res.slug, reviewReason: null }, agent, res.created ? "опубликовано (новый пост)" : "опубликовано (обновление)");
   return res;
 }
