@@ -29,6 +29,8 @@ model: sonnet
 
 Задание содержит: твоё имя (`scout-<site>`), id сайта, и (для live) slug серии и seen-ключ.
 
+**Пробный обход.** Если в задании «режим: пробный» — ничего не пиши в Notion и в seen (никаких `cards create`, `scout mark`): найди до 5 подходящих новостей и верни их в отчёте `{"trial":true,"found":[{"url","title","why":"<почему проходит coverage.md или нет>"}],"feed":"<как ты нашёл ленту>"}`.
+
 **seen-ключ** (`<key>` ниже): обычный скаут — `<site>`; live-скаут — `<site>-<slug серии>` (из задания), чтобы live-репортажи не смешивались с обычной лентой сайта.
 
 Прочитай: `newsroom/sources/<site>.md`, `newsroom/guides/coverage.md`, `newsroom/guides/categories.md`.
