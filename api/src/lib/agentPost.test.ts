@@ -1,0 +1,72 @@
+// api/src/lib/agentPost.test.ts
+import { describe, it, expect } from "vitest";
+import { parsePostBody } from "./agentPost";
+
+describe("parsePostBody", () => {
+  it("requires notionPageId on create", () => {
+    expect(parsePostBody({ text: "x" }, "create")).toEqual({ error: "notionPageId is required" });
+  });
+
+  it("requires a title for WEB posts", () => {
+    expect(parsePostBody({ notionPageId: "p1", origin: "WEB", text: "x", category: "EVENTS" }, "create")).toEqual({
+      error: "title is required for WEB and DATA posts",
+    });
+  });
+
+  it("splits scalar fields from relation slugs", () => {
+    const r = parsePostBody(
+      {
+        notionPageId: "p1",
+        origin: "WEB",
+        title: "Заголовок",
+        titleEn: "Title",
+        text: "текст",
+        textEn: "text",
+        category: "EVENTS",
+        mediaUrls: ["https://s3/x.jpg"],
+        sourceUrls: ["https://cardplayer.com/a"],
+        imageCredit: "Фото: Triton",
+        playerSlugs: ["kuznetsov", "voskoboinikov"],
+        festivalSlug: "triton-cyprus-2026",
+        date: "2026-11-29T10:00:00Z",
+      },
+      "create",
+    );
+    expect(r).toEqual({
+      data: {
+        notionPageId: "p1",
+        origin: "WEB",
+        title: "Заголовок",
+        titleEn: "Title",
+        text: "текст",
+        textEn: "text",
+        category: "EVENTS",
+        mediaUrls: ["https://s3/x.jpg"],
+        sourceUrls: ["https://cardplayer.com/a"],
+        imageCredit: "Фото: Triton",
+      },
+      refs: { playerSlugs: ["kuznetsov", "voskoboinikov"], festivalSlug: "triton-cyprus-2026" },
+      date: new Date("2026-11-29T10:00:00Z"),
+      tg: null,
+    });
+  });
+
+  it("keeps TG ids for TG posts", () => {
+    const r = parsePostBody(
+      { notionPageId: "p2", origin: "TG", text: "hi", category: "LIFE", tgChannelId: "123", tgMessageId: "45", mainPlayerSlug: "inner" },
+      "create",
+    );
+    expect("data" in r && r.tg).toEqual({ tgChannelId: "123", tgMessageId: "45" });
+    expect("data" in r && r.refs).toEqual({ mainPlayerSlug: "inner" });
+  });
+
+  it("rejects an unknown category", () => {
+    expect(parsePostBody({ notionPageId: "p", category: "NEWS" }, "create")).toEqual({
+      error: "category must be one of EVENTS, EDUCATION, HIGHLIGHTS, OFFLINE, LIFE, ANALYSIS",
+    });
+  });
+
+  it("allows partial updates with published flag", () => {
+    expect(parsePostBody({ published: false }, "update")).toEqual({ data: { published: false }, refs: {}, date: null, tg: null });
+  });
+});

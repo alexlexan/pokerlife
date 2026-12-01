@@ -1,0 +1,66 @@
+// api/src/lib/agentPost.ts
+import { parseFields, oneOf } from "./fields";
+
+export const CATEGORIES = ["EVENTS", "EDUCATION", "HIGHLIGHTS", "OFFLINE", "LIFE", "ANALYSIS"] as const;
+export const ORIGINS = ["TG", "WEB", "DATA"] as const;
+
+const POST_FIELDS = {
+  notionPageId: "string",
+  origin: oneOf(ORIGINS),
+  title: "string",
+  titleEn: "string",
+  text: "string",
+  textEn: "string",
+  category: oneOf(CATEGORIES),
+  mediaUrls: "strings",
+  sourceUrls: "strings",
+  imageCredit: "string",
+  published: "bool",
+} as const;
+
+const REF_FIELDS = {
+  playerSlugs: "strings",
+  mainPlayerSlug: "string",
+  mediaSourceSlug: "string",
+  festivalSlug: "string",
+  eventSlug: "string",
+} as const;
+
+export interface PostRefs {
+  playerSlugs?: string[];
+  mainPlayerSlug?: string | null;
+  mediaSourceSlug?: string | null;
+  festivalSlug?: string | null;
+  eventSlug?: string | null;
+}
+
+export interface ParsedPost {
+  data: Record<string, unknown>;
+  refs: PostRefs;
+  date: Date | null;
+  tg: { tgChannelId: string; tgMessageId: string } | null;
+}
+
+export function parsePostBody(body: Record<string, unknown>, mode: "create" | "update"): ParsedPost | { error: string } {
+  const fields = parseFields(body, POST_FIELDS);
+  if ("error" in fields) return fields;
+  const refs = parseFields(body, REF_FIELDS);
+  if ("error" in refs) return refs;
+  const extra = parseFields(body, { date: "date", tgChannelId: "string", tgMessageId: "string" });
+  if ("error" in extra) return extra;
+
+  const data = fields.data;
+  if (mode === "create") {
+    if (!data.notionPageId) return { error: "notionPageId is required" };
+    const origin = (data.origin as string | undefined) ?? "TG";
+    if (origin !== "TG" && !data.title) return { error: "title is required for WEB and DATA posts" };
+  }
+
+  const { tgChannelId, tgMessageId, date } = extra.data as { tgChannelId?: string; tgMessageId?: string; date?: Date | null };
+  return {
+    data,
+    refs: refs.data as PostRefs,
+    date: date ?? null,
+    tg: tgChannelId && tgMessageId ? { tgChannelId, tgMessageId } : null,
+  };
+}
