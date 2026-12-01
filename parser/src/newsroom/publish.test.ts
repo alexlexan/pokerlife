@@ -8,7 +8,7 @@ const baseCard: Card = {
   id: "1f2e3d4c-aaaa-bbbb-cccc-0123456789ab", title: "Кленин берёт титул", titleEn: "Klenin wins", status: "translated",
   flow: "web", category: "EVENTS", players: ["klenin"], festival: "triton-cyprus-2026", priority: 4,
   source: "https://cardplayer.com/a", image: "https://s3/a.jpg", reviewReason: null, postSlug: null,
-  lockedBy: null, lockedAt: null, attempts: 0,
+  lockedBy: null, lockedAt: null, attempts: 0, unknownStatus: null,
   tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: [], date: null },
   createdAt: "2026-11-30T10:00:00.000Z", lastEditedAt: "2026-11-30T10:00:00.000Z",
 };

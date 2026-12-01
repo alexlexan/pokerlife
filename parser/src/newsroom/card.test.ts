@@ -49,6 +49,7 @@ describe("cardFromPage", () => {
       lockedBy: "writer",
       lockedAt: "2026-11-30T10:30:00.000Z",
       attempts: 0,
+      unknownStatus: null,
       tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: ["https://s3/a.jpg"], date: null },
       createdAt: "2026-11-30T10:00:00.000Z",
       lastEditedAt: "2026-11-30T11:00:00.000Z",
@@ -61,6 +62,36 @@ describe("cardFromPage", () => {
     expect(c.title).toBe("old");
     expect(c.flow).toBe("tg");
     expect(c.status).toBe("draft");
+  });
+});
+
+describe("unknown status", () => {
+  it("treats a status outside STATUSES as review and exposes it", () => {
+    const c = cardFromPage({ ...page, properties: { ...page.properties, Status: { type: "select", select: { name: "Done" } } } });
+    expect(c.status).toBe("review");
+    expect(c.unknownStatus).toBe("Done");
+  });
+});
+
+describe("transitions (review/published)", () => {
+  it("allows review → approved and review → found", () => {
+    expect(nextStatus({ status: "review", attempts: 1 }, "approved").status).toBe("approved");
+    expect(nextStatus({ status: "review", attempts: 1 }, "found").status).toBe("found");
+  });
+  it("resets attempts when reaching published", () => {
+    expect(nextStatus({ status: "ready", attempts: 2 }, "published")).toEqual({ status: "published", attempts: 0 });
+  });
+  it("throws a clear error for a non-listed status", () => {
+    expect(() => nextStatus({ status: "Done" as never, attempts: 0 }, "ready")).toThrow("unknown status Done");
+  });
+});
+
+describe("surrogate-safe slicing", () => {
+  it("does not split an emoji at position 1999 in titles", () => {
+    const title = "a".repeat(1999) + "😀";
+    const out = (cardPropsPatch({ title }) as any)[P.title].title[0].text.content as string;
+    expect(out).toBe("a".repeat(1999));
+    expect(out.charCodeAt(out.length - 1)).toBeLessThan(0xd800);
   });
 });
 

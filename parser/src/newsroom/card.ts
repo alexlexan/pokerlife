@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { sliceSafe } from "./text";
 export const STATUSES = [
   "draft", "found", "assigned", "written", "illustrated", "approved",
   "translated", "ready", "published", "review", "rejected",
@@ -34,6 +35,8 @@ export interface Card {
   lockedBy: string | null;
   lockedAt: string | null;
   attempts: number;
+  /** Raw Notion status that is not in STATUSES (card is treated as "review"); null normally. */
+  unknownStatus: string | null;
   tg: { messageId: string | null; channelId: string | null; playerSlug: string | null; mediaSourceSlug: string | null; mediaUrls: string[]; date: string | null };
   createdAt: string;
   lastEditedAt: string;
@@ -57,13 +60,15 @@ export function cardFromPage(page: any): Card {
     const parsed = JSON.parse(plain(props[P.mediaUrls]?.rich_text) || "[]");
     if (Array.isArray(parsed)) mediaUrls = parsed;
   } catch { /* legacy garbage → no media */ }
+  const rawStatus: string | undefined = props[P.status]?.select?.name;
+  const known = rawStatus === undefined || (STATUSES as readonly string[]).includes(rawStatus);
   const tgMessageId = textOrNull(props[P.tgMessageId]);
 
   return {
     id: page.id,
     title: plain((titleProp as any)?.title).trim(),
     titleEn: textOrNull(props[P.titleEn]),
-    status: (props[P.status]?.select?.name ?? "draft") as Status,
+    status: known ? ((rawStatus ?? "draft") as Status) : "review",
     flow: (props[P.flow]?.select?.name ?? (tgMessageId ? "tg" : "web")) as Flow,
     category: props[P.category]?.select?.name ?? null,
     players: (props[P.players]?.multi_select ?? []).map((o: any) => o.name),
@@ -76,6 +81,7 @@ export function cardFromPage(page: any): Card {
     lockedBy: textOrNull(props[P.lockedBy]),
     lockedAt: props[P.lockedAt]?.date?.start ?? null,
     attempts: props[P.attempts]?.number ?? 0,
+    unknownStatus: known ? null : (rawStatus as string),
     tg: {
       messageId: tgMessageId,
       channelId: textOrNull(props[P.tgChannelId]),
@@ -89,11 +95,11 @@ export function cardFromPage(page: any): Card {
   };
 }
 
-const rt = (s: string | null | undefined) => ({ rich_text: s ? [{ type: "text", text: { content: s.slice(0, 2000) } }] : [] });
+const rt = (s: string | null | undefined) => ({ rich_text: s ? [{ type: "text", text: { content: sliceSafe(s) } }] : [] });
 
 export function cardPropsPatch(patch: CardProps): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  if (patch.title !== undefined) out[P.title] = { title: [{ type: "text", text: { content: patch.title.slice(0, 2000) } }] };
+  if (patch.title !== undefined) out[P.title] = { title: [{ type: "text", text: { content: sliceSafe(patch.title) } }] };
   if (patch.titleEn !== undefined) out[P.titleEn] = rt(patch.titleEn);
   if (patch.status !== undefined) out[P.status] = { select: { name: patch.status } };
   if (patch.flow !== undefined) out[P.flow] = { select: { name: patch.flow } };
@@ -121,7 +127,7 @@ const TRANSITIONS: Record<Status, Status[]> = {
   translated: ["published", "review", "rejected", "assigned", "written", "illustrated", "approved"],
   ready: ["published", "review", "rejected", "assigned", "written", "illustrated", "approved"],
   published: ["ready", "rejected"],
-  review: ["ready", "rejected"],
+  review: ["ready", "rejected", "approved", "found"],
   rejected: ["ready"],
 };
 const RETURN_FROM: Status[] = ["translated", "ready"];
@@ -133,11 +139,13 @@ export function nextStatus(
   current: { status: Status; attempts: number },
   to: Status,
 ): { status: Status; attempts: number; reason?: string } {
+  if (!(current.status in TRANSITIONS)) throw new Error(`unknown status ${current.status}`);
   if (current.status === to) return { status: to, attempts: current.attempts };
   if (!TRANSITIONS[current.status].includes(to)) throw new Error(`${current.status} → ${to} is not allowed`);
   if (RETURN_FROM.includes(current.status) && RETURN_TO.includes(to)) {
     if (current.attempts >= MAX_RETURNS) return { status: "rejected", attempts: current.attempts, reason: "слишком много доработок" };
     return { status: to, attempts: current.attempts + 1 };
   }
+  if (to === "published") return { status: to, attempts: 0 };
   return { status: to, attempts: current.attempts };
 }
