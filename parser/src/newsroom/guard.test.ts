@@ -14,6 +14,10 @@ describe("assertAgentCommand", () => {
     expect(() => assertAgentCommand("state set", {}, ["scout:pokernews"])).toThrow(/scout mark/);
     expect(() => assertAgentCommand("state set", {}, ["newsroom:data-desk-last"])).not.toThrow();
   });
+  it("refuses forging the digest's state keys", () => {
+    expect(() => assertAgentCommand("state set", {}, ["newsroom:lessons-log"])).toThrow(/lessons add/);
+    expect(() => assertAgentCommand("state set", {}, ["newsroom:last-run"])).toThrow();
+  });
   it("lets the everyday commands through", () => {
     for (const c of ["cards list", "cards update", "cards publish", "posts get", "posts edit", "players upsert", "lessons add"]) {
       expect(() => assertAgentCommand(c, {})).not.toThrow();

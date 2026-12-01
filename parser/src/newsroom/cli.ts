@@ -25,24 +25,25 @@ cards claim <id> --agent NAME   (--agent must be UNIQUE per parallel worker, e.g
 cards create --agent NAME --note TEXT --json '{title,flow,status,...,ru,en,sources,media}' | --json-file PATH
 cards update <id> --agent NAME --note TEXT --json '{status?,...,ru?,en?,sources?,media?}' | --json-file PATH
 cards publish <id> --agent NAME
-posts get|hide <slug>
+posts get <slug>
+posts hide <slug>   (operator: nr-admin)
 posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn?,imageCredit?,mainPlayerSlug?,playerSlugs?}'
-posts update <slug> --json '{...}'
+posts update <slug> --json '{...}'   (operator: nr-admin)
 lessons add --post SLUG --json '{section:"author"|"translator", rule, bad, good}'   (good = verbatim from the post's current RU/EN text; commits lessons.md to git)
 players index
 players get <slug>   (public profile with results)
 players upsert --json '{nameEn,...}'
 players update <slug> --json '{...}'
-players merge --keep SLUG --remove SLUG
+players merge --keep SLUG --remove SLUG   (operator: nr-admin)
 players results-add <slug> --json '{"results":[...]}'
-players results-clear <slug> --source HENDONMOB|MANUAL
+players results-clear <slug> --source HENDONMOB|MANUAL   (operator: nr-admin)
 festivals list [--live]
 festivals sync --json '{"festival":{slug,...},"events":[...]}'
 festivals update <slug> --json '{...}'
 channels add --json '{username, playerSlug | mediaSource:{slug,name?,avatarUrl?,description?,mode?}, movePosts?, tgChannelId? (required with movePosts; numeric TG channel id, see posts get)}'
-channels remove <username>
+channels remove <username>   (operator: nr-admin; channels add too)
 media-sources list
-media-sources update <slug> --json '{...}'
+media-sources update <slug> --json '{...}'   (operator: nr-admin)
 media find [--player SLUG] [--festival SLUG] [--tag T] [--limit N]
 media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag T]
 media generate --prompt TEXT [--festival SLUG] [--tag T]
@@ -52,8 +53,8 @@ config show
 state get|set <key> [--value V]
 scout seen <site>
 scout mark <site> --urls URL1,URL2
-notion setup
-notion cleanup [--dry-run] [--yes]
+notion setup   (operator: nr-admin)
+notion cleanup [--dry-run] [--yes]   (--yes: operator, nr-admin)
 notion digest [--extra-file PATH]`;
 
 function need(flags: Record<string, string | true>, name: string): string {
