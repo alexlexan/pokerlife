@@ -1,0 +1,86 @@
+// api/src/routes/agent/channels.ts
+import { Router } from "express";
+import { prisma } from "../../lib/prisma";
+import { asyncHandler } from "../../lib/asyncHandler";
+import { oneOf, parseFields } from "../../lib/fields";
+
+const router = Router();
+const clean = (u: string) => u.replace(/^@/, "").trim().toLowerCase();
+
+/**
+ * POST /agent/channels
+ * { username, playerSlug } → channel belongs to the player
+ * { username, mediaSource: { slug, name?, avatarUrl?, description?, mode? } } → channel belongs to a media source
+ * movePosts: true → posts of the previous owner from this channel move to the new owner
+ */
+router.post("/channels", asyncHandler(async (req, res) => {
+  const body = (req.body ?? {}) as { username?: string; playerSlug?: string; mediaSource?: Record<string, unknown>; movePosts?: boolean };
+  if (!body.username || (!body.playerSlug && !body.mediaSource) || (body.playerSlug && body.mediaSource)) {
+    res.status(400).json({ error: "username and exactly one of playerSlug / mediaSource are required" });
+    return;
+  }
+  const username = clean(body.username);
+  const ms = body.mediaSource
+    ? parseFields(body.mediaSource, { name: "string", avatarUrl: "string", description: "string", mode: oneOf(["VERBATIM", "REWRITE"] as const) })
+    : null;
+  if (ms && "error" in ms) {
+    res.status(400).json({ error: `mediaSource.${ms.error}` });
+    return;
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    const prevPlayer = await tx.player.findFirst({ where: { tgChannel: username }, select: { id: true } });
+    const prevSource = await tx.mediaSource.findUnique({ where: { tgChannel: username }, select: { id: true } });
+
+    let owner: { playerId?: string; mediaSourceId?: string };
+    if (body.playerSlug) {
+      const player = await tx.player.findUnique({ where: { slug: body.playerSlug }, select: { id: true } });
+      if (!player) return { error: `unknown player:${body.playerSlug}` };
+      if (prevSource) await tx.mediaSource.update({ where: { id: prevSource.id }, data: { tgChannel: null } });
+      if (prevPlayer && prevPlayer.id !== player.id) await tx.player.update({ where: { id: prevPlayer.id }, data: { tgChannel: null } });
+      await tx.player.update({ where: { id: player.id }, data: { tgChannel: username } });
+      owner = { playerId: player.id };
+    } else {
+      const slug = body.mediaSource!.slug;
+      if (typeof slug !== "string" || !slug) return { error: "mediaSource.slug is required" };
+      if (prevPlayer) await tx.player.update({ where: { id: prevPlayer.id }, data: { tgChannel: null } });
+      if (prevSource) {
+        const other = await tx.mediaSource.findUnique({ where: { slug }, select: { id: true } });
+        if (!other || other.id !== prevSource.id) await tx.mediaSource.update({ where: { id: prevSource.id }, data: { tgChannel: null } });
+      }
+      const data = { ...(ms && "data" in ms ? ms.data : {}), tgChannel: username, active: true };
+      const existing = await tx.mediaSource.findUnique({ where: { slug }, select: { id: true } });
+      const source = existing
+        ? await tx.mediaSource.update({ where: { slug }, data, select: { id: true } })
+        : await tx.mediaSource.create({ data: { ...data, slug, name: (data as { name?: string }).name ?? username }, select: { id: true } });
+      owner = { mediaSourceId: source.id };
+    }
+
+    let movedPosts = 0;
+    if (body.movePosts) {
+      const channelPosts = { slug: { startsWith: "tg-" }, OR: [{ playerId: prevPlayer?.id ?? "-" }, { mediaSourceId: prevSource?.id ?? "-" }] };
+      const moved = await tx.post.updateMany({
+        where: channelPosts,
+        data: owner.playerId ? { playerId: owner.playerId, mediaSourceId: null } : { mediaSourceId: owner.mediaSourceId!, playerId: null },
+      });
+      movedPosts = moved.count;
+    }
+    return { ok: true as const, movedPosts };
+  });
+
+  if ("error" in result) {
+    res.status(400).json({ error: result.error });
+    return;
+  }
+  res.json({ username, ...result });
+}));
+
+// DELETE /agent/channels/:username — stop reading the channel; published posts stay
+router.delete("/channels/:username", asyncHandler(async (req, res) => {
+  const username = clean(req.params.username as string);
+  const players = await prisma.player.updateMany({ where: { tgChannel: username }, data: { tgChannel: null } });
+  const sources = await prisma.mediaSource.updateMany({ where: { tgChannel: username }, data: { active: false } });
+  res.json({ username, players: players.count, mediaSources: sources.count });
+}));
+
+export default router;

@@ -1,0 +1,112 @@
+// api/src/routes/agent/festivals.ts
+import { Router } from "express";
+import { prisma } from "../../lib/prisma";
+import { asyncHandler } from "../../lib/asyncHandler";
+import { parseFields, oneOf } from "../../lib/fields";
+import { Prisma } from "../../generated/prisma/client";
+
+const router = Router();
+const STATUS = oneOf(["UPCOMING", "ONGOING", "FINISHED"] as const);
+
+const FESTIVAL_FIELDS = {
+  nameEn: "string", nameRu: "string", series: "string", location: "string", country: "string",
+  startDate: "date", endDate: "date", status: STATUS, coverUrl: "string", guarantee: "number",
+  guaranteeCurrency: "string", playersLeft: "int", sourceUrl: "string", hendonmobId: "string",
+  venue: "string", tier: oneOf(["WHITELIST", "THRESHOLD", "CIS"] as const), liveCoverage: "bool",
+} as const;
+
+const EVENT_FIELDS = {
+  externalId: "string", nameEn: "string", nameRu: "string", startDate: "date", endDate: "date",
+  buyIn: "number", currency: "string", status: STATUS, prizePool: "number", entries: "int",
+  gameType: "string", guarantee: "number", flight: "string", reEntry: "bool",
+} as const;
+
+// POST /agent/festivals { festival: {slug, ...}, events?: [{slug, externalId?, ...}] }
+router.post("/festivals", asyncHandler(async (req, res) => {
+  const { festival, events = [] } = (req.body ?? {}) as { festival?: Record<string, unknown>; events?: Record<string, unknown>[] };
+  if (!festival || typeof festival.slug !== "string" || !festival.slug) {
+    res.status(400).json({ error: "festival.slug is required" });
+    return;
+  }
+  const f = parseFields(festival, FESTIVAL_FIELDS);
+  if ("error" in f) {
+    res.status(400).json({ error: `festival.${f.error}` });
+    return;
+  }
+  if (!Array.isArray(events)) {
+    res.status(400).json({ error: "events must be an array" });
+    return;
+  }
+  const parsedEvents: { slug: string; data: Record<string, unknown> }[] = [];
+  for (let i = 0; i < events.length; i++) {
+    const e = parseFields(events[i] ?? {}, EVENT_FIELDS);
+    if ("error" in e) {
+      res.status(400).json({ error: `events[${i}].${e.error}` });
+      return;
+    }
+    if (typeof events[i]?.slug !== "string") {
+      res.status(400).json({ error: `events[${i}].slug is required` });
+      return;
+    }
+    parsedEvents.push({ slug: events[i].slug as string, data: e.data });
+  }
+
+  const slug = festival.slug;
+  const existing = await prisma.festival.findUnique({ where: { slug }, select: { id: true } });
+  if (!existing && !f.data.nameEn) {
+    res.status(400).json({ error: "festival.nameEn is required for a new festival" });
+    return;
+  }
+  const fest = existing
+    ? await prisma.festival.update({ where: { slug }, data: f.data, select: { id: true } })
+    : await prisma.festival.create({ data: { ...f.data, slug } as Prisma.FestivalUncheckedCreateInput, select: { id: true } });
+
+  let eventsUpserted = 0;
+  for (const ev of parsedEvents) {
+    const byExternal = ev.data.externalId
+      ? await prisma.event.findUnique({ where: { externalId: ev.data.externalId as string }, select: { id: true } })
+      : null;
+    const bySlug = byExternal ?? (await prisma.event.findUnique({ where: { slug: ev.slug }, select: { id: true } }));
+    const data = { ...ev.data, festivalId: fest.id, series: (f.data.series as string | undefined) ?? undefined };
+    if (bySlug) await prisma.event.update({ where: { id: bySlug.id }, data });
+    else {
+      if (!ev.data.nameEn) {
+        res.status(400).json({ error: `event ${ev.slug}: nameEn is required for a new event` });
+        return;
+      }
+      await prisma.event.create({ data: { ...data, slug: ev.slug } as Prisma.EventUncheckedCreateInput });
+    }
+    eventsUpserted++;
+  }
+  res.status(existing ? 200 : 201).json({ slug, created: !existing, eventsUpserted });
+}));
+
+// PATCH /agent/festivals/:slug — status, totals, liveCoverage...
+router.patch("/festivals/:slug", asyncHandler(async (req, res) => {
+  const f = parseFields(req.body ?? {}, FESTIVAL_FIELDS);
+  if ("error" in f) {
+    res.status(400).json({ error: f.error });
+    return;
+  }
+  const slug = req.params.slug as string;
+  const exists = await prisma.festival.findUnique({ where: { slug }, select: { id: true } });
+  if (!exists) {
+    res.status(404).json({ error: "Festival not found" });
+    return;
+  }
+  await prisma.festival.update({ where: { slug }, data: f.data });
+  res.json({ slug, ok: true });
+}));
+
+// GET /agent/festivals?liveCoverage=true — for the orchestrator's live mode
+router.get("/festivals", asyncHandler(async (req, res) => {
+  const live = req.query.liveCoverage === "true";
+  const list = await prisma.festival.findMany({
+    where: live ? { liveCoverage: true } : {},
+    orderBy: { startDate: "asc" },
+    select: { slug: true, nameEn: true, startDate: true, endDate: true, status: true, tier: true, liveCoverage: true, sourceUrl: true, hendonmobId: true },
+  });
+  res.json(list);
+}));
+
+export default router;
