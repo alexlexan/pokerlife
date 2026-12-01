@@ -18,7 +18,7 @@ argument-hint: "[stage] [site]"
 
 Этапы (полный запуск — по порядку; с аргументом — только указанный):
 
-0. **подготовка** (только полный запуск) — `rm -f /tmp/nr-*.json` (старые временные файлы агентов).
+0. **подготовка** (только полный запуск) — первой командой `NR heartbeat --status start` (отметка «запуск начался» для сводки и dead-man-пинга); затем `rm -f /tmp/nr-*.json` (старые временные файлы агентов).
 
 1. **scout** — прочитай шапки `newsroom/sources/*.md` (кроме README.md); для каждого `kind: news` и `status: active` (или только `[site]`, если задан) запусти `scout` с заданием «имя: scout-<site>; сайт: <site>». Live: `NR festivals list --live`; если есть серии — для каждой пары (live-источник, live-серия), где источник подходит серии (triton-live — только серии Triton; pokernews-live — любые), запусти `scout` с «имя: scout-<site>-<slug>; сайт: <site>; live-серия: <slug>; seen-ключ: <site>-<slug>».
 2. **data** — если с прошлого запуска data прошло ≥ `dataDeskEveryHours` (`NR state get newsroom:data-desk-last`; 404 = никогда) или этап задан явно: запусти `data-desk`; после, только если он завершился без фатальных ошибок, — `NR state set newsroom:data-desk-last --value <ISO now>`.
@@ -32,5 +32,6 @@ argument-hint: "[stage] [site]"
 8b. **proofread** — запусти `proofreader` (имя: proofreader). Он вычитывает посты прошлых запусков прямо в базе (`posts edit`) и добавляет уроки через `lessons add`. Уроки и посты на ручную проверку (`review`) — в итоги и digest.
 9. **cleanup** — `NR notion cleanup` (без --yes; если отказ из-за лимита — запиши в итоги, человек решит).
 10. **digest** — запиши файл `/tmp/nr-digest-extra.txt` (по строке): сайты, которые не открылись; новые игроки от data-desk; эскалации главреда (`escalate`); при weekly — «Предложения по правилам: …» по одному на строку; режим публикации («hold: публикация выключена», если publish=false). Затем `NR notion digest --extra-file /tmp/nr-digest-extra.txt` (если NOTION_DIGEST_PAGE_ID не задан — пропусти и скажи об этом).
+11. **heartbeat** (только полный запуск, последней командой перед «Итогами», даже если этапы падали) — `NR heartbeat`.
 
 **Итоги** (ответ пользователю, коротко, по-русски): сколько найдено / назначено / написано / проиллюстрировано / переведено / опубликовано (или «в ready, hold») / отклонено / в review; ошибки агентов и недоступные сайты; ссылки на опубликованные посты (`https://pokerlife.ru/ru/posts/<slug>`); предложения по правилам, если были.

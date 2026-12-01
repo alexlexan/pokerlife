@@ -17,10 +17,21 @@ export function headline(text: string): string {
   return line.length > 80 ? `${Array.from(line).slice(0, 79).join("")}…` : line;
 }
 
-export function buildDigest(input: { now: Date; siteUrl: string; recent: RecentPost[]; cards: Card[]; extra: string[] }): DigestLine[] {
-  const { now, siteUrl, recent, cards, extra } = input;
+export function buildDigest(input: {
+  now: Date; siteUrl: string; recent: RecentPost[]; cards: Card[]; extra: string[];
+  /** ISO time of the last `heartbeat` (newsroom:last-run). */
+  lastRun?: string | null;
+  /** Lessons added since the previous digest (newsroom:lessons-log). */
+  lessons?: string[];
+}): DigestLine[] {
+  const { now, siteUrl, recent, cards, extra, lastRun, lessons } = input;
   const day = recent.filter((p) => now.getTime() - Date.parse(p.createdAt) < 86400_000);
   const out: DigestLine[] = [{ type: "heading", text: `Обновлено ${fmt(now)}` }];
+  const runAt = lastRun ? new Date(lastRun) : null;
+  out.push({
+    type: "text",
+    text: runAt && !Number.isNaN(runAt.getTime()) ? `Последний запуск: ${fmt(runAt)}` : "Последний запуск: нет данных",
+  });
 
   out.push({ type: "heading", text: `Опубликовано за сутки: ${day.length} · за неделю: ${recent.length}` });
   for (const p of day) out.push({ type: "link", text: p.title ?? headline(p.excerpt), url: `${siteUrl}/ru/posts/${p.slug}` });
@@ -44,6 +55,11 @@ export function buildDigest(input: { now: Date; siteUrl: string; recent: RecentP
   if (extra.length) {
     out.push({ type: "heading", text: "Из запуска" });
     for (const line of extra) out.push({ type: "text", text: line });
+  }
+
+  if (lessons?.length) {
+    out.push({ type: "heading", text: `Новые уроки: ${lessons.length}` });
+    for (const line of lessons) out.push({ type: "text", text: line });
   }
   return out;
 }

@@ -30,6 +30,7 @@ describe("buildDigest", () => {
     });
     expect(lines).toEqual([
       { type: "heading", text: "Обновлено 30.11.2026 12:00 UTC" },
+      { type: "text", text: "Последний запуск: нет данных" },
       { type: "heading", text: "Опубликовано за сутки: 1 · за неделю: 2" },
       { type: "link", text: "Пост А", url: "https://pokerlife.ru/ru/posts/a" },
       { type: "heading", text: "Ждёт решения: 1" },
@@ -56,6 +57,21 @@ describe("buildDigest", () => {
     expect(lines).toContainEqual({ type: "heading", text: "Ждёт решения: 2" });
     expect(lines).toContainEqual({ type: "link", text: "Загадка — неизвестный статус «Zzz»", url: "https://www.notion.so/1f2e3d4caaaabbbbcccc0123456789ab" });
     expect(lines).toContainEqual({ type: "link", text: "Обычная — причина", url: "https://www.notion.so/1f2e3d4caaaabbbbcccc0123456789ab" });
+  });
+});
+
+describe("buildDigest health", () => {
+  it("shows the last run, stuck cards and new lessons", () => {
+    const lines = buildDigest({
+      now: new Date("2026-12-10T12:00:00Z"), siteUrl: "https://pokerlife.ru", recent: [], extra: [],
+      cards: [card({ id: "s", status: "review", title: "T", reviewReason: "застряла в written больше 48 ч" })],
+      lastRun: "2026-12-10T08:00:00Z", lessons: ["abc123 author: three-handed — втроём"],
+    });
+    const text = lines.map((l) => l.text).join("\n");
+    expect(text).toContain("Последний запуск: 10.12.2026 08:00 UTC");
+    expect(text).toContain("T — застряла в written");
+    expect(text).toContain("Новые уроки: 1");
+    expect(text).toContain("abc123 author: three-handed — втроём");
   });
 });
 
