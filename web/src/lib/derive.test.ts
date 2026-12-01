@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  rankByEarnings, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, twitchParents, embedSrc, liveDuration,
+  rankByEarnings, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, normalizeChannelUrl, playerChannelUrl, twitchParents, embedSrc, liveDuration,
   nextFestival, countdownParts, earningsByYear, finalTables, bestResult,
   groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
   postTitleAndExcerpt, postHeadline, sourceHost, postText, postSourceName, formatMoney, formatCount, formatDateRange, isNavActive, relativeTime,
@@ -65,6 +65,25 @@ describe("streams", () => {
     expect(platformUrl(stream({ platform: "YOUTUBE", channelId: "handle:TritonPoker" }))).toBe("https://www.youtube.com/@TritonPoker");
     expect(platformUrl(stream({ platform: "YOUTUBE", channelId: "handle:x", handle: "WSOP" }))).toBe("https://www.youtube.com/@WSOP");
     expect(platformLabel(stream({ platform: "YOUTUBE", channelId: "handle:TritonPoker" }))).toBe("youtube.com/@TritonPoker");
+  });
+  it("normalizeChannelUrl: absolute platform URLs only; junk and foreign hosts → null", () => {
+    expect(normalizeChannelUrl("TWITCH", "Spraggy")).toBe("https://www.twitch.tv/spraggy");
+    expect(normalizeChannelUrl("TWITCH", "twitch.tv/Spraggy/videos")).toBe("https://www.twitch.tv/spraggy");
+    expect(normalizeChannelUrl("YOUTUBE", "UCabc")).toBe("https://www.youtube.com/channel/UCabc");
+    expect(normalizeChannelUrl("YOUTUBE", "@Lex")).toBe("https://www.youtube.com/@Lex");
+    expect(normalizeChannelUrl("YOUTUBE", "http://m.youtube.com/@Lex")).toBe("https://www.youtube.com/@Lex");
+    expect(normalizeChannelUrl("YOUTUBE", "youtube.com/c/legacy")).toBe("https://www.youtube.com/c/legacy");
+    for (const [p, v] of [["YOUTUBE", "lex"], ["YOUTUBE", "javascript:alert(1)"], ["YOUTUBE", "https://evil.com/@x"], ["TWITCH", "/relative"], ["TWITCH", "https://youtube.com/@x"], ["TWITCH", ""]] as const) {
+      expect(normalizeChannelUrl(p, v)).toBeNull();
+    }
+  });
+  it("playerChannelUrl: the tracked stream (PLAYER first), else the normalised field; no field → null", () => {
+    const yt = { platform: "YOUTUBE" as const, channelId: "UClex", handle: "lex" };
+    expect(playerChannelUrl("YOUTUBE", [{ ...yt, kind: "STREAMER" as const, channelId: "UCother" }, { ...yt, kind: "PLAYER" as const }], "@Lex"))
+      .toBe("https://www.youtube.com/channel/UClex");
+    expect(playerChannelUrl("TWITCH", [yt], "Spraggy")).toBe("https://www.twitch.tv/spraggy");
+    expect(playerChannelUrl("YOUTUBE", [], "not a link")).toBeNull();
+    expect(playerChannelUrl("YOUTUBE", [yt], null)).toBeNull();
   });
   it("twitchParents merges env hosts and the current host", () => {
     expect(twitchParents(" pokerlife.ru, www.pokerlife.ru ,", "localhost")).toEqual(["pokerlife.ru", "www.pokerlife.ru", "localhost"]);

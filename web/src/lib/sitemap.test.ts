@@ -114,6 +114,16 @@ describe("pagesEntries", () => {
     expect(fest.lastModified).toBe("2026-10-01");
     expect(fest.images).toBeUndefined();
   });
+  it("stream pages: both languages with hreflang, daily, priority 0.4, no lastmod", () => {
+    const entries = pagesEntries([], [], [{ slug: "twitch-spraggy" }]);
+    const stream = entries.filter((e) => e.url.endsWith("/streams/twitch-spraggy"));
+    expect(stream.map((e) => e.url).sort()).toEqual([absoluteUrl("/streams/twitch-spraggy", "en"), absoluteUrl("/streams/twitch-spraggy", "ru")].sort());
+    for (const e of stream) {
+      expect(e).toMatchObject({ changeFrequency: "daily", priority: 0.4 });
+      expect(e.lastModified).toBeUndefined();
+      expect(Object.keys(e.alternates!.languages!).sort()).toEqual(["en", "ru"]);
+    }
+  });
 });
 
 describe("sitemapIndexXml", () => {

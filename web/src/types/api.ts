@@ -114,8 +114,11 @@ export interface PlayerDetail extends Player {
   streams: Array<{
     id: string;
     slug: string;
+    kind: StreamKind;
     platform: "TWITCH" | "YOUTUBE";
     channelId: string;
+    /** YouTube @handle (without @) */
+    handle: string | null;
     channelName: string;
     isLive: boolean;
     title: string | null;

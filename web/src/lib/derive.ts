@@ -53,6 +53,44 @@ export function platformUrl(stream: Pick<Stream, "platform" | "channelId" | "han
   return `https://www.youtube.com/@${handle.replace(/^@/, "")}`;
 }
 
+const TWITCH_LOGIN = /^[a-z0-9_]{3,25}$/i;
+
+/**
+ * A player's raw `twitchChannel` / `youtubeChannel` field → an absolute channel URL on that platform, or null.
+ * Accepts what the API accepts (a channel link, a bare Twitch login, `@handle`, `UC…`); anything else is dropped,
+ * so a profile never renders a relative or foreign href.
+ */
+export function normalizeChannelUrl(platform: Stream["platform"], raw: string | null | undefined): string | null {
+  const v = (raw ?? "").trim();
+  if (!v) return null;
+  if (platform === "TWITCH" && TWITCH_LOGIN.test(v)) return `https://www.twitch.tv/${v.toLowerCase()}`;
+  if (platform === "YOUTUBE" && /^UC[\w-]+$/.test(v)) return `https://www.youtube.com/channel/${v}`;
+  if (platform === "YOUTUBE" && /^@[\w.-]{3,30}$/.test(v)) return `https://www.youtube.com/${v}`;
+  let url: URL;
+  try {
+    url = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`);
+  } catch {
+    return null;
+  }
+  const host = url.hostname.toLowerCase().replace(/^(www|m)\./, "");
+  const first = url.pathname.split("/").filter(Boolean)[0] ?? "";
+  if (platform === "TWITCH" && host === "twitch.tv" && TWITCH_LOGIN.test(first)) return `https://www.twitch.tv/${first.toLowerCase()}`;
+  if (platform === "YOUTUBE" && host === "youtube.com" && first) return `https://www.youtube.com${url.pathname}`;
+  return null;
+}
+
+/** A player's channel link: their tracked stream on that platform (platformUrl), else the profile field normalised. */
+export function playerChannelUrl(
+  platform: Stream["platform"],
+  streams: (Pick<Stream, "platform" | "channelId" | "handle"> & { kind?: Stream["kind"] })[],
+  field: string | null | undefined,
+): string | null {
+  if (!field?.trim()) return null;
+  const on = streams.filter((s) => s.platform === platform);
+  const tracked = on.find((s) => s.kind === "PLAYER") ?? on[0];
+  return tracked ? platformUrl(tracked) : normalizeChannelUrl(platform, field);
+}
+
 /** Short display form of the channel link: "twitch.tv/x", "youtube.com/@x" (the handle when known). */
 export function platformLabel(stream: Pick<Stream, "platform" | "channelId" | "handle">): string {
   if (stream.platform === "YOUTUBE" && stream.handle) return `youtube.com/@${stream.handle.replace(/^@/, "")}`;

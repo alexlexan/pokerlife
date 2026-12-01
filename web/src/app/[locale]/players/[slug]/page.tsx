@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { makeQueryClient } from "@/lib/query-client";
 import { pageMetadata } from "@/lib/page-metadata";
 import { breadcrumbList, getPlayer, localName, seedPlayer } from "@/lib/server-data";
-import { formatMoney } from "@/lib/derive";
+import { formatMoney, playerChannelUrl } from "@/lib/derive";
 import { SITE_NAME, SITE_URL, absoluteUrl, metaDescription, type Locale } from "@/lib/seo";
 import type { PlayerDetail } from "@/types/api";
 import { PlayerView } from "./player-view";
@@ -33,8 +33,8 @@ function earnings(player: PlayerDetail, locale: Locale): { total: string; best: 
 function sameAs(player: PlayerDetail): string[] {
   return [
     player.tgChannel && `https://t.me/${player.tgChannel}`,
-    player.twitchChannel && `https://twitch.tv/${player.twitchChannel}`,
-    player.youtubeChannel,
+    playerChannelUrl("TWITCH", player.streams, player.twitchChannel),
+    playerChannelUrl("YOUTUBE", player.streams, player.youtubeChannel),
     player.hendonmobId && `https://pokerdb.thehendonmob.com/player.php?a=p&n=${player.hendonmobId}`,
   ].filter((u): u is string => !!u);
 }

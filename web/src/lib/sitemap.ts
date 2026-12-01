@@ -157,8 +157,17 @@ export interface SitemapFestival {
   coverUrl: string | null;
 }
 
-/** The non-post sitemap: home, sections, every festival and player. */
-export function pagesEntries(players: SitemapPlayer[], festivals: SitemapFestival[]): MetadataRoute.Sitemap {
+/** A row of the lean `GET /streams/sitemap`: active player channels and series broadcasts linked to a series. */
+export interface SitemapStream {
+  slug: string;
+}
+
+/** The non-post sitemap: home, sections, every festival, player and indexable stream page. */
+export function pagesEntries(
+  players: SitemapPlayer[],
+  festivals: SitemapFestival[],
+  streams: SitemapStream[] = [],
+): MetadataRoute.Sitemap {
   return [
     ...localizedEntries("/", undefined, { changeFrequency: "hourly", priority: 1 }),
     ...localizedEntries("/players", undefined, { changeFrequency: "daily", priority: 0.8 }),
@@ -172,6 +181,8 @@ export function pagesEntries(players: SitemapPlayer[], festivals: SitemapFestiva
       }),
     ),
     ...localizedEntries("/streams", undefined, { changeFrequency: "hourly", priority: 0.6 }),
+    // no lastmod: a stream page changes with every broadcast, not with an edit
+    ...streams.flatMap((s) => localizedEntries(`/streams/${s.slug}`, undefined, { changeFrequency: "daily", priority: 0.4 })),
     ...players.flatMap((p) =>
       localizedEntries(`/players/${p.slug}`, undefined, {
         lastModified: p.updatedAt,

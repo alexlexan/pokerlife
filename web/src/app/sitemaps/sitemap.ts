@@ -11,6 +11,7 @@ import {
   type SitemapFestival,
   type SitemapPlayer,
   type SitemapPost,
+  type SitemapStream,
 } from "@/lib/sitemap";
 
 // /sitemaps/sitemap/<id>.xml — `pages` and a fixed range `posts-0` … `posts-19` (ids are fixed at build
@@ -27,11 +28,12 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
   await connection();
   const id = await props.id;
   if (id === "pages") {
-    const [players, festivals] = await Promise.all([
+    const [players, festivals, streams] = await Promise.all([
       sitemapFetchOrThrow<SitemapPlayer[]>("/players/sitemap", revalidate),
       sitemapFetchOrThrow<SitemapFestival[]>("/festivals/sitemap", revalidate),
+      sitemapFetchOrThrow<SitemapStream[]>("/streams/sitemap", revalidate),
     ]);
-    return pagesEntries(players, festivals);
+    return pagesEntries(players, festivals, streams);
   }
   const k = parsePostsId(id);
   if (k === null) return [];

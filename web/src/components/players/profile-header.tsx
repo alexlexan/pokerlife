@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import type { PlayerDetail } from "@/types/api";
 import { LiveBadge } from "@/components/ui/live-badge";
 import { segmentedRing } from "@/components/stories/story-group-bubble";
-import { formatMoney, slugGradient, streamUrl } from "@/lib/derive";
+import { formatMoney, playerChannelUrl, slugGradient, streamUrl } from "@/lib/derive";
 import { SubscribeButton } from "./subscribe-button";
 import { pill } from "@/components/ui/pill";
 
@@ -34,10 +34,12 @@ export function ProfileHeader({
   const place = [player.country, player.city].filter(Boolean).join(" · ");
   const meta = [place && `${player.flagEmoji ?? ""} ${place}`.trim(), rank > 0 && t("rank", { rank })].filter(Boolean).join(" · ");
 
+  const twitch = playerChannelUrl("TWITCH", player.streams, player.twitchChannel);
+  const youtube = playerChannelUrl("YOUTUBE", player.streams, player.youtubeChannel);
   const links = [
     player.tgChannel && { label: "Telegram", href: `https://t.me/${player.tgChannel}` },
-    player.twitchChannel && { label: "Twitch", href: `https://twitch.tv/${player.twitchChannel}` },
-    player.youtubeChannel && { label: "YouTube", href: player.youtubeChannel },
+    twitch && { label: "Twitch", href: twitch },
+    youtube && { label: "YouTube", href: youtube },
     player.hendonmobId && { label: "HendonMob", href: `https://pokerdb.thehendonmob.com/player.php?a=p&n=${player.hendonmobId}` },
   ].filter(Boolean) as { label: string; href: string }[];
 
