@@ -53,33 +53,35 @@ router.post("/festivals", asyncHandler(async (req, res) => {
   }
 
   const slug = festival.slug;
-  const existing = await prisma.festival.findUnique({ where: { slug }, select: { id: true } });
-  if (!existing && !f.data.nameEn) {
-    res.status(400).json({ error: "festival.nameEn is required for a new festival" });
+  const outcome = await prisma.$transaction(async (tx) => {
+    // Resolve + validate everything first; writes happen only if all of it passes
+    const existing = await tx.festival.findUnique({ where: { slug }, select: { id: true } });
+    if (!existing && !f.data.nameEn) return { error: "festival.nameEn is required for a new festival" };
+    const plan: { id: string | null; slug: string; data: Record<string, unknown> }[] = [];
+    for (const ev of parsedEvents) {
+      const byExternal = ev.data.externalId
+        ? await tx.event.findUnique({ where: { externalId: ev.data.externalId as string }, select: { id: true } })
+        : null;
+      const found = byExternal ?? (await tx.event.findUnique({ where: { slug: ev.slug }, select: { id: true } }));
+      if (!found && !ev.data.nameEn) return { error: `event ${ev.slug}: nameEn is required for a new event` };
+      plan.push({ id: found?.id ?? null, slug: ev.slug, data: ev.data });
+    }
+
+    const fest = existing
+      ? await tx.festival.update({ where: { slug }, data: f.data, select: { id: true } })
+      : await tx.festival.create({ data: { ...f.data, slug } as Prisma.FestivalUncheckedCreateInput, select: { id: true } });
+    for (const ev of plan) {
+      const data = { ...ev.data, festivalId: fest.id, series: (f.data.series as string | undefined) ?? undefined };
+      if (ev.id) await tx.event.update({ where: { id: ev.id }, data });
+      else await tx.event.create({ data: { ...data, slug: ev.slug } as Prisma.EventUncheckedCreateInput });
+    }
+    return { created: !existing, eventsUpserted: plan.length };
+  });
+  if ("error" in outcome) {
+    res.status(400).json({ error: outcome.error });
     return;
   }
-  const fest = existing
-    ? await prisma.festival.update({ where: { slug }, data: f.data, select: { id: true } })
-    : await prisma.festival.create({ data: { ...f.data, slug } as Prisma.FestivalUncheckedCreateInput, select: { id: true } });
-
-  let eventsUpserted = 0;
-  for (const ev of parsedEvents) {
-    const byExternal = ev.data.externalId
-      ? await prisma.event.findUnique({ where: { externalId: ev.data.externalId as string }, select: { id: true } })
-      : null;
-    const bySlug = byExternal ?? (await prisma.event.findUnique({ where: { slug: ev.slug }, select: { id: true } }));
-    const data = { ...ev.data, festivalId: fest.id, series: (f.data.series as string | undefined) ?? undefined };
-    if (bySlug) await prisma.event.update({ where: { id: bySlug.id }, data });
-    else {
-      if (!ev.data.nameEn) {
-        res.status(400).json({ error: `event ${ev.slug}: nameEn is required for a new event` });
-        return;
-      }
-      await prisma.event.create({ data: { ...data, slug: ev.slug } as Prisma.EventUncheckedCreateInput });
-    }
-    eventsUpserted++;
-  }
-  res.status(existing ? 200 : 201).json({ slug, created: !existing, eventsUpserted });
+  res.status(outcome.created ? 201 : 200).json({ slug, ...outcome });
 }));
 
 // PATCH /agent/festivals/:slug — status, totals, liveCoverage...

@@ -2,7 +2,7 @@
 import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
-import { parsePlayerBody, parseResults, manualResultKey, mergeAliases } from "../../lib/agentPlayers";
+import { parsePlayerBody, parseResults, manualResultKey, mergeAliases, planResults, chooseFreeSlug, canReuseBySlug, mergeScalars } from "../../lib/agentPlayers";
 import { slugify } from "../../lib/slug";
 import { Prisma } from "../../generated/prisma/client";
 
@@ -28,22 +28,28 @@ router.post("/players", asyncHandler(async (req, res) => {
     return;
   }
   const data = parsed.data as Record<string, unknown> & { nameEn: string; hendonmobId?: string | null };
-  const wantedSlug = typeof req.body?.slug === "string" && req.body.slug ? req.body.slug : slugify(data.nameEn);
+  const rawSlug = req.body?.slug;
+  if (rawSlug !== undefined && rawSlug !== null && typeof rawSlug !== "string") {
+    res.status(400).json({ error: "slug must be a string" });
+    return;
+  }
+  const wantedSlug = slugify(typeof rawSlug === "string" && rawSlug ? rawSlug : data.nameEn);
   if (!wantedSlug) {
-    res.status(400).json({ error: "cannot build a slug from nameEn" });
+    res.status(400).json({ error: "cannot build a slug from " + (rawSlug ? "slug" : "nameEn") });
     return;
   }
 
   const byHm = data.hendonmobId ? await prisma.player.findUnique({ where: { hendonmobId: data.hendonmobId } }) : null;
-  const existing = byHm ?? (await prisma.player.findUnique({ where: { slug: wantedSlug } }));
+  const bySlug = byHm ? null : await prisma.player.findUnique({ where: { slug: wantedSlug } });
+  const existing = byHm ?? (bySlug && canReuseBySlug(bySlug.hendonmobId, data.hendonmobId) ? bySlug : null);
   if (existing) {
     const player = await prisma.player.update({ where: { id: existing.id }, data, select: { slug: true } });
     res.json({ slug: player.slug, created: false });
     return;
   }
 
-  let slug = wantedSlug;
-  for (let i = 2; await prisma.player.findUnique({ where: { slug }, select: { id: true } }); i++) slug = `${wantedSlug}-${i}`;
+  const similar = await prisma.player.findMany({ where: { slug: { startsWith: wantedSlug } }, select: { slug: true } });
+  const slug = chooseFreeSlug(wantedSlug, new Set(similar.map((p) => p.slug)));
   const player = await prisma.player.create({ data: { ...data, slug } as Prisma.PlayerUncheckedCreateInput, select: { slug: true } });
   res.status(201).json({ slug: player.slug, created: true });
 }));
@@ -82,39 +88,33 @@ router.post("/players/:slug/results", asyncHandler(async (req, res) => {
   const events = await prisma.event.findMany({ where: { slug: { in: eventSlugs } }, select: { id: true, slug: true } });
   const eventIds = new Map(events.map((e) => [e.slug, e.id]));
 
-  const manual = await prisma.playerResult.findMany({
-    where: { playerId: player.id, externalId: null },
-    select: { id: true, date: true, tournamentName: true, position: true },
-  });
-  const manualByKey = new Map(manual.map((m) => [manualResultKey(m), m.id]));
-
-  let created = 0;
-  let updated = 0;
-  for (const r of parsed.results) {
-    const { eventSlug, ...rest } = r;
-    const data = { ...rest, playerId: player.id, eventId: eventSlug ? eventIds.get(eventSlug) ?? null : null };
-    if (r.externalId) {
-      const before = await prisma.playerResult.findUnique({ where: { externalId: r.externalId }, select: { id: true } });
-      // A manual row for the same result gets adopted instead of duplicated
-      const adoptId = before ? null : manualByKey.get(manualResultKey(r));
-      if (before || adoptId) {
-        await prisma.playerResult.update({ where: { id: before?.id ?? adoptId! }, data });
-        updated++;
-      } else {
-        await prisma.playerResult.create({ data });
+  const { created, updated } = await prisma.$transaction(async (tx) => {
+    const manual = await tx.playerResult.findMany({
+      where: { playerId: player.id, externalId: null },
+      select: { id: true, date: true, tournamentName: true, position: true },
+    });
+    const ids = parsed.results.map((r) => r.externalId).filter((x): x is string => !!x);
+    const known = await tx.playerResult.findMany({ where: { externalId: { in: ids } }, select: { externalId: true } });
+    const ops = planResults(
+      parsed.results,
+      manual.map((m) => ({ id: m.id, key: manualResultKey(m) })),
+      new Set(known.map((k) => k.externalId!)),
+    );
+    let created = 0;
+    let updated = 0;
+    for (const op of ops) {
+      const { eventSlug, ...rest } = op.result;
+      const data = { ...rest, playerId: player.id, eventId: eventSlug ? eventIds.get(eventSlug) ?? null : null };
+      if (op.kind === "create") {
+        await tx.playerResult.create({ data });
         created++;
+      } else {
+        await tx.playerResult.update({ where: op.kind === "updateById" ? { id: op.id } : { externalId: op.externalId }, data });
+        updated++;
       }
-      continue;
     }
-    const sameId = manualByKey.get(manualResultKey(r));
-    if (sameId) {
-      await prisma.playerResult.update({ where: { id: sameId }, data });
-      updated++;
-    } else {
-      await prisma.playerResult.create({ data });
-      created++;
-    }
-  }
+    return { created, updated };
+  });
   res.json({ created, updated });
 }));
 
@@ -136,8 +136,8 @@ router.delete("/players/:slug/results", asyncHandler(async (req, res) => {
 
 // POST /agent/players/merge { keep, remove } — move everything to `keep`, delete `remove`
 router.post("/players/merge", asyncHandler(async (req, res) => {
-  const { keep, remove } = (req.body ?? {}) as { keep?: string; remove?: string };
-  if (!keep || !remove || keep === remove) {
+  const { keep, remove } = (req.body ?? {}) as { keep?: unknown; remove?: unknown };
+  if (typeof keep !== "string" || typeof remove !== "string" || !keep || !remove || keep === remove) {
     res.status(400).json({ error: "keep and remove must be two different slugs" });
     return;
   }
@@ -173,13 +173,7 @@ router.post("/players/merge", asyncHandler(async (req, res) => {
       where: { id: k.id },
       data: {
         aliases: mergeAliases(k, r),
-        nameRu: k.nameRu ?? r.nameRu,
-        hendonmobId: k.hendonmobId ?? r.hendonmobId,
-        hendonmobUrl: k.hendonmobUrl ?? r.hendonmobUrl,
-        tgChannel: k.tgChannel ?? r.tgChannel,
-        twitchChannel: k.twitchChannel ?? r.twitchChannel,
-        youtubeChannel: k.youtubeChannel ?? r.youtubeChannel,
-        photoUrl: k.photoUrl ?? r.photoUrl,
+        ...mergeScalars(k, r),
       },
     });
   });

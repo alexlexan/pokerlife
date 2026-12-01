@@ -199,7 +199,7 @@ model Post {
   mediaUrls     String[]
   tgMessageId   String?
   tgChannelId   String?
-  notionPageId  String?
+  notionPageId  String?      @unique
   published     Boolean      @default(false)
   origin        PostOrigin   @default(TG)
   title         String?
@@ -219,7 +219,6 @@ model Post {
   @@index([category])
   @@index([playerId])
   @@index([mediaSourceId])
-  @@index([notionPageId])
 }
 
 /// A post can mention several players; it shows up on each of their profiles and feeds.

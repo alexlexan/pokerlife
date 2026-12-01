@@ -59,3 +59,58 @@ describe("mergeAliases", () => {
     ).toEqual(["Иннер", "inner", "N. Kuznetsov"]);
   });
 });
+
+import { planResults, chooseFreeSlug, canReuseBySlug, mergeScalars, movePostsWhere, manualResultKey as mrk, type ResultInput as RI } from "./agentPlayers";
+
+const mk = (o: Partial<RI>): RI => ({
+  externalId: null, source: "MANUAL", position: 1, prize: null, currency: "USD",
+  date: new Date("2026-01-01"), tournamentName: "Main", seriesName: null, country: null, eventSlug: null, ...o,
+});
+
+describe("planResults", () => {
+  it("collapses identical manual results", () => {
+    expect(planResults([mk({}), mk({})], [], new Set())).toHaveLength(1);
+  });
+  it("two HM results cannot claim the same manual row", () => {
+    const ops = planResults(
+      [mk({ externalId: "a", source: "HENDONMOB" }), mk({ externalId: "b", source: "HENDONMOB" })],
+      [{ id: "m1", key: mrk(mk({})) }], new Set(),
+    );
+    expect(ops.map((o) => o.kind)).toEqual(["updateById", "create"]);
+  });
+  it("duplicate externalIds collapse", () => {
+    const ops = planResults([mk({ externalId: "a" }), mk({ externalId: "a", prize: 5 })], [], new Set());
+    expect(ops).toHaveLength(1);
+    expect(ops[0].result.prize).toBe(5);
+  });
+  it("known externalId updates", () => {
+    expect(planResults([mk({ externalId: "a" })], [], new Set(["a"]))[0].kind).toBe("updateByExternalId");
+  });
+});
+
+describe("slug choice", () => {
+  it("picks next free suffix", () => {
+    expect(chooseFreeSlug("ivan", new Set(["ivan", "ivan-2"]))).toBe("ivan-3");
+    expect(chooseFreeSlug("ivan", new Set())).toBe("ivan");
+  });
+  it("reuse only when hm id null or equal", () => {
+    expect(canReuseBySlug(null, "1")).toBe(true);
+    expect(canReuseBySlug("1", "1")).toBe(true);
+    expect(canReuseBySlug("2", "1")).toBe(false);
+    expect(canReuseBySlug("2", undefined)).toBe(false);
+  });
+});
+
+describe("mergeScalars", () => {
+  it("prefers keep, falls back to removed", () => {
+    const m = mergeScalars({ country: "RU", city: null, titles: 0 }, { country: "US", city: "Minsk", titles: 3, gpiRank: 7 });
+    expect(m).toMatchObject({ country: "RU", city: "Minsk", titles: 0, gpiRank: 7, bio: null });
+  });
+});
+
+describe("movePostsWhere", () => {
+  it("filters by channel id and previous owners", () => {
+    expect(movePostsWhere("123", { playerId: "p" })).toEqual({ tgChannelId: "123", OR: [{ playerId: "p" }] });
+    expect(movePostsWhere("123", {})).toBeNull();
+  });
+});

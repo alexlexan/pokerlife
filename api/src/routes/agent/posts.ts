@@ -87,11 +87,12 @@ router.post("/posts", asyncHandler(async (req, res) => {
 
     const tgSlug = tg ? `tg-${tg.tgChannelId}-${tg.tgMessageId}` : null;
     const existing =
-      (await tx.post.findFirst({ where: { notionPageId }, select: { id: true, slug: true } })) ??
-      (tgSlug ? await tx.post.findUnique({ where: { slug: tgSlug }, select: { id: true, slug: true } }) : null);
+      (await tx.post.findFirst({ where: { notionPageId }, select: { id: true, slug: true, origin: true } })) ??
+      (tgSlug ? await tx.post.findUnique({ where: { slug: tgSlug }, select: { id: true, slug: true, origin: true } }) : null);
 
     const scalar = { ...data, published: (data.published as boolean | undefined) ?? true, ...relationData(resolved) };
     if (existing) {
+      if (data.origin !== undefined && data.origin !== existing.origin) return { error: "origin cannot be changed" };
       const post = await tx.post.update({ where: { id: existing.id }, data: scalar, select: { id: true, slug: true } });
       await setPlayers(tx, post.id, resolved.playerIds);
       return { post, created: false };

@@ -35,7 +35,9 @@ function toPostDto<T extends { _count: { likes: number; comments: number }; like
 
 // GET /posts?category=LIFE&limit=20&cursor=...&favorites=true
 router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
-  const { category, limit = "20", cursor, playerId, favorites } = req.query;
+  const { category, limit = "20", cursor, favorites } = req.query;
+  const rawPlayerId = req.query.playerId;
+  const playerId = typeof rawPlayerId === "string" ? rawPlayerId : Array.isArray(rawPlayerId) && typeof rawPlayerId[0] === "string" ? rawPlayerId[0] : undefined;
   const userId = req.userId;
 
   const take = Math.max(1, Math.min(parseInt(String(limit), 10) || 20, 50));
@@ -72,7 +74,7 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
       published: true,
       ...(safeCategory ? { category: safeCategory } : {}),
       AND: [
-        playerId ? { OR: [{ playerId: playerId as string }, { players: { some: { playerId: playerId as string } } }] } : {},
+        playerId ? { OR: [{ playerId }, { players: { some: { playerId } } }] } : {},
         favoritesFilter,
       ],
     },

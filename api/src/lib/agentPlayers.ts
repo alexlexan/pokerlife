@@ -107,3 +107,88 @@ export function mergeAliases(keep: Names, removed: Names): string[] {
   }
   return out;
 }
+
+export type ResultOp =
+  | { kind: "create"; result: ResultInput }
+  | { kind: "updateByExternalId"; externalId: string; result: ResultInput }
+  | { kind: "updateById"; id: string; result: ResultInput };
+
+/**
+ * Plan a results batch. Tracks claimed manual rows and already-planned keys so that
+ * identical manual results collapse, two HM results cannot adopt the same manual row,
+ * and repeated externalIds collapse to one (last wins).
+ */
+export function planResults(
+  results: ResultInput[],
+  manual: { id: string; key: string }[],
+  knownExternalIds: Set<string>,
+): ResultOp[] {
+  const lastByExternal = new Map<string, number>();
+  results.forEach((r, i) => { if (r.externalId) lastByExternal.set(r.externalId, i); });
+
+  const manualByKey = new Map(manual.map((m) => [m.key, m.id]));
+  const claimed = new Set<string>();
+  const plannedManual = new Set<string>();
+  const ops: ResultOp[] = [];
+
+  results.forEach((r, i) => {
+    const key = manualResultKey(r);
+    if (r.externalId) {
+      if (lastByExternal.get(r.externalId) !== i) return;
+      if (knownExternalIds.has(r.externalId)) {
+        ops.push({ kind: "updateByExternalId", externalId: r.externalId, result: r });
+        return;
+      }
+      const adopt = manualByKey.get(key);
+      if (adopt && !claimed.has(adopt)) {
+        claimed.add(adopt);
+        ops.push({ kind: "updateById", id: adopt, result: r });
+      } else {
+        ops.push({ kind: "create", result: r });
+      }
+      return;
+    }
+    if (plannedManual.has(key)) return;
+    plannedManual.add(key);
+    const id = manualByKey.get(key);
+    if (id && !claimed.has(id)) {
+      claimed.add(id);
+      ops.push({ kind: "updateById", id, result: r });
+    } else {
+      ops.push({ kind: "create", result: r });
+    }
+  });
+  return ops;
+}
+
+/** Slug for a new player: wanted slug, or the first free `-N` suffix. */
+export function chooseFreeSlug(wanted: string, taken: Set<string>): string {
+  if (!taken.has(wanted)) return wanted;
+  for (let i = 2; ; i++) if (!taken.has(`${wanted}-${i}`)) return `${wanted}-${i}`;
+}
+
+/** Can an incoming player (with hendonmobId) be written onto an existing slug match? */
+export function canReuseBySlug(existingHmId: string | null, incomingHmId: string | null | undefined): boolean {
+  return existingHmId == null || existingHmId === incomingHmId;
+}
+
+export const MERGE_SCALARS = [
+  "nameRu", "country", "flagEmoji", "city", "bio", "bioRu", "region", "lastActiveAt", "totalLive",
+  "totalOnline", "bestCash", "titles", "hmAllTimeRank", "hmCountryRank", "gpiRank", "hendonmobId",
+  "hendonmobUrl", "twitchChannel", "youtubeChannel", "photoUrl", "tgChannel",
+] as const;
+
+/** For each nullable scalar: keep's value, else removed's. */
+export function mergeScalars(keep: Record<string, unknown>, removed: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const f of MERGE_SCALARS) out[f] = keep[f] ?? removed[f] ?? null;
+  return out;
+}
+
+/** Where-clause for moving a channel's posts from the previous owner. */
+export function movePostsWhere(tgChannelId: string, prev: { playerId?: string | null; mediaSourceId?: string | null }) {
+  const or: ({ playerId: string } | { mediaSourceId: string })[] = [];
+  if (prev.playerId) or.push({ playerId: prev.playerId });
+  if (prev.mediaSourceId) or.push({ mediaSourceId: prev.mediaSourceId });
+  return or.length ? { tgChannelId, OR: or } : null;
+}

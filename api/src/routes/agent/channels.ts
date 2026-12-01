@@ -3,9 +3,17 @@ import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { oneOf, parseFields } from "../../lib/fields";
+import { movePostsWhere } from "../../lib/agentPlayers";
 
 const router = Router();
 const clean = (u: string) => u.replace(/^@/, "").trim().toLowerCase();
+/** Players whose tgChannel equals the username, case-insensitively, with or without a leading "@". */
+const channelMatch = (username: string) => ({
+  OR: [
+    { tgChannel: { equals: username, mode: "insensitive" as const } },
+    { tgChannel: { equals: `@${username}`, mode: "insensitive" as const } },
+  ],
+});
 
 /**
  * POST /agent/channels
@@ -14,9 +22,13 @@ const clean = (u: string) => u.replace(/^@/, "").trim().toLowerCase();
  * movePosts: true → posts of the previous owner from this channel move to the new owner
  */
 router.post("/channels", asyncHandler(async (req, res) => {
-  const body = (req.body ?? {}) as { username?: string; playerSlug?: string; mediaSource?: Record<string, unknown>; movePosts?: boolean };
-  if (!body.username || (!body.playerSlug && !body.mediaSource) || (body.playerSlug && body.mediaSource)) {
+  const body = (req.body ?? {}) as { username?: string; playerSlug?: string; mediaSource?: Record<string, unknown>; movePosts?: boolean; tgChannelId?: string };
+  if (typeof body.username !== "string" || !body.username || (!body.playerSlug && !body.mediaSource) || (body.playerSlug && body.mediaSource)) {
     res.status(400).json({ error: "username and exactly one of playerSlug / mediaSource are required" });
+    return;
+  }
+  if (body.movePosts && (typeof body.tgChannelId !== "string" || !body.tgChannelId)) {
+    res.status(400).json({ error: "tgChannelId is required with movePosts" });
     return;
   }
   const username = clean(body.username);
@@ -29,7 +41,8 @@ router.post("/channels", asyncHandler(async (req, res) => {
   }
 
   const result = await prisma.$transaction(async (tx) => {
-    const prevPlayer = await tx.player.findFirst({ where: { tgChannel: username }, select: { id: true } });
+    const prevPlayers = await tx.player.findMany({ where: channelMatch(username), select: { id: true } });
+    const prevPlayerIds = prevPlayers.map((p) => p.id);
     const prevSource = await tx.mediaSource.findUnique({ where: { tgChannel: username }, select: { id: true } });
 
     let owner: { playerId?: string; mediaSourceId?: string };
@@ -37,13 +50,13 @@ router.post("/channels", asyncHandler(async (req, res) => {
       const player = await tx.player.findUnique({ where: { slug: body.playerSlug }, select: { id: true } });
       if (!player) return { error: `unknown player:${body.playerSlug}` };
       if (prevSource) await tx.mediaSource.update({ where: { id: prevSource.id }, data: { tgChannel: null } });
-      if (prevPlayer && prevPlayer.id !== player.id) await tx.player.update({ where: { id: prevPlayer.id }, data: { tgChannel: null } });
+      await tx.player.updateMany({ where: { id: { in: prevPlayerIds.filter((id) => id !== player.id) } }, data: { tgChannel: null } });
       await tx.player.update({ where: { id: player.id }, data: { tgChannel: username } });
       owner = { playerId: player.id };
     } else {
       const slug = body.mediaSource!.slug;
       if (typeof slug !== "string" || !slug) return { error: "mediaSource.slug is required" };
-      if (prevPlayer) await tx.player.update({ where: { id: prevPlayer.id }, data: { tgChannel: null } });
+      await tx.player.updateMany({ where: { id: { in: prevPlayerIds } }, data: { tgChannel: null } });
       if (prevSource) {
         const other = await tx.mediaSource.findUnique({ where: { slug }, select: { id: true } });
         if (!other || other.id !== prevSource.id) await tx.mediaSource.update({ where: { id: prevSource.id }, data: { tgChannel: null } });
@@ -58,9 +71,13 @@ router.post("/channels", asyncHandler(async (req, res) => {
 
     let movedPosts = 0;
     if (body.movePosts) {
-      const channelPosts = { slug: { startsWith: "tg-" }, OR: [{ playerId: prevPlayer?.id ?? "-" }, { mediaSourceId: prevSource?.id ?? "-" }] };
+      const prevOwners = [
+        ...prevPlayerIds.map((id) => ({ playerId: id })),
+        ...(prevSource ? [{ mediaSourceId: prevSource.id }] : []),
+      ];
+      const filters = prevOwners.map((o) => movePostsWhere(body.tgChannelId as string, o)!);
       const moved = await tx.post.updateMany({
-        where: channelPosts,
+        where: { slug: { startsWith: "tg-" }, OR: filters },
         data: owner.playerId ? { playerId: owner.playerId, mediaSourceId: null } : { mediaSourceId: owner.mediaSourceId!, playerId: null },
       });
       movedPosts = moved.count;
@@ -78,7 +95,7 @@ router.post("/channels", asyncHandler(async (req, res) => {
 // DELETE /agent/channels/:username — stop reading the channel; published posts stay
 router.delete("/channels/:username", asyncHandler(async (req, res) => {
   const username = clean(req.params.username as string);
-  const players = await prisma.player.updateMany({ where: { tgChannel: username }, data: { tgChannel: null } });
+  const players = await prisma.player.updateMany({ where: channelMatch(username), data: { tgChannel: null } });
   const sources = await prisma.mediaSource.updateMany({ where: { tgChannel: username }, data: { active: false } });
   res.json({ username, players: players.count, mediaSources: sources.count });
 }));
