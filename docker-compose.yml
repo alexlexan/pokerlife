@@ -54,6 +54,9 @@ services:
       FRONTEND_URL: ${FRONTEND_URL}
       SYNC_SECRET: ${SYNC_SECRET}
       AGENT_SECRET: ${AGENT_SECRET}
+      # Optional (see .env.example): empty = the code defaults
+      MEDIA_HOSTS: ${MEDIA_HOSTS:-}
+      SITEMAP_CHUNK: ${SITEMAP_CHUNK:-}
     expose:
       - "4000"
     depends_on:
@@ -90,6 +93,8 @@ services:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
       # Server-side rendering calls the API inside Docker (no TLS hop, no nginx rate limit)
       API_INTERNAL_URL: http://api:4000
+      # Optional, must match the api's value (see .env.example); empty = 5000
+      SITEMAP_CHUNK: ${SITEMAP_CHUNK:-}
     depends_on:
       api:
         condition: service_healthy
