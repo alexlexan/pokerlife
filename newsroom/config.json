@@ -1,6 +1,6 @@
 {
   "publish": false,
-  "maxPostsPerRun": 10,
+  "maxPostsPerRun": 3,
   "concurrency": 5,
   "bigCashUsd": 50000,
   "seriesAnnounceDays": 7,
