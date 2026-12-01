@@ -1,5 +1,7 @@
-// api/src/lib/streams.ts — stream registry helpers (pure)
+// api/src/lib/streams.ts — stream registry helpers
 import { slugify } from "./slug";
+import { chooseFreeSlug } from "./agentPlayers";
+import type { Prisma } from "../generated/prisma/client";
 
 export type StreamPlatform = "TWITCH" | "YOUTUBE";
 
@@ -54,4 +56,112 @@ export function channelKey(p: ParsedChannel): string {
 /** URL slug: `<platform>-<name>`, latin. */
 export function streamSlug(platform: StreamPlatform, name: string): string {
   return slugify(`${platform.toLowerCase()} ${name}`);
+}
+
+/**
+ * A player's profile field (`twitchChannel` / `youtubeChannel`) → channel on that platform.
+ * Accepts a channel URL, a bare Twitch login, a bare `UC…` id or `@handle`. null when empty or unusable.
+ */
+export function playerChannel(platform: StreamPlatform, value: string | null | undefined): ParsedChannel | null {
+  const v = (value ?? "").trim();
+  if (!v) return null;
+  if (platform === "TWITCH" && TWITCH_LOGIN.test(v)) return { platform, channelId: v.toLowerCase() };
+  if (platform === "YOUTUBE" && YT_CHANNEL_ID.test(v)) return { platform, channelId: v };
+  if (platform === "YOUTUBE" && v.startsWith("@") && YT_HANDLE.test(v.slice(1))) return { platform, handle: v.slice(1) };
+  try {
+    const p = parseChannelUrl(v);
+    return p.platform === platform ? p : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface RegistryRow {
+  platform: StreamPlatform;
+  channelId: string;
+  handle: string | null;
+  kind: "PLAYER" | "TOURNAMENT" | "STREAMER";
+  active: boolean;
+}
+
+export type PlayerStreamOp =
+  | { op: "upsert"; platform: StreamPlatform; channelId: string; handle?: string }
+  | { op: "deactivate"; platform: StreamPlatform; channelId: string };
+
+/**
+ * Mirror a player's Twitch/YouTube fields into the registry. `existing` = streams linked to this player.
+ * Upsert the wanted channel per platform (a resolved YouTube row is matched by its handle);
+ * deactivate this player's other active PLAYER streams on that platform. Tournament/streamer rows are never touched.
+ */
+export function playerStreamOps(
+  player: { twitchChannel: string | null; youtubeChannel: string | null },
+  existing: RegistryRow[],
+): PlayerStreamOp[] {
+  const ops: PlayerStreamOp[] = [];
+  const wanted: [StreamPlatform, string | null][] = [["TWITCH", player.twitchChannel], ["YOUTUBE", player.youtubeChannel]];
+  for (const [platform, value] of wanted) {
+    const ch = playerChannel(platform, value);
+    let keepId: string | null = null;
+    if (ch) {
+      if ("handle" in ch) {
+        const h = ch.handle.toLowerCase();
+        const resolved = existing.find((e) => e.platform === platform && e.handle?.toLowerCase() === h && !e.channelId.startsWith("handle:"));
+        keepId = resolved?.channelId ?? handleKey(ch.handle);
+        ops.push({ op: "upsert", platform, channelId: keepId, handle: ch.handle });
+      } else {
+        keepId = ch.channelId;
+        ops.push({ op: "upsert", platform, channelId: keepId });
+      }
+    }
+    for (const e of existing) {
+      if (e.platform === platform && e.kind === "PLAYER" && e.active && e.channelId !== keepId) {
+        ops.push({ op: "deactivate", platform, channelId: e.channelId });
+      }
+    }
+  }
+  return ops;
+}
+
+/** A free stream slug for `<platform>-<name>`. */
+export async function freeStreamSlug(db: Prisma.TransactionClient, platform: StreamPlatform, name: string): Promise<string> {
+  const wanted = streamSlug(platform, name) || streamSlug(platform, "channel");
+  const similar = await db.stream.findMany({ where: { slug: { startsWith: wanted } }, select: { slug: true } });
+  return chooseFreeSlug(wanted, new Set(similar.map((x) => x.slug)));
+}
+
+/** Apply `playerStreamOps` for one player (call inside the transaction that wrote the player). */
+export async function syncPlayerStreams(
+  tx: Prisma.TransactionClient,
+  player: { id: string; slug: string; nameEn: string; twitchChannel: string | null; youtubeChannel: string | null },
+): Promise<PlayerStreamOp[]> {
+  const existing = await tx.stream.findMany({
+    where: { playerId: player.id },
+    select: { platform: true, channelId: true, handle: true, kind: true, active: true },
+  });
+  const ops = playerStreamOps(player, existing);
+  for (const op of ops) {
+    const key = { channelId_platform: { channelId: op.channelId, platform: op.platform } };
+    if (op.op === "deactivate") {
+      await tx.stream.update({ where: key, data: { active: false, isLive: false, videoId: null, viewerCount: null, startedAt: null } });
+      continue;
+    }
+    const found = await tx.stream.findUnique({ where: key, select: { id: true } });
+    if (found) {
+      await tx.stream.update({ where: key, data: { playerId: player.id, active: true, ...(op.handle && { handle: op.handle }) } });
+      continue;
+    }
+    const name = op.handle ?? (op.platform === "TWITCH" ? op.channelId : player.slug);
+    await tx.stream.create({
+      data: {
+        slug: await freeStreamSlug(tx, op.platform, name),
+        kind: "PLAYER",
+        platform: op.platform,
+        channelId: op.channelId,
+        handle: op.handle ?? null,
+        channelName: op.handle ?? (op.platform === "TWITCH" ? op.channelId : player.nameEn),
+        playerId: player.id,
+      },
+    });
+  }
+  return ops;
 }

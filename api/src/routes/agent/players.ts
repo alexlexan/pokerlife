@@ -7,6 +7,11 @@ import { slugify } from "../../lib/slug";
 import { toUsd } from "../../lib/fx";
 import { changedFields } from "../../lib/bulkSync";
 import { Prisma } from "../../generated/prisma/client";
+import { syncPlayerStreams } from "../../lib/streams";
+
+const STREAM_FIELDS = ["twitchChannel", "youtubeChannel"];
+const touchesStreams = (data: Record<string, unknown>) => STREAM_FIELDS.some((f) => f in data);
+const STREAM_SELECT = { id: true, slug: true, nameEn: true, twitchChannel: true, youtubeChannel: true } as const;
 
 const router = Router();
 
@@ -45,14 +50,22 @@ router.post("/players", asyncHandler(async (req, res) => {
   const bySlug = byHm ? null : await prisma.player.findUnique({ where: { slug: wantedSlug } });
   const existing = byHm ?? (bySlug && canReuseBySlug(bySlug.hendonmobId, data.hendonmobId) ? bySlug : null);
   if (existing) {
-    const player = await prisma.player.update({ where: { id: existing.id }, data, select: { slug: true } });
+    const player = await prisma.$transaction(async (tx) => {
+      const p = await tx.player.update({ where: { id: existing.id }, data, select: STREAM_SELECT });
+      if (touchesStreams(data)) await syncPlayerStreams(tx, p);
+      return p;
+    });
     res.json({ slug: player.slug, created: false });
     return;
   }
 
   const similar = await prisma.player.findMany({ where: { slug: { startsWith: wantedSlug } }, select: { slug: true } });
   const slug = chooseFreeSlug(wantedSlug, new Set(similar.map((p) => p.slug)));
-  const player = await prisma.player.create({ data: { ...data, slug } as Prisma.PlayerUncheckedCreateInput, select: { slug: true } });
+  const player = await prisma.$transaction(async (tx) => {
+    const p = await tx.player.create({ data: { ...data, slug } as Prisma.PlayerUncheckedCreateInput, select: STREAM_SELECT });
+    if (touchesStreams(data)) await syncPlayerStreams(tx, p);
+    return p;
+  });
   res.status(201).json({ slug: player.slug, created: true });
 }));
 
@@ -69,7 +82,10 @@ router.patch("/players/:slug", asyncHandler(async (req, res) => {
     res.status(404).json({ error: "Player not found" });
     return;
   }
-  await prisma.player.update({ where: { slug }, data: parsed.data });
+  await prisma.$transaction(async (tx) => {
+    const p = await tx.player.update({ where: { slug }, data: parsed.data, select: STREAM_SELECT });
+    if (touchesStreams(parsed.data)) await syncPlayerStreams(tx, p);
+  });
   res.json({ slug, ok: true });
 }));
 
@@ -188,13 +204,16 @@ router.post("/players/merge", asyncHandler(async (req, res) => {
     if (account && !keptAccount) await tx.user.update({ where: { id: account.id }, data: { playerId: k.id } });
 
     await tx.player.delete({ where: { id: r.id } });
-    await tx.player.update({
+    const merged = await tx.player.update({
       where: { id: k.id },
       data: {
         aliases: mergeAliases(k, r),
         ...mergeScalars(k, r),
       },
+      select: STREAM_SELECT,
     });
+    // the removed player's streams moved above; keep only the merged profile's channels active
+    await syncPlayerStreams(tx, merged);
   });
   res.json({ slug: keep, merged: remove });
 }));
