@@ -118,7 +118,17 @@
     "eventsCount": "{count, plural, one {# event} other {# events}}",
     "site": "Series website",
     "time": "Local time",
-    "event": "Event"
+    "event": "Event",
+    "buyIns": "Buy-ins",
+    "filterAll": "All days",
+    "filterMain": "Main",
+    "mainBadge": "Main",
+    "mainEvents": "Main events",
+    "localTime": "Local time ({offset})",
+    "showAllEvents": "Show all {count, plural, one {# tournament} other {# tournaments}}",
+    "dateTbd": "Date TBA",
+    "entriesCount": "{count, plural, one {# entry} other {# entries}}",
+    "noScheduleYet": "The series schedule has not been loaded yet."
   },
   "streams": {
     "title": "Streams",

@@ -13,7 +13,7 @@ const FESTIVAL_FIELDS = {
   nameEn: "string", nameRu: "string", series: "string", location: "string", country: "string",
   startDate: "date", endDate: "date", status: STATUS, coverUrl: "string", guarantee: "number",
   guaranteeCurrency: "string", playersLeft: "int", sourceUrl: "string", hendonmobId: "string",
-  venue: "string", tier: oneOf(["WHITELIST", "THRESHOLD", "CIS"] as const), liveCoverage: "bool",
+  venue: "string", timezone: "string", tier: oneOf(["WHITELIST", "THRESHOLD", "CIS"] as const), liveCoverage: "bool",
 } as const;
 
 const EVENT_FIELDS = {
@@ -22,6 +22,21 @@ const EVENT_FIELDS = {
   gameType: "string", guarantee: "number", flight: "string", reEntry: "bool",
 } as const;
 
+/** parseFields + an IANA check of timezone ("Europe/Minsk"), which the schedule is rendered in. */
+function parseFestival(body: Record<string, unknown>) {
+  const f = parseFields(body, FESTIVAL_FIELDS, FESTIVAL_NN);
+  if ("error" in f) return f;
+  const tz = f.data.timezone;
+  if (typeof tz === "string") {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: tz });
+    } catch {
+      return { error: `timezone must be an IANA zone like "Europe/Minsk", got ${JSON.stringify(tz)}` };
+    }
+  }
+  return f;
+}
+
 // POST /agent/festivals { festival: {slug, ...}, events?: [{slug, externalId?, ...}] }
 router.post("/festivals", asyncHandler(async (req, res) => {
   const { festival, events = [] } = (req.body ?? {}) as { festival?: Record<string, unknown>; events?: Record<string, unknown>[] };
@@ -29,7 +44,7 @@ router.post("/festivals", asyncHandler(async (req, res) => {
     res.status(400).json({ error: "festival.slug is required" });
     return;
   }
-  const f = parseFields(festival, FESTIVAL_FIELDS, FESTIVAL_NN);
+  const f = parseFestival(festival);
   if ("error" in f) {
     res.status(400).json({ error: `festival.${f.error}` });
     return;
@@ -86,7 +101,7 @@ router.post("/festivals", asyncHandler(async (req, res) => {
 
 // PATCH /agent/festivals/:slug — status, totals, liveCoverage...
 router.patch("/festivals/:slug", asyncHandler(async (req, res) => {
-  const f = parseFields(req.body ?? {}, FESTIVAL_FIELDS, FESTIVAL_NN);
+  const f = parseFestival(req.body ?? {});
   if ("error" in f) {
     res.status(400).json({ error: f.error });
     return;
@@ -107,7 +122,7 @@ router.get("/festivals", asyncHandler(async (req, res) => {
   const list = await prisma.festival.findMany({
     where: live ? { liveCoverage: true } : {},
     orderBy: { startDate: "asc" },
-    select: { slug: true, nameEn: true, startDate: true, endDate: true, status: true, tier: true, liveCoverage: true, sourceUrl: true, hendonmobId: true },
+    select: { slug: true, nameEn: true, timezone: true, startDate: true, endDate: true, status: true, tier: true, liveCoverage: true, sourceUrl: true, hendonmobId: true },
   });
   res.json(list);
 }));

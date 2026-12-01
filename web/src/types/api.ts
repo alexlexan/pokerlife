@@ -156,6 +156,8 @@ export interface FestivalResult {
 /** GET /festivals/:slug */
 export interface FestivalDetail extends Omit<Festival, "events"> {
   venue: string | null;
+  /** IANA zone of the venue; schedule times are shown in it */
+  timezone: string | null;
   sourceUrl: string | null;
   events: FestivalEvent[];
   results: FestivalResult[];

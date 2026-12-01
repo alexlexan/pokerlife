@@ -105,7 +105,7 @@
     "playersLeft": "Осталось",
     "allSeries": "Все серии",
     "tabSchedule": "Расписание",
-    "tabResults": "Результаты",
+    "tabResults": "Итоги",
     "tabNews": "Новости",
     "noSchedule": "Расписание пока не опубликовано. Загляните ближе к началу серии.",
     "startsIn": "До старта",
@@ -119,7 +119,17 @@
     "eventsCount": "{count, plural, one {# турнир} few {# турнира} many {# турниров} other {# турнира}}",
     "site": "Сайт серии",
     "time": "Время (местное)",
-    "event": "Турнир"
+    "event": "Турнир",
+    "buyIns": "Бай-ины",
+    "filterAll": "Все дни",
+    "filterMain": "Главные",
+    "mainBadge": "Главное",
+    "mainEvents": "Главные события",
+    "localTime": "Время турниров — местное ({offset})",
+    "showAllEvents": "Показать все {count, plural, one {# турнир} few {# турнира} many {# турниров} other {# турнира}}",
+    "dateTbd": "Дата уточняется",
+    "entriesCount": "{count, plural, one {# вход} few {# входа} many {# входов} other {# входа}}",
+    "noScheduleYet": "Расписание серии ещё не загружено."
   },
   "streams": {
     "title": "Стримы",

@@ -2,7 +2,8 @@
 export type EnumKind = { enum: readonly string[] };
 export type Kind = "string" | "number" | "int" | "bool" | "date" | "strings" | EnumKind;
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:?\d{2})?)?$/;
+// A date, or a date-time WITH a zone: a bare "2026-12-03T12:00" would be read in the server's own timezone.
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:?\d{2}))?$/;
 
 export function oneOf<T extends readonly string[]>(values: T): { enum: T } {
   return { enum: values };

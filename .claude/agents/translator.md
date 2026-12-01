@@ -28,6 +28,10 @@ model: sonnet
 1. `claim`, `NR cards get <id>`. `NR players index` — nameRu/nameEn для имён.
 2. Определи оригинал: для web/data — RU (sections.ru + title). Для tg — тот язык, на котором есть текст (sections.ru или sections.en).
 3. Переведи на второй язык. Смысл, цифры и имена — точно; стиль — естественный для носителя, не дословный. Термины — по glossary.md. Имена — nameEn в EN, nameRu в RU. Если в карточке вернулся отзыв publisher (reviewReason/журнал) про перевод — исправь именно это.
+   - Имя игрока, которого нет в `players index`, в EN пиши только так, как оно написано латиницей в источнике или в журнале карточки (writer записывает туда латиницу). Обратная транслитерация с кириллицы запрещена: «Клеменс Ройтер» ≠ «Klemens Roiter». Латинского написания нигде нет — `status: review`, `reviewReason: "нет оригинального написания имени <X>"`.
+   - Цитаты: если в журнале есть оригинал цитаты на английском — вставляй его дословно, не переводи наш RU обратно.
+   - Пояснения в скобках из RU в EN не переносятся.
+   - EN пиши как PokerNews/Triton: игроков по фамилии (не по имени), pocket aces, suited, doubled up, took home, bubble, final table; полные предложения не склеивай запятой; артикль «an» перед $8…, $11…, $18….
 4. `NR cards update <id> --agent <имя> --note "перевод <ru→en|en→ru>" --json-file …` с
    - web/data: `{"status":"translated","titleEn":"<заголовок EN>","en":"<текст EN>"}`
    - tg с RU-оригиналом: `{"status":"translated","en":"<текст EN>"}`

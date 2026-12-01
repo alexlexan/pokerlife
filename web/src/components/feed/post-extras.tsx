@@ -4,15 +4,13 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
-import { sourceHost } from "@/lib/derive";
 
-/** Mentioned players, sources and photo credit under a post body. Renders nothing for plain TG posts. */
+/** Mentioned players and photo credit under a post body (source links stay in the DB, not shown). Renders nothing for plain TG posts. */
 export function PostExtras({ post }: { post: Post }) {
   const t = useTranslations("feed");
   const locale = useLocale();
   const players = (post.players ?? []).filter((p) => p.id !== post.player?.id);
-  const sources = post.sourceUrls ?? [];
-  if (!players.length && !sources.length && !post.imageCredit) return null;
+  if (!players.length && !post.imageCredit) return null;
 
   return (
     <div className="mt-4 flex flex-col gap-3 text-[13px]">
@@ -30,19 +28,6 @@ export function PostExtras({ post }: { post: Post }) {
             </Link>
           ))}
         </div>
-      )}
-      {sources.length > 0 && (
-        <p className="text-muted-foreground">
-          {t("sources")}:{" "}
-          {sources.map((url, i) => (
-            <span key={url}>
-              {i > 0 && ", "}
-              <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="underline-offset-2 hover:text-brand hover:underline">
-                {sourceHost(url)}
-              </a>
-            </span>
-          ))}
-        </p>
       )}
       {post.imageCredit && <p className="text-xs text-muted-foreground">{post.imageCredit}</p>}
     </div>

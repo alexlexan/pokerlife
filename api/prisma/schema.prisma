@@ -124,6 +124,8 @@ model Festival {
   sourceUrl     String?
   hendonmobId   String?       @unique
   venue         String?
+  /// IANA zone of the venue (Europe/Minsk): schedule times are shown in it
+  timezone      String?
   tier          FestivalTier?
   liveCoverage  Boolean       @default(false)
   posts         Post[]

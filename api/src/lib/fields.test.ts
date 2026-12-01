@@ -51,6 +51,8 @@ describe("parseFields", () => {
     expect(parseFields({ at: "2026" }, spec)).toEqual({ error: "at must be an ISO date" });
     expect(parseFields({ at: "March 7" }, spec)).toEqual({ error: "at must be an ISO date" });
     expect(parseFields({ at: "2026-13-45" }, spec)).toEqual({ error: "at must be an ISO date" });
+    expect(parseFields({ at: "2026-12-03T12:00:00" }, spec)).toEqual({ error: "at must be an ISO date" });
+    expect(parseFields({ at: "2026-12-03T12:00:00+03:00" }, spec)).toEqual({ data: { at: new Date("2026-12-03T09:00:00Z") } });
     expect(parseFields({ at: "2026-11-29" }, spec)).toEqual({ data: { at: new Date("2026-11-29") } });
     expect(parseFields({ at: "2026-11-29T10:00:00Z" }, spec)).toEqual({ data: { at: new Date("2026-11-29T10:00:00Z") } });
   });

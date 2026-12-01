@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   rankByEarnings, monthPlayer, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl,
   nextFestival, countdownParts, earningsByYear, finalTables, bestResult,
-  groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime,
+  groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds,
   postTitleAndExcerpt, postHeadline, sourceHost, postText, postSourceName, formatMoney, formatCount, formatDateRange, isNavActive, relativeTime,
 } from "./derive";
 import type { Player, Stream, Festival, PlayerResult, TournamentEvent } from "@/types/api";
@@ -271,6 +271,14 @@ describe("groupEventsByDay", () => {
     expect(g[1].items.map((x) => x.id)).toEqual([1, 4]);
   });
   it("empty in, empty out", () => expect(groupEventsByDay([])).toEqual([]));
+  it("uses the venue's local day; date-only values keep their date", () => {
+    const rows = [
+      { id: 1, startDate: "2026-12-03T22:30:00.000Z" }, // 01:30 on Dec 4 in Minsk
+      { id: 2, startDate: "2026-12-03T00:00:00.000Z" }, // date only
+    ];
+    const g = groupEventsByDay(rows, "Europe/Minsk");
+    expect(g.map((x) => [x.key, x.items.map((i) => i.id)])).toEqual([["2026-12-03", [2]], ["2026-12-04", [1]]]);
+  });
 });
 
 describe("groupResultsByEvent", () => {
@@ -286,8 +294,31 @@ describe("groupResultsByEvent", () => {
 
 describe("formatEventTime", () => {
   it("formats UTC HH:MM", () => expect(formatEventTime("2026-12-03T09:05:00.000Z")).toBe("09:05"));
+  it("formats in the venue's zone", () => {
+    expect(formatEventTime("2026-12-03T09:00:00.000Z", "Europe/Minsk")).toBe("12:00");
+    expect(formatEventTime("2026-12-03T21:00:00.000Z", "Europe/Minsk")).toBe("00:00");
+  });
   it("hides midnight and null", () => {
     expect(formatEventTime("2026-12-03T00:00:00.000Z")).toBe("");
     expect(formatEventTime(null)).toBe("");
+  });
+});
+
+describe("utcOffsetLabel", () => {
+  it("labels offsets", () => {
+    expect(utcOffsetLabel("Europe/Minsk")).toBe("UTC+3");
+    expect(utcOffsetLabel("America/Los_Angeles", new Date("2026-12-01T00:00:00Z"))).toBe("UTC−8");
+    expect(utcOffsetLabel("UTC")).toBe("UTC+0");
+  });
+});
+
+describe("mainEventIds", () => {
+  it("takes named main events and the three biggest guarantees", () => {
+    const ev = (id: string, nameEn: string, guarantee: number | null) => ({ id, nameEn, guarantee });
+    const ids = mainEventIds([
+      ev("a", "RPT Main Event", 10), ev("b", "Turbo", 500), ev("c", "PKO", 400), ev("d", "Mystery", 300),
+      ev("e", "Deepstack", 100), ev("f", "Highrollers Battle", null),
+    ]);
+    expect([...ids].sort()).toEqual(["a", "b", "c", "d", "f"]);
   });
 });

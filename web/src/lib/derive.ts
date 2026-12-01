@@ -92,10 +92,19 @@ export interface DayGroup<T> {
  * Group schedule rows by UTC calendar day (dates are stored as local wall-clock time tagged UTC),
  * days ascending, undated rows last. Order inside a day is kept.
  */
-export function groupEventsByDay<T extends { startDate: string | null }>(events: T[]): DayGroup<T>[] {
+/** "YYYY-MM-DD" of an instant in a timezone. */
+export function dayKeyIn(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
+}
+
+/** Date-only values are stored as 00:00 UTC: their day is the UTC day, whatever the venue's zone. */
+const isDateOnly = (d: Date) => d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0;
+
+/** Events grouped by the venue's local day, ascending; undated last; order inside a day kept. */
+export function groupEventsByDay<T extends { startDate: string | null }>(events: T[], timeZone = "UTC"): DayGroup<T>[] {
   const map = new Map<string, T[]>();
   for (const e of events) {
-    const key = e.startDate ? new Date(e.startDate).toISOString().slice(0, 10) : "";
+    const key = !e.startDate ? "" : isDateOnly(new Date(e.startDate)) ? e.startDate.slice(0, 10) : dayKeyIn(e.startDate, timeZone);
     map.set(key, [...(map.get(key) ?? []), e]);
   }
   return [...map.entries()]
@@ -113,11 +122,29 @@ export function groupResultsByEvent<T extends { eventId: string | null }>(
     .filter((g) => g.items.length > 0);
 }
 
-/** "HH:MM" in UTC; "" without a date or when the stored time is midnight (= time unknown). */
-export function formatEventTime(iso: string | null): string {
+/** "HH:MM" in the venue's zone; "" without a date or for a date-only value (stored as 00:00 UTC = time unknown). */
+export function formatEventTime(iso: string | null, timeZone = "UTC"): string {
   if (!iso) return "";
   const d = new Date(iso);
-  return d.getUTCHours() === 0 && d.getUTCMinutes() === 0 ? "" : d.toISOString().slice(11, 16);
+  if (isDateOnly(d)) return "";
+  return new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+}
+
+/** "UTC+3" / "UTC−8" for a zone at a given moment (DST-aware). */
+export function utcOffsetLabel(timeZone: string, at: Date = new Date()): string {
+  const name = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "shortOffset" })
+    .formatToParts(at).find((p) => p.type === "timeZoneName")?.value ?? "GMT";
+  const label = name.replace("GMT", "UTC").replace("-", "−");
+  return label === "UTC" ? "UTC+0" : label;
+}
+
+const MAIN_EVENT_RE = /main event|high\s?rollers?|super high|championship$/i;
+
+/** Main events of a schedule: named so (Main Event, High Roller…) or among the three biggest guarantees. */
+export function mainEventIds<T extends { id: string; nameEn: string; guarantee: number | null }>(events: T[]): Set<string> {
+  const top = [...new Set(events.map((e) => e.guarantee).filter((g): g is number => g != null))].sort((a, b) => b - a).slice(0, 3);
+  const floor = top.length ? top[top.length - 1] : Infinity;
+  return new Set(events.filter((e) => MAIN_EVENT_RE.test(e.nameEn) || (e.guarantee != null && e.guarantee >= floor)).map((e) => e.id));
 }
 
 export function festivalMinBuyIn(f: Festival): { amount: number; currency: string } | null {
