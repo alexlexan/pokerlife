@@ -186,6 +186,7 @@ export async function run(argv: string[], opts: { operator: boolean }) {
       return cleanupNotion(repo(), {
         retentionDays: Number(process.env.NOTION_RETENTION_DAYS ?? 7),
         reviewTimeoutHours: Number(process.env.REVIEW_TIMEOUT_HOURS ?? 168),
+        stuckHours: Number(process.env.STUCK_HOURS ?? 48),
         dryRun: flags["dry-run"] === true,
         yes: flags.yes === true,
         maxArchive: 100,

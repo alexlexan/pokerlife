@@ -130,7 +130,7 @@ describe("hold mode and escalation transitions", () => {
   it("allows translated → ready without counting a return", () => {
     expect(nextStatus({ status: "translated", attempts: 1 }, "ready")).toEqual({ status: "ready", attempts: 1 });
   });
-  it.each(["found", "assigned", "written"] as const)("allows %s → review (editor/writer escalation)", (from) => {
+  it.each(["draft", "found", "assigned", "written", "illustrated", "approved", "translated"] as const)("allows %s → review (escalation, stuck-card cleanup)", (from) => {
     expect(nextStatus({ status: from, attempts: 0 }, "review")).toEqual({ status: "review", attempts: 0 });
   });
 });

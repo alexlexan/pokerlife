@@ -126,7 +126,7 @@ const TRANSITIONS: Record<Status, Status[]> = {
   found: ["assigned", "rejected", "review"],
   assigned: ["written", "rejected", "review"],
   written: ["illustrated", "rejected", "review"],
-  illustrated: ["translated", "rejected"],
+  illustrated: ["translated", "rejected", "review"],
   approved: ["translated", "rejected", "review"],
   translated: ["published", "ready", "review", "rejected", "assigned", "written", "illustrated", "approved"],
   ready: ["published", "review", "rejected", "assigned", "written", "illustrated", "approved"],

@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { NotionHttp } from "./notion/http";
 import type { CardsRepo } from "./cards";
-import { Card, CATEGORIES, FLOWS, P, STATUSES } from "./card";
+import { Card, CATEGORIES, FLOWS, P, STATUSES, Status } from "./card";
 
 /** Desired non-title properties and their Notion type config. */
 export const DESK_PROPERTIES: Record<string, any> = {
@@ -79,25 +79,33 @@ export async function setupNotion(http: NotionHttp, dbId: string): Promise<{ cha
   return { changed: [...Object.keys(schema), ...(db.properties.Published ? ["Published"] : [])], migratedPublished };
 }
 
-export function selectForCleanup(cards: Card[], now: Date, opts: { retentionDays: number; reviewTimeoutHours: number }) {
+const FINISHED: Status[] = ["published", "rejected"];
+/** Work in progress: never archived; untouched for `stuckHours` → sent to review. `ready` (hold mode) and `review` are excluded. */
+const IN_PROGRESS: Status[] = ["draft", "found", "assigned", "written", "illustrated", "approved", "translated"];
+
+export function selectForCleanup(cards: Card[], now: Date, opts: { retentionDays: number; reviewTimeoutHours: number; stuckHours: number }) {
   const retentionCut = now.getTime() - opts.retentionDays * 86400_000;
   const reviewCut = now.getTime() - opts.reviewTimeoutHours * 3600_000;
+  const stuckCut = now.getTime() - opts.stuckHours * 3600_000;
   const timeoutReview: string[] = [];
   const archive: string[] = [];
+  const stuck: string[] = [];
   for (const c of cards) {
     const edited = Date.parse(c.lastEditedAt);
     if (c.status === "review") {
       if (edited < reviewCut) timeoutReview.push(c.id);
-    } else if (edited < retentionCut) {
-      archive.push(c.id);
+    } else if (FINISHED.includes(c.status)) {
+      if (edited < retentionCut) archive.push(c.id);
+    } else if (IN_PROGRESS.includes(c.status) && edited <= stuckCut) {
+      stuck.push(c.id);
     }
   }
-  return { timeoutReview, archive };
+  return { timeoutReview, archive, stuck };
 }
 
 export async function cleanupNotion(
-  repo: CardsRepo,
-  opts: { now?: Date; retentionDays: number; reviewTimeoutHours: number; dryRun: boolean; maxArchive: number; yes: boolean },
+  repo: Pick<CardsRepo, "listAll" | "update" | "updateInternal" | "archive">,
+  opts: { now?: Date; retentionDays: number; reviewTimeoutHours: number; stuckHours: number; dryRun: boolean; maxArchive: number; yes: boolean },
 ) {
   const now = opts.now ?? new Date();
   const cards = await repo.listAll();
@@ -107,7 +115,13 @@ export async function cleanupNotion(
   }
   if (!opts.dryRun) {
     for (const id of plan.timeoutReview) await repo.update(id, { status: "rejected", reviewReason: "нет решения" }, "cleanup", "review истёк");
+    // updateInternal still runs nextStatus (every IN_PROGRESS status may go → review); it only skips agent key validation
+    // (reviewReason is agent-settable anyway) and the lock check — a card untouched for stuckHours has no live lock.
+    for (const id of plan.stuck) {
+      const c = cards.find((x) => x.id === id)!;
+      await repo.updateInternal(id, { status: "review", reviewReason: `застряла в ${c.status} больше ${opts.stuckHours} ч` }, "cleanup", "застряла");
+    }
     for (const id of plan.archive) await repo.archive(id);
   }
-  return { dryRun: opts.dryRun, timedOutReview: plan.timeoutReview.length, archived: plan.archive.length };
+  return { dryRun: opts.dryRun, timedOutReview: plan.timeoutReview.length, stuck: plan.stuck.length, archived: plan.archive.length };
 }

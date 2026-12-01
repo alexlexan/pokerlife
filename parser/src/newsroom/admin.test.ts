@@ -1,7 +1,8 @@
 // parser/src/newsroom/admin.test.ts
 import { describe, it, expect } from "vitest";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { setupNotion, planSchemaPatch, selectForCleanup, DESK_PROPERTIES } from "./admin";
+import { vi } from "vitest";
+import { setupNotion, planSchemaPatch, selectForCleanup, cleanupNotion, DESK_PROPERTIES } from "./admin";
 import type { Card } from "./card";
 
 describe("planSchemaPatch", () => {
@@ -45,9 +46,9 @@ const card = (over: Partial<Card>): Card => ({
 
 describe("selectForCleanup", () => {
   const now = new Date("2026-11-30T00:00:00.000Z");
-  const opts = { retentionDays: 7, reviewTimeoutHours: 168 };
+  const opts = { retentionDays: 7, reviewTimeoutHours: 168, stuckHours: 48 };
 
-  it("times out old review cards and deletes everything else older than retention", () => {
+  it("times out old review cards and deletes finished cards older than retention", () => {
     const r = selectForCleanup([
       card({ id: "old-pub", lastEditedAt: "2026-11-20T00:00:00.000Z" }),
       card({ id: "fresh-pub", lastEditedAt: "2026-11-28T00:00:00.000Z" }),
@@ -56,7 +57,60 @@ describe("selectForCleanup", () => {
       card({ id: "stuck-found", status: "found", lastEditedAt: "2026-11-01T00:00:00.000Z" }),
     ], now, opts);
     expect(r.timeoutReview).toEqual(["old-review"]);
-    expect(r.archive).toEqual(["old-pub", "stuck-found"]);
+    expect(r.archive).toEqual(["old-pub"]);
+    expect(r.stuck).toEqual(["stuck-found"]);
+  });
+});
+
+describe("selectForCleanup (archive only finished work)", () => {
+  const now = new Date("2026-12-10T00:00:00Z");
+  const old = "2026-12-01T00:00:00.000Z"; // 9 days
+  const twoDays = "2026-12-08T00:00:00.000Z";
+  const opts = { retentionDays: 7, reviewTimeoutHours: 168, stuckHours: 48 };
+  it("archives old published/rejected, never in-progress", () => {
+    const r = selectForCleanup([card({ id: "p", status: "published", lastEditedAt: old }), card({ id: "w", status: "written", lastEditedAt: old })], now, opts);
+    expect(r.archive).toEqual(["p"]);
+    expect(r.stuck).toEqual(["w"]);
+  });
+  it("archives old rejected cards too", () => {
+    expect(selectForCleanup([card({ id: "r", status: "rejected", lastEditedAt: old })], now, opts).archive).toEqual(["r"]);
+  });
+  it("in-progress card untouched for 48h+ is stuck", () => {
+    const r = selectForCleanup([card({ id: "a", status: "assigned", lastEditedAt: twoDays }), card({ id: "f", status: "found", lastEditedAt: "2026-12-09T12:00:00.000Z" })], now, opts);
+    expect(r.stuck).toEqual(["a"]);
+  });
+  it("ready cards in hold mode are not stuck", () => {
+    const r = selectForCleanup([card({ id: "r", status: "ready", lastEditedAt: old })], now, opts);
+    expect(r.stuck).toEqual([]);
+    expect(r.archive).toEqual([]);
+  });
+});
+
+describe("cleanupNotion", () => {
+  const now = new Date("2026-12-10T00:00:00Z");
+  const old = "2026-12-01T00:00:00.000Z";
+  const base = { now, retentionDays: 7, reviewTimeoutHours: 168, stuckHours: 48, maxArchive: 100, yes: false };
+  const makeRepo = (cards: Card[]) => ({
+    listAll: vi.fn(async () => cards),
+    update: vi.fn(async () => ({})),
+    updateInternal: vi.fn(async () => ({})),
+    archive: vi.fn(async () => {}),
+  });
+
+  it("sends stuck cards to review and archives only finished ones", async () => {
+    const repo = makeRepo([card({ id: "p", status: "published", lastEditedAt: old }), card({ id: "w", status: "written", lastEditedAt: old })]);
+    const res = await cleanupNotion(repo as never, { ...base, dryRun: false });
+    expect(repo.updateInternal).toHaveBeenCalledWith("w", { status: "review", reviewReason: "застряла в written больше 48 ч" }, "cleanup", "застряла");
+    expect(repo.archive).toHaveBeenCalledWith("p");
+    expect(repo.archive).not.toHaveBeenCalledWith("w");
+    expect(res).toMatchObject({ archived: 1, stuck: 1 });
+  });
+
+  it("dry run touches nothing", async () => {
+    const repo = makeRepo([card({ id: "w", status: "written", lastEditedAt: old })]);
+    const res = await cleanupNotion(repo as never, { ...base, dryRun: true });
+    expect(repo.updateInternal).not.toHaveBeenCalled();
+    expect(res).toMatchObject({ dryRun: true, stuck: 1 });
   });
 });
 
