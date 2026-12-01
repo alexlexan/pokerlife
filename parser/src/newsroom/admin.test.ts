@@ -58,7 +58,8 @@ describe("selectForCleanup", () => {
     ], now, opts);
     expect(r.timeoutReview).toEqual(["old-review"]);
     expect(r.archive).toEqual(["old-pub"]);
-    expect(r.stuck).toEqual(["stuck-found"]);
+    expect(r.expired).toEqual(["stuck-found"]);
+    expect(r.stuck).toEqual([]);
   });
 });
 
@@ -78,6 +79,15 @@ describe("selectForCleanup (archive only finished work)", () => {
   it("in-progress card untouched for 48h+ is stuck", () => {
     const r = selectForCleanup([card({ id: "a", status: "assigned", lastEditedAt: twoDays }), card({ id: "f", status: "found", lastEditedAt: "2026-12-09T12:00:00.000Z" })], now, opts);
     expect(r.stuck).toEqual(["a"]);
+    expect(r.expired).toEqual([]);
+  });
+  it("found/draft untouched for 48h+ expire; assigned…translated get stuck", () => {
+    const r = selectForCleanup(
+      (["found", "draft", "assigned", "written", "illustrated", "approved", "translated"] as const).map((status) => card({ id: status, status, lastEditedAt: twoDays })),
+      now, opts,
+    );
+    expect(r.expired).toEqual(["found", "draft"]);
+    expect(r.stuck).toEqual(["assigned", "written", "illustrated", "approved", "translated"]);
   });
   it("ready cards in hold mode are not stuck", () => {
     const r = selectForCleanup([card({ id: "r", status: "ready", lastEditedAt: old })], now, opts);
@@ -138,6 +148,15 @@ describe("cleanupNotion", () => {
     expect(repo.archive).not.toHaveBeenCalled();
     expect(res.skipped).toBe(3);
     expect(res.errors).toEqual([]);
+  });
+
+  it("rejects expired found/draft cards", async () => {
+    const repo = makeRepo([card({ id: "f", status: "found", lastEditedAt: old }), card({ id: "d", status: "draft", flow: "tg", lastEditedAt: old })]);
+    const res = await cleanupNotion(repo as never, { ...base, dryRun: false });
+    for (const id of ["f", "d"]) {
+      expect(repo.updateInternal).toHaveBeenCalledWith(id, { status: "rejected", reviewReason: "устарела: не взяли в работу за 48 ч" }, "cleanup", "устарела");
+    }
+    expect(res).toMatchObject({ expired: 2, stuck: 0 });
   });
 
   it("dry run touches nothing", async () => {

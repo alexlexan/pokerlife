@@ -30,7 +30,7 @@ argument-hint: "[stage] [site]"
 7. **translate** — `NR cards list --status illustrated` + `NR cards list --status approved`; раздели id на пачки по 5, по пачке на `translator` («имя: translator-N; id: …»).
 8. **publish** — запусти `publisher`.
 8b. **proofread** — запусти `proofreader` (имя: proofreader). Он вычитывает посты прошлых запусков прямо в базе (`posts edit`) и добавляет уроки через `lessons add`. Уроки и посты на ручную проверку (`review`) — в итоги и digest.
-9. **cleanup** — `NR notion cleanup` (без --yes; если отказ из-за лимита — запиши в итоги, человек решит).
+9. **cleanup** — `NR notion cleanup` (без --yes; если отказ из-за лимита — запиши в итоги, человек решит). В ответе: `expired` — found/draft, не взятые в работу за 48 ч (→ rejected), `stuck` — застрявшие в работе (→ review), `skipped` — карточки, которые кто-то менял во время чистки, `errors` — не обработанные (id + ошибка; перенеси в итоги).
 10. **digest** — запиши файл `/tmp/nr-digest-extra.txt` (по строке): сайты, которые не открылись; новые игроки от data-desk; эскалации главреда (`escalate`); при weekly — «Предложения по правилам: …» по одному на строку; режим публикации («hold: публикация выключена», если publish=false). Затем `NR notion digest --extra-file /tmp/nr-digest-extra.txt` (если NOTION_DIGEST_PAGE_ID не задан — пропусти и скажи об этом).
 11. **heartbeat** (только полный запуск, последней командой перед «Итогами», даже если этапы падали) — `NR heartbeat`.
 

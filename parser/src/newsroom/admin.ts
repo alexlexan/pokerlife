@@ -80,8 +80,10 @@ export async function setupNotion(http: NotionHttp, dbId: string): Promise<{ cha
 }
 
 const FINISHED: Status[] = ["published", "rejected"];
+/** Not taken into work: untouched for `stuckHours` → rejected (the news is stale by then). */
+const NOT_STARTED: Status[] = ["draft", "found"];
 /** Work in progress: never archived; untouched for `stuckHours` → sent to review. `ready` (hold mode) and `review` are excluded. */
-const IN_PROGRESS: Status[] = ["draft", "found", "assigned", "written", "illustrated", "approved", "translated"];
+const IN_PROGRESS: Status[] = ["assigned", "written", "illustrated", "approved", "translated"];
 
 export function selectForCleanup(cards: Card[], now: Date, opts: { retentionDays: number; reviewTimeoutHours: number; stuckHours: number }) {
   const retentionCut = now.getTime() - opts.retentionDays * 86400_000;
@@ -89,6 +91,7 @@ export function selectForCleanup(cards: Card[], now: Date, opts: { retentionDays
   const stuckCut = now.getTime() - opts.stuckHours * 3600_000;
   const timeoutReview: string[] = [];
   const archive: string[] = [];
+  const expired: string[] = [];
   const stuck: string[] = [];
   for (const c of cards) {
     const edited = Date.parse(c.lastEditedAt);
@@ -96,11 +99,13 @@ export function selectForCleanup(cards: Card[], now: Date, opts: { retentionDays
       if (edited < reviewCut) timeoutReview.push(c.id);
     } else if (FINISHED.includes(c.status)) {
       if (edited < retentionCut) archive.push(c.id);
+    } else if (NOT_STARTED.includes(c.status) && edited <= stuckCut) {
+      expired.push(c.id);
     } else if (IN_PROGRESS.includes(c.status) && edited <= stuckCut) {
       stuck.push(c.id);
     }
   }
-  return { timeoutReview, archive, stuck };
+  return { timeoutReview, archive, expired, stuck };
 }
 
 export async function cleanupNotion(
@@ -132,12 +137,15 @@ export async function cleanupNotion(
   };
   if (!opts.dryRun) {
     for (const id of plan.timeoutReview) await safely(id, () => repo.update(id, { status: "rejected", reviewReason: "нет решения" }, "cleanup", "review истёк"));
-    // updateInternal still runs nextStatus (every IN_PROGRESS status may go → review); it only skips agent key validation
+    for (const id of plan.expired) {
+      await safely(id, () => repo.updateInternal(id, { status: "rejected", reviewReason: `устарела: не взяли в работу за ${opts.stuckHours} ч` }, "cleanup", "устарела"));
+    }
+    // updateInternal still runs nextStatus (found/draft may go → rejected, every IN_PROGRESS status → review); it only skips agent key validation
     // (reviewReason is agent-settable anyway) and the lock check — a card untouched for stuckHours has no live lock.
     for (const id of plan.stuck) {
       await safely(id, (c) => repo.updateInternal(id, { status: "review", reviewReason: `застряла в ${c.status} больше ${opts.stuckHours} ч` }, "cleanup", "застряла"));
     }
     for (const id of plan.archive) await safely(id, () => repo.archive(id));
   }
-  return { dryRun: opts.dryRun, timedOutReview: plan.timeoutReview.length, stuck: plan.stuck.length, archived: plan.archive.length, skipped, errors };
+  return { dryRun: opts.dryRun, timedOutReview: plan.timeoutReview.length, expired: plan.expired.length, stuck: plan.stuck.length, archived: plan.archive.length, skipped, errors };
 }
