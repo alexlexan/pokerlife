@@ -3,7 +3,7 @@ import {
   rankByEarnings, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, normalizeChannelUrl, playerChannelUrl, twitchParents, embedSrc, liveDuration,
   nextFestival, countdownParts, earningsByYear, finalTables, bestResult,
   groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
-  postTitleAndExcerpt, postHeadline, sourceHost, postText, postSourceName, isNavActive, localName,
+  postTitleAndExcerpt, postHeadline, postText, postSourceName, isNavActive, localName,
 } from "./derive";
 import type { Player, Stream, Festival, PlayerResult, TournamentEvent } from "@/types/api";
 
@@ -297,13 +297,6 @@ describe("postHeadline", () => {
   });
   it("derives title from the first line for TG posts", () => {
     expect(postHeadline({ text: "Заголовок\nТело поста" }, "ru")).toEqual({ title: "Заголовок", excerpt: "Тело поста", body: "Тело поста" });
-  });
-});
-
-describe("sourceHost", () => {
-  it("shows a bare host", () => {
-    expect(sourceHost("https://www.cardplayer.com/poker-news/1")).toBe("cardplayer.com");
-    expect(sourceHost("not a url")).toBe("not a url");
   });
 });
 

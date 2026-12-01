@@ -368,14 +368,6 @@ export function postHeadline(
   return { title, excerpt, body: first === -1 ? "" : lines.slice(first + 1).join("\n").trim() };
 }
 
-export function sourceHost(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
-
 // ── navigation ───────────────────────────────────────────
 export function isNavActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
