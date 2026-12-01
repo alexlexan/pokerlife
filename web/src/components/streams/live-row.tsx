@@ -1,20 +1,22 @@
 "use client";
 
 import Image from "next/image";
-import { useLocale } from "next-intl";
+import { useFormatter, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Stream } from "@/types/api";
-import { PLATFORM_NAME, formatCount, localName, slugGradient, streamUrl } from "@/lib/derive";
+import { PLATFORM_NAME, localName, slugGradient, streamUrl } from "@/lib/derive";
+import { formatNumber } from "@/lib/format";
 
 /** «Ещё в эфире» row: thumbnail, title, «who · viewers · platform». */
 export function LiveRow({ stream }: { stream: Stream }) {
   const locale = useLocale();
+  const format = useFormatter();
   const who = stream.festival
     ? localName(stream.festival, locale)
     : stream.player
       ? localName(stream.player, locale)
       : stream.channelName;
-  const meta = [who, stream.viewerCount != null && formatCount(stream.viewerCount, locale), PLATFORM_NAME[stream.platform]]
+  const meta = [who, stream.viewerCount != null && formatNumber(format, stream.viewerCount), PLATFORM_NAME[stream.platform]]
     .filter(Boolean)
     .join(" · ");
 

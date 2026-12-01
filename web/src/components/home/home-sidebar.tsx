@@ -8,7 +8,7 @@ import { useStreams } from "@/hooks/use-streams";
 import { Tile } from "@/components/ui/tile";
 import { PlayerRow } from "@/components/players/player-row";
 import { EventRow } from "@/components/events/event-row";
-import { livePlayerSlugs } from "@/lib/derive";
+import { livePlayerSlugs, localName } from "@/lib/derive";
 
 export function HomeSidebar() {
   const t = useTranslations("home");
@@ -24,7 +24,6 @@ export function HomeSidebar() {
     .sort((a, b) => Date.parse(a.startDate!) - Date.parse(b.startDate!))
     .slice(0, 3);
   const followed = (subs ?? []).filter((s) => s.player).slice(0, 5);
-  const byName = (p: { nameEn: string; nameRu: string | null }) => (locale === "ru" && p.nameRu) || p.nameEn;
 
   return (
     <>
@@ -38,7 +37,7 @@ export function HomeSidebar() {
               <PlayerRow
                 key={id}
                 slug={player!.slug}
-                name={byName(player!)}
+                name={localName(player!, locale)}
                 photoUrl={player!.photoUrl}
                 live={live.has(player!.slug)}
                 meta={live.has(player!.slug) ? tp("nowLive") : undefined}

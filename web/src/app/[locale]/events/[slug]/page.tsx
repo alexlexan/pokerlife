@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { FestivalDetail } from "@/types/api";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ApiError, apiFetchWithError } from "@/lib/api";
-import { formatDateRange, formatMoney } from "@/lib/derive";
+import { formatDateRange, formatMoney } from "@/lib/format";
 import { OG_LOCALE, SITE_NAME, absoluteUrl, alternates, metaDescription, type Locale } from "@/lib/seo";
 import { breadcrumbList, localName, revalidate } from "@/lib/server-data";
 import { FestivalView } from "./festival-view";

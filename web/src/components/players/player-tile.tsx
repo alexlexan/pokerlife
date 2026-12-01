@@ -2,7 +2,8 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import type { Player } from "@/types/api";
 import { GlassPill } from "@/components/ui/glass-pill";
-import { formatMoney, slugGradient } from "@/lib/derive";
+import { localName, slugGradient } from "@/lib/derive";
+import { formatMoney } from "@/lib/format";
 import { SubscribeButton } from "./subscribe-button";
 
 export function PlayerTile({
@@ -18,7 +19,7 @@ export function PlayerTile({
   locale: string;
   liveLabel: string;
 }) {
-  const name = (locale === "ru" && player.nameRu) || player.nameEn;
+  const name = localName(player, locale);
   return (
     <Link
       href={`/players/${player.slug}`}

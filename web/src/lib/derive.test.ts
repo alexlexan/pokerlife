@@ -3,7 +3,7 @@ import {
   rankByEarnings, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, normalizeChannelUrl, playerChannelUrl, twitchParents, embedSrc, liveDuration,
   nextFestival, countdownParts, earningsByYear, finalTables, bestResult,
   groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
-  postTitleAndExcerpt, postHeadline, sourceHost, postText, postSourceName, formatMoney, formatCount, formatDateRange, isNavActive, relativeTime,
+  postTitleAndExcerpt, postHeadline, sourceHost, postText, postSourceName, isNavActive, localName,
 } from "./derive";
 import type { Player, Stream, Festival, PlayerResult, TournamentEvent } from "@/types/api";
 
@@ -221,19 +221,6 @@ describe("postTitleAndExcerpt", () => {
   });
 });
 
-describe("format", () => {
-  it("formatMoney compact", () => expect(formatMoney(3214800, "USD", "en", true)).toBe("$3.2M"));
-  it("formatMoney compact drops a trailing .0 (same output on server and browser)", () =>
-    expect(formatMoney(640000, "USD", "ru", true)).toBe("$640K"));
-  it("formatMoney compact ignores ru locale to match the design", () => expect(formatMoney(3214800, "USD", "ru", true)).toBe("$3.2M"));
-  it("formatMoney full ru uses thin spaces and a leading sign", () => expect(formatMoney(1342000, "USD", "ru")).toBe("$1\u202F342\u202F000"));
-  it("formatMoney full", () => expect(formatMoney(1342000, "USD", "en")).toBe("$1,342,000"));
-  it("formatCount", () => expect(formatCount(2418, "en")).toBe("2,418"));
-  it("formatDateRange same month en", () => expect(formatDateRange("2026-12-04", "2026-12-14", "en")).toBe("Dec 4–14"));
-  it("formatDateRange same month ru", () => expect(formatDateRange("2026-12-04", "2026-12-14", "ru")).toBe("4–14 дек"));
-  it("formatDateRange across months", () => expect(formatDateRange("2026-11-25", "2026-12-05", "en")).toBe("Nov 25 – Dec 5"));
-});
-
 describe("isNavActive", () => {
   it("home matches only the root", () => {
     expect(isNavActive("/", "/")).toBe(true);
@@ -242,14 +229,15 @@ describe("isNavActive", () => {
   it("sections match nested paths", () => expect(isNavActive("/players/vetrov", "/players")).toBe(true));
 });
 
-describe("relativeTime", () => {
-  const now = Date.parse("2026-11-30T12:00:00Z");
-  it("ru", () => {
-    expect(relativeTime("2026-11-30T11:45:00Z", now, "ru")).toBe("15 мин");
-    expect(relativeTime("2026-11-30T09:00:00Z", now, "ru")).toBe("3 ч");
-    expect(relativeTime("2026-11-28T12:00:00Z", now, "ru")).toBe("2 д");
+describe("localName", () => {
+  const p = { nameEn: "Ivan Petrov", nameRu: "Иван Петров" };
+  it("Russian name on ru", () => expect(localName(p, "ru")).toBe("Иван Петров"));
+  it("English name on en", () => expect(localName(p, "en")).toBe("Ivan Petrov"));
+  it("falls back to English without a Russian name (null, missing or empty)", () => {
+    expect(localName({ nameEn: "A", nameRu: null }, "ru")).toBe("A");
+    expect(localName({ nameEn: "A" }, "ru")).toBe("A");
+    expect(localName({ nameEn: "A", nameRu: "" }, "ru")).toBe("A");
   });
-  it("en", () => expect(relativeTime("2026-11-30T09:00:00Z", now, "en")).toBe("3h"));
 });
 
 describe("postText", () => {

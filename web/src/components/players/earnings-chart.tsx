@@ -1,4 +1,4 @@
-import { formatMoney } from "@/lib/derive";
+import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const MAX_BAR = 138;

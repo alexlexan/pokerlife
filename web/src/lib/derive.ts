@@ -1,4 +1,5 @@
 import type { Festival, Player, PlayerResult, Post, Stream } from "@/types/api";
+import { intlLocale } from "@/lib/format";
 
 /** Text fields of a full post (`text`) or of a list summary (`excerpt`). */
 type PostTexts = {
@@ -12,11 +13,10 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-const lang = (locale: string) => (locale === "ru" ? "ru-RU" : "en-US");
 const ts = (d: string | null) => (d ? Date.parse(d) : NaN);
 
 /** Name in the page language: Russian when there is one, else English. */
-export function localName(p: { nameEn: string; nameRu: string | null }, locale: string): string {
+export function localName(p: { nameEn: string; nameRu?: string | null }, locale: string): string {
   return (locale === "ru" && p.nameRu) || p.nameEn;
 }
 
@@ -156,7 +156,7 @@ export function groupFestivalsByMonth(festivals: Festival[], locale: string): Mo
     if (!groups.has(key)) {
       let label = "—";
       if (d) {
-        label = new Intl.DateTimeFormat(lang(locale), { month: "long", year: "numeric", timeZone: "UTC" })
+        label = new Intl.DateTimeFormat(intlLocale(locale), { month: "long", year: "numeric", timeZone: "UTC" })
           .format(d)
           .replace(/\s?г\.$/, "");
         label = label[0].toUpperCase() + label.slice(1);
@@ -326,7 +326,7 @@ export function postText(post: PostTexts, locale: string): string | null {
 
 /** Who the post is from: the player (Russian name on ru), else the media source, else the site. */
 export function postSourceName(post: Pick<Post, "player" | "mediaSource">, locale: string): string {
-  if (post.player) return (locale === "ru" && post.player.nameRu) || post.player.nameEn;
+  if (post.player) return localName(post.player, locale);
   return post.mediaSource?.name ?? "PokerLife";
 }
 
@@ -374,51 +374,6 @@ export function sourceHost(url: string): string {
   } catch {
     return url;
   }
-}
-
-// ── formatting ───────────────────────────────────────────
-export function formatMoney(amount: number, currency = "USD", locale = "ru", compact = false): string {
-  // Design keeps the currency sign in front in every locale: "$3.2M", "$1 342 000" (ru) / "$1,342,000" (en).
-  const formatted = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    notation: compact ? "compact" : "standard",
-    // Explicit minimum: Node's ICU otherwise pads compact to "$640.0K" while browsers print "$640K",
-    // which breaks hydration of server-rendered pages.
-    minimumFractionDigits: 0,
-    maximumFractionDigits: compact ? 1 : 0,
-  }).format(amount);
-  return locale === "ru" && !compact ? formatted.replace(/,/g, "\u202F") : formatted;
-}
-
-export function formatCount(n: number, locale = "ru"): string {
-  return new Intl.NumberFormat(lang(locale)).format(n);
-}
-
-export function formatDateRange(start: string | null, end: string | null, locale: string): string {
-  if (!start) return "";
-  const s = new Date(start);
-  const dayMonth = (d: Date) =>
-    new Intl.DateTimeFormat(lang(locale), { day: "numeric", month: "short", timeZone: "UTC" }).format(d).replace(".", "");
-  if (!end) return dayMonth(s);
-  const e = new Date(end);
-  if (s.getUTCMonth() === e.getUTCMonth() && s.getUTCFullYear() === e.getUTCFullYear()) {
-    const month = new Intl.DateTimeFormat(lang(locale), { month: "short", timeZone: "UTC" }).format(s).replace(".", "");
-    return locale === "ru"
-      ? `${s.getUTCDate()}–${e.getUTCDate()} ${month}`
-      : `${month} ${s.getUTCDate()}–${e.getUTCDate()}`;
-  }
-  return `${dayMonth(s)} – ${dayMonth(e)}`;
-}
-
-export function relativeTime(date: string, now: number, locale: string): string {
-  const m = Math.max(0, Math.floor((now - Date.parse(date)) / MINUTE));
-  const ru = locale === "ru";
-  if (m < 60) return ru ? `${m} мин` : `${m}m`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return ru ? `${h} ч` : `${h}h`;
-  const d = Math.floor(h / 24);
-  return ru ? `${d} д` : `${d}d`;
 }
 
 // ── navigation ───────────────────────────────────────────

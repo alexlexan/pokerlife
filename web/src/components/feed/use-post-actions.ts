@@ -1,17 +1,19 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useSession, signIn } from "next-auth/react";
 import type { AnyPost } from "@/types/api";
 import { useLike } from "@/hooks/use-like";
 import { useNow } from "@/hooks/use-now";
 import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
-import { isVideoUrl, postSourceName, postHeadline, postText, relativeTime } from "@/lib/derive";
+import { isVideoUrl, postSourceName, postHeadline, postText } from "@/lib/derive";
+import { formatRelative } from "@/lib/format";
 
 /** Everything a feed card needs: source, texts, category, like/subscribe handlers. */
 export function usePostActions(post: AnyPost) {
   const t = useTranslations("feed");
   const locale = useLocale();
+  const format = useFormatter();
   const now = useNow();
   const { data: session } = useSession();
   const like = useLike(post.id);
@@ -49,7 +51,7 @@ export function usePostActions(post: AnyPost) {
     /** First still image of the post: the poster of a video preview, so the video itself loads only on play. */
     poster: post.mediaUrls.find((u) => !isVideoUrl(u)),
     category: t(`categories.${post.category}` as "categories.EVENTS"),
-    time: now === null ? "" : relativeTime(post.createdAt, now, locale),
+    time: now === null ? "" : formatRelative(format, post.createdAt, now),
     canSubscribe: Boolean(playerId || mediaId),
     subscribed: Boolean(sub),
     toggleSub: withAuth(() => {

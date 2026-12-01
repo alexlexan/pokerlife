@@ -1,15 +1,14 @@
+import { useFormatter } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Festival } from "@/types/api";
+import { localName } from "@/lib/derive";
+import { formatMonthShort } from "@/lib/format";
 
 export function EventRow({ festival, locale }: { festival: Festival; locale: string }) {
-  const name = (locale === "ru" && festival.nameRu) || festival.nameEn;
+  const format = useFormatter();
+  const name = localName(festival, locale);
   const date = festival.startDate ? new Date(festival.startDate) : null;
-  const month = date
-    ? new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-US", { month: "short", timeZone: "UTC" })
-        .format(date)
-        .replace(".", "")
-        .toUpperCase()
-    : "—";
+  const month = date ? formatMonthShort(format, date) : "—";
 
   return (
     <Link href={`/events/${festival.slug}`} className="flex items-center gap-3 hover:opacity-80">

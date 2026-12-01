@@ -1,13 +1,14 @@
 "use client";
 
 import { useRef } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { Heart, MessageCircle } from "lucide-react";
 import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { useAccessToken, useComments } from "@/hooks/use-comments";
+import { formatDate } from "@/lib/format";
 import { postDetailQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { MarkdownText } from "./markdown-text";
@@ -29,18 +30,13 @@ export function PostPageView({ post: initial }: { post: Post }) {
 
   const a = usePostActions(post);
   const t = useTranslations("comments");
-  const locale = useLocale();
+  const format = useFormatter();
   const comments = useComments(post.id);
   const input = useRef<CommentInputHandle>(null);
 
   const body = a.body;
   const total = comments.data?.pages[0]?.total ?? post.commentsCount ?? 0;
-  const date = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-US", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(post.createdAt));
+  const date = formatDate(format, post.createdAt);
 
   const source = (
     <>

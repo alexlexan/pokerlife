@@ -1,22 +1,19 @@
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Festival } from "@/types/api";
 import { Tile } from "@/components/ui/tile";
 import { GlassPill } from "@/components/ui/glass-pill";
-import { festivalMinBuyIn, formatDateRange, formatMoney, slugGradient } from "@/lib/derive";
+import { festivalMinBuyIn, localName, slugGradient } from "@/lib/derive";
+import { formatDateRange, formatMoney, formatMonthShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function EventTile({ festival, locale }: { festival: Festival; locale: string }) {
   const t = useTranslations("events");
-  const name = (locale === "ru" && festival.nameRu) || festival.nameEn;
+  const format = useFormatter();
+  const name = localName(festival, locale);
   const start = festival.startDate ? new Date(festival.startDate) : null;
-  const month = start
-    ? new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-US", { month: "short", timeZone: "UTC" })
-        .format(start)
-        .replace(".", "")
-        .toUpperCase()
-    : "";
+  const month = start ? formatMonthShort(format, start) : "";
   const buyIn = festivalMinBuyIn(festival);
   const meta: [string, string][] = [
     [t("buyIn"), buyIn ? formatMoney(buyIn.amount, buyIn.currency, locale, buyIn.amount >= 10000) : "—"],

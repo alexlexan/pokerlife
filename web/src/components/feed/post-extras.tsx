@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
+import { localName } from "@/lib/derive";
 
 /** Mentioned players and photo credit under a post body (source links stay in the DB, not shown). Renders nothing for plain TG posts. */
 export function PostExtras({ post }: { post: Post }) {
@@ -24,7 +25,7 @@ export function PostExtras({ post }: { post: Post }) {
               className="flex items-center gap-1.5 rounded-full bg-surface-2 py-1 pr-3 pl-1 font-semibold transition-colors hover:text-brand"
             >
               <Avatar src={p.photoUrl} name={p.nameEn} className="size-6" />
-              {(locale === "ru" && p.nameRu) || p.nameEn}
+              {localName(p, locale)}
             </Link>
           ))}
         </div>

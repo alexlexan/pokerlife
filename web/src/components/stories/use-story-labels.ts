@@ -1,19 +1,22 @@
 "use client";
 
 import { useCallback } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useNow } from "@/hooks/use-now";
+import { localName } from "@/lib/derive";
+import { formatDate } from "@/lib/format";
 import { storyDay, type StoryGroup } from "@/lib/stories";
 
 /** Display name and day label ("сегодня", "вчера", "28 ноя") for a story group. */
 export function useStoryLabels() {
   const t = useTranslations("stories");
   const locale = useLocale();
+  const format = useFormatter();
   const now = useNow();
 
   const nameOf = useCallback(
     (group: StoryGroup) =>
-      group.player ? (locale === "ru" && group.player.nameRu) || group.player.nameEn : `@${group.source}`,
+      group.player ? localName(group.player, locale) : `@${group.source}`,
     [locale],
   );
 
@@ -23,11 +26,10 @@ export function useStoryLabels() {
       const { kind, date } = storyDay(group.day, now);
       if (kind === "today") return t("today");
       if (kind === "yesterday") return t("yesterday");
-      return new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-US", { day: "numeric", month: "short", timeZone: "UTC" })
-        .format(date)
-        .replace(".", "");
+      // Story days are calendar keys (00:00 UTC), so the label is the UTC day.
+      return formatDate(format, date, { day: "numeric", month: "short", timeZone: "UTC" }).replace(".", "");
     },
-    [now, locale, t],
+    [now, format, t],
   );
 
   const countOf = useCallback((group: StoryGroup) => t("count", { count: group.stories.length }), [t]);

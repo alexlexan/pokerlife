@@ -2,7 +2,7 @@
 import { pill } from "@/components/ui/pill";
 
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useNow } from "@/hooks/use-now";
 import { cn } from "@/lib/utils";
@@ -10,18 +10,20 @@ import type { Festival } from "@/types/api";
 import { Tile } from "@/components/ui/tile";
 import { LiveBadge } from "@/components/ui/live-badge";
 import { GlassPill } from "@/components/ui/glass-pill";
-import { festivalDayProgress, festivalMinBuyIn, formatCount, formatDateRange, formatMoney, slugGradient } from "@/lib/derive";
+import { festivalDayProgress, festivalMinBuyIn, localName, slugGradient } from "@/lib/derive";
+import { formatDateRange, formatMoney, formatNumber } from "@/lib/format";
 
 export function FeaturedFestival({ festival, locale }: { festival: Festival; locale: string }) {
   const t = useTranslations("events");
-  const name = (locale === "ru" && festival.nameRu) || festival.nameEn;
+  const format = useFormatter();
+  const name = localName(festival, locale);
   const now = useNow();
   const progress = now !== null ? festivalDayProgress(festival, now) : null;
   const buyIn = festivalMinBuyIn(festival);
   const hasLiveStats = festival.entries != null || festival.prizePool != null || festival.playersLeft != null;
   const stats: [string, string, boolean][] = hasLiveStats
     ? [
-        [t("entries"), festival.entries != null ? formatCount(festival.entries, locale) : "—", false],
+        [t("entries"), festival.entries != null ? formatNumber(format, festival.entries) : "—", false],
         [t("prizePool"), festival.prizePool != null ? formatMoney(festival.prizePool, "USD", locale, true) : "—", true],
         [t("playersLeft"), festival.playersLeft != null ? String(festival.playersLeft) : "—", false],
       ]

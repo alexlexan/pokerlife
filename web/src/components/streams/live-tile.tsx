@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import { Play } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Stream } from "@/types/api";
 import { LiveBadge } from "@/components/ui/live-badge";
 import { GlassPill } from "@/components/ui/glass-pill";
 import { Avatar } from "@/components/ui/avatar";
-import { PLATFORM_NAME, formatCount, slugGradient, streamUrl } from "@/lib/derive";
+import { PLATFORM_NAME, localName, slugGradient, streamUrl } from "@/lib/derive";
+import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function LiveTile({
@@ -22,10 +23,9 @@ export function LiveTile({
 }) {
   const t = useTranslations("streams");
   const locale = useLocale();
+  const format = useFormatter();
   const lg = size === "lg";
-  const name = stream.player
-    ? (locale === "ru" && stream.player.nameRu) || stream.player.nameEn
-    : stream.channelName;
+  const name = stream.player ? localName(stream.player, locale) : stream.channelName;
 
   return (
     <Link
@@ -54,7 +54,7 @@ export function LiveTile({
         <LiveBadge />
         {stream.viewerCount != null && (
           <GlassPill className="px-2.5 py-1 text-[11px]">
-            {formatCount(stream.viewerCount, locale)}
+            {formatNumber(format, stream.viewerCount)}
             {lg && <span className="hidden sm:inline"> {t("watching")}</span>}
           </GlassPill>
         )}

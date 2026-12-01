@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Spade, Volume2, VolumeX, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { formatDate } from "@/lib/format";
 import type { StoryGroup } from "@/lib/stories";
 import { cn } from "@/lib/utils";
 import { segmentedRing } from "./story-group-bubble";
@@ -31,6 +32,7 @@ export function StoryViewer({
   onClose: () => void;
 }) {
   const t = useTranslations("stories");
+  const format = useFormatter();
   const { nameOf, dayOf } = useStoryLabels();
   const [pos, setPos] = useState({ g: startGroup, s: 0 });
   const [progress, setProgress] = useState({ time: 0, duration: groups[startGroup]?.stories[0]?.duration ?? 0 });
@@ -104,7 +106,7 @@ export function StoryViewer({
 
   const ratio = progress.duration > 0 ? Math.min(1, progress.time / progress.duration) : 0;
   const name = nameOf(group);
-  const time = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(new Date(story.date));
+  const time = formatDate(format, story.date, { hour: "2-digit", minute: "2-digit" });
   const prevGroup = groups[pos.g - 1];
   const nextGroup = groups[pos.g + 1];
 

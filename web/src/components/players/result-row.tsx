@@ -1,17 +1,12 @@
+import { useFormatter } from "next-intl";
 import type { PlayerResult } from "@/types/api";
-import { formatMoney } from "@/lib/derive";
+import { formatDate, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function ResultRow({ result, locale }: { result: PlayerResult; locale: string }) {
+  const format = useFormatter();
   const date = result.date
-    ? new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-US", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        timeZone: "UTC",
-      })
-        .format(new Date(result.date))
-        .replace(" г.", "")
+    ? formatDate(format, result.date, { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }).replace(" г.", "")
     : "—";
   const top = result.position != null && result.position <= 3;
   const place = (

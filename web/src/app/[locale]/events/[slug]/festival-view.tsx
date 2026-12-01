@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { FestivalDetail, FestivalEvent, FestivalResult } from "@/types/api";
@@ -17,9 +17,9 @@ import { PostCard } from "@/components/feed/post-card";
 import { PostModal } from "@/components/feed/post-modal";
 import { useEventResults } from "@/hooks/use-festivals";
 import {
-  eventBaseName, eventFlight, formatCount, formatDateRange, formatEventTime, formatMoney, groupEventsByDay, groupResultsByEvent, mainEventIds,
-  slugGradient, utcOffsetLabel,
+  eventBaseName, eventFlight, formatEventTime, groupEventsByDay, groupResultsByEvent, localName, mainEventIds, slugGradient, utcOffsetLabel,
 } from "@/lib/derive";
+import { type Formatter, formatDate, formatDateRange, formatMoney, formatNumber } from "@/lib/format";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -29,21 +29,20 @@ type Filter = "all" | "main" | string; // string = a game type
 const COLLAPSED_DAYS = 4;
 const COLLAPSE_FROM = 20;
 
-const pick = (o: { nameEn: string; nameRu: string | null }, locale: string) => (locale === "ru" && o.nameRu) || o.nameEn;
 /** Tournament name for display: without the day/flight tail that sources glue to it. */
-const eventName = (e: FestivalEvent, locale: string) => eventBaseName(pick(e, locale));
-const intlLocale = (locale: string) => (locale === "ru" ? "ru-RU" : "en-US");
+const eventName = (e: FestivalEvent, locale: string) => eventBaseName(localName(e, locale));
 
 export function FestivalView({ festival }: { festival: FestivalDetail }) {
   const t = useTranslations("events");
   const locale = useLocale();
+  const format = useFormatter();
   const tz = festival.timezone ?? "UTC";
   const hasResults = festival.results.length > 0;
   const hasNews = festival.posts.length > 0;
   const [tab, setTab] = useState<Tab>(festival.status === "FINISHED" && hasResults ? "results" : "schedule");
   const [openPost, setOpenPost] = useState<number | null>(null);
 
-  const name = pick(festival, locale);
+  const name = localName(festival, locale);
   const currency = festival.guaranteeCurrency ?? festival.events.find((e) => e.currency)?.currency ?? "USD";
   const place = [festival.venue, festival.location, festival.country].filter(Boolean).join(" · ");
   // A highlight only means something while it picks out a minority of the schedule.
@@ -62,7 +61,7 @@ export function FestivalView({ festival }: { festival: FestivalDetail }) {
       [t("guarantee"), festival.guarantee != null ? formatMoney(festival.guarantee, currency, locale, true) : "", true],
       [t("tournaments"), festival.events.length ? String(festival.events.length) : "", false],
       [t("buyIns"), buyInRange, false],
-      [t("entries"), festival.entries != null ? formatCount(festival.entries, locale) : "", false],
+      [t("entries"), festival.entries != null ? formatNumber(format, festival.entries) : "", false],
       [t("prizePool"), festival.prizePool != null ? formatMoney(festival.prizePool, "USD", locale, true) : "", true],
     ] as [string, string, boolean][]
   ).filter(([, value]) => value);
@@ -188,20 +187,20 @@ export function FestivalView({ festival }: { festival: FestivalDetail }) {
   );
 }
 
-function dayLabel(key: string, locale: string): string {
-  return new Intl.DateTimeFormat(intlLocale(locale), { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" })
-    .format(new Date(`${key}T00:00:00Z`));
+function dayLabel(format: Formatter, key: string): string {
+  return formatDate(format, `${key}T00:00:00Z`, { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" });
 }
 
-function shortDate(iso: string | null, tz: string, locale: string): string {
-  if (!iso) return "";
-  return new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", timeZone: tz }).format(new Date(iso));
+/** "4 дек" of an event start in the venue's zone. */
+function shortDate(format: Formatter, iso: string | null, tz: string): string {
+  return iso ? formatDate(format, iso, { day: "numeric", month: "short", timeZone: tz }) : "";
 }
 
 function Schedule({
   events, upcoming, mainIds, currency, locale, tz,
 }: { events: FestivalEvent[]; upcoming: boolean; mainIds: Set<string>; currency: string; locale: string; tz: string }) {
   const t = useTranslations("events");
+  const format = useFormatter();
   const [filter, setFilter] = useState<Filter>("all");
   const [expanded, setExpanded] = useState(false);
   if (events.length === 0) return <p className="py-16 text-center text-muted-foreground">{t(upcoming ? "noSchedule" : "noScheduleYet")}</p>;
@@ -224,7 +223,7 @@ function Schedule({
       {(collapsed ? days.slice(0, COLLAPSED_DAYS) : days).map((day) => (
         <section key={day.key || "tbd"}>
           <div className="mb-3 mt-7 flex items-baseline gap-3.5 after:h-px after:flex-1 after:bg-ink/9">
-            <h2 className="text-lg first-letter:uppercase md:text-xl">{day.key ? dayLabel(day.key, locale) : t("dateTbd")}</h2>
+            <h2 className="text-lg first-letter:uppercase md:text-xl">{day.key ? dayLabel(format, day.key) : t("dateTbd")}</h2>
             <span className="eyebrow">{t("eventsCount", { count: day.items.length })}</span>
           </div>
           <ul className="flex flex-col gap-2">
@@ -314,6 +313,7 @@ function TournamentRow({
 /** Sidebar list: one line per distinct main event (flights collapsed into a date range). */
 function MainEvents({ events, currency, locale, tz }: { events: FestivalEvent[]; currency: string; locale: string; tz: string }) {
   const t = useTranslations("events");
+  const format = useFormatter();
   const byName = new Map<string, FestivalEvent[]>();
   for (const e of events) {
     const key = eventBaseName(e.nameEn).replace(/\s*\d+-max$/i, "");
@@ -330,13 +330,13 @@ function MainEvents({ events, currency, locale, tz }: { events: FestivalEvent[];
           const first = flights[0];
           const last = flights[flights.length - 1];
           const cur = first.currency ?? currency;
-          const from = shortDate(first.startDate, tz, locale);
-          const to = shortDate(last.startDate, tz, locale);
+          const from = shortDate(format, first.startDate, tz);
+          const to = shortDate(format, last.startDate, tz);
           const gtd = flights.find((f) => f.guarantee != null)?.guarantee;
           return (
             <li key={first.id} className="flex items-baseline justify-between gap-3">
               <div className="min-w-0">
-                <div className="truncate text-sm font-semibold">{eventBaseName(pick(first, locale)).replace(/\s*\d+-max$/i, "")}</div>
+                <div className="truncate text-sm font-semibold">{eventBaseName(localName(first, locale)).replace(/\s*\d+-max$/i, "")}</div>
                 <div className="mt-0.5 text-xs text-muted-foreground">{from === to ? from : `${from} – ${to}`}</div>
               </div>
               <div className="shrink-0 text-right">
@@ -369,6 +369,7 @@ function ResultCard({
 }: { festivalSlug: string; event: FestivalEvent; items: FestivalResult[]; locale: string; tz: string }) {
   const t = useTranslations("events");
   const tp = useTranslations("players");
+  const format = useFormatter();
   const cur = event.currency ?? "USD";
   // `items` is the event's top 20; «Show all» loads the full table page by page
   const [expanded, setExpanded] = useState(false);
@@ -377,7 +378,7 @@ function ResultCard({
   const full = useEventResults(festivalSlug, event.slug, fetchAll);
   const rows = fetchAll && full.data ? full.data.pages.flat() : items;
   const more = "w-full cursor-pointer border-t border-ink/7 py-3.5 text-center text-[13px] font-semibold text-brand disabled:opacity-60";
-  const eyebrow = [shortDate(event.startDate, tz, locale), event.gameType, event.buyIn != null && formatMoney(event.buyIn, cur, locale, event.buyIn >= 10000)]
+  const eyebrow = [shortDate(format, event.startDate, tz), event.gameType, event.buyIn != null && formatMoney(event.buyIn, cur, locale, event.buyIn >= 10000)]
     .filter(Boolean)
     .join(" · ");
 
@@ -410,10 +411,10 @@ function ResultCard({
                 >
                   {r.position ?? "—"}
                 </span>
-                <Avatar src={r.player.photoUrl} name={pick(r.player, locale)} className="size-9 ring-2 ring-brand ring-offset-2 ring-offset-surface" />
+                <Avatar src={r.player.photoUrl} name={localName(r.player, locale)} className="size-9 ring-2 ring-brand ring-offset-2 ring-offset-surface" />
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">
                   {r.player.flagEmoji && <span className="mr-1.5">{r.player.flagEmoji}</span>}
-                  {pick(r.player, locale)}
+                  {localName(r.player, locale)}
                 </span>
                 <b className="num text-sm md:text-[15px]">
                   {r.prize != null ? formatMoney(r.prize, r.currency ?? cur, locale) : "—"}

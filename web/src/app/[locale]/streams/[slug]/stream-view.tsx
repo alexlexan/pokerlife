@@ -17,9 +17,8 @@ import { SubscribeButton } from "@/components/players/subscribe-button";
 import { LiveRow } from "@/components/streams/live-row";
 import { StreamEmbed } from "@/components/streams/stream-embed";
 import { useNow } from "@/hooks/use-now";
-import {
-  PLATFORM_NAME, formatDateRange, formatMoney, liveDuration, localName, platformLabel, platformUrl, slugGradient,
-} from "@/lib/derive";
+import { PLATFORM_NAME, liveDuration, localName, platformLabel, platformUrl, slugGradient } from "@/lib/derive";
+import { formatDateRange, formatMoney } from "@/lib/format";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 

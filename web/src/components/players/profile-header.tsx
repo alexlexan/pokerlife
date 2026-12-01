@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { PlayerDetail } from "@/types/api";
 import { LiveBadge } from "@/components/ui/live-badge";
 import { segmentedRing } from "@/components/stories/story-group-bubble";
-import { formatMoney, playerChannelUrl, slugGradient, streamUrl } from "@/lib/derive";
+import { localName, playerChannelUrl, slugGradient, streamUrl } from "@/lib/derive";
+import { formatMoney, formatNumber } from "@/lib/format";
 import { SubscribeButton } from "./subscribe-button";
 import { pill } from "@/components/ui/pill";
 
@@ -28,7 +29,8 @@ export function ProfileHeader({
 }) {
   const t = useTranslations("players");
   const locale = useLocale();
-  const name = (locale === "ru" && player.nameRu) || player.nameEn;
+  const format = useFormatter();
+  const name = localName(player, locale);
   const bio = (locale === "ru" && player.bioRu) || player.bio;
   const live = player.streams.find((s) => s.isLive);
   const place = [player.country, player.city].filter(Boolean).join(" · ");
@@ -45,7 +47,7 @@ export function ProfileHeader({
 
   const stats: [string, string, boolean][] = [
     [String(player.postsCount ?? player.posts.length), t("postsShort"), false],
-    [new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(player.followersCount ?? 0), t("followersShort"), false],
+    [formatNumber(format, player.followersCount ?? 0, { notation: "compact" }), t("followersShort"), false],
     [player.totalLive != null ? formatMoney(player.totalLive, "USD", locale, true) : "—", t("earningsShort"), true],
   ];
 

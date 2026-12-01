@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import type { Comment } from "@/types/api";
 import { Avatar } from "@/components/ui/avatar";
 import { useNow } from "@/hooks/use-now";
 import { useDeleteComment, useReportComment } from "@/hooks/use-comments";
-import { relativeTime } from "@/lib/derive";
+import { formatRelative } from "@/lib/format";
 
 interface Props {
   postId: string;
@@ -17,7 +17,7 @@ interface Props {
 
 export function CommentRow({ postId, comment, onReply }: Props) {
   const t = useTranslations("comments");
-  const locale = useLocale();
+  const format = useFormatter();
   const now = useNow();
   const { data: session } = useSession();
   const remove = useDeleteComment(postId);
@@ -44,7 +44,7 @@ export function CommentRow({ postId, comment, onReply }: Props) {
           <span className="whitespace-pre-line">{comment.text}</span>
         </p>
         <div className="mt-1 flex items-center gap-3.5 text-xs text-muted-foreground">
-          {now !== null && <span>{relativeTime(comment.createdAt, now, locale)}</span>}
+          {now !== null && <span>{formatRelative(format, comment.createdAt, now)}</span>}
           <button
             type="button"
             onClick={() => onReply(name)}

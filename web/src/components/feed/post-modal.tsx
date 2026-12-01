@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, Heart, MessageCircle, X } from "lucide-react";
 import type { PostSummary } from "@/types/api";
 import { usePostDetail } from "@/hooks/use-post-detail";
 import { Avatar } from "@/components/ui/avatar";
 import { useComments } from "@/hooks/use-comments";
+import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { localePath, type Locale } from "@/lib/seo";
 import { ImageCarousel } from "./image-carousel";
@@ -127,7 +128,7 @@ function PostView({ post: summary, onClose, onPrev, onNext }: Props) {
   const post = full ?? summary;
   const a = usePostActions(post);
   const t = useTranslations("comments");
-  const locale = useLocale();
+  const format = useFormatter();
   const comments = useComments(post.id);
   const input = useRef<CommentInputHandle>(null);
   const [expanded, setExpanded] = useState(false);
@@ -136,10 +137,7 @@ function PostView({ post: summary, onClose, onPrev, onNext }: Props) {
   const total = comments.data?.pages[0]?.total ?? post.commentsCount ?? 0;
   const body = a.body;
   const hasMedia = post.mediaUrls.length > 0;
-  const date = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-US", {
-    day: "numeric",
-    month: "long",
-  }).format(new Date(post.createdAt));
+  const date = formatDate(format, post.createdAt, { day: "numeric", month: "long" });
 
   const reply = (name: string) => {
     setShowComments(true);
