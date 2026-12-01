@@ -95,10 +95,11 @@ model PlayerResult {
   /// Online result (kept apart from live stats)
   online         Boolean   @default(false)
   /// Hendon Mob result id — lets agents append results without duplicates
-  externalId     String?       @unique
+  externalId     String?
   source         ResultSource  @default(MANUAL)
   createdAt      DateTime  @default(now())
 
+  @@unique([playerId, externalId])
   @@index([playerId])
   @@index([eventId])
 }

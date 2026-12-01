@@ -94,7 +94,7 @@ router.post("/players/:slug/results", asyncHandler(async (req, res) => {
       select: { id: true, date: true, position: true, prize: true, online: true },
     });
     const ids = parsed.results.map((r) => r.externalId).filter((x): x is string => !!x);
-    const known = await tx.playerResult.findMany({ where: { externalId: { in: ids } }, select: { externalId: true } });
+    const known = await tx.playerResult.findMany({ where: { playerId: player.id, externalId: { in: ids } }, select: { externalId: true } });
     const ops = planResults(
       parsed.results,
       manual.map((m) => ({ id: m.id, key: manualResultKey(m) })),
@@ -109,7 +109,7 @@ router.post("/players/:slug/results", asyncHandler(async (req, res) => {
         await tx.playerResult.create({ data });
         created++;
       } else {
-        await tx.playerResult.update({ where: op.kind === "updateById" ? { id: op.id } : { externalId: op.externalId }, data });
+        await tx.playerResult.update({ where: op.kind === "updateById" ? { id: op.id } : { playerId_externalId: { playerId: player.id, externalId: op.externalId } }, data });
         updated++;
       }
     }
@@ -157,6 +157,9 @@ router.post("/players/merge", asyncHandler(async (req, res) => {
       await tx.postPlayer.createMany({ data: links.map((l) => ({ postId: l.postId, playerId: k.id })), skipDuplicates: true });
     }
     await tx.postPlayer.deleteMany({ where: { playerId: r.id } });
+    // same HM event already on the kept player = duplicate; drop it before moving the rest
+    const keptExt = await tx.playerResult.findMany({ where: { playerId: k.id, externalId: { not: null } }, select: { externalId: true } });
+    await tx.playerResult.deleteMany({ where: { playerId: r.id, externalId: { in: keptExt.map((x) => x.externalId!) } } });
     await tx.playerResult.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
     const keptSubs = await tx.subscription.findMany({ where: { playerId: k.id }, select: { userId: true } });
     await tx.subscription.deleteMany({ where: { playerId: r.id, userId: { in: keptSubs.map((s) => s.userId) } } });
