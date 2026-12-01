@@ -1,15 +1,17 @@
 "use client";
 
 import Image from "next/image";
+import { useLocale } from "next-intl";
 import { Copy, Heart, Play } from "lucide-react";
 import type { PlayerPost } from "@/types/api";
-import { postTitleAndExcerpt, slugGradient } from "@/lib/derive";
+import { postHeadline, slugGradient } from "@/lib/derive";
 import { isVideoUrl } from "@/components/feed/use-post-actions";
 
 /** Square tile of a player's post grid (Instagram-style). Text-only posts get a gradient tile with the title. */
 export function PostGridTile({ post, onClick }: { post: PlayerPost; onClick: () => void }) {
   const media = post.mediaUrls[0];
-  const { title } = postTitleAndExcerpt(post.text);
+  const locale = useLocale();
+  const { title } = postHeadline(post, locale);
   const video = media ? isVideoUrl(media) : false;
 
   return (

@@ -12,7 +12,8 @@ import { useLike } from "@/hooks/use-like";
 import { apiFetchWithError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { MarkdownText } from "./markdown-text";
-import { bodyWithoutTitle, Media } from "./post-modal";
+import { Media } from "./post-modal";
+import { PostExtras } from "./post-extras";
 import { usePostActions } from "./use-post-actions";
 import { CommentInput, type CommentInputHandle } from "./comments/comment-input";
 import { CommentList } from "./comments/comment-list";
@@ -40,7 +41,7 @@ export function PostPageView({ post: initial }: { post: Post }) {
   const comments = useComments(post.id);
   const input = useRef<CommentInputHandle>(null);
 
-  const body = bodyWithoutTitle(a.text);
+  const body = a.body;
   const total = comments.data?.pages[0]?.total ?? post.commentsCount ?? 0;
   const date = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-US", {
     day: "numeric",
@@ -112,6 +113,7 @@ export function PostPageView({ post: initial }: { post: Post }) {
         {body && (
           <MarkdownText className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{body}</MarkdownText>
         )}
+        <PostExtras post={post} />
       </div>
 
       <div className="px-4 pt-5 pb-2 md:px-6">

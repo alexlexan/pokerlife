@@ -7,7 +7,7 @@ import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PostPageView } from "@/components/feed/post-page-view";
-import { isVideoUrl, postSourceName, postText, postTitleAndExcerpt } from "@/lib/derive";
+import { isVideoUrl, postSourceName, postText, postHeadline } from "@/lib/derive";
 import { OG_LOCALE, SITE_NAME, SITE_URL, absoluteUrl, alternates, metaDescription, type Locale } from "@/lib/seo";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -29,7 +29,7 @@ const getPost = cache(async (slug: string): Promise<Post | null> => {
 /** Everything SEO needs about a post in one place. */
 function describe(post: Post, locale: Locale) {
   const text = postText(post, locale);
-  const { title, excerpt } = postTitleAndExcerpt(text);
+  const { title, excerpt } = postHeadline(post, locale);
   const source = postSourceName(post, locale);
   const path = `/posts/${post.slug}`;
   const available: Locale[] = post.textEn ? ["ru", "en"] : ["ru"];

@@ -123,6 +123,8 @@
     "toggle": "Toggle theme"
   },
   "feed": {
+    "inPost": "In this post",
+    "sources": "Sources",
     "title": "Feed",
     "all": "All",
     "allPlayers": "All players",

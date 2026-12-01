@@ -167,6 +167,34 @@ export function postTitleAndExcerpt(text: string | null): { title: string; excer
   return { title: first, excerpt: rest };
 }
 
+/**
+ * Headline, card excerpt and full body for a post.
+ * WEB/DATA posts carry an explicit title (RU/EN); TG posts take it from the text's first line.
+ */
+export function postHeadline(
+  post: Pick<Post, "text" | "textEn" | "title" | "titleEn">,
+  locale: string,
+): { title: string; excerpt: string; body: string } {
+  const text = postText(post, locale) ?? "";
+  const explicit = (locale === "en" && post.titleEn) || post.title;
+  if (explicit) {
+    const excerpt = text.split("\n").map(stripMarkdown).filter(Boolean).join(" ");
+    return { title: explicit, excerpt, body: text.trim() };
+  }
+  const { title, excerpt } = postTitleAndExcerpt(text);
+  const lines = text.split("\n");
+  const first = lines.findIndex((l) => l.trim() !== "");
+  return { title, excerpt, body: first === -1 ? "" : lines.slice(first + 1).join("\n").trim() };
+}
+
+export function sourceHost(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
 // ── formatting ───────────────────────────────────────────
 export function formatMoney(amount: number, currency = "USD", locale = "ru", compact = false): string {
   // Design keeps the currency sign in front in every locale: "$3.2M", "$1 342 000" (ru) / "$1,342,000" (en).

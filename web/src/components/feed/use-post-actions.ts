@@ -6,7 +6,7 @@ import type { Post } from "@/types/api";
 import { useLike } from "@/hooks/use-like";
 import { useNow } from "@/hooks/use-now";
 import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
-import { postSourceName, postText, postTitleAndExcerpt, relativeTime } from "@/lib/derive";
+import { postSourceName, postHeadline, postText, relativeTime } from "@/lib/derive";
 
 /** Everything a feed card needs: source, texts, category, like/subscribe handlers. */
 export function usePostActions(post: Post) {
@@ -21,7 +21,7 @@ export function usePostActions(post: Post) {
   const sourceName = postSourceName(post, locale);
   const sourceAvatar = post.player?.photoUrl ?? post.mediaSource?.avatarUrl ?? null;
   const text = postText(post, locale);
-  const { title, excerpt } = postTitleAndExcerpt(text);
+  const { title, excerpt, body } = postHeadline(post, locale);
   const playerId = post.player?.id;
   const mediaId = post.mediaSource?.id;
   const sub = subscriptions?.find(
@@ -44,6 +44,7 @@ export function usePostActions(post: Post) {
     text,
     title,
     excerpt,
+    body,
     preview: post.mediaUrls[0] ?? null,
     category: t(`categories.${post.category}` as "categories.EVENTS"),
     time: now === null ? "" : relativeTime(post.createdAt, now, locale),

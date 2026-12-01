@@ -3,7 +3,7 @@ import {
   rankByEarnings, monthPlayer, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl,
   nextFestival, countdownParts, earningsByYear, finalTables, bestResult,
   groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient,
-  postTitleAndExcerpt, postText, postSourceName, formatMoney, formatCount, formatDateRange, isNavActive, relativeTime,
+  postTitleAndExcerpt, postHeadline, sourceHost, postText, postSourceName, formatMoney, formatCount, formatDateRange, isNavActive, relativeTime,
 } from "./derive";
 import type { Player, Stream, Festival, PlayerResult, TournamentEvent } from "@/types/api";
 
@@ -226,5 +226,27 @@ describe("postSourceName", () => {
   it("falls back to the media source, then the site", () => {
     expect(postSourceName({ player: null, mediaSource }, "ru")).toBe("PokerNews");
     expect(postSourceName({ player: null, mediaSource: null }, "ru")).toBe("PokerLife");
+  });
+});
+
+describe("postHeadline", () => {
+  it("uses the explicit title and keeps the whole text as body", () => {
+    expect(postHeadline({ title: "Кленин берёт титул", titleEn: "Klenin wins", text: "Первый абзац.\nВторой.", textEn: "First.\nSecond." }, "ru")).toEqual({
+      title: "Кленин берёт титул", excerpt: "Первый абзац. Второй.", body: "Первый абзац.\nВторой.",
+    });
+    expect(postHeadline({ title: "Кленин", titleEn: "Klenin wins", text: "Текст", textEn: "Text" }, "en").title).toBe("Klenin wins");
+  });
+  it("falls back to the Russian title on /en when there is no English one", () => {
+    expect(postHeadline({ title: "Кленин", titleEn: null, text: "Текст", textEn: null }, "en").title).toBe("Кленин");
+  });
+  it("derives title from the first line for TG posts", () => {
+    expect(postHeadline({ text: "Заголовок\nТело поста" }, "ru")).toEqual({ title: "Заголовок", excerpt: "Тело поста", body: "Тело поста" });
+  });
+});
+
+describe("sourceHost", () => {
+  it("shows a bare host", () => {
+    expect(sourceHost("https://www.cardplayer.com/poker-news/1")).toBe("cardplayer.com");
+    expect(sourceHost("not a url")).toBe("not a url");
   });
 });

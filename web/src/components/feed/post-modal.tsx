@@ -11,6 +11,7 @@ import { localePath, type Locale } from "@/lib/seo";
 import { ImageCarousel } from "./image-carousel";
 import { MarkdownText } from "./markdown-text";
 import { isVideoUrl, usePostActions } from "./use-post-actions";
+import { PostExtras } from "./post-extras";
 import { CommentInput, type CommentInputHandle } from "./comments/comment-input";
 import { CommentList } from "./comments/comment-list";
 
@@ -33,13 +34,6 @@ function useIsDesktop(): boolean {
     () => window.matchMedia(DESKTOP).matches,
     () => true,
   );
-}
-
-/** Raw markdown minus its first non-empty line (shown separately as the title). */
-export function bodyWithoutTitle(text: string | null): string {
-  const lines = (text ?? "").split("\n");
-  const first = lines.findIndex((l) => l.trim() !== "");
-  return first === -1 ? "" : lines.slice(first + 1).join("\n").trim();
 }
 
 /** Module-level so a StrictMode remount (dev) reuses the entry instead of pushing a second one. */
@@ -135,7 +129,7 @@ function PostView({ post, onClose, onPrev, onNext }: Props) {
   const [showComments, setShowComments] = useState(false);
 
   const total = comments.data?.pages[0]?.total ?? post.commentsCount ?? 0;
-  const body = bodyWithoutTitle(a.text);
+  const body = a.body;
   const hasMedia = post.mediaUrls.length > 0;
   const date = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-US", {
     day: "numeric",
@@ -241,6 +235,7 @@ function PostView({ post, onClose, onPrev, onNext }: Props) {
               {body && (
                 <MarkdownText className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</MarkdownText>
               )}
+              <PostExtras post={post} />
               <div className={cn((title || body) && "mt-5 border-t border-ink/9 pt-5")}>
                 <CommentList postId={post.id} query={comments} onReply={reply} />
               </div>
@@ -302,6 +297,7 @@ function PostView({ post, onClose, onPrev, onNext }: Props) {
               )}
             </div>
           )}
+          <PostExtras post={post} />
           <p className="eyebrow mt-2 text-muted-foreground">{date}</p>
         </div>
         <div className="px-4 pb-6">

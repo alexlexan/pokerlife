@@ -38,6 +38,14 @@ export interface Post {
   text: string | null;
   /** English translation; null until translated */
   textEn?: string | null;
+  /** Set for WEB/DATA posts (rewritten news); TG posts keep the headline in the text */
+  title?: string | null;
+  titleEn?: string | null;
+  origin?: "TG" | "WEB" | "DATA";
+  sourceUrls?: string[];
+  imageCredit?: string | null;
+  /** Every player the post is about (besides the TG author in `player`) */
+  players?: Array<{ id: string; slug: string; nameEn: string; nameRu: string | null; photoUrl: string | null }>;
   mediaUrls: string[];
   createdAt: string;
   updatedAt?: string;
@@ -65,6 +73,9 @@ export interface PlayerPost {
   slug: string;
   category: string;
   text: string | null;
+  textEn?: string | null;
+  title?: string | null;
+  titleEn?: string | null;
   mediaUrls: string[];
   createdAt: string;
   likeCount: number;
