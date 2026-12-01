@@ -4,6 +4,7 @@ import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { parseFields, oneOf } from "../../lib/fields";
 import { Prisma } from "../../generated/prisma/client";
+import { toUsd } from "../../lib/fx";
 
 const router = Router();
 const STATUS = oneOf(["UPCOMING", "ONGOING", "FINISHED"] as const);
@@ -35,6 +36,18 @@ function parseFestival(body: Record<string, unknown>) {
     }
   }
   return f;
+}
+
+/** Adds `prizePoolUsd` when the pool or its currency is written; partial updates fall back to the stored values. */
+function withPrizePoolUsd(
+  data: Record<string, unknown>,
+  existing: { prizePool: number | null; currency: string | null } | null,
+): Record<string, unknown> {
+  if (data.prizePool === undefined && data.currency === undefined) return data;
+  const pool = data.prizePool !== undefined ? (data.prizePool as number | null) : existing?.prizePool ?? null;
+  // a new event without a currency gets the column default, USD
+  const currency = data.currency !== undefined ? (data.currency as string | null) : existing ? existing.currency : "USD";
+  return { ...data, prizePoolUsd: toUsd(pool, currency) };
 }
 
 // POST /agent/festivals { festival: {slug, ...}, events?: [{slug, externalId?, ...}] }
@@ -74,12 +87,13 @@ router.post("/festivals", asyncHandler(async (req, res) => {
     if (!existing && !f.data.nameEn) return { error: "festival.nameEn is required for a new festival" };
     const plan: { id: string | null; slug: string; data: Record<string, unknown> }[] = [];
     for (const ev of parsedEvents) {
+      const sel = { id: true, prizePool: true, currency: true } as const;
       const byExternal = ev.data.externalId
-        ? await tx.event.findUnique({ where: { externalId: ev.data.externalId as string }, select: { id: true } })
+        ? await tx.event.findUnique({ where: { externalId: ev.data.externalId as string }, select: sel })
         : null;
-      const found = byExternal ?? (await tx.event.findUnique({ where: { slug: ev.slug }, select: { id: true } }));
+      const found = byExternal ?? (await tx.event.findUnique({ where: { slug: ev.slug }, select: sel }));
       if (!found && !ev.data.nameEn) return { error: `event ${ev.slug}: nameEn is required for a new event` };
-      plan.push({ id: found?.id ?? null, slug: ev.slug, data: ev.data });
+      plan.push({ id: found?.id ?? null, slug: ev.slug, data: withPrizePoolUsd(ev.data, found) });
     }
 
     const fest = existing

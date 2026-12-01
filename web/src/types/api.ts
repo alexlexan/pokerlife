@@ -25,6 +25,8 @@ export interface PlayerResult {
   position: number | null;
   prize: number | null;
   currency: string | null;
+  /** `prize` in USD (API converts at write time); null for an unknown currency */
+  prizeUsd?: number | null;
   date: string | null;
   country: string | null;
   tournamentName: string | null;

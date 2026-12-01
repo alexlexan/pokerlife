@@ -118,6 +118,14 @@ describe("results", () => {
     expect(bestResult(rs)?.id).toBe("b");
     expect(bestResult([])).toBeNull();
   });
+  it("compares and sums prizes in USD (prizeUsd), never raw amounts in mixed currencies", () => {
+    const mixed = [
+      result({ id: "rub", date: "2026-03-01", prize: 400000, currency: "RUB", prizeUsd: 5000 }),
+      result({ id: "usd", date: "2026-04-01", prize: 10000, currency: "USD", prizeUsd: 10000 }),
+    ];
+    expect(earningsByYear(mixed)).toEqual([{ year: 2026, total: 15000 }]);
+    expect(bestResult(mixed)?.id).toBe("usd");
+  });
 });
 
 describe("festivals", () => {

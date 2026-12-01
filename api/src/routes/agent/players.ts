@@ -4,6 +4,7 @@ import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { parsePlayerBody, parseResults, manualResultKey, mergeAliases, planResults, chooseFreeSlug, canReuseBySlug, mergeScalars } from "../../lib/agentPlayers";
 import { slugify } from "../../lib/slug";
+import { toUsd } from "../../lib/fx";
 import { Prisma } from "../../generated/prisma/client";
 
 const router = Router();
@@ -104,7 +105,7 @@ router.post("/players/:slug/results", asyncHandler(async (req, res) => {
     let updated = 0;
     for (const op of ops) {
       const { eventSlug, ...rest } = op.result;
-      const data = { ...rest, playerId: player.id, eventId: eventSlug ? eventIds.get(eventSlug) ?? null : null };
+      const data = { ...rest, prizeUsd: toUsd(rest.prize, rest.currency), playerId: player.id, eventId: eventSlug ? eventIds.get(eventSlug) ?? null : null };
       if (op.kind === "create") {
         await tx.playerResult.create({ data });
         created++;

@@ -193,12 +193,16 @@ export function slugGradient(slug: string): string {
 }
 
 // ── results ──────────────────────────────────────────────
+/** Prize in USD for sums and comparisons: the API's prizeUsd; raw prize only for rows without that field. */
+const prizeInUsd = (r: PlayerResult): number => (r.prizeUsd !== undefined ? r.prizeUsd ?? 0 : r.prize ?? 0);
+
+/** Yearly live earnings, in USD. */
 export function earningsByYear(results: PlayerResult[]): { year: number; total: number }[] {
   const byYear = new Map<number, number>();
   for (const r of results) {
     if (!r.date || r.online) continue;
     const year = new Date(r.date).getUTCFullYear();
-    byYear.set(year, (byYear.get(year) ?? 0) + (r.prize ?? 0));
+    byYear.set(year, (byYear.get(year) ?? 0) + prizeInUsd(r));
   }
   return [...byYear.entries()].sort(([a], [b]) => a - b).map(([year, total]) => ({ year, total }));
 }
@@ -208,7 +212,7 @@ export function finalTables(results: PlayerResult[]): number {
 }
 
 export function bestResult(results: PlayerResult[]): PlayerResult | null {
-  return results.reduce<PlayerResult | null>((best, r) => (!r.online && (r.prize ?? 0) > (best?.prize ?? 0) ? r : best), null);
+  return results.reduce<PlayerResult | null>((best, r) => (!r.online && prizeInUsd(r) > (best ? prizeInUsd(best) : 0) ? r : best), null);
 }
 
 // ── posts ────────────────────────────────────────────────

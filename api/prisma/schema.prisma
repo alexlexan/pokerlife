@@ -88,6 +88,8 @@ model PlayerResult {
   position       Int?
   prize          Float?
   currency       String?   @default("USD")
+  /// `prize` converted to USD at write time (lib/fx.ts) — sums use this, never raw prizes in mixed currencies
+  prizeUsd       Float?
   date           DateTime?
   country        String?
   tournamentName String?
@@ -148,6 +150,8 @@ model Event {
   endDate    DateTime?
   buyIn      Float?
   prizePool  Float?
+  /// `prizePool` converted to USD at write time (lib/fx.ts) — festival totals sum this
+  prizePoolUsd Float?
   entries    Int?
   currency   String?        @default("USD")
   status     EventStatus    @default(UPCOMING)
