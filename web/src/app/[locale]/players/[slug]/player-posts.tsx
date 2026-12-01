@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import type { PlayerDetail, PlayerPost, PostSummary } from "@/types/api";
 import { PostGridTile } from "@/components/players/post-grid-tile";
-import { useOpenPost } from "@/components/feed/use-open-post";
+import { useRememberPostList } from "@/components/feed/use-open-post";
 
 type PlayerRef = Pick<PlayerDetail, "id" | "slug" | "nameEn" | "nameRu" | "photoUrl">;
 
@@ -12,15 +12,15 @@ function toPost(post: PlayerPost, player: PlayerRef): PostSummary {
   return { ...post, player, mediaSource: null };
 }
 
-/** Instagram-style grid of the player's posts; a tile opens the post modal. */
+/** Instagram-style grid of the player's posts; a tile is a link to the post, opened in the modal (prev/next walks this grid). */
 export function PlayerPosts({ posts, player }: { posts: PlayerPost[]; player: PlayerRef }) {
   const list = useMemo(() => posts.map((p) => toPost(p, player)), [posts, player]);
-  const openPost = useOpenPost(`player:${player.slug}`, list);
+  const remember = useRememberPostList(`player:${player.slug}`, list);
 
   return (
     <div className="-mx-4 grid grid-cols-3 gap-0.5 md:mx-0 md:gap-1.5">
-      {posts.map((post, i) => (
-        <PostGridTile key={post.id} post={post} onClick={() => openPost(i)} />
+      {posts.map((post) => (
+        <PostGridTile key={post.id} post={post} onOpen={() => remember()} />
       ))}
     </div>
   );

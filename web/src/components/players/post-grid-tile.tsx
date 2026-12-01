@@ -7,11 +7,17 @@ import type { PlayerPost } from "@/types/api";
 import { postHeadline, slugGradient } from "@/lib/derive";
 import { isVideoUrl } from "@/components/feed/use-post-actions";
 import { usePrefetchPost } from "@/hooks/use-post-detail";
+import { Link } from "@/i18n/navigation";
+import { postHref } from "@/components/feed/use-open-post";
 import { FOCUS_RING_INSET } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
-/** Square tile of a player's post grid (Instagram-style). Text-only posts get a gradient tile with the title. */
-export function PostGridTile({ post, onClick }: { post: PlayerPost; onClick: () => void }) {
+/**
+ * Square tile of a player's post grid (Instagram-style). Text-only posts get a gradient tile with the title.
+ * A real link to /posts/<slug> (crawlable, cmd/middle-click opens a tab); a plain click is a soft
+ * navigation that the @modal slot intercepts, `onOpen` remembers the grid for the modal's prev/next.
+ */
+export function PostGridTile({ post, onOpen }: { post: PlayerPost; onOpen: () => void }) {
   const media = post.mediaUrls[0];
   const locale = useLocale();
   const { title } = postHeadline(post, locale);
@@ -20,9 +26,15 @@ export function PostGridTile({ post, onClick }: { post: PlayerPost; onClick: () 
   const prefetch = usePrefetchPost();
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
+    <Link
+      href={postHref(post.slug)}
+      scroll={false}
+      aria-label={title}
+      onClick={(e) => {
+        // New tab / window: the link opens the full page there, the grid list doesn't apply.
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        onOpen();
+      }}
       onPointerEnter={() => prefetch(post.slug)}
       onFocus={() => prefetch(post.slug)}
       className={cn(FOCUS_RING_INSET, "group relative block aspect-square cursor-pointer overflow-hidden bg-surface-2 md:rounded-md")}
@@ -55,6 +67,6 @@ export function PostGridTile({ post, onClick }: { post: PlayerPost; onClick: () 
         <Heart className="size-[18px] fill-white" />
         {post.likeCount}
       </span>
-    </button>
+    </Link>
   );
 }
