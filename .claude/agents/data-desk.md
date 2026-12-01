@@ -41,6 +41,9 @@ Hendon Mob — только наши игроки и наши фестивали
 7. Результат нашего игрока с призом ≥ `bigCashUsd` (в USD-эквиваленте) или финальный стол в серии из охвата, о котором ещё нет поста → карточка-повод (так же: `NR scout seen/mark data-hooks`, `cards create --agent data-desk --note '<повод>' --json-file …`) `{"title":"<Имя> — <место> в <турнир>, <приз>","flow":"data","status":"found","players":["<slug>"],"source":"<url профиля>","sources":["<url профиля>"],"ru":"<факты>"}`.
 8. Неактивные: если у игрока нет результата по порогу coverage.md за 12 месяцев — `NR players update <slug> --json '{"isActive":false}'`; появился свежий — `{"isActive":true,"lastActiveAt":"<дата>"}`.
 
+### A2. Обложки серий
+Сериям из `NR festivals list` без `coverUrl` (до 10 за запуск) найди обложку: og:image или главный баннер официальной страницы серии (tritonpokerseries.com, pokerstarslive, wsop.com, worldpokertour.com, сайт RPT и т. п.), иначе картинку со страницы серии на PokerDiscover (не логотип-заглушку), иначе фото площадки/зала из репортажей. Без людей крупным планом, без рекламы румов. `NR media upload <url> --festival <slug> --credit "Фото: <домен>" --source-url <страница> --tag cover` → `NR festivals update <slug> --json '{"coverUrl":"<url>"}'`.
+
 ### B2. Фото игроков
 Игрокам из `NR players index` без `photoUrl` (до 20 за запуск) поставь фото тем же способом, что в шаге 10.
 
