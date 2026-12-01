@@ -5,14 +5,14 @@ import { getTranslations } from "next-intl/server";
 import { ChevronLeft } from "lucide-react";
 import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
+import { ApiError, apiFetchWithError } from "@/lib/api";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PostPageView } from "@/components/feed/post-page-view";
 import { isVideoUrl, postSourceName, postText, postHeadline } from "@/lib/derive";
 import { OG_LOCALE, SITE_NAME, SITE_URL, absoluteUrl, alternates, metaDescription, type Locale } from "@/lib/seo";
+import { revalidate } from "@/lib/server-data";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 interface Params {
   params: Promise<{ locale: string; slug: string }>;
@@ -20,10 +20,12 @@ interface Params {
 
 /** One request per render: shared by generateMetadata and the page. */
 const getPost = cache(async (slug: string): Promise<Post | null> => {
-  const res = await fetch(`${API_URL}/posts/${encodeURIComponent(slug)}`, { next: { revalidate: 60 } });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`API error: ${res.status} on /posts/${slug}`);
-  return res.json() as Promise<Post>;
+  try {
+    return await apiFetchWithError<Post>(`/posts/${encodeURIComponent(slug)}`, undefined, revalidate(60));
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return null;
+    throw e;
+  }
 });
 
 /** Everything SEO needs about a post in one place. */

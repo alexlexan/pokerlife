@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { absoluteUrl, type Locale } from "@/lib/seo";
+import { apiBase } from "@/lib/api-url";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 const PAGE = 50;
 const MAX_POSTS = 5000;
 
@@ -27,7 +27,7 @@ interface SitemapPlayer {
 
 async function get<T>(path: string): Promise<T | null> {
   try {
-    const res = await fetch(`${API_URL}${path}`, { next: { revalidate } });
+    const res = await fetch(`${apiBase()}${path}`, { next: { revalidate } });
     return res.ok ? ((await res.json()) as T) : null;
   } catch {
     return null;
