@@ -1,12 +1,12 @@
 "use client";
 
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { playerQuery, playerResultsQuery, playersPagesQuery, playersQuery } from "@/lib/queries";
+import { monthPlayersQuery, playerQuery, playerResultsQuery, playersPagesQuery, playersQuery } from "@/lib/queries";
 import type { Player } from "@/types/api";
 
-/** First page of the players list (top by earnings) — what the home page and server prefetch use. */
-export function usePlayers() {
-  return useQuery(playersQuery());
+/** «Игрок месяца» candidates, best first (the home page). */
+export function useMonthPlayers() {
+  return useQuery(monthPlayersQuery());
 }
 
 /**

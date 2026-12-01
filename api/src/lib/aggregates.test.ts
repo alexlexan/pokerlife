@@ -1,10 +1,26 @@
 import { describe, it, expect } from "vitest";
-import { startOfMonthUTC, sumPrizesByPlayer, festivalTotals, pickFields } from "./aggregates";
+import { startOfMonthUTC, joinMonthLeaders, sumPrizesByPlayer, festivalTotals, pickFields } from "./aggregates";
 
 describe("startOfMonthUTC", () => {
   it("returns the first instant of the month in UTC", () => {
     expect(startOfMonthUTC(new Date("2026-11-30T23:59:00Z")).toISOString()).toBe("2026-11-01T00:00:00.000Z");
   });
+});
+
+describe("joinMonthLeaders", () => {
+  it("keeps the order of the sums, attaches monthEarnings and skips missing players", () => {
+    const sums = [
+      { playerId: "b", _sum: { prizeUsd: 500 } },
+      { playerId: "gone", _sum: { prizeUsd: 300 } },
+      { playerId: "a", _sum: { prizeUsd: null } },
+    ];
+    const players = [{ id: "a", slug: "a" }, { id: "b", slug: "b" }];
+    expect(joinMonthLeaders(sums, players)).toEqual([
+      { id: "b", slug: "b", monthEarnings: 500 },
+      { id: "a", slug: "a", monthEarnings: 0 },
+    ]);
+  });
+  it("returns an empty list when nobody cashed", () => expect(joinMonthLeaders([], [{ id: "a" }])).toEqual([]));
 });
 
 describe("sumPrizesByPlayer", () => {

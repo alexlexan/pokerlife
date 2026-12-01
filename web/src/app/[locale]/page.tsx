@@ -6,7 +6,7 @@ import { HomeBento } from "@/components/home/home-bento";
 import { PostsFeed } from "@/components/feed/posts-feed";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { makeQueryClient } from "@/lib/query-client";
-import { festivalsQuery, playersQuery, postsQuery, storiesQuery, streamsQuery } from "@/lib/queries";
+import { festivalsQuery, monthPlayersQuery, postsQuery, storiesQuery, streamsQuery } from "@/lib/queries";
 import { revalidate } from "@/lib/server-data";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   await Promise.all([
     qc.prefetchQuery(storiesQuery({}, revalidate(60))),
     qc.prefetchQuery(streamsQuery(revalidate(60))),
-    qc.prefetchQuery(playersQuery(revalidate(300))),
+    qc.prefetchQuery(monthPlayersQuery(revalidate(300))),
     qc.prefetchQuery(festivalsQuery("UPCOMING", revalidate(60))),
     // The guest feed: what PostsFeed asks for on first render (no category, not "following", no session yet).
     qc.prefetchInfiniteQuery(postsQuery({ category: undefined, favorites: false }, locale, undefined, revalidate(60))),

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  rankByEarnings, monthPlayer, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl,
+  rankByEarnings, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl,
   nextFestival, countdownParts, earningsByYear, finalTables, bestResult,
   groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
   postTitleAndExcerpt, postHeadline, sourceHost, postText, postSourceName, formatMoney, formatCount, formatDateRange, isNavActive, relativeTime,
@@ -35,17 +35,6 @@ describe("rankByEarnings", () => {
     expect(rankByEarnings(input).map((p) => p.slug)).toEqual(["c", "a", "b"]);
     expect(input[0].slug).toBe("a");
   });
-});
-
-describe("monthPlayer", () => {
-  it("prefers monthEarnings when the API provides it", () => {
-    const list = [player({ slug: "a", totalLive: 900, monthEarnings: 10 }), player({ slug: "b", totalLive: 100, monthEarnings: 50 })];
-    expect(monthPlayer(list)?.slug).toBe("b");
-  });
-  it("falls back to totalLive", () => {
-    expect(monthPlayer([player({ slug: "a", totalLive: 900 }), player({ slug: "b", totalLive: 100 })])?.slug).toBe("a");
-  });
-  it("returns null for an empty list", () => expect(monthPlayer([])).toBeNull());
 });
 
 describe("streams", () => {

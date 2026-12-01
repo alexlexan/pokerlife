@@ -6,6 +6,21 @@ export function startOfMonthUTC(now: Date = new Date()): Date {
 }
 
 /**
+ * «Игрок месяца» leaders: the month sums (already ordered, best first) joined to their player rows, in the sums'
+ * order, each with `monthEarnings`. Sums whose player row is missing are skipped.
+ */
+export function joinMonthLeaders<P extends { id: string }>(
+  sums: { playerId: string; _sum: { prizeUsd: number | null } }[],
+  players: P[],
+): (P & { monthEarnings: number })[] {
+  const byId = new Map(players.map((p) => [p.id, p]));
+  return sums.flatMap((s) => {
+    const p = byId.get(s.playerId);
+    return p ? [{ ...p, monthEarnings: s._sum.prizeUsd ?? 0 }] : [];
+  });
+}
+
+/**
  * Prize totals per player in USD: the stored `prizeUsd` when selected, else `prize` converted from its currency
  * (no currency = USD). Rows in an unknown currency count as 0.
  */

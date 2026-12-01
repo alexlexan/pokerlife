@@ -2,7 +2,7 @@ import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
-import { pickFields, startOfMonthUTC } from "../lib/aggregates";
+import { joinMonthLeaders, pickFields, startOfMonthUTC } from "../lib/aggregates";
 import { parseCursor, parseLimit } from "../lib/paging";
 import { Prisma } from "../generated/prisma/client";
 import { toPostSummary } from "../lib/postDto";
@@ -43,16 +43,7 @@ router.get("/", asyncHandler(async (req, res) => {
     ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
     select: PLAYER_LIST_SELECT,
   });
-  // «Игрок месяца» on the home page: USD sum of this calendar month's (UTC) live results, for this page's players
   const ids = players.map((p) => p.id);
-  const monthly = ids.length
-    ? await prisma.playerResult.groupBy({
-        by: ["playerId"],
-        where: { playerId: { in: ids }, date: { gte: startOfMonthUTC() }, online: false },
-        _sum: { prizeUsd: true },
-      })
-    : [];
-  const monthTotals = new Map(monthly.map((m) => [m.playerId, m._sum.prizeUsd ?? 0]));
   // place in the all-time live earnings ranking (also for search hits, which are not a ranked page)
   const ranks = ids.length
     ? await prisma.$queryRaw<{ id: string; rank: number }[]>`
@@ -61,7 +52,46 @@ router.get("/", asyncHandler(async (req, res) => {
         ) r WHERE id IN (${Prisma.join(ids)})`
     : [];
   const rankOf = new Map(ranks.map((r) => [r.id, r.rank]));
-  res.json(players.map((p) => ({ ...p, monthEarnings: monthTotals.get(p.id) ?? null, rank: rankOf.get(p.id) ?? null })));
+  res.json(players.map((p) => ({ ...p, rank: rankOf.get(p.id) ?? null })));
+}));
+
+/** Player fields of the home «Игрок месяца» tile. */
+const MONTH_PLAYER_SELECT = {
+  id: true,
+  slug: true,
+  nameEn: true,
+  nameRu: true,
+  flagEmoji: true,
+  photoUrl: true,
+  totalLive: true,
+} as const;
+
+// GET /players/month — «Игрок месяца»: the top 5 by this calendar month's (UTC) live USD prizes across all players,
+// best first, each with `monthEarnings`. Nobody cashed yet this month → the all-time live leader with
+// `monthEarnings: null`. Registered before /:slug.
+router.get("/month", asyncHandler(async (_req, res) => {
+  const sums = await prisma.playerResult.groupBy({
+    by: ["playerId"],
+    where: { date: { gte: startOfMonthUTC() }, online: false, prizeUsd: { gt: 0 } },
+    _sum: { prizeUsd: true },
+    orderBy: [{ _sum: { prizeUsd: "desc" } }, { playerId: "asc" }],
+    take: 5,
+  });
+  res.setHeader("Cache-Control", "public, s-maxage=300");
+  if (sums.length) {
+    const players = await prisma.player.findMany({
+      where: { id: { in: sums.map((s) => s.playerId) } },
+      select: MONTH_PLAYER_SELECT,
+    });
+    res.json(joinMonthLeaders(sums, players));
+    return;
+  }
+  const leader = await prisma.player.findFirst({
+    where: { totalLive: { not: null } },
+    orderBy: [{ totalLive: "desc" }, { id: "asc" }],
+    select: MONTH_PLAYER_SELECT,
+  });
+  res.json(leader ? [{ ...leader, monthEarnings: null }] : []);
 }));
 
 // GET /players/sitemap — every player's slug for the web sitemap (registered before /:slug)

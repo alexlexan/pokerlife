@@ -16,11 +16,18 @@ export interface Player {
   /** Place in the all-time live earnings ranking (GET /players; PlayerDetail: null without totalLive) */
   rank?: number | null;
   // ── design fields pending API support (docs/superpowers/specs/2026-11-30-backend-gaps.md)
-  monthEarnings?: number | null;
   followersCount?: number;
   titles?: number;
   city?: string | null;
 }
+
+/**
+ * GET /players/month: «Игрок месяца» candidates, best first. `monthEarnings` is null only for the fallback
+ * (nobody cashed this month yet → the all-time live leader).
+ */
+export type MonthPlayer = Pick<Player, "id" | "slug" | "nameEn" | "nameRu" | "flagEmoji" | "photoUrl" | "totalLive"> & {
+  monthEarnings: number | null;
+};
 
 export interface PlayerResult {
   id: string;

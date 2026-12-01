@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { apiFetch, apiFetchWithError } from "@/lib/api";
-import type { Festival, FestivalResult, Player, PlayerDetail, PlayerResult, Post, PostSummary, Story, Stream } from "@/types/api";
+import type { Festival, FestivalResult, MonthPlayer, Player, PlayerDetail, PlayerResult, Post, PostSummary, Story, Stream } from "@/types/api";
 
 /**
  * Query definitions shared by the client hooks and the server prefetch in pages.
@@ -14,6 +14,14 @@ export const playersQuery = (init?: RequestInit) =>
   queryOptions({
     queryKey: ["players"],
     queryFn: () => apiFetch<Player[]>("/players", init),
+    staleTime: 5 * 60 * 1000,
+  });
+
+/** «Игрок месяца» (GET /players/month): top players by this month's live prizes across all players. */
+export const monthPlayersQuery = (init?: RequestInit) =>
+  queryOptions({
+    queryKey: ["players", "month"],
+    queryFn: () => apiFetch<MonthPlayer[]>("/players/month", init),
     staleTime: 5 * 60 * 1000,
   });
 

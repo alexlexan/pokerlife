@@ -20,13 +20,6 @@ export function rankByEarnings(players: Player[]): Player[] {
   return [...players].sort((a, b) => (b.totalLive ?? -1) - (a.totalLive ?? -1));
 }
 
-/** «Игрок месяца»: max monthEarnings when the API provides it, otherwise the all-time earnings leader. */
-export function monthPlayer(players: Player[]): Player | null {
-  const hasMonthly = players.some((p) => p.monthEarnings != null);
-  if (!hasMonthly) return rankByEarnings(players)[0] ?? null;
-  return [...players].sort((a, b) => (b.monthEarnings ?? -1) - (a.monthEarnings ?? -1))[0] ?? null;
-}
-
 // ── streams ──────────────────────────────────────────────
 export function liveStreamsByViewers(streams: Stream[]): Stream[] {
   return streams.filter((s) => s.isLive).sort((a, b) => (b.viewerCount ?? 0) - (a.viewerCount ?? 0));

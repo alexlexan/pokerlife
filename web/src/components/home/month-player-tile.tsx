@@ -1,11 +1,11 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import type { Player } from "@/types/api";
+import type { MonthPlayer } from "@/types/api";
 import { Tile } from "@/components/ui/tile";
 import { formatMoney } from "@/lib/derive";
 import { cn } from "@/lib/utils";
 
-export function MonthPlayerTile({ player, locale, label }: { player: Player; locale: string; label: string }) {
+export function MonthPlayerTile({ player, locale, label }: { player: MonthPlayer; locale: string; label: string }) {
   const name = (locale === "ru" && player.nameRu) || player.nameEn;
   return (
     <Link href={`/players/${player.slug}`} className="block h-full">
