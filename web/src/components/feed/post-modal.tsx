@@ -10,6 +10,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { useComments } from "@/hooks/use-comments";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { SITE_NAME } from "@/lib/seo";
 import { MarkdownText } from "./markdown-text";
 import { usePostActions } from "./use-post-actions";
 import { PostMedia } from "./post-media";
@@ -205,6 +206,8 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
     </div>
   );
 
+  useDocumentTitle(full ? `${a.title || a.sourceName} | ${SITE_NAME}` : undefined);
+
   const title = a.title && <h2 className="font-display text-[18px] leading-tight">{a.title}</h2>;
 
   if (desktop) {
@@ -329,6 +332,21 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
       <CommentInput ref={input} postId={post.id} className="shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]" />
     </div>
   );
+}
+
+/**
+ * The intercepted route keeps the underlying page's <title>; show the post's once the full post is
+ * loaded (same "<title> | PokerLife" as the post page) and put the page's back on close / prev-next.
+ */
+function useDocumentTitle(title: string | undefined) {
+  useEffect(() => {
+    if (!title) return;
+    const prev = document.title;
+    document.title = title;
+    return () => {
+      document.title = prev;
+    };
+  }, [title]);
 }
 
 function NavArrow({ side, label, onClick }: { side: "left" | "right"; label: string; onClick: () => void }) {
