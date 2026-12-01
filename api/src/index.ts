@@ -36,7 +36,8 @@ if (!apiJwtSecret()) {
 const app = express();
 const PORT = process.env.PORT ?? 4000;
 
-app.use(helmet());
+// Security headers of the API come from helmet only (nginx adds just HSTS for api.*, so helmet's is off).
+app.use(helmet({ strictTransportSecurity: false }));
 app.use(cors({ origin: process.env.FRONTEND_URL ?? "http://localhost:3000" }));
 // Before the body parser: a 400 (bad JSON) or 413 (too large) from it is still logged with a request id.
 app.use(requestLog);
