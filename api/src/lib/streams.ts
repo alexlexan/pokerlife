@@ -1,6 +1,7 @@
 // api/src/lib/streams.ts — stream registry helpers
 import { slugify } from "./slug";
 import { chooseFreeSlug } from "./agentPlayers";
+import { oneOf, parseFields } from "./fields";
 import type { Prisma } from "../generated/prisma/client";
 
 export type StreamPlatform = "TWITCH" | "YOUTUBE";
@@ -164,4 +165,55 @@ export async function syncPlayerStreams(
     });
   }
   return ops;
+}
+
+export const STREAM_KINDS = ["PLAYER", "TOURNAMENT", "STREAMER"] as const;
+export type StreamKindName = (typeof STREAM_KINDS)[number];
+
+export interface StreamBody {
+  /** create only */
+  channel?: ParsedChannel;
+  data: { kind?: StreamKindName; lang?: string | null; channelName?: string; avatarUrl?: string | null; active?: boolean };
+  /** undefined = leave as is, null = unlink */
+  playerSlug?: string | null;
+  festivalSlug?: string | null;
+}
+
+/** Agent API body for `POST /agent/streams` (create) and `PATCH /agent/streams/:slug` (update). */
+export function parseStreamBody(body: Record<string, unknown>, mode: "create" | "update"): StreamBody | { error: string } {
+  const f = parseFields(body, {
+    kind: oneOf(STREAM_KINDS), lang: "string", displayName: "string", avatarUrl: "mediaUrl",
+    playerSlug: "string", festivalSlug: "string", active: "bool",
+  }, ["kind", "displayName", "active"]);
+  if ("error" in f) return f;
+  const d = f.data as { kind?: StreamKindName; lang?: string | null; displayName?: string; avatarUrl?: string | null; playerSlug?: string | null; festivalSlug?: string | null; active?: boolean };
+
+  const out: StreamBody = { data: {} };
+  if (mode === "create") {
+    if (typeof body.url !== "string" || !body.url.trim()) return { error: "url is required" };
+    try {
+      out.channel = parseChannelUrl(body.url);
+    } catch (e) {
+      return { error: (e as Error).message };
+    }
+    if (!d.kind) return { error: "kind is required" };
+    if (d.kind === "PLAYER" && !d.playerSlug) return { error: "kind PLAYER needs playerSlug" };
+  } else if (body.url !== undefined) {
+    return { error: "url cannot be changed: add the channel anew" };
+  }
+
+  if (d.kind) out.data.kind = d.kind;
+  if (d.lang !== undefined) {
+    if (d.lang !== null && !/^[a-z]{2}$/i.test(d.lang)) return { error: "lang must be a 2-letter language code" };
+    out.data.lang = d.lang?.toLowerCase() ?? null;
+  }
+  if (d.displayName !== undefined) {
+    if (!d.displayName.trim()) return { error: "displayName cannot be empty" };
+    out.data.channelName = d.displayName.trim();
+  }
+  if (d.avatarUrl !== undefined) out.data.avatarUrl = d.avatarUrl;
+  if (d.active !== undefined) out.data.active = d.active;
+  if (d.playerSlug !== undefined) out.playerSlug = d.playerSlug;
+  if (d.festivalSlug !== undefined) out.festivalSlug = d.festivalSlug;
+  return out;
 }

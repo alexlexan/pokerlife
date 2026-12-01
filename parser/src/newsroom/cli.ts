@@ -47,6 +47,10 @@ channels add --json '{username, playerSlug | mediaSource:{slug,name?,avatarUrl?,
 channels remove <username>   (operator: nr-admin; channels add too)
 media-sources list
 media-sources update <slug> --json '{...}'   (operator: nr-admin)
+streams list   (tracked Twitch/YouTube channels: kind, platform, live, last checked)
+streams add --json '{url, kind:"TOURNAMENT"|"STREAMER"|"PLAYER", lang?, displayName?, avatarUrl? (our CDN), playerSlug?, festivalSlug?}'   (operator: nr-admin)
+streams update <slug> --json '{kind?, lang?, displayName?, avatarUrl?, playerSlug?, festivalSlug?, active?}'   (operator: nr-admin)
+streams remove <slug>   (operator: nr-admin; stops tracking, the row stays)
 media find [--player SLUG] [--festival SLUG] [--tag T] [--limit N]
 media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag T]
 media generate --prompt TEXT [--festival SLUG] [--tag T]
@@ -164,6 +168,10 @@ export async function run(argv: string[], opts: { operator: boolean }) {
     case "channels remove": return api().del(`/agent/channels/${enc(pos())}`);
     case "media-sources list": return api().get("/agent/media-sources");
     case "media-sources update": return api().patch(`/agent/media-sources/${enc(pos())}`, readJsonInput(flags));
+    case "streams list": return api().get("/agent/streams");
+    case "streams add": return api().post("/agent/streams", readJsonInput(flags));
+    case "streams update": return api().patch(`/agent/streams/${enc(pos())}`, readJsonInput(flags));
+    case "streams remove": return api().del(`/agent/streams/${enc(pos())}`);
 
     case "media find": {
       const q = new URLSearchParams();

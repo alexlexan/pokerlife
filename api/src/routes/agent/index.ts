@@ -8,6 +8,7 @@ import media from "./media";
 import state from "./state";
 import channels from "./channels";
 import mediaSources from "./mediaSources";
+import streams from "./streams";
 
 const router = Router();
 router.use(requireAgentSecret);
@@ -18,5 +19,6 @@ router.use(media);
 router.use(state);
 router.use(channels);
 router.use(mediaSources);
+router.use(streams);
 
 export default router;

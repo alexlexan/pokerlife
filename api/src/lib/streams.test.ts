@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseChannelUrl, playerChannel, playerStreamOps, streamSlug } from "./streams";
+import { parseChannelUrl, parseStreamBody, playerChannel, playerStreamOps, streamSlug } from "./streams";
 
 describe("parseChannelUrl", () => {
   it.each([
@@ -69,5 +69,38 @@ describe("playerStreamOps", () => {
       s("TWITCH", "gone", { active: false }),
     ]);
     expect(ops).toEqual([]);
+  });
+});
+
+describe("parseStreamBody", () => {
+  const CDN = "https://life-ynoig.cdn.europe.novps.app/a.jpg";
+  it("create: parses the url and maps displayName → channelName", () => {
+    const r = parseStreamBody({ url: "https://www.youtube.com/@WSOP", kind: "TOURNAMENT", lang: "EN", displayName: "WSOP", avatarUrl: CDN, festivalSlug: "wsop-2026" }, "create");
+    expect(r).toEqual({
+      channel: { platform: "YOUTUBE", handle: "WSOP" },
+      data: { kind: "TOURNAMENT", lang: "en", channelName: "WSOP", avatarUrl: CDN },
+      festivalSlug: "wsop-2026",
+    });
+  });
+  it("create: url and kind are required", () => {
+    expect(parseStreamBody({ kind: "STREAMER" }, "create")).toEqual({ error: "url is required" });
+    expect(parseStreamBody({ url: "twitch.tv/x1x" }, "create")).toEqual({ error: "kind is required" });
+  });
+  it("create: a bad url is a 400 message", () => {
+    expect(parseStreamBody({ url: "https://kick.com/x", kind: "STREAMER" }, "create")).toEqual({ error: expect.stringMatching(/Twitch or YouTube/) });
+  });
+  it("PLAYER kind needs a player", () => {
+    expect(parseStreamBody({ url: "twitch.tv/abc", kind: "PLAYER" }, "create")).toEqual({ error: "kind PLAYER needs playerSlug" });
+  });
+  it("rejects non-CDN avatars, bad kinds and bad languages", () => {
+    expect(parseStreamBody({ avatarUrl: "https://static-cdn.jtvnw.net/x.png" }, "update")).toHaveProperty("error", expect.stringMatching(/media CDN/));
+    expect(parseStreamBody({ kind: "NEWS" }, "update")).toHaveProperty("error", expect.stringMatching(/kind must be one of/));
+    expect(parseStreamBody({ lang: "russian" }, "update")).toEqual({ error: "lang must be a 2-letter language code" });
+  });
+  it("update: url is not accepted, null clears player/festival, active toggles", () => {
+    expect(parseStreamBody({ url: "twitch.tv/abc" }, "update")).toEqual({ error: "url cannot be changed: add the channel anew" });
+    expect(parseStreamBody({ playerSlug: null, festivalSlug: null, active: false }, "update")).toEqual({
+      data: { active: false }, playerSlug: null, festivalSlug: null,
+    });
   });
 });
