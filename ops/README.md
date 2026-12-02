@@ -29,13 +29,16 @@ see below; `launchctl start ru.pokerlife.newsroom` has no `--force`).
    The orchestrator's own `heartbeat --status start` (stage 0 of `/newsroom`) is then a no-op within this run.
    Then starts Chrome in the background (`open -ga "Google Chrome"`, 5 s for the extension to connect):
    the agents read sites through Claude in Chrome (`--chrome`).
-4. After claude exits 0 it calls `parser/bin/nr heartbeat --from-run --since $RUN_START` with `NEWSROOM_ORCHESTRATOR=1` set only for that command; the run and its agents never get that variable, so a misled agent cannot fake a healthy run. `--from-run` makes the CLI decide `ok` vs `fail:nowork` from the progress the CLI itself counted:
-   - progress started before `--since` (this run's start was never recorded) or missing → `fail:nowork`;
-   - at least one successful content write → `ok`;
-   - no writes: `ok` only if no write failed AND the orchestrator ran its last command `nr heartbeat --status idle`
-     («the run reached the end»), so a run where nothing reached the CLI is never green.
-5. Runs `claude` under `caffeinate -i` (the Mac does not idle-sleep during a run) with a 2 h limit.
-6. If `claude` exits non-zero (124 = time limit), sends `parser/bin/nr heartbeat --status fail:<code>`.
+4. Runs `claude` under `caffeinate -i` (the Mac does not idle-sleep during a run) with a 2 h limit (see «Time limit»).
+5. **`claude` exited 0** — that alone proves nothing (a run where every agent failed also exits 0). The script calls
+   `parser/bin/nr heartbeat --from-run --since $RUN_START` with `NEWSROOM_ORCHESTRATOR=1` set only for that command
+   (the run and its agents never get that variable, so a misled agent cannot fake a healthy run). The CLI decides the
+   status from the progress it counted itself during this run:
+   - no progress record, or one started before `--since` (this run's start was never recorded) → `fail:nowork`;
+   - at least one successful content write (cards create/update/publish, posts edit, players/festivals/media writes) → `ok`;
+   - no writes → `ok` only if no write failed AND the orchestrator's last command was `heartbeat --status idle`
+     («the run reached the end»); otherwise `fail:nowork`. So a run where nothing reached the CLI is never green.
+6. **`claude` exited non-zero** (124 = time limit, 143 = stopped) — `parser/bin/nr heartbeat --status fail:<code>`.
 
 Flags (checked against `claude --help` of Claude Code 2.1.333): `--chrome` turns on Claude in Chrome;
 `--permission-mode dontAsk` denies any tool that is not in the allow-list instead of waiting for an answer
@@ -75,9 +78,15 @@ not in the allow-list — the owner confirms each call in the chat).
 
 ## Time limit
 
-macOS has no `timeout`. With `gtimeout` (optional: `brew install coreutils`) the script uses
-`gtimeout -k 30 7200`. Without it a built-in watchdog does the same: `claude` runs in its own process group,
-after 2 h the group gets TERM, 30 s later KILL; the exit code is then 124.
+macOS has no `timeout`. With `gtimeout` (optional: `brew install coreutils`) the script runs
+`gtimeout -k 30 7200 caffeinate -i claude …` in the background and `wait`s for it: GNU timeout moves itself into a
+new process group (pgid = its pid) and signals that whole group (TERM after 2 h, KILL 30 s later; exit code 124).
+Without `gtimeout` a built-in watchdog does the same: `claude` runs in its own process group, after 2 h the group gets
+TERM, 30 s later KILL; the exit code is then 124.
+
+Stopping a run (`launchctl stop ru.pokerlife.newsroom`, logout, Ctrl-C by hand): the script's TERM/INT/HUP trap sends
+TERM to the claude process group in both modes, waits up to 10 s, then KILLs it, and only then exits (143) and removes
+the lock — so the next run never starts beside a claude that is still working.
 
 ## Sleep
 
@@ -91,13 +100,18 @@ sudo pmset repeat wakeorpoweron MTWRFSU 07:58:00   # check: pmset -g sched; remo
 
 ## Dead-man alert
 
-The script calls `NR heartbeat --status start` before the run (the orchestrator's own stage-0 call is a no-op then);
-the orchestrator ends a full run with `NR heartbeat --status idle`; after it the script calls
-`nr heartbeat --from-run --since <run start>` (exit 0: `ok`, or `fail:nowork` — see step 4 above); a failed `claude` run calls
-`heartbeat --status fail:<code>`. The heartbeat records `newsroom:last-run` as `{at, status}`
-(the digest shows «Последний запуск: … (ok | start — не завершился | fail:N)») and pings `HEALTHCHECK_URL`
-if it is set (`/start`, `/fail` or the bare URL for success). The ping is sent even if the API is down
-(10 s timeout).
+Who sends what (all via `parser/bin/nr heartbeat`):
+
+| when | command | sent by |
+|---|---|---|
+| before the run | `--status start` (healthchecks `/start`, resets `newsroom:run-progress`) | the script (the orchestrator's own stage-0 call is then a no-op) |
+| last command of a full run | `--status idle` (marks «reached the end»; no ping, no `last-run`) | the orchestrator |
+| `claude` exited 0 | `--from-run --since <run start>` → `ok` or `fail:nowork` (see step 5 above) | the script |
+| `claude` exited non-zero | `--status fail:<code>` | the script |
+
+Every call except `idle` records `newsroom:last-run` as `{at, status}` (the digest shows «Последний запуск: …
+(ok | start — не завершился | fail:N | fail:nowork)») and pings `HEALTHCHECK_URL` if it is set (`/start`, `/fail` for
+any `fail:*`, the bare URL for `ok`). The ping is sent even if the API is down (10 s timeout).
 
 Only the script sends the success ping, so a manual `/newsroom` in a chat sends only `start`;
 healthchecks.io then sees a start without a success, and the next scheduled run fixes that.
@@ -125,8 +139,32 @@ raises an alert.
 `"Bash(cd /Users/aleks/Documents/PokerLife/parser)"` и deny-правила вида `Bash(npm run -s newsroom -- …)` — удалены
 (они только косметика: операторские команды отсекает `guard.ts` в CLI).
 
+Временные файлы агентов стадия 0 чистит командой `NR tmp clean` (CLI сам удаляет `/tmp/nr-*.json` и `/tmp/nr-*.txt`,
+включая `/tmp/nr-digest-extra.txt`; `notion digest` удаляет этот файл и сам после записи сводки). Правило
+`"Bash(rm -f /tmp/nr-*.json)"` в `.claude/settings.json` больше не нужно — его можно удалить (необязательно, оно безвредно).
+
 Проверка перед первым ночным запуском: прогнать `./ops/run-newsroom.sh --force` днём и поискать в логе
 отказы в разрешениях.
+
+## Уроки корректора и ветка git
+
+`lessons add` коммитит `newsroom/guides/lessons.md` только когда репозиторий на ожидаемой ветке —
+`NEWSROOM_LESSONS_BRANCH` в `parser/.env`, по умолчанию `main`. На другой ветке урок записывается в файл без коммита,
+ответ — `"committed": false` с причиной, в журнале сводки — `uncommitted (<ветка>)`; следующие уроки дописываются
+так же (CLI пропускает незакоммиченные строки, только если это строки уроков, прошедшие те же проверки; любая другая
+правка файла по-прежнему блокирует `lessons add`, пока владелец её не посмотрит). Закоммить их руками, когда удобно.
+Раздел заполнен (60 правил в разделе) — `lessons add` отказывает, корректор сообщает об этом в отчёте; владелец сливает
+похожие правила.
+
+## Состояние, которое ведёт CLI
+
+- `newsroom:hm-refreshed` — `{slug: ISO}`: когда сводка игрока с Hendon Mob обновлялась последний раз. Ставит сам CLI
+  при успешном `players update|upsert` со сводкой (totalLive, bestCash, hmAllTimeRank, hmCountryRank, gpiRank);
+  `players refresh-queue` выдаёт data-desk до 15 игроков за запуск — сначала необновлённые, потом самые давние.
+  Агенты не могут записать ключ через `state set`.
+- Свойство карточки `UnknownPlayers` (Notion, текст; имена по строке) — игроки из истории, которых нет в базе; пишут
+  скауты и авторы, очищает data-desk, когда заводит игроков. Стадия 2b запускается, только если такие карточки есть
+  (`NR cards list --unknown-players`). Добавлено `nr-admin notion setup` (проверка без записи: `nr-admin notion setup --plan`).
 
 ## Узкий токен корректора (необязательно)
 

@@ -47,8 +47,22 @@ cleanup() {
   rm -rf $LOCK
 }
 trap cleanup EXIT
-# launchctl stop / logout: take the whole claude process group down with us
-trap '[ -n "$PGID" ] && kill -TERM -$PGID 2>/dev/null; exit 143' INT TERM HUP
+# launchctl stop / logout: take the whole claude process group down with us BEFORE the lock goes (cleanup on exit) —
+# otherwise the next run starts beside a claude that is still working. TERM, up to 10 s for it to finish (launchd
+# KILLs this script after its 20 s ExitTimeOut), then KILL.
+on_signal() {
+  if [ -n "$PGID" ]; then
+    kill -TERM -$PGID 2>/dev/null || kill -TERM $PGID 2>/dev/null
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+      kill -0 -$PGID 2>/dev/null || kill -0 $PGID 2>/dev/null || break
+      sleep 1
+    done
+    kill -KILL -$PGID 2>/dev/null
+    kill -KILL $PGID 2>/dev/null
+  fi
+  exit 143
+}
+trap on_signal INT TERM HUP
 
 # The success ping is sent by THIS script after claude exits 0 — never by the run itself, so an agent misled by a
 # web page cannot report a dead run as healthy. NEWSROOM_ORCHESTRATOR=1 is set only for that one command below.
@@ -74,9 +88,14 @@ CMD=(claude -p "/newsroom" --chrome --setting-sources project --settings "$PWD/o
      --permission-mode dontAsk --output-format text)
 
 if command -v gtimeout >/dev/null 2>&1; then
-  # gtimeout signals the command's whole process group; -k: KILL 30 s after TERM
-  /usr/bin/caffeinate -i gtimeout -k 30 $LIMIT_SEC "${CMD[@]}" >>"$LOG" 2>&1
+  # GNU timeout puts itself into a NEW process group (pgid = its pid) and signals that whole group on timeout
+  # (-k: KILL 30 s after TERM). That group is outside this script's, so a TERM sent to us would miss it: run it in the
+  # background, remember the group and `wait` (interruptible, so on_signal runs at once and stops the group).
+  gtimeout -k 30 $LIMIT_SEC /usr/bin/caffeinate -i "${CMD[@]}" >>"$LOG" 2>&1 &
+  PGID=$!
+  wait $PGID
   code=$?
+  PGID=""
 else
   # built-in watchdog: claude in its own process group (pgid = its pid), killed as a group after LIMIT_SEC
   /usr/bin/perl -e 'setpgrp(0, 0); exec @ARGV or die "exec: $!\n"' /usr/bin/caffeinate -i "${CMD[@]}" >>"$LOG" 2>&1 &
