@@ -1,5 +1,8 @@
 // parser/src/newsroom/media.ts
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import crypto from "crypto";
+import net from "net";
+import { promises as dns } from "dns";
 import OpenAI from "openai";
 
 export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
@@ -15,8 +18,37 @@ const MAGIC: Record<string, (b: Buffer) => boolean> = {
   "image/avif": (b) => b.subarray(4, 8).toString("latin1") === "ftyp" && /^avi[fs]/.test(b.subarray(8, 12).toString("latin1")),
 };
 
-/** Literal-hostname SSRF guard (no DNS resolution): http(s) only, no loopback / private / link-local hosts. */
-export function assertPublicUrl(raw: string): URL {
+export const MAX_REDIRECTS = 5;
+
+/** Addresses an image URL must never reach (IPv4 + IPv6): loopback, private, CGNAT, link-local (cloud metadata), ULA, multicast, reserved. */
+const BLOCKED = new net.BlockList();
+for (const [a, p] of [
+  ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12],
+  ["192.0.0.0", 24], ["192.0.2.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["198.51.100.0", 24], ["203.0.113.0", 24],
+  ["224.0.0.0", 4], ["240.0.0.0", 4],
+] as const) BLOCKED.addSubnet(a, p, "ipv4");
+for (const [a, p] of [
+  ["::", 128], ["::1", 128], ["::", 96] /* IPv4-compatible */, ["64:ff9b::", 96], ["64:ff9b:1::", 48] /* NAT64 */,
+  ["100::", 64], ["2001:db8::", 32], ["fc00::", 7] /* ULA, incl. fd00:ec2::254 */, ["fe80::", 10], ["fec0::", 10], ["ff00::", 8],
+] as const) BLOCKED.addSubnet(a, p, "ipv6");
+// IPv4-mapped IPv6 (::ffff:a.b.c.d) needs no rule of its own: BlockList checks it against the IPv4 rules above.
+
+/** True for an address the downloader must not connect to; anything that is not an IP literal counts as blocked. */
+export function isBlockedAddress(ip: string): boolean {
+  const v = net.isIP(ip);
+  if (v === 0) return true;
+  return BLOCKED.check(ip, v === 4 ? "ipv4" : "ipv6");
+}
+
+export type Lookup = (host: string) => Promise<{ address: string; family: number }[]>;
+const dnsLookup: Lookup = (host) => dns.lookup(host, { all: true, verbatim: true });
+
+/**
+ * SSRF guard for one hop: http(s) only, and EVERY address the host resolves to must be public (an IP literal is checked
+ * as is). Residual risk: DNS can change between this lookup and fetch's own (rebinding); a 15 MB image-only download
+ * with no response shown to the page makes that a narrow window.
+ */
+export async function assertPublicTarget(raw: string, lookup: Lookup): Promise<URL> {
   let u: URL;
   try {
     u = new URL(raw);
@@ -25,14 +57,44 @@ export function assertPublicUrl(raw: string): URL {
   }
   if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error(`refusing ${u.protocol} url: only http(s) image URLs are allowed`);
   const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  const v4 = host.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
-  const [a, b] = v4 ? [Number(v4[1]), Number(v4[2])] : [-1, -1];
-  const blocked =
-    host === "localhost" || host.endsWith(".localhost") ||
-    host === "::1" || host === "::" || host.startsWith("::ffff:") || /^f[cd][0-9a-f]{2}:/.test(host) || /^fe[89ab][0-9a-f]:/.test(host) ||
-    (!!v4 && (a === 127 || a === 0 || a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254)));
-  if (blocked) throw new Error(`refusing to download from a local/private address (${u.hostname})`);
+  if (host === "localhost" || host.endsWith(".localhost")) throw new Error(`refusing to download from a local/private address (${u.hostname})`);
+  let addrs: string[];
+  if (net.isIP(host)) addrs = [host];
+  else {
+    try {
+      addrs = (await lookup(host)).map((a) => a.address);
+    } catch (e: any) {
+      throw new Error(`cannot resolve ${host}: ${e?.code ?? e?.message ?? e}`);
+    }
+    if (!addrs.length) throw new Error(`cannot resolve ${host}: no addresses`);
+  }
+  const bad = addrs.find(isBlockedAddress);
+  if (bad) throw new Error(`refusing to download from a local/private address (${u.hostname} → ${bad})`);
   return u;
+}
+
+/** GET with redirects followed by hand: each hop (max MAX_REDIRECTS) is re-validated before it is fetched. */
+async function fetchPublic(url: string, f: typeof fetch, lookup: Lookup): Promise<Response> {
+  let current = (await assertPublicTarget(url, lookup)).toString();
+  for (let hop = 0; ; hop++) {
+    const res = await f(current, {
+      headers: { "user-agent": "Mozilla/5.0 (Macintosh) PokerLifeNewsroom/1.0", accept: "image/*" },
+      redirect: "manual",
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (res.status < 300 || res.status > 399 || res.status === 304) return res;
+    const location = res.headers.get("location");
+    await res.body?.cancel().catch(() => {});
+    if (!location) throw new Error(`download failed: redirect without a location (${res.status})`);
+    if (hop >= MAX_REDIRECTS) throw new Error(`download failed: too many redirects (> ${MAX_REDIRECTS})`);
+    let next: string;
+    try {
+      next = new URL(location, current).toString();
+    } catch {
+      throw new Error(`invalid url: ${location}`);
+    }
+    current = (await assertPublicTarget(next, lookup)).toString();
+  }
 }
 
 async function readLimited(res: Response): Promise<Buffer> {
@@ -60,13 +122,8 @@ async function readLimited(res: Response): Promise<Buffer> {
 }
 
 /** Downloads one image file (the agent found its URL in Chrome) and stores it in S3. */
-export async function uploadFromUrl(url: string, deps: { fetchImpl?: typeof fetch; upload: Upload }): Promise<string> {
-  assertPublicUrl(url);
-  const f = deps.fetchImpl ?? fetch;
-  const res = await f(url, {
-    headers: { "user-agent": "Mozilla/5.0 (Macintosh) PokerLifeNewsroom/1.0", accept: "image/*" },
-    signal: AbortSignal.timeout(30_000),
-  });
+export async function uploadFromUrl(url: string, deps: { fetchImpl?: typeof fetch; lookup?: Lookup; upload: Upload }): Promise<string> {
+  const res = await fetchPublic(url, deps.fetchImpl ?? fetch, deps.lookup ?? dnsLookup);
   if (!res.ok) throw new Error(`download failed: ${res.status}`);
   const rawType = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
   // Some servers (e.g. Hendon Mob) send non-standard aliases

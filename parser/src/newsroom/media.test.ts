@@ -1,6 +1,9 @@
 // parser/src/newsroom/media.test.ts
 import { describe, it, expect, vi } from "vitest";
-import { uploadFromUrl, MAX_IMAGE_BYTES } from "./media";
+import { uploadFromUrl, MAX_IMAGE_BYTES, isBlockedAddress, MAX_REDIRECTS } from "./media";
+
+/** Public DNS answer for every host: tests must never hit the real resolver. */
+const lookup = vi.fn(async () => [{ address: "93.184.216.34", family: 4 }]);
 
 const MAGIC: Record<string, number[]> = {
   "image/jpeg": [0xff, 0xd8, 0xff],
@@ -18,20 +21,20 @@ const img = (n: number, type = "image/jpeg", headers: Record<string, string> = {
 describe("uploadFromUrl", () => {
   it("downloads an image and stores it under a content-hash key", async () => {
     const upload = vi.fn(async (_b: Buffer, key: string) => `https://cdn/${key}`);
-    const url = await uploadFromUrl("https://site/a.jpg", { fetchImpl: vi.fn(async () => img(32)), upload });
+    const url = await uploadFromUrl("https://site/a.jpg", { lookup, fetchImpl: vi.fn(async () => img(32)), upload });
     expect(url).toMatch(/^https:\/\/cdn\/assets\/library\/[0-9a-f]{16}\.jpg$/);
     expect(upload.mock.calls[0][2]).toBe("image/jpeg");
   });
 
   it("passes a timeout signal to fetch", async () => {
     const fetchImpl = vi.fn(async () => img(32));
-    await uploadFromUrl("https://site/a.jpg", { fetchImpl, upload: vi.fn(async () => "u") });
+    await uploadFromUrl("https://site/a.jpg", { lookup, fetchImpl, upload: vi.fn(async () => "u") });
     expect((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].signal).toBeInstanceOf(AbortSignal);
   });
 
   it("rejects non-images, svg and unknown image types", async () => {
     for (const t of ["text/html", "image/svg+xml", "image/x-icon"]) {
-      await expect(uploadFromUrl("https://site/a", { fetchImpl: vi.fn(async () => img(32, t)), upload: vi.fn() }))
+      await expect(uploadFromUrl("https://site/a", { lookup, fetchImpl: vi.fn(async () => img(32, t)), upload: vi.fn() }))
         .rejects.toThrow(`unsupported content type: ${t}`);
     }
   });
@@ -39,23 +42,23 @@ describe("uploadFromUrl", () => {
   it("rejects files over the size limit, by content-length before reading", async () => {
     const res = img(32, "image/jpeg", { "content-length": String(MAX_IMAGE_BYTES + 1) });
     const text = vi.spyOn(res, "arrayBuffer");
-    await expect(uploadFromUrl("https://site/a.jpg", { fetchImpl: vi.fn(async () => res), upload: vi.fn() })).rejects.toThrow("image too large");
+    await expect(uploadFromUrl("https://site/a.jpg", { lookup, fetchImpl: vi.fn(async () => res), upload: vi.fn() })).rejects.toThrow("image too large");
     expect(text).not.toHaveBeenCalled();
   });
 
   it("aborts while reading when the body exceeds the limit without content-length", async () => {
-    await expect(uploadFromUrl("https://site/a.jpg", { fetchImpl: vi.fn(async () => img(MAX_IMAGE_BYTES + 1)), upload: vi.fn() }))
+    await expect(uploadFromUrl("https://site/a.jpg", { lookup, fetchImpl: vi.fn(async () => img(MAX_IMAGE_BYTES + 1)), upload: vi.fn() }))
       .rejects.toThrow("image too large");
   });
 
   it("rejects HTTP errors", async () => {
-    await expect(uploadFromUrl("https://site/a.jpg", { fetchImpl: vi.fn(async () => new Response("", { status: 403 })), upload: vi.fn() }))
+    await expect(uploadFromUrl("https://site/a.jpg", { lookup, fetchImpl: vi.fn(async () => new Response("", { status: 403 })), upload: vi.fn() }))
       .rejects.toThrow("download failed: 403");
   });
 
   it("rejects content whose bytes do not match the declared type", async () => {
     const fake = new Response(new TextEncoder().encode("<html>not a jpeg at all</html>"), { headers: { "content-type": "image/jpeg" } });
-    await expect(uploadFromUrl("https://site/a.jpg", { fetchImpl: vi.fn(async () => fake), upload: vi.fn() }))
+    await expect(uploadFromUrl("https://site/a.jpg", { lookup, fetchImpl: vi.fn(async () => fake), upload: vi.fn() }))
       .rejects.toThrow("does not match image/jpeg");
   });
 
@@ -65,12 +68,12 @@ describe("uploadFromUrl", () => {
     "http://192.168.1.1/a.jpg", "http://169.254.169.254/latest/meta-data", "not a url",
   ])("refuses %s without fetching", async (u) => {
     const fetchImpl = vi.fn();
-    await expect(uploadFromUrl(u, { fetchImpl, upload: vi.fn() })).rejects.toThrow(/refusing|invalid url/);
+    await expect(uploadFromUrl(u, { lookup, fetchImpl, upload: vi.fn() })).rejects.toThrow(/refusing|invalid url/);
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
   it("allows public addresses like 172.32.0.1", async () => {
-    await expect(uploadFromUrl("http://172.32.0.1/a.jpg", { fetchImpl: vi.fn(async () => img(32)), upload: vi.fn(async () => "u") })).resolves.toBe("u");
+    await expect(uploadFromUrl("http://172.32.0.1/a.jpg", { lookup, fetchImpl: vi.fn(async () => img(32)), upload: vi.fn(async () => "u") })).resolves.toBe("u");
   });
 });
 
@@ -79,7 +82,82 @@ describe("uploadFromUrl content-type aliases", () => {
     const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]);
     const fetchImpl = (async () => new Response(jpeg, { status: 200, headers: { "content-type": "image/jpg" } })) as unknown as typeof fetch;
     const upload = vi.fn(async (_b: Buffer, key: string, type: string) => `https://cdn/${key}|${type}`);
-    const url = await uploadFromUrl("https://pokerdb.thehendonmob.com/pictures/x.jpg", { fetchImpl, upload });
+    const url = await uploadFromUrl("https://pokerdb.thehendonmob.com/pictures/x.jpg", { lookup, fetchImpl, upload });
     expect(url).toMatch(/\.jpg\|image\/jpeg$/);
+  });
+});
+
+describe("isBlockedAddress", () => {
+  it.each([
+    "127.0.0.1", "0.0.0.0", "10.0.0.1", "100.64.0.1", "100.127.255.255", "169.254.169.254", "172.16.0.1", "192.168.0.1",
+    "192.0.0.170", "198.18.0.1", "224.0.0.1", "255.255.255.255",
+    "::", "::1", "::ffff:127.0.0.1", "::ffff:7f00:1", "::ffff:10.0.0.1", "64:ff9b::a00:1", "fc00::1", "fd00:ec2::254", "fe80::1", "fec0::1", "ff02::1",
+    "not-an-ip",
+  ])("blocks %s", (ip) => expect(isBlockedAddress(ip)).toBe(true));
+
+  it.each(["93.184.216.34", "8.8.8.8", "100.128.0.1", "172.32.0.1", "2606:4700::1111", "2a00:1450:4001::200e"])("allows %s", (ip) =>
+    expect(isBlockedAddress(ip)).toBe(false));
+});
+
+describe("uploadFromUrl SSRF guard (DNS + redirects)", () => {
+  const upload = () => vi.fn(async () => "u");
+  const redirect = (location: string, status = 302) => new Response(null, { status, headers: { location } });
+
+  it("resolves the host and refuses when any address is private", async () => {
+    const fetchImpl = vi.fn();
+    const evil = vi.fn(async () => [{ address: "93.184.216.34", family: 4 }, { address: "10.0.0.5", family: 4 }]);
+    await expect(uploadFromUrl("https://rebind.example/a.jpg", { lookup: evil, fetchImpl, upload: upload() })).rejects.toThrow(/refusing.*10\.0\.0\.5/);
+    expect(evil).toHaveBeenCalledWith("rebind.example");
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it.each([["CGNAT", "100.64.1.1", 4], ["metadata", "169.254.169.254", 4], ["IPv6 loopback", "::1", 6], ["IPv6 ULA", "fd12::1", 6], ["IPv4-mapped", "::ffff:192.168.1.1", 6]])(
+    "refuses a host resolving to %s", async (_n, address, family) => {
+      const fetchImpl = vi.fn();
+      await expect(uploadFromUrl("https://x.example/a.jpg", { lookup: vi.fn(async () => [{ address, family }]), fetchImpl, upload: upload() }))
+        .rejects.toThrow(/refusing/);
+      expect(fetchImpl).not.toHaveBeenCalled();
+    });
+
+  it("refuses when the host does not resolve", async () => {
+    const lookupFail = vi.fn(async () => { throw Object.assign(new Error("getaddrinfo ENOTFOUND"), { code: "ENOTFOUND" }); });
+    await expect(uploadFromUrl("https://nope.example/a.jpg", { lookup: lookupFail, fetchImpl: vi.fn(), upload: upload() })).rejects.toThrow(/ENOTFOUND|resolve/);
+  });
+
+  it("fetches with redirect: manual", async () => {
+    const fetchImpl = vi.fn(async () => img(32));
+    await uploadFromUrl("https://site/a.jpg", { lookup, fetchImpl, upload: upload() });
+    expect((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].redirect).toBe("manual");
+  });
+
+  it("follows a redirect to a public host after re-validating it", async () => {
+    const fetchImpl = vi.fn().mockResolvedValueOnce(redirect("/img/b.jpg")).mockResolvedValueOnce(redirect("https://cdn.example/c.jpg", 301)).mockResolvedValueOnce(img(32));
+    await expect(uploadFromUrl("https://site.example/a.jpg", { lookup, fetchImpl, upload: upload() })).resolves.toBe("u");
+    expect(fetchImpl.mock.calls.map((c) => String(c[0]))).toEqual(["https://site.example/a.jpg", "https://site.example/img/b.jpg", "https://cdn.example/c.jpg"]);
+    expect(lookup).toHaveBeenCalledWith("cdn.example");
+  });
+
+  it.each(["http://127.0.0.1/x.jpg", "http://169.254.169.254/latest/meta-data", "file:///etc/passwd", "http://[::1]/a.jpg"])("refuses a redirect to %s", async (loc) => {
+    const fetchImpl = vi.fn().mockResolvedValueOnce(redirect(loc)).mockResolvedValue(img(32));
+    await expect(uploadFromUrl("https://site.example/a.jpg", { lookup, fetchImpl, upload: upload() })).rejects.toThrow(/refusing/);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses a redirect to a host that resolves privately", async () => {
+    const split = vi.fn(async (h: string) => [{ address: h === "inner.example" ? "192.168.0.10" : "93.184.216.34", family: 4 }]);
+    const fetchImpl = vi.fn().mockResolvedValueOnce(redirect("https://inner.example/a.jpg")).mockResolvedValue(img(32));
+    await expect(uploadFromUrl("https://site.example/a.jpg", { lookup: split, fetchImpl, upload: upload() })).rejects.toThrow(/refusing/);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it(`gives up after ${MAX_REDIRECTS} redirects`, async () => {
+    const fetchImpl = vi.fn(async () => redirect("https://site.example/again.jpg"));
+    await expect(uploadFromUrl("https://site.example/a.jpg", { lookup, fetchImpl, upload: upload() })).rejects.toThrow("too many redirects");
+    expect(fetchImpl).toHaveBeenCalledTimes(MAX_REDIRECTS + 1);
+  });
+
+  it("refuses a redirect without a location", async () => {
+    await expect(uploadFromUrl("https://site.example/a.jpg", { lookup, fetchImpl: vi.fn(async () => new Response(null, { status: 302 })), upload: upload() }))
+      .rejects.toThrow("redirect without a location");
   });
 });
