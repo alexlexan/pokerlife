@@ -1,5 +1,5 @@
 ---
-description: Run the PokerLife newsroom — scouts, data desk, editor, writers, TG moderation, photos, translation, publishing, cleanup and digest. Optional stage: scout|data|editor|write|tg|photo|translate|proofread|publish|cleanup|digest [site].
+description: Run the PokerLife newsroom — scouts, data desk, editor, writers, TG moderation, photos, translation, publishing, cleanup and digest. Optional stage: scout|data|editor|write|tg|photo|names|translate|proofread|publish|cleanup|digest [site].
 argument-hint: "[stage] [site]"
 ---
 
@@ -30,7 +30,8 @@ argument-hint: "[stage] [site]"
 4. **write** — `NR cards list --status assigned`; по одной карточке на `writer`.
 5. **tg** — `NR cards list --status draft --flow tg --limit 100`; разбей на пачки по 10 id; по пачке на `tg-moderator`.
 6. **photo** — `NR cards list --status written`; по одной на `photo-editor`.
-7. **translate** — `NR cards list --status illustrated` + `NR cards list --status approved`; раздели id на пачки по 5, по пачке на `translator` («имя: translator-N; id: …»).
+6b. **names** (перед переводом; и в полном запуске, и при `/newsroom translate`) — `NR cards list --status illustrated` + `NR cards list --status approved`. Пусто — пропусти. Для каждой `NR cards get <id>` и выпиши людей, которых RU-текст называет кириллицей (полное имя или фамилия; не румы, медиа, серии и каналы); затем ОДНИМ вызовом `NR names find "<имя 1>" "<имя 2>" …` (по аргументу в кавычках на человека). Все `found: true` — этап пропусти. Иначе один раз на всю пачку запусти `data-desk` с заданием «имя: data-desk-names; сделай только: раздел «Имена» для карточек <id карточек с ненайденными именами через запятую>». Он ищет написания на Hendon Mob, пишет их в словарь (`NR names`) и в журнал карточек («латиница: …»); кого не нашёл — переводчик транслитерирует по схеме glossary.md и пометит. Ненайденные имена — не повод держать карточку: этап 7 идёт в любом случае.
+7. **translate** — `NR cards list --status illustrated` + `NR cards list --status approved`; раздели id на пачки по 5, по пачке на `translator` («имя: translator-N; id: …»). Запуск `/newsroom translate` — это этапы 6b и 7.
 8. **publish** — `NR config show` (publish), `NR cards list --status translated --limit 100` и, только при `publish: true`, `NR cards list --status ready --limit 100`. Пусто — этап пропусти. Раздели id на пачки по 8 (TG-карточки и web/data — вперемешку можно). Сначала сгруппируй: карточки с общим `festival`, с пересекающимися `players`, с общим источником или связанные главредом (в журнале/`reviewReason` — «дубль: <id>», общая история) — одна группа, и группа целиком идёт в одну пачку (пачка может вырасти до 12; группа больше 12 — отдельной пачкой), чтобы дубль поймал один выпускающий. Запусти по пачке на `publisher` («имя: publisher-N; id: …»), параллельно не больше `concurrency`. Выпускающий сам перепроверяет `NR recent --hours 2` перед каждой публикацией; его `merge` (факты для уже опубликованного поста) запомни и на этапе digest добавь строкой «дополнить <slug>: <факты>».
 8b. **proofread** — запусти `proofreader` (имя: proofreader). Он вычитывает посты прошлых запусков прямо в базе (`posts edit`) и добавляет уроки через `lessons add`. Уроки и посты на ручную проверку (`review`) — в итоги и digest.
 9. **cleanup** — `NR notion cleanup` (без --yes; если отказ из-за лимита — запиши в итоги, человек решит). В ответе: `expired` — found/draft, не взятые в работу за 48 ч (→ rejected), `stuck` — застрявшие в работе (→ review), `skipped` — карточки, которые кто-то менял во время чистки, `errors` — не обработанные (id + ошибка; перенеси в итоги).
@@ -43,10 +44,10 @@ argument-hint: "[stage] [site]"
 - `draft` (tg) → `tg-moderator` с «имя: tgmod-1; id: <id>»;
 - `assigned` → `writer` («имя: writer-1; id: <id>»);
 - `written` → `photo-editor` («имя: photo-1; id: <id>»);
-- `illustrated` / `approved` → `translator` («имя: translator-1; id: <id>»);
+- `illustrated` / `approved` → сначала проверка имён как в этапе 6b (только эта карточка; есть ненайденные — `data-desk` с «имя: data-desk-names; сделай только: раздел «Имена» для карточек <id>»), затем `translator` («имя: translator-1; id: <id>»);
 - `translated` / `ready` → `publisher` с «имя: publisher-1; id: <id>» (при `publish: false` карточка останется в `ready` — так и скажи);
 - карточка `/post` без сайта (в журнале «источник — текст владельца») — в заданиях `writer` и `publisher` добавь «источник — текст владельца, сайта нет, Chrome не нужен; исходный текст владельца: «<дословно текст владельца из команды /post>» — сверяй факты только с ним (RU-секция карточки к твоему этапу уже переписана автором)». Исходный текст ты знаешь из команды `/post` в этом чате; если запуск идёт не из `/post` — возьми первую версию RU-секции из `NR cards get` до этапа write и сохрани её в `/tmp/nr-post-source-<id>.txt`;
 - `published` — готово (`postSlug` из карточки); `review` / `rejected` — остановись, причина в `reviewReason`/журнале (если `reviewReason` «REWRITE → <id>» — продолжай с новой карточкой <id>).
-Остальные этапы (scout, data, players, cleanup, digest, proofread, вкладки, done) не запускай. Итоги — одной строкой: ссылка на пост или на каком статусе остановилось и почему.
+Остальные этапы (scout, data, players, cleanup, digest, proofread, вкладки, done) не запускай; data-desk — только как data-desk-names перед переводом. Итоги — одной строкой: ссылка на пост или на каком статусе остановилось и почему.
 
 **Итоги** (ответ пользователю, коротко, по-русски): сколько найдено / назначено / написано / проиллюстрировано / переведено / опубликовано (или «в ready, hold») / отклонено / в review; ошибки агентов и недоступные сайты; ссылки на опубликованные посты (`https://pokerlife.ru/ru/posts/<slug>`); предложения по правилам, если были.
