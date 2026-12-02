@@ -47,3 +47,22 @@ describe("validateUpdate", () => {
     expect(() => validateUpdate(input)).toThrow(msg);
   });
 });
+
+describe("unknownPlayers", () => {
+  it("accepts a list of names on create and update ([] clears)", () => {
+    expect(validateCreate({ title: "T", flow: "web", status: "found", unknownPlayers: ["Klemens Roiter"] }).unknownPlayers).toEqual(["Klemens Roiter"]);
+    expect(validateUpdate({ unknownPlayers: [] }).unknownPlayers).toEqual([]);
+  });
+  it.each([
+    ["not an array", "Ivan"],
+    ["an empty name", [""]],
+    ["a name with a line break", ["A\nB"]],
+    ["an overlong name", ["x".repeat(81)]],
+    ["too many names", Array.from({ length: 21 }, (_, i) => `Name ${i}`)],
+  ])("rejects %s", (_n, v) => {
+    expect(() => validateUpdate({ unknownPlayers: v })).toThrow(/unknownPlayers/);
+  });
+  it("trims and dedupes names", () => {
+    expect(validateUpdate({ unknownPlayers: [" Ivan Petrov ", "Ivan Petrov"] }).unknownPlayers).toEqual(["Ivan Petrov"]);
+  });
+});

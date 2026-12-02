@@ -3,10 +3,11 @@
 import { CATEGORIES, FLOWS, STATUSES } from "./card";
 import type { CardInput, CardPatch } from "./cards";
 
+const MAX_UNKNOWN = 20;
 const START_STATUSES = ["draft", "found"];
 const UPDATE_KEYS = [
   "title", "titleEn", "status", "category", "players", "mainPlayer", "festival", "priority", "source", "image",
-  "reviewReason", "ru", "en", "sources", "media",
+  "reviewReason", "ru", "en", "sources", "media", "unknownPlayers",
 ];
 const CREATE_KEYS = [...UPDATE_KEYS, "flow"];
 const FORBIDDEN_HINT: Record<string, string> = {
@@ -67,6 +68,13 @@ function checkFields(o: Record<string, any>) {
   }
   if (o.sources !== undefined && !(Array.isArray(o.sources) && o.sources.every(isHttp))) {
     throw new Error("sources must be an array of http(s) URLs, e.g. [\"https://site.com/article\"]");
+  }
+  if (o.unknownPlayers !== undefined) {
+    const names = o.unknownPlayers;
+    const ok = Array.isArray(names) && names.length <= MAX_UNKNOWN && names.every((n: unknown) =>
+      typeof n === "string" && n.trim().length >= 2 && n.trim().length <= 80 && !/[\n\r]/.test(n));
+    if (!ok) throw new Error(`unknownPlayers must be an array of up to ${MAX_UNKNOWN} player names (2–80 characters, one line each); [] clears it`);
+    o.unknownPlayers = [...new Set(names.map((n: string) => n.trim()))];
   }
   if (o.media !== undefined) {
     const ok = Array.isArray(o.media) && o.media.every((m: any) =>

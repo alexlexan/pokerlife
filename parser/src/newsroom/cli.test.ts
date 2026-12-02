@@ -159,3 +159,69 @@ describe("cli run progress (honest heartbeat)", () => {
     await expect(run(["heartbeat", "--from-run", "--since", SINCE], { operator: false })).rejects.toThrow(/NEWSROOM_ORCHESTRATOR/);
   });
 });
+
+describe("scout seen --check (cheap seen)", () => {
+  const seen = JSON.stringify(["https://site.com/a", "https://site.com/b?id=1"]);
+  it("returns only the unseen URLs, not the whole list", async () => {
+    const calls = stubFetch((c) => (c.url === "http://api/agent/state/scout%3Apokernews" ? { status: 200, body: { value: seen } } : { status: 404, body: {} }));
+    const out = await run(["scout", "seen", "pokernews", "--check", "https://site.com/a/,https://site.com/b/?id=1&utm_medium=x,https://site.com/c"], { operator: false });
+    expect(out).toEqual({ key: "pokernews", checked: 3, unseen: ["https://site.com/c"], invalid: [] });
+    expect(calls).toHaveLength(1);
+  });
+  it("a never-written key means everything is unseen", async () => {
+    stubFetch(() => ({ status: 404, body: { error: "not_found" } }));
+    expect(await run(["scout", "seen", "new-site", "--check", "https://x.com/1"], { operator: false })).toMatchObject({ unseen: ["https://x.com/1"] });
+  });
+  it("--check needs URLs", async () => {
+    stubFetch();
+    await expect(run(["scout", "seen", "s", "--check"], { operator: false })).rejects.toThrow(/--check/);
+  });
+});
+
+describe("cards list --unknown-players", () => {
+  it("filters on a non-empty UnknownPlayers and leaves rejected cards out", async () => {
+    vi.stubEnv("NOTION_TOKEN", "t");
+    vi.stubEnv("NOTION_DATABASE_ID", "db");
+    const calls = stubFetch(() => ({ status: 200, body: { results: [], has_more: false } }));
+    await run(["cards", "list", "--unknown-players"], { operator: false });
+    const q = calls.find((c) => c.url.endsWith("/databases/db/query"))!;
+    expect((q.body as { filter: unknown }).filter).toEqual({ and: [
+      { property: "Status", select: { does_not_equal: "rejected" } },
+      { property: "UnknownPlayers", rich_text: { is_not_empty: true } },
+    ] });
+  });
+});
+
+import fs from "fs";
+describe("notion digest --extra-file", () => {
+  it("deletes the extra file once the digest is written (no stale lines in the next run)", async () => {
+    vi.stubEnv("NOTION_TOKEN", "t");
+    vi.stubEnv("NOTION_DATABASE_ID", "db");
+    vi.stubEnv("NOTION_DIGEST_PAGE_ID", "page");
+    const file = `/tmp/nr-test-digest-${process.pid}-${Date.now()}.txt`;
+    fs.writeFileSync(file, "сайт не открылся\n");
+    stubFetch((c) => (c.url.startsWith("http://api/agent/state/") ? { status: 404, body: {} } : c.url.startsWith("http://api/") ? { status: 200, body: [] } : { status: 200, body: { results: [], has_more: false } }));
+    try {
+      const out = await run(["notion", "digest", "--extra-file", file], { operator: false });
+      expect(out).toMatchObject({ ok: true, extraFileRemoved: true });
+      expect(fs.existsSync(file)).toBe(false);
+    } finally {
+      fs.rmSync(file, { force: true });
+    }
+  });
+  it("keeps the file when writing the digest fails (the orchestrator can retry)", async () => {
+    vi.stubEnv("NOTION_TOKEN", "t");
+    vi.stubEnv("NOTION_DATABASE_ID", "db");
+    vi.stubEnv("NOTION_DIGEST_PAGE_ID", "page");
+    const file = `/tmp/nr-test-digest-fail-${process.pid}-${Date.now()}.txt`;
+    fs.writeFileSync(file, "x\n");
+    stubFetch((c) => (c.url.startsWith("http://api/agent/state/") ? { status: 404, body: {} } : c.url.startsWith("http://api/") ? { status: 200, body: [] }
+      : c.url.includes("/blocks/page/children") && c.method === "PATCH" ? { status: 400, body: { message: "bad" } } : { status: 200, body: { results: [], has_more: false } }));
+    try {
+      await expect(run(["notion", "digest", "--extra-file", file], { operator: false })).rejects.toThrow();
+      expect(fs.existsSync(file)).toBe(true);
+    } finally {
+      fs.rmSync(file, { force: true });
+    }
+  });
+});

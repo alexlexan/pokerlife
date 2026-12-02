@@ -17,6 +17,7 @@ export const P = {
   attempts: "Attempts", tgMessageId: "TgMessageId", tgChannelId: "TgChannelId", playerSlug: "PlayerSlug",
   mediaSourceSlug: "MediaSourceSlug", mediaUrls: "MediaUrls", tgDate: "TgDate",
   statusChangedAt: "StatusChangedAt", claims: "Claims", stampedStatus: "StampedStatus",
+  unknownPlayers: "UnknownPlayers",
 } as const;
 
 export interface Card {
@@ -44,6 +45,9 @@ export interface Card {
   claims: number;
   /** The status StatusChangedAt was stamped for; differs from `status` when someone changed the status by hand in Notion. Null on older cards. */
   stampedStatus: string | null;
+  /** Names (as written in the source) of players the story mentions who are not in `players index` yet: scouts/writers
+   *  record them, the data desk adds the players and clears the list (stage 2b runs only when some card has names). */
+  unknownPlayers: string[];
   /** Raw Notion status that is not in STATUSES (card is treated as "review"); null normally. */
   unknownStatus: string | null;
   tg: { messageId: string | null; channelId: string | null; playerSlug: string | null; mediaSourceSlug: string | null; mediaUrls: string[]; date: string | null };
@@ -54,7 +58,7 @@ export interface Card {
 export type CardProps = Partial<Pick<Card,
   "title" | "titleEn" | "status" | "flow" | "category" | "players" | "festival" | "priority" |
   "source" | "image" | "reviewReason" | "postSlug" | "lockedBy" | "lockedAt" | "attempts" | "mainPlayer" |
-  "statusChangedAt" | "claims" | "stampedStatus">>;
+  "statusChangedAt" | "claims" | "stampedStatus" | "unknownPlayers">>;
 
 const plain = (arr: any[] | undefined) => (arr ?? []).map((t) => t.plain_text ?? t.text?.content ?? "").join("");
 const textOrNull = (p: any) => {
@@ -95,6 +99,7 @@ export function cardFromPage(page: any): Card {
     statusChangedAt: props[P.statusChangedAt]?.date?.start ?? null,
     claims: props[P.claims]?.number ?? 0,
     stampedStatus: textOrNull(props[P.stampedStatus]),
+    unknownPlayers: plain(props[P.unknownPlayers]?.rich_text).split("\n").map((x) => x.trim()).filter(Boolean),
     unknownStatus: known ? null : (rawStatus as string),
     tg: {
       messageId: tgMessageId,
@@ -132,6 +137,7 @@ export function cardPropsPatch(patch: CardProps): Record<string, unknown> {
   if (patch.statusChangedAt !== undefined) out[P.statusChangedAt] = { date: patch.statusChangedAt ? { start: patch.statusChangedAt } : null };
   if (patch.claims !== undefined) out[P.claims] = { number: patch.claims };
   if (patch.stampedStatus !== undefined) out[P.stampedStatus] = rt(patch.stampedStatus);
+  if (patch.unknownPlayers !== undefined) out[P.unknownPlayers] = rt(patch.unknownPlayers.join("\n"));
   return out;
 }
 

@@ -29,6 +29,7 @@ export const DESK_PROPERTIES: Record<string, any> = {
   [P.statusChangedAt]: { date: {} },
   [P.claims]: { number: {} },
   [P.stampedStatus]: { rich_text: {} },
+  [P.unknownPlayers]: { rich_text: {} },
 };
 
 /** PATCH /databases body (properties part) that brings `db` to the desk schema. Empty = nothing to do. */

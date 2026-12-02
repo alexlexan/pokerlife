@@ -26,3 +26,31 @@ export function mergeSeen(existing: string[], add: string[]): string[] {
   }
   return out.slice(-SEEN_CAP);
 }
+
+/**
+ * `scout seen <key> --check …`: which of `urls` are not in `seen`, compared in normalized form (as `scout mark` stores
+ * them; legacy entries are normalized too). Unseen URLs come back as given, deduped; unparsable ones go to `invalid`.
+ */
+export function filterUnseen(seen: string[], urls: string[]): { unseen: string[]; invalid: string[] } {
+  const known = new Set<string>();
+  for (const s of seen) {
+    try {
+      known.add(normalizeUrl(s));
+    } catch { /* legacy garbage */ }
+  }
+  const unseen: string[] = [];
+  const invalid: string[] = [];
+  for (const raw of urls) {
+    let n: string;
+    try {
+      n = normalizeUrl(raw);
+    } catch {
+      invalid.push(raw);
+      continue;
+    }
+    if (known.has(n)) continue;
+    known.add(n);
+    unseen.push(raw.trim());
+  }
+  return { unseen, invalid };
+}

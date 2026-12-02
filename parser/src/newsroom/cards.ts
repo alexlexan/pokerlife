@@ -25,7 +25,8 @@ export type CardPatch = CardProps & Partial<Omit<Sections, "log">>;
 /** Agent input is validated (see validate.ts); `updateInternal` is for our own code (publish sets postSlug) and skips key checks. */
 
 export interface CardsRepo {
-  list(q: { status?: Status; flow?: Flow; limit?: number; includeLocked?: boolean }): Promise<Card[]>;
+  /** unknownPlayers: only cards (not rejected) that name players missing from the base. */
+  list(q: { status?: Status; flow?: Flow; limit?: number; includeLocked?: boolean; unknownPlayers?: boolean }): Promise<Card[]>;
   listAll(): Promise<Card[]>;
   get(id: string): Promise<CardFull>;
   /** Properties only (one GET, no body). */
@@ -154,11 +155,13 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
   }
 
   return {
-    async list({ status, flow, limit = 50, includeLocked = false }) {
+    async list({ status, flow, limit = 50, includeLocked = false, unknownPlayers = false }) {
       const and: any[] = [];
+      if (unknownPlayers && !status) and.push({ property: P.status, select: { does_not_equal: "rejected" } });
       // "review" also covers cards whose raw Notion status is unknown (cardFromPage maps them to review) → filter client-side
       if (status && status !== "review") and.push({ property: P.status, select: { equals: status } });
       if (flow) and.push({ property: P.flow, select: { equals: flow } });
+      if (unknownPlayers) and.push({ property: P.unknownPlayers, rich_text: { is_not_empty: true } });
       const reviewOnly = status === "review";
       const cards = await query(and.length ? { and } : undefined, reviewOnly ? 10_000 : includeLocked ? limit : limit * 2);
       return cards.filter((c) => (!reviewOnly || c.status === "review") && (includeLocked || !isLocked(c))).slice(0, limit);

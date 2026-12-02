@@ -56,6 +56,7 @@ describe("cardFromPage", () => {
       statusChangedAt: "2026-11-30T09:00:00.000Z",
       claims: 2,
       stampedStatus: "written",
+      unknownPlayers: [],
       unknownStatus: null,
       tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: ["https://s3/a.jpg"], date: null },
       createdAt: "2026-11-30T10:00:00.000Z",
@@ -169,5 +170,17 @@ describe("statusClock", () => {
   it("legacy cards without StampedStatus keep the old rule", () => {
     expect(statusClock({ ...base, stampedStatus: null, status: "assigned" })).toEqual({ changedAt: "2026-11-30T09:00:00.000Z", claims: 2, external: false });
     expect(statusClock({ ...base, stampedStatus: null, statusChangedAt: null })).toMatchObject({ changedAt: "2026-11-30T10:00:00.000Z" });
+  });
+});
+
+describe("UnknownPlayers", () => {
+  it("reads the names (one per line) and defaults to [] on a board without the property", () => {
+    expect(cardFromPage(page).unknownPlayers).toEqual([]);
+    const c = cardFromPage({ ...page, properties: { ...page.properties, UnknownPlayers: { type: "rich_text", rich_text: [{ plain_text: "Klemens Roiter\n Ivan Petrov \n" }] } } });
+    expect(c.unknownPlayers).toEqual(["Klemens Roiter", "Ivan Petrov"]);
+  });
+  it("is written one name per line; [] clears it", () => {
+    expect(cardPropsPatch({ unknownPlayers: ["A B", "C D"] })).toEqual({ [P.unknownPlayers]: { rich_text: [{ type: "text", text: { content: "A B\nC D" } }] } });
+    expect(cardPropsPatch({ unknownPlayers: [] })).toEqual({ [P.unknownPlayers]: { rich_text: [] } });
   });
 });

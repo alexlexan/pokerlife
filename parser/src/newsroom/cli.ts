@@ -1,14 +1,16 @@
 // parser/src/newsroom/cli.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import "dotenv/config";
+import fs from "fs";
 import { parseArgs, readJsonInput, needPos, parseLimit, parseEnum } from "./args";
 import { agentApiFromEnv } from "./agentApi";
 import { notionHttpFromEnv } from "./notion/http";
 import { cardsRepoFromEnv } from "./cards";
 import { publishCard } from "./publish";
 import { loadConfig } from "./config";
-import { mergeSeen } from "./seen";
-import { setupNotion, cleanupNotion } from "./admin";
+import { mergeSeen, filterUnseen } from "./seen";
+import { cleanTmp } from "./tmp";
+import { setupNotion, cleanupNotion, planSchemaPatch } from "./admin";
 import { buildDigest, writeDigest, parseLessonsLog, lessonsLeft, readExtraFile } from "./digest";
 import { heartbeat } from "./heartbeat";
 import { PROGRESS_KEY, isProgressWrite, parseProgress, recordProgress, resetProgress, statusFromRun, startedSince, markIdle } from "./progress";
@@ -21,11 +23,12 @@ import { channelKey } from "../lib/tgState";
 
 const HELP = `newsroom <command> — the agents' only way to Notion and the PokerLife API. Output: JSON on stdout.
 
-cards list [--status S] [--flow web|tg|data] [--limit N] [--include-locked]
+cards list [--status S] [--flow web|tg|data] [--limit N] [--include-locked] [--unknown-players]   (--unknown-players: only cards, not rejected, whose unknownPlayers names players missing from the base)
 cards get <id>
 cards claim <id> --agent NAME   (--agent must be UNIQUE per parallel worker, e.g. writer-1, writer-2: a fresh lock blocks even the same name)
-cards create --agent NAME --note TEXT --json '{title,flow,status,...,ru,en,sources,media}' | --json-file PATH
-cards update <id> --agent NAME --note TEXT --json '{status?,...,ru?,en?,sources?,media?}' | --json-file PATH
+cards create --agent NAME --note TEXT --json '{title,flow,status,...,ru,en,sources,media,unknownPlayers?}' | --json-file PATH
+cards update <id> --agent NAME --note TEXT --json '{status?,...,ru?,en?,sources?,media?,unknownPlayers?}' | --json-file PATH
+   (unknownPlayers: names as in the source of players the story mentions who are NOT in players index; [] clears)
 cards publish <id> --agent NAME
 posts get <slug>
 posts list --missing-en [--limit N]   (published posts without EN text, oldest first)
@@ -59,11 +62,13 @@ recent [--hours N]
 tg position <username> [--set N]   (read or set the TG reading position; N = last message id already read; --set: operator, parser/bin/nr-admin)
 config show
 state get|set <key> [--value V]
-scout seen <site>
-scout mark <site> --urls URL1,URL2
-notion setup   (operator: parser/bin/nr-admin)
+scout seen <key> --check URL1,URL2,…   (returns only the URLs not seen yet, compared like scout mark stores them)
+scout seen <key>   (the whole list, up to 2000 URLs — prefer --check)
+scout mark <key> --urls URL1,URL2
+notion setup [--plan]   (operator: parser/bin/nr-admin; --plan: read-only, shows which properties setup would add/change)
 notion cleanup [--dry-run] [--yes]   (--yes: operator, parser/bin/nr-admin)
-notion digest [--extra-file /tmp/nr-*]   (also shows the last run and lessons added since the previous digest, then clears that log)
+notion digest [--extra-file /tmp/nr-*]   (also shows the last run and lessons added since the previous digest, then clears that log; the extra file is deleted once the digest is written)
+tmp clean   (removes the agents' /tmp/nr-*.json and /tmp/nr-*.txt files from earlier runs; stage 0 of /newsroom)
 heartbeat [--status start|ok|fail:CODE]   (records newsroom:last-run {at,status}; pings HEALTHCHECK_URL if set; ok = default, only with NEWSROOM_ORCHESTRATOR=1; start resets newsroom:run-progress — a no-op when ops/run-newsroom.sh already started this run)
 heartbeat --status idle   (last command of a full run: marks that the run reached the end; makes a run with 0 writes and 0 failed writes green)
 heartbeat --from-run --since EPOCH   (ok if this run's progress — started at/after EPOCH — has writes, or no failed writes plus the idle marker; else fail:nowork)`;
@@ -134,6 +139,7 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
         flow: parseEnum("flow", flags.flow, FLOWS),
         limit: parseLimit(flags.limit),
         includeLocked: flags["include-locked"] === true,
+        unknownPlayers: flags["unknown-players"] === true,
       });
     case "cards get": return repo().get(pos());
     case "cards claim": return repo().claim(pos(), need(flags, "agent"));
@@ -243,7 +249,13 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "state get": return api().get(`/agent/state/${enc(pos())}`);
     case "state set": return api().put(`/agent/state/${enc(pos())}`, { value: need(flags, "value") });
 
-    case "scout seen": return readSeen(api(), needPos(positional, 0, "<site>"));
+    case "scout seen": {
+      const key = needPos(positional, 0, "<key>");
+      if (flags.check === undefined) return readSeen(api(), key);
+      if (typeof flags.check !== "string" || !flags.check.trim()) throw new Error("--check needs a comma-separated list of URLs");
+      const urls = flags.check.split(",").map((u) => u.trim()).filter(Boolean);
+      return { key, checked: urls.length, ...filterUnseen(await readSeen(api(), key), urls) };
+    }
     case "scout mark": {
       const site = needPos(positional, 0, "<site>");
       const urls = need(flags, "urls").split(",").map((s) => s.trim()).filter(Boolean);
@@ -256,6 +268,10 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "notion setup": {
       const dbId = process.env.NOTION_DATABASE_ID;
       if (!dbId) throw new Error("NOTION_DATABASE_ID is not set");
+      if (flags.plan === true) {
+        const db = await notionHttpFromEnv().request("GET", `/databases/${dbId}`);
+        return { plan: true, changes: planSchemaPatch(db) };
+      }
       return setupNotion(notionHttpFromEnv(), dbId);
     }
     case "notion cleanup":
@@ -294,10 +310,12 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
       if (status === "start") await resetProgress(deps).catch((e: any) => { progressError = e?.message ?? String(e); });
       return { ...res, ...(runInfo !== undefined ? { run: runInfo } : {}), ...(progressError ? { progressError } : {}) };
     }
+    case "tmp clean": return cleanTmp();
     case "notion digest": {
       const pageId = process.env.NOTION_DIGEST_PAGE_ID;
       if (!pageId) throw new Error("NOTION_DIGEST_PAGE_ID is not set");
-      const extra = typeof flags["extra-file"] === "string" ? readExtraFile(flags["extra-file"]) : [];
+      const extraFile = typeof flags["extra-file"] === "string" ? flags["extra-file"] : undefined;
+      const extra = extraFile ? readExtraFile(extraFile) : [];
       const [recent, cards, lastRun, lessonsRaw] = await Promise.all([
         api().get<any[]>("/agent/recent?hours=168"), repo().listAll(),
         readState(api(), "newsroom:last-run"), readState(api(), "newsroom:lessons-log"),
@@ -307,6 +325,16 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
         now: new Date(), siteUrl: process.env.SITE_URL ?? "https://pokerlife.ru", recent, cards, extra, lastRun, lessons, lessonsCorrupt: corrupt,
       });
       await writeDigest(notionHttpFromEnv(), pageId, lines);
+      // the lines are on the page now: a stale file must not leak into the next run's digest (readExtraFile checked the path)
+      let extraFileRemoved: boolean | undefined;
+      if (extraFile) {
+        try {
+          fs.rmSync(fs.realpathSync(extraFile), { force: true });
+          extraFileRemoved = true;
+        } catch {
+          extraFileRemoved = false;
+        }
+      }
       // the owner has seen these lessons; the next digest lists only new ones. Re-read: `lessons add` may have
       // appended while the digest was being written. A damaged log is reset so `lessons add` can append again.
       if (lessons.length || corrupt) {
@@ -314,7 +342,7 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
         const rest = fresh.corrupt ? [] : lessonsLeft(fresh.lessons, lessons);
         await api().put(`/agent/state/${enc("newsroom:lessons-log")}`, { value: JSON.stringify(rest) });
       }
-      return { ok: true, lines: lines.length, lessons: lessons.length, ...(corrupt ? { lessonsLogCorrupt: true } : {}) };
+      return { ok: true, lines: lines.length, lessons: lessons.length, ...(extraFileRemoved !== undefined ? { extraFileRemoved } : {}), ...(corrupt ? { lessonsLogCorrupt: true } : {}) };
     }
     default:
       process.stdout.write(`${HELP}\n`);

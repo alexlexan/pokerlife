@@ -46,11 +46,15 @@ function fakeNotion() {
       m = path.match(/^\/databases\/(.+)\/query$/);
       if (m) {
         const status = body.filter?.and?.find((f: any) => f.property === "Status")?.select?.equals;
+        const notStatus = body.filter?.and?.find((f: any) => f.property === "Status")?.select?.does_not_equal;
+        const unknownOnly = body.filter?.and?.some((f: any) => f.property === "UnknownPlayers" && f.rich_text?.is_not_empty);
         const sourceIn: string[] | undefined = body.filter?.or
           ?.filter((f: any) => f.property === "Source")
           .map((f: any) => f.url.equals);
         const results = [...pages.values()].filter((pg) => !pg.archived
           && (!status || pg.properties.Status?.select?.name === status)
+          && (!notStatus || pg.properties.Status?.select?.name !== notStatus)
+          && (!unknownOnly || (pg.properties.UnknownPlayers?.rich_text ?? []).length > 0)
           && (!sourceIn || sourceIn.includes(pg.properties.Source?.url)));
         return { results, has_more: false, next_cursor: null };
       }
@@ -302,6 +306,25 @@ describe("cards repo", () => {
     const c = await repo.create({ title: "x", flow: "web", status: "found", source: "https://Site.com/c/?utm_medium=x" }, "s", "n");
     expect(c.source).toBe("https://site.com/c");
     expect(c.existed).toBeUndefined();
+  });
+
+  it("list({unknownPlayers}) returns only non-rejected cards that name players missing from the base", async () => {
+    const { http } = fakeNotion();
+    const repo = createCardsRepo({ http, dbId: "db", now });
+    await repo.create({ title: "A", flow: "web", status: "found", unknownPlayers: ["Klemens Roiter"] }, "scout", "x");
+    await repo.create({ title: "B", flow: "web", status: "found" }, "scout", "x");
+    const c = await repo.create({ title: "C", flow: "web", status: "found", unknownPlayers: ["Ivan Petrov"] }, "scout", "x");
+    await repo.update(c.id, { status: "rejected" }, "editor", "дубль");
+    const list = await repo.list({ unknownPlayers: true });
+    expect(list.map((x) => [x.title, x.unknownPlayers])).toEqual([["A", ["Klemens Roiter"]]]);
+  });
+
+  it("update with unknownPlayers: [] clears the names", async () => {
+    const { http } = fakeNotion();
+    const repo = createCardsRepo({ http, dbId: "db", now });
+    const { id } = await repo.create({ title: "A", flow: "web", status: "found", unknownPlayers: ["Klemens Roiter"] }, "scout", "x");
+    await repo.update(id, { unknownPlayers: [] }, "data-desk", "игроки заведены");
+    expect((await repo.getCard(id)).unknownPlayers).toEqual([]);
   });
 
   describe("StatusChangedAt / Claims", () => {
