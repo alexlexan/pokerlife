@@ -29,16 +29,35 @@ see below; `launchctl start ru.pokerlife.newsroom` has no `--force`).
    The orchestrator's own `heartbeat --status start` (stage 0 of `/newsroom`) is then a no-op within this run.
    Then starts Chrome in the background (`open -ga "Google Chrome"`, 5 s for the extension to connect):
    the agents read sites through Claude in Chrome (`--chrome`).
-4. Runs `claude` under `caffeinate -i` (the Mac does not idle-sleep during a run) with a 2 h limit (see «Time limit»).
+4. Runs `claude` under `caffeinate -i` (the Mac does not idle-sleep during a run) with a 2 h limit (see «Time limit»),
+   with `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` and `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` (see «Foreground subagents»).
 5. **`claude` exited 0** — that alone proves nothing (a run where every agent failed also exits 0). The script calls
    `parser/bin/nr heartbeat --from-run --since $RUN_START` with `NEWSROOM_ORCHESTRATOR=1` set only for that command
    (the run and its agents never get that variable, so a misled agent cannot fake a healthy run). The CLI decides the
    status from the progress it counted itself during this run:
    - no progress record, or one started before `--since` (this run's start was never recorded) → `fail:nowork`;
-   - at least one successful content write (cards create/update/publish, posts edit, players/festivals/media writes) → `ok`;
-   - no writes → `ok` only if no write failed AND the orchestrator's last command was `heartbeat --status idle`
-     («the run reached the end»); otherwise `fail:nowork`. So a run where nothing reached the CLI is never green.
+   - no end-of-run marker → `fail:incomplete`: the orchestrator's last command of a full run is
+     `heartbeat --status done`; a run that stopped halfway (e.g. scouts wrote 75 cards, then the session exited before
+     the editor) is red however much it wrote;
+   - marker present: at least one successful content write (cards create/update/publish, posts edit,
+     players/festivals/media writes) → `ok`; no writes → `ok` only if no write failed, otherwise `fail:nowork`.
 6. **`claude` exited non-zero** (124 = time limit, 143 = stopped) — `parser/bin/nr heartbeat --status fail:<code>`.
+
+### Foreground subagents
+
+With `claude -p` the session ends when the orchestrator's turn ends. If it launches subagents in the background
+(`run_in_background: true`), it ends its turn while they work; `claude -p` then waits at most 10 min after the last
+turn and stops them («Background tasks still running 10m after the last turn …; stopping them») — the 2.12 11:00 run
+lost every stage after the data desk that way. Three layers:
+
+- `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` (script): the Agent and Bash tools no longer offer `run_in_background`, so
+  every subagent is synchronous. Several Agent calls in one message still run in parallel (checked on 2.1.333:
+  two subagents with `sleep 20` each, both started 11:18:39, the parent printed after both; `subagent_stats` →
+  `requested.unset: 2, started_in_background: 0`).
+- `.claude/commands/newsroom.md`: Agent calls with `run_in_background: false`, a wave = one message, no text-only
+  «waiting» turns before «Итоги».
+- `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` (script): should anything still run in the background, `claude -p` waits
+  for it instead of killing it after 10 min; the script's 2 h limit still bounds the run.
 
 Flags (checked against `claude --help` of Claude Code 2.1.333): `--chrome` turns on Claude in Chrome;
 `--permission-mode dontAsk` denies any tool that is not in the allow-list instead of waiting for an answer
@@ -73,7 +92,11 @@ Agents call the CLI as `/Users/aleks/Documents/PokerLife/parser/bin/nr <command>
 the wrapper `cd`s to `parser/`, unsets `NODE_OPTIONS` and `exec`s `ts-node --transpile-only src/newsroom/cli.ts "$@"`
 — the same thing `npm run -s newsroom --` does, but every argument lands in the CLI's argv, so npm flags like
 `--node-options` cannot be smuggled in. Allow rule: `Bash(/Users/aleks/Documents/PokerLife/parser/bin/nr:*)`
-(prefix match; it does not match `parser/bin/nr-admin`). Operator commands: `parser/bin/nr-admin` (no agent guard,
+(prefix match; it does not match `parser/bin/nr-admin`). The rule matches only a call that IS one `nr` command: in
+`dontAsk` mode a call with `cd … &&`, a shell variable (`B=…; nr … $B/a`), `;`, `|`, `sed … &&` or `$(…)` is denied as a
+whole (2.12 11:00: scout pokerorg lost its `scout seen` that way). The preamble (`newsroom/guides/_agent-preamble.md`)
+spells out the forbidden forms; long URL lists go through a file: `scout seen <key> --check-file /tmp/nr-*.txt`,
+`scout mark <key> --urls-file /tmp/nr-*.txt` (written with the Write tool; the CLI accepts only `/tmp/nr-*`). Operator commands: `parser/bin/nr-admin` (no agent guard,
 not in the allow-list — the owner confirms each call in the chat).
 
 ## Time limit
@@ -105,12 +128,12 @@ Who sends what (all via `parser/bin/nr heartbeat`):
 | when | command | sent by |
 |---|---|---|
 | before the run | `--status start` (healthchecks `/start`, resets `newsroom:run-progress`) | the script (the orchestrator's own stage-0 call is then a no-op) |
-| last command of a full run | `--status idle` (marks «reached the end»; no ping, no `last-run`) | the orchestrator |
-| `claude` exited 0 | `--from-run --since <run start>` → `ok` or `fail:nowork` (see step 5 above) | the script |
+| last command of a full run (always, also when stages were skipped) | `--status done` (sets `done: true` on `newsroom:run-progress`: «reached the end»; no ping, no `last-run`; `idle` = old alias) | the orchestrator |
+| `claude` exited 0 | `--from-run --since <run start>` → `ok`, `fail:incomplete` (no `done`) or `fail:nowork` (see step 5 above) | the script |
 | `claude` exited non-zero | `--status fail:<code>` | the script |
 
-Every call except `idle` records `newsroom:last-run` as `{at, status}` (the digest shows «Последний запуск: …
-(ok | start — не завершился | fail:N | fail:nowork)») and pings `HEALTHCHECK_URL` if it is set (`/start`, `/fail` for
+Every call except `done` records `newsroom:last-run` as `{at, status}` (the digest shows «Последний запуск: …
+(ok | start — не завершился | fail:N | fail:nowork | fail:incomplete)») and pings `HEALTHCHECK_URL` if it is set (`/start`, `/fail` for
 any `fail:*`, the bare URL for `ok`). The ping is sent even if the API is down (10 s timeout).
 
 Only the script sends the success ping, so a manual `/newsroom` in a chat sends only `start`;

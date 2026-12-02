@@ -84,6 +84,14 @@ sleep 5
 # --setting-sources project: only .claude/settings.json — never the owner's ~/.claude/settings.json or the broad
 # .claude/settings.local.json (git, cat, docker…). --settings adds the run-only denies (secrets, git, cat, docker, npm…)
 # plus the model/effort that used to come from the user settings; see ops/README.md.
+# Subagents must run in the foreground: with `claude -p` a background subagent lets the orchestrator end its turn, and
+# the session exits while agents still work (2.12 11:00: «Background tasks still running 10m after the last turn …;
+# stopping them» — editor…digest never ran). DISABLE_BACKGROUND_TASKS removes run_in_background from the Agent (and
+# Bash) tool, so every wave runs synchronously (parallel calls in one message still run in parallel). Safety net:
+# PRINT_BG_WAIT_CEILING_MS=0 — should anything still start in the background, `claude -p` waits for it instead of
+# killing it after 10 min; the 2 h watchdog below still bounds the run.
+export CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
+export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 CMD=(claude -p "/newsroom" --chrome --setting-sources project --settings "$PWD/ops/newsroom-settings.json"
      --permission-mode dontAsk --output-format text)
 
@@ -117,8 +125,9 @@ else
 fi
 
 if [ $code -eq 0 ]; then
-  # --from-run: the CLI itself decides ok vs fail:nowork from THIS run's recorded progress (exit 0 alone proves nothing):
-  # ok = some writes, or no failed writes and the orchestrator's end-of-run `heartbeat --status idle` marker
+  # --from-run: the CLI itself decides from THIS run's recorded progress (exit 0 alone proves nothing): no
+  # `heartbeat --status done` (the orchestrator's last command) → fail:incomplete; done → ok if some writes or no failed
+  # writes, else fail:nowork
   NEWSROOM_ORCHESTRATOR=1 $NR heartbeat --from-run --since $RUN_START >>"$LOG" 2>&1
 else
   $NR heartbeat --status "fail:$code" >>"$LOG" 2>&1
