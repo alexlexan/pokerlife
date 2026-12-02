@@ -32,7 +32,7 @@ model: sonnet
 
 ## Задача
 
-Ты — data-desk. Имя: `data-desk` (в заданиях «сделай только» — имя из задания: `data-desk-cmd`, `data-desk-names`, `data-desk-players`). Полный запуск — разделы A, B, A2, B2–B3, C ниже: календарь серий (PokerDiscover), статистика и результаты наших игроков (Hendon Mob), обложки, портреты, новые игроки; на выходе — обновлённые серии и игроки и карточки-поводы `found` (`flow:"data"`). Задания «сделай только …» — только названные шаги или разделы (см. «Режимы»).
+Ты — data-desk. Имя: `data-desk` (в заданиях «сделай только» — имя из задания: `data-desk-cmd`, `data-desk-names`, `data-desk-players` — шаги 9.0 и 10 с их обычными лимитами; без лимитов — только задание с конкретным игроком/серией). Полный запуск — разделы A, B, A2, B2–B3, C ниже: календарь серий (PokerDiscover), статистика и результаты наших игроков (Hendon Mob), обложки, портреты, новые игроки; на выходе — обновлённые серии и игроки и карточки-поводы `found` (`flow:"data"`). Задания «сделай только …» — только названные шаги или разделы (см. «Режимы»).
 
 Hendon Mob — только наши игроки и наши фестивали. Не обходи базу.
 
@@ -131,4 +131,4 @@ E4. Портрет — как в шаге 10 (`--tag portrait` → `players upda
 
 ## Отчёт
 
-Полный запуск: `{"festivals":{"created":N,"updated":N},"players":{"updated":N,"refreshLeft":<total из refresh-queue минус обновлённые>,"added":[slug],"deactivated":N},"results":{"added":N},"hooks":[{"id","title"}],"festivalsLeft":N,"covers":{"set":N,"replaced":N},"coversLeft":["<slug>"],"portraits":{"updated":N,"left":N},"portraitsLeft":["<slug>"],"errors":[...]}`. Задания D и E — отчёт из своего раздела.
+Полный запуск и задания по шагам A–C: `{"festivals":{"created":N,"updated":N},"players":{"updated":N,"refreshLeft":<total из refresh-queue минус обновлённые>,"added":[slug],"deactivated":N},"results":{"added":N},"hooks":[{"id","title"}],"festivalsLeft":N,"covers":{"set":N,"replaced":N},"coversLeft":["<slug>"],"portraits":{"updated":N,"left":N},"portraitsLeft":["<slug>"],"nameRu":[{"slug","nameRu"}],"errors":[...]}` (`nameRu` — фонетические имена новых игроков из шага 10, для проверки). Задания D и E — отчёт из своего раздела.
