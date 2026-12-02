@@ -1,21 +1,32 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api";
-import type { Player, PlayerDetail } from "@/types/api";
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { monthPlayersQuery, playerResultsQuery, playersPagesQuery, playersQuery } from "@/lib/queries";
+import type { Player } from "@/types/api";
 
-export function usePlayers() {
-  return useQuery({
-    queryKey: ["players"],
-    queryFn: () => apiFetch<Player[]>("/players"),
-    staleTime: 5 * 60 * 1000,
+/** «Игрок месяца» candidates, best first (the home page). */
+export function useMonthPlayers() {
+  return useQuery(monthPlayersQuery());
+}
+
+/**
+ * The players list page by page. Without a search its first page is the prefetched `playersQuery`,
+ * so the server-rendered list shows at once.
+ */
+export function usePlayersPages(q: string) {
+  const qc = useQueryClient();
+  return useInfiniteQuery({
+    ...playersPagesQuery(q),
+    initialData: () => {
+      const first = q ? undefined : qc.getQueryData<Player[]>(playersQuery().queryKey);
+      return first ? { pages: [first], pageParams: [undefined] } : undefined;
+    },
+    initialDataUpdatedAt: () => qc.getQueryState(playersQuery().queryKey)?.dataUpdatedAt,
+    placeholderData: keepPreviousData, // keep the tiles while a new search loads
   });
 }
 
-export function usePlayer(slug: string) {
-  return useQuery({
-    queryKey: ["player", slug],
-    queryFn: () => apiFetch<PlayerDetail>(`/players/${slug}`),
-    staleTime: 5 * 60 * 1000,
-  });
+/** Full result history, fetched only once `enabled` (the «Show all» click). */
+export function usePlayerResults(slug: string, online: boolean, enabled: boolean) {
+  return useInfiniteQuery({ ...playerResultsQuery(slug, online), enabled });
 }

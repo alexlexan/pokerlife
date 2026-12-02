@@ -1,26 +1,70 @@
+import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { StoriesSection } from "@/components/stories/stories-section";
-import { HeroSection } from "@/components/hero-section";
+import { HomeBento } from "@/components/home/home-bento";
+// import { HomeSidebar } from "@/components/home/home-sidebar"; // TODO(ads): вернуть вместе с рекламой и партнёрами
 import { PostsFeed } from "@/components/feed/posts-feed";
-import { StreamsCarousel } from "@/components/streams-carousel";
 import { ErrorBoundary } from "@/components/error-boundary";
+import { makeQueryClient } from "@/lib/query-client";
+import { festivalsQuery, monthPlayersQuery, postsQuery, storiesQuery, streamsQuery } from "@/lib/queries";
+import { revalidate } from "@/lib/server-data";
+import { TAG } from "@/lib/cache-tags";
+import { homeFestival } from "@/lib/derive";
+import { PAGE } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 
-export default function HomePage() {
+/**
+ * «Ближайшее событие», picked on the server so the tile is in the first HTML (no layout jump on hydration).
+ * Statuses come from the API (derived from the dates); the client only adds the "in N days" caption.
+ * An API failure just leaves the tile out.
+ */
+async function loadNextFestival(qc: ReturnType<typeof makeQueryClient>) {
+  const of = (status: "ONGOING" | "UPCOMING") => qc.fetchQuery(festivalsQuery(status, revalidate(60, [TAG.festivals, TAG.home]))).catch(() => []);
+  const [ongoing, upcoming] = await Promise.all([of("ONGOING"), of("UPCOMING")]);
+  return homeFestival([...ongoing, ...upcoming], Date.now());
+}
+
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "seo" });
+  const qc = makeQueryClient();
+  // prefetch* never throw: a failed query is left out of the dehydrated state and the client retries it.
+  const [nextFestival] = await Promise.all([
+    loadNextFestival(qc),
+    qc.prefetchQuery(storiesQuery({}, revalidate(60, [TAG.stories, TAG.home]))),
+    qc.prefetchQuery(streamsQuery(revalidate(60, [TAG.streams, TAG.home]))),
+    qc.prefetchQuery(monthPlayersQuery(revalidate(300, [TAG.players, TAG.home]))),
+    // The feed as PostsFeed asks for it on first render (no category, not "following"; the key ignores the session).
+    qc.prefetchInfiniteQuery(postsQuery({ category: undefined, favorites: false }, locale, undefined, revalidate(60, [TAG.posts, TAG.home]))),
+  ]);
+
   return (
-    <div>
-      <ErrorBoundary>
-        <HeroSection />
-      </ErrorBoundary>
-      <ErrorBoundary>
-        <StoriesSection />
-      </ErrorBoundary>
-      <ErrorBoundary>
-        <StreamsCarousel />
-      </ErrorBoundary>
-      <div id="feed">
+    <HydrationBoundary state={dehydrate(qc)}>
+      <div className={cn(PAGE, "pb-16")}>
+        <h1 className="sr-only">{t("siteTitle")}</h1>
         <ErrorBoundary>
-          <PostsFeed />
+          <StoriesSection />
         </ErrorBoundary>
+        <ErrorBoundary>
+          <HomeBento festival={nextFestival} />
+        </ErrorBoundary>
+        <div id="feed" className="mt-8">
+          <ErrorBoundary>
+            <PostsFeed />
+          </ErrorBoundary>
+        </div>
+        {/* TODO(ads): правая колонка вернётся, когда появятся реклама и партнёры —
+            тогда в ней будут рекламные/партнёрские плитки + подписки и календарь,
+            а лента снова займёт 8 колонок (lg:grid-cols-12, feed lg:col-span-8, 2 колонки карточек).
+            Пока скрыта: лента на всю ширину в 3 колонки.
+        <aside className="hidden flex-col gap-4 lg:sticky lg:top-24 lg:col-span-4 lg:flex lg:pt-[58px]">
+          <ErrorBoundary>
+            <HomeSidebar />
+          </ErrorBoundary>
+        </aside>
+        */}
       </div>
-    </div>
+    </HydrationBoundary>
   );
 }

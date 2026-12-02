@@ -2,62 +2,34 @@
 
 import { useMemo, useState } from "react";
 import { useStories } from "@/hooks/use-stories";
-import { StoryCard } from "./story-card";
+import { useSeenStories } from "@/hooks/use-seen-stories";
+import { groupStories, type StoryGroup } from "@/lib/stories";
+import { StoryRail } from "./story-rail";
 import { StoryViewer } from "./story-viewer";
+import { useStoryLabels } from "./use-story-labels";
 
-const TWO_DAYS_MS = 48 * 60 * 60 * 1000;
+/** Stories rail: one bubble per source × day, e.g. «Артём · сегодня (5)» and «Артём · вчера (3)». */
+export function StoriesSection({ player }: { player?: string } = {}) {
+  const { data: stories, isLoading } = useStories({ player });
+  const { seen, markSeen } = useSeenStories();
+  const { ready } = useStoryLabels();
+  const groups = useMemo(() => groupStories(stories ?? [], seen), [stories, seen]);
+  // The viewer gets a snapshot: marking stories as seen must not reorder groups under it.
+  const [viewer, setViewer] = useState<{ groups: StoryGroup[]; start: number } | null>(null);
 
-export function StoriesSection() {
-  const { data: stories, isLoading } = useStories();
-  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
-  const now = useMemo(() => Date.now(), []);
-
-  if (isLoading) return <StoriesSkeleton />;
-  if (!stories?.length) return null;
+  if (isLoading || !ready) return <StoriesSkeleton />;
+  if (!groups.length) return null;
 
   return (
-    <section className="border-y border-border py-5">
-      <div className="container mx-auto px-4">
-        {/* Badge header */}
-        <div className="mb-4 flex items-center gap-2">
-          <div className="h-5 w-0.5 shrink-0 rounded-sm bg-primary" />
-          <span className="text-[11px] font-semibold uppercase tracking-[2px] text-primary">
-            Истории
-          </span>
-        </div>
+    <section className="pb-2 pt-5 md:pt-6">
+      <StoryRail groups={groups} onOpen={(start) => setViewer({ groups, start })} />
 
-        {/* Stories row */}
-        <div
-          className="flex gap-3 overflow-x-auto"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {stories.map((story, i) => (
-            <StoryCard
-              key={story.id}
-              story={story}
-              onClick={() => setViewerIndex(i)}
-              isNew={now - new Date(story.date).getTime() < TWO_DAYS_MS}
-            />
-          ))}
-        </div>
-      </div>
-
-      {viewerIndex !== null && (
+      {viewer && (
         <StoryViewer
-          stories={stories}
-          currentIndex={viewerIndex}
-          onClose={() => setViewerIndex(null)}
-          onPrev={() =>
-            setViewerIndex((prev) =>
-              prev !== null && prev > 0 ? prev - 1 : prev
-            )
-          }
-          onNext={() =>
-            setViewerIndex((prev) => {
-              if (prev === null) return null;
-              return prev < stories.length - 1 ? prev + 1 : null;
-            })
-          }
+          groups={viewer.groups}
+          startGroup={viewer.start}
+          onSeen={markSeen}
+          onClose={() => setViewer(null)}
         />
       )}
     </section>
@@ -66,23 +38,14 @@ export function StoriesSection() {
 
 function StoriesSkeleton() {
   return (
-    <section className="border-y border-border py-5">
-      <div className="container mx-auto px-4">
-        <div className="mb-4 flex items-center gap-2">
-          <div className="h-5 w-0.5 animate-pulse rounded-sm bg-muted" />
-          <div className="h-3 w-16 animate-pulse rounded bg-muted" />
-        </div>
-        <div
-          className="flex gap-3 overflow-x-auto"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="flex shrink-0 flex-col items-center gap-1.5">
-              <div className="h-[72px] w-[72px] animate-pulse rounded-full bg-muted" />
-              <div className="h-2.5 w-12 animate-pulse rounded bg-muted" />
-            </div>
-          ))}
-        </div>
+    <section className="pb-2 pt-5 md:pt-6">
+      <div className="no-scrollbar flex gap-3 overflow-x-auto md:gap-4">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="flex w-[84px] shrink-0 flex-col items-center gap-2">
+            <div className="size-[76px] animate-pulse rounded-full bg-surface-2" />
+            <div className="h-2.5 w-12 animate-pulse rounded bg-surface-2" />
+          </div>
+        ))}
       </div>
     </section>
   );

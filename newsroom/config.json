@@ -1,0 +1,8 @@
+{
+  "publish": true,
+  "maxPostsPerRun": 7,
+  "concurrency": 5,
+  "bigCashUsd": 50000,
+  "seriesAnnounceDays": 7,
+  "dataDeskEveryHours": 24
+}

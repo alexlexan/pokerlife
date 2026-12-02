@@ -2,7 +2,6 @@
 
 import { useLocale } from "next-intl";
 import { useRouter, usePathname } from "@/i18n/navigation";
-import { Button } from "@/components/ui/button";
 
 export function LocaleSwitcher() {
   const locale = useLocale();
@@ -14,8 +13,8 @@ export function LocaleSwitcher() {
   };
 
   return (
-    <Button variant="ghost" size="sm" onClick={toggle} className="font-medium">
+    <button type="button" onClick={toggle} className="h-[34px] cursor-pointer px-2 text-13 font-semibold text-muted-foreground transition-colors hover:text-foreground">
       {locale === "ru" ? "EN" : "RU"}
-    </Button>
+    </button>
   );
 }

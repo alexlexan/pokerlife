@@ -3,11 +3,14 @@ import { Api } from "teleproto";
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
-import { transcribeFile, isAudioVideo } from "../transcribe";
+import { transcribeFile, isAudioVideo, transcriptionEnabled } from "../transcribe";
 import { uploadMedia } from "../lib/s3";
+import { groupAlbums } from "./group";
 
 export interface TgMessage {
   id: string;
+  /** Largest Telegram message id covered (album: its last member; single message: = id). Save this as the channel position. */
+  lastId: number;
   channelId: string;
   text: string;
   transcription?: string;
@@ -15,6 +18,8 @@ export interface TgMessage {
   date: Date;
   isVideoNote: boolean;
   rawBuffer?: Buffer;   // populated only for video notes (not saved to disk)
+  /** Set when some media of this message failed to download/upload: the post must not be created without it (process.ts). */
+  mediaFailed?: string;
   duration?: number;    // seconds, populated for video notes
 }
 
@@ -42,10 +47,7 @@ export async function fetchChannelMessages(
 
   console.log(`[tg] Fetched ${messages.length} messages from @${channelUsername}, processing...`);
 
-  // Group album messages by groupedId
-  const grouped = new Map<string, Api.Message[]>();
-  const ungrouped: Api.Message[] = [];
-
+  const kept: Api.Message[] = [];
   for (const msg of messages) {
     if (!msg.message && !msg.media && !(msg as any).richMessage) continue;
     // Skip non-downloadable media types (paid content, polls, etc.)
@@ -54,20 +56,19 @@ export async function fetchChannelMessages(
       console.log(`[tg] Skipping ${mediaClass} msg #${msg.id}`);
       continue;
     }
-    const gid = (msg as any).groupedId;
-    if (gid) {
-      const key = String(gid);
-      if (!grouped.has(key)) grouped.set(key, []);
-      grouped.get(key)!.push(msg);
-    } else {
-      ungrouped.push(msg);
+    // Voice messages are skipped for now (owner decision 2026-12-02)
+    if (isVoiceMsg(msg)) {
+      console.log(`[tg] Skipping voice msg #${msg.id}`);
+      continue;
     }
+    kept.push(msg);
   }
+  // Group album messages by groupedId
+  const { albums, singles: ungrouped } = groupAlbums(kept as (Api.Message & { groupedId?: unknown })[]);
 
   // Process album groups — merge into single TgMessage
-  for (const [, albumMsgs] of grouped) {
-    // Sort by id ascending so first message is the "main" one
-    albumMsgs.sort((a, b) => a.id - b.id);
+  for (const album of albums) {
+    const albumMsgs = album.messages; // sorted by id ascending: the first one is the "main" one
     const main = albumMsgs[0];
     const text = albumMsgs.map((m) => m.message).filter(Boolean).join("\n") || "";
 
@@ -75,27 +76,31 @@ export async function fetchChannelMessages(
 
     const allMediaUrls: string[] = [];
     let transcription: string | undefined;
+    let mediaFailed: string | undefined;
 
     for (const msg of albumMsgs) {
       const dl = await downloadMedia(client, msg, channelUsername);
       allMediaUrls.push(...dl.mediaUrls);
       if (dl.transcription && !transcription) transcription = dl.transcription;
+      if (dl.failed && !mediaFailed) mediaFailed = `#${msg.id}: ${dl.failed}`;
     }
 
-    // Skip empty albums
-    if (!text && allMediaUrls.length === 0) {
+    // Skip empty albums (a failed download is not "empty": it is retried)
+    if (!text && allMediaUrls.length === 0 && !mediaFailed) {
       console.log(`[tg] Skipping empty album starting at #${main.id}`);
       continue;
     }
 
     result.push({
       id: String(main.id),
+      lastId: album.lastId,
       channelId,
       text,
       transcription,
       mediaUrls: allMediaUrls,
       date: new Date(main.date * 1000),
       isVideoNote: false,
+      ...(mediaFailed ? { mediaFailed } : {}),
     });
   }
 
@@ -108,6 +113,7 @@ export async function fetchChannelMessages(
     if (isVNote) {
       let rawBuffer: Buffer | undefined;
       let duration: number | undefined;
+      let mediaFailed: string | undefined;
 
       try {
         const buffer = (await client.downloadMedia(msg.media!, {})) as Buffer;
@@ -117,10 +123,12 @@ export async function fetchChannelMessages(
         }
       } catch (err) {
         console.error(`[tg] Failed to download video note #${msg.id}:`, err);
+        mediaFailed = errText(err);
       }
 
       result.push({
         id: String(msg.id),
+        lastId: msg.id,
         channelId,
         text: msg.message ?? "",
         mediaUrls: [],
@@ -128,40 +136,52 @@ export async function fetchChannelMessages(
         isVideoNote: true,
         rawBuffer,
         duration,
+        ...(mediaFailed ? { mediaFailed } : {}),
       });
     } else {
-      const { mediaUrls, transcription } = await downloadMedia(client, msg, channelUsername);
+      const { mediaUrls, transcription, failed } = await downloadMedia(client, msg, channelUsername);
+      let mediaFailed = failed;
       let text = msg.message ?? "";
 
       // Handle richMessage (Telegram Instant View posts)
       const richMessage = (msg as any).richMessage;
       if (richMessage) {
         console.log(`[tg] Processing richMessage for msg #${msg.id}`);
-        const richMarkdown = await buildRichMarkdown(client, richMessage, channelUsername, msg.id);
+        const rich = await buildRichMarkdown(client, richMessage, channelUsername, msg.id);
+        const richMarkdown = rich.markdown;
+        if (rich.failed && !mediaFailed) mediaFailed = rich.failed;
         if (richMarkdown) {
           text = text ? `${text}\n\n${richMarkdown}` : richMarkdown;
         }
       }
 
       // Skip empty posts (e.g. paid media, unsupported types)
-      if (!text && mediaUrls.length === 0) {
+      if (!text && mediaUrls.length === 0 && !mediaFailed) {
         console.log(`[tg] Skipping empty msg #${msg.id} (no text, no media)`);
         continue;
       }
 
       result.push({
         id: String(msg.id),
+        lastId: msg.id,
         channelId,
         text,
         transcription,
         mediaUrls,
         date: new Date(msg.date * 1000),
         isVideoNote: false,
+        ...(mediaFailed ? { mediaFailed } : {}),
       });
     }
   }
 
   return result.sort((a, b) => Number(a.id) - Number(b.id)); // oldest first
+}
+
+/** A voice message (not an audio file): a document with DocumentAttributeAudio.voice. */
+export function isVoiceMsg(msg: Api.Message): boolean {
+  const doc = (msg.media as any)?.document;
+  return Array.isArray(doc?.attributes) && doc.attributes.some((a: any) => a?.className === "DocumentAttributeAudio" && a.voice);
 }
 
 function isVideoNoteMsg(msg: Api.Message): boolean {
@@ -249,8 +269,9 @@ async function buildRichMarkdown(
   richMessage: any,
   channelUsername: string,
   msgId: number
-): Promise<string> {
+): Promise<{ markdown: string; failed?: string }> {
   const blocks = extractRichBlocks(richMessage);
+  let failed: string | undefined;
 
   // Build photo lookup map
   const photoMap = new Map<string, any>();
@@ -275,6 +296,7 @@ async function buildRichMarkdown(
       return s3Url;
     } catch (err) {
       console.error(`[tg] Failed to download rich photo ${photoId} for msg #${msgId}:`, err);
+      if (!failed) failed = `rich photo ${photoId}: ${errText(err)}`;
       return null;
     }
   }
@@ -297,47 +319,64 @@ async function buildRichMarkdown(
     }
   }
 
-  return parts.join("\n\n");
+  return { markdown: parts.join("\n\n"), ...(failed ? { failed } : {}) };
 }
 
-async function downloadMedia(
+const errText = (err: unknown) => (err instanceof Error ? err.message : String(err));
+
+const DOWNLOAD_TIMEOUT_MS = 30_000;
+
+/**
+ * Downloads one message's media and stores it in S3. `failed` = the download or upload failed: the caller must not
+ * publish the message without it (see process.ts). An empty download (paid/unsupported media) is no media, not a failure.
+ */
+export async function downloadMedia(
   client: TelegramClient,
   msg: Api.Message,
   channelUsername: string
-): Promise<{ mediaUrls: string[]; transcription?: string }> {
+): Promise<{ mediaUrls: string[]; transcription?: string; failed?: string }> {
   if (!msg.media) return { mediaUrls: [] };
+  // A link preview is not a file: the link itself is in the text
+  if ((msg.media as any).className === "MessageMediaWebPage") return { mediaUrls: [] };
 
+  let timer: NodeJS.Timeout | undefined;
+  let s3Url: string;
+  let buffer: Buffer | null;
+  let ext: string;
   try {
     const downloadPromise = client.downloadMedia(msg.media, {}) as Promise<Buffer>;
-    const timeoutPromise = new Promise<null>((_, reject) =>
-      setTimeout(() => reject(new Error("Download timeout")), 30_000)
-    );
-    const buffer = (await Promise.race([downloadPromise, timeoutPromise])) as Buffer | null;
+    const timeoutPromise = new Promise<null>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("Download timeout")), DOWNLOAD_TIMEOUT_MS);
+    });
+    buffer = (await Promise.race([downloadPromise, timeoutPromise])) as Buffer | null;
     if (!buffer || buffer.length === 0) return { mediaUrls: [] };
-
-    const ext = detectExtension(buffer);
-    const s3Url = await uploadMedia(buffer, channelUsername, String(msg.id), ext);
+    ext = detectExtension(buffer);
+    s3Url = await uploadMedia(buffer, channelUsername, String(msg.id), ext);
     console.log(`[tg] Uploaded media to S3: ${s3Url}`);
-
-    let transcription: string | undefined;
-    if (isAudioVideo(ext)) {
-      try {
-        // transcribeFile expects a file path — write temp file, transcribe, delete
-        const tmpPath = path.join(os.tmpdir(), `tg_${msg.id}${ext}`);
-        fs.writeFileSync(tmpPath, buffer);
-        const result = await transcribeFile(tmpPath);
-        fs.unlinkSync(tmpPath);
-        if (result) transcription = result;
-      } catch (err) {
-        console.error(`[whisper] Transcription failed for msg #${msg.id}:`, (err as Error).message);
-      }
-    }
-
-    return { mediaUrls: [s3Url], transcription };
   } catch (err) {
     console.error(`[tg] Failed to process media for msg #${msg.id}:`, err);
-    return { mediaUrls: [] };
+    return { mediaUrls: [], failed: errText(err) };
+  } finally {
+    if (timer) clearTimeout(timer);
   }
+
+  let transcription: string | undefined;
+  if (isAudioVideo(ext) && transcriptionEnabled()) {
+    // transcribeFile expects a file path: temp file, removed in finally whatever happens
+    const tmpPath = path.join(os.tmpdir(), `tg_${channelUsername}_${msg.id}_${process.pid}${ext}`);
+    try {
+      fs.writeFileSync(tmpPath, buffer);
+      const result = await transcribeFile(tmpPath);
+      if (result) transcription = result;
+    } catch (err) {
+      // the media itself is stored: a missing transcription is not a reason to hold the post
+      console.error(`[whisper] Transcription failed for msg #${msg.id}:`, errText(err));
+    } finally {
+      fs.rmSync(tmpPath, { force: true });
+    }
+  }
+
+  return { mediaUrls: [s3Url], ...(transcription ? { transcription } : {}) };
 }
 
 function detectExtension(buf: Buffer): string {

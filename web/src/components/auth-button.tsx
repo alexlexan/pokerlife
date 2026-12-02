@@ -1,9 +1,9 @@
 "use client";
+import { pill } from "@/components/ui/pill";
 
 import { useSession, signIn, signOut } from "next-auth/react";
-import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 
 export function AuthButton() {
   const { data: session } = useSession();
@@ -13,7 +13,7 @@ export function AuthButton() {
     return (
       <div className="flex items-center gap-2">
         {session.user.image && (
-          <Image
+          <RemoteImage
             src={session.user.image}
             alt={session.user.name ?? ""}
             width={28}
@@ -21,16 +21,16 @@ export function AuthButton() {
             className="rounded-full"
           />
         )}
-        <Button variant="ghost" size="sm" onClick={() => signOut()}>
+        <button type="button" className={pill({ tone: "ghost", size: "sm" })} onClick={() => signOut()}>
           {t("signOut")}
-        </Button>
+        </button>
       </div>
     );
   }
 
   return (
-    <Button size="sm" onClick={() => signIn("google")}>
+    <button type="button" className={pill({ tone: "ghost", size: "sm" })} onClick={() => signIn("google")}>
       {t("signIn")}
-    </Button>
+    </button>
   );
 }

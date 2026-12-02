@@ -34,17 +34,19 @@ async function saveSessionString(session: string): Promise<void> {
  * If no session is available, retries every 30s instead of exiting —
  * avoids crash loop when waiting for `npm run auth` to run.
  */
-export async function getTelegramClient(): Promise<TelegramClient> {
+export async function getTelegramClient(opts: { retries?: number } = {}): Promise<TelegramClient> {
   if (_client?.connected) return _client;
+  const maxRetries = opts.retries ?? MAX_RETRIES;
 
   const apiId = parseInt(process.env.TELEGRAM_API_ID!);
   const apiHash = process.env.TELEGRAM_API_HASH!;
 
-  for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
     const sessionString = await loadSessionString();
 
     if (!sessionString) {
-      console.warn(`[tg] No session available (attempt ${attempt + 1}/${MAX_RETRIES}). Run: npm run auth`);
+      console.warn(`[tg] No session available (attempt ${attempt + 1}/${maxRetries}). Run: npm run auth`);
+      if (attempt + 1 >= maxRetries) break;
       await new Promise((r) => setTimeout(r, RETRY_INTERVAL_MS));
       continue;
     }
@@ -60,8 +62,9 @@ export async function getTelegramClient(): Promise<TelegramClient> {
       await saveSessionString(updated);
       return _client;
     } catch (err) {
-      console.error(`[tg] Connection failed (attempt ${attempt + 1}/${MAX_RETRIES}):`, err);
+      console.error(`[tg] Connection failed (attempt ${attempt + 1}/${maxRetries}):`, err);
       _client = null;
+      if (attempt + 1 >= maxRetries) break;
       await new Promise((r) => setTimeout(r, RETRY_INTERVAL_MS));
     }
   }
@@ -79,4 +82,12 @@ export async function disconnectTelegram(): Promise<void> {
   if (_client?.connected) {
     await _client.disconnect();
   }
+}
+
+/** One-shot CLI use: disconnect AND stop the client's update loop, so the process can exit. */
+export async function destroyTelegram(): Promise<void> {
+  if (!_client) return;
+  const c = _client;
+  _client = null;
+  await c.destroy();
 }

@@ -1,0 +1,82 @@
+/**
+ * Public API response contracts. Each name becomes an exported type in web/src/types/contracts.d.ts
+ * (`npm run contracts` in api or web regenerates it; contracts.test.ts fails while it is stale).
+ * A schema used inside another one by identity is emitted as a reference to its name.
+ */
+import type { z } from "zod";
+import { eventStatusSchema, platformSchema, playerResultSchema, postCategorySchema, postOriginSchema, streamKindSchema } from "./common";
+import { likeToggleSchema, postAuthorSchema, postMediaSourceSchema, postSchema, postStatsSchema, postSummarySchema } from "./posts";
+import { monthPlayerSchema, playerDetailSchema, playerFollowersSchema, playerPostSchema, playerSchema, playerStreamSchema } from "./players";
+import {
+  festivalDetailSchema,
+  festivalEventSchema,
+  festivalResultSchema,
+  festivalSchema,
+  resultPlayerSchema,
+  tournamentEventSchema,
+} from "./festivals";
+import { eventDetailSchema, eventSchema } from "./events";
+import { streamDetailSchema, streamRelatedSchema, streamSchema } from "./streams";
+import { commentDeletedSchema, commentReportedSchema, commentSchema, commentsPageSchema } from "./comments";
+import {
+  newsSitemapPostSchema,
+  sitemapChunkSchema,
+  sitemapFestivalSchema,
+  sitemapPlayerSchema,
+  sitemapPostSchema,
+  sitemapStreamSchema,
+} from "./sitemap";
+import { feedbackCreatedSchema, feedbackScreenshotSchema, siteStatsSchema } from "./site";
+
+export const contracts: Record<string, z.ZodType> = {
+  EventStatus: eventStatusSchema,
+  StreamKind: streamKindSchema,
+  StreamPlatform: platformSchema,
+  PostCategory: postCategorySchema,
+  PostOrigin: postOriginSchema,
+  PlayerResult: playerResultSchema,
+
+  PostAuthor: postAuthorSchema,
+  PostMediaSource: postMediaSourceSchema,
+  PostSummary: postSummarySchema,
+  Post: postSchema,
+  PostStats: postStatsSchema,
+  LikeToggle: likeToggleSchema,
+
+  Player: playerSchema,
+  MonthPlayer: monthPlayerSchema,
+  PlayerPost: playerPostSchema,
+  PlayerStream: playerStreamSchema,
+  PlayerDetail: playerDetailSchema,
+  PlayerFollowers: playerFollowersSchema,
+
+  TournamentEvent: tournamentEventSchema,
+  Festival: festivalSchema,
+  FestivalEvent: festivalEventSchema,
+  ResultPlayer: resultPlayerSchema,
+  FestivalResult: festivalResultSchema,
+  FestivalDetail: festivalDetailSchema,
+
+  Event: eventSchema,
+  EventDetail: eventDetailSchema,
+
+  Stream: streamSchema,
+  StreamRelated: streamRelatedSchema,
+  StreamDetail: streamDetailSchema,
+
+  Comment: commentSchema,
+  CommentsPage: commentsPageSchema,
+  CommentDeleted: commentDeletedSchema,
+  CommentReported: commentReportedSchema,
+
+  SitemapPost: sitemapPostSchema,
+  NewsSitemapPost: newsSitemapPostSchema,
+  SitemapChunk: sitemapChunkSchema,
+  SitemapPlayer: sitemapPlayerSchema,
+  SitemapFestival: sitemapFestivalSchema,
+  SitemapStream: sitemapStreamSchema,
+
+  SiteStats: siteStatsSchema,
+  FeedbackCreated: feedbackCreatedSchema,
+  FeedbackScreenshot: feedbackScreenshotSchema,
+};

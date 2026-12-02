@@ -1,0 +1,7 @@
+#!/bin/bash
+# parser/bin/nr-admin — the operator's CLI entry (same as `npm run -s nr-admin --`): same commands, no agent guard.
+# NOT in the agents' allow-list: the owner, or Claude in the owner's chat after the owner confirms, runs it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+unset NODE_OPTIONS
+exec ./node_modules/.bin/ts-node --transpile-only src/newsroom/cli-admin.ts "$@"

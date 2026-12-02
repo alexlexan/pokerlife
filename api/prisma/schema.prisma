@@ -16,8 +16,16 @@ model User {
   name          String?
   image         String?
   role          Role           @default(USER)
+  /// Set by moderators; banned users cannot comment.
+  bannedAt      DateTime?
+  /// The player this account belongs to — their comments get the «Автор» badge on the player's posts.
+  playerId      String?        @unique
+  player        Player?        @relation("PlayerAccount", fields: [playerId], references: [id], onDelete: SetNull)
   likes         Like[]
   subscriptions Subscription[]
+  comments      Comment[]
+  reports       CommentReport[]
+  feedback      Feedback[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 }
@@ -40,7 +48,7 @@ model Player {
   bio            String?
   bioRu          String?
   photoUrl       String?
-  tgChannel      String?
+  tgChannel      String?        @unique
   twitchChannel  String?
   youtubeChannel String?
   hendonmobId    String?        @unique
@@ -48,15 +56,27 @@ model Player {
   totalLive      Float?
   totalOnline    Float?
   bestCash       Float?
+  city           String?
+  titles         Int?
   posts          Post[]
   results        PlayerResult[]
   streams        Stream[]
   stories        Story[]
   subscriptions  Subscription[]
+  account        User?          @relation("PlayerAccount")
+  /// Nicknames and spellings used to recognise the player in news ("Иннер", "Kuznetsov")
+  aliases        String[]       @default([])
+  region         Region?
+  isActive       Boolean        @default(true)
+  lastActiveAt   DateTime?
+  hmAllTimeRank  Int?
+  hmCountryRank  Int?
+  gpiRank        Int?
+  postLinks      PostPlayer[]
+  media          MediaAsset[]
+  personNames    PersonName[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
-
-  @@index([tgChannel])
 }
 
 model PlayerResult {
@@ -68,14 +88,23 @@ model PlayerResult {
   position       Int?
   prize          Float?
   currency       String?   @default("USD")
+  /// `prize` converted to USD at write time (lib/fx.ts) — sums use this, never raw prizes in mixed currencies
+  prizeUsd       Float?
   date           DateTime?
   country        String?
   tournamentName String?
   seriesName     String?
+  /// Online result (kept apart from live stats)
+  online         Boolean   @default(false)
+  /// Hendon Mob result id — lets agents append results without duplicates
+  externalId     String?
+  source         ResultSource  @default(MANUAL)
   createdAt      DateTime  @default(now())
 
-  @@index([playerId])
-  @@index([eventId])
+  @@unique([playerId, externalId])
+  @@index([playerId, date(sort: Desc)])
+  @@index([date])
+  @@index([eventId, position])
 }
 
 // ─── Events ──────────────────────────────────────────────────────────────────
@@ -88,9 +117,23 @@ model Festival {
   series    String?
   location  String?
   country   String?
-  startDate DateTime?
-  endDate   DateTime?
+  startDate DateTime? @db.Timestamptz(3)
+  endDate   DateTime? @db.Timestamptz(3)
   status    EventStatus @default(UPCOMING)
+  coverUrl          String?
+  guarantee         Float?
+  guaranteeCurrency String?
+  playersLeft       Int?
+  sourceUrl     String?
+  hendonmobId   String?       @unique
+  venue         String?
+  /// IANA zone of the venue (Europe/Minsk): schedule times are shown in it
+  timezone      String?
+  tier          FestivalTier?
+  liveCoverage  Boolean       @default(false)
+  posts         Post[]
+  media         MediaAsset[]
+  streams       Stream[]
   events    Event[]
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
@@ -104,19 +147,28 @@ model Event {
   series     String?
   location   String?
   country    String?
-  startDate  DateTime?
-  endDate    DateTime?
+  startDate  DateTime? @db.Timestamptz(3)
+  endDate    DateTime? @db.Timestamptz(3)
   buyIn      Float?
   prizePool  Float?
+  /// `prizePool` converted to USD at write time (lib/fx.ts) — festival totals sum this
+  prizePoolUsd Float?
+  entries    Int?
   currency   String?        @default("USD")
   status     EventStatus    @default(UPCOMING)
   festivalId String?
-  festival   Festival?      @relation(fields: [festivalId], references: [id], onDelete: SetNull)
+  festival   Festival?      @relation(fields: [festivalId], references: [id], onDelete: Restrict)
+  externalId String?       @unique
+  gameType   String?
+  guarantee  Float?
+  flight     String?
+  reEntry    Boolean?
+  posts      Post[]
   results    PlayerResult[]
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
 
-  @@index([festivalId])
+  @@index([festivalId, startDate])
 }
 
 enum EventStatus {
@@ -135,6 +187,7 @@ model MediaSource {
   avatarUrl     String?
   description   String?
   active        Boolean        @default(true)
+  mode          SourceMode     @default(VERBATIM)
   posts         Post[]
   subscriptions Subscription[]
   createdAt     DateTime       @default(now())
@@ -152,18 +205,75 @@ model Post {
   mediaSource   MediaSource? @relation(fields: [mediaSourceId], references: [id], onDelete: SetNull)
   category      PostCategory
   text          String?
+  /// English translation (posts arrive in Russian from Telegram)
+  textEn        String?      @db.Text
   mediaUrls     String[]
   tgMessageId   String?
   tgChannelId   String?
-  notionPageId  String?
+  notionPageId  String?      @unique
   published     Boolean      @default(false)
+  origin        PostOrigin   @default(TG)
+  title         String?
+  titleEn       String?
+  /// TG posts only: the moderator decided the post gets NO headline (the text is a caption). false + null title on a
+  /// TG post = not decided yet (legacy): the web derives a headline from a short first line.
+  untitled      Boolean      @default(false)
+  sourceUrls    String[]     @default([])
+  imageCredit   String?
+  /// TG posts whose channel media is video only: a cover image we added (our CDN), shown before the video plays;
+  /// its credit is `imageCredit`. The channel's mediaUrls stay untouched. Null = none.
+  posterUrl     String?
+  festivalId    String?
+  festival      Festival?    @relation(fields: [festivalId], references: [id], onDelete: SetNull)
+  eventId       String?
+  event         Event?       @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  players       PostPlayer[]
   likes         Like[]
-  createdAt     DateTime     @default(now())
+  comments      Comment[]
+  /// Denormalized counters, kept in the same transaction as like/comment writes (comments: VISIBLE only)
+  likeCount     Int          @default(0)
+  commentCount  Int          @default(0)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime     @updatedAt
 
   @@index([category])
-  @@index([playerId])
   @@index([mediaSourceId])
+  @@index([published, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([published, category, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([playerId, published, createdAt(sort: Desc)])
+  @@index([festivalId, published, createdAt(sort: Desc)])
+}
+
+/// A post can mention several players; it shows up on each of their profiles and feeds.
+model PostPlayer {
+  postId   String
+  playerId String
+  post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([postId, playerId])
+  @@index([playerId])
+}
+
+/// Media library filled by the photo-editor agent.
+model MediaAsset {
+  id            String     @id @default(cuid())
+  url           String     @unique
+  sourceUrl     String?
+  credit        String?
+  kind          MediaKind  @default(PHOTO)
+  playerId      String?
+  player        Player?    @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  festivalId    String?
+  festival      Festival?  @relation(fields: [festivalId], references: [id], onDelete: SetNull)
+  tags          String[]   @default([])
+  width         Int?
+  height        Int?
+  usedInPostIds String[]   @default([])
+  createdAt     DateTime   @default(now())
+
+  @@index([playerId])
+  @@index([festivalId])
 }
 
 enum PostCategory {
@@ -175,6 +285,38 @@ enum PostCategory {
   ANALYSIS
 }
 
+enum PostOrigin {
+  TG
+  WEB
+  DATA
+}
+
+enum Region {
+  CIS
+  OTHER
+}
+
+enum MediaKind {
+  PHOTO
+  GENERATED
+}
+
+enum FestivalTier {
+  WHITELIST
+  THRESHOLD
+  CIS
+}
+
+enum SourceMode {
+  VERBATIM
+  REWRITE
+}
+
+enum ResultSource {
+  HENDONMOB
+  MANUAL
+}
+
 model Like {
   id     String @id @default(cuid())
   postId String
@@ -183,7 +325,6 @@ model Like {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([postId, userId])
-  @@index([postId])
   @@index([userId])
 }
 
@@ -198,27 +339,89 @@ model Subscription {
 
   @@unique([userId, playerId])
   @@unique([userId, mediaSourceId])
-  @@index([userId])
 }
 
 // ─── Streams ─────────────────────────────────────────────────────────────────
 
+enum StreamKind {
+  PLAYER
+  TOURNAMENT
+  STREAMER
+}
+
 model Stream {
-  id           String    @id @default(cuid())
-  playerId     String?
-  player       Player?   @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  id           String     @id @default(cuid())
+  /// URL: /streams/<slug>
+  slug         String     @unique
+  kind         StreamKind @default(PLAYER)
   platform     Platform
+  /// Twitch login (lowercase) | YouTube UC… id | `handle:<handle>` until the checker resolves it
   channelId    String
+  /// YouTube @handle (resolved to channelId by the checker)
+  handle       String?
   channelName  String
-  isLive       Boolean   @default(false)
+  avatarUrl    String?
+  /// "ru" | "en" | …
+  lang         String?
+  playerId     String?
+  player       Player?    @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  festivalId   String?
+  festival     Festival?  @relation(fields: [festivalId], references: [id], onDelete: SetNull)
+  active       Boolean    @default(true)
+  isLive       Boolean    @default(false)
   title        String?
   viewerCount  Int?
   thumbnailUrl String?
+  /// YouTube live video id (embed), null for Twitch
+  videoId      String?
+  startedAt    DateTime? @db.Timestamptz(3)
   lastChecked  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 
   @@unique([channelId, platform])
+  @@index([isLive, viewerCount(sort: Desc)])
+  @@index([playerId])
+}
+
+// ─── Name dictionary (Cyrillic → Latin for people outside the players base) ──
+
+enum PersonKind {
+  PLAYER
+  COMMENTATOR
+  STREAMER
+  OTHER
+}
+
+enum NameConfidence {
+  /// the spelling comes from a source (Hendon Mob, an article, the person's own channel/site)
+  VERIFIED
+  /// our own transliteration (newsroom/guides/glossary.md scheme) — the proofreader/data desk upgrades it when a source appears
+  TRANSLITERATED
+}
+
+/// Latin spellings of people our RU texts mention in Cyrillic only (TG posts): the translators' dictionary.
+/// Players of the base are resolved from Player.nameRu/aliases; this table covers everyone else.
+model PersonName {
+  id          String         @id @default(cuid())
+  /// Cyrillic form as written in our texts ("Артём Ласовский")
+  ru          String
+  /// normalized `ru` (lib/names.ts normName): one entry per person form
+  ruKey       String         @unique
+  /// other Cyrillic forms (surname alone, declensions: "Ласовского")
+  aliases     String[]       @default([])
+  en          String
+  kind        PersonKind
+  /// Hendon Mob / article / channel URL, or "transliteration"
+  source      String
+  confidence  NameConfidence
+  hendonmobId String?
+  playerId    String?
+  player      Player?        @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([confidence])
 }
 
 enum Platform {
@@ -250,4 +453,77 @@ model Config {
   key       String   @id
   value     String   @db.Text
   updatedAt DateTime @updatedAt
+}
+
+enum CommentStatus {
+  VISIBLE
+  /// Hidden by a moderator or automatically after enough reports
+  HIDDEN
+}
+
+model Comment {
+  id          String          @id @default(cuid())
+  postId      String
+  post        Post            @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text        String          @db.Text
+  status      CommentStatus   @default(VISIBLE)
+  reportCount Int             @default(0)
+  reports     CommentReport[]
+  createdAt   DateTime        @default(now())
+
+  @@index([postId, status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model CommentReport {
+  id        String   @id @default(cuid())
+  commentId String
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([commentId, userId])
+}
+
+// ─── Feedback (site footer «Сообщить о проблеме», /partners form) ──────────
+
+enum FeedbackKind {
+  BUG
+  DATA
+  IDEA
+  PARTNER
+}
+
+enum FeedbackStatus {
+  NEW
+  IN_PROGRESS
+  DONE
+}
+
+/// A bug report / data error / idea from the site's dialog, or a partner request from /partners.
+/// Mirrored to a Notion database (NOTION_FEEDBACK_DB_ID) when configured; notionPageId is set once that page exists.
+model Feedback {
+  id            String         @id @default(cuid())
+  kind          FeedbackKind
+  text          String         @db.Text
+  /// Email or Telegram to answer (required for PARTNER)
+  contact       String?
+  name          String?
+  company       String?
+  /// Partner form chips: series | special | streams | channel | other
+  interest      String[]       @default([])
+  pageUrl       String?
+  userAgent     String?
+  viewport      String?
+  userId        String?
+  user          User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  screenshotUrl String?
+  status        FeedbackStatus @default(NEW)
+  notionPageId  String?
+  createdAt     DateTime       @default(now())
+
+  @@index([createdAt])
 }

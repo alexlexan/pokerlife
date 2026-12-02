@@ -1,0 +1,9 @@
+#!/bin/bash
+# parser/bin/nr — the newsroom agents' CLI entry (same as `npm run -s newsroom --`, without npm).
+# Every argument goes to cli.ts's argv; nothing reaches npm or node, so flags like --node-options cannot be injected.
+# Allow-listed in .claude/settings.json as Bash(/Users/aleks/Documents/PokerLife/parser/bin/nr:*)
+# (that prefix rule does not match parser/bin/nr-admin).
+set -euo pipefail
+cd "$(dirname "$0")/.."     # parser/: cli.ts loads parser/.env via dotenv from the working directory
+unset NODE_OPTIONS
+exec ./node_modules/.bin/ts-node --transpile-only src/newsroom/cli.ts "$@"

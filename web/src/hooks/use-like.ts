@@ -3,60 +3,35 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { authApiFetch } from "@/lib/api";
-import type { Post } from "@/types/api";
+import { nextLike, restore, setLikeState, snapshotEngagement, type Counters } from "@/lib/engagement";
+import type { LikeToggle } from "@/types/api";
 
+/**
+ * Toggle a like. `mutate(current)` takes what the viewer sees (usePostStats), so the optimistic state is the
+ * same absolute one in the card, the modal and the post page; the server's answer replaces it, a failure rolls back.
+ */
 export function useLike(postId: string) {
   const { data: session } = useSession();
-  const token = (session as any)?.accessToken as string | undefined;
+  const token = (session as { accessToken?: string } | null)?.accessToken;
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<LikeToggle, Error, Pick<Counters, "likedByMe" | "likeCount">, { previous: ReturnType<typeof snapshotEngagement> }>({
     mutationFn: () => {
       if (!token) throw new Error("Not authenticated");
-      return authApiFetch<{ liked: boolean; likeCount: number }>(
-        `/posts/${postId}/like`,
-        token,
-        { method: "POST" },
-      );
+      return authApiFetch<LikeToggle>(`/posts/${postId}/like`, token, { method: "POST" });
     },
-    onMutate: async () => {
-      // Cancel outgoing queries
-      await queryClient.cancelQueries({ queryKey: ["posts"] });
-
-      // Snapshot previous data
-      const previousData = queryClient.getQueriesData<{ pages: Post[][] }>({ queryKey: ["posts"] });
-
-      // Optimistic update across all post queries
-      queryClient.setQueriesData<{ pages: Post[][]; pageParams: unknown[] }>(
-        { queryKey: ["posts"] },
-        (old) => {
-          if (!old) return old;
-          return {
-            ...old,
-            pages: old.pages.map((page) =>
-              page.map((p) =>
-                p.id === postId
-                  ? {
-                      ...p,
-                      likedByMe: !p.likedByMe,
-                      likeCount: p.likedByMe ? p.likeCount - 1 : p.likeCount + 1,
-                    }
-                  : p,
-              ),
-            ),
-          };
-        },
-      );
-
-      return { previousData };
+    onMutate: async (current) => {
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: ["post-stats", postId] }),
+        queryClient.cancelQueries({ queryKey: ["posts"] }),
+        queryClient.cancelQueries({ queryKey: ["post"] }),
+      ]);
+      const previous = snapshotEngagement(queryClient);
+      setLikeState(queryClient, postId, nextLike(current));
+      return { previous };
     },
-    onError: (_err, _vars, context) => {
-      // Rollback on error
-      if (context?.previousData) {
-        for (const [key, data] of context.previousData) {
-          queryClient.setQueryData(key, data);
-        }
-      }
-    },
+    // The server's answer is the truth (another tab may have toggled too)
+    onSuccess: (r) => setLikeState(queryClient, postId, r),
+    onError: (_err, _vars, context) => restore(queryClient, context?.previous),
   });
 }

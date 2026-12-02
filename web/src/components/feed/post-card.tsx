@@ -1,223 +1,126 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
-import Image from "next/image";
-import { useTranslations } from "next-intl";
-import { useSession, signIn } from "next-auth/react";
-import { Heart, UserPlus, UserCheck } from "lucide-react";
-import type { Post } from "@/types/api";
-import { useLike } from "@/hooks/use-like";
-import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
-import { CATEGORY_COLORS } from "./category-colors";
-import { MarkdownText } from "./markdown-text";
+import { Heart, BellPlus, BellOff, MessageCircle } from "lucide-react";
+import type { PostSummary } from "@/types/api";
+import { usePrefetchPost } from "@/hooks/use-post-detail";
+import { Avatar } from "@/components/ui/avatar";
+import { FitLines } from "@/components/ui/fit-lines";
+import { Tile } from "@/components/ui/tile";
+import { cn } from "@/lib/utils";
+import { usePostActions } from "./use-post-actions";
+import { CardMedia } from "./card-media";
+import { PostLink } from "./post-link";
 
-function isVideoUrl(url: string): boolean {
-  return /\.(mp4|webm|ogg|mov)(\?|$)/i.test(url);
-}
-
-function relativeTime(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const m = Math.floor(diff / 60000);
-  if (m < 60) return `${m}м`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}ч`;
-  return `${Math.floor(h / 24)}д`;
-}
-
-function getInitials(name: string): string {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0] ?? "")
-    .join("")
-    .toUpperCase();
-}
-
-interface Props {
-  post: Post;
-  onExpand: () => void;
-  compact?: boolean;
-}
-
-export function PostCard({ post, onExpand, compact }: Props) {
-  const t = useTranslations("feed");
-  const { data: session } = useSession();
-  const outerRef = useRef<HTMLDivElement>(null);
-  const [isOverflowing, setIsOverflowing] = useState(false);
-  const likeMutation = useLike(post.id);
-  const { data: subscriptions } = useSubscriptions();
-  const { subscribe, unsubscribe } = useToggleSubscription();
-
-  useEffect(() => {
-    const el = outerRef.current;
-    if (!el) return;
-    const check = () => setIsOverflowing(el.scrollHeight > el.clientHeight);
-    check();
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [post]);
-
-  const sourceName = post.player
-    ? (post.player.nameRu ?? post.player.nameEn)
-    : post.mediaSource?.name ?? "PokerLife";
-  const sourceAvatar = post.player?.photoUrl ?? post.mediaSource?.avatarUrl ?? null;
-  const bodyText = post.text ?? "";
-  const hasRealMedia = post.mediaUrls.length > 0;
-  const previewUrl = hasRealMedia ? post.mediaUrls[0] : null;
-
-  const badge = CATEGORY_COLORS[post.category] ?? {
-    bg: "#161a1f",
-    color: "#94a3b8",
-  };
-
-  // Subscription state
-  const sourcePlayerId = post.player?.id;
-  const sourceMediaId = post.mediaSource?.id;
-  const existingSub = subscriptions?.find(
-    (s) =>
-      (sourcePlayerId && s.playerId === sourcePlayerId) ||
-      (sourceMediaId && s.mediaSourceId === sourceMediaId),
-  );
-  const isSubscribed = !!existingSub;
-
-  const handleLike = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!session) { signIn("google"); return; }
-    likeMutation.mutate();
-  };
-
-  const handleSubscribe = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!session) { signIn("google"); return; }
-    if (isSubscribed && existingSub) {
-      unsubscribe.mutate(existingSub.id);
-    } else if (sourcePlayerId) {
-      subscribe.mutate({ playerId: sourcePlayerId });
-    } else if (sourceMediaId) {
-      subscribe.mutate({ mediaSourceId: sourceMediaId });
-    }
-  };
+/**
+ * Grid card: media on top, glass category, title + excerpt, likes.
+ * Cards in a row share the tallest card's height; the text fills it and is cut on a whole line.
+ */
+/** `eager`: first card in the feed — likely LCP, so fetch its image eagerly at high priority. */
+export function PostCard({ post, onExpand, eager }: { post: PostSummary; onExpand: () => void; eager?: boolean }) {
+  const a = usePostActions(post);
+  const prefetch = usePrefetchPost();
+  const media = Boolean(a.preview);
 
   return (
-    <article
-      className={`w-full overflow-hidden rounded-[14px] border border-border bg-card cursor-pointer transition-colors hover:border-border/80${compact ? " flex flex-col max-h-full" : ""}`}
+    <Tile
+      as="article"
       onClick={onExpand}
+      onPointerEnter={() => prefetch(post.slug)}
+      onFocus={() => prefetch(post.slug)}
+      className="group flex h-full cursor-pointer flex-col shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_20px_40px_-24px_rgb(0_0_0/0.35)] transition-transform motion-safe:hover:-translate-y-[3px]"
     >
-      {/* Header — fixed at top */}
-      <div className="shrink-0 px-[18px] pt-4 pb-0">
-        <div className="flex items-center gap-2.5 mb-3">
-          {sourceAvatar ? (
-            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full">
-              <Image
-                src={sourceAvatar}
-                alt={sourceName}
-                fill
-                className="object-cover"
-                unoptimized
-              />
-            </div>
-          ) : (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/20 text-[11px] font-semibold text-primary">
-              {getInitials(sourceName)}
-            </div>
-          )}
-
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[13px] font-semibold text-foreground">
-                {sourceName}
-              </span>
-              {(sourcePlayerId || sourceMediaId) && (
-                <button
-                  onClick={handleSubscribe}
-                  className="shrink-0 text-muted-foreground hover:text-primary transition-colors"
-                  title={isSubscribed ? t("unsubscribe") : t("subscribe")}
-                >
-                  {isSubscribed ? (
-                    <UserCheck className="h-3.5 w-3.5 text-primary" />
-                  ) : (
-                    <UserPlus className="h-3.5 w-3.5" />
-                  )}
-                </button>
-              )}
-            </div>
-            <div className="text-[11px] text-muted-foreground">
-              {relativeTime(post.createdAt)}
-            </div>
-          </div>
-
-          <span
-            className="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold"
-            style={{ background: badge.bg, color: badge.color }}
-          >
-            {t(`categories.${post.category}` as any)}
+      {a.preview && (
+        <div className="relative aspect-[16/10] shrink-0 overflow-hidden bg-surface-2">
+          <CardMedia
+            urls={post.mediaUrls}
+          poster={post.posterUrl}
+            author={{ name: a.sourceName, photoUrl: a.sourceAvatar }}
+            alt={a.title || a.sourceName}
+            sizes="(min-width: 1024px) 400px, 100vw"
+            box={16 / 10}
+            eager={eager}
+          />
+          <span className="glass absolute left-3.5 top-3.5 rounded-full px-2.5 py-1 text-xs-plus font-semibold">
+            {a.category}
           </span>
         </div>
-      </div>
+      )}
 
-      {/* Body text — fills remaining space, overflow hidden */}
-      {bodyText && (
-        <div ref={outerRef} className={`relative px-[18px] ${compact ? "flex-1 min-h-0 overflow-hidden" : "mb-2"}`}>
-          <div>
-            <MarkdownText
-              className="text-[13px] leading-relaxed text-muted-foreground"
+      <div className="flex min-h-0 flex-1 flex-col p-5">
+        <header className="flex items-center gap-2.5 text-13">
+          <Avatar src={a.sourceAvatar} name={a.sourceName} className="size-[30px]" />
+          <b className="truncate font-semibold">{a.sourceName}</b>
+          <span className="shrink-0 text-xs text-muted-foreground">{a.time}</span>
+          {a.canSubscribe && (
+            <button
+              type="button"
+              onClick={a.toggleSub}
+              title={a.subscribed ? a.t("unsubscribe") : a.t("subscribe")}
+              aria-label={a.t("subscribe")}
+              aria-pressed={a.subscribed}
+              className="cursor-pointer text-muted-foreground transition-colors hover:text-brand"
             >
-              {bodyText}
-            </MarkdownText>
-          </div>
-          {/* Fade + read more */}
-          {compact && isOverflowing && (
-            <div className="absolute inset-x-0 bottom-0 px-[18px] pt-8 pb-1 bg-linear-to-t from-card via-card/90 to-transparent">
-              <span className="text-[12px] font-medium text-primary">
-                {t("readMore")}
-              </span>
+              {a.subscribed ? <BellOff className="size-3.5 text-brand" /> : <BellPlus className="size-3.5" />}
+            </button>
+          )}
+          {!a.preview && (
+            <span className="ml-auto shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-xs-plus font-semibold text-muted-foreground">
+              {a.category}
+            </span>
+          )}
+        </header>
+
+        <div className="mt-3 flex min-h-0 flex-1 flex-col">
+          {!a.title && a.excerpt && (
+            // no headline (a TG caption): the text itself in body type — a few lines under media, a text card without
+            <div className="flex min-h-0 flex-1 flex-col">
+              <FitLines
+                base={media ? 3 : 6}
+                className={cn("leading-relaxed text-foreground", media ? "text-15" : "text-base md:text-[17px]")}
+              >
+                {a.excerpt}
+              </FitLines>
+            </div>
+          )}
+          {a.title &&
+            (a.excerpt ? (
+              <h3 className={cn("shrink-0 text-[19px] leading-tight", media ? "line-clamp-2" : "line-clamp-3")}>
+                <PostLink slug={post.slug}>{a.title}</PostLink>
+              </h3>
+            ) : (
+              <FitLines as="h3" base={media ? 2 : 4} className="text-[19px] leading-tight">
+                {a.title}
+              </FitLines>
+            ))}
+          {a.title && a.excerpt && (
+            <div className="mt-2 flex min-h-0 flex-1 flex-col">
+              <FitLines base={media ? 2 : 5} className="text-sm leading-relaxed text-muted-foreground">
+                {a.excerpt}
+              </FitLines>
             </div>
           )}
         </div>
-      )}
 
-      {/* Media preview — fixed at bottom, capped height in compact mode */}
-      {previewUrl && (
-        <div className={`shrink-0 mx-[18px] mb-3 mt-2 overflow-hidden rounded-[10px] border border-border${compact ? " max-h-[280px]" : ""}`}>
-          {isVideoUrl(previewUrl) ? (
-            <video
-              src={previewUrl}
-              controls
-              playsInline
-              preload="metadata"
-              className="w-full"
-              onClick={(e) => e.stopPropagation()}
-            />
-          ) : (
-            <Image
-              src={previewUrl}
-              alt={sourceName}
-              width={0}
-              height={0}
-              sizes="100vw"
-              className={`w-full ${compact ? "object-cover h-full" : ""}`}
-              style={compact ? undefined : { height: "auto" }}
-              unoptimized
-            />
-          )}
-        </div>
-      )}
-
-      {/* Like button */}
-      <div className="shrink-0 flex items-center gap-1.5 px-[18px] pb-4 pt-1">
-        <button
-          onClick={handleLike}
-          className="flex items-center gap-1 text-muted-foreground hover:text-red-500 transition-colors"
-        >
-          <Heart
-            className={`h-4 w-4 ${post.likedByMe ? "fill-red-500 text-red-500" : ""}`}
-          />
-          {post.likeCount > 0 && (
-            <span className="text-[12px]">{post.likeCount}</span>
-          )}
-        </button>
+        <footer className="mt-4 flex shrink-0 items-center gap-4 border-t border-ink/8 pt-3.5 text-13 text-muted-foreground">
+          <button
+            type="button"
+            onClick={a.toggleLike}
+            aria-label={a.t("like")}
+            aria-pressed={a.liked}
+            className="flex cursor-pointer items-center gap-1.5 transition-colors hover:text-brand"
+          >
+            <Heart className={cn("size-4", a.liked && "fill-brand text-brand")} />
+            {a.likeCount > 0 && a.likeCount}
+          </button>
+          <span className="flex items-center gap-1.5">
+            <MessageCircle className="size-4" />
+            {a.commentsCount}
+          </span>
+          <span className="ml-auto font-semibold text-brand">
+            <PostLink slug={post.slug}>{a.t("read")}</PostLink>
+          </span>
+        </footer>
       </div>
-    </article>
+    </Tile>
   );
 }

@@ -1,130 +1,57 @@
-export interface Player {
-  id: string;
-  slug: string;
-  nameEn: string;
-  nameRu: string | null;
-  country: string | null;
-  flagEmoji: string | null;
-  photoUrl: string | null;
-  totalLive: number | null;
-  totalOnline: number | null;
-  bestCash: number | null;
-  tgChannel: string | null;
-  twitchChannel: string | null;
-  youtubeChannel: string | null;
-  hendonmobId: string | null;
-}
+/**
+ * API response types. The public responses come from the zod contracts in api/src/contracts, generated into
+ * ./contracts.d.ts (`npm run contracts`); this file re-exports them under the names the app imports.
+ * Only shapes not covered by a contract yet are written by hand below.
+ */
+export type {
+  Comment,
+  CommentDeleted,
+  CommentReported,
+  CommentsPage,
+  Event,
+  EventDetail,
+  EventStatus,
+  FeedbackCreated,
+  FeedbackScreenshot,
+  Festival,
+  FestivalDetail,
+  FestivalEvent,
+  FestivalResult,
+  LikeToggle,
+  MonthPlayer,
+  Player,
+  PlayerDetail,
+  PlayerFollowers,
+  PlayerPost,
+  PlayerResult,
+  PlayerStream,
+  PostAuthor,
+  PostCategory,
+  PostStats,
+  PostMediaSource,
+  PostOrigin,
+  SiteStats,
+  Stream,
+  StreamDetail,
+  StreamKind,
+  StreamPlatform,
+  StreamRelated,
+  TournamentEvent,
+} from "./contracts";
 
-export interface PlayerResult {
-  id: string;
-  position: number | null;
-  prize: number | null;
-  currency: string | null;
-  date: string | null;
-  country: string | null;
-  tournamentName: string | null;
-  seriesName: string | null;
-}
+import type * as C from "./contracts";
 
-export interface Post {
-  id: string;
-  slug: string;
-  category: string;
-  text: string | null;
-  mediaUrls: string[];
-  createdAt: string;
-  likeCount: number;
-  likedByMe: boolean;
-  player: {
-    id: string;
-    slug: string;
-    nameEn: string;
-    nameRu: string | null;
-    photoUrl: string | null;
-  } | null;
-  mediaSource: {
-    id: string;
-    slug: string;
-    name: string;
-    avatarUrl: string | null;
-  } | null;
-}
+/**
+ * Post as listed (GET /posts, festival news, player grid). `likedByMe` is not in the response (lists are the same
+ * for everyone and cacheable): the client reads it and live counters from GET /posts/stats (lib/engagement.ts).
+ */
+export type PostSummary = C.PostSummary & { likedByMe?: boolean };
 
-export interface PlayerDetail extends Player {
-  bio: string | null;
-  bioRu: string | null;
-  results: PlayerResult[];
-  posts: Post[];
-  streams: Array<{
-    id: string;
-    platform: "TWITCH" | "YOUTUBE";
-    channelId: string;
-    channelName: string;
-    isLive: boolean;
-    title: string | null;
-    viewerCount: number | null;
-    thumbnailUrl: string | null;
-  }>;
-}
+/** GET /posts/:slug — the full post (post page, feed modal). */
+export type Post = C.Post;
 
-export interface TournamentEvent {
-  id: string;
-  slug: string;
-  nameEn: string;
-  startDate: string | null;
-  endDate: string | null;
-  buyIn: number | null;
-  currency: string | null;
-  status: "UPCOMING" | "ONGOING" | "FINISHED";
-}
-
-export interface Festival {
-  id: string;
-  slug: string;
-  nameEn: string;
-  nameRu: string | null;
-  series: string | null;
-  location: string | null;
-  country: string | null;
-  startDate: string | null;
-  endDate: string | null;
-  status: "UPCOMING" | "ONGOING" | "FINISHED";
-  events: TournamentEvent[];
-}
-
-export interface Event {
-  id: string;
-  slug: string;
-  nameEn: string;
-  nameRu: string | null;
-  series: string | null;
-  location: string | null;
-  country: string | null;
-  startDate: string | null;
-  endDate: string | null;
-  buyIn: number | null;
-  prizePool: number | null;
-  currency: string | null;
-  status: "UPCOMING" | "ONGOING" | "FINISHED";
-}
-
-export interface Stream {
-  id: string;
-  channelId: string;
-  channelName: string;
-  platform: "TWITCH" | "YOUTUBE";
-  isLive: boolean;
-  title: string | null;
-  viewerCount: number | null;
-  thumbnailUrl: string | null;
-  player: {
-    slug: string;
-    nameEn: string;
-    nameRu: string | null;
-    photoUrl: string | null;
-    flagEmoji: string | null;
-  } | null;
-}
+/** Anything a card or the modal can render: a list summary or a full post. */
+export type AnyPost = PostSummary | Post;
 
 export interface Subscription {
   id: string;
@@ -149,6 +76,7 @@ export interface Subscription {
 export interface Story {
   id: string;
   s3Url: string;
+  tgChannelUsername?: string;
   duration: number | null;
   date: string;
   createdAt: string;

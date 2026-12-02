@@ -20,7 +20,7 @@ services:
       - internal
 
   pgbouncer:
-    image: edoburu/pgbouncer:latest
+    image: edoburu/pgbouncer:v1.26.1-p0
     container_name: pokerlife_pgbouncer
     restart: unless-stopped
     environment:
@@ -51,17 +51,45 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pgbouncer:5432/${POSTGRES_DB}
       DIRECT_DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      # Verifies the web's API token; must match web. Empty = fallback to NEXTAUTH_SECRET
+      API_JWT_SECRET: ${API_JWT_SECRET:-}
       FRONTEND_URL: ${FRONTEND_URL}
       SYNC_SECRET: ${SYNC_SECRET}
-    ports:
-      - "4000:4000"
+      AGENT_SECRET: ${AGENT_SECRET}
+      # Optional proofreader-only agent token (see .env.example); empty = disabled
+      AGENT_EDIT_SECRET: ${AGENT_EDIT_SECRET:-}
+      # Media URLs are accepted on the code defaults + the S3_PUBLIC_URL host + MEDIA_HOSTS (see .env.example)
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-}
+      MEDIA_HOSTS: ${MEDIA_HOSTS:-}
+      # «Сообщить о проблеме» screenshots go to the same bucket (assets/feedback/); unset = uploads answer 503
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+      # Feedback / partner requests are mirrored to this Notion database; either empty = DB only
+      NOTION_TOKEN: ${NOTION_TOKEN:-}
+      NOTION_FEEDBACK_DB_ID: ${NOTION_FEEDBACK_DB_ID:-}
+      SITEMAP_CHUNK: ${SITEMAP_CHUNK:-}
+      # Stream live checker (optional): without keys a platform is skipped
+      TWITCH_CLIENT_ID: ${TWITCH_CLIENT_ID:-}
+      TWITCH_CLIENT_SECRET: ${TWITCH_CLIENT_SECRET:-}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      # The checker runs in exactly one api process (see .env.example). Scaling api out: set off on all but one.
+      STREAMS_CRON: ${STREAMS_CRON:-on}
+      # On-demand revalidation: after a publish/edit the api asks the web to expire its cached pages
+      # (POST /api/revalidate). Empty REVALIDATE_SECRET = off (pages refresh on their TTL)
+      WEB_INTERNAL_URL: http://web:3000
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
+    expose:
+      - "4000"
     depends_on:
       pgbouncer:
         condition: service_started
       postgres:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:4000/health || exit 1"]
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:4000/health/ready || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -75,17 +103,32 @@ services:
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        # Twitch embed `parent` hosts (see .env.example); inlined into the client bundle at build time
+        NEXT_PUBLIC_SITE_HOSTS: ${NEXT_PUBLIC_SITE_HOSTS:-pokerlife.ru,www.pokerlife.ru}
+        # /partners «Напрямую» block (see .env.example); both empty = the block is hidden
+        NEXT_PUBLIC_PARTNERS_EMAIL: ${NEXT_PUBLIC_PARTNERS_EMAIL:-}
+        NEXT_PUBLIC_PARTNERS_TELEGRAM: ${NEXT_PUBLIC_PARTNERS_TELEGRAM:-}
     container_name: pokerlife_web
     restart: unless-stopped
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     environment:
       NODE_ENV: production
       NEXTAUTH_URL: ${NEXTAUTH_URL}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      # Signs the API token; must match api. Empty = fallback to NEXTAUTH_SECRET
+      API_JWT_SECRET: ${API_JWT_SECRET:-}
+      AUTH_TRUST_HOST: "true"
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+      # NEXT_PUBLIC_SITE_HOSTS / NEXT_PUBLIC_PARTNERS_* are build-time only (the build args above): Next inlines them, a runtime value is ignored
+      # Server-side rendering calls the API inside Docker (no TLS hop, no nginx rate limit)
+      API_INTERNAL_URL: http://api:4000
+      # Optional, must match the api's value (see .env.example); empty = 5000
+      SITEMAP_CHUNK: ${SITEMAP_CHUNK:-}
+      # Checks the api's POST /api/revalidate calls; must match api. Empty = the endpoint rejects everything
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
     depends_on:
       api:
         condition: service_healthy
@@ -134,6 +177,7 @@ services:
       - "443:443"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/agent-allow.conf:/etc/nginx/agent-allow.conf:ro
       - ./nginx/certs:/etc/nginx/certs:ro
     depends_on:
       web:

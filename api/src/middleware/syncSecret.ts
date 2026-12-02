@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { timingSafeEqual } from "crypto";
+import { sendError } from "../lib/httpError";
 
 export function requireSyncSecret(req: Request, res: Response, next: () => void) {
   const secret = req.headers["x-sync-secret"];
@@ -12,7 +13,7 @@ export function requireSyncSecret(req: Request, res: Response, next: () => void)
     secret.length !== expected.length ||
     !timingSafeEqual(Buffer.from(secret), Buffer.from(expected))
   ) {
-    res.status(401).json({ error: "Unauthorized" });
+    sendError(res, 401, "unauthorized", "Unauthorized");
     return;
   }
   next();

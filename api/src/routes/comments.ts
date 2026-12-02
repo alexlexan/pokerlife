@@ -1,0 +1,309 @@
+import { Router, Response } from "express";
+import { prisma } from "../lib/prisma";
+import { asyncHandler } from "../lib/asyncHandler";
+import { forgetUser } from "../lib/users";
+import { COMMENT_ERROR_MESSAGES, isKnownMention, publicName, validateComment } from "../lib/moderation";
+import { commentCountDelta } from "../lib/postDto";
+import { optionalAuth, requireAuth, AuthRequest } from "../middleware/auth";
+import { requireSyncSecret } from "../middleware/syncSecret";
+import { Prisma } from "../generated/prisma/client";
+import { sendError } from "../lib/httpError";
+
+const PAGE_SIZE = 30;
+const RATE_LIMIT = { count: 5, windowMs: 60_000 };
+const DAY_MS = 24 * 60 * 60_000;
+/** Comments one account may post in 24 hours (all posts together). */
+const DAILY_LIMIT = 50;
+/** The same text (case-insensitive) one account may post in 24 hours — the third copy is spam. */
+const DUPLICATE_LIMIT = 2;
+/** Reports from this many different users hide a comment until a moderator looks at it. */
+const AUTO_HIDE_REPORTS = 3;
+
+const commentSelect = {
+  id: true,
+  text: true,
+  createdAt: true,
+  userId: true,
+  user: { select: { id: true, name: true, image: true, playerId: true } },
+} satisfies Prisma.CommentSelect;
+
+type CommentRow = Prisma.CommentGetPayload<{ select: typeof commentSelect }>;
+
+type Tx = Prisma.TransactionClient;
+type Status = "VISIBLE" | "HIDDEN";
+
+/** Moves a post's visible-comment counter for a comment going from `from` to `to` (null = created/deleted). */
+async function bumpCommentCount(tx: Tx, postId: string, from: Status | null, to: Status | null) {
+  const delta = commentCountDelta(from, to);
+  if (delta) await tx.post.update({ where: { id: postId }, data: { commentCount: { increment: delta } } });
+}
+
+function toDto(c: CommentRow, viewerId: string | undefined, postPlayerId: string | null) {
+  return {
+    id: c.id,
+    text: c.text,
+    createdAt: c.createdAt,
+    isAuthor: postPlayerId !== null && c.user.playerId === postPlayerId,
+    isMine: viewerId === c.userId,
+    user: { id: c.user.id, name: publicName(c.user.name), image: c.user.image },
+  };
+}
+
+async function findPublishedPost(id: string, res: Response) {
+  const post = await prisma.post.findFirst({ where: { id, published: true }, select: { id: true, playerId: true } });
+  if (!post) sendError(res, 404, "not_found", "Post not found");
+  return post;
+}
+
+/**
+ * Telegram-like @handles in a comment must name someone from this discussion (a commenter of the post)
+ * or a player (the post's or any other: people tag players by nickname). Anything else is an ad for a channel or bot.
+ */
+async function mentionsAllowed(postId: string, handles: string[]): Promise<boolean> {
+  const [commenters, players] = await Promise.all([
+    prisma.user.findMany({ where: { comments: { some: { postId } } }, select: { name: true } }),
+    prisma.player.findMany({
+      where: {
+        OR: handles.flatMap((h) => [
+          { nameEn: { startsWith: h.replace(/_/g, " "), mode: "insensitive" as const } },
+          { nameRu: { startsWith: h, mode: "insensitive" as const } },
+          // aliases is a text[]: no case-insensitive match, so ask for the usual spellings
+          { aliases: { hasSome: [h, h[0].toUpperCase() + h.slice(1), h.toUpperCase()] } },
+          { tgChannel: { contains: h, mode: "insensitive" as const } },
+        ]),
+      },
+      select: { nameEn: true, nameRu: true, aliases: true, tgChannel: true },
+      take: 50,
+    }),
+  ]);
+  const names = [
+    ...commenters.map((u) => u.name ?? ""),
+    ...players.flatMap((p) => [p.nameEn, p.nameRu ?? "", ...p.aliases, p.tgChannel?.replace(/^.*[/@]/, "") ?? ""]),
+  ].filter(Boolean);
+  return handles.every((h) => isKnownMention(h, names));
+}
+
+// ── /posts/:id/comments ─────────────────────────────────────────────────────
+export const postCommentsRouter = Router();
+
+// GET /posts/:id/comments?cursor=&limit= — oldest first
+postCommentsRouter.get("/:id/comments", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
+  const post = await findPublishedPost(req.params.id as string, res);
+  if (!post) return;
+  const take = Math.max(1, Math.min(Number(req.query.limit) || PAGE_SIZE, 100));
+  const cursor = typeof req.query.cursor === "string" ? req.query.cursor : undefined;
+  const where = { postId: post.id, status: "VISIBLE" as const };
+
+  const [rows, total] = await Promise.all([
+    prisma.comment.findMany({
+      where,
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: take + 1,
+      ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+      select: commentSelect,
+    }),
+    prisma.comment.count({ where }),
+  ]);
+  const page = rows.slice(0, take);
+  res.json({
+    items: page.map((c) => toDto(c, req.userId, post.playerId)),
+    nextCursor: rows.length > take ? page[page.length - 1].id : null,
+    total,
+  });
+}));
+
+// POST /posts/:id/comments { text }
+postCommentsRouter.post("/:id/comments", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
+  if (req.userBanned) {
+    sendError(res, 403, "banned", "You are banned from commenting");
+    return;
+  }
+  const checked = validateComment((req.body as { text?: unknown } | undefined)?.text);
+  if (!checked.ok) {
+    sendError(res, 400, checked.error, COMMENT_ERROR_MESSAGES[checked.error]);
+    return;
+  }
+  const now = Date.now();
+  const [recent, today, copies] = await Promise.all([
+    prisma.comment.count({ where: { userId: req.userId!, createdAt: { gte: new Date(now - RATE_LIMIT.windowMs) } } }),
+    prisma.comment.count({ where: { userId: req.userId!, createdAt: { gte: new Date(now - DAY_MS) } } }),
+    prisma.comment.count({
+      where: { userId: req.userId!, createdAt: { gte: new Date(now - DAY_MS) }, text: { equals: checked.text, mode: "insensitive" } },
+    }),
+  ]);
+  if (recent >= RATE_LIMIT.count) {
+    sendError(res, 429, "rate_limited", "Too many comments — try again in a minute");
+    return;
+  }
+  if (today >= DAILY_LIMIT) {
+    sendError(res, 429, "daily_limit", COMMENT_ERROR_MESSAGES.daily_limit);
+    return;
+  }
+  if (copies >= DUPLICATE_LIMIT) {
+    sendError(res, 400, "duplicate", COMMENT_ERROR_MESSAGES.duplicate);
+    return;
+  }
+  const post = await findPublishedPost(req.params.id as string, res);
+  if (!post) return;
+  if (checked.handles.length && !(await mentionsAllowed(post.id, checked.handles))) {
+    sendError(res, 400, "mention", COMMENT_ERROR_MESSAGES.mention);
+    return;
+  }
+
+  const comment = await prisma.$transaction(async (tx) => {
+    const created = await tx.comment.create({
+      data: { postId: post.id, userId: req.userId!, text: checked.text },
+      select: commentSelect,
+    });
+    await bumpCommentCount(tx, post.id, null, "VISIBLE");
+    return created;
+  });
+  res.status(201).json(toDto(comment, req.userId, post.playerId));
+}));
+
+// ── /comments/:id ───────────────────────────────────────────────────────────
+export const commentsRouter = Router();
+
+// DELETE /comments/:id — author, editor or admin
+commentsRouter.delete("/:id", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
+  const id = req.params.id as string;
+  const comment = await prisma.comment.findUnique({ where: { id }, select: { userId: true } });
+  if (!comment) {
+    sendError(res, 404, "not_found", "Comment not found");
+    return;
+  }
+  const isModerator = req.userRole === "ADMIN" || req.userRole === "EDITOR";
+  if (comment.userId !== req.userId && !isModerator) {
+    sendError(res, 403, "forbidden", "Forbidden");
+    return;
+  }
+  try {
+    await prisma.$transaction(async (tx) => {
+      // DELETE … RETURNING: the status as it was at deletion, after any parallel hide committed
+      const row = await tx.comment.delete({ where: { id }, select: { postId: true, status: true } });
+      await bumpCommentCount(tx, row.postId, row.status, null);
+    });
+  } catch (e) {
+    // Deleted in parallel — the counter was moved by that request
+    if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025")) throw e;
+  }
+  res.json({ deleted: true });
+}));
+
+// POST /comments/:id/report — one report per user; enough reports hide the comment
+commentsRouter.post("/:id/report", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
+  const commentId = req.params.id as string;
+  const comment = await prisma.comment.findUnique({ where: { id: commentId }, select: { userId: true } });
+  if (!comment) {
+    sendError(res, 404, "not_found", "Comment not found");
+    return;
+  }
+  if (comment.userId === req.userId) {
+    sendError(res, 400, "own_comment", "You cannot report your own comment");
+    return;
+  }
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.commentReport.create({ data: { commentId, userId: req.userId! } });
+      const updated = await tx.comment.update({
+        where: { id: commentId },
+        data: { reportCount: { increment: 1 } },
+        select: { reportCount: true, postId: true },
+      });
+      if (updated.reportCount >= AUTO_HIDE_REPORTS) {
+        // Conditional update: only an actual VISIBLE → HIDDEN change moves the counter
+        const hid = await tx.comment.updateMany({ where: { id: commentId, status: "VISIBLE" }, data: { status: "HIDDEN" } });
+        if (hid.count) await bumpCommentCount(tx, updated.postId, "VISIBLE", "HIDDEN");
+      }
+    });
+  } catch (e) {
+    // Already reported by this user — idempotent
+    if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
+  }
+  res.json({ reported: true });
+}));
+
+// ── /moderation (x-sync-secret, until the admin panel exists) ───────────────
+export const moderationRouter = Router();
+moderationRouter.use(requireSyncSecret);
+
+// POST /moderation/comments/:id/hide { hidden: boolean }
+moderationRouter.post("/comments/:id/hide", asyncHandler(async (req, res) => {
+  const hidden = (req.body as { hidden?: unknown } | undefined)?.hidden !== false;
+  const id = req.params.id as string;
+  const to: Status = hidden ? "HIDDEN" : "VISIBLE";
+  const found = await prisma.$transaction(async (tx) => {
+    const row = await tx.comment.findUnique({ where: { id }, select: { postId: true } });
+    if (!row) return false;
+    // Conditional update: only an actual status change (two statuses → the other one) moves the counter
+    const changed = await tx.comment.updateMany({ where: { id, status: { not: to } }, data: { status: to } });
+    if (!hidden) await tx.comment.updateMany({ where: { id }, data: { reportCount: 0 } });
+    if (changed.count) await bumpCommentCount(tx, row.postId, hidden ? "VISIBLE" : "HIDDEN", to);
+    return true;
+  });
+  if (!found) {
+    sendError(res, 404, "not_found", "Comment not found");
+    return;
+  }
+  res.json({ ok: true, hidden });
+}));
+
+// POST /moderation/users/ban { email, banned: boolean }
+moderationRouter.post("/users/ban", asyncHandler(async (req, res) => {
+  const { email: raw, banned = true } = (req.body ?? {}) as { email?: unknown; banned?: boolean };
+  const email = typeof raw === "string" ? raw.trim() : "";
+  if (!email) {
+    sendError(res, 400, "invalid_body", "email required");
+    return;
+  }
+  const user = await prisma.user.findUnique({ where: { email }, select: { id: true, googleId: true } });
+  if (!user) {
+    sendError(res, 404, "not_found", "User not found");
+    return;
+  }
+  await prisma.user.update({ where: { id: user.id }, data: { bannedAt: banned ? new Date() : null } });
+  forgetUser(user.googleId);
+  res.json({ ok: true, banned });
+}));
+
+// POST /moderation/players/:slug/account { email | null } — links a player to their site account («Автор» badge).
+// Atomic: an unknown email (404) or an account already linked to another player (409) changes nothing.
+moderationRouter.post("/players/:slug/account", asyncHandler(async (req, res) => {
+  const { email: raw } = (req.body ?? {}) as { email?: unknown };
+  if (raw !== null && (typeof raw !== "string" || !raw.trim())) {
+    sendError(res, 400, "invalid_body", "email must be an email string, or null to unlink");
+    return;
+  }
+  // trimmed, not case-folded: User.email is stored as Google sends it (lib/users.ts)
+  const email = raw === null ? null : (raw as string).trim();
+  const player = await prisma.player.findUnique({ where: { slug: req.params.slug as string }, select: { id: true } });
+  if (!player) {
+    sendError(res, 404, "not_found", "Player not found");
+    return;
+  }
+  const outcome = await prisma.$transaction(async (tx) => {
+    const user = email
+      ? await tx.user.findUnique({ where: { email }, select: { id: true, playerId: true } })
+      : null;
+    if (email && !user) return "no_user" as const;
+    if (user?.playerId && user.playerId !== player.id) return "taken" as const;
+    // the player's other account (if any) loses the link; this one keeps or gets it
+    await tx.user.updateMany({
+      where: { playerId: player.id, ...(user ? { id: { not: user.id } } : {}) },
+      data: { playerId: null },
+    });
+    if (user && user.playerId !== player.id) {
+      await tx.user.update({ where: { id: user.id }, data: { playerId: player.id } });
+    }
+    return "ok" as const;
+  });
+  if (outcome === "no_user") {
+    sendError(res, 404, "not_found", "User not found — the player must sign in once first");
+    return;
+  }
+  if (outcome === "taken") {
+    sendError(res, 409, "conflict", "This account is linked to another player — unlink it there first");
+    return;
+  }
+  res.json({ ok: true, linked: email });
+}));

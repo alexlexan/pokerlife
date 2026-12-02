@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="18%" r="75%">
+      <stop offset="0" stop-color="#FF3D8B" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#FF3D8B" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="17.92"/></filter>
+  </defs>
+  <rect width="512" height="512" rx="112.64" fill="#0A0910"/>
+  <rect width="512" height="512" rx="112.64" fill="url(#aura)"/>
+  <g filter="url(#glow)" opacity="0.7"><g transform="translate(71.68 62.464) scale(15.36)" fill="#FF3D8B" stroke="#FF3D8B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 18v4"/>
+  <path d="M2 14.499a5.5 5.5 0 0 0 9.591 3.675.6.6 0 0 1 .818.001A5.5 5.5 0 0 0 22 14.5c0-2.29-1.5-4-3-5.5l-5.492-5.312a2 2 0 0 0-3-.02L5 8.999c-1.5 1.5-3 3.2-3 5.5"/></g></g>
+  <g transform="translate(71.68 62.464) scale(15.36)" fill="#FF3D8B" stroke="#FF3D8B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 18v4"/>
+  <path d="M2 14.499a5.5 5.5 0 0 0 9.591 3.675.6.6 0 0 1 .818.001A5.5 5.5 0 0 0 22 14.5c0-2.29-1.5-4-3-5.5l-5.492-5.312a2 2 0 0 0-3-.02L5 8.999c-1.5 1.5-3 3.2-3 5.5"/></g>
+</svg>

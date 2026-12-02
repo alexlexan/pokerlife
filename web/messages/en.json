@@ -24,6 +24,31 @@
       "offline": "Offline",
       "life": "Life",
       "analysis": "Analysis"
+    },
+    "nextEvent": "Next event",
+    "noLive": "No live streams right now",
+    "allStreams": "All streams →",
+    "subscriptions": "My subscriptions",
+    "calendar": "Calendar",
+    "all": "All",
+    "ticket": {
+      "until": "to {date}",
+      "guarantee": "guarantee",
+      "topGuarantee": "top guarantee",
+      "buyIn": "buy-ins from",
+      "dates": "dates",
+      "today": "starts today",
+      "in": "{count, plural, one {in # day} other {in # days}}",
+      "running": "live, day {day} of {total}",
+      "schedule": "Schedule →"
+    },
+    "monthTile": {
+      "pill": "Player of the month · {month}",
+      "pillOf": "Player of {month}",
+      "leader": "Rating leader",
+      "forMonth": "in {month}",
+      "cashes": "{count, plural, one {# cash} other {# cashes}}",
+      "career": "career earnings"
     }
   },
   "players": {
@@ -33,19 +58,144 @@
       "all": "All",
       "country": "Country",
       "discipline": "Discipline"
-    }
+    },
+    "count": "{count, plural, one {# pro} other {# pros}}",
+    "search": "Search player",
+    "all": "All",
+    "live": "Live",
+    "empty": "No players found",
+    "back": "← Players",
+    "rank": "#{rank} in ranking",
+    "earnings": "Live earnings",
+    "best": "Best result",
+    "cashes": "Cashes",
+    "finals": "Final tables",
+    "results": "Results",
+    "showAll": "Show all ({count})",
+    "showMore": "Show more",
+    "byYear": "Earnings by year",
+    "lastPost": "Latest post",
+    "date": "Date",
+    "tournament": "Tournament",
+    "place": "Place",
+    "prize": "Prize",
+    "notFound": "Player not found",
+    "nowLive": "Live now",
+    "subscribe": "Follow",
+    "subscribed": "Following",
+    "followers": "{count, plural, one {# follower} other {# followers}}",
+    "titles": "Bracelets & titles",
+    "finalsSub": "{count} final tables",
+    "watchLive": "Watch live",
+    "postsShort": "{count, plural, one {post} other {posts}}",
+    "followersShort": "{count, plural, one {follower} other {followers}}",
+    "earningsShort": "earnings",
+    "stories": "Player stories",
+    "posts": "Posts",
+    "stats": "Stats",
+    "noPosts": "No posts yet",
+    "noResults": "No results yet",
+    "online": "Online",
+    "onlineResults": "Online results"
   },
   "events": {
     "title": "Events",
     "subtitle": "Tournaments & Series",
     "upcoming": "Upcoming",
-    "past": "Past results"
+    "past": "Past results",
+    "eyebrow": "Tournaments & series",
+    "ongoing": "Live now",
+    "dayOf": "Day {day} of {total}",
+    "buyIn": "Buy-in",
+    "tournaments": "Events",
+    "dates": "Dates",
+    "empty": "No events found",
+    "watch": "Watch streams",
+    "seriesCount": "{count, plural, one {# series} other {# series}}",
+    "status": {
+      "UPCOMING": "Upcoming",
+      "ONGOING": "Live",
+      "FINISHED": "Finished"
+    },
+    "guarantee": "Guarantee",
+    "entries": "Entries",
+    "prizePool": "Prize pool",
+    "playersLeft": "Left",
+    "allSeries": "All series",
+    "tabSchedule": "Schedule",
+    "tabResults": "Results",
+    "tabNews": "News",
+    "noSchedule": "The schedule has not been published yet. Check back closer to the start.",
+    "startsIn": "Starts in",
+    "venue": "Venue",
+    "place": "Place",
+    "prize": "Prize",
+    "game": "Game",
+    "flight": "Flight",
+    "reEntry": "Re-entry",
+    "noReEntry": "Freezeout",
+    "eventsCount": "{count, plural, one {# event} other {# events}}",
+    "site": "Series website",
+    "time": "Local time",
+    "event": "Event",
+    "buyIns": "Buy-ins",
+    "filterAll": "All days",
+    "filterMain": "Main",
+    "mainBadge": "Main",
+    "mainEvents": "Main events",
+    "localTime": "Local time ({offset})",
+    "showAllEvents": "Show all {count, plural, one {# tournament} other {# tournaments}}",
+    "showAllResults": "Show all ({count})",
+    "dateTbd": "Date TBA",
+    "entriesCount": "{count, plural, one {# entry} other {# entries}}",
+    "noScheduleYet": "The series schedule has not been loaded yet.",
+    "dayFlight": "Day {flight}",
+    "finalDay": "Final day"
   },
   "streams": {
     "title": "Streams",
-    "subtitle": "Live & VODs",
     "live": "Live now",
-    "schedule": "Schedule"
+    "liveCount": "Live now · {count, plural, one {# stream} other {# streams}}",
+    "totalWatching": "Watching now",
+    "watching": "watching",
+    "viewers": "{count, plural, one {# viewer} other {# viewers}}",
+    "empty": "Nobody is live right now",
+    "emptyHint": "We follow these channels — as soon as someone goes live, they show up here.",
+    "channels": "Channels",
+    "kind": {
+      "TOURNAMENT": "Tournament",
+      "PLAYER": "Player",
+      "STREAMER": "Streamer"
+    },
+    "kindMeta": {
+      "TOURNAMENT": "tournament broadcast",
+      "PLAYER": "player stream",
+      "STREAMER": "stream"
+    },
+    "channelKind": {
+      "TOURNAMENT": "Official series channel",
+      "PLAYER": "Player's channel",
+      "STREAMER": "Poker streamer"
+    },
+    "onAir": "live for {hours} h {minutes} min",
+    "onAirMinutes": "live for {minutes} min",
+    "offline": "Not live right now",
+    "offlineBadge": "Offline",
+    "offlineHint": "The channel is not streaming right now. Check back later or open it on {platform}.",
+    "openOn": "Open on {platform}",
+    "series": "Series",
+    "seriesLink": "Schedule and results",
+    "player": "Player",
+    "playerLink": "Player profile",
+    "earnings": "{amount} in winnings",
+    "ourPlayers": "Our players at the series",
+    "alsoLive": "Also live",
+    "noOtherLive": "Nobody else is live right now",
+    "allStreams": "All streams",
+    "seriesNews": "Series news",
+    "playerNews": "Player's posts",
+    "postsCount": "{count, plural, one {# post} other {# posts}}",
+    "embedTitle": "Stream: {name}"
   },
   "auth": {
     "signIn": "Sign In",
@@ -55,9 +205,12 @@
   "theme": {
     "light": "Light",
     "dark": "Dark",
-    "system": "System"
+    "system": "System",
+    "toggle": "Toggle theme"
   },
   "feed": {
+    "inPost": "In this post",
+    "sources": "Sources",
     "title": "Feed",
     "all": "All",
     "allPlayers": "All players",
@@ -65,18 +218,234 @@
     "player": "Player",
     "close": "Close",
     "categories": {
-      "EVENTS": "🏆 Events",
-      "EDUCATION": "📚 Education",
-      "HIGHLIGHTS": "🎯 Highlights",
-      "OFFLINE": "🎰 Offline",
-      "LIFE": "✈️ Life",
-      "ANALYSIS": "🔍 Analysis"
+      "EVENTS": "Events",
+      "EDUCATION": "Education",
+      "HIGHLIGHTS": "Highlights",
+      "OFFLINE": "Offline",
+      "LIFE": "Life",
+      "ANALYSIS": "Analysis"
     },
     "favorites": "Favorites",
     "like": "Like",
     "subscribe": "Subscribe",
     "unsubscribe": "Unsubscribe",
     "error": "Failed to load posts",
-    "empty": "No posts yet"
+    "empty": "No posts yet",
+    "read": "Read",
+    "main": "Top",
+    "following": "Following",
+    "viewGrid": "Grid",
+    "viewCarousel": "Carousel",
+    "prev": "Previous",
+    "next": "Next",
+    "slide": "Slide {n} of {total}",
+    "justNow": "just now",
+    "photoCredit": "Photo: {source}",
+    "illustrationCredit": "Illustration: {source}"
+  },
+  "countdown": {
+    "days": "days",
+    "hours": "hrs",
+    "minutes": "min"
+  },
+  "stories": {
+    "today": "today",
+    "yesterday": "yesterday",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "close": "Close",
+    "prev": "Previous",
+    "next": "Next",
+    "play": "Play",
+    "pause": "Pause",
+    "count": "{count, plural, one {# video} other {# videos}}"
+  },
+  "comments": {
+    "placeholder": "Add a comment…",
+    "publish": "Post",
+    "reply": "Reply",
+    "delete": "Delete",
+    "report": "Report",
+    "reported": "Report sent",
+    "showMore": "Show more",
+    "viewAll": "View {count, plural, one {# comment} other {all # comments}}",
+    "hide": "Hide comments",
+    "count": "{count, plural, =0 {No comments} one {# comment} other {# comments}}",
+    "likes": "{count, plural, one {# like} other {# likes}}",
+    "empty": "No comments yet — be the first",
+    "loadError": "Couldn't load comments",
+    "author": "Author",
+    "signInToComment": "Sign in to comment",
+    "more": "more",
+    "back": "Post",
+    "comment": "Comment",
+    "errors": {
+      "empty": "Comment is empty",
+      "too_long": "Comment is too long",
+      "links": "Links are not allowed in comments",
+      "blocked": "Comment didn't pass moderation",
+      "mention": "You can only mention people in this discussion or players",
+      "daily_limit": "Daily comment limit reached — try again tomorrow",
+      "duplicate": "You have already posted this comment",
+      "banned": "You can't post comments",
+      "rate_limited": "Too fast — try again in a minute",
+      "generic": "Couldn't post the comment"
+    },
+    "subscribed": "Following",
+    "anonymous": "User",
+    "deleteConfirm": "Delete?",
+    "deleteConfirmHint": "Press again to delete the comment"
+  },
+  "seo": {
+    "siteTitle": "PokerLife — poker news, players, tournaments and streams",
+    "siteDescription": "Poker news, player profiles and results, tournament and festival schedule, live streams. Live and online poker for recreational players.",
+    "players": {
+      "title": "Poker players — profiles, results and earnings",
+      "description": "Poker player profiles: live and online tournament earnings, best results, final tables and player news."
+    },
+    "events": {
+      "title": "Poker tournaments and festivals — schedule",
+      "description": "Poker festival and tournament calendar: dates, venues, buy-ins and guarantees. EPT, WSOP, Red Dragon and more."
+    },
+    "streams": {
+      "title": "Live poker streams — who is on air now",
+      "description": "Live poker streams on Twitch and YouTube: watch players online right now."
+    },
+    "player": {
+      "title": "{name} — poker player, results and earnings",
+      "description": "{name}: {total} in earnings, best result {best}. Tournament results, stats and player news on PokerLife.",
+      "descriptionShort": "{name}: tournament results, stats and player news on PokerLife."
+    },
+    "post": {
+      "title": "{title}"
+    },
+    "festival": {
+      "title": "{name} — schedule, results and news",
+      "description": "{name}: {details}. Tournament schedule, buy-ins, guarantees, results and news."
+    },
+    "stream": {
+      "title": "{name} — watch the stream online",
+      "titleLive": "{name} — live now",
+      "description": "{name}: {details}. Watch the poker stream on PokerLife."
+    },
+    "partners": {
+      "title": "For partners — advertising and special projects on PokerLife",
+      "description": "Poker series media partnerships, special projects, streams and Telegram channels in the PokerLife feed. Send a request — we reply within one business day."
+    }
+  },
+  "footer": {
+    "label": "Site links",
+    "tagline": "Poker news, players and tournaments — RU · EN",
+    "sections": "Sections",
+    "service": "Service",
+    "partners": "For partners",
+    "reportProblem": "Report a problem"
+  },
+  "feedback": {
+    "title": "Report a problem",
+    "subtitle": "Something broken or a mistake in the data? Tell us — we'll fix it.",
+    "subtitleMobile": "Describe what's wrong — the page is added automatically.",
+    "kindLabel": "Message type",
+    "kinds": {
+      "BUG": "Not working",
+      "DATA": "Data error",
+      "IDEA": "Idea"
+    },
+    "textLabel": "What happened",
+    "placeholders": {
+      "BUG": "What you did and what went wrong",
+      "DATA": "Where the mistake is and what's correct",
+      "IDEA": "What to add or do differently"
+    },
+    "attach": "Attach a screenshot",
+    "attachHint": "PNG, JPG up to 5 MB",
+    "removeScreenshot": "Remove screenshot",
+    "emailLabel": "Email for a reply",
+    "emailPlaceholder": "optional",
+    "autoAttached": "Added automatically:",
+    "signedInAs": "signed in as {name}",
+    "replyNote": "We'll email you if we need details",
+    "submit": "Send",
+    "sending": "Sending…",
+    "close": "Close",
+    "successTitle": "Thanks! We'll take a look and fix it.",
+    "successText": "Your message is in. We'll get in touch if we need details.",
+    "errors": {
+      "generic": "Couldn't send it. Check your connection and try again.",
+      "rateLimited": "Too many messages in a row — try again in a few minutes.",
+      "screenshotType": "Screenshots must be PNG, JPG or WebP.",
+      "screenshotSize": "The screenshot is over 5 MB — make it smaller or send without it.",
+      "screenshotUnavailable": "Screenshots can't be accepted right now — remove it and send without one.",
+      "contactRequired": "Leave an email or Telegram so we can reply.",
+      "tooLong": "The text is too long — up to 4000 characters."
+    }
+  },
+  "partners": {
+    "eyebrow": "For partners",
+    "title": "There's a seat at the table",
+    "lead": "We write about poker the way it's talked about at the table. About series, poker rooms, streamers and players — the people who make this game. Want people to talk about you too? Let's do it together.",
+    "stats": {
+      "players": "Players in the base",
+      "playersSub": "with Hendon Mob results",
+      "posts": "News per month",
+      "postsSub": "RU and EN",
+      "festivals": "Series in the calendar",
+      "festivalsSub": "Triton, EPT, WSOP, RPT",
+      "channels": "Channels in the feed",
+      "channelsSub": "Telegram of players and media"
+    },
+    "formatsTitle": "Formats",
+    "formats": {
+      "series": {
+        "title": "Series media partnership",
+        "text": "Preview, schedule and results on the series page, news from the final tables."
+      },
+      "special": {
+        "title": "Special project",
+        "text": "Interviews, hand breakdowns, player features — in the feed and on the home page."
+      },
+      "streams": {
+        "title": "Streams",
+        "text": "Your broadcast in the Streams section and in the Live block on the home page."
+      },
+      "channel": {
+        "title": "Channel in the feed",
+        "text": "We'll connect a player's or media Telegram channel — posts in the common feed."
+      }
+    },
+    "direct": "Direct contact",
+    "form": {
+      "title": "Send a request",
+      "name": "Name",
+      "company": "Company",
+      "contact": "Email or Telegram",
+      "contactPlaceholder": "name@company.com or @username",
+      "contactHint": "We reply within one business day",
+      "contactRequired": "We need an email or Telegram to reply",
+      "interest": "Interested in",
+      "interests": {
+        "series": "Series",
+        "special": "Special project",
+        "streams": "Streams",
+        "channel": "Channel",
+        "other": "Other"
+      },
+      "text": "Briefly about the task",
+      "textPlaceholder": "The project, dates, what you want from PokerLife",
+      "textRequired": "Describe the task in a couple of sentences",
+      "submit": "Send request",
+      "sending": "Sending…",
+      "consent": "By sending, you agree to us processing your contacts to reply",
+      "successTitle": "Request sent",
+      "successText": "Thank you! We'll reply within one business day."
+    }
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "text": "The server did not respond. Try again in a minute.",
+    "retry": "Retry",
+    "notFoundTitle": "Page not found",
+    "notFoundText": "It may have been removed, or the link is wrong.",
+    "home": "Home"
   }
 }

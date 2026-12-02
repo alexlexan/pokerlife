@@ -1,4 +1,5 @@
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { NodeHttpHandler } from "@smithy/node-http-handler";
 
 const s3 = new S3Client({
   endpoint: process.env.S3_ENDPOINT,
@@ -8,6 +9,9 @@ const s3 = new S3Client({
     secretAccessKey: process.env.S3_SECRET_KEY!,
   },
   forcePathStyle: true,
+  // Fail fast: an unreachable endpoint must surface as an error, not hang agents for minutes
+  requestHandler: new NodeHttpHandler({ connectionTimeout: 5_000, requestTimeout: 60_000 }),
+  maxAttempts: 2,
 });
 
 /**
@@ -63,11 +67,13 @@ export async function uploadMedia(
   );
 }
 
-function extToContentType(ext: string): string {
+export function extToContentType(ext: string): string {
   switch (ext) {
     case ".jpg": return "image/jpeg";
     case ".png": return "image/png";
     case ".gif": return "image/gif";
+    case ".webp": return "image/webp";
+    case ".avif": return "image/avif";
     case ".mp4": return "video/mp4";
     case ".ogg": return "audio/ogg";
     default:     return "application/octet-stream";

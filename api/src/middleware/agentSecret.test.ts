@@ -1,0 +1,116 @@
+// api/src/middleware/agentSecret.test.ts
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { requireAgentSecret, editorMayAccess } from "./agentSecret";
+
+function run(header: string | undefined, method = "GET", path = "/players") {
+  const req = { method, path, headers: header === undefined ? {} : { "x-agent-secret": header } } as never;
+  const res = { status: vi.fn().mockReturnThis(), json: vi.fn() };
+  const next = vi.fn();
+  requireAgentSecret(req, res as never, next);
+  return { res, next };
+}
+
+describe("requireAgentSecret", () => {
+  beforeEach(() => {
+    process.env.AGENT_SECRET = "agent-secret-123";
+    process.env.SYNC_SECRET = "sync-secret-456";
+    delete process.env.AGENT_EDIT_SECRET;
+  });
+
+  it("passes with the agent secret", () => {
+    const { next, res } = run("agent-secret-123");
+    expect(next).toHaveBeenCalledOnce();
+    expect(res.status).not.toHaveBeenCalled();
+  });
+
+  it("rejects a missing header", () => {
+    const { next, res } = run(undefined);
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+  });
+
+  it("rejects the parser's SYNC_SECRET", () => {
+    const { next, res } = run("sync-secret-456");
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+  });
+
+  it("rejects everything when AGENT_SECRET is not configured", () => {
+    delete process.env.AGENT_SECRET;
+    const { next, res } = run("");
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+  });
+
+  it("returns 401 for a multibyte header with equal char length", () => {
+    process.env.AGENT_SECRET = "x";
+    const { next, res } = run("é");
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+  });
+});
+
+describe("AGENT_EDIT_SECRET (editor role)", () => {
+  beforeEach(() => {
+    process.env.AGENT_SECRET = "agent-secret-123";
+    process.env.AGENT_EDIT_SECRET = "edit-secret-789";
+  });
+
+  it("passes the editor on its routes", () => {
+    const { next } = run("edit-secret-789", "PATCH", "/posts/some-slug/edit");
+    expect(next).toHaveBeenCalledOnce();
+  });
+
+  it("is 403 forbidden outside the editor routes", () => {
+    const { next, res } = run("edit-secret-789", "POST", "/players");
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.json).toHaveBeenCalledWith({ error: "forbidden", message: expect.any(String) });
+  });
+
+  it("the full secret still reaches everything", () => {
+    const { next } = run("agent-secret-123", "POST", "/players/merge");
+    expect(next).toHaveBeenCalledOnce();
+  });
+
+  it("an unset AGENT_EDIT_SECRET grants nothing", () => {
+    delete process.env.AGENT_EDIT_SECRET;
+    const { next, res } = run("", "GET", "/players");
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+  });
+});
+
+describe("editorMayAccess", () => {
+  it.each([
+    ["GET", "/posts"],
+    ["GET", "/posts/abc"],
+    ["GET", "/recent"],
+    ["PATCH", "/posts/abc/edit"],
+    ["GET", "/state/scout%3Aproofread"],
+    ["PUT", "/state/scout:proofread"],
+    ["GET", "/state/newsroom%3Alessons-log"],
+    ["PUT", "/state/newsroom%3Alessons-log"],
+    ["GET", "/state/newsroom%3Arun-progress"],
+    ["PUT", "/state/newsroom%3Arun-progress"],
+    ["GET", "/players"],
+    ["GET", "/names"],
+    ["GET", "/names/find"],
+    ["POST", "/names"],
+  ])("allows %s %s", (m, p) => expect(editorMayAccess(m, p)).toBe(true));
+
+  it.each([
+    ["PATCH", "/posts/abc"],
+    ["POST", "/posts"],
+    ["GET", "/state/scout%3Apokernews"],
+    ["PUT", "/state/tg%3Achannel"],
+    ["PUT", "/state/newsroom%3Alast-run"],
+    ["POST", "/players"],
+    ["GET", "/players/abc"],
+    ["POST", "/channels"],
+    ["DELETE", "/streams/x"],
+    ["GET", "/state/%E0%A4%A"],
+    ["PATCH", "/names"],
+    ["DELETE", "/names/x"],
+  ])("denies %s %s", (m, p) => expect(editorMayAccess(m, p)).toBe(false));
+});

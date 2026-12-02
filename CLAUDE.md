@@ -1,0 +1,20 @@
+# PokerLife — map
+
+- `web/` — Next.js site (see `web/README.md`, `web/AGENTS.md`); `api/` — Express + Prisma API; `parser/` — TG parser,
+  Hendon Mob scraper and the newsroom CLI; `nginx/`, `docker-compose*.yml` — deploy.
+
+## Newsroom (AI agents)
+- `newsroom/guides/*.md` — **the rules**, one rule in one place. If a prompt and a guide disagree, the guide wins.
+  `_agent-preamble.md` is synced into every agent (`node scripts/sync-agent-preamble.mjs`; checked by
+  `parser/src/newsroom/preamble.test.ts`) — edit the source, never the copies.
+- `.claude/agents/*.md` — **steps**: which guides to read, which CLI commands to run, the report format.
+- `.claude/commands/*.md` — operator commands (`/newsroom` orchestrator, `/post`, `/player`, `/series`, `/channel`,
+  `/source`, `/media`, `/stream`); their shared rules — `newsroom/guides/operator.md`.
+- `newsroom/sources/*.md` — one file per news site (header: kind/status/url); `newsroom/config.json` — run settings.
+- `ops/README.md` — the scheduled headless run (launchd → `ops/run-newsroom.sh`), permissions, heartbeat.
+- CLI: `parser/bin/nr <command>` — agents' only access to Notion and the API (help: run it without arguments);
+  `parser/bin/nr-admin` — same commands plus operator-only ones (`parser/src/newsroom/guard.ts`), owner-confirmed.
+
+## Owner-only files (do not edit without being asked)
+`.env*`, `parser/session.txt`, `.claude/settings.json`, `.claude/settings.local.json`, `ops/newsroom-settings.json`,
+`newsroom/config.json`.

@@ -2,23 +2,21 @@ import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
+import { parseCursor, parseLimit } from "../lib/paging";
+import { sendError } from "../lib/httpError";
+import { parseStorySync } from "../lib/storySync";
+import { TAG, revalidateWeb } from "../lib/revalidate";
 
 const router = Router();
 
 // POST /stories/sync — called by parser
 router.post("/sync", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
-  const { tgMessageId, tgChannelUsername, s3Url, duration, date } = req.body as {
-    tgMessageId: string;
-    tgChannelUsername: string;
-    s3Url: string;
-    duration: number | null;
-    date: string;
-  };
-
-  if (!tgMessageId || !tgChannelUsername || !s3Url || !date) {
-    res.status(400).json({ error: "tgMessageId, tgChannelUsername, s3Url, date required" });
+  const input = parseStorySync(req.body);
+  if (!input) {
+    sendError(res, 400, "invalid_body", "tgMessageId, tgChannelUsername, s3Url, date required");
     return;
   }
+  const { tgMessageId, tgChannelUsername, s3Url, duration, date } = input;
 
   const player = await prisma.player.findFirst({
     where: { tgChannel: tgChannelUsername },
@@ -33,23 +31,26 @@ router.post("/sync", requireSyncSecret, asyncHandler(async (req: Request, res: R
       tgChannelUsername,
       playerId: player?.id ?? null,
       s3Url,
-      duration: duration ?? null,
-      date: new Date(date),
+      duration,
+      date,
     },
     update: { s3Url },
   });
 
+  void revalidateWeb([TAG.stories, TAG.home]);
   res.json({ ok: true, id: story.id });
 }));
 
-// GET /stories?limit=30&cursor=
+// GET /stories?limit=30&cursor=&player=<slug>
 router.get("/", asyncHandler(async (req: Request, res: Response) => {
-  const { limit = "30", cursor } = req.query;
+  const { player } = req.query;
+  const cursor = parseCursor(req.query.cursor);
 
   const stories = await prisma.story.findMany({
-    orderBy: { date: "desc" },
-    take: Math.min(Number(limit), 100),
-    ...(cursor ? { skip: 1, cursor: { id: cursor as string } } : {}),
+    where: typeof player === "string" && player ? { player: { slug: player } } : undefined,
+    orderBy: [{ date: "desc" }, { id: "desc" }],
+    take: parseLimit(req.query.limit, 30, 100),
+    ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
     include: {
       player: {
         select: { slug: true, nameEn: true, nameRu: true, photoUrl: true },

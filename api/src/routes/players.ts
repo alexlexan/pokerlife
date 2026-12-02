@@ -2,30 +2,115 @@ import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
+import { joinMonthLeaders, monthRangeUTC, pickFields } from "../lib/aggregates";
+import { parseCursor, parseLimit } from "../lib/paging";
+import { Prisma } from "../generated/prisma/client";
+import { toPostSummary } from "../lib/postDto";
+import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
+import { checkChannelFields, syncPlayerStreams, toPublicStream } from "../lib/streams";
+import { sendError } from "../lib/httpError";
+import { playerPageTags, revalidateWeb } from "../lib/revalidate";
+import { normalizeTgChannelField } from "../lib/tgChannel";
 
 const router = Router();
 
-// GET /players
-router.get("/", asyncHandler(async (_req, res) => {
+/** Fields of a players-page tile (internal columns — aliases, region, HM ranks… — stay in /agent/players). */
+const PLAYER_LIST_SELECT = {
+  id: true,
+  slug: true,
+  nameEn: true,
+  nameRu: true,
+  country: true,
+  flagEmoji: true,
+  photoUrl: true,
+  totalLive: true,
+} as const;
+
+// GET /players?limit=60&cursor=<id>&q= — by live earnings, paged; `q` searches the names
+router.get("/", asyncHandler(async (req, res) => {
+  const take = parseLimit(req.query.limit, 60, 200);
+  const cursor = parseCursor(req.query.cursor);
+  const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
   const players = await prisma.player.findMany({
-    orderBy: { totalLive: "desc" },
-    select: {
-      id: true,
-      slug: true,
-      nameEn: true,
-      nameRu: true,
-      country: true,
-      flagEmoji: true,
-      photoUrl: true,
-      totalLive: true,
-      totalOnline: true,
-      bestCash: true,
-      hendonmobId: true,
-      tgChannel: true,
-      twitchChannel: true,
-      youtubeChannel: true,
-    },
+    where: q
+      ? { OR: [{ nameEn: { contains: q, mode: "insensitive" } }, { nameRu: { contains: q, mode: "insensitive" } }] }
+      : undefined,
+    orderBy: [{ totalLive: { sort: "desc", nulls: "last" } }, { id: "asc" }],
+    take,
+    ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+    select: PLAYER_LIST_SELECT,
   });
+  const ids = players.map((p) => p.id);
+  // place in the all-time live earnings ranking (also for search hits, which are not a ranked page)
+  const ranks = ids.length
+    ? await prisma.$queryRaw<{ id: string; rank: number }[]>`
+        SELECT id, rank::int AS rank FROM (
+          SELECT id, RANK() OVER (ORDER BY "totalLive" DESC NULLS LAST) AS rank FROM "Player"
+        ) r WHERE id IN (${Prisma.join(ids)})`
+    : [];
+  const rankOf = new Map(ranks.map((r) => [r.id, r.rank]));
+  res.json(players.map((p) => ({ ...p, rank: rankOf.get(p.id) ?? null })));
+}));
+
+/** Player fields of the home «Игрок месяца» tile. */
+const MONTH_PLAYER_SELECT = {
+  id: true,
+  slug: true,
+  nameEn: true,
+  nameRu: true,
+  country: true,
+  flagEmoji: true,
+  photoUrl: true,
+  totalLive: true,
+} as const;
+
+// GET /players/month — «Игрок месяца»: the top 5 by a calendar month's (UTC) live USD prizes across all players,
+// best first, each with `monthEarnings`, `monthCashes` and `monthBest` (the biggest cash). The month is the current
+// one (`period: "current"`); nobody cashed yet → the previous month (`"previous"`); nobody then either → the
+// all-time live leader (`"allTime"`, `month` and `monthEarnings` null). Registered before /:slug.
+router.get("/month", asyncHandler(async (_req, res) => {
+  res.setHeader("Cache-Control", "public, s-maxage=300");
+  const now = new Date();
+  for (const [period, offset] of [["current", 0], ["previous", -1]] as const) {
+    const { gte, lt, month } = monthRangeUTC(now, offset);
+    const monthCashes = { date: { gte, lt }, online: false, prizeUsd: { gt: 0 } };
+    const sums = await prisma.playerResult.groupBy({
+      by: ["playerId"],
+      where: monthCashes,
+      _sum: { prizeUsd: true },
+      _count: { _all: true },
+      orderBy: [{ _sum: { prizeUsd: "desc" } }, { playerId: "asc" }],
+      take: 5,
+    });
+    if (!sums.length) continue;
+    const ids = sums.map((s) => s.playerId);
+    const [players, cashes] = await Promise.all([
+      prisma.player.findMany({ where: { id: { in: ids } }, select: MONTH_PLAYER_SELECT }),
+      prisma.playerResult.findMany({
+        where: { ...monthCashes, playerId: { in: ids } },
+        orderBy: [{ prizeUsd: "desc" }, { id: "asc" }],
+        select: { playerId: true, tournamentName: true, seriesName: true, position: true, prizeUsd: true },
+      }),
+    ]);
+    res.json(joinMonthLeaders(sums, players, cashes).map((p) => ({ ...p, period, month })));
+    return;
+  }
+  const leader = await prisma.player.findFirst({
+    where: { totalLive: { not: null } },
+    orderBy: [{ totalLive: "desc" }, { id: "asc" }],
+    select: MONTH_PLAYER_SELECT,
+  });
+  res.json(leader ? [{ ...leader, monthEarnings: null, monthCashes: 0, monthBest: null, period: "allTime", month: null }] : []);
+}));
+
+// GET /players/sitemap — every player's slug for the web sitemap (registered before /:slug)
+router.get("/sitemap", asyncHandler(async (_req, res) => {
+  const players = await prisma.player.findMany({
+    orderBy: { id: "asc" },
+    take: SITEMAP_SLUGS_MAX,
+    select: { slug: true, updatedAt: true, photoUrl: true },
+  });
+  res.setHeader("Cache-Control", SITEMAP_CACHE_CONTROL);
   res.json(players);
 }));
 
@@ -47,144 +132,169 @@ router.get("/media-channels", requireSyncSecret, asyncHandler(async (_req, res) 
   res.json(sources.map((s) => ({ username: s.tgChannel!, mediaSourceSlug: s.slug })));
 }));
 
-// GET /players/:slug
+/**
+ * Player columns of the public profile. Internal ones stay out: aliases, region, isActive, lastActiveAt,
+ * Hendon Mob / GPI ranks and hendonmobUrl (the web builds the HM link from hendonmobId) — agents read
+ * those via /agent/players.
+ */
+const PLAYER_PROFILE_SELECT = {
+  id: true,
+  slug: true,
+  nameEn: true,
+  nameRu: true,
+  country: true,
+  flagEmoji: true,
+  bio: true,
+  bioRu: true,
+  photoUrl: true,
+  tgChannel: true,
+  twitchChannel: true,
+  youtubeChannel: true,
+  hendonmobId: true,
+  totalLive: true,
+  totalOnline: true,
+  bestCash: true,
+  city: true,
+  titles: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
+/** Results shown inline on the profile; older ones come from GET /players/:slug/results. */
+const RESULTS_YEARS = 2;
+
+// GET /players/:slug — profile with the last 2 years of results and all-time result stats
 router.get("/:slug", asyncHandler(async (req, res) => {
+  const since = new Date();
+  since.setUTCFullYear(since.getUTCFullYear() - RESULTS_YEARS);
   const player = await prisma.player.findUnique({
     where: { slug: req.params.slug as string },
-    include: {
-      results: { orderBy: { date: "desc" } },
-      posts: {
-        where: { published: true },
-        orderBy: { createdAt: "desc" },
-        take: 10,
-        select: {
-          id: true, slug: true, category: true,
-          text: true,
-          mediaUrls: true, createdAt: true,
-          _count: { select: { likes: true } },
-        },
+    select: {
+      ...PLAYER_PROFILE_SELECT,
+      results: {
+        where: { OR: [{ date: { gte: since } }, { date: null }] },
+        orderBy: [{ date: { sort: "desc", nulls: "last" } }, { id: "desc" }],
       },
-      streams: true,
+      streams: { where: { active: true } },
+      _count: { select: { subscriptions: true } },
     },
   });
   if (!player) {
-    res.status(404).json({ error: "Player not found" });
+    sendError(res, 404, "not_found", "Player not found");
     return;
   }
-  res.json(player);
-}));
-
-// POST /players/scrape — upsert player from HendonMob scraper
-router.post("/scrape", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
-  const { hendonmobId, hendonmobUrl, nameEn, nameRu, country, flagEmoji, photoUrl, totalLive } =
-    req.body as {
-      hendonmobId: string;
-      hendonmobUrl?: string;
-      nameEn?: string;
-      nameRu?: string | null;
-      country: string | null;
-      flagEmoji: string | null;
-      photoUrl: string | null;
-      totalLive: number | null;
-    };
-
-  if (!hendonmobId) {
-    res.status(400).json({ error: "hendonmobId required" });
-    return;
-  }
-
-  // nameRu-only update (no nameEn means we're just patching the Russian name)
-  if (!nameEn) {
-    const updated = await prisma.player.update({
-      where: { hendonmobId },
-      data: { ...(nameRu !== undefined && { nameRu }) },
-    });
-    res.json({ ok: true, playerId: updated.id });
-    return;
-  }
-
-  let slug = nameEn
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
-  // Avoid slug collision: if another player already uses this slug, append hendonmobId
-  const existing = await prisma.player.findUnique({ where: { slug }, select: { hendonmobId: true } });
-  if (existing && existing.hendonmobId !== hendonmobId) {
-    slug = `${slug}-${hendonmobId}`;
-  }
-
-  const player = await prisma.player.upsert({
-    where: { hendonmobId },
-    create: {
-      slug,
-      hendonmobId,
-      hendonmobUrl: hendonmobUrl!,
-      nameEn,
-      nameRu: nameRu ?? null,
-      country,
-      flagEmoji,
-      photoUrl,
-      totalLive,
-    },
-    update: {
-      slug,
-      hendonmobUrl,
-      nameEn,
-      ...(nameRu !== undefined && { nameRu }),
-      country,
-      flagEmoji,
-      photoUrl,
-      totalLive,
-    },
-  });
-
-  res.json({ ok: true, playerId: player.id });
-}));
-
-// POST /players/scrape/results — bulk upsert tournament results
-router.post("/scrape/results", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
-  const { hendonmobId, results } = req.body as {
-    hendonmobId: string;
-    results: Array<{
-      position: number | null;
-      prize: number | null;
-      currency: string;
-      date: string | null;
-      country: string | null;
-      tournamentName: string;
-      seriesName: string | null;
-    }>;
-  };
-
-  if (!hendonmobId || !Array.isArray(results)) {
-    res.status(400).json({ error: "hendonmobId and results[] required" });
-    return;
-  }
-
-  const player = await prisma.player.findUnique({ where: { hendonmobId } });
-  if (!player) {
-    res.status(404).json({ error: "Player not found" });
-    return;
-  }
-
-  const data = results.map((r) => ({
-    playerId: player.id,
-    position: r.position,
-    prize: r.prize,
-    currency: r.currency,
-    date: r.date ? new Date(r.date) : null,
-    country: r.country ?? null,
-    tournamentName: r.tournamentName,
-    seriesName: r.seriesName,
-  }));
-
-  await prisma.$transaction([
-    prisma.playerResult.deleteMany({ where: { playerId: player.id } }),
-    prisma.playerResult.createMany({ data }),
+  // only posts where the player is the main person; a mere mention does not put a post on their page
+  const postWhere = { published: true, playerId: player.id };
+  const live = { playerId: player.id, online: false };
+  const [posts, postsCount, resultsTotal, onlineResultsTotal, finalTablesTotal, bestResult, byYear, above] = await Promise.all([
+    prisma.post.findMany({
+      where: postWhere,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: 30,
+      select: { id: true, slug: true, category: true, origin: true, title: true, titleEn: true, untitled: true, text: true, textEn: true, mediaUrls: true, posterUrl: true, createdAt: true, likeCount: true, commentCount: true },
+    }),
+    prisma.post.count({ where: postWhere }),
+    prisma.playerResult.count({ where: live }),
+    prisma.playerResult.count({ where: { playerId: player.id, online: true } }),
+    prisma.playerResult.count({ where: { ...live, position: { gte: 1, lte: 9 } } }),
+    prisma.playerResult.findFirst({
+      where: { ...live, prizeUsd: { gt: 0 } },
+      orderBy: [{ prizeUsd: "desc" }, { id: "asc" }],
+    }),
+    prisma.$queryRaw<{ year: number; total: number }[]>`
+      SELECT EXTRACT(YEAR FROM "date")::int AS year, COALESCE(SUM("prizeUsd"), 0)::float8 AS total
+      FROM "PlayerResult"
+      WHERE "playerId" = ${player.id} AND "online" = false AND "date" IS NOT NULL
+      GROUP BY 1 ORDER BY 1`,
+    player.totalLive != null ? prisma.player.count({ where: { totalLive: { gt: player.totalLive } } }) : Promise.resolve(null),
   ]);
+  const { _count, ...rest } = player;
+  const now = new Date();
+  res.json({
+    ...rest,
+    // a live flag the checker has not confirmed for 10 min reads as offline; `lastChecked` stays internal (as on /streams)
+    streams: rest.streams.map((s) => toPublicStream(s, now)),
+    followersCount: _count.subscriptions,
+    postsCount,
+    posts: posts.map((p) => toPostSummary(p)),
+    // all-time, while `results` holds only the last RESULTS_YEARS years
+    resultsTotal,
+    onlineResultsTotal,
+    finalTablesTotal,
+    bestResult,
+    earningsByYear: byYear,
+    rank: above == null ? null : above + 1,
+  });
+}));
 
-  res.json({ ok: true, count: data.length });
+// GET /players/:slug/followers — { followersCount } live (the profile itself is cached for minutes); never cached
+router.get("/:slug/followers", asyncHandler(async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const player = await prisma.player.findUnique({
+    where: { slug: req.params.slug as string },
+    select: { _count: { select: { subscriptions: true } } },
+  });
+  if (!player) {
+    sendError(res, 404, "not_found", "Player not found");
+    return;
+  }
+  res.json({ followersCount: player._count.subscriptions });
+}));
+
+// GET /players/:slug/results?online=false&cursor=<id>&limit=100 — full result history, newest first
+router.get("/:slug/results", asyncHandler(async (req, res) => {
+  const player = await prisma.player.findUnique({ where: { slug: req.params.slug as string }, select: { id: true } });
+  if (!player) {
+    sendError(res, 404, "not_found", "Player not found");
+    return;
+  }
+  const cursor = parseCursor(req.query.cursor);
+  const results = await prisma.playerResult.findMany({
+    where: { playerId: player.id, online: req.query.online === "true" },
+    orderBy: [{ date: { sort: "desc", nulls: "last" } }, { id: "desc" }],
+    take: parseLimit(req.query.limit, 100, 500),
+    ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+  });
+  res.json(results);
+}));
+
+// PATCH /players/:slug — manual fields not covered by the HendonMob scraper (internal)
+const PLAYER_MANUAL_FIELDS = {
+  city: "string",
+  titles: "int",
+  bio: "string",
+  bioRu: "string",
+  tgChannel: "string",
+  twitchChannel: "string",
+  youtubeChannel: "string",
+} as const;
+
+router.patch("/:slug", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
+  const picked = pickFields(req.body ?? {}, PLAYER_MANUAL_FIELDS);
+  if ("error" in picked) {
+    sendError(res, 400, "invalid_body", picked.error);
+    return;
+  }
+  const channelError = checkChannelFields(picked.data as Record<string, unknown>);
+  if (channelError) {
+    sendError(res, 400, "invalid_body", channelError);
+    return;
+  }
+  const slug = req.params.slug as string;
+  const exists = await prisma.player.findUnique({ where: { slug }, select: { id: true } });
+  if (!exists) {
+    sendError(res, 404, "not_found", "Player not found");
+    return;
+  }
+  // the player's Twitch/YouTube fields are mirrored into PLAYER streams in the same transaction
+  const touchesStreams = "twitchChannel" in picked.data || "youtubeChannel" in picked.data;
+  const player = await prisma.$transaction(async (tx) => {
+    const p = await tx.player.update({ where: { slug }, data: normalizeTgChannelField(picked.data) });
+    if (touchesStreams) await syncPlayerStreams(tx, p);
+    return p;
+  });
+  void revalidateWeb(playerPageTags(slug));
+  res.json(player);
 }));
 
 export default router;

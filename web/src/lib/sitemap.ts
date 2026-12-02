@@ -1,0 +1,180 @@
+import type { MetadataRoute } from "next";
+import { apiBase } from "@/lib/api-url";
+import { routing } from "@/i18n/routing";
+import { SITE_NAME, SITE_URL, absoluteUrl, type Locale } from "@/lib/seo";
+import type {
+  NewsSitemapPost,
+  SitemapChunk,
+  SitemapFestival,
+  SitemapPlayer,
+  SitemapPost,
+  SitemapStream,
+} from "@/types/contracts";
+
+/**
+ * Rows of the lean sitemap endpoints (contracts in api/src/contracts/sitemap.ts): `GET /posts/sitemap` (a chunk;
+ * `NewsSitemapPost` with `?since`, `SitemapChunk` with `?index=1`) and `GET /players|festivals|streams/sitemap`.
+ */
+export type { NewsSitemapPost, SitemapChunk, SitemapFestival, SitemapPlayer, SitemapPost, SitemapStream };
+
+/**
+ * Posts per sitemap chunk; the API's `/posts/sitemap?index=1` must use the same size (both read the
+ * `SITEMAP_CHUNK` env at runtime, default 5000 — a tiny value is handy to test chunking).
+ */
+export const SITEMAP_CHUNK = Math.max(1, Math.min(Number(process.env.SITEMAP_CHUNK) || 5000, 5000));
+
+/** Google News reads at most 1000 `<url>`s per news sitemap. */
+export const NEWS_MAX_URLS = 1000;
+
+/** Server-side GET through Next's data cache; null when the API is down or answers non-2xx. */
+export async function sitemapFetch<T>(path: string, revalidate: number): Promise<T | null> {
+  try {
+    const res = await fetch(`${apiBase()}${path}`, { next: { revalidate } });
+    return res.ok ? ((await res.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Like sitemapFetch, but an unreachable API is an error, not an empty list: the sitemap route answers 500 and the
+ * crawler retries later, instead of being told the site has no pages. The response itself is still data-cached.
+ */
+export async function sitemapFetchOrThrow<T>(path: string, revalidate: number): Promise<T> {
+  const data = await sitemapFetch<T>(path, revalidate);
+  if (data === null) throw new Error(`sitemap: API unavailable for ${path}`);
+  return data;
+}
+
+/** Chunk table of all published posts; cached for an hour (the sitemap chunks and the index share it). */
+export const chunkIndex = () => sitemapFetchOrThrow<SitemapChunk[]>("/posts/sitemap?index=1", 3600);
+
+const XML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };
+export const xmlEscape = (s: string) => s.replace(/[&<>"']/g, (c) => XML_ESCAPES[c]);
+
+/** `<sitemapindex>` over absolute sitemap URLs. */
+export function sitemapIndexXml(entries: { url: string; lastModified?: string }[]): string {
+  const items = entries
+    .map(
+      (e) =>
+        `<sitemap><loc>${xmlEscape(e.url)}</loc>${e.lastModified ? `<lastmod>${xmlEscape(e.lastModified)}</lastmod>` : ""}</sitemap>`,
+    )
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</sitemapindex>\n`;
+}
+
+/**
+ * Google News sitemap: one `<url>` per post and language that has a title in it
+ * (Russian always is the original; English only for translated posts), at most NEWS_MAX_URLS.
+ */
+export function newsSitemapXml(posts: NewsSitemapPost[]): string {
+  const urls = posts
+    .flatMap((p) => {
+      const langs: [Locale, string | null][] = [["ru", p.title]];
+      if (p.hasEn) langs.push(["en", p.titleEn]);
+      return langs
+        .filter(([, title]) => title?.trim())
+        .map(
+          ([locale, title]) =>
+            `<url><loc>${xmlEscape(absoluteUrl(`/posts/${p.slug}`, locale))}</loc><news:news><news:publication><news:name>${xmlEscape(SITE_NAME)}</news:name><news:language>${locale}</news:language></news:publication><news:publication_date>${xmlEscape(p.createdAt)}</news:publication_date><news:title>${xmlEscape(title!.trim())}</news:title></news:news></url>`,
+        );
+    })
+    // posts come newest first; the cap counts URLs, i.e. after the languages are expanded
+    .slice(0, NEWS_MAX_URLS);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${urls.join("\n")}\n</urlset>\n`;
+}
+
+/**
+ * Post sitemaps declared by app/sitemaps/sitemap.ts. `generateSitemaps` ids are fixed at build time,
+ * so the range is fixed too: POST_SITEMAPS × SITEMAP_CHUNK posts (100k at the default 5000). A chunk
+ * beyond the data renders an empty `<urlset>`; the index lists only the non-empty ones.
+ */
+export const POST_SITEMAPS = 20;
+
+/** The `generateSitemaps` ids: `pages`, then `posts-0` … `posts-19`. */
+export const sitemapIds = (): string[] => ["pages", ...Array.from({ length: POST_SITEMAPS }, (_, k) => `posts-${k}`)];
+
+/** `posts-k` → k (within POST_SITEMAPS); null for anything else. */
+export function parsePostsId(id: string): number | null {
+  const m = /^posts-(\d{1,2})$/.exec(id);
+  const k = m ? Number(m[1]) : null;
+  return k !== null && k < POST_SITEMAPS ? k : null;
+}
+
+/** Absolute URL of sitemap `id` as Next serves it (`/sitemaps/sitemap/<id>.xml`). */
+export const sitemapUrl = (id: string) => `${SITE_URL}/sitemaps/sitemap/${id}.xml`;
+
+/** The index: the pages sitemap, then one entry per non-empty post chunk (within the fixed range). */
+export function sitemapIndexEntries(chunks: SitemapChunk[] | null): { url: string; lastModified?: string }[] {
+  const posts = (chunks ?? []).slice(0, POST_SITEMAPS);
+  if ((chunks?.length ?? 0) > POST_SITEMAPS) {
+    console.error(`sitemap: ${chunks!.length} post chunks but only ${POST_SITEMAPS} sitemap ids — raise POST_SITEMAPS or SITEMAP_CHUNK`);
+  }
+  return [{ url: sitemapUrl("pages") }, ...posts.map((c, k) => ({ url: sitemapUrl(`posts-${k}`), lastModified: c.lastModified }))];
+}
+
+type SitemapEntry = MetadataRoute.Sitemap[number];
+
+/**
+ * One entry per language version, each listing all of them (hreflang). Next writes these values into
+ * the XML verbatim, so URLs and images are escaped here.
+ */
+export function localizedEntries(
+  path: string,
+  locales: readonly Locale[] = routing.locales,
+  extra: Omit<SitemapEntry, "url" | "alternates"> = {},
+): MetadataRoute.Sitemap {
+  const languages = Object.fromEntries(locales.map((l) => [l, xmlEscape(absoluteUrl(path, l))]));
+  return locales.map((locale) => ({
+    url: xmlEscape(absoluteUrl(path, locale)),
+    ...(locales.length > 1 ? { alternates: { languages } } : {}),
+    ...extra,
+    ...(extra.images ? { images: extra.images.map(xmlEscape) } : {}),
+  }));
+}
+
+/** A post → its sitemap entries; English only when the post is translated (the /en copy canonicalises to RU otherwise). */
+export const postEntries = (p: SitemapPost): MetadataRoute.Sitemap =>
+  localizedEntries(`/posts/${p.slug}`, p.hasEn ? routing.locales : ["ru"], {
+    lastModified: p.updatedAt,
+    changeFrequency: "monthly",
+    priority: 0.6,
+    ...(p.image ? { images: [p.image] } : {}),
+  });
+
+/** The non-post sitemap: home, sections, every festival, player and indexable stream page. */
+export function pagesEntries(
+  players: SitemapPlayer[],
+  festivals: SitemapFestival[],
+  streams: SitemapStream[] = [],
+): MetadataRoute.Sitemap {
+  return [
+    ...localizedEntries("/", undefined, { changeFrequency: "hourly", priority: 1 }),
+    ...localizedEntries("/players", undefined, { changeFrequency: "daily", priority: 0.8 }),
+    ...localizedEntries("/events", undefined, { changeFrequency: "daily", priority: 0.8 }),
+    ...festivals.flatMap((f) =>
+      localizedEntries(`/events/${f.slug}`, undefined, {
+        lastModified: f.updatedAt,
+        changeFrequency: "daily",
+        priority: 0.7,
+        ...(f.coverUrl ? { images: [f.coverUrl] } : {}),
+      }),
+    ),
+    ...localizedEntries("/streams", undefined, { changeFrequency: "hourly", priority: 0.6 }),
+    ...localizedEntries("/partners", undefined, { changeFrequency: "monthly", priority: 0.3 }),
+    // no lastmod: a stream page changes with every broadcast, not with an edit
+    ...streams.flatMap((s) => localizedEntries(`/streams/${s.slug}`, undefined, { changeFrequency: "daily", priority: 0.4 })),
+    ...players.flatMap((p) =>
+      localizedEntries(`/players/${p.slug}`, undefined, {
+        lastModified: p.updatedAt,
+        changeFrequency: "weekly",
+        priority: 0.7,
+        ...(p.photoUrl ? { images: [p.photoUrl] } : {}),
+      }),
+    ),
+  ];
+}
+
+/** XML response with the content type crawlers expect. */
+export const xmlResponse = (xml: string, status = 200) =>
+  new Response(xml, { status, headers: { "Content-Type": "application/xml; charset=utf-8" } });
