@@ -17,10 +17,12 @@ const EDITOR_STATE_KEYS = new Set(["scout:proofread", "newsroom:lessons-log", "n
 
 /**
  * Routes open to AGENT_EDIT_SECRET (paths relative to /agent): read posts and players,
- * edit published posts (`posts edit`), its own state keys. Everything else needs AGENT_SECRET.
+ * edit published posts (`posts edit`), its own state keys, the name dictionary (find/list, and add: the proofreader
+ * upgrades a transliterated name once a real spelling is found). Everything else needs AGENT_SECRET.
  */
 export function editorMayAccess(method: string, path: string): boolean {
   if (method === "GET" && (path === "/posts" || /^\/posts\/[^/]+$/.test(path) || path === "/recent" || path === "/players")) return true;
+  if ((method === "GET" && (path === "/names" || path === "/names/find")) || (method === "POST" && path === "/names")) return true;
   if (method === "PATCH" && /^\/posts\/[^/]+\/edit$/.test(path)) return true;
   const state = /^\/state\/([^/]+)$/.exec(path);
   if (state && (method === "GET" || method === "PUT")) {

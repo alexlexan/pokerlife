@@ -94,6 +94,9 @@ describe("editorMayAccess", () => {
     ["GET", "/state/newsroom%3Arun-progress"],
     ["PUT", "/state/newsroom%3Arun-progress"],
     ["GET", "/players"],
+    ["GET", "/names"],
+    ["GET", "/names/find"],
+    ["POST", "/names"],
   ])("allows %s %s", (m, p) => expect(editorMayAccess(m, p)).toBe(true));
 
   it.each([
@@ -107,5 +110,7 @@ describe("editorMayAccess", () => {
     ["POST", "/channels"],
     ["DELETE", "/streams/x"],
     ["GET", "/state/%E0%A4%A"],
+    ["PATCH", "/names"],
+    ["DELETE", "/names/x"],
   ])("denies %s %s", (m, p) => expect(editorMayAccess(m, p)).toBe(false));
 });

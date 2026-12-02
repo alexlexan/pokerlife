@@ -305,3 +305,82 @@ describe("POST /agent/media — the url must be on our CDN", () => {
     expect(r.status).toBe(201);
   });
 });
+
+describe("/agent/names — the name dictionary", () => {
+  const row = (o: Record<string, unknown>) => ({
+    ru: "Илья Трифанов", aliases: [], en: "Ilya Trifanov", kind: "COMMENTATOR", source: "transliteration",
+    confidence: "TRANSLITERATED", hendonmobId: null, player: null, updatedAt: new Date("2026-12-02T00:00:00Z"), ...o,
+  });
+  const players = [{ slug: "artem-lasovsky", nameEn: "Artem Lasovskii", nameRu: "Артём Ласовский", aliases: [], hendonmobId: "1" }];
+
+  it("find resolves each ?q from the players base and the dictionary (editor role too)", async () => {
+    const r = await call({ "player.findMany": players, "personName.findMany": [row({})] },
+      `/agent/names/find?q=${enc("Артем Ласовский")}&q=${enc("Трифанов")}&q=${enc("Серхио Вамос")}`, { headers: EDITOR });
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject([
+      { query: "Артем Ласовский", found: true, en: "Artem Lasovskii", from: "players", playerSlug: "artem-lasovsky" },
+      { query: "Трифанов", found: true, en: "Ilya Trifanov", from: "names", via: "surname", confidence: "transliterated" },
+      { query: "Серхио Вамос", found: false },
+    ]);
+  });
+
+  it("find without q → 400", async () => {
+    expect((await call({}, "/agent/names/find", { headers: AGENT })).status).toBe(400);
+  });
+
+  it("list --unverified filters transliterated entries, output in lowercase", async () => {
+    const seen: unknown[] = [];
+    const r = await call({ "personName.findMany": (a: unknown) => { seen.push(a); return [row({})]; } }, "/agent/names?unverified=true", { headers: AGENT });
+    expect(r.status).toBe(200);
+    expect(r.body[0]).toMatchObject({ ru: "Илья Трифанов", kind: "commentator", confidence: "transliterated", playerSlug: null });
+    expect(seen[0]).toMatchObject({ where: { confidence: "TRANSLITERATED" } });
+  });
+
+  it("add creates a new entry", async () => {
+    let created: unknown;
+    const r = await call({
+      "personName.findUnique": null,
+      "personName.create": (a: { data: unknown }) => { created = a.data; return { id: "n1" }; },
+    }, "/agent/names", { method: "POST", headers: AGENT, body: { ru: "Илья Трифанов", en: "Ilya Trifanov", kind: "commentator", source: "transliteration", confidence: "transliterated" } });
+    expect(r).toEqual({ status: 201, body: { ru: "Илья Трифанов", en: "Ilya Trifanov", confidence: "transliterated", created: true } });
+    expect(created).toMatchObject({ ruKey: "илья трифанов", kind: "COMMENTATOR", confidence: "TRANSLITERATED" });
+  });
+
+  it("add upgrades a transliterated entry to verified", async () => {
+    let updated: unknown;
+    const r = await call({
+      "player.findUnique": { id: "p1" },
+      "personName.findUnique": { id: "n1", en: "Ilya Trifanov", confidence: "TRANSLITERATED", aliases: ["Трифанова"] },
+      "personName.update": (a: { data: unknown }) => { updated = a.data; return { id: "n1" }; },
+    }, "/agent/names", { method: "POST", headers: EDITOR, body: {
+      ru: "Илья Трифанов", en: "Ilia Trifanov", kind: "player", source: "https://pokerdb.thehendonmob.com/player.php?n=9", confidence: "verified", hendonmobId: "9", playerSlug: "x",
+    } });
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ en: "Ilia Trifanov", upgraded: true, previousEn: "Ilya Trifanov" });
+    expect(updated).toMatchObject({ confidence: "VERIFIED", hendonmobId: "9", playerId: "p1", aliases: ["Трифанова"] });
+  });
+
+  it("add never downgrades a verified entry", async () => {
+    const r = await call({ "personName.findUnique": { id: "n1", en: "Wusden", confidence: "VERIFIED", aliases: [] } }, "/agent/names", {
+      method: "POST", headers: AGENT, body: { ru: "Вусден", en: "Vusden", kind: "player", source: "transliteration", confidence: "transliterated" },
+    });
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ en: "Wusden", kept: true });
+  });
+
+  it("a different verified spelling → 409 unless replace", async () => {
+    const r = await call({ "personName.findUnique": { id: "n1", en: "Wusden", confidence: "VERIFIED", aliases: [] } }, "/agent/names", {
+      method: "POST", headers: AGENT, body: { ru: "Вусден", en: "Woosden", kind: "player", source: "https://x.com/a", confidence: "verified" },
+    });
+    expect(r.status).toBe(409);
+  });
+
+  it("bad body → 400; unknown playerSlug → 400", async () => {
+    expect((await call({}, "/agent/names", { method: "POST", headers: AGENT, body: { ru: "Вусден" } })).status).toBe(400);
+    const r = await call({ "player.findUnique": null }, "/agent/names", {
+      method: "POST", headers: AGENT, body: { ru: "Вусден", en: "Wusden", kind: "player", source: "https://x.com/a", confidence: "verified", playerSlug: "nope" },
+    });
+    expect(r.status).toBe(400);
+    expect(r.body.message).toMatch(/unknown player/);
+  });
+});

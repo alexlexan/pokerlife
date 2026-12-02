@@ -73,6 +73,7 @@ model Player {
   gpiRank        Int?
   postLinks      PostPlayer[]
   media          MediaAsset[]
+  personNames    PersonName[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 }
@@ -377,6 +378,46 @@ model Stream {
   @@unique([channelId, platform])
   @@index([isLive, viewerCount(sort: Desc)])
   @@index([playerId])
+}
+
+// ─── Name dictionary (Cyrillic → Latin for people outside the players base) ──
+
+enum PersonKind {
+  PLAYER
+  COMMENTATOR
+  STREAMER
+  OTHER
+}
+
+enum NameConfidence {
+  /// the spelling comes from a source (Hendon Mob, an article, the person's own channel/site)
+  VERIFIED
+  /// our own transliteration (newsroom/guides/glossary.md scheme) — the proofreader/data desk upgrades it when a source appears
+  TRANSLITERATED
+}
+
+/// Latin spellings of people our RU texts mention in Cyrillic only (TG posts): the translators' dictionary.
+/// Players of the base are resolved from Player.nameRu/aliases; this table covers everyone else.
+model PersonName {
+  id          String         @id @default(cuid())
+  /// Cyrillic form as written in our texts ("Артём Ласовский")
+  ru          String
+  /// normalized `ru` (lib/names.ts normName): one entry per person form
+  ruKey       String         @unique
+  /// other Cyrillic forms (surname alone, declensions: "Ласовского")
+  aliases     String[]       @default([])
+  en          String
+  kind        PersonKind
+  /// Hendon Mob / article / channel URL, or "transliteration"
+  source      String
+  confidence  NameConfidence
+  hendonmobId String?
+  playerId    String?
+  player      Player?        @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([confidence])
 }
 
 enum Platform {
