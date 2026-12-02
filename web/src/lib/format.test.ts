@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { createFormatter } from "next-intl";
 import { TIME_ZONE } from "@/i18n/routing";
 import {
-  formatDate, formatDateRange, formatMoney, formatMonthShort, formatNumber, formatRelative, intlLocale,
+  formatDate, formatDateRange, formatMoney, formatMonthName, formatMonthShort, formatNumber, formatRelative, intlLocale,
 } from "./format";
 
 const ru = createFormatter({ locale: "ru", timeZone: TIME_ZONE });
@@ -78,4 +78,16 @@ describe("formatDateRange", () => {
   it("across months", () => expect(formatDateRange("2026-11-25", "2026-12-05", "en")).toBe("Nov 25 – Dec 5"));
   it("start only", () => expect(formatDateRange("2026-12-04", null, "ru")).toBe("4 дек"));
   it("nothing without a start", () => expect(formatDateRange(null, "2026-12-04", "ru")).toBe(""));
+});
+
+describe("formatMonthName", () => {
+  it("names a YYYY-MM month, nominative by default", () => {
+    expect(formatMonthName(ru, "2026-11")).toBe("ноябрь");
+    expect(formatMonthName(en, "2026-11")).toBe("November");
+  });
+  it("genitive drops the day ICU needs for it", () => {
+    expect(formatMonthName(ru, "2026-11", true)).toBe("ноября");
+    expect(formatMonthName(ru, "2027-03", true)).toBe("марта");
+    expect(formatMonthName(en, "2026-11", true)).toBe("November");
+  });
 });

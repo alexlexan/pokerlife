@@ -34,6 +34,7 @@ import {
   webPostRow,
 } from "../../test/contractFixtures";
 import { emitContracts } from "./emit";
+import { monthRangeUTC } from "../lib/aggregates";
 import { likeToggleSchema, postLikesSchema, postSchema, postSummarySchema } from "./posts";
 import { monthPlayerSchema, playerDetailSchema, playerSchema } from "./players";
 import { playerResultSchema } from "./common";
@@ -168,22 +169,28 @@ describe("players", () => {
     expect(body.map((p: { rank: number | null }) => p.rank)).toEqual([1, null]);
   });
 
-  it("GET /players/month: leaders and the fallback", async () => {
-    const leaders = await call(
-      {
-        "playerResult.groupBy": [{ playerId: "pl1", _sum: { prizeUsd: 5000 }, _count: { _all: 2 } }],
-        "player.findMany": [playerRow()],
-        "playerResult.findMany": [resultRow({ prizeUsd: 4000 }), resultRow({ id: "r2", prizeUsd: 1000, tournamentName: null })],
-      },
-      "/players/month",
-    );
-    expectContract(z.array(monthPlayerSchema), leaders);
-    expect(leaders[0].monthCashes).toBe(2);
-    expect(leaders[0].monthBest).toEqual({ tournament: "Main Event", seriesName: "Merit Poker Classic", position: 1, prizeUsd: 4000 });
+  it("GET /players/month: this month, the previous month, the all-time fallback", async () => {
+    const month = (offset: number) => monthRangeUTC(new Date(), offset).month;
+    const leaderSpec = (sums: (args: { where: { date: { gte: Date } } }) => unknown) => ({
+      "playerResult.groupBy": sums,
+      "player.findMany": [playerRow()],
+      "playerResult.findMany": [resultRow({ prizeUsd: 4000 }), resultRow({ id: "r2", prizeUsd: 1000, tournamentName: null })],
+    });
+    const sum = [{ playerId: "pl1", _sum: { prizeUsd: 5000 }, _count: { _all: 2 } }];
+    const isCurrent = (args: { where: { date: { gte: Date } } }) => args.where.date.gte.getTime() === monthRangeUTC().gte.getTime();
+
+    const current = await call(leaderSpec((a) => (isCurrent(a) ? sum : [])), "/players/month");
+    expectContract(z.array(monthPlayerSchema), current);
+    expect(current[0]).toMatchObject({ period: "current", month: month(0), monthEarnings: 5000, monthCashes: 2 });
+    expect(current[0].monthBest).toEqual({ tournament: "Main Event", seriesName: "Merit Poker Classic", position: 1, prizeUsd: 4000 });
+
+    const previous = await call(leaderSpec((a) => (isCurrent(a) ? [] : sum)), "/players/month");
+    expectContract(z.array(monthPlayerSchema), previous);
+    expect(previous[0]).toMatchObject({ period: "previous", month: month(-1), monthEarnings: 5000, monthCashes: 2 });
+
     const fallback = await call({ "playerResult.groupBy": [], "player.findFirst": playerRow() }, "/players/month");
     expectContract(z.array(monthPlayerSchema), fallback);
-    expect(fallback[0].monthEarnings).toBeNull();
-    expect(fallback[0].monthBest).toBeNull();
+    expect(fallback[0]).toMatchObject({ period: "allTime", month: null, monthEarnings: null, monthBest: null });
   });
 
   it("GET /players/:slug", async () => {

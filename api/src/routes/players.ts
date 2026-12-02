@@ -2,7 +2,7 @@ import { Router, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
-import { joinMonthLeaders, pickFields, startOfMonthUTC } from "../lib/aggregates";
+import { joinMonthLeaders, monthRangeUTC, pickFields } from "../lib/aggregates";
 import { parseCursor, parseLimit } from "../lib/paging";
 import { Prisma } from "../generated/prisma/client";
 import { toPostSummary } from "../lib/postDto";
@@ -63,21 +63,25 @@ const MONTH_PLAYER_SELECT = {
   totalLive: true,
 } as const;
 
-// GET /players/month — «Игрок месяца»: the top 5 by this calendar month's (UTC) live USD prizes across all players,
-// best first, each with `monthEarnings`, `monthCashes` and `monthBest` (the biggest cash). Nobody cashed yet
-// this month → the all-time live leader with `monthEarnings: null`. Registered before /:slug.
+// GET /players/month — «Игрок месяца»: the top 5 by a calendar month's (UTC) live USD prizes across all players,
+// best first, each with `monthEarnings`, `monthCashes` and `monthBest` (the biggest cash). The month is the current
+// one (`period: "current"`); nobody cashed yet → the previous month (`"previous"`); nobody then either → the
+// all-time live leader (`"allTime"`, `month` and `monthEarnings` null). Registered before /:slug.
 router.get("/month", asyncHandler(async (_req, res) => {
-  const monthCashes = { date: { gte: startOfMonthUTC() }, online: false, prizeUsd: { gt: 0 } };
-  const sums = await prisma.playerResult.groupBy({
-    by: ["playerId"],
-    where: monthCashes,
-    _sum: { prizeUsd: true },
-    _count: { _all: true },
-    orderBy: [{ _sum: { prizeUsd: "desc" } }, { playerId: "asc" }],
-    take: 5,
-  });
   res.setHeader("Cache-Control", "public, s-maxage=300");
-  if (sums.length) {
+  const now = new Date();
+  for (const [period, offset] of [["current", 0], ["previous", -1]] as const) {
+    const { gte, lt, month } = monthRangeUTC(now, offset);
+    const monthCashes = { date: { gte, lt }, online: false, prizeUsd: { gt: 0 } };
+    const sums = await prisma.playerResult.groupBy({
+      by: ["playerId"],
+      where: monthCashes,
+      _sum: { prizeUsd: true },
+      _count: { _all: true },
+      orderBy: [{ _sum: { prizeUsd: "desc" } }, { playerId: "asc" }],
+      take: 5,
+    });
+    if (!sums.length) continue;
     const ids = sums.map((s) => s.playerId);
     const [players, cashes] = await Promise.all([
       prisma.player.findMany({ where: { id: { in: ids } }, select: MONTH_PLAYER_SELECT }),
@@ -87,7 +91,7 @@ router.get("/month", asyncHandler(async (_req, res) => {
         select: { playerId: true, tournamentName: true, seriesName: true, position: true, prizeUsd: true },
       }),
     ]);
-    res.json(joinMonthLeaders(sums, players, cashes));
+    res.json(joinMonthLeaders(sums, players, cashes).map((p) => ({ ...p, period, month })));
     return;
   }
   const leader = await prisma.player.findFirst({
@@ -95,7 +99,7 @@ router.get("/month", asyncHandler(async (_req, res) => {
     orderBy: [{ totalLive: "desc" }, { id: "asc" }],
     select: MONTH_PLAYER_SELECT,
   });
-  res.json(leader ? [{ ...leader, monthEarnings: null, monthCashes: 0, monthBest: null }] : []);
+  res.json(leader ? [{ ...leader, monthEarnings: null, monthCashes: 0, monthBest: null, period: "allTime", month: null }] : []);
 }));
 
 // GET /players/sitemap — every player's slug for the web sitemap (registered before /:slug)

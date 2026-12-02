@@ -1,9 +1,19 @@
 import { describe, it, expect } from "vitest";
-import { startOfMonthUTC, joinMonthLeaders, sumPrizesByPlayer, festivalTotals, pickFields } from "./aggregates";
+import { monthRangeUTC, joinMonthLeaders, sumPrizesByPlayer, festivalTotals, pickFields } from "./aggregates";
 
-describe("startOfMonthUTC", () => {
-  it("returns the first instant of the month in UTC", () => {
-    expect(startOfMonthUTC(new Date("2026-11-30T23:59:00Z")).toISOString()).toBe("2026-11-01T00:00:00.000Z");
+describe("monthRangeUTC", () => {
+  const iso = (r: { gte: Date; lt: Date; month: string }) => [r.gte.toISOString(), r.lt.toISOString(), r.month];
+  it("bounds the current UTC month", () =>
+    expect(iso(monthRangeUTC(new Date("2026-11-30T23:59:00Z")))).toEqual([
+      "2026-11-01T00:00:00.000Z", "2026-12-01T00:00:00.000Z", "2026-11",
+    ]));
+  it("goes back a month, across the year boundary", () => {
+    expect(iso(monthRangeUTC(new Date("2026-12-02T10:00:00Z"), -1))).toEqual([
+      "2026-11-01T00:00:00.000Z", "2026-12-01T00:00:00.000Z", "2026-11",
+    ]);
+    expect(iso(monthRangeUTC(new Date("2027-01-15T00:00:00Z"), -1))).toEqual([
+      "2026-12-01T00:00:00.000Z", "2027-01-01T00:00:00.000Z", "2026-12",
+    ]);
   });
 });
 

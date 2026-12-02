@@ -33,6 +33,16 @@ export function formatMonthShort(f: Formatter, value: DateInput): string {
   return f.dateTime(toDate(value), { month: "short", timeZone: "UTC" }).replace(".", "").toUpperCase();
 }
 
+/**
+ * A "YYYY-MM" month's name: "ноябрь" / "November", or with `genitive` "ноября" / "November" (ICU only prints the
+ * Russian genitive next to a day, so it formats "1 ноября" and drops the day).
+ */
+export function formatMonthName(f: Formatter, month: string, genitive = false): string {
+  const date = new Date(`${month}-01T00:00:00Z`);
+  if (!genitive) return f.dateTime(date, { month: "long", timeZone: "UTC" });
+  return f.dateTime(date, { day: "numeric", month: "long", timeZone: "UTC" }).replace(/\d+/g, "").trim();
+}
+
 /** Locale number; compact never pads a ".0" (Node's ICU does, browsers don't — a hydration mismatch). */
 export function formatNumber(f: Formatter, n: number, options: NumberFormatOptions = {}): string {
   return f.number(n, options.notation === "compact" ? { minimumFractionDigits: 0, maximumFractionDigits: 1, ...options } : options);

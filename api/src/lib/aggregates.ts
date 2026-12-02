@@ -1,8 +1,15 @@
 /** Pure aggregation helpers for API responses (unit-tested in aggregates.test.ts). */
 import { toUsd } from "./fx";
 
-export function startOfMonthUTC(now: Date = new Date()): Date {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+/**
+ * A UTC calendar month `offset` months from `now`'s (0 = this month, -1 = the previous one): its `[gte, lt)` bounds
+ * and its "YYYY-MM" key.
+ */
+export function monthRangeUTC(now: Date = new Date(), offset = 0): { gte: Date; lt: Date; month: string } {
+  const y = now.getUTCFullYear();
+  const m = now.getUTCMonth() + offset;
+  const gte = new Date(Date.UTC(y, m, 1));
+  return { gte, lt: new Date(Date.UTC(y, m + 1, 1)), month: gte.toISOString().slice(0, 7) };
 }
 
 export interface MonthBest {

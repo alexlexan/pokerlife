@@ -25,7 +25,6 @@
       "life": "Жизнь",
       "analysis": "Разбор"
     },
-    "monthPlayer": "Игрок месяца",
     "nextEvent": "Ближайшее событие",
     "noLive": "Сейчас эфиров нет",
     "allStreams": "Все стримы →",
@@ -45,6 +44,7 @@
     },
     "monthTile": {
       "pill": "Игрок месяца · {month}",
+      "pillOf": "Игрок {month}",
       "leader": "Лидер рейтинга",
       "forMonth": "за {month}",
       "cashes": "{count, plural, one {# кэш} few {# кэша} many {# кэшей} other {# кэша}}",

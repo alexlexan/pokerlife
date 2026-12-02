@@ -25,7 +25,6 @@
       "life": "Life",
       "analysis": "Analysis"
     },
-    "monthPlayer": "Player of the month",
     "nextEvent": "Next event",
     "noLive": "No live streams right now",
     "allStreams": "All streams →",
@@ -45,6 +44,7 @@
     },
     "monthTile": {
       "pill": "Player of the month · {month}",
+      "pillOf": "Player of {month}",
       "leader": "Rating leader",
       "forMonth": "in {month}",
       "cashes": "{count, plural, one {# cash} other {# cashes}}",

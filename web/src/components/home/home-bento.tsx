@@ -46,7 +46,7 @@ export function HomeBento() {
       <div className="grid gap-3 md:grid-cols-2 md:gap-4 lg:col-span-4 lg:h-[452px] lg:grid-cols-1 lg:grid-rows-2">
         {leader && (
           <div className="h-[200px] md:h-[217px] lg:h-auto">
-            <MonthPlayerTile player={leader} locale={locale} label={t("monthPlayer")} now={now} />
+            <MonthPlayerTile player={leader} locale={locale} />
           </div>
         )}
         {next && now !== null && (

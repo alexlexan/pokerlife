@@ -6,27 +6,28 @@ import { Tile } from "@/components/ui/tile";
 import { GlassPill } from "@/components/ui/glass-pill";
 import { localName, shortSeriesName, slugGradient } from "@/lib/derive";
 import { formatMoney } from "@/lib/format";
+import { monthTileLabels } from "@/lib/month-player";
 import { cn } from "@/lib/utils";
 import { FOCUS_RING } from "@/lib/ui";
 
 const MEDAL: Record<number, string> = { 1: "🏆", 2: "🥈", 3: "🥉" };
 
 /**
- * «Игрок месяца»: full-bleed photo, the month's live earnings big. Nobody cashed this month (`monthEarnings`
- * null) → the all-time leader with career earnings.
+ * «Игрок месяца»: full-bleed photo, the data month's live earnings big (this month, else the previous one — see
+ * `period`). Nobody cashed in either (`period: "allTime"`) → the all-time leader with career earnings.
  */
-export function MonthPlayerTile({ player, locale, label, now }: { player: MonthPlayer; locale: string; label: string; now: number | null }) {
+export function MonthPlayerTile({ player, locale }: { player: MonthPlayer; locale: string }) {
   const t = useTranslations("home.monthTile");
   const format = useFormatter();
   const name = localName(player, locale);
-  const month = now !== null ? format.dateTime(new Date(now), { month: "long", timeZone: "UTC" }) : null;
-  const ofMonth = player.monthEarnings != null;
+  const { pill, month } = monthTileLabels(player, t, format);
+  const ofMonth = month !== null && player.monthEarnings != null;
   const amount = ofMonth ? player.monthEarnings : player.totalLive;
   const best = player.monthBest;
   const bestName = best && (best.seriesName ? shortSeriesName(best.seriesName) : best.tournament);
   const line = ofMonth
     ? [
-        month && t("forMonth", { month }),
+        t("forMonth", { month }),
         player.monthCashes > 0 && t("cashes", { count: player.monthCashes }),
         bestName && `${(best.position && MEDAL[best.position]) || (best.position ? `#${best.position}` : "🏆")} ${bestName}`,
       ].filter(Boolean).join(" · ")
@@ -45,7 +46,7 @@ export function MonthPlayerTile({ player, locale, label, now }: { player: MonthP
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(10_9_16/0.92)_0%,rgb(10_9_16/0.7)_48%,rgb(10_9_16/0)_80%)]" />
       <GlassPill className="absolute left-4 top-3.5 gap-1.5 px-2.5 py-1 text-xs-plus">
         <span aria-hidden>👑</span>
-        {ofMonth ? (month ? t("pill", { month }) : label) : t("leader")}
+        {pill}
       </GlassPill>
       <div className="absolute bottom-4 left-[18px] right-4 max-w-[260px]">
         <h3 className="line-clamp-2 text-lg leading-[1.1] group-hover:underline md:text-xl">{name}</h3>

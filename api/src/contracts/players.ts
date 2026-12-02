@@ -16,8 +16,9 @@ export const playerSchema = z.object({
 });
 
 /**
- * GET /players/month: «Игрок месяца» candidates, best first. `monthEarnings` is null only for the fallback
- * (nobody cashed this month yet → the all-time live leader, with `monthCashes: 0` and `monthBest: null`).
+ * GET /players/month: «Игрок месяца» candidates, best first, all of the same `period`/`month`: this month's live
+ * cashes, else the previous month's, else the all-time live leader (`monthEarnings` and `month` null,
+ * `monthCashes: 0`, `monthBest: null`).
  */
 export const monthPlayerSchema = z.object({
   id: z.string(),
@@ -29,7 +30,7 @@ export const monthPlayerSchema = z.object({
   photoUrl: str,
   totalLive: num,
   monthEarnings: num,
-  monthCashes: z.int().describe("Live cashes this calendar month (UTC)"),
+  monthCashes: z.int().describe("Live cashes in `month` (UTC calendar month)"),
   monthBest: z
     .object({
       tournament: z.string().describe("Tournament name (the series name when the result has none)"),
@@ -38,7 +39,9 @@ export const monthPlayerSchema = z.object({
       prizeUsd: num,
     })
     .nullable()
-    .describe("The biggest live cash this month by prizeUsd"),
+    .describe("The biggest live cash in `month` by prizeUsd"),
+  period: z.enum(["current", "previous", "allTime"]).describe("Which month the figures are for"),
+  month: z.string().regex(/^\d{4}-\d{2}$/).nullable().describe("The month as YYYY-MM (UTC); null for allTime"),
 });
 
 /** A post on a player profile (no author block: it is the player). */

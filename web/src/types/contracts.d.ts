@@ -121,9 +121,9 @@ export type MonthPlayer = {
   photoUrl: string | null;
   totalLive: number | null;
   monthEarnings: number | null;
-  /** Live cashes this calendar month (UTC) */
+  /** Live cashes in `month` (UTC calendar month) */
   monthCashes: number;
-  /** The biggest live cash this month by prizeUsd */
+  /** The biggest live cash in `month` by prizeUsd */
   monthBest: {
     /** Tournament name (the series name when the result has none) */
     tournament: string;
@@ -131,6 +131,10 @@ export type MonthPlayer = {
     position: number | null;
     prizeUsd: number | null;
   } | null;
+  /** Which month the figures are for */
+  period: "current" | "previous" | "allTime";
+  /** The month as YYYY-MM (UTC); null for allTime */
+  month: string | null;
 };
 
 export type PlayerPost = {
