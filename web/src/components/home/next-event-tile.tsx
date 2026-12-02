@@ -7,8 +7,12 @@ import { formatDateRange, formatMoney, formatMonthShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { FOCUS_RING } from "@/lib/ui";
 
-/** «Ближайшее событие» as a ticket: date stub on the left, the festival and its guarantee on the right. */
-export function NextEventTile({ festival, locale, label, now }: { festival: Festival; locale: string; label: string; now: number }) {
+/**
+ * «Ближайшее событие» as a ticket: date stub on the left, the festival and its guarantee on the right.
+ * Rendered on the server too; only the phase caption ("через 3 дня", "идёт, день 2 из 12") waits for the
+ * client clock (`now` is null during SSR and hydration), so the markup never mismatches.
+ */
+export function NextEventTile({ festival, locale, label, now }: { festival: Festival; locale: string; label: string; now: number | null }) {
   const t = useTranslations("home.ticket");
   const tEvents = useTranslations("events");
   const format = useFormatter();
@@ -16,7 +20,7 @@ export function NextEventTile({ festival, locale, label, now }: { festival: Fest
   const href = `/events/${festival.slug}`;
   const start = festival.startDate ? new Date(festival.startDate) : null;
   const headline = festivalHeadline(festival);
-  const phase = festivalPhase(festival, now);
+  const phase = now !== null ? festivalPhase(festival, now) : null;
   const place = [festival.location ?? festival.country, festival.venue].filter(Boolean).join(" · ");
   const count = festival.events.length > 0 ? tEvents("eventsCount", { count: festival.events.length }) : null;
   const phaseText =

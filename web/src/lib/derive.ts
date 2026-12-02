@@ -1,4 +1,5 @@
 import type { Festival, Player, PlayerResult, Post, Stream } from "@/types/api";
+import { TIME_ZONE } from "@/i18n/routing";
 import { intlLocale } from "@/lib/format";
 
 /** Text fields of a full post (`text`) or of a list summary (`excerpt`). */
@@ -125,17 +126,73 @@ export function liveDuration(startedAt: string | null, now: number): { hours: nu
 }
 
 // ── festivals / events ───────────────────────────────────
-/** Start of the UTC day of `now`: festival dates are wall-clock days tagged UTC. */
-const utcDayStart = (now: number) => Math.floor(now / DAY) * DAY;
+/** The venue zone of a festival; the API derives statuses in Moscow time without one (api/src/lib/phase.ts). */
+const venueZone = (tz: string | null | undefined) => tz || TIME_ZONE;
 
-/** The soonest festival starting today or later (one that starts today still counts as next). */
-export function nextFestival(festivals: Festival[], now: number): Festival | null {
-  const today = utcDayStart(now);
-  return (
-    festivals
-      .filter((f) => ts(f.startDate) >= today)
-      .sort((a, b) => ts(a.startDate) - ts(b.startDate))[0] ?? null
+/**
+ * Day index (days since epoch) of a stored festival/event date in the venue zone, the API's rule: exactly
+ * 00:00 UTC is a date-only value (its UTC day); any other value is an instant read in the venue zone.
+ */
+function dayIndexIn(at: number, tz: string | null | undefined): number {
+  if (at % DAY === 0) return at / DAY;
+  return Date.parse(dayKeyIn(new Date(at).toISOString(), venueZone(tz)) + "T00:00:00Z") / DAY;
+}
+
+/** Today's day index in the venue zone. */
+const todayIn = (now: number, tz: string | null | undefined) =>
+  Date.parse(dayKeyIn(new Date(now).toISOString(), venueZone(tz)) + "T00:00:00Z") / DAY;
+
+/**
+ * «Ближайшее событие» on the home page: among festivals not finished (API status) and not over by their dates,
+ * the one whose start day is closest to today — a series that started yesterday beats one starting next week;
+ * on a tie the one still to start wins.
+ */
+export function homeFestival(festivals: Festival[], now: number): Festival | null {
+  let best: { f: Festival; distance: number; upcoming: boolean } | null = null;
+  for (const f of festivals) {
+    if (f.status === "FINISHED" || !f.startDate) continue;
+    const phase = festivalPhase(f, now);
+    if (!phase) continue;
+    const today = todayIn(now, f.timezone);
+    const start = dayIndexIn(ts(f.startDate), f.timezone);
+    const c = { f, distance: Math.abs(start - today), upcoming: start >= today };
+    if (!best || c.distance < best.distance || (c.distance === best.distance && c.upcoming && !best.upcoming)) best = c;
+  }
+  return best?.f ?? null;
+}
+
+/** UTC offset (ms) of `tz` at instant `at`. */
+function zoneOffset(tz: string, at: number): number {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric",
+    }).formatToParts(new Date(at)).map((p) => [p.type, Number(p.value)]),
   );
+  return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second) - Math.floor(at / 1000) * 1000;
+}
+
+/**
+ * What the festival countdown counts down to (ISO): the first event's start when it has a time, else
+ * midnight of the festival's start day in the venue zone. Null without a start date.
+ */
+export function countdownTarget(f: {
+  startDate: string | null;
+  timezone?: string | null;
+  events: { startDate: string | null }[];
+}): string | null {
+  const first = f.events
+    .map((e) => ts(e.startDate))
+    .filter((t) => !Number.isNaN(t))
+    .sort((a, b) => a - b)[0];
+  if (first !== undefined && first % DAY !== 0) return new Date(first).toISOString();
+  const start = ts(f.startDate);
+  if (Number.isNaN(start)) return null;
+  const tz = venueZone(f.timezone);
+  const midnightUtc = dayIndexIn(start, tz) * DAY;
+  // Two passes settle the offset across a DST switch on that day.
+  let at = midnightUtc - zoneOffset(tz, midnightUtc);
+  at = midnightUtc - zoneOffset(tz, at);
+  return new Date(at).toISOString();
 }
 
 export function countdownParts(target: string | Date, now: number) {
@@ -273,22 +330,23 @@ export function festivalDayProgress(f: Festival, now: number): { day: number; to
 }
 
 /**
- * Where a festival is relative to today (UTC days): starts today, starts in N days, or running (day X of Y).
- * Null without a start date or once it is over.
+ * Where a festival is relative to today in the venue zone (same day rule as the API's status): starts today,
+ * starts in N days, or running (day X of Y). Null without a start date or once it is over.
  */
 export function festivalPhase(
-  f: Pick<Festival, "startDate" | "endDate">,
+  f: Pick<Festival, "startDate" | "endDate"> & { timezone?: string | null },
   now: number,
 ): { kind: "today" } | { kind: "in"; days: number } | { kind: "running"; day: number; total: number } | null {
-  const start = ts(f.startDate);
-  if (Number.isNaN(start)) return null;
-  const today = utcDayStart(now);
-  const startDay = utcDayStart(start);
-  if (startDay > today) return { kind: "in", days: Math.round((startDay - today) / DAY) };
-  if (startDay === today) return { kind: "today" };
-  const end = ts(f.endDate);
-  if (Number.isNaN(end) || utcDayStart(end) < today) return null;
-  return { kind: "running", day: Math.round((today - startDay) / DAY) + 1, total: Math.round((utcDayStart(end) - startDay) / DAY) + 1 };
+  const startAt = ts(f.startDate);
+  if (Number.isNaN(startAt)) return null;
+  const today = todayIn(now, f.timezone);
+  const start = dayIndexIn(startAt, f.timezone);
+  if (start > today) return { kind: "in", days: start - today };
+  if (start === today) return { kind: "today" };
+  const endAt = ts(f.endDate);
+  const end = Number.isNaN(endAt) ? start : dayIndexIn(endAt, f.timezone);
+  if (end < today) return null;
+  return { kind: "running", day: today - start + 1, total: end - start + 1 };
 }
 
 /**

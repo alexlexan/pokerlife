@@ -8,9 +8,9 @@ import { pill } from "@/components/ui/pill";
 import { GlassPill } from "@/components/ui/glass-pill";
 import { Tile } from "@/components/ui/tile";
 import { TabPanels } from "@/components/ui/tab-panels";
-import { Countdown } from "@/components/events/countdown";
+import { Countdown, FestivalDay } from "@/components/events/countdown";
 import {
-  eventBaseName, eventFlight, formatEventTime, groupEventsByDay, groupResultsByEvent, localName, mainEventIds, slugGradient, utcOffsetLabel,
+  countdownTarget, eventBaseName, eventFlight, formatEventTime, groupEventsByDay, groupResultsByEvent, localName, mainEventIds, slugGradient, utcOffsetLabel,
 } from "@/lib/derive";
 import { type Formatter, formatDate, formatDateRange, formatMoney, formatNumber } from "@/lib/format";
 import type { Locale } from "@/lib/seo";
@@ -39,6 +39,8 @@ export async function FestivalView({ festival, locale }: { festival: FestivalDet
   const hasNews = festival.posts.length > 0;
 
   const name = localName(festival, locale);
+  // Counts down to the first tournament (venue time), not to a midnight that may already have passed.
+  const target = countdownTarget(festival);
   const currency = festival.guaranteeCurrency ?? festival.events.find((e) => e.currency)?.currency ?? "USD";
   const place = [festival.venue, festival.location, festival.country].filter(Boolean).join(" · ");
   // A highlight only means something while it picks out a minority of the schedule.
@@ -148,11 +150,10 @@ export async function FestivalView({ festival, locale }: { festival: FestivalDet
             </dl>
           )}
           <div className="mt-6 flex flex-wrap items-end justify-between gap-4 md:mt-auto md:pt-6">
-            {festival.status === "UPCOMING" && festival.startDate ? (
-              <div>
-                <div className="eyebrow mb-2 tracking-[0.1em]">{t("startsIn")}</div>
-                <Countdown target={festival.startDate} />
-              </div>
+            {festival.status === "UPCOMING" && target ? (
+              <Countdown target={target} festival={festival} />
+            ) : festival.status === "ONGOING" && festival.dayNumber ? (
+              <FestivalDay day={festival.dayNumber} total={festival.totalDays} />
             ) : (
               <span />
             )}

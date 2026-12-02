@@ -4,25 +4,24 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useStreams } from "@/hooks/use-streams";
 import { useMonthPlayers } from "@/hooks/use-players";
-import { useFestivals } from "@/hooks/use-festivals";
 import { useNow } from "@/hooks/use-now";
 import { LiveTile } from "@/components/streams/live-tile";
 import { Tile } from "@/components/ui/tile";
 import { MonthPlayerTile } from "./month-player-tile";
 import { NextEventTile } from "./next-event-tile";
-import { nextFestival, slugGradient, topLiveStream } from "@/lib/derive";
+import { slugGradient, topLiveStream } from "@/lib/derive";
+import type { Festival } from "@/types/api";
 
-export function HomeBento() {
+/** `festival`: «Ближайшее событие», picked on the server (home page) so the tile is in the first HTML. */
+export function HomeBento({ festival }: { festival: Festival | null }) {
   const t = useTranslations("home");
   const locale = useLocale();
   const { data: streams, isLoading } = useStreams();
   const { data: monthPlayers } = useMonthPlayers();
-  const { data: festivals } = useFestivals("UPCOMING");
   const now = useNow();
 
   const live = topLiveStream(streams ?? []);
   const leader = monthPlayers?.[0] ?? null;
-  const next = now !== null ? nextFestival(festivals ?? [], now) : null;
 
   return (
     <section className="mt-4 grid gap-3 md:gap-4 lg:grid-cols-12">
@@ -49,9 +48,9 @@ export function HomeBento() {
             <MonthPlayerTile player={leader} locale={locale} />
           </div>
         )}
-        {next && now !== null && (
+        {festival && (
           <div className="h-[200px] md:h-[217px] lg:h-auto">
-            <NextEventTile festival={next} locale={locale} label={t("nextEvent")} now={now} />
+            <NextEventTile festival={festival} locale={locale} label={t("nextEvent")} now={now} />
           </div>
         )}
       </div>

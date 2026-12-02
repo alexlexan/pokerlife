@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   rankByEarnings, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, normalizeChannelUrl, playerChannelUrl, twitchParents, embedSrc, liveDuration,
-  nextFestival, festivalPhase, festivalHeadline, shortSeriesName, countdownParts, earningsByYear, finalTables, bestResult,
+  homeFestival, countdownTarget, festivalPhase, festivalHeadline, shortSeriesName, countdownParts, earningsByYear, finalTables, bestResult,
   groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
   postTitleAndExcerpt, postHeadline, postText, postSourceName, isNavActive, localName,
 } from "./derive";
@@ -20,7 +20,7 @@ const festival = (o: Partial<Festival>): Festival => ({
   id: "f", slug: "f", nameEn: "F", nameRu: null, series: null, location: null, country: null,
   startDate: null, endDate: null, status: "UPCOMING", coverUrl: null, guarantee: null, guaranteeCurrency: null,
   playersLeft: null, sourceUrl: null, venue: null, timezone: null,
-  createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z", prizePool: null, entries: null, events: [], ...o,
+  createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z", prizePool: null, entries: null, dayNumber: null, totalDays: null, events: [], ...o,
 });
 const result = (o: Partial<PlayerResult>): PlayerResult => ({
   id: "r", playerId: "p", eventId: null, position: null, prize: null, currency: "USD", prizeUsd: o.prize ?? null, date: null,
@@ -110,30 +110,69 @@ describe("streams", () => {
   });
 });
 
-describe("nextFestival", () => {
-  it("returns the soonest festival starting after now", () => {
-    const now = Date.parse("2026-11-30T00:00:00Z");
+describe("homeFestival", () => {
+  const now = Date.parse("2026-11-30T09:00:00Z");
+  it("picks the soonest upcoming festival", () => {
     const list = [
-      festival({ slug: "past", startDate: "2026-11-01T00:00:00Z" }),
       festival({ slug: "later", startDate: "2027-01-09T00:00:00Z" }),
       festival({ slug: "soon", startDate: "2026-12-04T00:00:00Z" }),
       festival({ slug: "tbd" }),
     ];
-    expect(nextFestival(list, now)?.slug).toBe("soon");
+    expect(homeFestival(list, now)?.slug).toBe("soon");
   });
-  it("keeps a festival that starts today", () => {
-    const list = [festival({ slug: "today", startDate: "2026-12-02T00:00:00Z" }), festival({ slug: "later", startDate: "2026-12-09T00:00:00Z" })];
-    expect(nextFestival(list, Date.parse("2026-12-02T15:00:00Z"))?.slug).toBe("today");
+  it("keeps an ongoing festival when it started closer to today than the next one starts", () => {
+    const list = [
+      festival({ slug: "running", status: "ONGOING", startDate: "2026-11-29T00:00:00Z", endDate: "2026-12-10T00:00:00Z" }),
+      festival({ slug: "soon", startDate: "2026-12-04T00:00:00Z" }),
+    ];
+    expect(homeFestival(list, now)?.slug).toBe("running");
+  });
+  it("prefers the upcoming one on a tie and one starting today over a running one", () => {
+    const running = festival({ slug: "running", status: "ONGOING", startDate: "2026-11-29T00:00:00Z", endDate: "2026-12-10T00:00:00Z" });
+    expect(homeFestival([running, festival({ slug: "tomorrow", startDate: "2026-12-01T00:00:00Z" })], now)?.slug).toBe("tomorrow");
+    expect(homeFestival([running, festival({ slug: "today", status: "ONGOING", startDate: "2026-11-30T00:00:00Z" })], now)?.slug).toBe("today");
+  });
+  it("skips finished festivals and ones whose dates are over", () => {
+    const list = [
+      festival({ slug: "done", status: "FINISHED", startDate: "2026-11-30T00:00:00Z" }),
+      festival({ slug: "stale", status: "ONGOING", startDate: "2026-11-01T00:00:00Z", endDate: "2026-11-20T00:00:00Z" }),
+    ];
+    expect(homeFestival(list, now)).toBeNull();
   });
 });
 
 describe("festivalPhase", () => {
-  const f = { startDate: "2026-12-02T00:00:00Z", endDate: "2026-12-13T00:00:00Z" };
-  it("counts days to the start", () => expect(festivalPhase(f, Date.parse("2026-11-29T22:00:00Z"))).toEqual({ kind: "in", days: 3 }));
-  it("starts today", () => expect(festivalPhase(f, Date.parse("2026-12-02T18:00:00Z"))).toEqual({ kind: "today" }));
+  // venue zone: today flips at 21:00 UTC in Minsk (UTC+3)
+  const f = { startDate: "2026-12-02T00:00:00Z", endDate: "2026-12-13T00:00:00Z", timezone: "Europe/Minsk" };
+  it("counts days to the start", () => expect(festivalPhase(f, Date.parse("2026-11-29T20:00:00Z"))).toEqual({ kind: "in", days: 3 }));
+  it("starts today in the venue zone", () => {
+    expect(festivalPhase(f, Date.parse("2026-12-01T21:30:00Z"))).toEqual({ kind: "today" });
+    expect(festivalPhase(f, Date.parse("2026-12-02T18:00:00Z"))).toEqual({ kind: "today" });
+  });
   it("is running", () => expect(festivalPhase(f, Date.parse("2026-12-04T09:00:00Z"))).toEqual({ kind: "running", day: 3, total: 12 }));
-  it("is over", () => expect(festivalPhase(f, Date.parse("2026-12-14T09:00:00Z"))).toBeNull());
+  it("is over", () => expect(festivalPhase(f, Date.parse("2026-12-13T21:00:00Z"))).toBeNull());
+  it("defaults to Moscow time without a zone", () =>
+    expect(festivalPhase({ startDate: f.startDate, endDate: f.endDate }, Date.parse("2026-12-01T21:30:00Z"))).toEqual({ kind: "today" }));
+  it("reads an instant start in the venue zone", () =>
+    expect(festivalPhase({ startDate: "2026-12-03T03:00:00Z", endDate: null, timezone: "America/Los_Angeles" }, Date.parse("2026-12-02T20:00:00Z"))).toEqual({ kind: "today" }));
   it("has no start", () => expect(festivalPhase({ startDate: null, endDate: null }, 0)).toBeNull());
+});
+
+describe("countdownTarget", () => {
+  const f = (o: Partial<Festival>) => festival({ startDate: "2026-12-02T00:00:00Z", timezone: "Europe/Prague", ...o });
+  it("is the first event's start when it has a time", () => {
+    const events = [tEvent({ id: "b", startDate: "2026-12-03T11:00:00Z" }), tEvent({ id: "a", startDate: "2026-12-02T11:00:00Z" })];
+    expect(countdownTarget(f({ events }))).toBe("2026-12-02T11:00:00.000Z");
+  });
+  it("else midnight of the start day in the venue zone", () => {
+    expect(countdownTarget(f({}))).toBe("2026-12-01T23:00:00.000Z");
+    expect(countdownTarget(f({ timezone: "America/Los_Angeles" }))).toBe("2026-12-02T08:00:00.000Z");
+    expect(countdownTarget(f({ events: [tEvent({ startDate: "2026-12-02T00:00:00Z" })] }))).toBe("2026-12-01T23:00:00.000Z");
+  });
+  it("defaults to Moscow; null without a start", () => {
+    expect(countdownTarget(f({ timezone: null }))).toBe("2026-12-01T21:00:00.000Z");
+    expect(countdownTarget(festival({}))).toBeNull();
+  });
 });
 
 describe("festivalHeadline", () => {

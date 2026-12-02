@@ -8,8 +8,20 @@ import { ErrorBoundary } from "@/components/error-boundary";
 import { makeQueryClient } from "@/lib/query-client";
 import { festivalsQuery, monthPlayersQuery, postsQuery, storiesQuery, streamsQuery } from "@/lib/queries";
 import { revalidate } from "@/lib/server-data";
+import { homeFestival } from "@/lib/derive";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
+
+/**
+ * «Ближайшее событие», picked on the server so the tile is in the first HTML (no layout jump on hydration).
+ * Statuses come from the API (derived from the dates); the client only adds the "in N days" caption.
+ * An API failure just leaves the tile out.
+ */
+async function loadNextFestival(qc: ReturnType<typeof makeQueryClient>) {
+  const of = (status: "ONGOING" | "UPCOMING") => qc.fetchQuery(festivalsQuery(status, revalidate(60))).catch(() => []);
+  const [ongoing, upcoming] = await Promise.all([of("ONGOING"), of("UPCOMING")]);
+  return homeFestival([...ongoing, ...upcoming], Date.now());
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -17,11 +29,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "seo" });
   const qc = makeQueryClient();
   // prefetch* never throw: a failed query is left out of the dehydrated state and the client retries it.
-  await Promise.all([
+  const [nextFestival] = await Promise.all([
+    loadNextFestival(qc),
     qc.prefetchQuery(storiesQuery({}, revalidate(60))),
     qc.prefetchQuery(streamsQuery(revalidate(60))),
     qc.prefetchQuery(monthPlayersQuery(revalidate(300))),
-    qc.prefetchQuery(festivalsQuery("UPCOMING", revalidate(60))),
     // The guest feed: what PostsFeed asks for on first render (no category, not "following", no session yet).
     qc.prefetchInfiniteQuery(postsQuery({ category: undefined, favorites: false }, locale, undefined, revalidate(60))),
   ]);
@@ -34,7 +46,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <StoriesSection />
         </ErrorBoundary>
         <ErrorBoundary>
-          <HomeBento />
+          <HomeBento festival={nextFestival} />
         </ErrorBoundary>
         <div id="feed" className="mt-8">
           <ErrorBoundary>
