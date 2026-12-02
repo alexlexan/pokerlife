@@ -330,9 +330,12 @@ describe("/agent/names — the name dictionary", () => {
 
   it("list --unverified filters transliterated entries, output in lowercase", async () => {
     const seen: unknown[] = [];
-    const r = await call({ "personName.findMany": (a: unknown) => { seen.push(a); return [row({})]; } }, "/agent/names?unverified=true", { headers: AGENT });
+    const r = await call({
+      "personName.findMany": (a: unknown) => { seen.push(a); return [row({})]; },
+      "post.findMany": [{ slug: "tg-post-1" }],
+    }, "/agent/names?unverified=true", { headers: AGENT });
     expect(r.status).toBe(200);
-    expect(r.body[0]).toMatchObject({ ru: "Илья Трифанов", kind: "commentator", confidence: "transliterated", playerSlug: null });
+    expect(r.body[0]).toMatchObject({ ru: "Илья Трифанов", kind: "commentator", confidence: "transliterated", playerSlug: null, usedIn: ["tg-post-1"] });
     expect(seen[0]).toMatchObject({ where: { confidence: "TRANSLITERATED" } });
   });
 

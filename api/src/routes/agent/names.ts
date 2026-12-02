@@ -34,15 +34,30 @@ router.get("/names/find", asyncHandler(async (req, res) => {
   res.json(queries.map((q) => findName(q.trim(), entries)));
 }));
 
-// GET /agent/names[?unverified=true] — the dictionary (transliterated entries: to upgrade when a real spelling is found)
+// GET /agent/names[?unverified=true] — the dictionary. --unverified: transliterated entries (newest 100) to upgrade when a
+// real spelling is found, each with `usedIn` — published posts whose EN title/text carry that spelling (to fix after it).
+const UNVERIFIED_MAX = 100;
 router.get("/names", asyncHandler(async (req, res) => {
   const unverified = req.query.unverified === "true";
   const rows = await prisma.personName.findMany({
     where: unverified ? { confidence: "TRANSLITERATED" } : {},
-    orderBy: [{ confidence: "desc" }, { updatedAt: "desc" }],
+    orderBy: [{ confidence: "asc" }, { updatedAt: "desc" }],
+    ...(unverified ? { take: UNVERIFIED_MAX } : {}),
     select: ROW_SELECT,
   });
-  res.json(rows.map(dto));
+  if (!unverified) {
+    res.json(rows.map(dto));
+    return;
+  }
+  res.json(await Promise.all(rows.map(async (r) => {
+    const posts = await prisma.post.findMany({
+      where: { published: true, OR: [{ textEn: { contains: r.en, mode: "insensitive" } }, { titleEn: { contains: r.en, mode: "insensitive" } }] },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: { slug: true },
+    });
+    return { ...dto(r), usedIn: posts.map((p) => p.slug) };
+  })));
 }));
 
 // POST /agent/names {ru, en, kind, source, confidence, aliases?, hendonmobId?, playerSlug?, replace?} — upsert by the
