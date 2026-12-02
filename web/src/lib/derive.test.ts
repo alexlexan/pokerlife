@@ -3,7 +3,7 @@ import {
   rankByEarnings, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, normalizeChannelUrl, playerChannelUrl, twitchParents, embedSrc, liveDuration,
   homeFestival, countdownTarget, festivalPhase, festivalHeadline, shortSeriesName, countdownParts, earningsByYear, finalTables, bestResult,
   groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
-  postTitleAndExcerpt, postHeadline, postText, postSourceName, isNavActive, localName,
+  postTitleAndExcerpt, postHeadline, postText, postSourceName, isNavActive, localName, parseCredit,
 } from "./derive";
 import type { Player, Stream, Festival, PlayerResult, TournamentEvent } from "@/types/api";
 
@@ -455,4 +455,22 @@ describe("shortSeriesName", () => {
     ["Wynn Summer Classic, Las Vegas", "Wynn Summer Classic"],
     ["Merit Poker Classic", "Merit Poker Classic"],
   ])("%s → %s", (input, out) => expect(shortSeriesName(input)).toBe(out));
+});
+
+describe("parseCredit", () => {
+  it("a bare source (how credits are stored now) is a photo credit", () =>
+    expect(parseCredit("Triton Poker")).toEqual({ kind: "photo", source: "Triton Poker" }));
+  it("strips a stored «Фото:» / «Photo:» label so the page language picks its own", () => {
+    expect(parseCredit("Фото: Triton Poker")).toEqual({ kind: "photo", source: "Triton Poker" });
+    expect(parseCredit("photo:pokernews.com")).toEqual({ kind: "photo", source: "pokernews.com" });
+    expect(parseCredit("  Фото —  WSOP ")).toEqual({ kind: "photo", source: "WSOP" });
+  });
+  it("generated images keep the illustration label", () => {
+    expect(parseCredit("Иллюстрация: PokerLife")).toEqual({ kind: "illustration", source: "PokerLife" });
+    expect(parseCredit("Illustration: PokerLife")).toEqual({ kind: "illustration", source: "PokerLife" });
+  });
+  it("nothing to show", () => {
+    expect(parseCredit(null)).toBeNull();
+    expect(parseCredit("Фото:  ")).toBeNull();
+  });
 });

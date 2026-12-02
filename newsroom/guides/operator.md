@@ -4,7 +4,7 @@
 
 **CLI.** `NR` = `/Users/aleks/Documents/PokerLife/parser/bin/nr `. Операторские действия (скрыть/переписать пост, слить игроков, очистить результаты, привязать/отвязать канал, изменить медиа-источник, выставить позицию чтения TG) — через `NRA` = `/Users/aleks/Documents/PokerLife/parser/bin/nr-admin `. Владелец подтверждает их в окне разрешений — это нормально. Полный список команд и флагов: `NR` без аргументов.
 
-**Картинки.** `photoUrl`, `coverUrl`, `avatarUrl` API принимает только с нашего CDN. Любую картинку сначала загружай: `NR media upload <прямой URL картинки> [--player <slug> | --festival <slug>] --credit "Фото: <домен>" --source-url <страница> --tag <portrait|cover|avatar>` — и в поле пиши `url` из ответа.
+**Картинки.** `photoUrl`, `coverUrl`, `avatarUrl` API принимает только с нашего CDN. Любую картинку сначала загружай: `NR media upload <прямой URL картинки> [--player <slug> | --festival <slug>] --credit "<домен>" --source-url <страница> --tag <portrait|cover|avatar>` — и в поле пиши `url` из ответа. В `--credit` — только источник (домен или название), без «Фото:»: подпись «Фото:» / «Photo:» сайт добавит сам на языке страницы.
 
 **Списки заменяются целиком.** `aliases` в `players update` перезаписывает весь список: сначала прочитай текущие (`NR players index`; в публичном `NR players get` aliases нет), добавь новое, отправь полный список.
 

@@ -4,14 +4,15 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
-import { localName } from "@/lib/derive";
+import { localName, parseCredit } from "@/lib/derive";
 
 /** Mentioned players and photo credit under a post body (source links stay in the DB, not shown). Renders nothing for plain TG posts. */
 export function PostExtras({ post }: { post: Post }) {
   const t = useTranslations("feed");
   const locale = useLocale();
   const players = (post.players ?? []).filter((p) => p.id !== post.player?.id);
-  if (!players.length && !post.imageCredit) return null;
+  const credit = parseCredit(post.imageCredit);
+  if (!players.length && !credit) return null;
 
   return (
     <div className="mt-4 flex flex-col gap-3 text-13">
@@ -30,7 +31,11 @@ export function PostExtras({ post }: { post: Post }) {
           ))}
         </div>
       )}
-      {post.imageCredit && <p className="text-xs text-muted-foreground">{post.imageCredit}</p>}
+      {credit && (
+        <p className="text-xs text-muted-foreground">
+          {t(credit.kind === "photo" ? "photoCredit" : "illustrationCredit", { source: credit.source })}
+        </p>
+      )}
     </div>
   );
 }

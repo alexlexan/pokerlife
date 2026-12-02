@@ -53,7 +53,7 @@ https://www.google.com/search?q=<запрос через +>&udm=2&tbs=isz:l
 ## 5. Загрузка
 
 ```
-NR media upload "<src>" --festival <slug> | --player <slug> --credit "Фото: <домен page>" --source-url "<page>" --tag cover|portrait|post
+NR media upload "<src>" --festival <slug> | --player <slug> --credit "<домен page>" --source-url "<page>" --tag cover|portrait|post
 ```
 
 Ответ содержит `url` в нашем CDN — его и ставь: `NR festivals update <slug> --json '{"coverUrl":"<url>"}'` или в карточку/игрока по инструкции своего агента.

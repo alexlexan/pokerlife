@@ -31,9 +31,9 @@ model: sonnet
 
 1. `claim`, `NR cards get <id>`. Если image карточки уже наш (s3/cdn PokerLife) — не загружай заново, сразу шаг 3.
 2. По порядку, до первой удачи:
-   a. **Картинка источника.** Если в `media` уже есть URL (скаут взял og:image): `NR media upload <url> --credit "<Фото: сайт>" --source-url <url статьи> [--player <slug> — только если на фото этот игрок] [--festival <slug>]` → получишь наш URL. Иначе открой главный источник в Chrome и возьми og:image или первую крупную картинку статьи.
+   a. **Картинка источника.** Если в `media` уже есть URL (скаут взял og:image): `NR media upload <url> --credit "<сайт>" --source-url <url статьи> [--player <slug> — только если на фото этот игрок] [--festival <slug>]` → получишь наш URL. Иначе открой главный источник в Chrome и возьми og:image или первую крупную картинку статьи.
    b. **Медиатека.** `NR media find --player <slug>` (и/или `--festival <slug>`): подходящее фото игрока или серии — бери его url (он уже наш).
-   c. **Поиск в Chrome** — строго по `.claude/skills/image-search/SKILL.md` (прочитай его перед поиском): Google Images с `udm=2&tbs=isz:l`, оригинал и страница-источник из превью, проверка глазами, `NR media upload … --credit "Фото: <домен>" --source-url <страница>`. Предпочитай официальные сайты серий, PokerNews, Hendon Mob.
+   c. **Поиск в Chrome** — строго по `.claude/skills/image-search/SKILL.md` (прочитай его перед поиском): Google Images с `udm=2&tbs=isz:l`, оригинал и страница-источник из превью, проверка глазами, `NR media upload … --credit "<домен>" --source-url <страница>`. Предпочитай официальные сайты серий, PokerNews, Hendon Mob.
    Любую найденную картинку (a–c) перед `media upload`/`media add` **посмотри глазами**: открой её URL во вкладке и сделай скриншот (`computer` → screenshot). Она должна показывать то, о чём пост (тот самый игрок, та самая серия/площадка), без чужих логотипов и рекламы. Подпись или alt на странице — не доказательство.
    d. **Генерация** (только если a–c не дали ничего подходящего): `NR media generate --prompt "<атмосферная сцена без людей: фишки, карты, стол, огни серии>" [--festival <slug>] --tag cover`.
 3. `NR cards update <id> --agent <имя> --note '<откуда картинка>' --json '{"status":"illustrated","image":"<наш URL>","media":[{"url":"<наш URL>","credit":"<подпись>"}]}'`.

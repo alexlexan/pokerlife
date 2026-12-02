@@ -28,7 +28,7 @@ describe("buildPostPayload", () => {
     expect(buildPostPayload(web)).toEqual({
       notionPageId: baseCard.id, origin: "WEB", title: "Кленин берёт титул", titleEn: "Klenin wins",
       text: "Текст", textEn: "Text", category: "EVENTS", mediaUrls: ["https://s3/a.jpg"],
-      sourceUrls: ["https://cardplayer.com/a", "https://triton.com/b"], imageCredit: "Фото: Triton",
+      sourceUrls: ["https://cardplayer.com/a", "https://triton.com/b"], imageCredit: "Triton",
       playerSlugs: ["klenin"], mainPlayerSlug: null, festivalSlug: "triton-cyprus-2026",
     });
   });

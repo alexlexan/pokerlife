@@ -485,3 +485,19 @@ export function postHeadline(
 export function isNavActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
+
+const CREDIT_LABEL = /^\s*(фото|photo|иллюстрация|illustration)\s*[:—–-]\s*/i;
+
+/**
+ * A post's image credit as data: the source and whether it is a photo or a generated illustration. Credits are
+ * stored as the bare source («Triton Poker»); older ones carry a Russian/English label («Фото: Triton Poker»),
+ * which is stripped so the page prints the label in its own language. `null` = nothing to show.
+ */
+export function parseCredit(credit: string | null | undefined): { kind: "photo" | "illustration"; source: string } | null {
+  if (!credit) return null;
+  const m = credit.match(CREDIT_LABEL);
+  const source = (m ? credit.slice(m[0].length) : credit).trim();
+  if (!source) return null;
+  const kind = m && /^(иллюстрация|illustration)$/i.test(m[1]) ? "illustration" : "photo";
+  return { kind, source };
+}

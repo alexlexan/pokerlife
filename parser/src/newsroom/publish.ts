@@ -53,9 +53,14 @@ export function buildPostPayload({ card, sections }: CardFull): Record<string, u
     title: card.title,
     titleEn: card.titleEn,
     mediaUrls: images.map((m) => m.url),
-    ...(images[0] && "credit" in images[0] && images[0].credit ? { imageCredit: images[0].credit } : {}),
+    ...(images[0] && "credit" in images[0] && images[0].credit ? { imageCredit: creditSource(images[0].credit) } : {}),
     ...(card.festival ? { festivalSlug: card.festival } : {}),
   };
+}
+
+/** Posts store only the credit's source («Triton»); the web prints «Фото:» / «Photo:» in the page language. */
+export function creditSource(credit: string): string {
+  return credit.replace(/^\s*(фото|photo)\s*[:—–-]\s*/i, "").trim() || credit;
 }
 
 export async function publishCard(
