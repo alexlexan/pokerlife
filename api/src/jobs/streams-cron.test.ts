@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 
 const h = vi.hoisted(() => ({ db: {} as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
-import { checkStreams, liveData, pickYoutubeLive, platformReady, staleLiveWhere, streamsCronEnabled } from "./streams-cron";
+import { checkStreams, liveData, pickYoutubeLive, platformReady, staleLiveWhere, startStreamsCron, stopStreamsCron, streamsCronEnabled } from "./streams-cron";
 import type { YoutubeVideoStatus } from "../lib/youtube";
 import { resetTwitchToken } from "../lib/twitch";
 import { streamNote } from "../lib/streams";
@@ -171,5 +171,33 @@ describe("checkStreams (in-memory db, mocked fetch)", () => {
     await checkStreams();
     const warns = vi.mocked(console.warn).mock.calls.map((c) => String(c[0])).filter((m) => m.includes("no such user"));
     expect(warns).toEqual(["[streams] twitch: no such user(s): ghost1, ghost2 — check the channel links"]);
+  });
+});
+
+describe("stopStreamsCron", () => {
+  it("waits for the running tick before resolving", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let finished = false;
+    h.db = {
+      stream: {
+        findMany: async () => {
+          await gate;
+          finished = true;
+          return [];
+        },
+        updateMany: async () => ({ count: 0 }),
+      },
+    };
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    startStreamsCron(); // runs a first tick at once
+    const stopped = stopStreamsCron();
+    let resolved = false;
+    void stopped.then(() => (resolved = true));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(resolved).toBe(false);
+    release();
+    await stopped;
+    expect(finished).toBe(true);
   });
 });

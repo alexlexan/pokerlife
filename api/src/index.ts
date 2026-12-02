@@ -15,7 +15,8 @@ import { commentsRouter, moderationRouter, postCommentsRouter } from "./routes/c
 import configRouter from "./routes/config";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
-import { startStreamsCron } from "./jobs/streams-cron";
+import { startStreamsCron, stopStreamsCron } from "./jobs/streams-cron";
+import { gracefulShutdown } from "./lib/shutdown";
 import { prisma, pool } from "./lib/prisma";
 import { apiJwtSecret, warnIfWeakApiJwtSecret } from "./lib/apiToken";
 
@@ -77,14 +78,28 @@ const server = app.listen(PORT, () => {
   startStreamsCron();
 });
 
-// Graceful shutdown
-async function shutdown() {
-  console.log("Shutting down gracefully...");
-  server.close();
-  await prisma.$disconnect();
-  await pool.end();
-  process.exit(0);
+// Graceful shutdown: stop taking requests and the streams cron, wait for in-flight work (≤ 10 s), then close the DB.
+let shuttingDown = false;
+async function shutdown(signal: string) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`${signal}: shutting down gracefully...`);
+  const { timedOut } = await gracefulShutdown({
+    closeServer: () =>
+      new Promise<void>((resolve, reject) => {
+        server.close((err) => (err ? reject(err) : resolve()));
+        server.closeIdleConnections(); // keep-alive sockets with no request would hold close() open
+      }),
+    stopJobs: stopStreamsCron,
+    disconnect: async () => {
+      await prisma.$disconnect();
+      await pool.end();
+    },
+    onTimeout: () => server.closeAllConnections(),
+    timeoutMs: 10_000,
+  });
+  process.exit(timedOut ? 1 : 0);
 }
 
-process.on("SIGTERM", shutdown);
-process.on("SIGINT", shutdown);
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
+process.on("SIGINT", () => void shutdown("SIGINT"));

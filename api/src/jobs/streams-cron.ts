@@ -198,17 +198,18 @@ export async function checkStreams() {
   await clearStaleLive(new Date());
 }
 
-let running = false;
-async function tick() {
-  if (running) return; // a slow run must not overlap the next one
-  running = true;
-  try {
-    await checkStreams();
-  } catch (e) {
-    console.error("[streams] check failed:", e);
-  } finally {
-    running = false;
-  }
+/** The run in progress (a slow run must not overlap the next one; shutdown waits for it). */
+let running: Promise<void> | null = null;
+let task: ReturnType<typeof cron.schedule> | null = null;
+
+function tick(): Promise<void> {
+  if (running) return running;
+  running = checkStreams()
+    .catch((e) => console.error("[streams] check failed:", e))
+    .finally(() => {
+      running = null;
+    });
+  return running;
 }
 
 /**
@@ -230,6 +231,13 @@ export function startStreamsCron() {
     return;
   }
   void tick();
-  cron.schedule("*/3 * * * *", () => void tick());
+  task = cron.schedule("*/3 * * * *", () => void tick());
   console.log("[streams] Cron started (every 3 min)");
+}
+
+/** Graceful shutdown: no new runs, and the one in progress (if any) finishes before the DB pool is closed. */
+export async function stopStreamsCron(): Promise<void> {
+  await task?.stop();
+  task = null;
+  await running;
 }
