@@ -327,6 +327,117 @@
       "title": "{name} — watch the stream online",
       "titleLive": "{name} — live now",
       "description": "{name}: {details}. Watch the poker stream on PokerLife."
+    },
+    "partners": {
+      "title": "For partners — advertising and special projects on PokerLife",
+      "description": "Poker series media partnerships, special projects, streams and Telegram channels in the PokerLife feed. Send a request — we reply within one business day."
+    }
+  },
+  "footer": {
+    "label": "Site links",
+    "tagline": "Poker news, players and tournaments — RU · EN",
+    "sections": "Sections",
+    "service": "Service",
+    "partners": "For partners",
+    "reportProblem": "Report a problem"
+  },
+  "feedback": {
+    "title": "Report a problem",
+    "subtitle": "Something broken or a mistake in the data? Tell us — we'll fix it.",
+    "subtitleMobile": "Describe what's wrong — the page is added automatically.",
+    "kindLabel": "Message type",
+    "kinds": {
+      "BUG": "Not working",
+      "DATA": "Data error",
+      "IDEA": "Idea"
+    },
+    "textLabel": "What happened",
+    "placeholders": {
+      "BUG": "What you did and what went wrong",
+      "DATA": "Where the mistake is and what's correct",
+      "IDEA": "What to add or do differently"
+    },
+    "attach": "Attach a screenshot",
+    "attachHint": "PNG, JPG up to 5 MB",
+    "removeScreenshot": "Remove screenshot",
+    "emailLabel": "Email for a reply",
+    "emailPlaceholder": "optional",
+    "autoAttached": "Added automatically:",
+    "signedInAs": "signed in as {name}",
+    "replyNote": "We'll email you if we need details",
+    "submit": "Send",
+    "sending": "Sending…",
+    "close": "Close",
+    "successTitle": "Thanks! We'll take a look and fix it.",
+    "successText": "Your message is in. We'll get in touch if we need details.",
+    "errors": {
+      "generic": "Couldn't send it. Check your connection and try again.",
+      "rateLimited": "Too many messages in a row — try again in a few minutes.",
+      "screenshotType": "Screenshots must be PNG, JPG or WebP.",
+      "screenshotSize": "The screenshot is over 5 MB — make it smaller or send without it.",
+      "screenshotUnavailable": "Screenshots can't be accepted right now — remove it and send without one.",
+      "contactRequired": "Leave an email or Telegram so we can reply.",
+      "tooLong": "The text is too long — up to 4000 characters."
+    }
+  },
+  "partners": {
+    "eyebrow": "For partners",
+    "title": "There's a seat at the table",
+    "lead": "We write about poker the way it's talked about at the table. About series, poker rooms, streamers and players — the people who make this game. Want people to talk about you too? Let's do it together.",
+    "stats": {
+      "players": "Players in the base",
+      "playersSub": "with Hendon Mob results",
+      "posts": "News per month",
+      "postsSub": "RU and EN",
+      "festivals": "Series in the calendar",
+      "festivalsSub": "Triton, EPT, WSOP, RPT",
+      "channels": "Channels in the feed",
+      "channelsSub": "Telegram of players and media"
+    },
+    "formatsTitle": "Formats",
+    "formats": {
+      "series": {
+        "title": "Series media partnership",
+        "text": "Preview, schedule and results on the series page, news from the final tables."
+      },
+      "special": {
+        "title": "Special project",
+        "text": "Interviews, hand breakdowns, player features — in the feed and on the home page."
+      },
+      "streams": {
+        "title": "Streams",
+        "text": "Your broadcast in the Streams section and in the Live block on the home page."
+      },
+      "channel": {
+        "title": "Channel in the feed",
+        "text": "We'll connect a player's or media Telegram channel — posts in the common feed."
+      }
+    },
+    "direct": "Direct contact",
+    "form": {
+      "title": "Send a request",
+      "name": "Name",
+      "company": "Company",
+      "contact": "Email or Telegram",
+      "contactPlaceholder": "name@company.com or @username",
+      "contactHint": "We reply within one business day",
+      "contactRequired": "We need an email or Telegram to reply",
+      "interest": "Interested in",
+      "interests": {
+        "series": "Series",
+        "special": "Special project",
+        "streams": "Streams",
+        "channel": "Channel",
+        "other": "Other"
+      },
+      "text": "Briefly about the task",
+      "textPlaceholder": "The project, dates, what you want from PokerLife",
+      "textRequired": "Describe the task in a couple of sentences",
+      "submit": "Send request",
+      "sending": "Sending…",
+      "consent": "By sending, you agree to us processing your contacts to reply",
+      "successTitle": "Request sent",
+      "successText": "Thank you! We'll reply within one business day."
     }
   },
   "errorPage": {
