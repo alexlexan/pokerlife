@@ -2,6 +2,8 @@
  * Remote image hosts that next/image may optimise — the single list behind next.config's
  * `images.remotePatterns` and the Avatar's `unoptimized` fallback. A leading `*.` matches exactly
  * one subdomain label (as in remotePatterns). Keep this file import-free: next.config loads it.
+ * The three media-library hosts below are also the api's DEFAULT_MEDIA_HOSTS (api/src/lib/mediaHosts.ts,
+ * the hosts agents may store media URLs on); keep both lists in sync (an api test checks it).
  */
 export const IMAGE_HOSTS = [
   // Media library / post media / player photos / festival covers: S3_PUBLIC_URL (the novps CDN).

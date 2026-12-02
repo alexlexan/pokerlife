@@ -58,7 +58,8 @@ services:
       AGENT_SECRET: ${AGENT_SECRET}
       # Optional proofreader-only agent token (see .env.example); empty = disabled
       AGENT_EDIT_SECRET: ${AGENT_EDIT_SECRET:-}
-      # Optional (see .env.example): empty = the code defaults
+      # Media URLs are accepted on the code defaults + the S3_PUBLIC_URL host + MEDIA_HOSTS (see .env.example)
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-}
       MEDIA_HOSTS: ${MEDIA_HOSTS:-}
       SITEMAP_CHUNK: ${SITEMAP_CHUNK:-}
       # Stream live checker (optional): without keys a platform is skipped
