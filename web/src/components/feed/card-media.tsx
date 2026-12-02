@@ -13,7 +13,7 @@ export type CardAuthor = { name: string; photoUrl: string | null };
 /**
  * Post media inside a card's fixed box (fills its positioned parent). A landscape image covers the box;
  * a portrait-ish one is shown whole over a blurred copy of itself (Instagram-style). A video never shows
- * a frame of its own: its cover (`posterUrl`) or another still of the post, else the author's photo blurred
+ * a frame of its own: its cover (`posterUrl`, or another still of the post) filling the box, else the author's photo blurred
  * with their avatar.
  */
 export function CardMedia({
@@ -47,7 +47,16 @@ export function CardMedia({
   return (
     <>
       {still ? (
-        <FitImage key={still} src={still} alt={alt} sizes={sizes} box={box} eager={eager} className={imageClassName} />
+        <FitImage
+          key={still}
+          src={still}
+          alt={alt}
+          sizes={sizes}
+          box={box}
+          eager={eager}
+          cover={video}
+          className={imageClassName}
+        />
       ) : (
         <AuthorCover author={author} playBadge={playBadge} />
       )}
@@ -60,13 +69,14 @@ export function CardMedia({
   );
 }
 
-/** Image whose fit is decided by its natural ratio once loaded (cover until then). */
+/** Image whose fit is decided by its natural ratio once loaded (cover until then); `cover` always fills the box. */
 function FitImage({
   src,
   alt,
   sizes,
   box,
   eager,
+  cover,
   className,
 }: {
   src: string;
@@ -74,10 +84,12 @@ function FitImage({
   sizes: string;
   box: number;
   eager?: boolean;
+  /** A video's cover: always object-cover. */
+  cover?: boolean;
   className?: string;
 }) {
   const [ratio, setRatio] = useState<number | null>(null);
-  const fit = mediaFit(ratio, box);
+  const fit = cover ? "cover" : mediaFit(ratio, box);
 
   return (
     <>
