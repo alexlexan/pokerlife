@@ -4,6 +4,7 @@ import { cardPropsPatch, P } from "../newsroom/card";
 import { headingBlock, renderSection, SECTION_ORDER } from "../newsroom/body";
 import { sliceSafe } from "../newsroom/text";
 import { detectLang } from "../lib/lang";
+import { plainTitle } from "./title";
 
 export interface CreatePostParams {
   tgMessageId: string;
@@ -33,7 +34,7 @@ export async function createNotionPost(params: CreatePostParams): Promise<string
   const page = await http.request("POST", "/pages", {
     parent: { database_id: process.env.NOTION_DATABASE_ID! },
     properties: {
-      ...cardPropsPatch({ title: sliceSafe((text || transcription || `Post ${tgMessageId}`).replace(/\s+/g, " "), 80), flow: "tg", status, category: "LIFE", attempts: 0, ...(reviewReason ? { reviewReason } : {}) }),
+      ...cardPropsPatch({ title: plainTitle(text) || plainTitle(transcription ?? "") || `Post ${tgMessageId}`, flow: "tg", status, category: "LIFE", attempts: 0, ...(reviewReason ? { reviewReason } : {}) }),
       [P.tgMessageId]: rt(tgMessageId),
       [P.tgChannelId]: rt(tgChannelId),
       [P.playerSlug]: rt(playerSlug ?? ""),

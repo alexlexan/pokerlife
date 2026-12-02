@@ -6,11 +6,13 @@ const transcribeFile = vi.fn();
 vi.mock("../transcribe", () => ({
   transcribeFile: (p: string) => transcribeFile(p),
   isAudioVideo: (ext: string) => ext === ".mp4" || ext === ".ogg",
+  transcriptionEnabled: () => transcriptionOn,
 }));
+let transcriptionOn = true;
 const uploadMedia = vi.fn();
 vi.mock("../lib/s3", () => ({ uploadMedia: (...a: unknown[]) => uploadMedia(...a) }));
 
-import { downloadMedia } from "./channel";
+import { downloadMedia, isVoiceMsg } from "./channel";
 
 const MP4 = Buffer.from([0, 0, 0, 0x20, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
 const client = (impl: () => Promise<unknown>) => ({ downloadMedia: vi.fn(impl) }) as never;
@@ -59,5 +61,33 @@ describe("downloadMedia", () => {
 
   it("no media → nothing to do", async () => {
     expect(await downloadMedia(client(async () => MP4), { id: 1 } as never, "chan")).toEqual({ mediaUrls: [] });
+  });
+
+  it("a link preview is not media and not a failure", async () => {
+    const dl = vi.fn(async () => { throw new Error("Cannot download media of type MessageMediaWebPage"); });
+    const res = await downloadMedia({ downloadMedia: dl } as never, { id: 906, media: { className: "MessageMediaWebPage" } } as never, "chan");
+    expect(res).toEqual({ mediaUrls: [] });
+    expect(dl).not.toHaveBeenCalled();
+  });
+
+  it("transcription paused → media stored, no transcription call", async () => {
+    transcriptionOn = false;
+    try {
+      const res = await downloadMedia(client(async () => MP4), message(907), "chan");
+      expect(res).toEqual({ mediaUrls: ["https://cdn/x.mp4"] });
+      expect(transcribeFile).not.toHaveBeenCalled();
+    } finally {
+      transcriptionOn = true;
+    }
+  });
+});
+
+describe("isVoiceMsg", () => {
+  const doc = (attrs: unknown[]) => ({ media: { className: "MessageMediaDocument", document: { attributes: attrs } } }) as never;
+  it("voice message", () => expect(isVoiceMsg(doc([{ className: "DocumentAttributeAudio", voice: true }]))).toBe(true));
+  it("audio file is not voice", () => expect(isVoiceMsg(doc([{ className: "DocumentAttributeAudio", voice: false }]))).toBe(false));
+  it("video / no media", () => {
+    expect(isVoiceMsg(doc([{ className: "DocumentAttributeVideo" }]))).toBe(false);
+    expect(isVoiceMsg({ id: 1 } as never)).toBe(false);
   });
 });

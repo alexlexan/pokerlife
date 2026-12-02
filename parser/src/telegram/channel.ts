@@ -3,7 +3,7 @@ import { Api } from "teleproto";
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
-import { transcribeFile, isAudioVideo } from "../transcribe";
+import { transcribeFile, isAudioVideo, transcriptionEnabled } from "../transcribe";
 import { uploadMedia } from "../lib/s3";
 import { groupAlbums } from "./group";
 
@@ -54,6 +54,11 @@ export async function fetchChannelMessages(
     const mediaClass = msg.media && (msg.media as any).className;
     if (mediaClass === "MessageMediaUnsupported" || mediaClass === "MessageMediaPoll") {
       console.log(`[tg] Skipping ${mediaClass} msg #${msg.id}`);
+      continue;
+    }
+    // Voice messages are skipped for now (owner decision 2026-12-02)
+    if (isVoiceMsg(msg)) {
+      console.log(`[tg] Skipping voice msg #${msg.id}`);
       continue;
     }
     kept.push(msg);
@@ -171,6 +176,12 @@ export async function fetchChannelMessages(
   }
 
   return result.sort((a, b) => Number(a.id) - Number(b.id)); // oldest first
+}
+
+/** A voice message (not an audio file): a document with DocumentAttributeAudio.voice. */
+export function isVoiceMsg(msg: Api.Message): boolean {
+  const doc = (msg.media as any)?.document;
+  return Array.isArray(doc?.attributes) && doc.attributes.some((a: any) => a?.className === "DocumentAttributeAudio" && a.voice);
 }
 
 function isVideoNoteMsg(msg: Api.Message): boolean {
@@ -325,6 +336,8 @@ export async function downloadMedia(
   channelUsername: string
 ): Promise<{ mediaUrls: string[]; transcription?: string; failed?: string }> {
   if (!msg.media) return { mediaUrls: [] };
+  // A link preview is not a file: the link itself is in the text
+  if ((msg.media as any).className === "MessageMediaWebPage") return { mediaUrls: [] };
 
   let timer: NodeJS.Timeout | undefined;
   let s3Url: string;
@@ -348,7 +361,7 @@ export async function downloadMedia(
   }
 
   let transcription: string | undefined;
-  if (isAudioVideo(ext)) {
+  if (isAudioVideo(ext) && transcriptionEnabled()) {
     // transcribeFile expects a file path: temp file, removed in finally whatever happens
     const tmpPath = path.join(os.tmpdir(), `tg_${channelUsername}_${msg.id}_${process.pid}${ext}`);
     try {

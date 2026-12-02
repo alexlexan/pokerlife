@@ -40,6 +40,11 @@ export async function transcribeFile(filePath: string): Promise<string | null> {
   }
 }
 
+/** Transcription is paused unless TG_TRANSCRIBE=1 (owner decision 2026-12-02: not needed for now). */
+export function transcriptionEnabled(): boolean {
+  return process.env.TG_TRANSCRIBE === "1" && !!process.env.OPENAI_API_KEY;
+}
+
 export function isAudioVideo(ext: string): boolean {
   return [".mp4", ".mp3", ".ogg", ".wav", ".m4a", ".webm", ".mpeg"].includes(ext);
 }
