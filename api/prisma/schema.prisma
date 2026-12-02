@@ -254,7 +254,7 @@ model PostPlayer {
 /// Media library filled by the photo-editor agent.
 model MediaAsset {
   id            String     @id @default(cuid())
-  url           String
+  url           String     @unique
   sourceUrl     String?
   credit        String?
   kind          MediaKind  @default(PHOTO)
