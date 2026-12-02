@@ -89,3 +89,34 @@ describe("revalidation after /agent/posts writes", () => {
     expect(h.revalidateWeb).not.toHaveBeenCalled();
   });
 });
+
+describe("library usage after /agent/posts writes (lib/mediaUsage.ts)", () => {
+  const CDN = "https://life-ynoig.cdn.europe.novps.app/assets/library";
+  it("publish marks the library assets in mediaUrls as used by the post", async () => {
+    const update = vi.fn(() => ({}));
+    const findMany = vi.fn(() => [{ id: "a1", usedInPostIds: [] }]);
+    const r = await call({
+      "post.findFirst": null,
+      "post.create": { id: "p1", slug: "big-win" },
+      "post.findUnique": row([]),
+      "mediaAsset.findMany": findMany,
+      "mediaAsset.update": update,
+    }, "/agent/posts", "POST", { notionPageId: "n1", origin: "WEB", title: "Big win", text: "x", category: "EVENTS", mediaUrls: [`${CDN}/a.jpg`] });
+    expect(r.status).toBe(201);
+    await vi.waitFor(() => expect(update).toHaveBeenCalledWith({ where: { id: "a1" }, data: { usedInPostIds: { push: "p1" } } }));
+    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { url: { in: [`${CDN}/a.jpg`] } } }));
+  });
+
+  it("a publish without mediaUrls does not touch the library", async () => {
+    const findMany = vi.fn(() => []);
+    const r = await call({
+      "post.findFirst": null,
+      "post.create": { id: "p1", slug: "big-win" },
+      "post.findUnique": row([]),
+      "mediaAsset.findMany": findMany,
+    }, "/agent/posts", "POST", { notionPageId: "n1", origin: "WEB", title: "Big win", text: "x", category: "EVENTS" });
+    expect(r.status).toBe(201);
+    await new Promise((res) => setTimeout(res, 10));
+    expect(findMany).not.toHaveBeenCalled();
+  });
+});
