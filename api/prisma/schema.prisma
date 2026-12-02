@@ -25,6 +25,7 @@ model User {
   subscriptions Subscription[]
   comments      Comment[]
   reports       CommentReport[]
+  feedback      Feedback[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 }
@@ -485,4 +486,44 @@ model CommentReport {
   createdAt DateTime @default(now())
 
   @@unique([commentId, userId])
+}
+
+// ─── Feedback (site footer «Сообщить о проблеме», /partners form) ──────────
+
+enum FeedbackKind {
+  BUG
+  DATA
+  IDEA
+  PARTNER
+}
+
+enum FeedbackStatus {
+  NEW
+  IN_PROGRESS
+  DONE
+}
+
+/// A bug report / data error / idea from the site's dialog, or a partner request from /partners.
+/// Mirrored to a Notion database (NOTION_FEEDBACK_DB_ID) when configured; notionPageId is set once that page exists.
+model Feedback {
+  id            String         @id @default(cuid())
+  kind          FeedbackKind
+  text          String         @db.Text
+  /// Email or Telegram to answer (required for PARTNER)
+  contact       String?
+  name          String?
+  company       String?
+  /// Partner form chips: series | special | streams | channel | other
+  interest      String[]       @default([])
+  pageUrl       String?
+  userAgent     String?
+  viewport      String?
+  userId        String?
+  user          User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  screenshotUrl String?
+  status        FeedbackStatus @default(NEW)
+  notionPageId  String?
+  createdAt     DateTime       @default(now())
+
+  @@index([createdAt])
 }

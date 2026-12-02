@@ -13,6 +13,8 @@ import storiesRouter from "./routes/stories";
 import subscriptionsRouter from "./routes/subscriptions";
 import { commentsRouter, moderationRouter, postCommentsRouter } from "./routes/comments";
 import configRouter from "./routes/config";
+import feedbackRouter from "./routes/feedback";
+import statsRouter from "./routes/stats";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
 import { startStreamsCron, stopStreamsCron } from "./jobs/streams-cron";
@@ -69,6 +71,8 @@ app.use("/agent", agentRouter);
 app.use("/stories", storiesRouter);
 app.use("/subscriptions", subscriptionsRouter);
 app.use("/config", configRouter);
+app.use("/feedback", feedbackRouter);
+app.use("/stats", statsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

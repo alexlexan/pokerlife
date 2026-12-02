@@ -26,6 +26,7 @@ import {
   sitemapPostSchema,
   sitemapStreamSchema,
 } from "./sitemap";
+import { feedbackCreatedSchema, feedbackScreenshotSchema, siteStatsSchema } from "./site";
 
 export const contracts: Record<string, z.ZodType> = {
   EventStatus: eventStatusSchema,
@@ -74,4 +75,8 @@ export const contracts: Record<string, z.ZodType> = {
   SitemapPlayer: sitemapPlayerSchema,
   SitemapFestival: sitemapFestivalSchema,
   SitemapStream: sitemapStreamSchema,
+
+  SiteStats: siteStatsSchema,
+  FeedbackCreated: feedbackCreatedSchema,
+  FeedbackScreenshot: feedbackScreenshotSchema,
 };

@@ -655,3 +655,20 @@ export type SitemapFestival = {
 export type SitemapStream = {
   slug: string;
 };
+
+export type SiteStats = {
+  players: number;
+  /** Posts published in the last 30 days */
+  postsLast30Days: number;
+  festivals: number;
+  /** Players with a Telegram channel + active media sources with one */
+  tgChannels: number;
+};
+
+export type FeedbackCreated = {
+  ok: true;
+};
+
+export type FeedbackScreenshot = {
+  url: string;
+};
