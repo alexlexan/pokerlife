@@ -37,5 +37,6 @@
 - Коэффициенты букмекеров: bookmakers had him at X to win, а не «bets were being taken at odds of». «bets on him to win were being taken at odds of 21.1» → «bookmakers had him at 21.1 to win»
 - Русский сленг (стак, медийка, итмнул) переводи значением, а не транслитом: стак в доте = team. «I've signed a Dota 2 stack» → «I've signed a Dota 2 team»
 - Не оставляй эллипсисов, которые держатся только на русской конструкции: договаривай фразу до конца. «only the final was meant to be.» → «only the final was to be best-of-three.»
+- Не переводи русский порядок слов цепочкой глаголов: перестрой фразу так, как сказал бы англоязычный комментатор. «the last side events in Omaha are wrapping up and closing the big double series» → «the last Omaha side events are wrapping up the big back-to-back series»
 
 ## Заголовки TG-постов
