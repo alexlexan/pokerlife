@@ -8,7 +8,7 @@ import { postSlug } from "../../lib/slug";
 import { Prisma } from "../../generated/prisma/client";
 import { sendError } from "../../lib/httpError";
 import { postPageTags, revalidateWeb } from "../../lib/revalidate";
-import { markMediaUsedLater } from "../../lib/mediaUsage";
+import { markMediaUsedLater, syncMediaUsageLater } from "../../lib/mediaUsage";
 
 const router = Router();
 
@@ -156,7 +156,8 @@ router.patch("/posts/:slug", asyncHandler(async (req, res) => {
   res.json({ slug, ok: true });
 }));
 
-// PATCH /agent/posts/:slug/edit — corrections to a published post (texts, titles, players). Visibility untouched.
+// PATCH /agent/posts/:slug/edit — corrections to a published post (texts, titles, players; mediaUrls of WEB/DATA posts).
+// Visibility untouched.
 router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
   const parsed = parsePostEdit(req.body ?? {});
   if ("error" in parsed) {
@@ -165,7 +166,11 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
   }
   const slug = req.params.slug as string;
   const result = await prisma.$transaction(async (tx) => {
-    const existing = await tx.post.findUnique({ where: { slug }, select: { id: true, origin: true, title: true } });
+    const newMedia = parsed.data.mediaUrls as string[] | undefined;
+    const existing = await tx.post.findUnique({
+      where: { slug },
+      select: { id: true, origin: true, title: true, ...(newMedia ? { mediaUrls: true } : {}) },
+    }) as { id: string; origin: string; title: string | null; mediaUrls?: string[] } | null;
     if (!existing) return { status: 404 as const, error: "Post not found" };
     const invalid = checkEditForPost(parsed.data, existing);
     if (invalid) return { status: 400 as const, error: invalid, code: "invalid_body" };
@@ -174,7 +179,7 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
     const before = await postPageTags(tx, existing.id);
     await tx.post.update({ where: { id: existing.id }, data: { ...parsed.data, ...relationData(resolved) } });
     await setPlayers(tx, existing.id, resolved.playerIds);
-    return { status: 200 as const, id: existing.id, tags: [...before, ...(await postPageTags(tx, existing.id))] };
+    return { status: 200 as const, id: existing.id, mediaBefore: existing.mediaUrls ?? [], tags: [...before, ...(await postPageTags(tx, existing.id))] };
   });
   if (result.status !== 200) {
     const code = "code" in result && result.code ? result.code : result.status === 404 ? "not_found" : "unknown_ref";
@@ -182,8 +187,8 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
     return;
   }
   void revalidateWeb(result.tags);
-  // Hook for edits that change the images (Task 9 makes mediaUrls editable here); a no-op while they are not.
-  markMediaUsedLater(prisma, result.id, (parsed.data as Record<string, unknown>).mediaUrls as string[] | undefined);
+  const mediaAfter = parsed.data.mediaUrls as string[] | undefined;
+  if (mediaAfter) syncMediaUsageLater(prisma, result.id, result.mediaBefore, mediaAfter);
   res.json({ slug, ok: true });
 }));
 

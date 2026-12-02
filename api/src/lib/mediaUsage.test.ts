@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { markMediaUsed, markMediaUsedLater } from "./mediaUsage";
+import { markMediaUsed, markMediaUsedLater, syncMediaUsage } from "./mediaUsage";
 
 describe("markMediaUsed", () => {
   it("adds the post id to every library asset whose url is in mediaUrls, once", async () => {
@@ -39,5 +39,18 @@ describe("markMediaUsedLater", () => {
     markMediaUsedLater(db as never, "p1", undefined);
     markMediaUsedLater(db as never, "p1", []);
     expect(db.mediaAsset.findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("syncMediaUsage", () => {
+  it("removes the post id from dropped assets and adds it to the new ones", async () => {
+    const findMany = vi.fn(async (args: { where: { url: { in: string[] } } }) =>
+      args.where.url.in.includes("old") ? [{ id: "o", usedInPostIds: ["p0", "p1"] }] : [{ id: "n", usedInPostIds: [] }]);
+    const update = vi.fn(async () => ({}));
+    await syncMediaUsage({ mediaAsset: { findMany, update } } as never, "p1", ["old", "kept"], ["kept", "new"]);
+    expect(findMany.mock.calls[0][0].where.url.in).toEqual(["old"]);
+    expect(update).toHaveBeenCalledWith({ where: { id: "o" }, data: { usedInPostIds: ["p0"] } });
+    expect(findMany.mock.calls[1][0].where.url.in).toEqual(["kept", "new"]);
+    expect(update).toHaveBeenCalledWith({ where: { id: "n" }, data: { usedInPostIds: { push: "p1" } } });
   });
 });

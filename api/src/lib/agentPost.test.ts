@@ -146,6 +146,12 @@ describe("parsePostEdit", () => {
   it.each([["published", false], ["origin", "WEB"], ["mediaUrls", []], ["festivalSlug", "f"]])("refuses %s", (k, v) => {
     expect(parsePostEdit({ [k]: v })).toEqual({ error: expect.stringContaining(k) });
   });
+  it("mediaUrls: a non-empty list of our-CDN https URLs (with imageCredit)", () => {
+    const cdn = "https://life-ynoig.cdn.europe.novps.app/assets/library/x.jpg";
+    expect(parsePostEdit({ mediaUrls: [cdn], imageCredit: "pokernews.com" })).toEqual({ data: { mediaUrls: [cdn], imageCredit: "pokernews.com" }, refs: {} });
+    expect(parsePostEdit({ mediaUrls: ["https://evil.example.com/x.jpg"] })).toEqual({ error: expect.stringContaining("our media CDN") });
+    expect(parsePostEdit({ mediaUrls: "x" })).toEqual({ error: expect.stringContaining("mediaUrls") });
+  });
   it("needs at least one field and a non-empty title", () => {
     expect(parsePostEdit({})).toEqual({ error: expect.stringContaining("nothing to edit") });
     expect(parsePostEdit({ title: " " })).toEqual({ error: expect.stringContaining("title") });
@@ -158,6 +164,11 @@ describe("checkEditForPost", () => {
   it("only TG posts may lose their headline", () => {
     expect(checkEditForPost({ title: null, titleEn: null, untitled: true }, { origin: "WEB", title: "T" })).toMatch(/WEB and DATA/);
     expect(checkEditForPost({ title: null, titleEn: null, untitled: true }, { origin: "TG", title: "T" })).toBeNull();
+  });
+  it("mediaUrls only on WEB/DATA posts (TG media is the channel's)", () => {
+    expect(checkEditForPost({ mediaUrls: ["u"] }, { origin: "TG", title: null })).toMatch(/TG post/);
+    expect(checkEditForPost({ mediaUrls: ["u"] }, { origin: "WEB", title: "T" })).toBeNull();
+    expect(checkEditForPost({ mediaUrls: ["u"] }, { origin: "DATA", title: "T" })).toBeNull();
   });
   it("titleEn alone needs a post that already has a title", () => {
     expect(checkEditForPost({ titleEn: "X" }, { origin: "TG", title: null })).toMatch(/titleEn needs a title/);

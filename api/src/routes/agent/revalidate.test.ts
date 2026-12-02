@@ -119,4 +119,37 @@ describe("library usage after /agent/posts writes (lib/mediaUsage.ts)", () => {
     await new Promise((res) => setTimeout(res, 10));
     expect(findMany).not.toHaveBeenCalled();
   });
+
+  it("edit with mediaUrls on a WEB post stores the new image and moves the library usage", async () => {
+    let reads = 0;
+    const update = vi.fn(() => ({}));
+    const mediaUpdate = vi.fn(() => ({}));
+    const findMany = vi.fn((args: { where: { url: { in: string[] } } }) =>
+      args.where.url.in.includes(`${CDN}/old.jpg`) ? [{ id: "old", usedInPostIds: ["p1"] }] : [{ id: "new", usedInPostIds: [] }]);
+    const r = await call({
+      "post.findUnique": () => (++reads === 1 ? { ...row([]), mediaUrls: [`${CDN}/old.jpg`] } : row([])),
+      "post.update": update,
+      "mediaAsset.findMany": findMany,
+      "mediaAsset.update": mediaUpdate,
+    }, "/agent/posts/big-win/edit", "PATCH", { mediaUrls: [`${CDN}/new.jpg`], imageCredit: "pokernews.com" });
+    expect(r).toEqual({ status: 200, body: { slug: "big-win", ok: true } });
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ mediaUrls: [`${CDN}/new.jpg`], imageCredit: "pokernews.com" }) }));
+    expect(h.revalidateWeb).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(mediaUpdate).toHaveBeenCalledWith({ where: { id: "new" }, data: { usedInPostIds: { push: "p1" } } }));
+    expect(mediaUpdate).toHaveBeenCalledWith({ where: { id: "old" }, data: { usedInPostIds: [] } });
+  });
+
+  it("edit with mediaUrls on a TG post → 400, nothing written", async () => {
+    const update = vi.fn(() => ({}));
+    const r = await call({ "post.findUnique": { ...row([]), origin: "TG", mediaUrls: [] }, "post.update": update },
+      "/agent/posts/big-win/edit", "PATCH", { mediaUrls: [`${CDN}/new.jpg`] });
+    expect(r.status).toBe(400);
+    expect(JSON.stringify(r.body)).toMatch(/TG post/);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("edit with mediaUrls off our CDN → 400", async () => {
+    const r = await call({ "post.findUnique": row([]) }, "/agent/posts/big-win/edit", "PATCH", { mediaUrls: ["https://evil.example.com/x.jpg"] });
+    expect(r.status).toBe(400);
+  });
 });

@@ -101,17 +101,27 @@ export function publishedOnUpsert(passed: boolean | undefined, existing: { publi
 
 const EDIT_TEXT = ["title", "titleEn", "text", "textEn", "imageCredit"] as const;
 const EDIT_REFS = ["mainPlayerSlug", "playerSlugs"] as const;
+/** Re-illustrating a published WEB/DATA post (photo-editor post mode, `/post photo <slug>`); TG media is the channel's. */
+const EDIT_MEDIA = ["mediaUrls"] as const;
 
 /**
  * Body of PATCH /agent/posts/:slug/edit — what an agent may change in a published post.
  * TG posts: `title: null` means «no headline» (untitled, titleEn cleared too); a title string gives the post a headline.
  * Whether the post may do that depends on its origin — `checkEditForPost`.
  */
-export function parsePostEdit(body: Record<string, unknown>): { data: Record<string, string | boolean | null>; refs: PostRefs } | { error: string } {
+export function parsePostEdit(body: Record<string, unknown>): { data: Record<string, string | string[] | boolean | null>; refs: PostRefs } | { error: string } {
   const data: Record<string, string | null> = {};
   const refs: PostRefs = {};
+  let mediaUrls: string[] | undefined;
   for (const [k, v] of Object.entries(body)) {
-    if ((EDIT_TEXT as readonly string[]).includes(k)) {
+    if (k === "mediaUrls") {
+      if (!Array.isArray(v) || !v.length || v.some((s) => typeof s !== "string")) return { error: "mediaUrls must be a non-empty array of image URLs" };
+      for (const url of v as string[]) {
+        const err = mediaUrlError("mediaUrls", url);
+        if (err) return { error: `${err} (got ${JSON.stringify(url)})` };
+      }
+      mediaUrls = v as string[];
+    } else if ((EDIT_TEXT as readonly string[]).includes(k)) {
       if (v !== null && typeof v !== "string") return { error: `${k} must be a string or null` };
       data[k] = v as string | null;
     } else if (k === "mainPlayerSlug") {
@@ -121,27 +131,29 @@ export function parsePostEdit(body: Record<string, unknown>): { data: Record<str
       if (!Array.isArray(v) || v.some((s) => typeof s !== "string")) return { error: "playerSlugs must be an array of slugs" };
       refs.playerSlugs = v as string[];
     } else {
-      return { error: `${k} cannot be edited here (allowed: ${[...EDIT_TEXT, ...EDIT_REFS].join(", ")})` };
+      return { error: `${k} cannot be edited here (allowed: ${[...EDIT_TEXT, ...EDIT_REFS, ...EDIT_MEDIA].join(", ")})` };
     }
   }
-  if (!Object.keys(data).length && !Object.keys(refs).length) return { error: "nothing to edit" };
+  if (!Object.keys(data).length && !Object.keys(refs).length && !mediaUrls) return { error: "nothing to edit" };
   if ("text" in data && !data.text?.trim()) return { error: "text cannot be empty" };
   if ("title" in data && data.title !== null && !data.title.trim()) return { error: "title cannot be empty (null = no headline, TG posts only)" };
   if (data.title === null) {
     if (typeof data.titleEn === "string") return { error: "titleEn needs a title: an untitled post has neither" };
     data.titleEn = null;
   }
-  const out: Record<string, string | boolean | null> = { ...data };
+  const out: Record<string, string | string[] | boolean | null> = { ...data };
   if ("title" in data) out.untitled = data.title === null;
+  if (mediaUrls) out.mediaUrls = mediaUrls;
   return { data: out, refs };
 }
 
-/** An edit (parsePostEdit) the post itself rules out: only TG posts may go without a headline. */
+/** An edit (parsePostEdit) the post itself rules out: only TG posts may go without a headline; TG images are the channel's. */
 export function checkEditForPost(
   data: Record<string, unknown>,
   post: { origin: string; title: string | null },
 ): string | null {
   if (data.untitled === true && post.origin !== "TG") return "title cannot be cleared: WEB and DATA posts need a headline";
+  if (data.mediaUrls !== undefined && post.origin === "TG") return "mediaUrls of a TG post are the channel's media: only WEB and DATA posts can get a new image";
   if (typeof data.titleEn === "string" && !("title" in data) && !post.title) {
     return "titleEn needs a title: set title (RU) in the same edit";
   }

@@ -1,6 +1,6 @@
 ---
-description: Posts — publish a story from a URL/text now, edit a published post, hide it, translate old posts without EN.
-argument-hint: "<url | text> [player] | edit <slug> <what> | hide <slug> [reason] | backfill-en"
+description: Posts — publish a story from a URL/text now, edit a published post, replace its image, hide it, translate old posts without EN.
+argument-hint: "<url | text> [player] | edit <slug> <what> | photo <slug> [what is wrong] | hide <slug> [reason] | backfill-en"
 ---
 
 Аргументы: `$ARGUMENTS`. Прочитай `newsroom/guides/operator.md`.
@@ -15,6 +15,9 @@ argument-hint: "<url | text> [player] | edit <slug> <what> | hide <slug> [reason
 
 ## edit <slug> <что поправить>
 `NR posts get <slug>`. Внеси правку в оба языка по смыслу правки (`title`/`text` — RU, `titleEn`/`textEn` — EN). TG-пост (`origin: TG`): текст на языке оригинала не переписывай — правь только перевод (кроме явной опечатки, которую назвал владелец). Заголовок TG-поста (newsroom/guides/tg-titles.md) можно поставить или поправить (`title` + `titleEn`) или снять (`{"title":null}` — пост станет «без заголовка», titleEn очистится сам). Можно также `imageCredit`, `mainPlayerSlug`, `playerSlugs` (полный список); другие поля через `posts edit` не меняются. Покажи владельцу «было → стало» для изменённых абзацев, после «да»: `NR posts edit <slug> --agent operator --note '/post edit: <суть>' --json-file /tmp/nr-post-edit.json` (в JSON — только изменённые поля).
+
+## photo <slug> [что не так с картинкой]
+Новая обложка опубликованного WEB/DATA-поста (у TG-поста картинка — медиа канала, не меняется: скажи владельцу). `NR posts get <slug>` — проверь `origin` и запомни текущий `mediaUrls[0]`. Запусти `photo-editor` с заданием «имя: photo-cmd; пост: <slug> — подбери новую обложку по newsroom/guides/photos.md (режим поста: карточки не трогай; <что не так, если владелец сказал>) и поставь её через `NR posts edit <slug> --agent photo-cmd --note '<почему>' --json '{"mediaUrls":["<url>"],"imageCredit":"<credit>"}'`». Отчёт: было → стало (оба URL), что на новой картинке, подпись, ссылка на пост (`https://pokerlife.ru/ru/posts/<slug>`).
 
 ## hide <slug> [причина]
 Покажи заголовок поста (`NR posts get <slug>`), спроси подтверждение → `NRA posts hide <slug>`. Причину упомяни в отчёте.
