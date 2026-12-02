@@ -29,6 +29,28 @@ describe("refreshed map", () => {
   it("marks a slug and drops slugs no longer in the index", () => {
     expect(markRefreshed({ a: "x", gone: "y" }, "b", new Date("2026-12-02T00:00:00Z"), ["a", "b"])).toEqual({ a: "x", b: "2026-12-02T00:00:00.000Z" });
   });
+  it("keeps failed stamps ({at, failed:true}) and drops malformed ones", () => {
+    expect(parseRefreshed('{"a":{"at":"2026-12-01T00:00:00.000Z","failed":true},"b":{"at":"nope","failed":true},"c":{"failed":true}}')).toEqual({
+      a: { at: "2026-12-01T00:00:00.000Z", failed: true },
+    });
+  });
+  it("stamps a failed refresh; a later success replaces it", () => {
+    const now = new Date("2026-12-02T00:00:00Z");
+    const failed = markRefreshed({ a: "x" }, "b", now, ["a", "b"], { failed: true });
+    expect(failed).toEqual({ a: "x", b: { at: "2026-12-02T00:00:00.000Z", failed: true } });
+    expect(markRefreshed(failed, "b", now, ["a", "b"])).toEqual({ a: "x", b: "2026-12-02T00:00:00.000Z" });
+  });
+});
+
+describe("refreshQueue with failed refreshes", () => {
+  it("a failed attempt pushes the player back like a refresh, and says so", () => {
+    const index = [p("a"), p("b"), p("c")];
+    const map = { a: { at: "2026-12-02T00:00:00.000Z", failed: true as const }, b: "2026-11-01T00:00:00.000Z" };
+    const q = refreshQueue(index, map, { limit: 3 });
+    expect(q.map((x) => x.slug)).toEqual(["c", "b", "a"]);
+    expect(q[2]).toMatchObject({ slug: "a", refreshedAt: "2026-12-02T00:00:00.000Z", lastFailed: true });
+    expect(q[1]).not.toHaveProperty("lastFailed");
+  });
 });
 
 describe("isHmRefresh", () => {

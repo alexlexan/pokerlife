@@ -21,6 +21,6 @@ export function assertAgentCommand(cmd: string, flags: Record<string, string | t
     throw new Error("scout:* keys are written only by `scout mark`");
   }
   if (cmd === "state set" && PROTECTED_STATE_KEYS.includes(positional[0] ?? "")) {
-    throw new Error(`${positional[0]} is written only by its own command (lessons add / heartbeat / the CLI's own write counter / players update with the Hendon Mob summary)`);
+    throw new Error(`${positional[0]} is written only by its own command (lessons add / heartbeat / the CLI's own write counter / players update with the Hendon Mob summary / players refresh-failed)`);
   }
 }

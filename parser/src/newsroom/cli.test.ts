@@ -268,6 +268,26 @@ describe("players refresh-queue / HM refresh stamps", () => {
     expect(a.map()).toEqual({});
   });
 
+  it("players update stamps with the index, dropping players no longer in it", async () => {
+    const a = api({ gone: "2026-11-01T00:00:00.000Z", a: "2026-11-02T00:00:00.000Z" });
+    await run(["players", "update", "b", "--agent", "data-desk", "--json", '{"totalLive":100}'], { operator: false });
+    expect(Object.keys(a.map()).sort()).toEqual(["a", "b"]);
+  });
+
+  it("players refresh-failed stamps a failed attempt (pushes the player back in the queue), pruning the map", async () => {
+    const a = api({ gone: "2026-11-01T00:00:00.000Z", a: "2026-12-01T00:00:00.000Z" });
+    const out = await run(["players", "refresh-failed", "b", "--agent", "data-desk"], { operator: false });
+    expect(out).toMatchObject({ slug: "b", failed: true });
+    expect(a.map()).toEqual({ a: "2026-12-01T00:00:00.000Z", b: { at: expect.any(String), failed: true } });
+    const q = await run(["players", "refresh-queue"], { operator: false });
+    expect(q).toMatchObject({ players: [{ slug: "a" }, { slug: "b", lastFailed: true }] });
+  });
+
+  it("players refresh-failed refuses a slug not in the index", async () => {
+    api({});
+    await expect(run(["players", "refresh-failed", "zzz", "--agent", "data-desk"], { operator: false })).rejects.toThrow(/not in the players index/);
+  });
+
   it("agents cannot write the map by hand", async () => {
     api({});
     await expect(run(["state", "set", "newsroom:hm-refreshed", "--value", "{}"], { operator: false })).rejects.toThrow(/written only/);

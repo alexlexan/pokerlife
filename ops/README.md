@@ -158,9 +158,11 @@ raises an alert.
 
 ## Состояние, которое ведёт CLI
 
-- `newsroom:hm-refreshed` — `{slug: ISO}`: когда сводка игрока с Hendon Mob обновлялась последний раз. Ставит сам CLI
-  при успешном `players update|upsert` со сводкой (totalLive, bestCash, hmAllTimeRank, hmCountryRank, gpiRank);
-  `players refresh-queue` выдаёт data-desk до 15 игроков за запуск — сначала необновлённые, потом самые давние.
+- `newsroom:hm-refreshed` — `{slug: ISO | {at: ISO, failed: true}}`: последняя попытка обновить сводку игрока с Hendon
+  Mob. Ставит сам CLI при успешном `players update|upsert` со сводкой (totalLive, bestCash, hmAllTimeRank, hmCountryRank,
+  gpiRank) и при `players refresh-failed <slug>` (профиль не открылся: игрок уходит в конец очереди, `lastFailed`);
+  игроки, которых больше нет в индексе, при этом вычищаются. `players refresh-queue` выдаёт data-desk до 15 игроков за
+  запуск — сначала необновлённые, потом самые давние.
   Агенты не могут записать ключ через `state set`.
 - Свойство карточки `UnknownPlayers` (Notion, текст; имена по строке) — игроки из истории, которых нет в базе; пишут
   скауты и авторы, очищает data-desk, когда заводит игроков. Стадия 2b запускается, только если такие карточки есть

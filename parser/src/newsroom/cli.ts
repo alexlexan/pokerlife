@@ -41,7 +41,8 @@ players index
 players get <slug>   (public profile with results; no aliases/isActive/HM ranks — see players index)
 players upsert --json '{nameEn,...}'
 players update <slug> --json '{...}'   (an update/upsert carrying the Hendon Mob summary — totalLive, bestCash, hmAllTimeRank, hmCountryRank, gpiRank — stamps the player as refreshed)
-players refresh-queue [--limit N] [--all]   (players with a Hendon Mob id to refresh this run: never/longest-ago refreshed first; default 15; --all also inactive)
+players refresh-queue [--limit N] [--all]   (players with a Hendon Mob id to refresh this run: never/longest-ago refreshed first; default 15; --all also inactive; lastFailed: the last attempt failed)
+players refresh-failed <slug> --agent NAME   (the Hendon Mob profile would not open: stamps a failed attempt, which moves the player to the back of the queue)
 players merge --keep SLUG --remove SLUG   (operator: parser/bin/nr-admin)
 players results-add <slug> --json '{"results":[...]}'
 players results-clear <slug> --source HENDONMOB|MANUAL   (operator: parser/bin/nr-admin)
@@ -94,6 +95,16 @@ async function readSeen(api: ReturnType<typeof agentApiFromEnv>, site: string): 
 }
 
 /** Raw value of a state key; null when it was never set. */
+/** Stamps a refresh attempt of `slug` in newsroom:hm-refreshed, pruning players that left the index. */
+async function stampRefresh(api: ReturnType<typeof agentApiFromEnv>, slug: string, failed: boolean): Promise<{ inIndex: boolean }> {
+  const [index, raw] = await Promise.all([api.get<{ slug: string }[]>("/agent/players"), readState(api, HM_REFRESH_KEY)]);
+  const indexSlugs = index.map((p) => p.slug);
+  if (failed && !indexSlugs.includes(slug)) return { inIndex: false };
+  const map = markRefreshed(parseRefreshed(raw), slug, new Date(), indexSlugs, { failed });
+  await api.put(`/agent/state/${enc(HM_REFRESH_KEY)}`, { value: JSON.stringify(map) });
+  return { inIndex: true };
+}
+
 async function readState(api: ReturnType<typeof agentApiFromEnv>, key: string): Promise<string | null> {
   try {
     return (await api.get<{ value: string }>(`/agent/state/${enc(key)}`)).value;
@@ -197,12 +208,19 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
       if (!slug) return out;
       // the write is done; a failed stamp only means this player comes up again in refresh-queue
       try {
-        const map = parseRefreshed(await readState(api(), HM_REFRESH_KEY));
-        await api().put(`/agent/state/${enc(HM_REFRESH_KEY)}`, { value: JSON.stringify(markRefreshed(map, slug, new Date())) });
+        await stampRefresh(api(), slug, false);
         return out;
       } catch (e: any) {
         return { ...(out && typeof out === "object" ? out : { result: out }), refreshStampError: e?.message ?? String(e) };
       }
+    }
+    case "players refresh-failed": {
+      // the Hendon Mob profile would not open: stamp the attempt so this player stops heading the queue every run
+      const slug = pos();
+      need(flags, "agent");
+      const { inIndex } = await stampRefresh(api(), slug, true);
+      if (!inIndex) throw new Error(`${slug} is not in the players index (NR players index): nothing stamped`);
+      return { slug, failed: true };
     }
     case "players refresh-queue": {
       const limit = parseLimit(flags.limit) ?? HM_REFRESH_LIMIT;
