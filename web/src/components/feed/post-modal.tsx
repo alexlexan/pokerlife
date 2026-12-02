@@ -93,6 +93,7 @@ function OpenPostModal({ slug }: { slug: string }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return; // handled inside the modal (e.g. cancel an armed delete)
       if (e.key === "Escape") onClose();
       if (e.target instanceof Element && e.target.closest("input, textarea, [contenteditable=true]")) return;
       if (e.key === "ArrowLeft") go(prevSlug, false);

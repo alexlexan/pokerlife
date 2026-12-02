@@ -50,9 +50,10 @@ export function ProfileHeader({
     player.hendonmobId && { label: "HendonMob", href: `https://pokerdb.thehendonmob.com/player.php?a=p&n=${player.hendonmobId}` },
   ].filter(Boolean) as { label: string; href: string }[];
 
+  const postsCount = player.postsCount ?? player.posts.length;
   const stats: [string, string, boolean][] = [
-    [String(player.postsCount ?? player.posts.length), t("postsShort"), false],
-    [formatNumber(format, followersCount, { notation: "compact" }), t("followersShort"), false],
+    [String(postsCount), t("postsShort", { count: postsCount }), false],
+    [formatNumber(format, followersCount, { notation: "compact" }), t("followersShort", { count: followersCount }), false],
     [player.totalLive != null ? formatMoney(player.totalLive, "USD", locale, true) : "—", t("earningsShort"), true],
   ];
 

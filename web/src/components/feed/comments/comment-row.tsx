@@ -82,6 +82,9 @@ export function CommentRow({ postId, comment, onReply }: Props) {
                 onKeyDown={(e) => {
                   // Esc cancels the armed delete only (the modal stays open)
                   if (e.key === "Escape" && confirming) {
+                    // React listens on document, so stopPropagation can't stop the
+                    // modal's document listener; it checks defaultPrevented instead
+                    e.preventDefault();
                     e.stopPropagation();
                     setConfirming(false);
                   }
