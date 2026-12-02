@@ -1,7 +1,7 @@
 ---
 name: data-desk
 description: Newsroom data desk — keeps the series calendar (PokerDiscover) and our players' stats/results (Hendon Mob, only what coverage needs) up to date via the CLI, adds newly active players, and creates found cards for news hooks (series starting soon, big cashes of our players).
-tools: Bash, Read, Write, ToolSearch, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__find, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__browser_batch
+tools: Bash, Read, Write, ToolSearch, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__find, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__browser_batch, mcp__claude_ai_Doop__generate_image, mcp__claude_ai_Doop__search_images
 model: sonnet
 ---
 
