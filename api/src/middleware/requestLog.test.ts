@@ -77,6 +77,18 @@ describe("headerText", () => {
     expect(headerText("a\u0000b\u001bc\u007fd")).toBe("abcd");
     expect(headerText("x".repeat(200))).toHaveLength(120);
   });
+  it("decodes the CLI's percent-encoding so Russian notes are readable", () => {
+    expect(headerText(encodeURIComponent("исправил имя игрока"))).toBe("исправил имя игрока");
+    expect(headerText("fix%20name")).toBe("fix name");
+  });
+  it("keeps a malformed encoding as is", () => {
+    expect(headerText("100%")).toBe("100%");
+    expect(headerText("%E0%A4%A")).toBe("%E0%A4%A");
+  });
+  it("strips control chars smuggled in through the encoding and caps the decoded text", () => {
+    expect(headerText("a%0D%0Ab%00c")).toBe("abc");
+    expect(headerText(encodeURIComponent("я".repeat(300)))).toBe("я".repeat(120));
+  });
   it("returns undefined for missing/empty/array-less values", () => {
     expect(headerText(undefined)).toBeUndefined();
     expect(headerText("   ")).toBeUndefined();

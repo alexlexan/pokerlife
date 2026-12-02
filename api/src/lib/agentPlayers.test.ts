@@ -56,8 +56,8 @@ describe("parseResults", () => {
     const first = (r as { results: Record<string, unknown>[] }).results[0];
     for (const k of ["online", "country", "eventSlug"]) expect(k in first).toBe(false);
   });
-  it("rejects an unknown currency code", () => {
-    expect(parseResults([{ tournamentName: "X", currency: "XYZ" }])).toEqual({ error: expect.stringMatching(/^results\[0\]\.currency must be a 3-letter ISO currency code/) });
+  it("rejects a malformed currency code", () => {
+    expect(parseResults([{ tournamentName: "X", currency: "US$" }])).toEqual({ error: expect.stringMatching(/^results\[0\]\.currency must be a 3-letter ISO currency code/) });
   });
   it("keeps an explicit eventSlug: null (unlink)", () => {
     const r = parseResults([{ tournamentName: "X", eventSlug: null }]);

@@ -42,12 +42,20 @@ export function fieldNames(body: unknown): string[] {
 
 const MAX_HEADER_TEXT = 120;
 
-/** Free-text header value safe for a log line: first value, control chars stripped, trimmed, capped. */
+/**
+ * Free-text header value safe for a log line: first value, percent-decoded (the newsroom CLI encodes non-ASCII notes;
+ * a malformed encoding is kept as is), control chars stripped, trimmed, capped at 120 characters.
+ */
 export function headerText(v: string | string[] | undefined): string | undefined {
   const raw = Array.isArray(v) ? v[0] : v;
   if (typeof raw !== "string") return undefined;
+  let text = raw;
+  try {
+    text = decodeURIComponent(raw);
+  } catch { /* not percent-encoded: log it raw */ }
   // eslint-disable-next-line no-control-regex
-  const clean = raw.replace(/[\u0000-\u001f\u007f-\u009f]/g, "").trim().slice(0, MAX_HEADER_TEXT).trim();
+  const stripped = text.replace(/[\u0000-\u001f\u007f-\u009f]/g, "").trim();
+  const clean = Array.from(stripped).slice(0, MAX_HEADER_TEXT).join("").trim();
   return clean || undefined;
 }
 

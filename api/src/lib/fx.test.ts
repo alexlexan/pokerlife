@@ -10,19 +10,15 @@ describe("toUsd", () => {
   });
   it("returns null for an unknown currency instead of guessing", () => {
     expect(toUsd(1000, "XYZ")).toBeNull();
+    expect(toUsd(1000, "toString")).toBeNull();
+  });
+  it("knows the common poker currencies", () => {
+    for (const c of ["MOP", "SGD", "NZD", "ILS", "ARS", "TWD", "HKD", "PHP", "KRW", "JPY", "CNY", "INR", "BRL", "MXN", "ZAR", "CZK", "PLN",
+      "HUF", "SEK", "NOK", "DKK", "CHF", "CAD", "AUD", "GBP", "RUB", "BYN", "UAH", "KZT", "GEL", "AMD", "TRY", "AED"]) {
+      expect(toUsd(1000, c), c).not.toBeNull();
+    }
   });
   it("returns null for a missing amount", () => {
     expect(toUsd(null, "USD")).toBeNull();
-  });
-});
-
-import { isKnownCurrency } from "./fx";
-describe("isKnownCurrency", () => {
-  it("knows the FX table codes only (upper case)", () => {
-    expect(isKnownCurrency("USD")).toBe(true);
-    expect(isKnownCurrency("EUR")).toBe(true);
-    expect(isKnownCurrency("XYZ")).toBe(false);
-    expect(isKnownCurrency("eur")).toBe(false);
-    expect(isKnownCurrency("toString")).toBe(false);
   });
 });

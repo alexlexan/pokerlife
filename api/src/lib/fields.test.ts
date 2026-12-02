@@ -72,11 +72,11 @@ describe("currency kind", () => {
   it("passes null through (clears)", () => {
     expect(parseFields({ c: null }, cur)).toEqual({ data: { c: null } });
   });
-  it.each([["$"], ["EURO"], ["E1R"], ["XYZ"], [""], [5]])("rejects %j", (v) => {
+  it("accepts any 3-letter code, even one missing from the FX table (its prizeUsd is then null)", () => {
+    expect(parseFields({ c: " xof" }, cur)).toEqual({ data: { c: "XOF" } });
+  });
+  it.each([["$"], ["EURO"], ["E1R"], [""], [5]])("rejects %j", (v) => {
     const r = parseFields({ c: v }, cur);
     expect(r).toEqual({ error: expect.stringMatching(/^c must be a 3-letter ISO currency code/) });
-  });
-  it("names the unknown code", () => {
-    expect(parseFields({ c: "xyz" }, cur)).toEqual({ error: expect.stringContaining("XYZ") });
   });
 });

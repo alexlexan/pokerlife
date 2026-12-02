@@ -176,7 +176,17 @@ describe("POST /agent/players/:slug/results — PATCH semantics", () => {
     expect(writes.update).toEqual([]);
   });
 
-  it("an unknown currency is 400", async () => {
+  it("a valid ISO code missing from the FX table is stored with prizeUsd null", async () => {
+    const writes = { update: [] as Row[], createMany: [] as Row[] };
+    const r = await call(resultsDb([], writes), "/agent/players/p/results", {
+      method: "POST", headers: AGENT,
+      body: { results: [{ externalId: "hm-3", prize: 500, currency: " xof ", tournamentName: "Side" }] },
+    });
+    expect(r.status).toBe(200);
+    expect(writes.createMany).toEqual([expect.objectContaining({ externalId: "hm-3", currency: "XOF", prizeUsd: null })]);
+  });
+
+  it("a malformed currency is 400", async () => {
     const r = await call(resultsDb([], { update: [], createMany: [] }), "/agent/players/p/results", {
       method: "POST", headers: AGENT, body: { results: [{ tournamentName: "X", currency: "EURO" }] },
     });
@@ -186,13 +196,13 @@ describe("POST /agent/players/:slug/results — PATCH semantics", () => {
 });
 
 describe("currency on festival/event writes", () => {
-  it("PATCH /agent/festivals/:slug rejects an unknown guaranteeCurrency", async () => {
-    const r = await call({}, "/agent/festivals/x", { method: "PATCH", headers: AGENT, body: { guaranteeCurrency: "XYZ" } });
+  it("PATCH /agent/festivals/:slug rejects a malformed guaranteeCurrency", async () => {
+    const r = await call({}, "/agent/festivals/x", { method: "PATCH", headers: AGENT, body: { guaranteeCurrency: "XY1" } });
     expect(r.status).toBe(400);
     expect(r.body.message).toMatch(/guaranteeCurrency must be a 3-letter ISO currency code/);
   });
 
-  it("POST /agent/festivals rejects an unknown event currency", async () => {
+  it("POST /agent/festivals rejects a malformed event currency", async () => {
     const r = await call({}, "/agent/festivals", {
       method: "POST", headers: AGENT,
       body: { festival: { slug: "f", nameEn: "F" }, events: [{ slug: "e", nameEn: "E", currency: "EURO" }] },
@@ -211,5 +221,28 @@ describe("currency on festival/event writes", () => {
     }, "/festivals/x", { method: "PATCH", headers: SYNC, body: { guaranteeCurrency: " eur ", guarantee: 1000000 } });
     expect(ok.status).toBe(200);
     expect(written).toEqual({ guaranteeCurrency: "EUR", guarantee: 1000000 });
+  });
+});
+
+describe("GET /agent/posts?notionPageId — publish's lookup of an already created post", () => {
+  it("returns the post made from that Notion page", async () => {
+    const seen: unknown[] = [];
+    const r = await call({
+      "post.findMany": (a: unknown) => { seen.push(a); return [{ slug: "klenin-wins-abc123", published: true, origin: "WEB" }]; },
+    }, "/agent/posts?notionPageId=page-1", { headers: AGENT });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual([{ slug: "klenin-wins-abc123", published: true, origin: "WEB" }]);
+    expect(seen[0]).toMatchObject({ where: { notionPageId: "page-1" } });
+  });
+
+  it("an unknown page is an empty list", async () => {
+    const r = await call({ "post.findMany": [] }, "/agent/posts?notionPageId=nope", { headers: AGENT });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual([]);
+  });
+
+  it("without missingEn or notionPageId it is 400", async () => {
+    const r = await call({}, "/agent/posts", { headers: AGENT });
+    expect(r.status).toBe(400);
   });
 });

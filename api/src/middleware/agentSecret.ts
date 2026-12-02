@@ -9,8 +9,11 @@ function same(given: Buffer | null, expected: string | undefined): boolean {
   return given.length === b.length && timingSafeEqual(given, b);
 }
 
-/** State keys the editor role (proofreader) reads and writes: its seen-list and the lessons log of `lessons add`. */
-const EDITOR_STATE_KEYS = new Set(["scout:proofread", "newsroom:lessons-log"]);
+/**
+ * State keys the editor role (proofreader) reads and writes: its seen-list, the lessons log of `lessons add` and the
+ * run's write counter (the CLI counts every `posts edit` / `lessons add` for the honest heartbeat, parser progress.ts).
+ */
+const EDITOR_STATE_KEYS = new Set(["scout:proofread", "newsroom:lessons-log", "newsroom:run-progress"]);
 
 /**
  * Routes open to AGENT_EDIT_SECRET (paths relative to /agent): read posts and players,

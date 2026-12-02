@@ -91,6 +91,8 @@ describe("editorMayAccess", () => {
     ["PUT", "/state/scout:proofread"],
     ["GET", "/state/newsroom%3Alessons-log"],
     ["PUT", "/state/newsroom%3Alessons-log"],
+    ["GET", "/state/newsroom%3Arun-progress"],
+    ["PUT", "/state/newsroom%3Arun-progress"],
     ["GET", "/players"],
   ])("allows %s %s", (m, p) => expect(editorMayAccess(m, p)).toBe(true));
 

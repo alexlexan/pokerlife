@@ -172,10 +172,21 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
   res.json({ slug, ok: true });
 }));
 
-// GET /agent/posts?missingEn=true&limit=20 — posts to translate (oldest first)
+// GET /agent/posts?notionPageId=<id> — the post made from a Notion card ([] if none): `cards publish` checks it so a
+// publish that died before the Notion update is not resent (the post may have been edited since)
+// GET /agent/posts?missingEn=true[&limit=20] — posts to translate (oldest first)
 router.get("/posts", asyncHandler(async (req, res) => {
+  if (typeof req.query.notionPageId === "string" && req.query.notionPageId) {
+    const posts = await prisma.post.findMany({
+      where: { notionPageId: req.query.notionPageId },
+      take: 1,
+      select: { slug: true, published: true, origin: true },
+    });
+    res.json(posts);
+    return;
+  }
   if (req.query.missingEn !== "true") {
-    sendError(res, 400, "invalid_query", "only ?missingEn=true is supported");
+    sendError(res, 400, "invalid_query", "pass ?missingEn=true or ?notionPageId=<id>");
     return;
   }
   const limit = parseLimit(req.query.limit, 20, 100);
