@@ -5,18 +5,46 @@ export function startOfMonthUTC(now: Date = new Date()): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 }
 
+export interface MonthBest {
+  tournament: string;
+  seriesName: string | null;
+  position: number | null;
+  prizeUsd: number | null;
+}
+
 /**
  * «Игрок месяца» leaders: the month sums (already ordered, best first) joined to their player rows, in the sums'
- * order, each with `monthEarnings`. Sums whose player row is missing are skipped.
+ * order, each with `monthEarnings`, `monthCashes` and `monthBest` — the player's biggest cash of the month, taken
+ * from `cashes` (this month's live cashes of these players, ordered by prizeUsd desc: the first row per player
+ * wins). Sums whose player row is missing are skipped.
  */
 export function joinMonthLeaders<P extends { id: string }>(
-  sums: { playerId: string; _sum: { prizeUsd: number | null } }[],
+  sums: { playerId: string; _sum: { prizeUsd: number | null }; _count?: { _all: number } }[],
   players: P[],
-): (P & { monthEarnings: number })[] {
+  cashes: {
+    playerId: string;
+    tournamentName: string | null;
+    seriesName: string | null;
+    position: number | null;
+    prizeUsd: number | null;
+  }[] = [],
+): (P & { monthEarnings: number; monthCashes: number; monthBest: MonthBest | null })[] {
   const byId = new Map(players.map((p) => [p.id, p]));
+  const best = new Map<string, MonthBest>();
+  for (const c of cashes) {
+    if (best.has(c.playerId)) continue;
+    best.set(c.playerId, {
+      tournament: c.tournamentName ?? c.seriesName ?? "",
+      seriesName: c.seriesName,
+      position: c.position,
+      prizeUsd: c.prizeUsd,
+    });
+  }
   return sums.flatMap((s) => {
     const p = byId.get(s.playerId);
-    return p ? [{ ...p, monthEarnings: s._sum.prizeUsd ?? 0 }] : [];
+    return p
+      ? [{ ...p, monthEarnings: s._sum.prizeUsd ?? 0, monthCashes: s._count?._all ?? 0, monthBest: best.get(s.playerId) ?? null }]
+      : [];
   });
 }
 

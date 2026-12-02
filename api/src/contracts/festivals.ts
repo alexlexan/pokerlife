@@ -43,6 +43,7 @@ export const tournamentEventSchema = z.object({
   status: eventStatusSchema,
   prizePool: num,
   entries: int,
+  guarantee: num.describe("In the event's currency"),
 });
 
 /** GET /festivals — a list item. */

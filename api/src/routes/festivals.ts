@@ -73,6 +73,7 @@ router.get("/", asyncHandler(async (req, res) => {
           status: true,
           prizePool: true,
           entries: true,
+          guarantee: true,
         },
       },
     },

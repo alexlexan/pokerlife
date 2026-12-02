@@ -17,17 +17,28 @@ export const playerSchema = z.object({
 
 /**
  * GET /players/month: «Игрок месяца» candidates, best first. `monthEarnings` is null only for the fallback
- * (nobody cashed this month yet → the all-time live leader).
+ * (nobody cashed this month yet → the all-time live leader, with `monthCashes: 0` and `monthBest: null`).
  */
 export const monthPlayerSchema = z.object({
   id: z.string(),
   slug: z.string(),
   nameEn: z.string(),
   nameRu: str,
+  country: str,
   flagEmoji: str,
   photoUrl: str,
   totalLive: num,
   monthEarnings: num,
+  monthCashes: z.int().describe("Live cashes this calendar month (UTC)"),
+  monthBest: z
+    .object({
+      tournament: z.string().describe("Tournament name (the series name when the result has none)"),
+      seriesName: str,
+      position: int,
+      prizeUsd: num,
+    })
+    .nullable()
+    .describe("The biggest live cash this month by prizeUsd"),
 });
 
 /** A post on a player profile (no author block: it is the player). */

@@ -125,10 +125,15 @@ export function liveDuration(startedAt: string | null, now: number): { hours: nu
 }
 
 // ── festivals / events ───────────────────────────────────
+/** Start of the UTC day of `now`: festival dates are wall-clock days tagged UTC. */
+const utcDayStart = (now: number) => Math.floor(now / DAY) * DAY;
+
+/** The soonest festival starting today or later (one that starts today still counts as next). */
 export function nextFestival(festivals: Festival[], now: number): Festival | null {
+  const today = utcDayStart(now);
   return (
     festivals
-      .filter((f) => ts(f.startDate) >= now)
+      .filter((f) => ts(f.startDate) >= today)
       .sort((a, b) => ts(a.startDate) - ts(b.startDate))[0] ?? null
   );
 }
@@ -265,6 +270,56 @@ export function festivalDayProgress(f: Festival, now: number): { day: number; to
   const end = ts(f.endDate);
   if (Number.isNaN(start) || Number.isNaN(end) || now < start || now > end + DAY) return null;
   return { day: Math.floor((now - start) / DAY) + 1, total: Math.round((end - start) / DAY) + 1 };
+}
+
+/**
+ * Where a festival is relative to today (UTC days): starts today, starts in N days, or running (day X of Y).
+ * Null without a start date or once it is over.
+ */
+export function festivalPhase(
+  f: Pick<Festival, "startDate" | "endDate">,
+  now: number,
+): { kind: "today" } | { kind: "in"; days: number } | { kind: "running"; day: number; total: number } | null {
+  const start = ts(f.startDate);
+  if (Number.isNaN(start)) return null;
+  const today = utcDayStart(now);
+  const startDay = utcDayStart(start);
+  if (startDay > today) return { kind: "in", days: Math.round((startDay - today) / DAY) };
+  if (startDay === today) return { kind: "today" };
+  const end = ts(f.endDate);
+  if (Number.isNaN(end) || utcDayStart(end) < today) return null;
+  return { kind: "running", day: Math.round((today - startDay) / DAY) + 1, total: Math.round((utcDayStart(end) - startDay) / DAY) + 1 };
+}
+
+/**
+ * The big number of a festival: its guarantee, else the biggest event guarantee, else the cheapest buy-in.
+ * Amounts are in their own currency (the festival's guaranteeCurrency or the event's).
+ */
+export function festivalHeadline(
+  f: Festival,
+): { kind: "guarantee" | "topGuarantee" | "buyIn"; amount: number; currency: string } | null {
+  if (f.guarantee != null && f.guarantee > 0) {
+    return { kind: "guarantee", amount: f.guarantee, currency: f.guaranteeCurrency ?? festivalMinBuyIn(f)?.currency ?? "USD" };
+  }
+  const top = f.events
+    .filter((e) => e.guarantee != null && e.guarantee > 0)
+    .sort((a, b) => b.guarantee! - a.guarantee!)[0];
+  if (top) return { kind: "topGuarantee", amount: top.guarantee!, currency: top.currency ?? "USD" };
+  const buyIn = festivalMinBuyIn(f);
+  return buyIn ? { kind: "buyIn", ...buyIn } : null;
+}
+
+/**
+ * A Hendon Mob series name shortened for a one-line caption: the city after the last comma goes, «Brand - Sub» keeps
+ * the sub-series ("European Poker Tour - EPT Paris, Paris" → "EPT Paris"), Triton drops its long tagline
+ * ("Triton Poker Super High Roller Series Northern Cyprus, Kyrenia" → "Triton Northern Cyprus").
+ */
+export function shortSeriesName(name: string): string {
+  let n = name.includes(",") ? name.slice(0, name.lastIndexOf(",")) : name;
+  const dash = n.lastIndexOf(" - ");
+  if (dash > 0 && n.length - dash - 3 >= 3) n = n.slice(dash + 3);
+  n = n.replace(/\bPoker Super High Roller Series\b/i, "").replace(/\s{2,}/g, " ").trim();
+  return n || name;
 }
 
 export function slugGradient(slug: string): string {

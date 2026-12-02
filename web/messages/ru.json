@@ -31,7 +31,25 @@
     "allStreams": "Все стримы →",
     "subscriptions": "Мои подписки",
     "calendar": "Календарь",
-    "all": "Все"
+    "all": "Все",
+    "ticket": {
+      "until": "до {date}",
+      "guarantee": "гарантия",
+      "topGuarantee": "макс. гарантия",
+      "buyIn": "бай-ины от",
+      "dates": "даты",
+      "today": "старт сегодня",
+      "in": "{count, plural, one {через # день} few {через # дня} many {через # дней} other {через # дня}}",
+      "running": "идёт, день {day} из {total}",
+      "schedule": "Расписание →"
+    },
+    "monthTile": {
+      "pill": "Игрок месяца · {month}",
+      "leader": "Лидер рейтинга",
+      "forMonth": "за {month}",
+      "cashes": "{count, plural, one {# кэш} few {# кэша} many {# кэшей} other {# кэша}}",
+      "career": "призовые за карьеру"
+    }
   },
   "players": {
     "title": "Игроки",

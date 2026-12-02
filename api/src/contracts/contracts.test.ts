@@ -170,13 +170,20 @@ describe("players", () => {
 
   it("GET /players/month: leaders and the fallback", async () => {
     const leaders = await call(
-      { "playerResult.groupBy": [{ playerId: "pl1", _sum: { prizeUsd: 5000 } }], "player.findMany": [playerRow()] },
+      {
+        "playerResult.groupBy": [{ playerId: "pl1", _sum: { prizeUsd: 5000 }, _count: { _all: 2 } }],
+        "player.findMany": [playerRow()],
+        "playerResult.findMany": [resultRow({ prizeUsd: 4000 }), resultRow({ id: "r2", prizeUsd: 1000, tournamentName: null })],
+      },
       "/players/month",
     );
     expectContract(z.array(monthPlayerSchema), leaders);
+    expect(leaders[0].monthCashes).toBe(2);
+    expect(leaders[0].monthBest).toEqual({ tournament: "Main Event", seriesName: "Merit Poker Classic", position: 1, prizeUsd: 4000 });
     const fallback = await call({ "playerResult.groupBy": [], "player.findFirst": playerRow() }, "/players/month");
     expectContract(z.array(monthPlayerSchema), fallback);
     expect(fallback[0].monthEarnings).toBeNull();
+    expect(fallback[0].monthBest).toBeNull();
   });
 
   it("GET /players/:slug", async () => {

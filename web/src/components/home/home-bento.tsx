@@ -43,9 +43,17 @@ export function HomeBento() {
           </Tile>
         )}
       </div>
-      <div className="grid h-[128px] grid-cols-2 gap-3 md:gap-4 lg:col-span-4 lg:h-[452px] lg:grid-cols-1 lg:grid-rows-2">
-        {leader ? <MonthPlayerTile player={leader} locale={locale} label={t("monthPlayer")} /> : <div />}
-        {next ? <NextEventTile festival={next} locale={locale} label={t("nextEvent")} /> : <div />}
+      <div className="grid gap-3 md:grid-cols-2 md:gap-4 lg:col-span-4 lg:h-[452px] lg:grid-cols-1 lg:grid-rows-2">
+        {leader && (
+          <div className="h-[200px] md:h-[217px] lg:h-auto">
+            <MonthPlayerTile player={leader} locale={locale} label={t("monthPlayer")} now={now} />
+          </div>
+        )}
+        {next && now !== null && (
+          <div className="h-[200px] md:h-[217px] lg:h-auto">
+            <NextEventTile festival={next} locale={locale} label={t("nextEvent")} now={now} />
+          </div>
+        )}
       </div>
     </section>
   );

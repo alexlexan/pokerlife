@@ -116,10 +116,21 @@ export type MonthPlayer = {
   slug: string;
   nameEn: string;
   nameRu: string | null;
+  country: string | null;
   flagEmoji: string | null;
   photoUrl: string | null;
   totalLive: number | null;
   monthEarnings: number | null;
+  /** Live cashes this calendar month (UTC) */
+  monthCashes: number;
+  /** The biggest live cash this month by prizeUsd */
+  monthBest: {
+    /** Tournament name (the series name when the result has none) */
+    tournament: string;
+    seriesName: string | null;
+    position: number | null;
+    prizeUsd: number | null;
+  } | null;
 };
 
 export type PlayerPost = {
@@ -214,6 +225,8 @@ export type TournamentEvent = {
   status: EventStatus;
   prizePool: number | null;
   entries: number | null;
+  /** In the event's currency */
+  guarantee: number | null;
 };
 
 export type Festival = {

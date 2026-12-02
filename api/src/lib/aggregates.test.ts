@@ -16,8 +16,19 @@ describe("joinMonthLeaders", () => {
     ];
     const players = [{ id: "a", slug: "a" }, { id: "b", slug: "b" }];
     expect(joinMonthLeaders(sums, players)).toEqual([
-      { id: "b", slug: "b", monthEarnings: 500 },
-      { id: "a", slug: "a", monthEarnings: 0 },
+      { id: "b", slug: "b", monthEarnings: 500, monthCashes: 0, monthBest: null },
+      { id: "a", slug: "a", monthEarnings: 0, monthCashes: 0, monthBest: null },
+    ]);
+  });
+  it("counts cashes and keeps each player's first (biggest) cash as monthBest", () => {
+    const sums = [{ playerId: "a", _sum: { prizeUsd: 700 }, _count: { _all: 3 } }];
+    const cashes = [
+      { playerId: "b", tournamentName: "X", seriesName: null, position: 2, prizeUsd: 900 },
+      { playerId: "a", tournamentName: null, seriesName: "Triton", position: 1, prizeUsd: 500 },
+      { playerId: "a", tournamentName: "Side", seriesName: "Triton", position: 5, prizeUsd: 200 },
+    ];
+    expect(joinMonthLeaders(sums, [{ id: "a" }], cashes)).toEqual([
+      { id: "a", monthEarnings: 700, monthCashes: 3, monthBest: { tournament: "Triton", seriesName: "Triton", position: 1, prizeUsd: 500 } },
     ]);
   });
   it("returns an empty list when nobody cashed", () => expect(joinMonthLeaders([], [{ id: "a" }])).toEqual([]));

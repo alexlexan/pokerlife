@@ -31,7 +31,25 @@
     "allStreams": "All streams →",
     "subscriptions": "My subscriptions",
     "calendar": "Calendar",
-    "all": "All"
+    "all": "All",
+    "ticket": {
+      "until": "to {date}",
+      "guarantee": "guarantee",
+      "topGuarantee": "top guarantee",
+      "buyIn": "buy-ins from",
+      "dates": "dates",
+      "today": "starts today",
+      "in": "{count, plural, one {in # day} other {in # days}}",
+      "running": "live, day {day} of {total}",
+      "schedule": "Schedule →"
+    },
+    "monthTile": {
+      "pill": "Player of the month · {month}",
+      "leader": "Rating leader",
+      "forMonth": "in {month}",
+      "cashes": "{count, plural, one {# cash} other {# cashes}}",
+      "career": "career earnings"
+    }
   },
   "players": {
     "title": "Players",

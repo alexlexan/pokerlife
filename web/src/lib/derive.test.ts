@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   rankByEarnings, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, normalizeChannelUrl, playerChannelUrl, twitchParents, embedSrc, liveDuration,
-  nextFestival, countdownParts, earningsByYear, finalTables, bestResult,
+  nextFestival, festivalPhase, festivalHeadline, shortSeriesName, countdownParts, earningsByYear, finalTables, bestResult,
   groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
   postTitleAndExcerpt, postHeadline, postText, postSourceName, isNavActive, localName,
 } from "./derive";
@@ -29,7 +29,7 @@ const result = (o: Partial<PlayerResult>): PlayerResult => ({
 });
 const tEvent = (o: Partial<TournamentEvent>): TournamentEvent => ({
   id: "e", slug: "e", nameEn: "E", startDate: null, endDate: null, buyIn: null, currency: null,
-  status: "UPCOMING", prizePool: null, entries: null, ...o,
+  status: "UPCOMING", prizePool: null, entries: null, guarantee: null, ...o,
 });
 
 describe("rankByEarnings", () => {
@@ -120,6 +120,31 @@ describe("nextFestival", () => {
       festival({ slug: "tbd" }),
     ];
     expect(nextFestival(list, now)?.slug).toBe("soon");
+  });
+  it("keeps a festival that starts today", () => {
+    const list = [festival({ slug: "today", startDate: "2026-12-02T00:00:00Z" }), festival({ slug: "later", startDate: "2026-12-09T00:00:00Z" })];
+    expect(nextFestival(list, Date.parse("2026-12-02T15:00:00Z"))?.slug).toBe("today");
+  });
+});
+
+describe("festivalPhase", () => {
+  const f = { startDate: "2026-12-02T00:00:00Z", endDate: "2026-12-13T00:00:00Z" };
+  it("counts days to the start", () => expect(festivalPhase(f, Date.parse("2026-11-29T22:00:00Z"))).toEqual({ kind: "in", days: 3 }));
+  it("starts today", () => expect(festivalPhase(f, Date.parse("2026-12-02T18:00:00Z"))).toEqual({ kind: "today" }));
+  it("is running", () => expect(festivalPhase(f, Date.parse("2026-12-04T09:00:00Z"))).toEqual({ kind: "running", day: 3, total: 12 }));
+  it("is over", () => expect(festivalPhase(f, Date.parse("2026-12-14T09:00:00Z"))).toBeNull());
+  it("has no start", () => expect(festivalPhase({ startDate: null, endDate: null }, 0)).toBeNull());
+});
+
+describe("festivalHeadline", () => {
+  it("prefers the festival guarantee in its currency", () => {
+    expect(festivalHeadline(festival({ guarantee: 5_000_000, guaranteeCurrency: "EUR" }))).toEqual({ kind: "guarantee", amount: 5_000_000, currency: "EUR" });
+  });
+  it("falls back to the biggest event guarantee, then the cheapest buy-in", () => {
+    const events = [tEvent({ id: "a", guarantee: 200_000, currency: "EUR", buyIn: 1100 }), tEvent({ id: "b", guarantee: 1_000_000, currency: "EUR", buyIn: 5300 })];
+    expect(festivalHeadline(festival({ events }))).toEqual({ kind: "topGuarantee", amount: 1_000_000, currency: "EUR" });
+    expect(festivalHeadline(festival({ events: [tEvent({ buyIn: 110, currency: "EUR" })] }))).toEqual({ kind: "buyIn", amount: 110, currency: "EUR" });
+    expect(festivalHeadline(festival({}))).toBeNull();
   });
 });
 
@@ -381,4 +406,14 @@ describe("eventBaseName / eventFlight", () => {
     expect(eventFlight({ nameEn: "X", flight: "1B" })).toBe("1B");
     expect(eventFlight({ nameEn: "X", flight: null })).toBe(null);
   });
+});
+
+describe("shortSeriesName", () => {
+  it.each([
+    ["Triton Poker Super High Roller Series Northern Cyprus, Kyrenia", "Triton Northern Cyprus"],
+    ["European Poker Tour - EPT Paris, Paris", "EPT Paris"],
+    ["World Series of Poker - WSOP Paradise 2025, Paradise Island", "WSOP Paradise 2025"],
+    ["Wynn Summer Classic, Las Vegas", "Wynn Summer Classic"],
+    ["Merit Poker Classic", "Merit Poker Classic"],
+  ])("%s → %s", (input, out) => expect(shortSeriesName(input)).toBe(out));
 });

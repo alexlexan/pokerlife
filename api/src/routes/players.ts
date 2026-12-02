@@ -57,29 +57,37 @@ const MONTH_PLAYER_SELECT = {
   slug: true,
   nameEn: true,
   nameRu: true,
+  country: true,
   flagEmoji: true,
   photoUrl: true,
   totalLive: true,
 } as const;
 
 // GET /players/month — «Игрок месяца»: the top 5 by this calendar month's (UTC) live USD prizes across all players,
-// best first, each with `monthEarnings`. Nobody cashed yet this month → the all-time live leader with
-// `monthEarnings: null`. Registered before /:slug.
+// best first, each with `monthEarnings`, `monthCashes` and `monthBest` (the biggest cash). Nobody cashed yet
+// this month → the all-time live leader with `monthEarnings: null`. Registered before /:slug.
 router.get("/month", asyncHandler(async (_req, res) => {
+  const monthCashes = { date: { gte: startOfMonthUTC() }, online: false, prizeUsd: { gt: 0 } };
   const sums = await prisma.playerResult.groupBy({
     by: ["playerId"],
-    where: { date: { gte: startOfMonthUTC() }, online: false, prizeUsd: { gt: 0 } },
+    where: monthCashes,
     _sum: { prizeUsd: true },
+    _count: { _all: true },
     orderBy: [{ _sum: { prizeUsd: "desc" } }, { playerId: "asc" }],
     take: 5,
   });
   res.setHeader("Cache-Control", "public, s-maxage=300");
   if (sums.length) {
-    const players = await prisma.player.findMany({
-      where: { id: { in: sums.map((s) => s.playerId) } },
-      select: MONTH_PLAYER_SELECT,
-    });
-    res.json(joinMonthLeaders(sums, players));
+    const ids = sums.map((s) => s.playerId);
+    const [players, cashes] = await Promise.all([
+      prisma.player.findMany({ where: { id: { in: ids } }, select: MONTH_PLAYER_SELECT }),
+      prisma.playerResult.findMany({
+        where: { ...monthCashes, playerId: { in: ids } },
+        orderBy: [{ prizeUsd: "desc" }, { id: "asc" }],
+        select: { playerId: true, tournamentName: true, seriesName: true, position: true, prizeUsd: true },
+      }),
+    ]);
+    res.json(joinMonthLeaders(sums, players, cashes));
     return;
   }
   const leader = await prisma.player.findFirst({
@@ -87,7 +95,7 @@ router.get("/month", asyncHandler(async (_req, res) => {
     orderBy: [{ totalLive: "desc" }, { id: "asc" }],
     select: MONTH_PLAYER_SELECT,
   });
-  res.json(leader ? [{ ...leader, monthEarnings: null }] : []);
+  res.json(leader ? [{ ...leader, monthEarnings: null, monthCashes: 0, monthBest: null }] : []);
 }));
 
 // GET /players/sitemap — every player's slug for the web sitemap (registered before /:slug)
