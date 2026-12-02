@@ -52,7 +52,7 @@ players results-clear <slug> --source HENDONMOB|MANUAL   (operator: parser/bin/n
 names find <name> [<name> …]   (people named in Cyrillic → Latin spelling: players index (nameRu/aliases) + the name dictionary; one quoted argument per person, e.g. names find "Илья Трифанов" Ласовский; ё/е and case do not matter, a surname alone resolves only when one person has it; found:false + ambiguous = several candidates, do not guess)
 names add --agent NAME --json '{ru, en, kind:"player"|"commentator"|"streamer"|"other", source, confidence:"verified"|"transliterated", aliases?, hendonmobId?, playerSlug?, replace?}'
    (verified: source = the URL where this Latin spelling is written (Hendon Mob profile, article, own channel/site); transliterated: source "transliteration",
-    the glossary.md scheme. Upsert by ru: a verified entry is never downgraded; a different verified spelling needs "replace":true)
+    the newsroom/guides/names.md scheme. Upsert by ru: a verified entry is never downgraded; a different verified spelling needs "replace":true)
 names list [--unverified]   (the dictionary; --unverified: transliterated entries waiting for a real spelling, newest 100, each with usedIn = published posts whose EN carries that spelling)
 festivals list [--live]
 festivals sync --json '{"festival":{slug,...},"events":[...]}'
