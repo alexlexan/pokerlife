@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import type { Comment } from "@/types/api";
@@ -8,6 +8,10 @@ import { Avatar } from "@/components/ui/avatar";
 import { useNow } from "@/hooks/use-now";
 import { useDeleteComment, useReportComment } from "@/hooks/use-comments";
 import { formatRelative } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+/** How long the armed «Удалить?» waits for the second press. */
+const CONFIRM_MS = 3000;
 
 interface Props {
   postId: string;
@@ -17,12 +21,29 @@ interface Props {
 
 export function CommentRow({ postId, comment, onReply }: Props) {
   const t = useTranslations("comments");
+  const tFeed = useTranslations("feed");
   const format = useFormatter();
   const now = useNow();
   const { data: session } = useSession();
   const remove = useDeleteComment(postId);
   const report = useReportComment();
   const [reported, setReported] = useState(false);
+  // Delete asks once inline: the first press arms «Удалить?» for a few seconds, the second one deletes.
+  const [confirming, setConfirming] = useState(false);
+  useEffect(() => {
+    if (!confirming) return;
+    const id = setTimeout(() => setConfirming(false), CONFIRM_MS);
+    return () => clearTimeout(id);
+  }, [confirming]);
+
+  const handleDelete = () => {
+    if (!confirming) {
+      setConfirming(true);
+      return;
+    }
+    setConfirming(false);
+    remove.mutate(comment.id);
+  };
   const name = comment.user.name ?? t("anonymous");
 
   const handleReport = () => {
@@ -44,7 +65,7 @@ export function CommentRow({ postId, comment, onReply }: Props) {
           <span className="whitespace-pre-line">{comment.text}</span>
         </p>
         <div className="mt-1 flex items-center gap-3.5 text-xs text-muted-foreground">
-          {now !== null && <span>{formatRelative(format, comment.createdAt, now)}</span>}
+          {now !== null && <span>{formatRelative(format, comment.createdAt, now, tFeed("justNow"))}</span>}
           <button
             type="button"
             onClick={() => onReply(name)}
@@ -53,14 +74,31 @@ export function CommentRow({ postId, comment, onReply }: Props) {
             {t("reply")}
           </button>
           {comment.isMine ? (
-            <button
-              type="button"
-              onClick={() => remove.mutate(comment.id)}
-              disabled={remove.isPending}
-              className="cursor-pointer font-semibold transition-colors hover:text-destructive disabled:opacity-50"
-            >
-              {t("delete")}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleDelete}
+                onBlur={() => setConfirming(false)}
+                onKeyDown={(e) => {
+                  // Esc cancels the armed delete only (the modal stays open)
+                  if (e.key === "Escape" && confirming) {
+                    e.stopPropagation();
+                    setConfirming(false);
+                  }
+                }}
+                disabled={remove.isPending}
+                aria-describedby={confirming ? `delete-hint-${comment.id}` : undefined}
+                className={cn(
+                  "cursor-pointer font-semibold transition-colors hover:text-destructive disabled:opacity-50",
+                  confirming && "text-destructive",
+                )}
+              >
+                {confirming ? t("deleteConfirm") : t("delete")}
+              </button>
+              <span id={`delete-hint-${comment.id}`} role="status" className="sr-only">
+                {confirming ? t("deleteConfirmHint") : ""}
+              </span>
+            </>
           ) : (
             session &&
             (reported ? (

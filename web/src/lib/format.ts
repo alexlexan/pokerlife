@@ -48,9 +48,13 @@ export function formatNumber(f: Formatter, n: number, options: NumberFormatOptio
   return f.number(n, options.notation === "compact" ? { minimumFractionDigits: 0, maximumFractionDigits: 1, ...options } : options);
 }
 
-/** Compact age of a timestamp: "15 мин", "3 ч", "2 д" / "15m", "3h", "2d". */
-export function formatRelative(f: Formatter, value: DateInput, now: number): string {
+/**
+ * Compact age of a timestamp: "15 мин", "3 ч", "2 д" / "15m", "3h", "2d"; under a minute (or a clock slightly
+ * behind) → `justNow` ("только что" / "just now" from the messages) instead of "0 мин".
+ */
+export function formatRelative(f: Formatter, value: DateInput, now: number, justNow?: string): string {
   const m = Math.max(0, Math.floor((now - toDate(value).getTime()) / MINUTE));
+  if (m === 0 && justNow) return justNow;
   const [n, unit] = m < 60 ? [m, "minute"] : m < 24 * 60 ? [Math.floor(m / 60), "hour"] : [Math.floor(m / (24 * 60)), "day"];
   // ICU's narrow "д." keeps a dot that "мин"/"ч" don't have.
   return f.number(n, { style: "unit", unit, unitDisplay: "narrow" }).replace(/\.$/, "");

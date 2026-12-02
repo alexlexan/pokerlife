@@ -34,6 +34,11 @@ export function CommentInput({ postId, ref, className }: Props) {
   const resize = () => {
     const el = area.current;
     if (!el) return;
+    // Empty: back to the one-row height (a wrapped placeholder would otherwise count in scrollHeight).
+    if (!el.value) {
+      el.style.height = "";
+      return;
+    }
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`;
   };
@@ -106,14 +111,14 @@ export function CommentInput({ postId, ref, className }: Props) {
             placeholder={t("placeholder")}
             aria-label={t("placeholder")}
             maxLength={1000}
-            className="min-w-0 flex-1 resize-none bg-transparent py-1.5 text-sm leading-5 outline-none placeholder:text-muted-foreground"
+            className="min-w-0 flex-1 resize-none bg-transparent py-1.5 text-sm leading-5 outline-none placeholder:truncate placeholder:text-muted-foreground"
             style={{ maxHeight: MAX_HEIGHT }}
           />
         ) : (
           <button
             type="button"
             onClick={() => signIn("google")}
-            className="min-w-0 flex-1 cursor-text py-1.5 text-left text-sm text-muted-foreground"
+            className="min-w-0 flex-1 cursor-text truncate py-1.5 text-left text-sm text-muted-foreground"
           >
             {t("placeholder")}
           </button>

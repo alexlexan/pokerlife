@@ -238,7 +238,10 @@
     "viewCarousel": "Карусель",
     "prev": "Предыдущий",
     "next": "Следующий",
-    "slide": "Слайд {n} из {total}"
+    "slide": "Слайд {n} из {total}",
+    "justNow": "только что",
+    "photoCredit": "Фото: {source}",
+    "illustrationCredit": "Иллюстрация: {source}"
   },
   "countdown": {
     "days": "дн",
@@ -287,7 +290,9 @@
       "generic": "Не удалось отправить комментарий"
     },
     "subscribed": "Вы подписаны",
-    "anonymous": "Пользователь"
+    "anonymous": "Пользователь",
+    "deleteConfirm": "Удалить?",
+    "deleteConfirmHint": "Нажмите ещё раз, чтобы удалить комментарий"
   },
   "seo": {
     "siteTitle": "PokerLife — покерные новости, игроки, турниры и стримы",

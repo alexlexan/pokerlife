@@ -238,7 +238,10 @@
     "viewCarousel": "Carousel",
     "prev": "Previous",
     "next": "Next",
-    "slide": "Slide {n} of {total}"
+    "slide": "Slide {n} of {total}",
+    "justNow": "just now",
+    "photoCredit": "Photo: {source}",
+    "illustrationCredit": "Illustration: {source}"
   },
   "countdown": {
     "days": "days",
@@ -287,7 +290,9 @@
       "generic": "Couldn't post the comment"
     },
     "subscribed": "Following",
-    "anonymous": "User"
+    "anonymous": "User",
+    "deleteConfirm": "Delete?",
+    "deleteConfirmHint": "Press again to delete the comment"
   },
   "seo": {
     "siteTitle": "PokerLife — poker news, players, tournaments and streams",

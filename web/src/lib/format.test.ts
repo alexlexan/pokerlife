@@ -58,9 +58,15 @@ describe("formatRelative", () => {
   });
   it("en", () => {
     expect(formatRelative(en, "2026-11-30T09:00:00Z", now)).toBe("3h");
-    expect(formatRelative(en, "2026-11-30T11:59:30Z", now)).toBe("0m");
+    expect(formatRelative(en, "2026-11-30T11:59:00Z", now)).toBe("1m");
   });
-  it("never negative for a clock slightly behind", () => expect(formatRelative(en, "2026-11-30T12:01:00Z", now)).toBe("0m"));
+  it("under a minute: the «just now» label, not «0 мин»", () => {
+    expect(formatRelative(en, "2026-11-30T11:59:30Z", now, "just now")).toBe("just now");
+    expect(formatRelative(ru, "2026-11-30T11:59:30Z", now, "только что")).toBe("только что");
+    expect(formatRelative(en, "2026-11-30T11:59:00Z", now, "just now")).toBe("1m");
+  });
+  it("never negative for a clock slightly behind", () =>
+    expect(formatRelative(en, "2026-11-30T12:01:00Z", now, "just now")).toBe("just now"));
 });
 
 describe("formatMoney", () => {
