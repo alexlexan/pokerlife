@@ -42,17 +42,29 @@ describe("parsePlayerBody", () => {
 });
 
 describe("parseResults", () => {
-  it("parses a list and defaults source by externalId", () => {
+  it("parses a list, defaults source by externalId and leaves unsent fields undefined", () => {
     const r = parseResults([
-      { externalId: "hm-1", position: 1, prize: 481000, currency: "USD", date: "2026-11-29", tournamentName: "$25K PLO", seriesName: "Triton" },
+      { externalId: "hm-1", position: 1, prize: 481000, currency: "usd", date: "2026-11-29", tournamentName: "$25K PLO", seriesName: "Triton" },
       { position: 3, prize: 1000, currency: "EUR", date: "2026-01-02", tournamentName: "Main" },
     ]);
     expect(r).toEqual({
       results: [
-        { externalId: "hm-1", source: "HENDONMOB", position: 1, prize: 481000, currency: "USD", date: new Date("2026-11-29"), tournamentName: "$25K PLO", online: false, seriesName: "Triton", country: null, eventSlug: null },
-        { externalId: null, source: "MANUAL", position: 3, prize: 1000, currency: "EUR", date: new Date("2026-01-02"), tournamentName: "Main", online: false, seriesName: null, country: null, eventSlug: null },
+        { externalId: "hm-1", source: "HENDONMOB", position: 1, prize: 481000, currency: "USD", date: new Date("2026-11-29"), tournamentName: "$25K PLO", seriesName: "Triton" },
+        { externalId: null, source: "MANUAL", position: 3, prize: 1000, currency: "EUR", date: new Date("2026-01-02"), tournamentName: "Main" },
       ],
     });
+    const first = (r as { results: Record<string, unknown>[] }).results[0];
+    for (const k of ["online", "country", "eventSlug"]) expect(k in first).toBe(false);
+  });
+  it("rejects an unknown currency code", () => {
+    expect(parseResults([{ tournamentName: "X", currency: "XYZ" }])).toEqual({ error: expect.stringMatching(/^results\[0\]\.currency must be a 3-letter ISO currency code/) });
+  });
+  it("keeps an explicit eventSlug: null (unlink)", () => {
+    const r = parseResults([{ tournamentName: "X", eventSlug: null }]);
+    expect("results" in r && r.results[0].eventSlug).toBeNull();
+  });
+  it("online cannot be null", () => {
+    expect(parseResults([{ tournamentName: "X", online: null }])).toEqual({ error: "results[0].online cannot be null" });
   });
   it("accepts online flag", () => {
     const r = parseResults([{ tournamentName: "X", online: true }]);
@@ -91,7 +103,7 @@ describe("mergeAliases", () => {
   });
 });
 
-import { planResults, chooseFreeSlug, canReuseBySlug, mergeScalars, movePostsWhere, manualResultKey as mrk, type ResultInput as RI } from "./agentPlayers";
+import { resultWriteData, planResults, chooseFreeSlug, canReuseBySlug, mergeScalars, movePostsWhere, manualResultKey as mrk, type ResultInput as RI } from "./agentPlayers";
 
 const mk = (o: Partial<RI>): RI => ({
   externalId: null, source: "MANUAL", position: 1, prize: null, currency: "USD",
@@ -156,5 +168,36 @@ describe("movePostsWhere", () => {
   it("filters by channel id and previous owners", () => {
     expect(movePostsWhere("123", { playerId: "p" })).toEqual({ tgChannelId: "123", OR: [{ playerId: "p" }] });
     expect(movePostsWhere("123", {})).toBeNull();
+  });
+});
+
+describe("resultWriteData", () => {
+  const events = new Map([["ept-main", "ev1"]]);
+  const base = { externalId: "hm-1", source: "HENDONMOB" as const, tournamentName: "Main" };
+
+  it("create: currency defaults to USD, eventId resolved, online false, prizeUsd computed", () => {
+    expect(resultWriteData({ ...base, prize: 1000, eventSlug: "ept-main" }, null, events)).toEqual({
+      ...base, prize: 1000, currency: "USD", online: false, eventId: "ev1", prizeUsd: 1000,
+    });
+    expect(resultWriteData({ ...base }, null, events)).toEqual({ ...base, currency: "USD", online: false, eventId: null, prizeUsd: null });
+  });
+
+  it("update without eventSlug/currency/seriesName/country leaves them untouched", () => {
+    const d = resultWriteData({ ...base, position: 2 }, { prize: 1000, currency: "EUR" }, events);
+    expect(d).toEqual({ ...base, position: 2 });
+    for (const k of ["eventId", "currency", "seriesName", "country", "prizeUsd", "online"]) expect(k in d).toBe(false);
+  });
+
+  it("update with a new prize recomputes prizeUsd in the stored currency", () => {
+    expect(resultWriteData({ ...base, prize: 860 }, { prize: 1, currency: "EUR" }, events)).toEqual({ ...base, prize: 860, prizeUsd: 1000 });
+  });
+
+  it("update with a new currency recomputes prizeUsd from the stored prize", () => {
+    expect(resultWriteData({ ...base, currency: "USD" }, { prize: 500, currency: "EUR" }, events)).toEqual({ ...base, currency: "USD", prizeUsd: 500 });
+  });
+
+  it("update: explicit eventSlug links, explicit null unlinks", () => {
+    expect(resultWriteData({ ...base, eventSlug: "ept-main" }, { prize: null, currency: "USD" }, events)).toEqual({ ...base, eventId: "ev1" });
+    expect(resultWriteData({ ...base, eventSlug: null }, { prize: null, currency: "USD" }, events)).toEqual({ ...base, eventId: null });
   });
 });

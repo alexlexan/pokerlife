@@ -2,6 +2,7 @@
 import { parseFields, oneOf } from "./fields";
 import { checkChannelFields } from "./channelUrl";
 import { normalizeTgChannelField } from "./tgChannel";
+import { toUsd } from "./fx";
 
 export const PLAYER_FIELDS = {
   nameEn: "string",
@@ -39,18 +40,23 @@ export function parsePlayerBody(body: Record<string, unknown>, mode: "create" | 
   return { data: normalizeTgChannelField(r.data) };
 }
 
+/**
+ * One incoming result. Only externalId, source and tournamentName are always set; every other field is
+ * undefined when it was not sent (leave the stored value alone) and null when it was sent as null (clear).
+ */
 export interface ResultInput {
   externalId: string | null;
   source: "HENDONMOB" | "MANUAL";
-  position: number | null;
-  prize: number | null;
-  currency: string;
-  date: Date | null;
   tournamentName: string;
-  online: boolean;
-  seriesName: string | null;
-  country: string | null;
-  eventSlug: string | null;
+  position?: number | null;
+  prize?: number | null;
+  currency?: string | null;
+  date?: Date | null;
+  online?: boolean;
+  seriesName?: string | null;
+  country?: string | null;
+  /** undefined: keep the stored link; null: unlink; a slug: link to that event */
+  eventSlug?: string | null;
 }
 
 const RESULT_FIELDS = {
@@ -58,7 +64,7 @@ const RESULT_FIELDS = {
   source: oneOf(["HENDONMOB", "MANUAL"] as const),
   position: "int",
   prize: "number",
-  currency: "string",
+  currency: "currency",
   date: "date",
   tournamentName: "string",
   online: "bool",
@@ -71,29 +77,48 @@ export function parseResults(raw: unknown): { results: ResultInput[] } | { error
   if (!Array.isArray(raw)) return { error: "results must be an array" };
   const results: ResultInput[] = [];
   for (let i = 0; i < raw.length; i++) {
-    const r = parseFields((raw[i] ?? {}) as Record<string, unknown>, RESULT_FIELDS);
+    const r = parseFields((raw[i] ?? {}) as Record<string, unknown>, RESULT_FIELDS, ["online"]);
     if ("error" in r) return { error: `results[${i}].${r.error}` };
     const d = r.data as Partial<ResultInput>;
     if (!d.tournamentName) return { error: `results[${i}].tournamentName is required` };
     results.push({
+      ...d,
       externalId: d.externalId ?? null,
       source: d.source ?? (d.externalId ? "HENDONMOB" : "MANUAL"),
-      position: d.position ?? null,
-      prize: d.prize ?? null,
-      currency: d.currency ?? "USD",
-      date: d.date ?? null,
       tournamentName: d.tournamentName,
-      online: d.online ?? false,
-      seriesName: d.seriesName ?? null,
-      country: d.country ?? null,
-      eventSlug: d.eventSlug ?? null,
     });
   }
   return { results };
 }
 
+/**
+ * Columns to write for one result. `existing` null = a new row: currency defaults to USD, online to false,
+ * eventId is resolved (null when no eventSlug). An update writes only what was sent: eventId only when eventSlug
+ * was sent, prizeUsd only when prize or currency was sent (the other one taken from the stored row).
+ * `eventIds` maps slug → id; the caller rejects unknown slugs before this.
+ */
+export function resultWriteData(
+  r: ResultInput,
+  existing: { prize: number | null; currency: string | null } | null,
+  eventIds: Map<string, string>,
+): Record<string, unknown> {
+  const { eventSlug, ...rest } = r;
+  const data: Record<string, unknown> = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined));
+  if (!existing) {
+    if (r.currency === undefined) data.currency = "USD";
+    if (r.online === undefined) data.online = false;
+  }
+  if (!existing || eventSlug !== undefined) data.eventId = eventSlug ? eventIds.get(eventSlug) ?? null : null;
+  if (!existing || r.prize !== undefined || r.currency !== undefined) {
+    const prize = r.prize !== undefined ? r.prize : existing?.prize ?? null;
+    const currency = r.currency !== undefined ? r.currency : existing ? existing.currency : "USD";
+    data.prizeUsd = toUsd(prize, currency);
+  }
+  return data;
+}
+
 /** Identity of a result without externalId: same day + place + prize (rounded) + online flag. Names vary between sources. */
-export function manualResultKey(r: { date: Date | null; position: number | null; prize: number | null; online: boolean }): string {
+export function manualResultKey(r: { date?: Date | null; position?: number | null; prize?: number | null; online?: boolean }): string {
   const day = r.date ? r.date.toISOString().slice(0, 10) : "";
   const prize = r.prize == null ? "" : Math.round(r.prize);
   return `${day}|${r.position ?? ""}|${prize}|${r.online ? "online" : "live"}`;

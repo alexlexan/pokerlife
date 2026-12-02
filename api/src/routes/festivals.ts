@@ -4,7 +4,8 @@ import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
 import { EventStatus, Prisma } from "../generated/prisma/client";
 import { postSummarySelect, toPostSummary } from "../lib/postDto";
-import { festivalTotals, pickFields } from "../lib/aggregates";
+import { festivalTotals } from "../lib/aggregates";
+import { parseFields } from "../lib/fields";
 import { oneOf, parseCursor, parseLimit } from "../lib/paging";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
 import { sendError } from "../lib/httpError";
@@ -15,7 +16,7 @@ const router = Router();
 const FESTIVAL_MANUAL_FIELDS = {
   coverUrl: "string",
   guarantee: "number",
-  guaranteeCurrency: "string",
+  guaranteeCurrency: "currency",
   playersLeft: "int",
 } as const;
 
@@ -178,7 +179,7 @@ router.get("/:slug/events/:eventSlug/results", asyncHandler(async (req, res) => 
 
 // PATCH /festivals/:slug — manual design fields (internal)
 router.patch("/:slug", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
-  const picked = pickFields(req.body ?? {}, FESTIVAL_MANUAL_FIELDS);
+  const picked = parseFields(req.body ?? {}, FESTIVAL_MANUAL_FIELDS);
   if ("error" in picked) {
     sendError(res, 400, "invalid_body", picked.error);
     return;
@@ -189,7 +190,7 @@ router.patch("/:slug", requireSyncSecret, asyncHandler(async (req: Request, res:
     sendError(res, 404, "not_found", "Festival not found");
     return;
   }
-  const festival = await prisma.festival.update({ where: { slug }, data: picked.data });
+  const festival = await prisma.festival.update({ where: { slug }, data: picked.data as Prisma.FestivalUpdateInput });
   res.json(festival);
 }));
 

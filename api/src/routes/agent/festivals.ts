@@ -15,13 +15,13 @@ const FESTIVAL_NN = ["nameEn", "liveCoverage", "status"];
 const FESTIVAL_FIELDS = {
   nameEn: "string", nameRu: "string", series: "string", location: "string", country: "string",
   startDate: "date", endDate: "date", status: STATUS, coverUrl: "mediaUrl", guarantee: "number",
-  guaranteeCurrency: "string", playersLeft: "int", sourceUrl: "string", hendonmobId: "string",
+  guaranteeCurrency: "currency", playersLeft: "int", sourceUrl: "string", hendonmobId: "string",
   venue: "string", timezone: "string", tier: oneOf(["WHITELIST", "THRESHOLD", "CIS"] as const), liveCoverage: "bool",
 } as const;
 
 const EVENT_FIELDS = {
   externalId: "string", nameEn: "string", nameRu: "string", startDate: "date", endDate: "date",
-  buyIn: "number", currency: "string", status: STATUS, prizePool: "number", entries: "int",
+  buyIn: "number", currency: "currency", status: STATUS, prizePool: "number", entries: "int",
   gameType: "string", guarantee: "number", flight: "string", reEntry: "bool",
 } as const;
 

@@ -36,6 +36,11 @@ const PER_USD: Record<string, number> = {
   DKK: 6.45,
 };
 
+/** Is `code` (already upper case) in the FX table? Writes accept only these, so every stored prize converts. */
+export function isKnownCurrency(code: string): boolean {
+  return Object.prototype.hasOwnProperty.call(PER_USD, code);
+}
+
 /** Amount in whole USD; `null` currency means USD (legacy rows). Unknown currency or no amount → null, never a guess. */
 export function toUsd(amount: number | null | undefined, currency: string | null | undefined): number | null {
   if (amount == null || !Number.isFinite(amount)) return null;

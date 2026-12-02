@@ -15,3 +15,14 @@ describe("toUsd", () => {
     expect(toUsd(null, "USD")).toBeNull();
   });
 });
+
+import { isKnownCurrency } from "./fx";
+describe("isKnownCurrency", () => {
+  it("knows the FX table codes only (upper case)", () => {
+    expect(isKnownCurrency("USD")).toBe(true);
+    expect(isKnownCurrency("EUR")).toBe(true);
+    expect(isKnownCurrency("XYZ")).toBe(false);
+    expect(isKnownCurrency("eur")).toBe(false);
+    expect(isKnownCurrency("toString")).toBe(false);
+  });
+});

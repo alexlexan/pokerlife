@@ -62,3 +62,21 @@ describe("parseFields", () => {
     expect(parseFields({ k: 2147483647 }, spec)).toEqual({ data: { k: 2147483647 } });
   });
 });
+
+describe("currency kind", () => {
+  const cur = { c: "currency" } as const;
+  it("trims and uppercases a known ISO code", () => {
+    expect(parseFields({ c: " eur " }, cur)).toEqual({ data: { c: "EUR" } });
+    expect(parseFields({ c: "USD" }, cur)).toEqual({ data: { c: "USD" } });
+  });
+  it("passes null through (clears)", () => {
+    expect(parseFields({ c: null }, cur)).toEqual({ data: { c: null } });
+  });
+  it.each([["$"], ["EURO"], ["E1R"], ["XYZ"], [""], [5]])("rejects %j", (v) => {
+    const r = parseFields({ c: v }, cur);
+    expect(r).toEqual({ error: expect.stringMatching(/^c must be a 3-letter ISO currency code/) });
+  });
+  it("names the unknown code", () => {
+    expect(parseFields({ c: "xyz" }, cur)).toEqual({ error: expect.stringContaining("XYZ") });
+  });
+});

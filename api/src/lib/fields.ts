@@ -1,9 +1,13 @@
 // api/src/lib/fields.ts
 import { mediaUrlError } from "./mediaHosts";
+import { isKnownCurrency } from "./fx";
 
 export type EnumKind = { enum: readonly string[] };
-/** "mediaUrl": a string that must be an https URL on our media CDN (see mediaHosts.ts). */
-export type Kind = "string" | "number" | "int" | "bool" | "date" | "strings" | "mediaUrl" | EnumKind;
+/**
+ * "mediaUrl": a string that must be an https URL on our media CDN (see mediaHosts.ts).
+ * "currency": an ISO 4217 code from the FX table (lib/fx.ts), trimmed and upper-cased ("eur " → "EUR").
+ */
+export type Kind = "string" | "number" | "int" | "bool" | "date" | "strings" | "mediaUrl" | "currency" | EnumKind;
 
 // A date, or a date-time WITH a zone: a bare "2026-12-03T12:00" would be read in the server's own timezone.
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:?\d{2}))?$/;
@@ -47,6 +51,17 @@ export function parseFields(
         const err = mediaUrlError(key, value);
         if (err) return { error: err };
         data[key] = value;
+        break;
+      }
+      case "currency": {
+        const code = typeof value === "string" ? value.trim().toUpperCase() : null;
+        if (code === null || !/^[A-Z]{3}$/.test(code)) {
+          return { error: `${key} must be a 3-letter ISO currency code like "USD" or "EUR", got ${JSON.stringify(value)}` };
+        }
+        if (!isKnownCurrency(code)) {
+          return { error: `${key} must be a 3-letter ISO currency code with a known FX rate (lib/fx.ts); ${code} is not in the table` };
+        }
+        data[key] = code;
         break;
       }
       case "number":

@@ -3,11 +3,21 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
 import { sendError } from "../lib/httpError";
+import { parserConfigKeyAllowed } from "../lib/stateKeys";
 
 const router = Router();
 
+/** Only the parser's own keys (tg_session, tg_poll_state, tg:<channel>); newsroom state lives behind /agent/state. */
+function parserKeyGuard(req: Request, res: Response, next: () => void) {
+  if (parserConfigKeyAllowed(req.params.key as string)) {
+    next();
+    return;
+  }
+  sendError(res, 403, "forbidden", "/config holds only the parser's keys (tg_session, tg_poll_state, tg:*)");
+}
+
 // GET /config/:key
-router.get("/:key", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
+router.get("/:key", requireSyncSecret, parserKeyGuard, asyncHandler(async (req: Request, res: Response) => {
   const record = await prisma.config.findUnique({
     where: { key: req.params.key as string },
   });
@@ -19,7 +29,7 @@ router.get("/:key", requireSyncSecret, asyncHandler(async (req: Request, res: Re
 }));
 
 // PUT /config/:key   body: { value: string }
-router.put("/:key", requireSyncSecret, asyncHandler(async (req: Request, res: Response) => {
+router.put("/:key", requireSyncSecret, parserKeyGuard, asyncHandler(async (req: Request, res: Response) => {
   const { value } = req.body as { value: string };
   if (typeof value !== "string") {
     sendError(res, 400, "invalid_body", "value must be a string");
