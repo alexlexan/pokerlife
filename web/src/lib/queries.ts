@@ -1,6 +1,7 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { apiFetch, apiFetchWithError } from "@/lib/api";
-import type { EventStatus, Festival, FestivalResult, MonthPlayer, Player, PlayerResult, Post, PostLikes, PostSummary, Story, Stream } from "@/types/api";
+import type { EventStatus, Festival, FestivalResult, MonthPlayer, Player, PlayerFollowers, PlayerResult, Post, PostStats, PostSummary, Story, Stream } from "@/types/api";
+import { createStatsBatcher, followersKey, postStatsKey } from "@/lib/engagement";
 
 /**
  * Query definitions shared by the client hooks and the server prefetch in pages.
@@ -108,25 +109,16 @@ export interface PostsFilters {
 // 18 = full rows in the 2- and 3-column grids; small enough for a fast first HTML.
 const POSTS_PAGE = 18;
 
-/** Which of these posts the viewer liked (GET /posts/likes, auth). */
-async function likedIds(ids: string[], token: string): Promise<Set<string>> {
-  if (!ids.length) return new Set();
-  const { liked } = await apiFetch<PostLikes>(`/posts/likes?ids=${ids.map(encodeURIComponent).join(",")}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  return new Set(liked);
-}
-
 /**
- * Feed pages: summaries in the page language. The list itself goes without a token (the same for everyone,
- * cacheable) except for "following", which the API resolves per user; a signed-in viewer's `likedByMe`
- * is merged in from GET /posts/likes for the page. The key carries the auth state, so a guest page (what the
- * server renders) is never reused for a user. Everything that patches the feed matches the `["posts"]` prefix.
+ * Feed pages: summaries in the page language, the same for everyone (cacheable) — so the key does not carry the
+ * auth state and the server-rendered guest page is reused when the session appears (no second request).
+ * Only "following" is per user: it needs the token and waits for it. Counters and the viewer's like are read
+ * live per post (postStatsQuery). Everything that patches the feed matches the `["posts"]` prefix.
  */
 export const postsQuery = (filters: PostsFilters, locale: string, token: string | undefined, init?: RequestInit) =>
   infiniteQueryOptions({
-    queryKey: ["posts", filters, locale, token ? "user" : "guest"],
-    queryFn: async ({ pageParam }) => {
+    queryKey: ["posts", filters, locale],
+    queryFn: ({ pageParam }) => {
       const params = new URLSearchParams({ limit: String(POSTS_PAGE), lang: locale === "en" ? "en" : "ru" });
       if (filters.category) params.set("category", filters.category);
       if (filters.playerId) params.set("playerId", filters.playerId);
@@ -134,15 +126,37 @@ export const postsQuery = (filters: PostsFilters, locale: string, token: string 
       if (pageParam) params.set("cursor", pageParam);
       const headers: Record<string, string> = {};
       if (token && filters.favorites) headers["Authorization"] = `Bearer ${token}`;
-      const page = await apiFetch<PostSummary[]>(`/posts?${params}`, { ...init, headers });
-      if (!token) return page;
-      // Likes are a decoration: an expired token must not take the feed down with it.
-      const liked = await likedIds(page.map((p) => p.id), token).catch(() => new Set<string>());
-      return page.map((p) => ({ ...p, likedByMe: liked.has(p.id) }));
+      return apiFetch<PostSummary[]>(`/posts?${params}`, { ...init, headers });
     },
+    enabled: !filters.favorites || Boolean(token),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => (lastPage.length === POSTS_PAGE ? lastPage[lastPage.length - 1].id : undefined),
     staleTime: 2 * 60 * 1000,
+  });
+
+/** Every card's stats lookup in one tick → one GET /posts/stats (never cached: `no-store`). */
+const loadStats = createStatsBatcher(async (ids, token) => {
+  const { stats } = await apiFetchWithError<PostStats>(`/posts/stats?ids=${ids.map(encodeURIComponent).join(",")}`, token, {
+    cache: "no-store",
+  });
+  return stats;
+});
+
+/** Live likes/comments of one post + the viewer's like (batched with every other post on screen). */
+export const postStatsQuery = (postId: string, token: string | undefined) =>
+  queryOptions({
+    queryKey: postStatsKey(postId, Boolean(token)),
+    queryFn: () => loadStats(postId, token),
+    staleTime: 15 * 1000,
+  });
+
+/** A player's live followers count (the profile itself is cached for minutes). */
+export const playerFollowersQuery = (playerId: string, slug: string) =>
+  queryOptions({
+    queryKey: followersKey(playerId),
+    queryFn: () =>
+      apiFetchWithError<PlayerFollowers>(`/players/${encodeURIComponent(slug)}/followers`, undefined, { cache: "no-store" }),
+    staleTime: 15 * 1000,
   });
 
 /**

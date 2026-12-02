@@ -34,7 +34,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     qc.prefetchQuery(storiesQuery({}, revalidate(60))),
     qc.prefetchQuery(streamsQuery(revalidate(60))),
     qc.prefetchQuery(monthPlayersQuery(revalidate(300))),
-    // The guest feed: what PostsFeed asks for on first render (no category, not "following", no session yet).
+    // The feed as PostsFeed asks for it on first render (no category, not "following"; the key ignores the session).
     qc.prefetchInfiniteQuery(postsQuery({ category: undefined, favorites: false }, locale, undefined, revalidate(60))),
   ]);
 

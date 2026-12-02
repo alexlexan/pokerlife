@@ -3,6 +3,7 @@
 import { useSession, signIn } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
+import { isPendingSubscription } from "@/lib/engagement";
 import { cn } from "@/lib/utils";
 import { pill } from "@/components/ui/pill";
 
@@ -28,6 +29,7 @@ export function SubscribeButton({
       signIn("google");
       return;
     }
+    if (sub && isPendingSubscription(sub)) return;
     if (sub) unsubscribe.mutate(sub.id);
     else subscribe.mutate({ playerId });
   };

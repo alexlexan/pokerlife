@@ -2,12 +2,14 @@
 
 import { RemoteImage } from "@/components/ui/remote-image";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
 import type { PlayerDetail } from "@/types/api";
 import { LiveBadge } from "@/components/ui/live-badge";
 import { segmentedRing } from "@/components/stories/story-group-bubble";
 import { localName, playerChannelUrl, slugGradient, streamUrl } from "@/lib/derive";
 import { formatMoney, formatNumber } from "@/lib/format";
+import { playerFollowersQuery } from "@/lib/queries";
 import { SubscribeButton } from "./subscribe-button";
 import { pill } from "@/components/ui/pill";
 
@@ -31,6 +33,9 @@ export function ProfileHeader({
   const locale = useLocale();
   const format = useFormatter();
   const name = localName(player, locale);
+  // The profile is a cached page: the followers count is re-read live (and moves ±1 on subscribe at once).
+  const { data: followers } = useQuery(playerFollowersQuery(player.id, player.slug));
+  const followersCount = followers?.followersCount ?? player.followersCount ?? 0;
   const bio = (locale === "ru" && player.bioRu) || player.bio;
   const live = player.streams.find((s) => s.isLive);
   const place = [player.country, player.city].filter(Boolean).join(" · ");
@@ -47,7 +52,7 @@ export function ProfileHeader({
 
   const stats: [string, string, boolean][] = [
     [String(player.postsCount ?? player.posts.length), t("postsShort"), false],
-    [formatNumber(format, player.followersCount ?? 0, { notation: "compact" }), t("followersShort"), false],
+    [formatNumber(format, followersCount, { notation: "compact" }), t("followersShort"), false],
     [player.totalLive != null ? formatMoney(player.totalLive, "USD", locale, true) : "—", t("earningsShort"), true],
   ];
 

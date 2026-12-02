@@ -1,9 +1,10 @@
 "use client";
 
-import { useInfiniteQuery, useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { apiFetchWithError } from "@/lib/api";
-import type { Comment, CommentDeleted, CommentReported, CommentsPage, Post, PostSummary } from "@/types/api";
+import { bumpComments } from "@/lib/engagement";
+import type { Comment, CommentDeleted, CommentReported, CommentsPage } from "@/types/api";
 
 const PAGE_SIZE = 30;
 
@@ -11,17 +12,6 @@ const PAGE_SIZE = 30;
 export function useAccessToken(): string | undefined {
   const { data: session } = useSession();
   return (session as (typeof session & { accessToken?: string }) | null)?.accessToken;
-}
-
-/** Shift `commentsCount` of a post in every cached feed page and full-post cache. */
-function bumpCommentsCount(queryClient: QueryClient, postId: string, delta: number) {
-  const bump = <T extends { id: string; commentsCount?: number }>(p: T): T =>
-    p.id === postId ? { ...p, commentsCount: Math.max(0, (p.commentsCount ?? 0) + delta) } : p;
-  queryClient.setQueriesData<{ pages: PostSummary[][]; pageParams: unknown[] }>({ queryKey: ["posts"] }, (old) => {
-    if (!old?.pages) return old;
-    return { ...old, pages: old.pages.map((page) => (Array.isArray(page) ? page.map(bump) : page)) };
-  });
-  queryClient.setQueriesData<Post>({ queryKey: ["post"] }, (old) => (old?.id ? bump(old) : old));
 }
 
 /** Comments of a post, oldest first, paged by cursor. */
@@ -53,10 +43,10 @@ export function useAddComment(postId: string) {
         body: JSON.stringify({ text }),
       });
     },
-    onSuccess: () => {
-      bumpCommentsCount(queryClient, postId, 1);
-      return queryClient.invalidateQueries({ queryKey: ["comments", postId] });
-    },
+    // The counters move at once (card, modal, page); a rejected comment takes the +1 back.
+    onMutate: () => bumpComments(queryClient, postId, 1),
+    onError: () => bumpComments(queryClient, postId, -1),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["comments", postId] }),
   });
 }
 
@@ -86,12 +76,12 @@ export function useDeleteComment(postId: string) {
             })),
           },
       );
-      bumpCommentsCount(queryClient, postId, -1);
+      bumpComments(queryClient, postId, -1);
       return { previous };
     },
     onError: (_err, _id, context) => {
       for (const [key, data] of context?.previous ?? []) queryClient.setQueryData(key, data);
-      bumpCommentsCount(queryClient, postId, 1);
+      bumpComments(queryClient, postId, 1);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["comments", postId] }),
   });

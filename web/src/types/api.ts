@@ -19,12 +19,13 @@ export type {
   MonthPlayer,
   Player,
   PlayerDetail,
+  PlayerFollowers,
   PlayerPost,
   PlayerResult,
   PlayerStream,
   PostAuthor,
   PostCategory,
-  PostLikes,
+  PostStats,
   PostMediaSource,
   PostOrigin,
   Stream,
@@ -39,7 +40,7 @@ import type * as C from "./contracts";
 
 /**
  * Post as listed (GET /posts, festival news, player grid). `likedByMe` is not in the response (lists are the same
- * for everyone and cacheable): the client merges it in from GET /posts/likes.
+ * for everyone and cacheable): the client reads it and live counters from GET /posts/stats (lib/engagement.ts).
  */
 export type PostSummary = C.PostSummary & { likedByMe?: boolean };
 

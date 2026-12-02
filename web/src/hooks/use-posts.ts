@@ -5,16 +5,10 @@ import { useSession } from "next-auth/react";
 import { useLocale } from "next-intl";
 import { postsQuery, type PostsFilters } from "@/lib/queries";
 
+/** Feed pages; the key ignores the session (see postsQuery), so a session appearing does not refetch the feed. */
 export function usePosts(filters: PostsFilters = {}) {
   const { data: session } = useSession();
   const token = (session as { accessToken?: string } | null)?.accessToken;
   const locale = useLocale();
-
-  return useInfiniteQuery({
-    ...postsQuery(filters, locale, token),
-    // Guest → user (session resolves after the SSR feed hydrates): keep showing the guest page
-    // while the personalised one loads. A filter change still shows the skeleton.
-    placeholderData: (previous, previousQuery) =>
-      previousQuery && JSON.stringify(previousQuery.queryKey[1]) === JSON.stringify(filters) ? previous : undefined,
-  });
+  return useInfiniteQuery(postsQuery(filters, locale, token));
 }

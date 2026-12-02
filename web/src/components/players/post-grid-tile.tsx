@@ -7,6 +7,7 @@ import type { PlayerPost } from "@/types/api";
 import { postHeadline, slugGradient } from "@/lib/derive";
 import { isVideoUrl } from "@/components/feed/use-post-actions";
 import { usePrefetchPost } from "@/hooks/use-post-detail";
+import { usePostStats } from "@/hooks/use-post-stats";
 import { Link } from "@/i18n/navigation";
 import { postHref } from "@/components/feed/use-open-post";
 import { FOCUS_RING_INSET } from "@/lib/ui";
@@ -24,6 +25,7 @@ export function PostGridTile({ post, onOpen }: { post: PlayerPost; onOpen: () =>
   const video = media ? isVideoUrl(media) : false;
   const poster = post.mediaUrls.find((u) => !isVideoUrl(u));
   const prefetch = usePrefetchPost();
+  const { likeCount } = usePostStats(post);
 
   return (
     <Link
@@ -65,7 +67,7 @@ export function PostGridTile({ post, onOpen }: { post: PlayerPost; onOpen: () =>
 
       <span className="absolute inset-0 flex items-center justify-center gap-1.5 bg-[rgb(10_9_16/0.45)] text-15 font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
         <Heart className="size-[18px] fill-white" />
-        {post.likeCount}
+        {likeCount}
       </span>
     </Link>
   );

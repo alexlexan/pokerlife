@@ -1,57 +1,37 @@
 "use client";
 
-import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { authApiFetch } from "@/lib/api";
-import type { LikeToggle, Post, PostSummary } from "@/types/api";
+import { nextLike, restore, setLikeState, snapshotEngagement, type Counters } from "@/lib/engagement";
+import type { LikeToggle } from "@/types/api";
 
-type Feed = { pages: PostSummary[][]; pageParams: unknown[] };
-type LikeState = LikeToggle;
-type Patch = (p: { likedByMe?: boolean; likeCount: number }) => LikeState;
-
-/** Apply `patch` to the post in every feed page (["posts"]) and every full-post cache (["post"]). */
-function patchPost(queryClient: QueryClient, postId: string, patch: Patch) {
-  const apply = <T extends { id: string; likedByMe?: boolean; likeCount: number }>(p: T): T => {
-    if (p.id !== postId) return p;
-    const { liked, likeCount } = patch(p);
-    return { ...p, likedByMe: liked, likeCount };
-  };
-  queryClient.setQueriesData<Feed>({ queryKey: ["posts"] }, (old) =>
-    old?.pages ? { ...old, pages: old.pages.map((page) => (Array.isArray(page) ? page.map(apply) : page)) } : old,
-  );
-  queryClient.setQueriesData<Post>({ queryKey: ["post"] }, (old) => (old?.id ? apply(old) : old));
-}
-
+/**
+ * Toggle a like. `mutate(current)` takes what the viewer sees (usePostStats), so the optimistic state is the
+ * same absolute one in the card, the modal and the post page; the server's answer replaces it, a failure rolls back.
+ */
 export function useLike(postId: string) {
   const { data: session } = useSession();
   const token = (session as { accessToken?: string } | null)?.accessToken;
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<LikeToggle, Error, Pick<Counters, "likedByMe" | "likeCount">, { previous: ReturnType<typeof snapshotEngagement> }>({
     mutationFn: () => {
       if (!token) throw new Error("Not authenticated");
-      return authApiFetch<LikeState>(`/posts/${postId}/like`, token, { method: "POST" });
+      return authApiFetch<LikeToggle>(`/posts/${postId}/like`, token, { method: "POST" });
     },
-    onMutate: async () => {
+    onMutate: async (current) => {
       await Promise.all([
+        queryClient.cancelQueries({ queryKey: ["post-stats", postId] }),
         queryClient.cancelQueries({ queryKey: ["posts"] }),
         queryClient.cancelQueries({ queryKey: ["post"] }),
       ]);
-      const previous = [
-        ...queryClient.getQueriesData({ queryKey: ["posts"] }),
-        ...queryClient.getQueriesData({ queryKey: ["post"] }),
-      ];
-      // Optimistic toggle everywhere the post is cached
-      patchPost(queryClient, postId, (p) => ({
-        liked: !p.likedByMe,
-        likeCount: Math.max(0, p.likeCount + (p.likedByMe ? -1 : 1)),
-      }));
+      const previous = snapshotEngagement(queryClient);
+      setLikeState(queryClient, postId, nextLike(current));
       return { previous };
     },
     // The server's answer is the truth (another tab may have toggled too)
-    onSuccess: (r) => patchPost(queryClient, postId, () => r),
-    onError: (_err, _vars, context) => {
-      for (const [key, data] of context?.previous ?? []) queryClient.setQueryData(key, data);
-    },
+    onSuccess: (r) => setLikeState(queryClient, postId, r),
+    onError: (_err, _vars, context) => restore(queryClient, context?.previous),
   });
 }

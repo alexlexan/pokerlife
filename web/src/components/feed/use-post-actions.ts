@@ -4,12 +4,14 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useSession, signIn } from "next-auth/react";
 import type { AnyPost } from "@/types/api";
 import { useLike } from "@/hooks/use-like";
+import { usePostStats } from "@/hooks/use-post-stats";
+import { isPendingSubscription } from "@/lib/engagement";
 import { useNow } from "@/hooks/use-now";
 import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
 import { isVideoUrl, postSourceName, postHeadline, postText } from "@/lib/derive";
 import { formatRelative } from "@/lib/format";
 
-/** Everything a feed card needs: source, texts, category, like/subscribe handlers. */
+/** Everything a feed card needs: source, texts, category, live counters, like/subscribe handlers. */
 export function usePostActions(post: AnyPost) {
   const t = useTranslations("feed");
   const locale = useLocale();
@@ -17,6 +19,7 @@ export function usePostActions(post: AnyPost) {
   const now = useNow();
   const { data: session } = useSession();
   const like = useLike(post.id);
+  const stats = usePostStats(post);
   const { data: subscriptions } = useSubscriptions();
   const { subscribe, unsubscribe } = useToggleSubscription();
 
@@ -51,15 +54,20 @@ export function usePostActions(post: AnyPost) {
     /** First still image of the post: the poster of a video preview, so the video itself loads only on play. */
     poster: post.mediaUrls.find((u) => !isVideoUrl(u)),
     category: t(`categories.${post.category}` as "categories.EVENTS"),
-    time: now === null ? "" : formatRelative(format, post.createdAt, now),
+    time: now === null ? "" : formatRelative(format, post.createdAt, now, t("justNow")),
     canSubscribe: Boolean(playerId || mediaId),
     subscribed: Boolean(sub),
     toggleSub: withAuth(() => {
+      if (sub && isPendingSubscription(sub)) return;
       if (sub) unsubscribe.mutate(sub.id);
       else if (playerId) subscribe.mutate({ playerId });
       else if (mediaId) subscribe.mutate({ mediaSourceId: mediaId });
     }),
-    toggleLike: withAuth(() => like.mutate()),
+    /** Live (GET /posts/stats) once loaded, else the post's own numbers; mutations patch them everywhere. */
+    likeCount: stats.likeCount,
+    commentsCount: stats.commentsCount,
+    liked: stats.likedByMe,
+    toggleLike: withAuth(() => like.mutate(stats)),
   };
 }
 

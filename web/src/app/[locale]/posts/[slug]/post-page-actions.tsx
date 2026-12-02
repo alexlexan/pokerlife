@@ -2,11 +2,9 @@
 
 import { useRef } from "react";
 import { useTranslations } from "next-intl";
-import { useQuery } from "@tanstack/react-query";
 import { Heart, MessageCircle } from "lucide-react";
 import type { Post } from "@/types/api";
-import { useAccessToken, useComments } from "@/hooks/use-comments";
-import { postDetailQuery } from "@/lib/queries";
+import { useComments } from "@/hooks/use-comments";
 import { cn } from "@/lib/utils";
 import { usePostActions } from "@/components/feed/use-post-actions";
 import { CommentInput, type CommentInputHandle } from "@/components/feed/comments/comment-input";
@@ -32,19 +30,15 @@ export function PostSubscribe({ post }: { post: Post }) {
 }
 
 /**
- * Likes and comments under the post. `post` comes from the server without auth, so likedByMe is
- * re-read once the viewer's token is known; likes patch that cached copy (see useLike).
+ * Likes and comments under the post. `post` comes from the cached server page (ISR), so the counters and the
+ * viewer's like are read live after hydration (usePostStats via usePostActions).
  */
-export function PostEngagement({ post: initial }: { post: Post }) {
-  const token = useAccessToken();
-  const { data: fresh } = useQuery({ ...postDetailQuery(initial.slug, token), enabled: Boolean(token) });
-  const post: Post = fresh ?? initial;
-
+export function PostEngagement({ post }: { post: Post }) {
   const a = usePostActions(post);
   const t = useTranslations("comments");
   const comments = useComments(post.id);
   const input = useRef<CommentInputHandle>(null);
-  const total = comments.data?.pages[0]?.total ?? post.commentsCount ?? 0;
+  const total = comments.data?.pages[0]?.total ?? a.commentsCount;
 
   return (
     <>
@@ -54,16 +48,16 @@ export function PostEngagement({ post: initial }: { post: Post }) {
             type="button"
             onClick={a.toggleLike}
             aria-label={a.t("like")}
-            aria-pressed={post.likedByMe}
+            aria-pressed={a.liked}
             className="cursor-pointer transition-transform active:scale-90"
           >
-            <Heart className={cn("size-6", post.likedByMe && "fill-brand text-brand")} />
+            <Heart className={cn("size-6", a.liked && "fill-brand text-brand")} />
           </button>
           <button type="button" onClick={() => input.current?.focus()} aria-label={t("comment")} className="cursor-pointer">
             <MessageCircle className="size-6 -scale-x-100" />
           </button>
         </div>
-        <p className="num mt-2 text-sm font-semibold">{t("likes", { count: post.likeCount })}</p>
+        <p className="num mt-2 text-sm font-semibold">{t("likes", { count: a.likeCount })}</p>
       </div>
 
       <section className="mt-3 border-t border-ink/9 px-4 py-5 md:px-6">

@@ -143,7 +143,7 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
   const [expanded, setExpanded] = useState(false);
   const [showComments, setShowComments] = useState(false);
 
-  const total = comments.data?.pages[0]?.total ?? post.commentsCount ?? 0;
+  const total = comments.data?.pages[0]?.total ?? a.commentsCount;
   const body = a.body;
   const hasMedia = post.mediaUrls.length > 0;
   const date = formatDate(format, post.createdAt, { day: "numeric", month: "long" });
@@ -193,16 +193,16 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
           type="button"
           onClick={a.toggleLike}
           aria-label={a.t("like")}
-          aria-pressed={post.likedByMe}
+          aria-pressed={a.liked}
           className="cursor-pointer transition-transform active:scale-90"
         >
-          <Heart className={cn("size-6", post.likedByMe && "fill-brand text-brand")} />
+          <Heart className={cn("size-6", a.liked && "fill-brand text-brand")} />
         </button>
         <button type="button" onClick={focusInput} aria-label={t("comment")} className="cursor-pointer">
           <MessageCircle className="size-6 -scale-x-100" />
         </button>
       </div>
-      <p className="num mt-2 text-sm font-semibold">{t("likes", { count: post.likeCount })}</p>
+      <p className="num mt-2 text-sm font-semibold">{t("likes", { count: a.likeCount })}</p>
     </div>
   );
 

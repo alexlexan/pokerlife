@@ -99,18 +99,16 @@ export function PostCard({ post, onExpand, eager }: { post: PostSummary; onExpan
             type="button"
             onClick={a.toggleLike}
             aria-label={a.t("like")}
-            aria-pressed={post.likedByMe}
+            aria-pressed={a.liked}
             className="flex cursor-pointer items-center gap-1.5 transition-colors hover:text-brand"
           >
-            <Heart className={cn("size-4", post.likedByMe && "fill-brand text-brand")} />
-            {post.likeCount > 0 && post.likeCount}
+            <Heart className={cn("size-4", a.liked && "fill-brand text-brand")} />
+            {a.likeCount > 0 && a.likeCount}
           </button>
-          {post.commentsCount != null && (
-            <span className="flex items-center gap-1.5">
-              <MessageCircle className="size-4" />
-              {post.commentsCount}
-            </span>
-          )}
+          <span className="flex items-center gap-1.5">
+            <MessageCircle className="size-4" />
+            {a.commentsCount}
+          </span>
           <span className="ml-auto font-semibold text-brand">
             <PostLink slug={post.slug}>{a.t("read")}</PostLink>
           </span>
