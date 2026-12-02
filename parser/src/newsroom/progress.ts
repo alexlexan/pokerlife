@@ -3,8 +3,11 @@
 
 export const PROGRESS_KEY = "newsroom:run-progress";
 
-/** idle: the orchestrator reached the end of a full run (`heartbeat --status idle`) — makes 0 writes / 0 errors green. */
-export interface RunProgress { startedAt: string; writes: number; errors: number; idle?: boolean }
+/**
+ * done: the orchestrator reached the end of a full run (`heartbeat --status done`, its last command). Without it the
+ * run stopped halfway (fail:incomplete) however much it wrote. Older counters carry the same marker as `idle`.
+ */
+export interface RunProgress { startedAt: string; writes: number; errors: number; done?: boolean }
 
 export interface ProgressDeps {
   getState: (key: string) => Promise<string | null>;
@@ -25,7 +28,7 @@ export function parseProgress(raw: string | null): RunProgress | null {
   try {
     const v = JSON.parse(raw);
     if (v && typeof v === "object" && typeof v.startedAt === "string" && Number.isInteger(v.writes) && Number.isInteger(v.errors)) {
-      return { startedAt: v.startedAt, writes: v.writes, errors: v.errors, ...(v.idle === true ? { idle: true } : {}) };
+      return { startedAt: v.startedAt, writes: v.writes, errors: v.errors, ...(v.done === true || v.idle === true ? { done: true } : {}) };
     }
   } catch { /* garbage */ }
   return null;
@@ -57,24 +60,28 @@ export function startedSince(raw: string | null, since: number): boolean {
 
 /**
  * The orchestrator's "reached the end" marker. Only marks the existing counter — never creates one, so a run whose
- * start was never recorded cannot turn green by marking idle.
+ * start was never recorded cannot turn green by marking done.
  */
-export async function markIdle(d: ProgressDeps): Promise<RunProgress> {
+export async function markDone(d: ProgressDeps): Promise<RunProgress> {
   const p = parseProgress(await d.getState(PROGRESS_KEY));
-  if (!p) throw new Error("no run progress to mark idle (heartbeat --status start was not recorded)");
-  p.idle = true;
+  if (!p) throw new Error("no run progress to mark done (heartbeat --status start was not recorded)");
+  p.done = true;
   await d.putState(PROGRESS_KEY, JSON.stringify(p));
   return p;
 }
 
+export type RunStatus = "ok" | "fail:nowork" | "fail:incomplete";
+
 /**
- * Only progress of THIS run counts (started at/after `since`, the run's start epoch recorded by ops/run-newsroom.sh).
- * ok when the run wrote something, or wrote nothing but failed nothing and reached the end (idle marker);
- * fail:nowork otherwise — including a run where nothing reached the CLI at all, or the progress is unknown/stale.
+ * Only progress of THIS run counts (started at/after `since`, the run's start epoch recorded by ops/run-newsroom.sh):
+ * - unknown/stale progress (this run's start was never recorded) → fail:nowork;
+ * - no done marker → fail:incomplete: the orchestrator never reached its last command (e.g. `claude -p` exited while
+ *   subagents were still running), whatever the earlier stages wrote;
+ * - done → ok if the run wrote something, or wrote nothing and failed nothing; else fail:nowork.
  */
-export function statusFromRun(raw: string | null, since: number): "ok" | "fail:nowork" {
+export function statusFromRun(raw: string | null, since: number): RunStatus {
   if (!startedSince(raw, since)) return "fail:nowork";
   const p = parseProgress(raw)!;
-  if (p.writes > 0) return "ok";
-  return p.errors === 0 && p.idle === true ? "ok" : "fail:nowork";
+  if (p.done !== true) return "fail:incomplete";
+  return p.writes > 0 || p.errors === 0 ? "ok" : "fail:nowork";
 }

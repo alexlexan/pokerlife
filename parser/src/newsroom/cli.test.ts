@@ -92,15 +92,15 @@ describe("cli run progress (honest heartbeat)", () => {
   it("heartbeat --from-run: writes → ok (scheduled run only)", async () => {
     vi.stubEnv("NEWSROOM_ORCHESTRATOR", "1");
     vi.stubEnv("HEALTHCHECK_URL", "https://hc/u");
-    const p = apiWithProgress(fresh({ writes: 4, errors: 1 }));
-    expect(await run(["heartbeat", "--from-run", "--since", SINCE], { operator: false })).toMatchObject({ status: "ok", run: { writes: 4, errors: 1 } });
+    const p = apiWithProgress(fresh({ writes: 4, errors: 1, done: true }));
+    expect(await run(["heartbeat", "--from-run", "--since", SINCE], { operator: false })).toMatchObject({ status: "ok", run: { writes: 4, errors: 1, done: true } });
     expect(p.calls.find((c) => c.url.startsWith("https://hc"))!.url).toBe("https://hc/u");
   });
 
   it("heartbeat --from-run: no writes and errors → fail:nowork", async () => {
     vi.stubEnv("NEWSROOM_ORCHESTRATOR", "1");
     vi.stubEnv("HEALTHCHECK_URL", "https://hc/u");
-    const p = apiWithProgress(fresh({ writes: 0, errors: 2 }));
+    const p = apiWithProgress(fresh({ writes: 0, errors: 2, done: true }));
     expect(await run(["heartbeat", "--from-run", "--since", SINCE], { operator: false })).toMatchObject({ status: "fail:nowork" });
     expect(p.calls.find((c) => c.url.startsWith("https://hc"))!.url).toBe("https://hc/u/fail");
   });
@@ -111,22 +111,36 @@ describe("cli run progress (honest heartbeat)", () => {
     expect(await run(["heartbeat", "--from-run", "--since", SINCE], { operator: false })).toMatchObject({ status: "fail:nowork" });
   });
 
-  it("heartbeat --from-run: 0 writes / 0 errors is ok only with the idle marker", async () => {
+  it("heartbeat --from-run: writes without the done marker → fail:incomplete (the run stopped halfway)", async () => {
+    vi.stubEnv("NEWSROOM_ORCHESTRATOR", "1");
+    vi.stubEnv("HEALTHCHECK_URL", "https://hc/u");
+    const p = apiWithProgress(fresh({ writes: 75, errors: 1 }));
+    expect(await run(["heartbeat", "--from-run", "--since", SINCE], { operator: false })).toMatchObject({ status: "fail:incomplete" });
+    expect(p.calls.find((c) => c.url.startsWith("https://hc"))!.url).toBe("https://hc/u/fail");
+  });
+
+  it("heartbeat --from-run: 0 writes / 0 errors is ok only with the done marker", async () => {
     vi.stubEnv("NEWSROOM_ORCHESTRATOR", "1");
     apiWithProgress(fresh({}));
-    expect(await run(["heartbeat", "--from-run", "--since", SINCE], { operator: false })).toMatchObject({ status: "fail:nowork" });
+    expect(await run(["heartbeat", "--from-run", "--since", SINCE], { operator: false })).toMatchObject({ status: "fail:incomplete" });
     const p = apiWithProgress(fresh({}));
     vi.stubEnv("NEWSROOM_ORCHESTRATOR", "");
-    expect(await run(["heartbeat", "--status", "idle"], { operator: false })).toMatchObject({ idle: true });
-    expect(p.progress()).toMatchObject({ idle: true });
+    expect(await run(["heartbeat", "--status", "done"], { operator: false })).toMatchObject({ done: true });
+    expect(p.progress()).toMatchObject({ done: true });
     vi.stubEnv("NEWSROOM_ORCHESTRATOR", "1");
     expect(await run(["heartbeat", "--from-run", "--since", SINCE], { operator: false })).toMatchObject({ status: "ok" });
   });
 
-  it("heartbeat --status idle does not touch last-run or ping", async () => {
+  it("heartbeat --status idle is an alias of done", async () => {
+    const p = apiWithProgress(fresh({ writes: 2 }));
+    expect(await run(["heartbeat", "--status", "idle"], { operator: false })).toMatchObject({ done: true });
+    expect(p.progress()).toMatchObject({ writes: 2, done: true });
+  });
+
+  it("heartbeat --status done does not touch last-run or ping", async () => {
     vi.stubEnv("HEALTHCHECK_URL", "https://hc/u");
     const p = apiWithProgress(fresh({}));
-    await run(["heartbeat", "--status", "idle"], { operator: false });
+    await run(["heartbeat", "--status", "done"], { operator: false });
     expect(p.calls.some((c) => c.url.startsWith("https://hc") || c.url.includes("last-run"))).toBe(false);
   });
 
@@ -155,7 +169,7 @@ describe("cli run progress (honest heartbeat)", () => {
 
   it("heartbeat --from-run outside the scheduled run cannot report success", async () => {
     vi.stubEnv("NEWSROOM_ORCHESTRATOR", "");
-    apiWithProgress(fresh({ writes: 4 }));
+    apiWithProgress(fresh({ writes: 4, done: true }));
     await expect(run(["heartbeat", "--from-run", "--since", SINCE], { operator: false })).rejects.toThrow(/NEWSROOM_ORCHESTRATOR/);
   });
 });
@@ -171,6 +185,29 @@ describe("scout seen --check (cheap seen)", () => {
   it("a never-written key means everything is unseen", async () => {
     stubFetch(() => ({ status: 404, body: { error: "not_found" } }));
     expect(await run(["scout", "seen", "new-site", "--check", "https://x.com/1"], { operator: false })).toMatchObject({ unseen: ["https://x.com/1"] });
+  });
+  it("--check-file: URLs from a /tmp/nr-* file (one per line or comma-separated), no long shell line", async () => {
+    const file = `/tmp/nr-test-seen-${process.pid}.txt`;
+    fs.writeFileSync(file, "https://site.com/a/\nhttps://site.com/c, https://site.com/d\n\n");
+    try {
+      stubFetch((c) => (c.url === "http://api/agent/state/scout%3Apokernews" ? { status: 200, body: { value: seen } } : { status: 404, body: {} }));
+      expect(await run(["scout", "seen", "pokernews", "--check-file", file], { operator: false }))
+        .toEqual({ key: "pokernews", checked: 3, unseen: ["https://site.com/c", "https://site.com/d"], invalid: [] });
+    } finally { fs.rmSync(file, { force: true }); }
+  });
+  it("--check-file outside /tmp/nr-* is refused", async () => {
+    stubFetch();
+    await expect(run(["scout", "seen", "s", "--check-file", "/etc/hosts"], { operator: false })).rejects.toThrow(/\/tmp\/nr-/);
+  });
+  it("scout mark --urls-file stores the URLs from the file", async () => {
+    const file = `/tmp/nr-test-mark-${process.pid}.txt`;
+    fs.writeFileSync(file, "https://site.com/x\nhttps://site.com/y\n");
+    try {
+      const calls = stubFetch((c) => (c.method === "GET" ? { status: 404, body: {} } : { status: 200, body: {} }));
+      expect(await run(["scout", "mark", "s", "--urls-file", file], { operator: false })).toMatchObject({ site: "s", added: 2, total: 2 });
+      const put = calls.find((c) => c.method === "PUT")!;
+      expect(JSON.parse((put.body as { value: string }).value)).toEqual(["https://site.com/x", "https://site.com/y"]);
+    } finally { fs.rmSync(file, { force: true }); }
   });
   it("--check needs URLs", async () => {
     stubFetch();

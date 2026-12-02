@@ -65,6 +65,7 @@ describe("heartbeat", () => {
   it("fail:nowork (from --from-run) pings /fail", async () => {
     const { d, pings } = deps();
     expect(await heartbeat("fail:nowork", d)).toMatchObject({ status: "fail:nowork", pinged: true });
+    expect(await heartbeat("fail:incomplete", d)).toMatchObject({ status: "fail:incomplete", pinged: true });
     expect(pings[0].url).toBe("https://hc-ping.com/u/fail");
   });
 

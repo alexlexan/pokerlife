@@ -4,21 +4,10 @@ import fs from "fs";
 import type { NotionHttp } from "./notion/http";
 import type { Card } from "./card";
 import { richText } from "./body";
+import { readTmpLines } from "./args";
 
-/** `notion digest --extra-file`: only the orchestrator's own temp files (/tmp/nr-*), checked after resolving symlinks. */
-const EXTRA_FILE = /^\/(private\/)?tmp\/nr-[^/]+$/;
-
-/** Non-empty trimmed lines of an --extra-file; any path outside /tmp/nr-* (after realpath) is refused. */
-export function readExtraFile(file: string): string[] {
-  let real: string;
-  try {
-    real = fs.realpathSync(file);
-  } catch {
-    throw new Error(`--extra-file ${file}: no such file (must be /tmp/nr-*)`);
-  }
-  if (!EXTRA_FILE.test(real)) throw new Error(`--extra-file must be a /tmp/nr-* file (got ${file} → ${real})`);
-  return fs.readFileSync(real, "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
-}
+/** `notion digest --extra-file`: non-empty trimmed lines; any path outside /tmp/nr-* (after realpath) is refused. */
+export const readExtraFile = (file: string): string[] => readTmpLines("extra-file", file);
 
 export type DigestLine = { type: "heading" | "text"; text: string } | { type: "link"; text: string; url: string };
 export interface RecentPost { slug: string; title: string | null; excerpt: string; createdAt: string }

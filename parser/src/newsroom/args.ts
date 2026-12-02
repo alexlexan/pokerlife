@@ -25,6 +25,25 @@ export function readJsonInput(flags: Record<string, string | true>): any { // es
   throw new Error("pass --json '<object>' or --json-file <path>");
 }
 
+/** The agents' own temp files (/tmp/nr-*), checked after resolving symlinks. */
+const TMP_FILE = /^\/(private\/)?tmp\/nr-[^/]+$/;
+
+/**
+ * Non-empty trimmed lines of a /tmp/nr-* file passed as --<flag> (any other path, after realpath, is refused).
+ * `split: true` also splits each line on commas (URL lists: one per line or comma-separated).
+ */
+export function readTmpLines(flag: string, file: string, opts: { split?: boolean } = {}): string[] {
+  let real: string;
+  try {
+    real = fs.realpathSync(file);
+  } catch {
+    throw new Error(`--${flag} ${file}: no such file (must be /tmp/nr-*)`);
+  }
+  if (!TMP_FILE.test(real)) throw new Error(`--${flag} must be a /tmp/nr-* file (got ${file} → ${real})`);
+  const lines = fs.readFileSync(real, "utf8").split("\n");
+  return (opts.split ? lines.flatMap((l) => l.split(",")) : lines).map((l) => l.trim()).filter(Boolean);
+}
+
 export function needPos(positional: string[], i: number, name: string): string {
   const v = positional[i];
   if (!v) throw new Error(`missing ${name} argument`);

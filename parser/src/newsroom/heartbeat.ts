@@ -12,7 +12,7 @@ export interface HeartbeatDeps {
 const KEY = "newsroom:last-run";
 
 export async function heartbeat(status: string, d: HeartbeatDeps) {
-  if (!/^(start|ok|fail:(\d+|nowork))$/.test(status)) throw new Error(`--status must be start, ok or fail:CODE (got "${status}")`);
+  if (!/^(start|ok|fail:(\d+|nowork|incomplete))$/.test(status)) throw new Error(`--status must be start, ok or fail:CODE (got "${status}")`);
   // success only from the scheduled run (ops/run-newsroom.sh exports it): a chat run or a stray agent cannot report one
   if (status === "ok" && d.env.NEWSROOM_ORCHESTRATOR !== "1") {
     throw new Error("a success heartbeat is sent only by the scheduled run (NEWSROOM_ORCHESTRATOR=1, ops/run-newsroom.sh)");

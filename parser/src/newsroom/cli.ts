@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import "dotenv/config";
 import fs from "fs";
-import { parseArgs, readJsonInput, needPos, parseLimit, parseEnum } from "./args";
+import { parseArgs, readJsonInput, readTmpLines, needPos, parseLimit, parseEnum } from "./args";
 import { agentApiFromEnv } from "./agentApi";
 import { notionHttpFromEnv } from "./notion/http";
 import { cardsRepoFromEnv } from "./cards";
@@ -14,7 +14,7 @@ import { HM_REFRESH_KEY, HM_REFRESH_LIMIT, isHmRefresh, markRefreshed, parseRefr
 import { setupNotion, cleanupNotion, planSchemaPatch } from "./admin";
 import { buildDigest, writeDigest, parseLessonsLog, lessonsLeft, readExtraFile } from "./digest";
 import { heartbeat } from "./heartbeat";
-import { PROGRESS_KEY, isProgressWrite, parseProgress, recordProgress, resetProgress, statusFromRun, startedSince, markIdle } from "./progress";
+import { PROGRESS_KEY, isProgressWrite, parseProgress, recordProgress, resetProgress, statusFromRun, startedSince, markDone } from "./progress";
 import { uploadFromUrl, generateImage } from "./media";
 import { uploadBuffer } from "../lib/s3";
 import { STATUSES, FLOWS } from "./card";
@@ -65,16 +65,16 @@ recent [--hours N]
 tg position <username> [--set N]   (read or set the TG reading position; N = last message id already read; --set: operator, parser/bin/nr-admin)
 config show
 state get|set <key> [--value V]
-scout seen <key> --check URL1,URL2,…   (returns only the URLs not seen yet, compared like scout mark stores them)
+scout seen <key> --check URL1,URL2,… | --check-file /tmp/nr-NAME-urls.txt   (returns only the URLs not seen yet, compared like scout mark stores them; the file: one URL per line — write it with the Write tool instead of a long command line)
 scout seen <key>   (the whole list, up to 2000 URLs — prefer --check)
-scout mark <key> --urls URL1,URL2
+scout mark <key> --urls URL1,URL2 | --urls-file /tmp/nr-NAME-urls.txt
 notion setup [--plan]   (operator: parser/bin/nr-admin; --plan: read-only, shows which properties setup would add/change)
 notion cleanup [--dry-run] [--yes]   (--yes: operator, parser/bin/nr-admin)
 notion digest [--extra-file /tmp/nr-*]   (also shows the last run and lessons added since the previous digest, then clears that log; the extra file is deleted once the digest is written)
 tmp clean   (removes the agents' /tmp/nr-*.json and /tmp/nr-*.txt files from earlier runs; stage 0 of /newsroom)
 heartbeat [--status start|ok|fail:CODE]   (records newsroom:last-run {at,status}; pings HEALTHCHECK_URL if set; ok = default, only with NEWSROOM_ORCHESTRATOR=1; start resets newsroom:run-progress — a no-op when ops/run-newsroom.sh already started this run)
-heartbeat --status idle   (last command of a full run: marks that the run reached the end; makes a run with 0 writes and 0 failed writes green)
-heartbeat --from-run --since EPOCH   (ok if this run's progress — started at/after EPOCH — has writes, or no failed writes plus the idle marker; else fail:nowork)`;
+heartbeat --status done   (the orchestrator's LAST command of a full run: marks that the run reached the end; idle = old alias)
+heartbeat --from-run --since EPOCH   (this run's progress, started at/after EPOCH: no done marker → fail:incomplete; done → ok if it has writes or no failed writes, else fail:nowork)`;
 
 function need(flags: Record<string, string | true>, name: string): string {
   const v = flags[name];
@@ -291,14 +291,21 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
 
     case "scout seen": {
       const key = needPos(positional, 0, "<key>");
+      if (flags["check-file"] !== undefined) {
+        if (typeof flags["check-file"] !== "string") throw new Error("--check-file needs a /tmp/nr-* file path");
+        const urls = readTmpLines("check-file", flags["check-file"], { split: true });
+        return { key, checked: urls.length, ...filterUnseen(await readSeen(api(), key), urls) };
+      }
       if (flags.check === undefined) return readSeen(api(), key);
-      if (typeof flags.check !== "string" || !flags.check.trim()) throw new Error("--check needs a comma-separated list of URLs");
+      if (typeof flags.check !== "string" || !flags.check.trim()) throw new Error("--check needs a comma-separated list of URLs (or --check-file /tmp/nr-*.txt)");
       const urls = flags.check.split(",").map((u) => u.trim()).filter(Boolean);
       return { key, checked: urls.length, ...filterUnseen(await readSeen(api(), key), urls) };
     }
     case "scout mark": {
       const site = needPos(positional, 0, "<site>");
-      const urls = need(flags, "urls").split(",").map((s) => s.trim()).filter(Boolean);
+      const urls = typeof flags["urls-file"] === "string"
+        ? readTmpLines("urls-file", flags["urls-file"], { split: true })
+        : need(flags, "urls").split(",").map((s) => s.trim()).filter(Boolean);
       const current = await readSeen(api(), site);
       const next = mergeSeen(current, urls);
       await api().put(`/agent/state/${enc(`scout:${site}`)}`, { value: JSON.stringify(next) });
@@ -328,8 +335,9 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
       const putState = (key: string, value: string) => api().put(`/agent/state/${enc(key)}`, { value });
       const deps = { getState, putState, now: () => new Date() };
       let status = typeof flags.status === "string" ? flags.status : "ok";
-      // idle: the orchestrator reached the end of a full run; only marks the progress (no last-run, no ping)
-      if (status === "idle") return { idle: true, run: await markIdle(deps) };
+      // done (idle = older alias): the orchestrator's last command of a full run; only marks the progress
+      // (no last-run, no ping) — `--from-run` without it is fail:incomplete
+      if (status === "done" || status === "idle") return { done: true, run: await markDone(deps) };
       // ops/run-newsroom.sh records the start itself and exports NEWSROOM_RUN_START: the orchestrator's own
       // `--status start` within the same run is then a no-op (no reset of the counted writes, no second ping)
       const runStart = process.env.NEWSROOM_RUN_START;
