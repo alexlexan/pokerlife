@@ -51,9 +51,11 @@ export type PostSummary = {
   slug: string;
   category: PostCategory;
   origin: PostOrigin;
-  /** Set for WEB/DATA posts (rewritten news); TG posts keep the headline in the text */
+  /** Always set for WEB/DATA posts; TG posts: the headline the moderator chose (null = none or not decided, see `untitled`) */
   title: string | null;
   titleEn: string | null;
+  /** TG posts: true = deliberately no headline (the text is a caption); false + null title = legacy, the web derives one */
+  untitled: boolean;
   mediaUrls: string[];
   createdAt: string;
   likeCount: number;
@@ -77,6 +79,7 @@ export type Post = {
   origin: PostOrigin;
   title: string | null;
   titleEn: string | null;
+  untitled: boolean;
   imageCredit: string | null;
   likeCount: number;
   createdAt: string;
@@ -151,6 +154,7 @@ export type PlayerPost = {
   origin: PostOrigin;
   title: string | null;
   titleEn: string | null;
+  untitled: boolean;
   mediaUrls: string[];
   createdAt: string;
   likeCount: number;

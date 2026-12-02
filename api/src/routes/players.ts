@@ -191,7 +191,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
       where: postWhere,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: 30,
-      select: { id: true, slug: true, category: true, origin: true, title: true, titleEn: true, text: true, textEn: true, mediaUrls: true, createdAt: true, likeCount: true, commentCount: true },
+      select: { id: true, slug: true, category: true, origin: true, title: true, titleEn: true, untitled: true, text: true, textEn: true, mediaUrls: true, createdAt: true, likeCount: true, commentCount: true },
     }),
     prisma.post.count({ where: postWhere }),
     prisma.playerResult.count({ where: live }),

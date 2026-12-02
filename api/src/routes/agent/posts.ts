@@ -2,7 +2,7 @@
 import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
-import { parsePostBody, parsePostEdit, PostRefs, publishedOnUpsert, missingEnWhere } from "../../lib/agentPost";
+import { checkEditForPost, parsePostBody, parsePostEdit, PostRefs, publishedOnUpsert, missingEnWhere } from "../../lib/agentPost";
 import { parseLimit } from "../../lib/paging";
 import { postSlug } from "../../lib/slug";
 import { Prisma } from "../../generated/prisma/client";
@@ -162,8 +162,10 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
   }
   const slug = req.params.slug as string;
   const result = await prisma.$transaction(async (tx) => {
-    const existing = await tx.post.findUnique({ where: { slug }, select: { id: true } });
+    const existing = await tx.post.findUnique({ where: { slug }, select: { id: true, origin: true, title: true } });
     if (!existing) return { status: 404 as const, error: "Post not found" };
+    const invalid = checkEditForPost(parsed.data, existing);
+    if (invalid) return { status: 400 as const, error: invalid, code: "invalid_body" };
     const resolved = await resolveRefs(tx, parsed.refs);
     if (resolved.missing.length) return { status: 400 as const, error: `unknown: ${resolved.missing.join(", ")}` };
     const before = await postPageTags(tx, existing.id);
@@ -172,7 +174,8 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
     return { status: 200 as const, tags: [...before, ...(await postPageTags(tx, existing.id))] };
   });
   if (result.status !== 200) {
-    sendError(res, result.status, result.status === 404 ? "not_found" : "unknown_ref", result.error);
+    const code = "code" in result && result.code ? result.code : result.status === 404 ? "not_found" : "unknown_ref";
+    sendError(res, result.status, code, result.error ?? "invalid request");
     return;
   }
   void revalidateWeb(result.tags);

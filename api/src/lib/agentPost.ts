@@ -17,6 +17,7 @@ const POST_FIELDS = {
   sourceUrls: "strings",
   imageCredit: "string",
   published: "bool",
+  untitled: "bool",
 } as const;
 
 const REF_FIELDS = {
@@ -43,7 +44,7 @@ export interface ParsedPost {
 }
 
 export function parsePostBody(body: Record<string, unknown>, mode: "create" | "update"): ParsedPost | { error: string } {
-  const fields = parseFields(body, POST_FIELDS, ["notionPageId", "origin", "category", "published"]);
+  const fields = parseFields(body, POST_FIELDS, ["notionPageId", "origin", "category", "published", "untitled"]);
   if ("error" in fields) return fields;
   const refs = parseFields(body, REF_FIELDS);
   if ("error" in refs) return refs;
@@ -53,6 +54,7 @@ export function parsePostBody(body: Record<string, unknown>, mode: "create" | "u
   if (mode === "update") {
     if (body.origin !== undefined) return { error: "origin cannot be changed" };
     if (body.title === null) return { error: "title cannot be cleared" };
+    if (body.untitled !== undefined) return { error: "untitled is set on publish or via PATCH /agent/posts/:slug/edit (title: null)" };
   }
   if ((body.tgChannelId != null) !== (body.tgMessageId != null)) {
     return { error: "tgChannelId and tgMessageId go together" };
@@ -70,6 +72,16 @@ export function parsePostBody(body: Record<string, unknown>, mode: "create" | "u
     if (!data.notionPageId) return { error: "notionPageId is required" };
     const origin = (data.origin as string | undefined) ?? "TG";
     if (origin !== "TG" && !data.title) return { error: "title is required for WEB and DATA posts" };
+    if (data.untitled === true) {
+      if (origin !== "TG") return { error: "only TG posts can be untitled" };
+      if (data.title || data.titleEn) return { error: "an untitled post cannot have title/titleEn" };
+      // a republish of a post that had a headline drops it
+      data.title = null;
+      data.titleEn = null;
+    } else if (origin === "TG" && typeof data.title === "string") {
+      if (!data.title.trim()) return { error: "title cannot be empty (send untitled: true for no headline)" };
+      data.untitled = false;
+    }
   }
 
   const { tgChannelId, tgMessageId, date } = extra.data as { tgChannelId?: string; tgMessageId?: string; date?: Date | null };
@@ -90,8 +102,12 @@ export function publishedOnUpsert(passed: boolean | undefined, existing: { publi
 const EDIT_TEXT = ["title", "titleEn", "text", "textEn", "imageCredit"] as const;
 const EDIT_REFS = ["mainPlayerSlug", "playerSlugs"] as const;
 
-/** Body of PATCH /agent/posts/:slug/edit — what an agent may change in a published post. */
-export function parsePostEdit(body: Record<string, unknown>): { data: Record<string, string | null>; refs: PostRefs } | { error: string } {
+/**
+ * Body of PATCH /agent/posts/:slug/edit — what an agent may change in a published post.
+ * TG posts: `title: null` means «no headline» (untitled, titleEn cleared too); a title string gives the post a headline.
+ * Whether the post may do that depends on its origin — `checkEditForPost`.
+ */
+export function parsePostEdit(body: Record<string, unknown>): { data: Record<string, string | boolean | null>; refs: PostRefs } | { error: string } {
   const data: Record<string, string | null> = {};
   const refs: PostRefs = {};
   for (const [k, v] of Object.entries(body)) {
@@ -109,8 +125,27 @@ export function parsePostEdit(body: Record<string, unknown>): { data: Record<str
     }
   }
   if (!Object.keys(data).length && !Object.keys(refs).length) return { error: "nothing to edit" };
-  for (const k of ["title", "text"]) if (k in data && !data[k]?.trim()) return { error: `${k} cannot be empty` };
-  return { data, refs };
+  if ("text" in data && !data.text?.trim()) return { error: "text cannot be empty" };
+  if ("title" in data && data.title !== null && !data.title.trim()) return { error: "title cannot be empty (null = no headline, TG posts only)" };
+  if (data.title === null) {
+    if (typeof data.titleEn === "string") return { error: "titleEn needs a title: an untitled post has neither" };
+    data.titleEn = null;
+  }
+  const out: Record<string, string | boolean | null> = { ...data };
+  if ("title" in data) out.untitled = data.title === null;
+  return { data: out, refs };
+}
+
+/** An edit (parsePostEdit) the post itself rules out: only TG posts may go without a headline. */
+export function checkEditForPost(
+  data: Record<string, unknown>,
+  post: { origin: string; title: string | null },
+): string | null {
+  if (data.untitled === true && post.origin !== "TG") return "title cannot be cleared: WEB and DATA posts need a headline";
+  if (typeof data.titleEn === "string" && !("title" in data) && !post.title) {
+    return "titleEn needs a title: set title (RU) in the same edit";
+  }
+  return null;
 }
 
 /** Published posts that still need an English version (for /post backfill-en). */

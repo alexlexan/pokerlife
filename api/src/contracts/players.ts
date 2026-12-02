@@ -52,6 +52,7 @@ export const playerPostSchema = z.object({
   origin: postOriginSchema,
   title: str,
   titleEn: str,
+  untitled: z.boolean(),
   mediaUrls: z.array(z.string()),
   createdAt: isoDate,
   likeCount: z.int(),

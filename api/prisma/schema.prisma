@@ -213,6 +213,9 @@ model Post {
   origin        PostOrigin   @default(TG)
   title         String?
   titleEn       String?
+  /// TG posts only: the moderator decided the post gets NO headline (the text is a caption). false + null title on a
+  /// TG post = not decided yet (legacy): the web derives a headline from a short first line.
+  untitled      Boolean      @default(false)
   sourceUrls    String[]     @default([])
   imageCredit   String?
   festivalId    String?

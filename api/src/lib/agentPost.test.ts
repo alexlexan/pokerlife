@@ -1,8 +1,21 @@
 // api/src/lib/agentPost.test.ts
 import { describe, it, expect } from "vitest";
-import { parsePostBody, publishedOnUpsert, parsePostEdit, missingEnWhere } from "./agentPost";
+import { parsePostBody, publishedOnUpsert, parsePostEdit, missingEnWhere, checkEditForPost } from "./agentPost";
 
 describe("parsePostBody", () => {
+  it("TG headline decision: untitled clears title/titleEn; a TG title marks the post titled", () => {
+    const base = { notionPageId: "p1", origin: "TG", text: "x", category: "LIFE" };
+    const none = parsePostBody({ ...base, untitled: true }, "create");
+    expect("data" in none && none.data).toMatchObject({ untitled: true, title: null, titleEn: null });
+    const titled = parsePostBody({ ...base, title: "Злотников подписал команду", titleEn: "Zlotnikov signs a team" }, "create");
+    expect("data" in titled && titled.data).toMatchObject({ untitled: false, title: "Злотников подписал команду" });
+    const legacy = parsePostBody(base, "create");
+    expect("data" in legacy && legacy.data.untitled).toBeUndefined();
+    expect(parsePostBody({ ...base, untitled: true, title: "T" }, "create")).toEqual({ error: expect.stringContaining("cannot have title") });
+    expect(parsePostBody({ ...base, origin: "WEB", title: "T", untitled: true }, "create")).toEqual({ error: "only TG posts can be untitled" });
+    expect(parsePostBody({ ...base, title: " " }, "create")).toEqual({ error: expect.stringContaining("title cannot be empty") });
+  });
+
   it("requires notionPageId on create", () => {
     expect(parsePostBody({ text: "x" }, "create")).toEqual({ error: "notionPageId is required" });
   });
@@ -79,6 +92,7 @@ describe("parsePostBody", () => {
   it("makes origin immutable and title non-clearable on update", () => {
     expect(parsePostBody({ origin: "WEB" }, "update")).toEqual({ error: "origin cannot be changed" });
     expect(parsePostBody({ title: null }, "update")).toEqual({ error: "title cannot be cleared" });
+    expect(parsePostBody({ untitled: true }, "update")).toEqual({ error: expect.stringContaining("untitled is set on publish") });
     expect("data" in parsePostBody({ title: "x" }, "update")).toBe(true);
   });
 
@@ -121,8 +135,13 @@ describe("publishedOnUpsert", () => {
 describe("parsePostEdit", () => {
   it("accepts text fields and players", () => {
     expect(parsePostEdit({ title: "A", textEn: "b", mainPlayerSlug: "x", playerSlugs: ["x", "y"] })).toEqual({
-      data: { title: "A", textEn: "b" }, refs: { mainPlayerSlug: "x", playerSlugs: ["x", "y"] },
+      data: { title: "A", textEn: "b", untitled: false }, refs: { mainPlayerSlug: "x", playerSlugs: ["x", "y"] },
     });
+  });
+  it("title: null = no headline (titleEn cleared too); a titleEn alone without a title is refused", () => {
+    expect(parsePostEdit({ title: null })).toEqual({ data: { title: null, titleEn: null, untitled: true }, refs: {} });
+    expect(parsePostEdit({ title: null, titleEn: "X" })).toEqual({ error: expect.stringContaining("titleEn needs a title") });
+    expect(parsePostEdit({ titleEn: "X" })).toEqual({ data: { titleEn: "X" }, refs: {} });
   });
   it.each([["published", false], ["origin", "WEB"], ["mediaUrls", []], ["festivalSlug", "f"]])("refuses %s", (k, v) => {
     expect(parsePostEdit({ [k]: v })).toEqual({ error: expect.stringContaining(k) });
@@ -132,6 +151,18 @@ describe("parsePostEdit", () => {
     expect(parsePostEdit({ title: " " })).toEqual({ error: expect.stringContaining("title") });
     expect(parsePostEdit({ text: "" })).toEqual({ error: expect.stringContaining("text") });
     expect(parsePostEdit({ text: null })).toEqual({ error: expect.stringContaining("text") });
+  });
+});
+
+describe("checkEditForPost", () => {
+  it("only TG posts may lose their headline", () => {
+    expect(checkEditForPost({ title: null, titleEn: null, untitled: true }, { origin: "WEB", title: "T" })).toMatch(/WEB and DATA/);
+    expect(checkEditForPost({ title: null, titleEn: null, untitled: true }, { origin: "TG", title: "T" })).toBeNull();
+  });
+  it("titleEn alone needs a post that already has a title", () => {
+    expect(checkEditForPost({ titleEn: "X" }, { origin: "TG", title: null })).toMatch(/titleEn needs a title/);
+    expect(checkEditForPost({ titleEn: "X" }, { origin: "TG", title: "Т" })).toBeNull();
+    expect(checkEditForPost({ title: "Т", titleEn: "X", untitled: false }, { origin: "TG", title: null })).toBeNull();
   });
 });
 
