@@ -21,8 +21,8 @@ const img = (n: number, type = "image/jpeg", headers: Record<string, string> = {
 describe("uploadFromUrl", () => {
   it("downloads an image and stores it under a content-hash key", async () => {
     const upload = vi.fn(async (_b: Buffer, key: string) => `https://cdn/${key}`);
-    const url = await uploadFromUrl("https://site/a.jpg", { lookup, fetchImpl: vi.fn(async () => img(32)), upload });
-    expect(url).toMatch(/^https:\/\/cdn\/assets\/library\/[0-9a-f]{16}\.jpg$/);
+    const out = await uploadFromUrl("https://site/a.jpg", { lookup, fetchImpl: vi.fn(async () => img(32)), upload });
+    expect(out.url).toMatch(/^https:\/\/cdn\/assets\/library\/[0-9a-f]{16}\.jpg$/);
     expect(upload.mock.calls[0][2]).toBe("image/jpeg");
   });
 
@@ -35,7 +35,7 @@ describe("uploadFromUrl", () => {
   it("rejects non-images, svg and unknown image types", async () => {
     for (const t of ["text/html", "image/svg+xml", "image/x-icon"]) {
       await expect(uploadFromUrl("https://site/a", { lookup, fetchImpl: vi.fn(async () => img(32, t)), upload: vi.fn() }))
-        .rejects.toThrow(`unsupported content type: ${t}`);
+        .rejects.toThrow("not a supported image");
     }
   });
 
@@ -56,10 +56,10 @@ describe("uploadFromUrl", () => {
       .rejects.toThrow("download failed: 403");
   });
 
-  it("rejects content whose bytes do not match the declared type", async () => {
+  it("rejects content whose bytes are not an image, whatever the header says", async () => {
     const fake = new Response(new TextEncoder().encode("<html>not a jpeg at all</html>"), { headers: { "content-type": "image/jpeg" } });
     await expect(uploadFromUrl("https://site/a.jpg", { lookup, fetchImpl: vi.fn(async () => fake), upload: vi.fn() }))
-      .rejects.toThrow("does not match image/jpeg");
+      .rejects.toThrow("not a supported image (declared image/jpeg)");
   });
 
   it.each([
@@ -72,8 +72,23 @@ describe("uploadFromUrl", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
+  it("trusts the bytes, not a missing/odd content-type header", async () => {
+    const res = new Response(bytes(32, "image/jpeg"), { status: 200, headers: { "content-type": "application/octet-stream" } });
+    const upload = vi.fn(async (_b: Buffer, key: string) => `https://cdn/${key}`);
+    const out = await uploadFromUrl("https://site/a", { lookup, fetchImpl: vi.fn(async () => res), upload });
+    expect(out.url).toMatch(/\.jpg$/);
+    expect(upload.mock.calls[0][2]).toBe("image/jpeg");
+  });
+
+  it("sends the source page as Referer when given", async () => {
+    const fetchImpl = vi.fn(async () => img(32));
+    await uploadFromUrl("https://cdn.site/a.jpg", { lookup, fetchImpl, upload: vi.fn(async () => "u"), referer: "https://www.site/news/1" });
+    const init = (fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1];
+    expect((init.headers as Record<string, string>).referer).toBe("https://www.site/news/1");
+  });
+
   it("allows public addresses like 172.32.0.1", async () => {
-    await expect(uploadFromUrl("http://172.32.0.1/a.jpg", { lookup, fetchImpl: vi.fn(async () => img(32)), upload: vi.fn(async () => "u") })).resolves.toBe("u");
+    await expect(uploadFromUrl("http://172.32.0.1/a.jpg", { lookup, fetchImpl: vi.fn(async () => img(32)), upload: vi.fn(async () => "u") })).resolves.toMatchObject({ url: "u" });
   });
 });
 
@@ -82,8 +97,8 @@ describe("uploadFromUrl content-type aliases", () => {
     const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]);
     const fetchImpl = (async () => new Response(jpeg, { status: 200, headers: { "content-type": "image/jpg" } })) as unknown as typeof fetch;
     const upload = vi.fn(async (_b: Buffer, key: string, type: string) => `https://cdn/${key}|${type}`);
-    const url = await uploadFromUrl("https://pokerdb.thehendonmob.com/pictures/x.jpg", { lookup, fetchImpl, upload });
-    expect(url).toMatch(/\.jpg\|image\/jpeg$/);
+    const out = await uploadFromUrl("https://pokerdb.thehendonmob.com/pictures/x.jpg", { lookup, fetchImpl, upload });
+    expect(out.url).toMatch(/\.jpg\|image\/jpeg$/);
   });
 });
 
@@ -132,7 +147,7 @@ describe("uploadFromUrl SSRF guard (DNS + redirects)", () => {
 
   it("follows a redirect to a public host after re-validating it", async () => {
     const fetchImpl = vi.fn().mockResolvedValueOnce(redirect("/img/b.jpg")).mockResolvedValueOnce(redirect("https://cdn.example/c.jpg", 301)).mockResolvedValueOnce(img(32));
-    await expect(uploadFromUrl("https://site.example/a.jpg", { lookup, fetchImpl, upload: upload() })).resolves.toBe("u");
+    await expect(uploadFromUrl("https://site.example/a.jpg", { lookup, fetchImpl, upload: upload() })).resolves.toMatchObject({ url: "u" });
     expect(fetchImpl.mock.calls.map((c) => String(c[0]))).toEqual(["https://site.example/a.jpg", "https://site.example/img/b.jpg", "https://cdn.example/c.jpg"]);
     expect(lookup).toHaveBeenCalledWith("cdn.example");
   });

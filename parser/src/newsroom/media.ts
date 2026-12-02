@@ -6,11 +6,11 @@ import { promises as dns } from "dns";
 import OpenAI from "openai";
 
 export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
-const EXT: Record<string, string> = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif", "image/avif": ".avif" };
+const EXT = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif", "image/avif": ".avif" } as const;
 
 type Upload = (buffer: Buffer, key: string, contentType: string) => Promise<string>;
 
-const MAGIC: Record<string, (b: Buffer) => boolean> = {
+const MAGIC: Record<keyof typeof EXT, (b: Buffer) => boolean> = {
   "image/jpeg": (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
   "image/png": (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
   "image/gif": (b) => b.subarray(0, 4).toString("latin1") === "GIF8",
@@ -74,11 +74,11 @@ export async function assertPublicTarget(raw: string, lookup: Lookup): Promise<U
 }
 
 /** GET with redirects followed by hand: each hop (max MAX_REDIRECTS) is re-validated before it is fetched. */
-async function fetchPublic(url: string, f: typeof fetch, lookup: Lookup): Promise<Response> {
+async function fetchPublic(url: string, f: typeof fetch, lookup: Lookup, referer?: string): Promise<Response> {
   let current = (await assertPublicTarget(url, lookup)).toString();
   for (let hop = 0; ; hop++) {
     const res = await f(current, {
-      headers: { "user-agent": "Mozilla/5.0 (Macintosh) PokerLifeNewsroom/1.0", accept: "image/*" },
+      headers: { "user-agent": "Mozilla/5.0 (Macintosh) PokerLifeNewsroom/1.0", accept: "image/*", ...(referer ? { referer } : {}) },
       redirect: "manual",
       signal: AbortSignal.timeout(30_000),
     });
@@ -121,18 +121,30 @@ async function readLimited(res: Response): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
-/** Downloads one image file (the agent found its URL in Chrome) and stores it in S3. */
-export async function uploadFromUrl(url: string, deps: { fetchImpl?: typeof fetch; lookup?: Lookup; upload: Upload }): Promise<string> {
-  const res = await fetchPublic(url, deps.fetchImpl ?? fetch, deps.lookup ?? dnsLookup);
+/** The image type from its first bytes; null = not an image we store. */
+export function sniffType(b: Buffer): keyof typeof EXT | null {
+  for (const [type, ok] of Object.entries(MAGIC)) if (ok(b)) return type as keyof typeof EXT;
+  return null;
+}
+
+/**
+ * Downloads one image file (the agent found its URL in Chrome) and stores it in S3. The type comes from the bytes, not
+ * the header (CDNs send octet-stream, image/jpg, nothing); `referer` = the page the image was found on (hotlink guards).
+ */
+export async function uploadFromUrl(
+  url: string,
+  deps: { fetchImpl?: typeof fetch; lookup?: Lookup; upload: Upload; referer?: string },
+): Promise<{ url: string }> {
+  const res = await fetchPublic(url, deps.fetchImpl ?? fetch, deps.lookup ?? dnsLookup, deps.referer);
   if (!res.ok) throw new Error(`download failed: ${res.status}`);
-  const rawType = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-  // Some servers (e.g. Hendon Mob) send non-standard aliases
-  const type = ({ "image/jpg": "image/jpeg", "image/pjpeg": "image/jpeg" } as Record<string, string>)[rawType] ?? rawType;
-  if (!EXT[type]) throw new Error(`unsupported content type: ${type || "unknown"}; allowed: ${Object.keys(EXT).join(", ")}`);
   const buffer = await readLimited(res);
-  if (!MAGIC[type](buffer)) throw new Error(`file content does not match ${type}`);
+  const type = sniffType(buffer);
+  if (!type) {
+    const declared = (res.headers.get("content-type") ?? "").split(";")[0].trim() || "unknown";
+    throw new Error(`not a supported image (declared ${declared}); allowed: ${Object.keys(EXT).join(", ")}`);
+  }
   const hash = crypto.createHash("sha1").update(buffer).digest("hex").slice(0, 16);
-  return deps.upload(buffer, `assets/library/${hash}${EXT[type]}`, type);
+  return { url: await deps.upload(buffer, `assets/library/${hash}${EXT[type]}`, type) };
 }
 
 /** Cover image without people (spec: never generate faces of real people). */

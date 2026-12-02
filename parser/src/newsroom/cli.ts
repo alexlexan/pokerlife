@@ -272,7 +272,10 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     }
     case "media upload": {
       const src = pos();
-      const url = await uploadFromUrl(src, { upload: uploadBuffer });
+      const { url } = await uploadFromUrl(src, {
+        upload: uploadBuffer,
+        referer: typeof flags["source-url"] === "string" ? flags["source-url"] : undefined,
+      });
       return api().post("/agent/media", {
         url, kind: "PHOTO", sourceUrl: (flags["source-url"] as string) ?? src,
         ...(typeof flags.credit === "string" ? { credit: flags.credit } : {}),
