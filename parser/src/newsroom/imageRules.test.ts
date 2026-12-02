@@ -18,6 +18,12 @@ describe("checkSize", () => {
     expect(checkSize("cover", 968, 1200)).toMatch(/too small|shape/);
     expect(checkSize("cover", 1650, 340)).toMatch(/shape/);
   });
+  it("cover: from 750 wide (official series banners), post stays 1200", () => {
+    expect(checkSize("cover", 750, 422)).toBeNull();
+    expect(checkSize("cover", 700, 400)).toMatch(/need width ≥ 750/);
+    expect(checkSize("post", 750, 422)).toMatch(/need width ≥ 1200/);
+  });
+
   it("post/cover rejections say how to pick another role", () => {
     expect(checkSize("post", 940, 650)).toContain("--tag portrait");
     expect(checkSize("cover", 1650, 340)).toContain("--tag avatar");
