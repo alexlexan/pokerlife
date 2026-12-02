@@ -9,6 +9,7 @@ import { toPostSummary } from "../lib/postDto";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
 import { checkChannelFields, syncPlayerStreams, toPublicStream } from "../lib/streams";
 import { sendError } from "../lib/httpError";
+import { playerPageTags, revalidateWeb } from "../lib/revalidate";
 import { normalizeTgChannelField } from "../lib/tgChannel";
 
 const router = Router();
@@ -292,6 +293,7 @@ router.patch("/:slug", requireSyncSecret, asyncHandler(async (req: Request, res:
     if (touchesStreams) await syncPlayerStreams(tx, p);
     return p;
   });
+  void revalidateWeb(playerPageTags(slug));
   res.json(player);
 }));
 

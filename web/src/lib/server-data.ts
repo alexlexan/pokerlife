@@ -1,9 +1,15 @@
 import { cache } from "react";
 import { ApiError, apiFetchWithError } from "@/lib/api";
+import { detailTag } from "@/lib/cache-tags";
 import type { PlayerDetail } from "@/types/api";
 
-/** Server fetch options: cached by Next's data cache and refreshed in the background. */
-export const revalidate = (seconds: number): RequestInit => ({ next: { revalidate: seconds } });
+/**
+ * Server fetch options: cached by Next's data cache and refreshed in the background. `tags` let the API expire
+ * the entry on demand after a write (POST /api/revalidate, see lib/cache-tags.ts).
+ */
+export const revalidate = (seconds: number, tags?: string[]): RequestInit => ({
+  next: tags?.length ? { revalidate: seconds, tags } : { revalidate: seconds },
+});
 
 /**
  * One detail resource (`/posts`, `/players`, `/festivals`, `/streams` + slug) for a page and its metadata;
@@ -13,7 +19,7 @@ export const revalidate = (seconds: number): RequestInit => ({ next: { revalidat
  */
 export const fetchDetail = cache(async <T,>(collection: string, slug: string, ttl: number): Promise<T | null> => {
   try {
-    return await apiFetchWithError<T>(`${collection}/${encodeURIComponent(slug)}`, undefined, revalidate(ttl));
+    return await apiFetchWithError<T>(`${collection}/${encodeURIComponent(slug)}`, undefined, revalidate(ttl, [detailTag(collection, slug)]));
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) return null;
     throw e;

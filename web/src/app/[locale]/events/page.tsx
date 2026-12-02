@@ -6,6 +6,7 @@ import { makeQueryClient } from "@/lib/query-client";
 import { pageMetadata } from "@/lib/page-metadata";
 import { festivalsQuery } from "@/lib/queries";
 import { breadcrumbList, localName, revalidate } from "@/lib/server-data";
+import { TAG } from "@/lib/cache-tags";
 import { festivalMinBuyIn } from "@/lib/derive";
 import { absoluteUrl, type Locale } from "@/lib/seo";
 import type { Festival } from "@/types/api";
@@ -67,7 +68,7 @@ export default async function EventsPage({ params }: Props) {
   const qc = makeQueryClient();
   // Same three lists the view reads: the active tab (UPCOMING by default), the tab counts and the featured one.
   await Promise.all(
-    (["UPCOMING", "FINISHED", "ONGOING"] as const).map((s) => qc.prefetchQuery(festivalsQuery(s, revalidate(60)))),
+    (["UPCOMING", "FINISHED", "ONGOING"] as const).map((s) => qc.prefetchQuery(festivalsQuery(s, revalidate(60, [TAG.festivals])))),
   );
   const upcoming = qc.getQueryData<Festival[]>(festivalsQuery("UPCOMING").queryKey) ?? [];
   const pageUrl = absoluteUrl("/events", locale);

@@ -7,6 +7,7 @@ import { Prisma } from "../../generated/prisma/client";
 import { toUsd } from "../../lib/fx";
 import { changedFields, duplicateEventError, matchConflictError, matchEvents } from "../../lib/bulkSync";
 import { sendError } from "../../lib/httpError";
+import { festivalPageTags, revalidateWeb } from "../../lib/revalidate";
 import { canonicalTimezone, withPhase } from "../../lib/phase";
 
 const router = Router();
@@ -150,6 +151,7 @@ router.post("/festivals", asyncHandler(async (req, res) => {
     sendError(res, 400, "invalid_body", outcome.error ?? "invalid request");
     return;
   }
+  void revalidateWeb(festivalPageTags(slug));
   res.status(outcome.created ? 201 : 200).json({ slug, ...outcome });
 }));
 
@@ -168,6 +170,7 @@ router.patch("/festivals/:slug", asyncHandler(async (req, res) => {
     return;
   }
   await prisma.festival.update({ where: { slug }, data: f.data });
+  void revalidateWeb(festivalPageTags(slug));
   res.json({ slug, ok: true });
 }));
 

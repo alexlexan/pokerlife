@@ -5,6 +5,7 @@ import { requireSyncSecret } from "../middleware/syncSecret";
 import { parseCursor, parseLimit } from "../lib/paging";
 import { sendError } from "../lib/httpError";
 import { parseStorySync } from "../lib/storySync";
+import { TAG, revalidateWeb } from "../lib/revalidate";
 
 const router = Router();
 
@@ -36,6 +37,7 @@ router.post("/sync", requireSyncSecret, asyncHandler(async (req: Request, res: R
     update: { s3Url },
   });
 
+  void revalidateWeb([TAG.stories, TAG.home]);
   res.json({ ok: true, id: story.id });
 }));
 

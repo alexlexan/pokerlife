@@ -1,0 +1,91 @@
+// Writes through /agent/posts ask the web to revalidate the pages that show the post (lib/revalidate.ts).
+import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
+import type { AddressInfo } from "net";
+import type { Server } from "http";
+import express from "express";
+
+const h = vi.hoisted(() => ({ db: null as unknown, revalidateWeb: vi.fn(async (_tags: Iterable<string>) => {}) }));
+vi.mock("../../lib/prisma", () => ({ get prisma() { return h.db; } }));
+vi.mock("../../lib/revalidate", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../lib/revalidate")>()),
+  revalidateWeb: h.revalidateWeb,
+}));
+
+import agentRouter from "./index";
+import { errorHandler } from "../../middleware/errorHandler";
+import { fakePrisma, type FakeSpec } from "../../../test/fakePrisma";
+
+let server: Server;
+let base: string;
+beforeAll(async () => {
+  const app = express();
+  app.use(express.json());
+  app.use("/agent", agentRouter);
+  app.use(errorHandler);
+  server = app.listen(0);
+  await new Promise((r) => server.once("listening", r));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+afterAll(() => new Promise<void>((r) => server.close(() => r())));
+
+beforeEach(() => {
+  process.env.AGENT_SECRET = "agent-secret";
+  h.revalidateWeb.mockClear();
+});
+
+async function call(spec: FakeSpec, path: string, method: string, body: unknown) {
+  h.db = fakePrisma(spec);
+  const res = await fetch(base + path, {
+    method,
+    headers: { "content-type": "application/json", "x-agent-secret": "agent-secret" },
+    body: JSON.stringify(body),
+  });
+  return { status: res.status, body: await res.json() };
+}
+
+const row = (players: string[], festival: string | null = null) => ({
+  id: "p1", slug: "big-win", origin: "WEB", published: true,
+  player: players[0] ? { slug: players[0] } : null,
+  players: players.map((slug) => ({ player: { slug } })),
+  festival: festival ? { slug: festival } : null,
+});
+const tagsSent = () => [...(h.revalidateWeb.mock.calls[0]?.[0] ?? [])];
+
+describe("revalidation after /agent/posts writes", () => {
+  it("publish (create) revalidates the feeds, the post and its players/festival", async () => {
+    const r = await call({
+      "post.findFirst": null,
+      "post.create": { id: "p1", slug: "big-win" },
+      "post.findUnique": row(["ivan"], "wsop"),
+    }, "/agent/posts", "POST", { notionPageId: "n1", origin: "WEB", title: "Big win", text: "x", category: "EVENTS" });
+    expect(r.status).toBe(201);
+    expect(h.revalidateWeb).toHaveBeenCalledTimes(1);
+    expect(tagsSent()).toEqual(expect.arrayContaining(["posts", "home", "post:big-win", "player:ivan", "festival:wsop"]));
+  });
+
+  it("edit revalidates the players the post had before and after", async () => {
+    let reads = 0;
+    const r = await call({
+      // 1: the existence check, 2: tags before, 3: tags after
+      "post.findUnique": () => (++reads <= 2 ? row(["old"]) : row(["new"])),
+      "player.findMany": [{ id: "pl-new", slug: "new" }],
+      "post.update": {},
+      "postPlayer.deleteMany": { count: 1 },
+      "postPlayer.createMany": { count: 1 },
+    }, "/agent/posts/big-win/edit", "PATCH", { playerSlugs: ["new"] });
+    expect(r).toEqual({ status: 200, body: { slug: "big-win", ok: true } });
+    expect(tagsSent()).toEqual(expect.arrayContaining(["posts", "home", "post:big-win", "player:old", "player:new"]));
+  });
+
+  it("hide (PATCH published:false) revalidates too", async () => {
+    const r = await call({ "post.findUnique": row(["ivan"]), "post.update": {} }, "/agent/posts/big-win", "PATCH", { published: false });
+    expect(r.status).toBe(200);
+    expect(tagsSent()).toEqual(expect.arrayContaining(["posts", "post:big-win", "player:ivan"]));
+  });
+
+  it("a rejected write revalidates nothing", async () => {
+    const r = await call({ "post.findUnique": null }, "/agent/posts/nope/edit", "PATCH", { title: "x" });
+    expect(r.status).toBe(404);
+    expect(h.revalidateWeb).not.toHaveBeenCalled();
+  });
+});

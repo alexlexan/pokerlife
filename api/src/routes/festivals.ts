@@ -9,6 +9,7 @@ import { parseFields } from "../lib/fields";
 import { oneOf, parseCursor, parseLimit } from "../lib/paging";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
 import { sendError } from "../lib/httpError";
+import { festivalPageTags, revalidateWeb } from "../lib/revalidate";
 import { phase, phaseOrderSql, phaseSql, seriesDays, withPhase, type Phase } from "../lib/phase";
 
 const router = Router();
@@ -225,6 +226,7 @@ router.patch("/:slug", requireSyncSecret, asyncHandler(async (req: Request, res:
     return;
   }
   const festival = await prisma.festival.update({ where: { slug }, data: picked.data as Prisma.FestivalUpdateInput });
+  void revalidateWeb(festivalPageTags(slug));
   res.json(festival);
 }));
 

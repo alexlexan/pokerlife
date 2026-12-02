@@ -6,6 +6,7 @@ import { makeQueryClient } from "@/lib/query-client";
 import { pageMetadata } from "@/lib/page-metadata";
 import { playersQuery, streamsQuery } from "@/lib/queries";
 import { breadcrumbList, localName, revalidate } from "@/lib/server-data";
+import { TAG } from "@/lib/cache-tags";
 import { rankByEarnings } from "@/lib/derive";
 import { absoluteUrl, type Locale } from "@/lib/seo";
 import type { Player } from "@/types/api";
@@ -25,7 +26,7 @@ export default async function PlayersPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: "nav" });
   const qc = makeQueryClient();
   // prefetchQuery never throws: a failed query is left out and the client retries it.
-  await Promise.all([qc.prefetchQuery(playersQuery(revalidate(300))), qc.prefetchQuery(streamsQuery(revalidate(60)))]);
+  await Promise.all([qc.prefetchQuery(playersQuery(revalidate(300, [TAG.players]))), qc.prefetchQuery(streamsQuery(revalidate(60, [TAG.streams])))]);
   const players = rankByEarnings(qc.getQueryData<Player[]>(playersQuery().queryKey) ?? []);
 
   return (

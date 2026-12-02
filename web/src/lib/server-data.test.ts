@@ -15,7 +15,13 @@ describe("fetchDetail", () => {
     expect(await fetchDetail<{ slug: string }>("/posts", "a b/?#", 60)).toEqual({ slug: "a b" });
     const [url, init] = fetch.mock.calls[0];
     expect(url).toMatch(/\/posts\/a%20b%2F%3F%23$/);
-    expect(init).toMatchObject({ next: { revalidate: 60 } });
+    expect(init).toMatchObject({ next: { revalidate: 60, tags: ["post:a b/?#"] } });
+  });
+
+  it("tags each detail by collection and raw slug (what the API revalidates)", async () => {
+    const fetch = mockFetch(200, {});
+    await fetchDetail("/players", "ivan-petrov", 300);
+    expect(fetch.mock.calls[0][1]).toMatchObject({ next: { tags: ["player:ivan-petrov"] } });
   });
 
   it("returns null for a 404", async () => {

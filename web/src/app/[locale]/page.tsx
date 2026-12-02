@@ -8,6 +8,7 @@ import { ErrorBoundary } from "@/components/error-boundary";
 import { makeQueryClient } from "@/lib/query-client";
 import { festivalsQuery, monthPlayersQuery, postsQuery, storiesQuery, streamsQuery } from "@/lib/queries";
 import { revalidate } from "@/lib/server-data";
+import { TAG } from "@/lib/cache-tags";
 import { homeFestival } from "@/lib/derive";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -18,7 +19,7 @@ import { cn } from "@/lib/utils";
  * An API failure just leaves the tile out.
  */
 async function loadNextFestival(qc: ReturnType<typeof makeQueryClient>) {
-  const of = (status: "ONGOING" | "UPCOMING") => qc.fetchQuery(festivalsQuery(status, revalidate(60))).catch(() => []);
+  const of = (status: "ONGOING" | "UPCOMING") => qc.fetchQuery(festivalsQuery(status, revalidate(60, [TAG.festivals, TAG.home]))).catch(() => []);
   const [ongoing, upcoming] = await Promise.all([of("ONGOING"), of("UPCOMING")]);
   return homeFestival([...ongoing, ...upcoming], Date.now());
 }
@@ -31,11 +32,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // prefetch* never throw: a failed query is left out of the dehydrated state and the client retries it.
   const [nextFestival] = await Promise.all([
     loadNextFestival(qc),
-    qc.prefetchQuery(storiesQuery({}, revalidate(60))),
-    qc.prefetchQuery(streamsQuery(revalidate(60))),
-    qc.prefetchQuery(monthPlayersQuery(revalidate(300))),
+    qc.prefetchQuery(storiesQuery({}, revalidate(60, [TAG.stories, TAG.home]))),
+    qc.prefetchQuery(streamsQuery(revalidate(60, [TAG.streams, TAG.home]))),
+    qc.prefetchQuery(monthPlayersQuery(revalidate(300, [TAG.players, TAG.home]))),
     // The feed as PostsFeed asks for it on first render (no category, not "following"; the key ignores the session).
-    qc.prefetchInfiniteQuery(postsQuery({ category: undefined, favorites: false }, locale, undefined, revalidate(60))),
+    qc.prefetchInfiniteQuery(postsQuery({ category: undefined, favorites: false }, locale, undefined, revalidate(60, [TAG.posts, TAG.home]))),
   ]);
 
   return (

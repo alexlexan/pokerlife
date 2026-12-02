@@ -7,6 +7,7 @@ import { parseLimit } from "../../lib/paging";
 import { postSlug } from "../../lib/slug";
 import { Prisma } from "../../generated/prisma/client";
 import { sendError } from "../../lib/httpError";
+import { postPageTags, revalidateWeb } from "../../lib/revalidate";
 
 const router = Router();
 
@@ -95,9 +96,10 @@ router.post("/posts", asyncHandler(async (req, res) => {
     const scalar = { ...data, published: publishedOnUpsert(data.published as boolean | undefined, existing), ...relationData(resolved) };
     if (existing) {
       if (data.origin !== undefined && data.origin !== existing.origin) return { error: "origin cannot be changed" };
+      const before = await postPageTags(tx, existing.id);
       const post = await tx.post.update({ where: { id: existing.id }, data: scalar, select: { id: true, slug: true } });
       await setPlayers(tx, post.id, resolved.playerIds);
-      return { post, created: false };
+      return { post, created: false, tags: [...before, ...(await postPageTags(tx, post.id))] };
     }
 
     const slug = tgSlug ?? postSlug((data.title as string) ?? "", notionPageId);
@@ -113,13 +115,14 @@ router.post("/posts", asyncHandler(async (req, res) => {
       select: { id: true, slug: true },
     });
     await setPlayers(tx, post.id, resolved.playerIds);
-    return { post, created: true };
+    return { post, created: true, tags: await postPageTags(tx, post.id) };
   });
 
   if ("error" in result) {
     sendError(res, 400, "invalid_body", result.error ?? "invalid request");
     return;
   }
+  void revalidateWeb(result.tags);
   res.status(result.created ? 201 : 200).json({ id: result.post.id, slug: result.post.slug, created: result.created });
 }));
 
@@ -137,14 +140,16 @@ router.patch("/posts/:slug", asyncHandler(async (req, res) => {
     const resolved = await resolveRefs(tx, parsed.refs);
     if (resolved.missing.length) return { status: 400 as const, error: `unknown: ${resolved.missing.join(", ")}` };
     const { notionPageId: _ignored, ...data } = parsed.data;
+    const before = await postPageTags(tx, existing.id);
     await tx.post.update({ where: { id: existing.id }, data: { ...data, ...relationData(resolved) } });
     await setPlayers(tx, existing.id, resolved.playerIds);
-    return { status: 200 as const };
+    return { status: 200 as const, tags: [...before, ...(await postPageTags(tx, existing.id))] };
   });
   if (result.status !== 200) {
     sendError(res, result.status, result.status === 404 ? "not_found" : "unknown_ref", result.error);
     return;
   }
+  void revalidateWeb(result.tags);
   res.json({ slug, ok: true });
 }));
 
@@ -161,14 +166,16 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
     if (!existing) return { status: 404 as const, error: "Post not found" };
     const resolved = await resolveRefs(tx, parsed.refs);
     if (resolved.missing.length) return { status: 400 as const, error: `unknown: ${resolved.missing.join(", ")}` };
+    const before = await postPageTags(tx, existing.id);
     await tx.post.update({ where: { id: existing.id }, data: { ...parsed.data, ...relationData(resolved) } });
     await setPlayers(tx, existing.id, resolved.playerIds);
-    return { status: 200 as const };
+    return { status: 200 as const, tags: [...before, ...(await postPageTags(tx, existing.id))] };
   });
   if (result.status !== 200) {
     sendError(res, result.status, result.status === 404 ? "not_found" : "unknown_ref", result.error);
     return;
   }
+  void revalidateWeb(result.tags);
   res.json({ slug, ok: true });
 }));
 

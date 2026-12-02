@@ -8,6 +8,7 @@ import { changedFields } from "../../lib/bulkSync";
 import { Prisma } from "../../generated/prisma/client";
 import { syncPlayerStreams } from "../../lib/streams";
 import { sendError } from "../../lib/httpError";
+import { TAG, playerPageTags, revalidateWeb } from "../../lib/revalidate";
 
 const STREAM_FIELDS = ["twitchChannel", "youtubeChannel"];
 const touchesStreams = (data: Record<string, unknown>) => STREAM_FIELDS.some((f) => f in data);
@@ -55,6 +56,7 @@ router.post("/players", asyncHandler(async (req, res) => {
       if (touchesStreams(data)) await syncPlayerStreams(tx, p);
       return p;
     });
+    void revalidateWeb(playerPageTags(player.slug));
     res.json({ slug: player.slug, created: false });
     return;
   }
@@ -66,6 +68,7 @@ router.post("/players", asyncHandler(async (req, res) => {
     if (touchesStreams(data)) await syncPlayerStreams(tx, p);
     return p;
   });
+  void revalidateWeb([TAG.players]);
   res.status(201).json({ slug: player.slug, created: true });
 }));
 
@@ -86,6 +89,7 @@ router.patch("/players/:slug", asyncHandler(async (req, res) => {
     const p = await tx.player.update({ where: { slug }, data: parsed.data, select: STREAM_SELECT });
     if (touchesStreams(parsed.data)) await syncPlayerStreams(tx, p);
   });
+  void revalidateWeb(playerPageTags(slug));
   res.json({ slug, ok: true });
 }));
 
@@ -155,6 +159,7 @@ router.post("/players/:slug/results", asyncHandler(async (req, res) => {
     if (creates.length) await tx.playerResult.createMany({ data: creates });
     return { created: creates.length, updated };
   }, { timeout: 20_000 });
+  void revalidateWeb(playerPageTags(req.params.slug as string));
   res.json({ created, updated });
 }));
 
@@ -171,6 +176,7 @@ router.delete("/players/:slug/results", asyncHandler(async (req, res) => {
     return;
   }
   const { count } = await prisma.playerResult.deleteMany({ where: { playerId: player.id, source } });
+  void revalidateWeb(playerPageTags(req.params.slug as string));
   res.json({ deleted: count });
 }));
 
@@ -223,6 +229,8 @@ router.post("/players/merge", asyncHandler(async (req, res) => {
     // the removed player's streams moved above; keep only the merged profile's channels active
     await syncPlayerStreams(tx, merged);
   });
+  // the removed player's posts moved to `keep`: the feeds and those posts' player links change too
+  void revalidateWeb([...playerPageTags(keep, remove), TAG.posts]);
   res.json({ slug: keep, merged: remove });
 }));
 
