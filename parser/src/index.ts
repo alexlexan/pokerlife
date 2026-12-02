@@ -6,6 +6,10 @@ import { uploadVideoNote } from "./stories/uploader";
 import { syncStory } from "./stories/sync";
 import { getConfig, setConfig, getTgChannels, getMediaChannels } from "./lib/api";
 import { channelKey, migrateLegacyState } from "./lib/tgState";
+import { processChannelMessages } from "./telegram/process";
+
+/** Media download failures per `<channel>:<message id>` across polls (see telegram/process.ts). */
+const mediaFailures = new Map<string, number>();
 
 const TG_POLL_INTERVAL = 5 * 60 * 1000;
 
@@ -63,7 +67,6 @@ async function pollTelegram(): Promise<void> {
   for (const { username, playerSlug, mediaSourceSlug } of channels) {
     const key = channelKey(username);
     const minId = Number(await getConfig(key)) || 0;
-    let lastId = minId;
 
     try {
       const messages = await fetchChannelMessages(client, username, 50, minId);
@@ -75,30 +78,24 @@ async function pollTelegram(): Promise<void> {
 
       console.log(`[tg] @${username}: ${messages.length} new message(s)`);
 
-      for (const msg of messages) {
-        if (msg.isVideoNote) {
-          await handleStory(msg, username);
-        } else {
-          await createNotionPost({
-            tgMessageId: msg.id,
-            tgChannelId: msg.channelId,
-            playerSlug,
-            mediaSourceSlug,
-            text: msg.text,
-            transcription: msg.transcription,
-            mediaUrls: msg.mediaUrls,
-            date: msg.date,
-          });
-        }
-
-        // save the position after every message (oldest first): a crash on message N must not recreate 1…N-1.
-        // lastId, not id: an album's id is its first member, its tail must not be re-fetched next poll
-        const msgId = msg.lastId;
-        if (Number.isFinite(msgId) && msgId > lastId) {
-          lastId = msgId;
-          await setConfig(key, String(lastId));
-        }
-      }
+      // the position is saved after every message (oldest first): a crash on message N must not recreate 1…N-1;
+      // a message whose media failed to download stops the channel there (retried next poll, then review)
+      await processChannelMessages(username, messages, minId, {
+        failures: mediaFailures,
+        handleStory: (msg) => handleStory(msg, username),
+        createPost: (msg, reviewReason) => createNotionPost({
+          tgMessageId: msg.id,
+          tgChannelId: msg.channelId,
+          playerSlug,
+          mediaSourceSlug,
+          text: msg.text,
+          transcription: msg.transcription,
+          mediaUrls: msg.mediaUrls,
+          date: msg.date,
+          ...(reviewReason ? { reviewReason } : {}),
+        }),
+        savePosition: (lastId) => setConfig(key, String(lastId)),
+      });
     } catch (err) {
       console.error(`[tg] Error processing @${username}:`, err);
     }
