@@ -14,8 +14,8 @@ const VALID_CATEGORIES = new Set<string>([
 
 const router = Router();
 
-/** Max ids per GET /posts/likes call (a few feed pages). */
-const LIKES_IDS_MAX = 100;
+/** Max ids per GET /posts/stats call (a few feed pages). */
+const STATS_IDS_MAX = 100;
 
 /** Lists are the same for every viewer: shared caches may keep them briefly unless the request is personal. */
 function cacheList(req: AuthRequest, res: Response) {
@@ -25,7 +25,7 @@ function cacheList(req: AuthRequest, res: Response) {
 }
 
 // GET /posts?category=LIFE&limit=20&cursor=...&favorites=true&lang=ru|en — summaries (excerpts, no viewer state;
-// `likedByMe` comes from GET /posts/likes). Only `favorites` needs the token.
+// `likedByMe` and live counters come from GET /posts/stats). Only `favorites` needs the token.
 router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
   cacheList(req, res);
   const { category, limit = "20", favorites } = req.query;
@@ -87,14 +87,32 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
   res.json(posts.map((p) => toPostSummary(p, lang)));
 }));
 
-// GET /posts/likes?ids=a,b,c — which of these posts the viewer liked: { liked: string[] }
-router.get("/likes", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
-  const ids = parseIds(req.query.ids, LIKES_IDS_MAX);
-  const rows = ids.length
-    ? await prisma.like.findMany({ where: { userId: req.userId!, postId: { in: ids } }, select: { postId: true } })
-    : [];
+// GET /posts/stats?ids=a,b,c — live counters of these posts + the viewer's like (false for a guest):
+// { stats: [{ id, likeCount, commentsCount, likedByMe }] }. Lists and post pages are cached (SSR, shared caches),
+// so the web reads the numbers from here after hydration; never cached anywhere.
+router.get("/stats", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
   res.setHeader("Cache-Control", "private, no-store");
-  res.json({ liked: rows.map((r) => r.postId) });
+  const ids = parseIds(req.query.ids, STATS_IDS_MAX);
+  if (!ids.length) {
+    res.json({ stats: [] });
+    return;
+  }
+  const userId = req.userId;
+  const [posts, likes] = await Promise.all([
+    prisma.post.findMany({
+      where: { id: { in: ids }, published: true },
+      select: { id: true, likeCount: true, commentCount: true },
+    }),
+    userId ? prisma.like.findMany({ where: { userId, postId: { in: ids } }, select: { postId: true } }) : Promise.resolve([]),
+  ]);
+  const liked = new Set(likes.map((l) => l.postId));
+  const byId = new Map(posts.map((p) => [p.id, p]));
+  res.json({
+    stats: ids.flatMap((id) => {
+      const p = byId.get(id);
+      return p ? [{ id, likeCount: p.likeCount, commentsCount: p.commentCount, likedByMe: liked.has(id) }] : [];
+    }),
+  });
 }));
 
 // GET /posts/sitemap — lean rows for the web sitemaps (registered before /:slug).

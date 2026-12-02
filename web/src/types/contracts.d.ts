@@ -89,8 +89,15 @@ export type Post = {
   likedByMe: boolean;
 };
 
-export type PostLikes = {
-  liked: string[];
+export type PostStats = {
+  /** One entry per published post among the ids, in the order asked */
+  stats: {
+    id: string;
+    likeCount: number;
+    commentsCount: number;
+    /** Always false for a guest */
+    likedByMe: boolean;
+  }[];
 };
 
 export type LikeToggle = {
@@ -216,6 +223,10 @@ export type PlayerDetail = {
   }[];
   /** Place in the all-time live earnings ranking; null without totalLive */
   rank: number | null;
+};
+
+export type PlayerFollowers = {
+  followersCount: number;
 };
 
 export type TournamentEvent = {

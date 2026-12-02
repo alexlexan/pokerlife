@@ -35,8 +35,8 @@ import {
 } from "../../test/contractFixtures";
 import { emitContracts } from "./emit";
 import { monthRangeUTC } from "../lib/aggregates";
-import { likeToggleSchema, postLikesSchema, postSchema, postSummarySchema } from "./posts";
-import { monthPlayerSchema, playerDetailSchema, playerSchema } from "./players";
+import { likeToggleSchema, postSchema, postStatsSchema, postSummarySchema } from "./posts";
+import { monthPlayerSchema, playerDetailSchema, playerFollowersSchema, playerSchema } from "./players";
 import { playerResultSchema } from "./common";
 import { festivalDetailSchema, festivalResultSchema, festivalSchema } from "./festivals";
 import { eventDetailSchema, eventSchema } from "./events";
@@ -124,8 +124,24 @@ describe("posts", () => {
     expect(liked.likedByMe).toBe(true);
   });
 
-  it("GET /posts/likes and POST /posts/:id/like", async () => {
-    expectContract(postLikesSchema, await call({ ...userUpsert, "like.findMany": [{ postId: "p1" }] }, "/posts/likes?ids=p1,p2", { auth: true }));
+  it("GET /posts/stats: fresh counters, never cached; likedByMe only for a signed-in viewer", async () => {
+    const rows = [postRow({ id: "p1", likeCount: 5, commentCount: 2 }), postRow({ id: "p2", likeCount: 0, commentCount: 0 })];
+    h.db = fakePrisma({ "post.findMany": rows });
+    const anonRes = await fetch(base + "/posts/stats?ids=p1,p2");
+    expect(anonRes.headers.get("cache-control")).toBe("private, no-store");
+    const anon = await anonRes.json();
+    expectContract(postStatsSchema, anon);
+    expect(anon.stats).toEqual([
+      { id: "p1", likeCount: 5, commentsCount: 2, likedByMe: false },
+      { id: "p2", likeCount: 0, commentsCount: 0, likedByMe: false },
+    ]);
+    const mine = await call({ ...userUpsert, "post.findMany": rows, "like.findMany": [{ postId: "p2" }] }, "/posts/stats?ids=p1,p2", { auth: true });
+    expectContract(postStatsSchema, mine);
+    expect(mine.stats.map((s: { likedByMe: boolean }) => s.likedByMe)).toEqual([false, true]);
+    expect(await call({}, "/posts/stats")).toEqual({ stats: [] });
+  });
+
+  it("POST /posts/:id/like", async () => {
     const toggled = await call(
       {
         ...userUpsert,
@@ -217,6 +233,17 @@ describe("players", () => {
     }
     expect(body.rank).toBe(12);
     expect(body.streams[1].isLive).toBe(false);
+  });
+
+  it("GET /players/:slug/followers: a fresh count, never cached", async () => {
+    h.db = fakePrisma({ "player.findUnique": { ...playerRow(), _count: { subscriptions: 8 } } });
+    const res = await fetch(base + "/players/ivan-petrov/followers");
+    expect(res.headers.get("cache-control")).toBe("private, no-store");
+    const body = await res.json();
+    expectContract(playerFollowersSchema, body);
+    expect(body).toEqual({ followersCount: 8 });
+    h.db = fakePrisma({ "player.findUnique": null });
+    expect((await fetch(base + "/players/nobody/followers")).status).toBe(404);
   });
 
   it("GET /players/:slug/results and /players/sitemap", async () => {

@@ -121,3 +121,6 @@ export const playerDetailSchema = z.object({
   earningsByYear: z.array(z.object({ year: z.int(), total: z.number() })).describe("Live winnings per year in USD, ascending"),
   rank: int.describe("Place in the all-time live earnings ranking; null without totalLive"),
 });
+
+/** GET /players/:slug/followers — the live followers count (the profile itself is cached). */
+export const playerFollowersSchema = z.object({ followersCount: z.int() });

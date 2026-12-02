@@ -226,6 +226,20 @@ router.get("/:slug", asyncHandler(async (req, res) => {
   });
 }));
 
+// GET /players/:slug/followers — { followersCount } live (the profile itself is cached for minutes); never cached
+router.get("/:slug/followers", asyncHandler(async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const player = await prisma.player.findUnique({
+    where: { slug: req.params.slug as string },
+    select: { _count: { select: { subscriptions: true } } },
+  });
+  if (!player) {
+    sendError(res, 404, "not_found", "Player not found");
+    return;
+  }
+  res.json({ followersCount: player._count.subscriptions });
+}));
+
 // GET /players/:slug/results?online=false&cursor=<id>&limit=100 — full result history, newest first
 router.get("/:slug/results", asyncHandler(async (req, res) => {
   const player = await prisma.player.findUnique({ where: { slug: req.params.slug as string }, select: { id: true } });

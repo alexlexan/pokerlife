@@ -1,4 +1,4 @@
-/** Posts: GET /posts, GET /posts/:slug, GET /posts/likes, POST /posts/:id/like (lib/postDto.ts builds the shapes). */
+/** Posts: GET /posts, GET /posts/:slug, GET /posts/stats, POST /posts/:id/like (lib/postDto.ts builds the shapes). */
 import { z } from "zod";
 import { int, isoDate, postCategorySchema, postOriginSchema, str } from "./common";
 
@@ -20,7 +20,7 @@ export const postMediaSourceSchema = z.object({
 
 /**
  * Post as listed (GET /posts, festival news, stream page): excerpts instead of the full text, no viewer state
- * (`likedByMe` comes from GET /posts/likes).
+ * (`likedByMe` and live counters come from GET /posts/stats).
  */
 export const postSummarySchema = z.object({
   id: z.string(),
@@ -61,8 +61,17 @@ export const postSchema = z.object({
   likedByMe: z.boolean(),
 });
 
-/** GET /posts/likes?ids= */
-export const postLikesSchema = z.object({ liked: z.array(z.string()) });
+/** GET /posts/stats?ids= — live counters (lists and pages are cached, these never are) + the viewer's like. */
+export const postStatsSchema = z.object({
+  stats: z.array(
+    z.object({
+      id: z.string(),
+      likeCount: z.int(),
+      commentsCount: z.int(),
+      likedByMe: z.boolean().describe("Always false for a guest"),
+    }),
+  ).describe("One entry per published post among the ids, in the order asked"),
+});
 
 /** POST /posts/:id/like */
 export const likeToggleSchema = z.object({ liked: z.boolean(), likeCount: z.int() });
