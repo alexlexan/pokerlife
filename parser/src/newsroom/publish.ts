@@ -1,7 +1,7 @@
 // parser/src/newsroom/publish.ts
 import { isLockedByOther, type CardFull, type CardsRepo } from "./cards";
 import type { AgentApi } from "./agentApi";
-import { nextStatus, type Card } from "./card";
+import { isVideoUrl, nextStatus, type Card } from "./card";
 import { retryTransient } from "./notion/http";
 
 /**
@@ -68,13 +68,18 @@ export function buildPostPayload({ card, sections }: CardFull): Record<string, u
 }
 
 /**
- * A TG post's media: the channel's own files, untouched; a post without them gets the cover the photo-editor put on the
- * card (TG-without-media mode) with its credit — the credit is how the API tells our image from channel media later.
+ * A TG post's media: the channel's own files, untouched. A post without them gets the image the photo-editor put on the
+ * card (TG-without-photo mode) as its media; a post whose own media is video only gets it as the cover (posterUrl).
+ * Always with its credit — the credit is how the API tells our image from channel media later.
  */
 function tgMedia(card: Card, media: CardFull["sections"]["media"]): Record<string, unknown> {
-  if (card.tg.mediaUrls.length || !card.image) return { mediaUrls: card.tg.mediaUrls };
+  const own = card.tg.mediaUrls;
+  const videoOnly = own.length > 0 && own.every(isVideoUrl);
+  if ((own.length && !videoOnly) || !card.image) return { mediaUrls: own };
   const credit = (media.find((m) => m.url === card.image) ?? media[0])?.credit?.trim();
   if (!credit) throw new Error("TG post with an added image needs its credit (media[0].credit, photo-editor)");
+  // video-only: the channel's videos stay, our image is their cover
+  if (videoOnly) return { mediaUrls: own, posterUrl: card.image, imageCredit: creditSource(credit) };
   return { mediaUrls: [card.image], imageCredit: creditSource(credit) };
 }
 

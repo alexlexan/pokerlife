@@ -27,6 +27,9 @@ export function mediaHosts(
   return [...new Set([...DEFAULT_MEDIA_HOSTS, ...(s3 ? [s3] : []), ...extra])];
 }
 
+/** A video file by its extension (TG channel media: .mp4 etc.). */
+export const isVideoUrl = (u: string) => /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(u);
+
 /** null when `url` is an https URL on one of `hosts`, else the reason (for a 400). */
 export function mediaUrlError(key: string, url: string, hosts: string[] = mediaHosts()): string | null {
   let u: URL | null = null;

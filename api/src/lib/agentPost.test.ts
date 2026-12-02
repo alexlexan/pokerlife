@@ -159,6 +159,21 @@ describe("parsePostEdit", () => {
     expect(parsePostEdit({ mediaUrls: [cdn], imageCredit: "  " })).toEqual({ error: expect.stringContaining("imageCredit") });
     expect(parsePostEdit({ mediaUrls: [cdn], imageCredit: null })).toEqual({ error: expect.stringContaining("imageCredit") });
   });
+
+  it("posterUrl: our CDN, with a credit", () => {
+    const cdn = "https://life-ynoig.cdn.europe.novps.app/x.jpg";
+    expect(parsePostEdit({ posterUrl: cdn, imageCredit: "WSOP" })).toEqual({ data: { posterUrl: cdn, imageCredit: "WSOP" }, refs: {} });
+    expect(parsePostEdit({ posterUrl: cdn })).toEqual({ error: expect.stringContaining("posterUrl needs") });
+    expect(parsePostEdit({ posterUrl: "https://evil.example.com/x.jpg", imageCredit: "X" })).toEqual({ error: expect.stringContaining("our media CDN") });
+  });
+
+  it("publish: posterUrl on our CDN, TG only", () => {
+    const cdn = "https://life-ynoig.cdn.europe.novps.app/x.jpg";
+    const base = { notionPageId: "n", text: "t" };
+    expect(parsePostBody({ ...base, origin: "TG", posterUrl: cdn }, "create")).toMatchObject({ data: { posterUrl: cdn } });
+    expect(parsePostBody({ ...base, origin: "TG", posterUrl: "https://evil.example.com/x.jpg" }, "create")).toEqual({ error: expect.stringContaining("our media CDN") });
+    expect(parsePostBody({ ...base, origin: "WEB", title: "T", posterUrl: cdn }, "create")).toEqual({ error: expect.stringContaining("only for TG") });
+  });
   it("needs at least one field and a non-empty title", () => {
     expect(parsePostEdit({})).toEqual({ error: expect.stringContaining("nothing to edit") });
     expect(parsePostEdit({ title: " " })).toEqual({ error: expect.stringContaining("title") });
@@ -181,6 +196,16 @@ describe("checkEditForPost", () => {
     expect(checkEditForPost({ text: "t" }, { origin: "TG", title: null, mediaUrls: ["tg"], imageCredit: null })).toBeNull();
     expect(checkEditForPost({ mediaUrls: ["u"] }, { origin: "WEB", title: "T" })).toBeNull();
     expect(checkEditForPost({ mediaUrls: ["u"] }, { origin: "DATA", title: "T" })).toBeNull();
+  });
+  it("posterUrl: only a TG post whose channel media is video only; its credit may then be edited", () => {
+    const video = { origin: "TG", title: null, mediaUrls: ["https://c/v.mp4"], imageCredit: null, posterUrl: null };
+    expect(checkEditForPost({ posterUrl: "p", imageCredit: "X" }, video)).toBeNull();
+    expect(checkEditForPost({ posterUrl: "p", imageCredit: "X" }, { ...video, mediaUrls: ["https://c/v.mp4", "https://c/a.jpg"] })).toMatch(/video only/);
+    expect(checkEditForPost({ posterUrl: "p", imageCredit: "X" }, { ...video, mediaUrls: [] })).toMatch(/video only/);
+    expect(checkEditForPost({ posterUrl: "p", imageCredit: "X" }, { origin: "WEB", title: "T", mediaUrls: ["https://c/v.mp4"] })).toMatch(/video only/);
+    expect(checkEditForPost({ imageCredit: "Y" }, { ...video, posterUrl: "p", imageCredit: "X" })).toBeNull();
+    // a video post with our cover has a credit, but its mediaUrls are still the channel's
+    expect(checkEditForPost({ mediaUrls: ["u"], imageCredit: "X" }, { ...video, posterUrl: "p", imageCredit: "X" })).toMatch(/channel's own media/);
   });
   it("titleEn alone needs a post that already has a title", () => {
     expect(checkEditForPost({ titleEn: "X" }, { origin: "TG", title: null })).toMatch(/titleEn needs a title/);

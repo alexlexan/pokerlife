@@ -1,7 +1,7 @@
 // parser/src/newsroom/cards.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NotionError, type NotionHttp } from "./notion/http";
-import { Card, CardProps, Flow, Status, cardFromPage, cardPropsPatch, nextStatus, statusClock, P } from "./card";
+import { Card, CardProps, Flow, Status, isVideoUrl, cardFromPage, cardPropsPatch, nextStatus, statusClock, P } from "./card";
 import { validateCreate, validateUpdate } from "./validate";
 import { normalizeUrl } from "./seen";
 import { Sections, SectionKey, SECTION_ORDER, parseBody, renderSection, headingBlock, MediaItem } from "./body";
@@ -62,11 +62,11 @@ export function checkHeadline(current: Pick<Card, "flow" | "headline">, patch: C
   if (headline !== "title") throw new Error('this TG card has no chosen headline (headline is not "title"): do not write titleEn');
 }
 
-/** A TG card with the channel's own media never gets our image (photos.md «TG-посты без медиа»). */
+/** A TG card with the channel's own photos never gets our image; no media or video only may (photos.md «TG-посты без фото»). */
 export function checkTgImage(current: Pick<Card, "flow" | "tg">, patch: CardPatch): void {
-  if (current.flow !== "tg" || !current.tg.mediaUrls.length) return;
+  if (current.flow !== "tg" || !current.tg.mediaUrls.length || current.tg.mediaUrls.every(isVideoUrl)) return;
   if (typeof patch.image === "string" || (Array.isArray(patch.media) && patch.media.length)) {
-    throw new Error("this TG card has the channel's own media: it is published as is, image/media are not set on it");
+    throw new Error("this TG card has the channel's own photos: it is published as is, image/media are not set on it");
   }
 }
 

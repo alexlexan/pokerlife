@@ -1,4 +1,5 @@
 /** Lean post rows for the web sitemaps: no text, no relations. */
+import { isVideoUrl } from "./mediaHosts";
 
 /** Posts per sitemap chunk; the web reads the same `SITEMAP_CHUNK` env (default 5000, a tiny one tests chunking). */
 export const SITEMAP_CHUNK = Math.max(1, Math.min(Number(process.env.SITEMAP_CHUNK) || 5000, 5000));
@@ -10,7 +11,7 @@ export const SITEMAP_CACHE_CONTROL = "public, s-maxage=300";
 export const NEWS_MAX = 1000;
 const NEWS_WINDOW_MS = 48 * 3600 * 1000;
 
-const isVideo = (u: string) => /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(u);
+const isVideo = isVideoUrl;
 
 export const sitemapSelect = {
   id: true,

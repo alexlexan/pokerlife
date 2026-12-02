@@ -44,7 +44,7 @@ async function call(spec: FakeSpec, path: string, method: string, body: unknown)
 }
 
 const row = (players: string[], festival: string | null = null) => ({
-  id: "p1", slug: "big-win", origin: "WEB", title: "Big win", published: true, mediaUrls: [] as string[], imageCredit: null as string | null,
+  id: "p1", slug: "big-win", origin: "WEB", title: "Big win", published: true, mediaUrls: [] as string[], imageCredit: null as string | null, posterUrl: null as string | null,
   player: players[0] ? { slug: players[0] } : null,
   players: players.map((slug) => ({ player: { slug } })),
   festival: festival ? { slug: festival } : null,
@@ -188,6 +188,43 @@ describe("library usage after /agent/posts writes (lib/mediaUsage.ts)", () => {
     expect(r.status).toBe(200);
     const data = (update.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0].data;
     expect("mediaUrls" in data).toBe(written);
+  });
+
+  it("edit posterUrl on a video-only TG post: stored, channel videos kept, library usage synced", async () => {
+    let reads = 0;
+    const update = vi.fn(() => ({}));
+    const mediaUpdate = vi.fn(() => ({}));
+    const r = await call({
+      "post.findUnique": () => (++reads === 1 ? { ...row([]), origin: "TG", mediaUrls: [`${CDN}/v.mp4`] } : row([])),
+      "post.update": update,
+      "mediaAsset.findMany": [{ id: "cover", usedInPostIds: [] }],
+      "mediaAsset.update": mediaUpdate,
+      "$executeRaw": 0,
+    }, "/agent/posts/big-win/edit", "PATCH", { posterUrl: `${CDN}/cover.jpg`, imageCredit: "WSOP" });
+    expect(r).toEqual({ status: 200, body: { slug: "big-win", ok: true } });
+    const data = (update.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0].data;
+    expect(data).toMatchObject({ posterUrl: `${CDN}/cover.jpg`, imageCredit: "WSOP" });
+    expect("mediaUrls" in data).toBe(false);
+    await vi.waitFor(() => expect(mediaUpdate).toHaveBeenCalledWith({ where: { id: "cover" }, data: { usedInPostIds: { push: "p1" } } }));
+  });
+
+  it("edit posterUrl on a TG post with a photo → 400", async () => {
+    const update = vi.fn(() => ({}));
+    const r = await call({ "post.findUnique": { ...row([]), origin: "TG", mediaUrls: [`${CDN}/a.jpg`] }, "post.update": update },
+      "/agent/posts/big-win/edit", "PATCH", { posterUrl: `${CDN}/cover.jpg`, imageCredit: "WSOP" });
+    expect(r.status).toBe(400);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("a TG publish with posterUrl stores it and marks it used", async () => {
+    const create = vi.fn(() => ({ id: "p1", slug: "tg-1-2" }));
+    const findMany = vi.fn(() => []);
+    const r = await call({ "post.findFirst": null, "post.findUnique": () => null, "post.create": create, "mediaAsset.findMany": findMany },
+      "/agent/posts", "POST", { notionPageId: "n1", origin: "TG", text: "x", category: "LIFE", tgChannelId: "1", tgMessageId: "2",
+        mediaUrls: [`${CDN}/v.mp4`], posterUrl: `${CDN}/cover.jpg`, imageCredit: "WSOP" });
+    expect(r.status).toBe(201);
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ mediaUrls: [`${CDN}/v.mp4`], posterUrl: `${CDN}/cover.jpg` }) }));
+    await vi.waitFor(() => expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { url: { in: [`${CDN}/v.mp4`, `${CDN}/cover.jpg`] } } })));
   });
 
   it("a TG publish with an added image stores its imageCredit", async () => {

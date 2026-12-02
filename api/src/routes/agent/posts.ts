@@ -74,12 +74,18 @@ const fullInclude = {
   event: { select: { slug: true } },
 } as const;
 
-const EXISTING_SELECT = { id: true, slug: true, origin: true, published: true, mediaUrls: true, imageCredit: true } as const;
+const EXISTING_SELECT = { id: true, slug: true, origin: true, published: true, mediaUrls: true, imageCredit: true, posterUrl: true } as const;
 
 /** A TG republish without media keeps the image we added to the post later (it has a credit; channel media never does). */
-function keepAddedTgImage(existing: { origin: string; mediaUrls: string[]; imageCredit: string | null }, data: Record<string, unknown>): boolean {
-  if (existing.origin !== "TG" || !existing.mediaUrls.length || !existing.imageCredit?.trim()) return false;
+function keepAddedTgImage(existing: { origin: string; mediaUrls: string[]; imageCredit: string | null; posterUrl: string | null }, data: Record<string, unknown>): boolean {
+  if (existing.origin !== "TG" || !existing.mediaUrls.length || !existing.imageCredit?.trim() || existing.posterUrl) return false;
   return Array.isArray(data.mediaUrls) && data.mediaUrls.length === 0;
+}
+
+/** Library assets a publish/patch body puts on the post: its media and a TG video cover. */
+function usedUrls(data: Record<string, unknown>): string[] | undefined {
+  const urls = [...((data.mediaUrls as string[] | undefined) ?? []), ...(typeof data.posterUrl === "string" ? [data.posterUrl] : [])];
+  return urls.length ? urls : undefined;
 }
 
 // POST /agent/posts — publish or republish (upsert by notionPageId; legacy TG posts matched by TG slug)
@@ -137,7 +143,7 @@ router.post("/posts", asyncHandler(async (req, res) => {
     return;
   }
   void revalidateWeb(result.tags);
-  markMediaUsedLater(prisma, result.post.id, data.mediaUrls as string[] | undefined);
+  markMediaUsedLater(prisma, result.post.id, usedUrls(data));
   res.status(result.created ? 201 : 200).json({ id: result.post.id, slug: result.post.slug, created: result.created });
 }));
 
@@ -165,7 +171,7 @@ router.patch("/posts/:slug", asyncHandler(async (req, res) => {
     return;
   }
   void revalidateWeb(result.tags);
-  markMediaUsedLater(prisma, result.id, parsed.data.mediaUrls as string[] | undefined);
+  markMediaUsedLater(prisma, result.id, usedUrls(parsed.data));
   res.json({ slug, ok: true });
 }));
 
@@ -182,7 +188,7 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
   const result = await prisma.$transaction(async (tx) => {
     const existing = await tx.post.findUnique({
       where: { slug },
-      select: { id: true, origin: true, title: true, mediaUrls: true, imageCredit: true },
+      select: { id: true, origin: true, title: true, mediaUrls: true, imageCredit: true, posterUrl: true },
     });
     if (!existing) return { status: 404 as const, error: "Post not found" };
     const invalid = checkEditForPost(parsed.data, existing);
@@ -192,7 +198,8 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
     const before = await postPageTags(tx, existing.id);
     await tx.post.update({ where: { id: existing.id }, data: { ...parsed.data, ...relationData(resolved) } });
     await setPlayers(tx, existing.id, resolved.playerIds);
-    return { status: 200 as const, id: existing.id, mediaBefore: existing.mediaUrls ?? [], tags: [...before, ...(await postPageTags(tx, existing.id))] };
+    return { status: 200 as const, id: existing.id, mediaBefore: [...(existing.mediaUrls ?? []), ...(existing.posterUrl ? [existing.posterUrl] : [])],
+      mediaAfter: [...((parsed.data.mediaUrls as string[] | undefined) ?? existing.mediaUrls ?? []), ...(((parsed.data.posterUrl as string | undefined) ?? existing.posterUrl) ? [(parsed.data.posterUrl as string | undefined) ?? existing.posterUrl!] : [])], tags: [...before, ...(await postPageTags(tx, existing.id))] };
   });
   if (result.status !== 200) {
     const code = "code" in result && result.code ? result.code : result.status === 404 ? "not_found" : "unknown_ref";
@@ -200,8 +207,7 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
     return;
   }
   void revalidateWeb(result.tags);
-  const mediaAfter = parsed.data.mediaUrls as string[] | undefined;
-  if (mediaAfter) syncMediaUsageLater(prisma, result.id, result.mediaBefore, mediaAfter);
+  if (parsed.data.mediaUrls !== undefined || parsed.data.posterUrl !== undefined) syncMediaUsageLater(prisma, result.id, result.mediaBefore, result.mediaAfter);
   res.json({ slug, ok: true });
 }));
 

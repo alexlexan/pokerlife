@@ -76,6 +76,20 @@ describe("buildPostPayload", () => {
       expect(() => buildPostPayload({ card: { ...card, image: "https://s3/cover.jpg" }, sections: sections([]) })).toThrow(/credit/);
     });
 
+    it("video-only channel media: the videos stay, the image becomes the cover", () => {
+      const p = buildPostPayload({
+        card: { ...card, image: "https://s3/cover.jpg", tg: { ...card.tg, mediaUrls: ["https://s3/v.mp4", "https://s3/w.MOV"] } },
+        sections: sections([{ url: "https://s3/cover.jpg", credit: "Фото: WSOP" }]),
+      });
+      expect(p).toMatchObject({ mediaUrls: ["https://s3/v.mp4", "https://s3/w.MOV"], posterUrl: "https://s3/cover.jpg", imageCredit: "WSOP" });
+    });
+
+    it("video-only without an image: no cover", () => {
+      const p = buildPostPayload({ card: { ...card, image: null, tg: { ...card.tg, mediaUrls: ["https://s3/v.mp4"] } }, sections: sections([]) });
+      expect(p.mediaUrls).toEqual(["https://s3/v.mp4"]);
+      expect(p).not.toHaveProperty("posterUrl");
+    });
+
     it("the channel's own media wins: the card image is ignored", () => {
       const p = buildPostPayload({
         card: { ...card, image: "https://s3/cover.jpg", tg: { ...card.tg, mediaUrls: ["https://s3/m.jpg"] } },
@@ -83,6 +97,7 @@ describe("buildPostPayload", () => {
       });
       expect(p.mediaUrls).toEqual(["https://s3/m.jpg"]);
       expect(p).not.toHaveProperty("imageCredit");
+      expect(p).not.toHaveProperty("posterUrl");
     });
   });
 

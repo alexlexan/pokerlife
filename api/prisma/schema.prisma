@@ -219,6 +219,9 @@ model Post {
   untitled      Boolean      @default(false)
   sourceUrls    String[]     @default([])
   imageCredit   String?
+  /// TG posts whose channel media is video only: a cover image we added (our CDN), shown before the video plays;
+  /// its credit is `imageCredit`. The channel's mediaUrls stay untouched. Null = none.
+  posterUrl     String?
   festivalId    String?
   festival      Festival?    @relation(fields: [festivalId], references: [id], onDelete: SetNull)
   eventId       String?

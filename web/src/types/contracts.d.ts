@@ -57,6 +57,8 @@ export type PostSummary = {
   /** TG posts: true = deliberately no headline (the text is a caption); false + null title = legacy, the web derives one */
   untitled: boolean;
   mediaUrls: string[];
+  /** TG posts whose media is video only: a cover image we added (credit in the post's imageCredit); null = none */
+  posterUrl: string | null;
   createdAt: string;
   likeCount: number;
   commentsCount: number;
@@ -76,6 +78,8 @@ export type Post = {
   /** English translation; null until translated */
   textEn: string | null;
   mediaUrls: string[];
+  /** TG posts whose media is video only: a cover image we added (credit in the post's imageCredit); null = none */
+  posterUrl: string | null;
   origin: PostOrigin;
   title: string | null;
   titleEn: string | null;
@@ -156,6 +160,8 @@ export type PlayerPost = {
   titleEn: string | null;
   untitled: boolean;
   mediaUrls: string[];
+  /** TG posts whose media is video only: a cover image we added (credit in the post's imageCredit); null = none */
+  posterUrl: string | null;
   createdAt: string;
   likeCount: number;
   commentsCount: number;

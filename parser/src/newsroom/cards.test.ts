@@ -493,9 +493,13 @@ describe("cards repo", () => {
 describe("checkTgImage", () => {
   const tg = (mediaUrls: string[]) => ({ flow: "tg" as const, tg: { messageId: "1", channelId: "2", playerSlug: null, mediaSourceSlug: null, mediaUrls, date: null } });
   it("a TG card with channel media gets no image/media", () => {
-    expect(() => checkTgImage(tg(["https://s3/m.jpg"]), { image: "https://s3/c.jpg" })).toThrow(/channel's own media/);
-    expect(() => checkTgImage(tg(["https://s3/m.jpg"]), { media: [{ url: "https://s3/c.jpg", credit: "X" }] })).toThrow(/channel's own media/);
+    expect(() => checkTgImage(tg(["https://s3/m.jpg"]), { image: "https://s3/c.jpg" })).toThrow(/own photos/);
+    expect(() => checkTgImage(tg(["https://s3/m.jpg"]), { media: [{ url: "https://s3/c.jpg", credit: "X" }] })).toThrow(/own photos/);
     expect(() => checkTgImage(tg(["https://s3/m.jpg"]), { status: "translated" })).not.toThrow();
+  });
+  it("a TG card with video-only media may get a cover", () => {
+    expect(() => checkTgImage(tg(["https://s3/v.mp4"]), { image: "https://s3/c.jpg" })).not.toThrow();
+    expect(() => checkTgImage(tg(["https://s3/v.mp4", "https://s3/a.jpg"]), { image: "https://s3/c.jpg" })).toThrow(/own photos/);
   });
   it("a TG card without media, or a web card, may get one", () => {
     expect(() => checkTgImage(tg([]), { image: "https://s3/c.jpg", media: [{ url: "https://s3/c.jpg", credit: "X" }] })).not.toThrow();

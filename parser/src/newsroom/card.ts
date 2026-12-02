@@ -13,6 +13,9 @@ export const CATEGORIES = ["EVENTS", "EDUCATION", "HIGHLIGHTS", "OFFLINE", "LIFE
  * "none" = the post deliberately has no headline (its text is a caption). Unset (null) = not decided yet — the parser
  * fills Title with a plain-text excerpt, so Title alone never says a headline was chosen.
  */
+/** A video file by its extension (TG channel media; same rule as the API's isVideoUrl). */
+export const isVideoUrl = (u: string) => /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(u);
+
 export const HEADLINES = ["title", "none"] as const;
 export type Headline = (typeof HEADLINES)[number];
 

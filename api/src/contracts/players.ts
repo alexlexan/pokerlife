@@ -54,6 +54,7 @@ export const playerPostSchema = z.object({
   titleEn: str,
   untitled: z.boolean(),
   mediaUrls: z.array(z.string()),
+  posterUrl: str.describe("TG posts whose media is video only: a cover image we added (credit in the post's imageCredit); null = none"),
   createdAt: isoDate,
   likeCount: z.int(),
   commentsCount: z.int(),
