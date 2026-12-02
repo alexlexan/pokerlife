@@ -44,7 +44,7 @@ async function call(spec: FakeSpec, path: string, method: string, body: unknown)
 }
 
 const row = (players: string[], festival: string | null = null) => ({
-  id: "p1", slug: "big-win", origin: "WEB", title: "Big win", published: true,
+  id: "p1", slug: "big-win", origin: "WEB", title: "Big win", published: true, mediaUrls: [] as string[], imageCredit: null as string | null,
   player: players[0] ? { slug: players[0] } : null,
   players: players.map((slug) => ({ player: { slug } })),
   festival: festival ? { slug: festival } : null,
@@ -140,13 +140,69 @@ describe("library usage after /agent/posts writes (lib/mediaUsage.ts)", () => {
     expect(executeRaw).toHaveBeenCalledWith({ sql: expect.stringContaining("array_remove"), values: ["p1", [`${CDN}/old.jpg`], "p1"] });
   });
 
-  it("edit with mediaUrls on a TG post → 400, nothing written", async () => {
+  it("edit with mediaUrls on a TG post with the channel's own media → 400, nothing written", async () => {
     const update = vi.fn(() => ({}));
-    const r = await call({ "post.findUnique": { ...row([]), origin: "TG", mediaUrls: [] }, "post.update": update },
+    const r = await call({ "post.findUnique": { ...row([]), origin: "TG", mediaUrls: [`${CDN}/tg.jpg`], imageCredit: null }, "post.update": update },
       "/agent/posts/big-win/edit", "PATCH", { mediaUrls: [`${CDN}/new.jpg`], imageCredit: "pokernews.com" });
     expect(r.status).toBe(400);
-    expect(JSON.stringify(r.body)).toMatch(/TG post/);
+    expect(JSON.stringify(r.body)).toMatch(/channel's own media/);
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it("imageCredit alone on a TG post with the channel's own media → 400", async () => {
+    const update = vi.fn(() => ({}));
+    const r = await call({ "post.findUnique": { ...row([]), origin: "TG", mediaUrls: [`${CDN}/tg.jpg`], imageCredit: null }, "post.update": update },
+      "/agent/posts/big-win/edit", "PATCH", { imageCredit: "x" });
+    expect(r.status).toBe(400);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["without media", { mediaUrls: [], imageCredit: null }],
+    ["with an image we added earlier (has a credit)", { mediaUrls: [`${CDN}/old.jpg`], imageCredit: "Doop AI" }],
+  ])("edit with mediaUrls on a TG post %s → stored with the credit", async (_n, media) => {
+    let reads = 0;
+    const update = vi.fn(() => ({}));
+    const r = await call({
+      "post.findUnique": () => (++reads === 1 ? { ...row([]), origin: "TG", ...media } : row([])),
+      "post.update": update,
+      "mediaAsset.findMany": [],
+      "$executeRaw": 0,
+    }, "/agent/posts/big-win/edit", "PATCH", { mediaUrls: [`${CDN}/new.jpg`], imageCredit: "WSOP" });
+    expect(r).toEqual({ status: 200, body: { slug: "big-win", ok: true } });
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ mediaUrls: [`${CDN}/new.jpg`], imageCredit: "WSOP" }) }));
+  });
+
+  it.each([
+    ["keeps the image we added (has a credit)", "Doop AI", false],
+    ["writes [] over channel media (no credit)", null, true],
+  ])("a TG republish without media %s", async (_n, credit, written) => {
+    const update = vi.fn(() => ({ id: "p1", slug: "tg-1-2" }));
+    const existing = { ...row([]), slug: "tg-1-2", origin: "TG", mediaUrls: [`${CDN}/x.jpg`], imageCredit: credit };
+    const r = await call({
+      "post.findFirst": existing,
+      "post.findUnique": existing,
+      "post.update": update,
+      "mediaAsset.findMany": [],
+    }, "/agent/posts", "POST", { notionPageId: "n1", origin: "TG", text: "x", category: "LIFE", mediaUrls: [] });
+    expect(r.status).toBe(200);
+    const data = (update.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0].data;
+    expect("mediaUrls" in data).toBe(written);
+  });
+
+  it("a TG publish with an added image stores its imageCredit", async () => {
+    const create = vi.fn(() => ({ id: "p1", slug: "tg-1-2" }));
+    const r = await call({
+      "post.findFirst": null,
+      "post.findUnique": () => null,
+      "post.create": create,
+      "mediaAsset.findMany": [],
+    }, "/agent/posts", "POST", {
+      notionPageId: "n1", origin: "TG", text: "x", category: "LIFE", tgChannelId: "1", tgMessageId: "2",
+      mediaUrls: [`${CDN}/cover.jpg`], imageCredit: "WSOP",
+    });
+    expect(r.status).toBe(201);
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ mediaUrls: [`${CDN}/cover.jpg`], imageCredit: "WSOP", origin: "TG" }) }));
   });
 
   it("edit with mediaUrls but no imageCredit → 400, nothing written", async () => {

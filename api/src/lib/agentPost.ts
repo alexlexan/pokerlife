@@ -101,7 +101,10 @@ export function publishedOnUpsert(passed: boolean | undefined, existing: { publi
 
 const EDIT_TEXT = ["title", "titleEn", "text", "textEn", "imageCredit"] as const;
 const EDIT_REFS = ["mainPlayerSlug", "playerSlugs"] as const;
-/** Re-illustrating a published WEB/DATA post (photo-editor post mode, `/post photo <slug>`); TG media is the channel's. */
+/**
+ * Re-illustrating a published post (photo-editor post mode, `/post photo <slug>`). TG posts: only a post without the
+ * channel's own media (a cover we add — it always has an imageCredit; channel media never does), see checkEditForPost.
+ */
 const EDIT_MEDIA = ["mediaUrls"] as const;
 
 /**
@@ -150,13 +153,28 @@ export function parsePostEdit(body: Record<string, unknown>): { data: Record<str
   return { data: out, refs };
 }
 
-/** An edit (parsePostEdit) the post itself rules out: only TG posts may go without a headline; TG images are the channel's. */
+/**
+ * A TG post whose media came from the channel: photos/videos with no imageCredit (only an image we added has a credit).
+ * Unknown fields (not selected) count as channel media — the safe side.
+ */
+export function hasChannelMedia(post: { mediaUrls?: string[]; imageCredit?: string | null }): boolean {
+  if (post.mediaUrls === undefined) return true;
+  return post.mediaUrls.length > 0 && !post.imageCredit?.trim();
+}
+
+/**
+ * An edit (parsePostEdit) the post itself rules out: only TG posts may go without a headline; a TG post's own channel
+ * media is never replaced (a TG post without media, or with an image we added earlier, may get one).
+ */
 export function checkEditForPost(
   data: Record<string, unknown>,
-  post: { origin: string; title: string | null },
+  post: { origin: string; title: string | null; mediaUrls?: string[]; imageCredit?: string | null },
 ): string | null {
   if (data.untitled === true && post.origin !== "TG") return "title cannot be cleared: WEB and DATA posts need a headline";
-  if (data.mediaUrls !== undefined && post.origin === "TG") return "mediaUrls of a TG post are the channel's media: only WEB and DATA posts can get a new image";
+  if (post.origin === "TG" && hasChannelMedia(post)) {
+    if (data.mediaUrls !== undefined) return "mediaUrls of this TG post are the channel's own media: they are never replaced (only a TG post without media, or with an image we added, can get one)";
+    if (data.imageCredit !== undefined) return "imageCredit: this TG post shows the channel's own media, which has no credit";
+  }
   if (typeof data.titleEn === "string" && !("title" in data) && !post.title) {
     return "titleEn needs a title: set title (RU) in the same edit";
   }

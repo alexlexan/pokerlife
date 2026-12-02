@@ -62,6 +62,14 @@ export function checkHeadline(current: Pick<Card, "flow" | "headline">, patch: C
   if (headline !== "title") throw new Error('this TG card has no chosen headline (headline is not "title"): do not write titleEn');
 }
 
+/** A TG card with the channel's own media never gets our image (photos.md «TG-посты без медиа»). */
+export function checkTgImage(current: Pick<Card, "flow" | "tg">, patch: CardPatch): void {
+  if (current.flow !== "tg" || !current.tg.mediaUrls.length) return;
+  if (typeof patch.image === "string" || (Array.isArray(patch.media) && patch.media.length)) {
+    throw new Error("this TG card has the channel's own media: it is published as is, image/media are not set on it");
+  }
+}
+
 export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: () => Date; warn?: (msg: string) => void }): CardsRepo {
   const { http, dbId } = opts;
   const now = opts.now ?? (() => new Date());
@@ -262,6 +270,7 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       const current = await getCard(id);
       if (isLockedByOther(current, agent, now().getTime())) throw new Error(`locked by ${current.lockedBy}`);
       checkHeadline(current, valid);
+      checkTgImage(current, valid);
       return write(current, valid, agent, note);
     },
 

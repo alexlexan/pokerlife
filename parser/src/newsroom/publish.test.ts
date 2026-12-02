@@ -51,8 +51,43 @@ describe("buildPostPayload", () => {
     });
   });
 
+  describe("TG post without its own media", () => {
+    const card = { ...baseCard, flow: "tg" as const, title: "пост", titleEn: null, festival: null, players: ["inner"],
+      tg: { messageId: "45", channelId: "123", playerSlug: "inner", mediaSourceSlug: null, mediaUrls: [] as string[], date: null } };
+    const sections = (media: { url: string; credit?: string }[]) => ({ ru: "привет", en: "hi", sources: [], media, log: [] });
+
+    it("gets the card's image with its credit (source only)", () => {
+      const p = buildPostPayload({ card: { ...card, image: "https://s3/cover.jpg" }, sections: sections([{ url: "https://s3/cover.jpg", credit: "Фото: WSOP" }]) });
+      expect(p).toMatchObject({ origin: "TG", mediaUrls: ["https://s3/cover.jpg"], imageCredit: "WSOP" });
+    });
+
+    it("keeps a generated credit as is", () => {
+      const p = buildPostPayload({ card: { ...card, image: "https://s3/gen.webp" }, sections: sections([{ url: "https://s3/gen.webp", credit: "Иллюстрация: PokerLife" }]) });
+      expect(p).toMatchObject({ mediaUrls: ["https://s3/gen.webp"], imageCredit: "Иллюстрация: PokerLife" });
+    });
+
+    it("no image → no media, no credit", () => {
+      const p = buildPostPayload({ card: { ...card, image: null }, sections: sections([]) });
+      expect(p.mediaUrls).toEqual([]);
+      expect(p).not.toHaveProperty("imageCredit");
+    });
+
+    it("an image without a credit is refused", () => {
+      expect(() => buildPostPayload({ card: { ...card, image: "https://s3/cover.jpg" }, sections: sections([]) })).toThrow(/credit/);
+    });
+
+    it("the channel's own media wins: the card image is ignored", () => {
+      const p = buildPostPayload({
+        card: { ...card, image: "https://s3/cover.jpg", tg: { ...card.tg, mediaUrls: ["https://s3/m.jpg"] } },
+        sections: sections([{ url: "https://s3/cover.jpg", credit: "WSOP" }]),
+      });
+      expect(p.mediaUrls).toEqual(["https://s3/m.jpg"]);
+      expect(p).not.toHaveProperty("imageCredit");
+    });
+  });
+
   it("TG headline decision: a chosen title goes with its translation, none → untitled, undecided → nothing", () => {
-    const card = { ...baseCard, flow: "tg" as const, title: "Злотников подписал команду по Dota 2", titleEn: "Zlotnikov signs a Dota 2 team",
+    const card = { ...baseCard, flow: "tg" as const, image: null, title: "Злотников подписал команду по Dota 2", titleEn: "Zlotnikov signs a Dota 2 team",
       tg: { messageId: "45", channelId: "123", playerSlug: "inner", mediaSourceSlug: null, mediaUrls: [], date: null } };
     const sections = { ru: "И еще важная инфа я подписал стак по доте 2", en: "One more thing", sources: [], media: [], log: [] };
     expect(buildPostPayload({ card: { ...card, headline: "title" }, sections })).toMatchObject({

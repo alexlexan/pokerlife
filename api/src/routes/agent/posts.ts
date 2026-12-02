@@ -74,6 +74,14 @@ const fullInclude = {
   event: { select: { slug: true } },
 } as const;
 
+const EXISTING_SELECT = { id: true, slug: true, origin: true, published: true, mediaUrls: true, imageCredit: true } as const;
+
+/** A TG republish without media keeps the image we added to the post later (it has a credit; channel media never does). */
+function keepAddedTgImage(existing: { origin: string; mediaUrls: string[]; imageCredit: string | null }, data: Record<string, unknown>): boolean {
+  if (existing.origin !== "TG" || !existing.mediaUrls.length || !existing.imageCredit?.trim()) return false;
+  return Array.isArray(data.mediaUrls) && data.mediaUrls.length === 0;
+}
+
 // POST /agent/posts — publish or republish (upsert by notionPageId; legacy TG posts matched by TG slug)
 router.post("/posts", asyncHandler(async (req, res) => {
   const parsed = parsePostBody(req.body ?? {}, "create");
@@ -91,12 +99,17 @@ router.post("/posts", asyncHandler(async (req, res) => {
 
     const tgSlug = tg ? `tg-${tg.tgChannelId}-${tg.tgMessageId}` : null;
     const existing =
-      (await tx.post.findFirst({ where: { notionPageId }, select: { id: true, slug: true, origin: true, published: true } })) ??
-      (tgSlug ? await tx.post.findUnique({ where: { slug: tgSlug }, select: { id: true, slug: true, origin: true, published: true } }) : null);
+      (await tx.post.findFirst({ where: { notionPageId }, select: EXISTING_SELECT })) ??
+      (tgSlug ? await tx.post.findUnique({ where: { slug: tgSlug }, select: EXISTING_SELECT }) : null);
 
-    const scalar = { ...data, published: publishedOnUpsert(data.published as boolean | undefined, existing), ...relationData(resolved) };
+    const scalar: Record<string, unknown> = { ...data, published: publishedOnUpsert(data.published as boolean | undefined, existing), ...relationData(resolved) };
     if (existing) {
       if (data.origin !== undefined && data.origin !== existing.origin) return { error: "origin cannot be changed" };
+      if (keepAddedTgImage(existing, data)) {
+        // a cover we added to a media-less TG post after publishing (posts edit): a republish of its card has none
+        delete scalar.mediaUrls;
+        delete scalar.imageCredit;
+      }
       const before = await postPageTags(tx, existing.id);
       const post = await tx.post.update({ where: { id: existing.id }, data: scalar, select: { id: true, slug: true } });
       await setPlayers(tx, post.id, resolved.playerIds);
@@ -156,7 +169,8 @@ router.patch("/posts/:slug", asyncHandler(async (req, res) => {
   res.json({ slug, ok: true });
 }));
 
-// PATCH /agent/posts/:slug/edit — corrections to a published post (texts, titles, players; mediaUrls of WEB/DATA posts).
+// PATCH /agent/posts/:slug/edit — corrections to a published post (texts, titles, players; mediaUrls of WEB/DATA posts
+// and of TG posts without channel media — checkEditForPost).
 // Visibility untouched.
 router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
   const parsed = parsePostEdit(req.body ?? {});
@@ -166,11 +180,10 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
   }
   const slug = req.params.slug as string;
   const result = await prisma.$transaction(async (tx) => {
-    const newMedia = parsed.data.mediaUrls as string[] | undefined;
     const existing = await tx.post.findUnique({
       where: { slug },
-      select: { id: true, origin: true, title: true, ...(newMedia ? { mediaUrls: true } : {}) },
-    }) as { id: string; origin: string; title: string | null; mediaUrls?: string[] } | null;
+      select: { id: true, origin: true, title: true, mediaUrls: true, imageCredit: true },
+    });
     if (!existing) return { status: 404 as const, error: "Post not found" };
     const invalid = checkEditForPost(parsed.data, existing);
     if (invalid) return { status: 400 as const, error: invalid, code: "invalid_body" };

@@ -46,7 +46,7 @@ export function buildPostPayload({ card, sections }: CardFull): Record<string, u
     return {
       ...base,
       ...headline,
-      mediaUrls: card.tg.mediaUrls,
+      ...tgMedia(card, sections.media),
       ...(card.tg.mediaSourceSlug ? { mediaSourceSlug: card.tg.mediaSourceSlug } : {}),
       ...(card.tg.channelId && card.tg.messageId ? { tgChannelId: card.tg.channelId, tgMessageId: card.tg.messageId } : {}),
       ...(card.tg.date ? { date: card.tg.date } : {}),
@@ -65,6 +65,17 @@ export function buildPostPayload({ card, sections }: CardFull): Record<string, u
     ...(images[0] && "credit" in images[0] && images[0].credit ? { imageCredit: creditSource(images[0].credit) } : {}),
     ...(card.festival ? { festivalSlug: card.festival } : {}),
   };
+}
+
+/**
+ * A TG post's media: the channel's own files, untouched; a post without them gets the cover the photo-editor put on the
+ * card (TG-without-media mode) with its credit — the credit is how the API tells our image from channel media later.
+ */
+function tgMedia(card: Card, media: CardFull["sections"]["media"]): Record<string, unknown> {
+  if (card.tg.mediaUrls.length || !card.image) return { mediaUrls: card.tg.mediaUrls };
+  const credit = (media.find((m) => m.url === card.image) ?? media[0])?.credit?.trim();
+  if (!credit) throw new Error("TG post with an added image needs its credit (media[0].credit, photo-editor)");
+  return { mediaUrls: [card.image], imageCredit: creditSource(credit) };
 }
 
 /** Posts store only the credit's source («Triton»); the web prints «Фото:» / «Photo:» in the page language. */

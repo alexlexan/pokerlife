@@ -1,6 +1,6 @@
 // parser/src/newsroom/cards.test.ts
 import { describe, it, expect } from "vitest";
-import { createCardsRepo } from "./cards";
+import { createCardsRepo, checkTgImage } from "./cards";
 import { NotionError, type NotionHttp } from "./notion/http";
 
 /** Minimal in-memory Notion: pages with properties, blocks as ordered children. */
@@ -487,5 +487,18 @@ describe("cards repo", () => {
       expect(c.claims).toBe(0);
       expect(c.statusChangedAt).toBe("2026-11-30T15:00:00.000Z");
     });
+  });
+});
+
+describe("checkTgImage", () => {
+  const tg = (mediaUrls: string[]) => ({ flow: "tg" as const, tg: { messageId: "1", channelId: "2", playerSlug: null, mediaSourceSlug: null, mediaUrls, date: null } });
+  it("a TG card with channel media gets no image/media", () => {
+    expect(() => checkTgImage(tg(["https://s3/m.jpg"]), { image: "https://s3/c.jpg" })).toThrow(/channel's own media/);
+    expect(() => checkTgImage(tg(["https://s3/m.jpg"]), { media: [{ url: "https://s3/c.jpg", credit: "X" }] })).toThrow(/channel's own media/);
+    expect(() => checkTgImage(tg(["https://s3/m.jpg"]), { status: "translated" })).not.toThrow();
+  });
+  it("a TG card without media, or a web card, may get one", () => {
+    expect(() => checkTgImage(tg([]), { image: "https://s3/c.jpg", media: [{ url: "https://s3/c.jpg", credit: "X" }] })).not.toThrow();
+    expect(() => checkTgImage({ ...tg(["x"]), flow: "web" }, { image: "https://s3/c.jpg" })).not.toThrow();
   });
 });

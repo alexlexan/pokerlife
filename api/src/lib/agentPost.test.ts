@@ -172,8 +172,13 @@ describe("checkEditForPost", () => {
     expect(checkEditForPost({ title: null, titleEn: null, untitled: true }, { origin: "WEB", title: "T" })).toMatch(/WEB and DATA/);
     expect(checkEditForPost({ title: null, titleEn: null, untitled: true }, { origin: "TG", title: "T" })).toBeNull();
   });
-  it("mediaUrls only on WEB/DATA posts (TG media is the channel's)", () => {
-    expect(checkEditForPost({ mediaUrls: ["u"] }, { origin: "TG", title: null })).toMatch(/TG post/);
+  it("a TG post's own channel media is never replaced; a TG post without media or with our image may get one", () => {
+    expect(checkEditForPost({ mediaUrls: ["u"] }, { origin: "TG", title: null })).toMatch(/TG post/); // media unknown → refuse
+    expect(checkEditForPost({ mediaUrls: ["u"], imageCredit: "X" }, { origin: "TG", title: null, mediaUrls: ["tg"], imageCredit: null })).toMatch(/channel's own media/);
+    expect(checkEditForPost({ imageCredit: "X" }, { origin: "TG", title: null, mediaUrls: ["tg"], imageCredit: "" })).toMatch(/imageCredit/);
+    expect(checkEditForPost({ mediaUrls: ["u"], imageCredit: "X" }, { origin: "TG", title: null, mediaUrls: [], imageCredit: null })).toBeNull();
+    expect(checkEditForPost({ mediaUrls: ["u"], imageCredit: "X" }, { origin: "TG", title: null, mediaUrls: ["ours"], imageCredit: "Doop AI" })).toBeNull();
+    expect(checkEditForPost({ text: "t" }, { origin: "TG", title: null, mediaUrls: ["tg"], imageCredit: null })).toBeNull();
     expect(checkEditForPost({ mediaUrls: ["u"] }, { origin: "WEB", title: "T" })).toBeNull();
     expect(checkEditForPost({ mediaUrls: ["u"] }, { origin: "DATA", title: "T" })).toBeNull();
   });
