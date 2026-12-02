@@ -40,3 +40,4 @@
 - Не переводи русский порядок слов цепочкой глаголов: перестрой фразу так, как сказал бы англоязычный комментатор. «the last side events in Omaha are wrapping up and closing the big double series» → «the last Omaha side events are wrapping up the big back-to-back series»
 
 ## Заголовки TG-постов
+- Названия серий в заголовке — латиницей (Triton, не «Тритон»), без разговорных безличных «закончили». «Тритон закончили, трансляции WSOP Paradise с 7 декабря» → «Трансляции Triton завершились, WSOP Paradise — с 7 декабря»
