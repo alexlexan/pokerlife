@@ -10,6 +10,7 @@ import { publishCard } from "./publish";
 import { loadConfig } from "./config";
 import { mergeSeen, filterUnseen } from "./seen";
 import { cleanTmp } from "./tmp";
+import { HM_REFRESH_KEY, HM_REFRESH_LIMIT, isHmRefresh, markRefreshed, parseRefreshed, refreshQueue } from "./refresh";
 import { setupNotion, cleanupNotion, planSchemaPatch } from "./admin";
 import { buildDigest, writeDigest, parseLessonsLog, lessonsLeft, readExtraFile } from "./digest";
 import { heartbeat } from "./heartbeat";
@@ -35,11 +36,12 @@ posts list --missing-en [--limit N]   (published posts without EN text, oldest f
 posts hide <slug>   (operator: parser/bin/nr-admin)
 posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn?,imageCredit?,mainPlayerSlug?,playerSlugs?}'
 posts update <slug> --json '{...}'   (operator: parser/bin/nr-admin)
-lessons add --post SLUG --json '{section:"author"|"translator", rule, bad, good}'   (good = verbatim from the post's current RU/EN text; commits lessons.md to git)
+lessons add --post SLUG --json '{section:"author"|"translator", rule, bad, good}'   (good = verbatim from the post's current RU/EN text; commits lessons.md to git only on NEWSROOM_LESSONS_BRANCH, default main — elsewhere writes it uncommitted and says so)
 players index
 players get <slug>   (public profile with results; no aliases/isActive/HM ranks — see players index)
 players upsert --json '{nameEn,...}'
-players update <slug> --json '{...}'
+players update <slug> --json '{...}'   (an update/upsert carrying the Hendon Mob summary — totalLive, bestCash, hmAllTimeRank, hmCountryRank, gpiRank — stamps the player as refreshed)
+players refresh-queue [--limit N] [--all]   (players with a Hendon Mob id to refresh this run: never/longest-ago refreshed first; default 15; --all also inactive)
 players merge --keep SLUG --remove SLUG   (operator: parser/bin/nr-admin)
 players results-add <slug> --json '{"results":[...]}'
 players results-clear <slug> --source HENDONMOB|MANUAL   (operator: parser/bin/nr-admin)
@@ -173,7 +175,7 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
         } catch (e: any) {
           if (e?.status !== 404) throw e;
         }
-        await api().put(`/agent/state/${logKey}`, { value: JSON.stringify([...log, `${res.commit} ${res.added.section}: ${res.added.rule}`].slice(-50)) });
+        await api().put(`/agent/state/${logKey}`, { value: JSON.stringify([...log, `${res.commit ?? `uncommitted (${res.branch})`} ${res.added.section}: ${res.added.rule}`].slice(-50)) });
         return res;
       } catch (e: any) {
         return { ...res, logError: e?.message ?? String(e) };
@@ -186,8 +188,28 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
 
     case "players get": return api().get(`/players/${enc(pos())}`);
     case "players index": return api().get("/agent/players");
-    case "players upsert": return api().post("/agent/players", readJsonInput(flags));
-    case "players update": return api().patch(`/agent/players/${enc(pos())}`, readJsonInput(flags));
+    case "players upsert":
+    case "players update": {
+      const body = readJsonInput(flags);
+      const out: any = cmd === "players upsert" ? await api().post("/agent/players", body) : await api().patch(`/agent/players/${enc(pos())}`, body);
+      if (!isHmRefresh(cmd, body)) return out;
+      const slug = cmd === "players upsert" ? (typeof out?.slug === "string" ? out.slug : null) : pos();
+      if (!slug) return out;
+      // the write is done; a failed stamp only means this player comes up again in refresh-queue
+      try {
+        const map = parseRefreshed(await readState(api(), HM_REFRESH_KEY));
+        await api().put(`/agent/state/${enc(HM_REFRESH_KEY)}`, { value: JSON.stringify(markRefreshed(map, slug, new Date())) });
+        return out;
+      } catch (e: any) {
+        return { ...(out && typeof out === "object" ? out : { result: out }), refreshStampError: e?.message ?? String(e) };
+      }
+    }
+    case "players refresh-queue": {
+      const limit = parseLimit(flags.limit) ?? HM_REFRESH_LIMIT;
+      const [index, raw] = await Promise.all([api().get<any[]>("/agent/players"), readState(api(), HM_REFRESH_KEY)]);
+      const all = refreshQueue(index, parseRefreshed(raw), { limit: 10_000, includeInactive: flags.all === true });
+      return { limit, total: all.length, players: all.slice(0, limit) };
+    }
     case "players merge": return api().post("/agent/players/merge", { keep: need(flags, "keep"), remove: need(flags, "remove") });
     case "players results-add": return api().post(`/agent/players/${enc(pos())}/results`, readJsonInput(flags));
     case "players results-clear": return api().del(`/agent/players/${enc(pos())}/results?source=${enc(need(flags, "source"))}`);

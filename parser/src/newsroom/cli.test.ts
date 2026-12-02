@@ -225,3 +225,51 @@ describe("notion digest --extra-file", () => {
     }
   });
 });
+
+describe("players refresh-queue / HM refresh stamps", () => {
+  const KEY = "http://api/agent/state/newsroom%3Ahm-refreshed";
+  function api(initial: Record<string, string> | null) {
+    let map = initial === null ? null : JSON.stringify(initial);
+    const calls = stubFetch((c) => {
+      if (c.url === KEY && c.method === "GET") return map === null ? { status: 404, body: {} } : { status: 200, body: { value: map } };
+      if (c.url === KEY && c.method === "PUT") { map = (c.body as { value: string }).value; return { status: 200, body: {} }; }
+      if (c.url === "http://api/agent/players" && c.method === "GET") return { status: 200, body: [
+        { slug: "a", nameEn: "A", hendonmobId: "1", isActive: true }, { slug: "b", nameEn: "B", hendonmobId: "2", isActive: true },
+        { slug: "c", nameEn: "C", hendonmobId: null, isActive: true },
+      ] };
+      if (c.url.startsWith("http://api/agent/state/")) return { status: 404, body: {} };
+      if (c.url === "http://api/agent/players" && c.method === "POST") return { status: 200, body: { slug: "new-guy" } };
+      return { status: 200, body: { ok: true } };
+    });
+    return { calls, map: () => (map === null ? null : JSON.parse(map)) };
+  }
+
+  it("refresh-queue lists the players refreshed longest ago, never-refreshed first", async () => {
+    api({ a: "2026-12-01T00:00:00.000Z" });
+    const out = await run(["players", "refresh-queue", "--limit", "5"], { operator: false });
+    expect(out).toMatchObject({ limit: 5, players: [{ slug: "b", refreshedAt: null }, { slug: "a", refreshedAt: "2026-12-01T00:00:00.000Z" }], total: 2 });
+  });
+
+  it("players update with the HM summary stamps the player", async () => {
+    const a = api(null);
+    await run(["players", "update", "b", "--agent", "data-desk", "--json", '{"totalLive":100,"gpiRank":5}'], { operator: false });
+    expect(Object.keys(a.map())).toEqual(["b"]);
+  });
+
+  it("players upsert with the HM summary stamps the returned slug", async () => {
+    const a = api({});
+    await run(["players", "upsert", "--agent", "data-desk", "--json", '{"nameEn":"New Guy","hendonmobId":"9","totalLive":1}'], { operator: false });
+    expect(Object.keys(a.map())).toEqual(["new-guy"]);
+  });
+
+  it("an update without the summary (photo only) does not count as a refresh", async () => {
+    const a = api({});
+    await run(["players", "update", "b", "--agent", "data-desk", "--json", '{"photoUrl":"https://cdn/x.jpg"}'], { operator: false });
+    expect(a.map()).toEqual({});
+  });
+
+  it("agents cannot write the map by hand", async () => {
+    api({});
+    await expect(run(["state", "set", "newsroom:hm-refreshed", "--value", "{}"], { operator: false })).rejects.toThrow(/written only/);
+  });
+});

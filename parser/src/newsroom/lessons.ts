@@ -59,6 +59,32 @@ export function validateLesson(raw: any, post: LessonPost): Lesson {
 
 const norm = (s: string) => s.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
 
+/** Crude stems of the significant words: ё→е, letters/digits only, words of 3+ chars cut to 5 (Russian endings). */
+function stems(s: string): Set<string> {
+  const words = s.normalize("NFKC").toLowerCase().replace(/ё/g, "е").split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3);
+  return new Set(words.map((w) => w.slice(0, 5)));
+}
+
+/** Two rules say the same thing: same normalized text, one is the start of the other, or ≥ 60% of their word stems match (Jaccard). */
+export function similarRules(a: string, b: string): boolean {
+  const na = norm(a).replace(/[.!?…]+$/, "");
+  const nb = norm(b).replace(/[.!?…]+$/, "");
+  if (na === nb || na.startsWith(nb) || nb.startsWith(na)) return true;
+  const sa = stems(a);
+  const sb = stems(b);
+  if (sa.size < 3 || sb.size < 3) return false;
+  let common = 0;
+  for (const w of sa) if (sb.has(w)) common++;
+  return common / (sa.size + sb.size - common) >= 0.6;
+}
+
+/** The rule part of a lessons.md line «- <rule> «bad» → «good»». */
+const ruleOf = (line: string) => {
+  const body = line.slice(2);
+  const at = body.indexOf(" «");
+  return at < 0 ? body : body.slice(0, at);
+};
+
 export function appendLesson(md: string, l: Lesson): string {
   const eol = md.includes("\r\n") ? "\r\n" : "\n";
   const lines = md.split(/\r?\n/);
@@ -67,8 +93,11 @@ export function appendLesson(md: string, l: Lesson): string {
   let end = lines.findIndex((x, i) => i > start && x.startsWith("## "));
   if (end < 0) end = lines.length;
   const rules = lines.slice(start + 1, end).filter((x) => x.startsWith("- "));
-  if (lines.some((x) => x.startsWith("- ") && norm(x.slice(2)).startsWith(norm(l.rule)))) throw new Error("this rule is already in lessons.md");
-  if (rules.length >= MAX_RULES_PER_SECTION) throw new Error(`section has ${rules.length} rules: the owner merges them before new ones are added`);
+  const dup = lines.find((x) => x.startsWith("- ") && similarRules(ruleOf(x), l.rule));
+  if (dup) throw new Error(`this rule is already in lessons.md: «${ruleOf(dup).slice(0, 80)}» — do not add it again`);
+  if (rules.length >= MAX_RULES_PER_SECTION) {
+    throw new Error(`section has ${rules.length} rules (max ${MAX_RULES_PER_SECTION} per section): the owner merges them before new ones are added — report it, do not retry`);
+  }
   let last = end - 1;
   while (last > start && lines[last].trim() === "") last--;
   const rule = /[.!?…]$/.test(l.rule) ? l.rule : `${l.rule}.`;
@@ -84,20 +113,67 @@ function git(repo: string, args: string[]): string {
   }
 }
 
-/** Validates, appends and commits only lessons.md. Refuses when lessons.md has edits that did not come through here. */
-export function addLesson(raw: any, post: LessonPost & { slug: string }) {
+/** Default branch lessons are committed on; override with NEWSROOM_LESSONS_BRANCH (parser/.env). */
+export const DEFAULT_LESSONS_BRANCH = "main";
+
+const LESSON_LINE = /^- (.+?) «(.+)» → «(.+)»$/;
+
+/**
+ * True when the uncommitted diff of lessons.md (git diff -U0) only ADDS lines that look like lessons and pass the same
+ * content checks: lessons written by `lessons add` on another branch. Anything else (a removed line, free text, a link)
+ * is an edit made outside `lessons add` that the owner must review.
+ */
+export function onlyLessonAdditions(diff: string): boolean {
+  let inHunk = false;
+  for (const line of diff.split("\n")) {
+    if (line.startsWith("@@")) { inHunk = true; continue; }
+    if (!inHunk || line === "" || line.startsWith("\\")) continue;
+    if (line.startsWith("-")) return false;
+    if (!line.startsWith("+")) continue;
+    const added = line.slice(1).replace(/\r$/, "");
+    if (added.trim() === "") continue;
+    const m = added.match(LESSON_LINE);
+    if (!m) return false;
+    try {
+      checkText("rule", m[1], 10, 201);
+      checkText("bad", m[2], 2, 160);
+      checkText("good", m[3], 8, 160);
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
+export interface AddLessonResult { added: Lesson; committed: boolean; commit?: string; branch?: string; expectedBranch?: string; note?: string }
+
+/**
+ * Validates and appends a lesson to lessons.md. On the expected branch (NEWSROOM_LESSONS_BRANCH, default main) it commits
+ * only lessons.md; on another branch it writes the file without committing and says so (the owner commits it later).
+ * Refuses when lessons.md has uncommitted edits other than lesson lines added here.
+ */
+export function addLesson(raw: any, post: LessonPost & { slug: string }, opts: { file?: string; repo?: string; expectedBranch?: string } = {}): AddLessonResult {
   const lesson = validateLesson(raw, post);
-  const repo = path.resolve(LESSONS_FILE, "../../..");
-  if (git(repo, ["status", "--porcelain", "--", LESSONS_FILE]) !== "") {
+  const file = opts.file ?? LESSONS_FILE;
+  const repo = opts.repo ?? path.resolve(file, "../../..");
+  const expectedBranch = opts.expectedBranch ?? (process.env.NEWSROOM_LESSONS_BRANCH || DEFAULT_LESSONS_BRANCH);
+  const branch = git(repo, ["rev-parse", "--abbrev-ref", "HEAD"]);
+  if (git(repo, ["status", "--porcelain", "--", file]) !== "" && !onlyLessonAdditions(git(repo, ["diff", "-U0", "HEAD", "--", file]))) {
     throw new Error("lessons.md has uncommitted edits made outside `lessons add`: the owner must review them first");
   }
-  const md = fs.readFileSync(LESSONS_FILE, "utf8");
-  fs.writeFileSync(LESSONS_FILE, appendLesson(md, lesson));
+  const md = fs.readFileSync(file, "utf8");
+  fs.writeFileSync(file, appendLesson(md, lesson));
+  if (branch !== expectedBranch) {
+    return {
+      added: lesson, committed: false, branch, expectedBranch,
+      note: `lessons.md written but not committed: the repo is on ${branch}, lessons are committed only on ${expectedBranch} (NEWSROOM_LESSONS_BRANCH)`,
+    };
+  }
   try {
-    git(repo, ["commit", "-m", `lessons(${lesson.section}): ${lesson.rule.slice(0, 60)} [post ${post.slug}]`, "--", LESSONS_FILE]);
+    git(repo, ["commit", "-m", `lessons(${lesson.section}): ${lesson.rule.slice(0, 60)} [post ${post.slug}]`, "--", file]);
   } catch (e) {
-    fs.writeFileSync(LESSONS_FILE, md); // nothing half-done: the file is back as it was
+    fs.writeFileSync(file, md); // nothing half-done: the file is back as it was
     throw e;
   }
-  return { added: lesson, commit: git(repo, ["rev-parse", "--short", "HEAD"]) };
+  return { added: lesson, committed: true, commit: git(repo, ["rev-parse", "--short", "HEAD"]) };
 }
