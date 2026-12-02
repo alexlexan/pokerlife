@@ -32,6 +32,7 @@ describe("assertAgentCommand", () => {
     expect(() => assertAgentCommand("tg position", { set: "123" }, ["somechannel"])).toThrow(/operator command/);
     expect(() => assertAgentCommand("tg position", { set: true }, ["somechannel"])).toThrow(/operator command/);
     expect(() => assertAgentCommand("tg position", {}, ["somechannel"])).not.toThrow();
+    expect(() => assertAgentCommand("tg info", {}, ["somechannel"])).toThrow(/operator command/);
   });
   it("lets the everyday commands through", () => {
     for (const c of ["posts list", "cards list", "cards update", "cards publish", "posts get", "posts edit", "players upsert", "lessons add", "streams list"]) {

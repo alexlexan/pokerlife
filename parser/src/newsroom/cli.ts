@@ -62,6 +62,7 @@ media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-u
 media generate --prompt TEXT [--festival SLUG] [--tag T]
 media add --json '{url, sourceUrl?, credit?, kind?, playerSlug?, festivalSlug?, tags?}'
 recent [--hours N]
+tg info <username> [--avatar]   (operator: parser/bin/nr-admin; reads the channel over the TG session, no Chrome: {username, title, about, subscribers, lastMessageId, broadcast}; --avatar: also uploads the channel photo to our CDN + media library (tag avatar) → avatarUrl, null when there is no photo)
 tg position <username> [--set N]   (read or set the TG reading position; N = last message id already read; --set: operator, parser/bin/nr-admin)
 config show
 state get|set <key> [--value V]
@@ -275,6 +276,26 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "media add": return api().post("/agent/media", readJsonInput(flags));
 
     case "recent": return api().get(`/agent/recent?hours=${enc(String(flags.hours ?? "72"))}`);
+    case "tg info": {
+      const username = needPos(positional, 0, "<username>");
+      // teleproto and the session loader log with console.log: the JSON answer must stay the only thing on stdout
+      const log = console.log;
+      console.log = (...a: unknown[]) => console.error(...a);
+      const tg = await import("../telegram/client");
+      const { channelInfo } = await import("../telegram/info");
+      try {
+        const client = await tg.getTelegramClient({ retries: 1 });
+        client.setLogLevel((await import("teleproto/extensions/Logger")).LogLevel.ERROR);
+        const info = await channelInfo(client as any, username, { avatar: flags.avatar === true, upload: uploadBuffer });
+        if (info.avatarUrl) {
+          await api().post("/agent/media", { url: info.avatarUrl, kind: "PHOTO", credit: "t.me", sourceUrl: `https://t.me/${info.username}`, tags: ["avatar"] });
+        }
+        return info;
+      } finally {
+        await tg.destroyTelegram().catch(() => undefined);
+        console.log = log;
+      }
+    }
     case "tg position": {
       const key = channelKey(needPos(positional, 0, "<username>"));
       const username = key.slice("tg:".length);

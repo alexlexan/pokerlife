@@ -3,7 +3,7 @@
 export const OPERATOR_COMMANDS = [
   "posts hide", "posts update", "players merge", "players results-clear",
   "channels add", "channels remove", "media-sources update", "notion setup",
-  "streams add", "streams update", "streams remove",
+  "streams add", "streams update", "streams remove", "tg info",
 ] as const;
 
 /** State keys that feed the owner's digest: agents must not forge them. */
