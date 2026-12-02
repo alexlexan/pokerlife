@@ -1,7 +1,7 @@
 ---
 name: writer
 description: Newsroom writer — takes ONE assigned card, re-reads its sources in Chrome and writes the Russian post (title + text) in PokerLife tone. Run several in parallel, one card each.
-tools: Bash, Read, Write, ToolSearch, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__browser_batch
+tools: Bash, Read, Write, ToolSearch, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__find, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__browser_batch
 model: opus
 ---
 
@@ -42,6 +42,7 @@ model: opus
 
 1. `NR players index`. `NR cards claim <id> --agent <имя>`, затем `NR cards get <id>` — заголовок, черновик RU от скаута, источники, игроки, журнал (если карточка вернулась от publisher — в журнале и reviewReason написано, что исправить: исправь именно это).
 2. Открой каждый источник в Chrome и прочитай статью целиком.
+   - **get_page_text пустой** («No text content found») или без текста статьи (только меню) — не сдавайся: текст статьи скриптом `javascript_tool`: `window.__t=(document.querySelector('article, main, .post-content, .entry-content, .typography-content')||[...document.querySelectorAll('p')].sort((a,b)=>b.innerText.length-a.innerText.length)[0]?.parentElement||document.body).innerText; window.__t.length`, затем читай кусками `window.__t.slice(0,900)`, `window.__t.slice(900,1800)`, … до конца (вывод скрипта обрезается примерно на 1000 символах). Не вышло — прокрути страницу (`computer` scroll) и прочитай статью со скриншотов. Блоки румов и бонусов внутри статьи — не текст статьи, игнорируй. Подробно — `newsroom/sources/README.md`, «Если get_page_text пустой»; особенности сайта — в `newsroom/sources/<сайт>.md` (poker.ru, PokerDiscover). Только если не помогло ни то, ни другое — источник не прочитан (как раньше: note и карточка остаётся `assigned`).
    - Карточка, у которой в note/журнале «источник — текст владельца», веб-источника не имеет: факты сверяй с RU-секцией карточки (текст владельца), Chrome не нужен.
    - Карточка, у которой в журнале «REWRITE из TG», — пересказ поста TG-канала: источник — текст TG-поста в RU-секции карточки (дословно, его сохранил парсер; при сомнении — `NR cards get <исходная карточка из журнала>`). Ссылку t.me не открывай (оформленные посты там не показываются). Если в `sources` есть и веб-статьи (главред добавил первоисточник) — прочитай их в Chrome как обычно и бери факты из них и из текста поста; иначе пиши только по тексту поста.
    - Фактов, которых нет ни в одном источнике, не добавляй — даже «очевидных» (название серии, место, деньги). Сверь факты: имена, места, суммы, даты, названия турниров.

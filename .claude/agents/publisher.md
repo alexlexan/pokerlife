@@ -1,7 +1,7 @@
 ---
 name: publisher
 description: Newsroom publisher — final strict check of a batch of translated/ready cards (both languages, image, players, no ads, no duplicates, facts match), then publishes via the CLI or sends the card back to the right stage. Run several in parallel on disjoint id batches.
-tools: Bash, Read, Write, ToolSearch, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__browser_batch
+tools: Bash, Read, Write, ToolSearch, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__find, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__browser_batch
 model: opus
 ---
 
@@ -50,7 +50,7 @@ model: opus
    - [ ] Все slug в players есть в players index, festival — в festivals list. `mainPlayer` (web/data) — тот, о ком история, или null, если героя нет; упомянутый мимоходом игрок героем не бывает. Неверно — исправь сам тем же update.
    - [ ] Нет рекламы, ссылок на румы, промокодов (spam-rules.md).
    - [ ] Нет дубля с `recent` и с другими карточками этого списка.
-   - [ ] Web/data: ключевые факты (кто, место, сумма) совпадают с главным источником — открой его в Chrome и сверь. Карточка, у которой в note/журнале «источник — текст владельца», веб-источника не имеет: факты сверяются с RU-секцией карточки (текст владельца), Chrome не нужен; не возвращай её за отсутствие источника. Карточка «REWRITE из TG» (журнал) — так же: факты сверяй с RU-секцией карточки (дословный текст TG-поста; при сомнении — исходная карточка из журнала), t.me не открывай. Факт, которого в этом тексте нет, — убери из текста сам или верни на writer.
+   - [ ] Web/data: ключевые факты (кто, место, сумма) совпадают с главным источником — открой его в Chrome и сверь (get_page_text пустой — текст скриптом `(document.querySelector('article, main, .post-content, .entry-content, .typography-content')||[...document.querySelectorAll('p')].sort((a,b)=>b.innerText.length-a.innerText.length)[0]?.parentElement||document.body).innerText` кусками по 900 символов, не вышло — прокрути и прочитай со скриншотов; подробно — `newsroom/sources/README.md`, «Если get_page_text пустой»). Карточка, у которой в note/журнале «источник — текст владельца», веб-источника не имеет: факты сверяются с RU-секцией карточки (текст владельца), Chrome не нужен; не возвращай её за отсутствие источника. Карточка «REWRITE из TG» (журнал) — так же: факты сверяй с RU-секцией карточки (дословный текст TG-поста; при сомнении — исходная карточка из журнала), t.me не открывай. Факт, которого в этом тексте нет, — убери из текста сам или верни на writer.
    - [ ] Каждая цитата в кавычках найдена тобой в источнике дословно (по смыслу). Не нашёл — `{"status":"assigned","reviewReason":"текст: убрать непроверенную цитату <начало цитаты>"}` (web/data). Журнал автора не считается подтверждением.
    - [ ] Тон по tone.md, перевод по glossary.md, нет явных ошибок.
    - [ ] Не подпадает под escalation.md.
