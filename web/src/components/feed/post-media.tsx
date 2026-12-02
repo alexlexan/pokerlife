@@ -1,5 +1,7 @@
 import { isVideoUrl } from "@/lib/derive";
+import { POST_MEDIA_SIZES } from "@/lib/ui";
 import { cn } from "@/lib/utils";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { ImageCarousel } from "./image-carousel";
 
 /**
@@ -28,6 +30,10 @@ export function PostMedia({ urls, alt, fill }: { urls: string[]; alt: string; fi
       </div>
     );
   }
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={first} alt={alt} loading="lazy" decoding="async" className="size-full object-contain" />;
+  // fills the caller's sized media box (aspect box on the page, grid cell in the modal) — no layout shift
+  return (
+    <div className="relative size-full">
+      <RemoteImage src={first} alt={alt} fill loading="eager" fetchPriority="high" sizes={POST_MEDIA_SIZES} className="object-contain" />
+    </div>
+  );
 }

@@ -60,7 +60,7 @@ export function ProfileHeader({
   const avatar = (
     <span className="absolute inset-[8px] overflow-hidden rounded-full bg-surface-2 md:inset-[10px]">
       {player.photoUrl ? (
-        <RemoteImage src={player.photoUrl} alt={name} fill loading="eager" fetchPriority="high" sizes="168px" className="object-cover" />
+        <RemoteImage src={player.photoUrl} alt={name} fill loading="eager" fetchPriority="high" sizes="168px" className="object-cover object-top" />
       ) : (
         <span className="num grid size-full place-items-center text-4xl text-white" style={{ background: slugGradient(player.slug) }}>
           {name[0]}

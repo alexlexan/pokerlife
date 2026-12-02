@@ -29,7 +29,7 @@ export function PlayerTile({
     >
       <div className="relative aspect-square overflow-hidden bg-surface-2">
         {player.photoUrl ? (
-          <RemoteImage src={player.photoUrl} alt={name} fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover" />
+          <RemoteImage src={player.photoUrl} alt={name} fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover object-top" />
         ) : (
           <div
             className="num absolute inset-0 grid place-items-center text-6xl text-white/85"

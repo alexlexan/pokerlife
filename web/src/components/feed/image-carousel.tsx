@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState, useCallback, useEffect } from "react";
+import { useRef, useState, useCallback, type SyntheticEvent } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { FOCUS_RING } from "@/lib/ui";
+import { FOCUS_RING, POST_MEDIA_SIZES } from "@/lib/ui";
 import { cn } from "@/lib/utils";
+import { RemoteImage } from "@/components/ui/remote-image";
 
 interface Props {
   urls: string[];
@@ -18,17 +19,12 @@ export function ImageCarousel({ urls, alt = "" }: Props) {
   const [active, setActive] = useState(0);
   const [aspectRatio, setAspectRatio] = useState(4 / 3);
 
-  // Load first image to determine aspect ratio
-  useEffect(() => {
-    if (!urls[0]) return;
-    const img = new window.Image();
-    img.onload = () => {
-      if (img.naturalWidth && img.naturalHeight) {
-        setAspectRatio(img.naturalWidth / img.naturalHeight);
-      }
-    };
-    img.src = urls[0];
-  }, [urls]);
+  // The strip takes the first slide's aspect ratio once it loads (read from the optimized image itself,
+  // so the raw original is never downloaded just to measure it).
+  const onFirstLoad = useCallback((e: SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+    if (w && h) setAspectRatio(w / h);
+  }, []);
 
   const handleScroll = useCallback(() => {
     const el = scrollRef.current;
@@ -46,7 +42,7 @@ export function ImageCarousel({ urls, alt = "" }: Props) {
   if (urls.length === 1) {
     return (
       <div className="my-3 overflow-hidden rounded-[10px]">
-        <img src={urls[0]} alt={alt} loading="lazy" decoding="async" className="w-full h-auto" />
+        <RemoteImage src={urls[0]} alt={alt} width={1600} height={1000} sizes={POST_MEDIA_SIZES} className="h-auto w-full" />
       </div>
     );
   }
@@ -67,12 +63,14 @@ export function ImageCarousel({ urls, alt = "" }: Props) {
       >
         {urls.map((url, i) => (
           <div key={i} className="relative w-full h-full flex-none snap-center">
-            <img
+            <RemoteImage
               src={url}
               alt={alt ? `${alt} (${i + 1}/${urls.length})` : t("slide", { n: i + 1, total: urls.length })}
-              loading={i === 0 ? undefined : "lazy"}
-              decoding="async"
-              className="absolute inset-0 w-full h-full object-contain"
+              fill
+              sizes={POST_MEDIA_SIZES}
+              loading={i === 0 ? "eager" : "lazy"}
+              onLoad={i === 0 ? onFirstLoad : undefined}
+              className="object-contain"
             />
           </div>
         ))}

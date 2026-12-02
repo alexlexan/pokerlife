@@ -3,6 +3,8 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import { Link } from "@/i18n/navigation";
 import { internalRoute, isInternalHref } from "@/lib/seo";
+import { RemoteImage } from "@/components/ui/remote-image";
+import { POST_MEDIA_SIZES } from "@/lib/ui";
 import { ImageCarousel } from "./image-carousel";
 
 /**
@@ -132,7 +134,7 @@ export const mdComponents: Components = {
   a: ({ href, children }) => <MdLink href={href}>{children}</MdLink>,
   img: ({ src, alt }) => (
     <span className="block my-3 overflow-hidden rounded-[10px]">
-      <img src={String(src ?? "")} alt={alt ?? ""} loading="lazy" decoding="async" className="w-full h-auto" />
+      <RemoteImage src={String(src ?? "")} alt={alt ?? ""} width={1600} height={1000} sizes={POST_MEDIA_SIZES} className="h-auto w-full" />
     </span>
   ),
 };
