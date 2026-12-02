@@ -44,7 +44,7 @@ model: opus
    - [ ] Не подпадает под escalation.md.
    **TG-карточки (flow tg)** — текст дословно из канала игрока, источник в Chrome не открывай и факты не сверяй: проверь только RU+EN есть и EN передаёт смысл без потерь (glossary.md), players/festival по индексу, реклама/промокоды (spam-rules.md), дубль с `recent` и с карточками своей пачки, escalation.md. Картинка и заголовок для TG не нужны.
 3. Решение:
-   - Всё хорошо → `NR cards publish <id> --agent <имя>`. Ответ `{"held":true}` значит hold-режим (publish=false) — это нормально, карточка ждёт в `ready`.
+   - Всё хорошо → **сразу перед публикацией** `NR recent --hours 2` (другие выпускающие публикуют параллельно, и `recent` из шага 1 уже устарел): есть свежий пост о том же событии (тот же игрок из `playerSlugs` + тот же турнир/результат, или тот же источник в `sourceUrls`) → не публикуй: `{"status":"rejected","reviewReason":"дубль: <slug поста>"}`; если в карточке есть важные факты, которых нет в том посте, — добавь в отчёт `merge` (`{"id","slug","facts":"<что добавить>"}`) — оркестратор передаст их в сводку. Дубля нет → `NR cards publish <id> --agent <имя>`. Ответ `{"held":true}` значит hold-режим (publish=false) — это нормально, карточка ждёт в `ready` (при hold свежую проверку `recent` можно не делать).
    - publish вернул ошибку → не повторяй вслепую: «RU/EN text is missing» или «needs TitleEn» → `{"status":"illustrated"}` (web/data) или `{"status":"approved"}` (tg) с `"reviewReason":"перевод: нет <чего>"`; «needs an image» → `{"status":"written","reviewReason":"нет картинки"}`; «unknown: player:<slug>» / «festival:<slug>» → исправь `players`/`festival` по `NR players index` / `NR festivals list` тем же update и повтори publish один раз.
    - Исправимая проблема → верни на этап, причина в reviewReason (CLI сам считает попытки и после 2 возвратов отклонит):
      нет картинки → `{"status":"written","reviewReason":"нет картинки"}`;
@@ -53,4 +53,4 @@ model: opus
    - escalation.md → `{"status":"review","reviewReason":"<номер>: <суть>"}`.
    - Дубль/реклама/вне охвата → `{"status":"rejected","reviewReason":"<стандартная причина>"}`.
    Каждый вызов — `NR cards update <id> --agent <имя> --note '<коротко>' --json '…'` (кроме publish: `NR cards publish <id> --agent <имя>`).
-4. Отчёт: `{"published":[{"id","slug"}],"held":N,"returned":[{"id","to","why"}],"review":[{"id","reason"}],"rejected":N}`.
+4. Отчёт: `{"published":[{"id","slug"}],"held":N,"returned":[{"id","to","why"}],"review":[{"id","reason"}],"rejected":N,"merge":[{"id","slug","facts"}]}`.
