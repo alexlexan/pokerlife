@@ -170,7 +170,8 @@ const TRANSITIONS: Record<Status, Status[]> = {
   found: ["assigned", "rejected", "review"],
   assigned: ["written", "rejected", "review"],
   written: ["illustrated", "rejected", "review"],
-  illustrated: ["translated", "rejected", "review"],
+  // → assigned: the translator returns a card whose writer left out the Latin spelling from the source (counted return)
+  illustrated: ["translated", "rejected", "review", "assigned"],
   approved: ["translated", "rejected", "review"],
   translated: ["published", "ready", "review", "rejected", "assigned", "written", "illustrated", "approved"],
   ready: ["published", "review", "rejected", "assigned", "written", "illustrated", "approved"],
@@ -178,7 +179,7 @@ const TRANSITIONS: Record<Status, Status[]> = {
   review: ["ready", "rejected", "approved", "found"],
   rejected: ["ready"],
 };
-const RETURN_FROM: Status[] = ["translated", "ready"];
+const RETURN_FROM: Status[] = ["illustrated", "translated", "ready"];
 const RETURN_TO: Status[] = ["assigned", "written", "illustrated", "approved"];
 export const MAX_RETURNS = 2;
 

@@ -142,6 +142,15 @@ describe("nextStatus", () => {
   it("counts publisher returns", () => {
     expect(nextStatus({ status: "translated", attempts: 0 }, "assigned")).toEqual({ status: "assigned", attempts: 1 });
   });
+  it("counts a translator return (illustrated → assigned)", () => {
+    expect(nextStatus({ status: "illustrated", attempts: 0 }, "assigned")).toEqual({ status: "assigned", attempts: 1 });
+  });
+  it("turns a third translator return into rejected", () => {
+    expect(nextStatus({ status: "illustrated", attempts: 2 }, "assigned")).toEqual({ status: "rejected", attempts: 2, reason: "слишком много доработок" });
+  });
+  it("still forbids illustrated → written", () => {
+    expect(() => nextStatus({ status: "illustrated", attempts: 0 }, "written")).toThrow("illustrated → written is not allowed");
+  });
   it("turns a third return into rejected", () => {
     expect(nextStatus({ status: "translated", attempts: 2 }, "written")).toEqual({
       status: "rejected",
