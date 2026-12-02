@@ -30,5 +30,6 @@
 - Артикль «an» перед суммами, которые читаются с гласной: an $11.7M, an $8M, an $18M.
 - Не склеивай два полных предложения запятой и не оставляй висящих хвостов. «Ivey shoved with K6, Kuznetsov called» → «Ivey shoved with K6, and Kuznetsov called»; «her KQ lost to Eibinger's pair of fours, for $92,000» → «Foxen was the first to go, collecting $92,000 after her KQ lost to Eibinger's pocket fours».
 - В лёгких и разговорных историях в EN пиши с сокращениями (didn't, we'll, it's) — полные формы звучат как официальный пресс-релиз. «which we will leave out. If you did not catch» → «that we'll leave out. If you didn't catch»
+- Переводи смысл, а не слова: русские канцелярские сочетания не переносятся буквально. «According to the regulator's operational data» → «According to the regulator's intelligence»
 
 ## Заголовки TG-постов
