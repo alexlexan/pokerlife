@@ -16,7 +16,7 @@ import configRouter from "./routes/config";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
 import { startStreamsCron, stopStreamsCron } from "./jobs/streams-cron";
-import { gracefulShutdown } from "./lib/shutdown";
+import { gracefulShutdown, SHUTDOWN_TIMEOUT_MS } from "./lib/shutdown";
 import { prisma, pool } from "./lib/prisma";
 import { apiJwtSecret, warnIfWeakApiJwtSecret } from "./lib/apiToken";
 
@@ -78,7 +78,7 @@ const server = app.listen(PORT, () => {
   startStreamsCron();
 });
 
-// Graceful shutdown: stop taking requests and the streams cron, wait for in-flight work (≤ 10 s), then close the DB.
+// Graceful shutdown: stop taking requests and the streams cron, wait for in-flight work (≤ 8 s, inside Docker's 10 s grace), then close the DB.
 let shuttingDown = false;
 async function shutdown(signal: string) {
   if (shuttingDown) return;
@@ -96,7 +96,7 @@ async function shutdown(signal: string) {
       await pool.end();
     },
     onTimeout: () => server.closeAllConnections(),
-    timeoutMs: 10_000,
+    timeoutMs: SHUTDOWN_TIMEOUT_MS,
   });
   process.exit(timedOut ? 1 : 0);
 }

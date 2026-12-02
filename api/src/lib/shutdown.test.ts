@@ -1,11 +1,17 @@
 import { describe, it, expect, vi } from "vitest";
-import { gracefulShutdown } from "./shutdown";
+import { gracefulShutdown, SHUTDOWN_TIMEOUT_MS } from "./shutdown";
 
 const later = (ms: number, log: string[], name: string) => () =>
   new Promise<void>((r) => setTimeout(() => {
     log.push(name);
     r();
   }, ms));
+
+describe("SHUTDOWN_TIMEOUT_MS", () => {
+  it("leaves room inside Docker's default 10 s stop grace (then SIGKILL) to close the DB", () => {
+    expect(SHUTDOWN_TIMEOUT_MS).toBe(8_000);
+  });
+});
 
 describe("gracefulShutdown", () => {
   it("closes the server and stops the jobs before disconnecting the database", async () => {

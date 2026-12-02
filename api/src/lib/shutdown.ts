@@ -15,8 +15,11 @@ export interface ShutdownSteps {
   warn?: (msg: string) => void;
 }
 
+/** Wait for in-flight work: under Docker's default 10 s stop grace (SIGKILL after it), leaving time to close the DB. */
+export const SHUTDOWN_TIMEOUT_MS = 8_000;
+
 export async function gracefulShutdown(steps: ShutdownSteps): Promise<{ timedOut: boolean }> {
-  const { timeoutMs = 10_000, warn = console.warn } = steps;
+  const { timeoutMs = SHUTDOWN_TIMEOUT_MS, warn = console.warn } = steps;
   const settle = (name: string, run: () => Promise<void>) =>
     run().catch((e: unknown) => warn(`[shutdown] ${name}: ${(e as Error)?.message ?? e}`));
 
