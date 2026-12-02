@@ -446,39 +446,52 @@ export function postSourceName(post: Pick<Post, "player" | "mediaSource">, local
 /** A first line longer than this is treated as a paragraph, not a headline. */
 const TITLE_MAX = 90;
 
+/**
+ * Legacy headline of an undecided TG post (no title, `untitled` false — published before the moderator chose one):
+ * the first line, only when it is short (≤ 90 chars) AND more text follows. Otherwise the post has no headline.
+ */
 export function postTitleAndExcerpt(text: string | null): { title: string; excerpt: string } {
   const lines = (text ?? "").split("\n").map(stripMarkdown).filter(Boolean);
   const first = lines[0] ?? "";
-  const rest = lines.slice(1).join(" ");
-  if (first.length > TITLE_MAX) {
-    // Telegram posts are often one paragraph: take its first sentence as the headline.
-    const end = first.slice(0, TITLE_MAX).search(/[.!?…](?=\s)/);
-    if (end > 0) {
-      const title = first.slice(0, end + 1).trim();
-      return { title, excerpt: [first.slice(end + 1).trim(), rest].filter(Boolean).join(" ") };
-    }
-  }
-  return { title: first, excerpt: rest };
+  if (lines.length >= 2 && first.length <= TITLE_MAX) return { title: first, excerpt: lines.slice(1).join(" ") };
+  return { title: "", excerpt: lines.join(" ") };
 }
 
+type HeadlinePost = PostTexts & Partial<Pick<Post, "title" | "titleEn" | "untitled">>;
+
 /**
- * Headline, card excerpt and full body for a post.
- * WEB/DATA posts carry an explicit title (RU/EN); TG posts take it from the text's first line.
+ * Headline, card excerpt and full body for a post. `title: ""` = no headline: the text is a caption.
+ * - an explicit title (WEB/DATA always; TG when the moderator chose one): headline + the WHOLE text as body;
+ * - TG `untitled`: the moderator chose no headline;
+ * - TG undecided (legacy): `postTitleAndExcerpt` — a short first line followed by more text is the headline.
  */
-export function postHeadline(
-  post: PostTexts & Partial<Pick<Post, "title" | "titleEn">>,
-  locale: string,
-): { title: string; excerpt: string; body: string } {
+export function postHeadline(post: HeadlinePost, locale: string): { title: string; excerpt: string; body: string } {
   const text = postText(post, locale) ?? "";
+  const whole = () => text.split("\n").map(stripMarkdown).filter(Boolean).join(" ");
   const explicit = (locale === "en" && post.titleEn) || post.title;
-  if (explicit) {
-    const excerpt = text.split("\n").map(stripMarkdown).filter(Boolean).join(" ");
-    return { title: explicit, excerpt, body: text.trim() };
-  }
+  if (explicit) return { title: explicit, excerpt: whole(), body: text.trim() };
+  if (post.untitled) return { title: "", excerpt: whole(), body: text.trim() };
   const { title, excerpt } = postTitleAndExcerpt(text);
+  if (!title) return { title: "", excerpt, body: text.trim() };
   const lines = text.split("\n");
   const first = lines.findIndex((l) => l.trim() !== "");
-  return { title, excerpt, body: first === -1 ? "" : lines.slice(first + 1).join("\n").trim() };
+  return { title, excerpt, body: lines.slice(first + 1).join("\n").trim() };
+}
+
+/** Length of the text part of an untitled post's page title. */
+const SEO_SNIPPET = 60;
+
+/**
+ * <title>/og:title of a post: its headline, or for a post without one «<author>: <first ~60 chars of the text>».
+ */
+export function postSeoTitle(post: HeadlinePost, source: string, locale: string): string {
+  const { title, excerpt } = postHeadline(post, locale);
+  if (title) return title;
+  if (!excerpt) return source;
+  const snippet = excerpt.length <= SEO_SNIPPET
+    ? excerpt
+    : `${excerpt.slice(0, SEO_SNIPPET + 1).replace(/\s+\S*$/, "").replace(/[\s,;:.\-–—]+$/, "") || excerpt.slice(0, SEO_SNIPPET)}…`;
+  return `${source}: ${snippet}`;
 }
 
 // ── navigation ───────────────────────────────────────────

@@ -207,9 +207,11 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
     </div>
   );
 
-  useDocumentTitle(full ? `${a.title || a.sourceName} | ${SITE_NAME}` : undefined);
+  useDocumentTitle(full ? `${a.seoTitle} | ${SITE_NAME}` : undefined);
 
   const title = a.title && <h2 className="font-display text-[18px] leading-tight">{a.title}</h2>;
+  // under a headline the text is secondary; without one (a TG caption) it is the post itself
+  const bodyType = a.title ? "mt-2 text-sm text-muted-foreground" : "text-15 text-foreground";
 
   if (desktop) {
     return (
@@ -248,9 +250,7 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
             <div className="border-b border-ink/9">{header}</div>
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
               {title}
-              {body && (
-                <MarkdownText className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</MarkdownText>
-              )}
+              {body && <MarkdownText className={cn("leading-relaxed", bodyType)}>{body}</MarkdownText>}
               {full && <PostExtras post={full} />}
               <div className={cn((title || body) && "mt-5 border-t border-ink/9 pt-5")}>
                 <CommentList postId={post.id} query={comments} onReply={reply} />
@@ -296,9 +296,9 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
         <div className="px-4 pb-3">
           {title}
           {body && (
-            <div className="mt-1.5">
+            <div className={cn(a.title && "mt-1.5")}>
               <div className={cn(!expanded && long && "line-clamp-3")}>
-                <MarkdownText className="text-sm leading-relaxed text-muted-foreground" stripImages={!expanded}>
+                <MarkdownText className={cn("leading-relaxed", a.title ? "text-sm text-muted-foreground" : "text-15 text-foreground")} stripImages={!expanded}>
                   {body}
                 </MarkdownText>
               </div>

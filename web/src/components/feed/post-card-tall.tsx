@@ -63,7 +63,7 @@ export function PostCardTall({
 
       {a.title && <h3 className="mb-2 mt-4 line-clamp-3 text-[19px] leading-tight md:text-[22px]"><PostLink slug={post.slug}>{a.title}</PostLink></h3>}
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        <p className="text-15 leading-relaxed text-ink/80">{a.excerpt}</p>
+        <p className={cn("text-15 leading-relaxed", a.title ? "text-ink/80" : "mt-4 text-foreground")}>{a.excerpt}</p>
         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-surface from-60% to-transparent pt-10 text-13 font-semibold text-brand">
           {a.t("readMore")}
         </span>

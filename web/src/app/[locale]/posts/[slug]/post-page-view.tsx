@@ -5,7 +5,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { ServerMarkdownText } from "@/components/feed/markdown-server";
 import { PostMedia } from "@/components/feed/post-media";
 import { PostExtras } from "@/components/feed/post-extras";
-import { postHeadline, postSourceName } from "@/lib/derive";
+import { postHeadline, postSeoTitle, postSourceName } from "@/lib/derive";
 import { formatDate } from "@/lib/format";
 import type { Locale } from "@/lib/seo";
 import { PostEngagement, PostSubscribe } from "./post-page-actions";
@@ -56,8 +56,18 @@ export async function PostPageView({ post, locale }: { post: Post; locale: Local
           {t(`categories.${post.category}` as "categories.EVENTS")} ·{" "}
           <time dateTime={post.createdAt}>{formatDate(format, post.createdAt)}</time>
         </p>
-        <h1 className="mt-2 font-display text-[24px] leading-tight md:text-[30px]">{title || sourceName}</h1>
-        {body && <ServerMarkdownText className="mt-4 text-15 leading-relaxed text-muted-foreground">{body}</ServerMarkdownText>}
+        {title ? (
+          <>
+            <h1 className="mt-2 font-display text-[24px] leading-tight md:text-[30px]">{title}</h1>
+            {body && <ServerMarkdownText className="mt-4 text-15 leading-relaxed text-muted-foreground">{body}</ServerMarkdownText>}
+          </>
+        ) : (
+          // no headline (a TG caption): the text is the post — body type, the page's h1 only for screen readers
+          <>
+            <h1 className="sr-only">{postSeoTitle(post, sourceName, locale)}</h1>
+            {body && <ServerMarkdownText className="mt-3 text-base leading-relaxed text-foreground md:text-[17px]">{body}</ServerMarkdownText>}
+          </>
+        )}
         <PostExtras post={post} />
       </div>
 

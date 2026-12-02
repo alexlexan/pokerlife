@@ -3,7 +3,7 @@ import {
   rankByEarnings, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, normalizeChannelUrl, playerChannelUrl, twitchParents, embedSrc, liveDuration,
   homeFestival, countdownTarget, festivalPhase, festivalHeadline, shortSeriesName, countdownParts, earningsByYear, finalTables, bestResult,
   groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
-  postTitleAndExcerpt, postHeadline, postText, postSourceName, isNavActive, localName, parseCredit,
+  postTitleAndExcerpt, postHeadline, postSeoTitle, postText, postSourceName, isNavActive, localName, parseCredit,
 } from "./derive";
 import type { Player, Stream, Festival, PlayerResult, TournamentEvent } from "@/types/api";
 
@@ -274,16 +274,18 @@ describe("postTitleAndExcerpt", () => {
   it("handles empty text", () => {
     expect(postTitleAndExcerpt(null)).toEqual({ title: "", excerpt: "" });
   });
-  it("splits a long single-paragraph post at the first sentence", () => {
+  it("a single paragraph has no headline, even with an early sentence break", () => {
     const text = "Третье место на Red Dragon! Спасибо Макао, вернусь за реваншем в следующем году, а пока отдыхаю и разбираю раздачи.";
-    expect(postTitleAndExcerpt(text)).toEqual({
-      title: "Третье место на Red Dragon!",
-      excerpt: "Спасибо Макао, вернусь за реваншем в следующем году, а пока отдыхаю и разбираю раздачи.",
-    });
+    expect(postTitleAndExcerpt(text)).toEqual({ title: "", excerpt: text });
+    const zlotnikov = "И еще важная инфа я подписал стак по доте 2 и мои пацаны будут рады вашей поддержке, турнир уже завтра";
+    expect(postTitleAndExcerpt(zlotnikov)).toEqual({ title: "", excerpt: zlotnikov });
   });
-  it("keeps a long first line whole when there is no early sentence break", () => {
-    const text = "PLO-заметка почему двойномастные руки с рундаунами играют лучше чем кажется на первый взгляд в шестимаксе";
-    expect(postTitleAndExcerpt(text)).toEqual({ title: text, excerpt: "" });
+  it("a short single line is a caption, not a headline", () => {
+    expect(postTitleAndExcerpt("Мощный заряд от Бориса вчера получил ⚡️")).toEqual({ title: "", excerpt: "Мощный заряд от Бориса вчера получил ⚡️" });
+  });
+  it("a long first line followed by more text is not a headline either", () => {
+    const first = "PLO-заметка почему двойномастные руки с рундаунами играют лучше чем кажется на первый взгляд в шестимаксе";
+    expect(postTitleAndExcerpt(`${first}\nВторая строка`)).toEqual({ title: "", excerpt: `${first} Вторая строка` });
   });
 });
 
@@ -363,6 +365,34 @@ describe("postHeadline", () => {
   });
   it("derives title from the first line for TG posts", () => {
     expect(postHeadline({ text: "Заголовок\nТело поста" }, "ru")).toEqual({ title: "Заголовок", excerpt: "Тело поста", body: "Тело поста" });
+  });
+  it("TG post with a chosen headline: the headline plus the FULL verbatim text (first line kept)", () => {
+    const text = "И еще важная инфа\nя подписал стак по доте 2";
+    expect(postHeadline({ title: "Злотников подписал команду по Dota 2", titleEn: "Zlotnikov signs a Dota 2 team", untitled: false, text, textEn: "One more thing\nI signed a Dota 2 team" }, "ru"))
+      .toEqual({ title: "Злотников подписал команду по Dota 2", excerpt: "И еще важная инфа я подписал стак по доте 2", body: text });
+    expect(postHeadline({ title: "Злотников подписал команду по Dota 2", titleEn: "Zlotnikov signs a Dota 2 team", text, textEn: "x" }, "en").title).toBe("Zlotnikov signs a Dota 2 team");
+  });
+  it("TG post the moderator left untitled: no headline even with a short first line, the whole text is the body", () => {
+    const text = "Мощный заряд от Бориса\nвчера получил ⚡️";
+    expect(postHeadline({ title: null, untitled: true, text }, "ru")).toEqual({ title: "", excerpt: "Мощный заряд от Бориса вчера получил ⚡️", body: text });
+    expect(postHeadline({ title: null, untitled: true, excerpt: "Мощный заряд от Бориса\nвчера получил ⚡️" }, "ru").title).toBe("");
+  });
+  it("legacy one-paragraph TG post: no headline, the paragraph is the body", () => {
+    const text = "И еще важная инфа я подписал стак по доте 2 и мои пацаны будут рады вашей поддержке";
+    expect(postHeadline({ title: null, untitled: false, text }, "ru")).toEqual({ title: "", excerpt: text, body: text });
+  });
+});
+
+describe("postSeoTitle", () => {
+  it("uses the headline when there is one", () => {
+    expect(postSeoTitle({ title: "Кленин берёт титул", text: "x" }, "Иван", "ru")).toBe("Кленин берёт титул");
+  });
+  it("untitled: author + the first ~60 chars of the text, cut on a word", () => {
+    const text = "И еще важная инфа я подписал стак по доте 2 и мои пацаны будут рады вашей поддержке";
+    const t = postSeoTitle({ untitled: true, text }, "Анатолий Злотников", "ru");
+    expect(t).toBe("Анатолий Злотников: И еще важная инфа я подписал стак по доте 2 и мои пацаны…");
+    expect(postSeoTitle({ untitled: true, text: "Мощный заряд ⚡️" }, "Борис", "ru")).toBe("Борис: Мощный заряд ⚡️");
+    expect(postSeoTitle({ untitled: true, text: "" }, "Борис", "ru")).toBe("Борис");
   });
 });
 

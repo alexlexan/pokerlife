@@ -6,7 +6,7 @@ import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PostPageView } from "./post-page-view";
-import { isVideoUrl, postSourceName, postText, postHeadline } from "@/lib/derive";
+import { isVideoUrl, postSourceName, postText, postHeadline, postSeoTitle } from "@/lib/derive";
 import { OG_LOCALE, SITE_NAME, SITE_URL, absoluteUrl, alternates, metaDescription, type Locale } from "@/lib/seo";
 import { fetchDetail } from "@/lib/server-data";
 import { PAGE } from "@/lib/ui";
@@ -32,7 +32,8 @@ function describe(post: Post, locale: Locale) {
     available,
     // Content language: /en of an untranslated post still shows the Russian original.
     contentLocale: (locale === "en" && post.textEn ? "en" : "ru") as Locale,
-    title: title || source,
+    // a post without a headline (TG caption): «<author>: <start of the text>»
+    title: postSeoTitle(post, source, locale),
     description: metaDescription(excerpt || text) || title || source,
     source,
     image: image ? new URL(image, SITE_URL).href : undefined,

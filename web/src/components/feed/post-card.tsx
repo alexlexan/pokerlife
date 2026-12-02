@@ -75,6 +75,17 @@ export function PostCard({ post, onExpand, eager }: { post: PostSummary; onExpan
         </header>
 
         <div className="mt-3 flex min-h-0 flex-1 flex-col">
+          {!a.title && a.excerpt && (
+            // no headline (a TG caption): the text itself in body type — a few lines under media, a text card without
+            <div className="flex min-h-0 flex-1 flex-col">
+              <FitLines
+                base={media ? 3 : 6}
+                className={cn("leading-relaxed text-foreground", media ? "text-15" : "text-base md:text-[17px]")}
+              >
+                {a.excerpt}
+              </FitLines>
+            </div>
+          )}
           {a.title &&
             (a.excerpt ? (
               <h3 className={cn("shrink-0 text-[19px] leading-tight", media ? "line-clamp-2" : "line-clamp-3")}>
@@ -85,8 +96,8 @@ export function PostCard({ post, onExpand, eager }: { post: PostSummary; onExpan
                 {a.title}
               </FitLines>
             ))}
-          {a.excerpt && (
-            <div className={cn("flex min-h-0 flex-1 flex-col", a.title && "mt-2")}>
+          {a.title && a.excerpt && (
+            <div className="mt-2 flex min-h-0 flex-1 flex-col">
               <FitLines base={media ? 2 : 5} className="text-sm leading-relaxed text-muted-foreground">
                 {a.excerpt}
               </FitLines>
