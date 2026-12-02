@@ -1,16 +1,14 @@
-import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChevronLeft } from "lucide-react";
 import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
-import { ApiError, apiFetchWithError } from "@/lib/api";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PostPageView } from "./post-page-view";
 import { isVideoUrl, postSourceName, postText, postHeadline } from "@/lib/derive";
 import { OG_LOCALE, SITE_NAME, SITE_URL, absoluteUrl, alternates, metaDescription, type Locale } from "@/lib/seo";
-import { revalidate } from "@/lib/server-data";
+import { fetchDetail } from "@/lib/server-data";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -18,15 +16,8 @@ interface Params {
   params: Promise<{ locale: string; slug: string }>;
 }
 
-/** One request per render: shared by generateMetadata and the page. */
-const getPost = cache(async (slug: string): Promise<Post | null> => {
-  try {
-    return await apiFetchWithError<Post>(`/posts/${encodeURIComponent(slug)}`, undefined, revalidate(60));
-  } catch (e) {
-    if (e instanceof ApiError && e.status === 404) return null;
-    throw e;
-  }
-});
+/** Shared by generateMetadata and the page (one request); null = 404, API down throws. */
+const getPost = (slug: string) => fetchDetail<Post>("/posts", slug, 60);
 
 /** Everything SEO needs about a post in one place. */
 function describe(post: Post, locale: Locale) {

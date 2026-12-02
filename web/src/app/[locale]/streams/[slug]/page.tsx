@@ -1,28 +1,20 @@
-import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { StreamDetail } from "@/types/api";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ApiError, apiFetchWithError } from "@/lib/api";
 import { PLATFORM_NAME, localName } from "@/lib/derive";
 import { pageMetadata } from "@/lib/page-metadata";
 import { SITE_URL, absoluteUrl, metaDescription, type Locale } from "@/lib/seo";
-import { breadcrumbList, revalidate } from "@/lib/server-data";
+import { breadcrumbList, fetchDetail } from "@/lib/server-data";
 import { StreamView } from "./stream-view";
 
 interface Params {
   params: Promise<{ locale: string; slug: string }>;
 }
 
-/** One request per render (metadata + page). null = 404, undefined = API down. Live state: fresh within 30 s. */
-const getStream = cache(async (slug: string): Promise<StreamDetail | null | undefined> => {
-  try {
-    return await apiFetchWithError<StreamDetail>(`/streams/${encodeURIComponent(slug)}`, undefined, revalidate(30));
-  } catch (e) {
-    return e instanceof ApiError && e.status === 404 ? null : undefined;
-  }
-});
+/** Shared by generateMetadata and the page (one request); null = 404, API down throws. Live state: fresh within 30 s. */
+const getStream = (slug: string) => fetchDetail<StreamDetail>("/streams", slug, 30);
 
 function describe(s: StreamDetail, locale: Locale) {
   const name = s.title ?? s.channelName;
@@ -40,7 +32,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale: l, slug } = await params;
   const locale = l as Locale;
   const s = await getStream(slug);
-  if (s === undefined) return { title: { absolute: "PokerLife" } };
   if (!s) return {};
   const t = await getTranslations({ locale, namespace: "seo.stream" });
   const d = describe(s, locale);
@@ -65,9 +56,7 @@ export default async function StreamPage({ params }: Params) {
   setRequestLocale(l);
   const locale = l as Locale;
   const s = await getStream(slug);
-  if (s === null) notFound();
-  // API down or erroring: a 500 error page, never a 404 that search engines would drop the URL for.
-  if (!s) throw new Error("API unavailable: /streams/" + slug);
+  if (!s) notFound();
 
   const tNav = await getTranslations({ locale, namespace: "nav" });
   const tSeo = await getTranslations({ locale, namespace: "seo.stream" });

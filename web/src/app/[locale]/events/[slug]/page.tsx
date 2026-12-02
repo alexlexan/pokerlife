@@ -1,27 +1,19 @@
-import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { FestivalDetail } from "@/types/api";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ApiError, apiFetchWithError } from "@/lib/api";
 import { formatDateRange, formatMoney } from "@/lib/format";
 import { OG_LOCALE, SITE_NAME, absoluteUrl, alternates, metaDescription, type Locale } from "@/lib/seo";
-import { breadcrumbList, localName, revalidate } from "@/lib/server-data";
+import { breadcrumbList, fetchDetail, localName } from "@/lib/server-data";
 import { FestivalView } from "./festival-view";
 
 interface Params {
   params: Promise<{ locale: string; slug: string }>;
 }
 
-/** One request per render: shared by generateMetadata and the page. null = 404, undefined = API down. */
-const getFestival = cache(async (slug: string): Promise<FestivalDetail | null | undefined> => {
-  try {
-    return await apiFetchWithError<FestivalDetail>(`/festivals/${encodeURIComponent(slug)}`, undefined, revalidate(60));
-  } catch (e) {
-    return e instanceof ApiError && e.status === 404 ? null : undefined;
-  }
-});
+/** Shared by generateMetadata and the page (one request); null = 404, API down throws. */
+const getFestival = (slug: string) => fetchDetail<FestivalDetail>("/festivals", slug, 60);
 
 function describe(f: FestivalDetail, locale: Locale) {
   const name = localName(f, locale);
@@ -40,8 +32,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale: l, slug } = await params;
   const locale = l as Locale;
   const f = await getFestival(slug);
-  // API down: minimal metadata (the page itself throws → error page); not the "not found" metadata.
-  if (f === undefined) return { title: { absolute: SITE_NAME } };
   if (!f) return {};
   const t = await getTranslations({ locale, namespace: "seo.festival" });
   const d = describe(f, locale);
@@ -63,9 +53,7 @@ export default async function FestivalPage({ params }: Params) {
   setRequestLocale(l);
   const locale = l as Locale;
   const f = await getFestival(slug);
-  if (f === null) notFound();
-  // API down or erroring: a 500 error page, never a 404 that search engines would drop the URL for.
-  if (!f) throw new Error("API unavailable: /festivals/" + slug);
+  if (!f) notFound();
 
   const tNav = await getTranslations({ locale, namespace: "nav" });
   const d = describe(f, locale);

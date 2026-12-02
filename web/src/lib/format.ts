@@ -57,16 +57,21 @@ export function formatRelative(f: Formatter, value: DateInput, now: number): str
 }
 
 export function formatMoney(amount: number, currency = "USD", locale = "ru", compact = false): string {
-  // Design keeps the currency sign in front in every locale: "$3.2M", "$1 342 000" (ru) / "$1,342,000" (en).
-  const formatted = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
+  const opts: Intl.NumberFormatOptions = {
     notation: compact ? "compact" : "standard",
     // Explicit minimum: Node's ICU otherwise pads compact to "$640.0K" while browsers print "$640K",
     // which breaks hydration of server-rendered pages.
     minimumFractionDigits: 0,
     maximumFractionDigits: compact ? 1 : 0,
-  }).format(amount);
+  };
+  let formatted: string;
+  try {
+    // Design keeps the currency sign in front in every locale: "$3.2M", "$1 342 000" (ru) / "$1,342,000" (en).
+    formatted = new Intl.NumberFormat("en-US", { ...opts, style: "currency", currency }).format(amount);
+  } catch {
+    // Not a well-formed ISO code (scraped data): plain number + the code, never a crashed page.
+    formatted = [new Intl.NumberFormat("en-US", opts).format(amount), currency].filter(Boolean).join(" ");
+  }
   return locale === "ru" && !compact ? formatted.replace(/,/g, " ") : formatted;
 }
 

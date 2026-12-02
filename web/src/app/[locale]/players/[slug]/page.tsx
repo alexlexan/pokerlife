@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { breadcrumbList, getPlayer, localName } from "@/lib/server-data";
 import { playerChannelUrl } from "@/lib/derive";
 import { formatMoney } from "@/lib/format";
-import { SITE_NAME, SITE_URL, absoluteUrl, metaDescription, type Locale } from "@/lib/seo";
+import { SITE_URL, absoluteUrl, metaDescription, type Locale } from "@/lib/seo";
 import type { PlayerDetail } from "@/types/api";
 import { PlayerView } from "./player-view";
 
@@ -47,8 +47,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: l, slug } = await params;
   const locale = l as Locale;
   const player = await getPlayer(slug);
-  // API down: minimal metadata (the page itself throws → error page); not the "not found" metadata.
-  if (player === undefined) return { title: { absolute: SITE_NAME } };
   if (!player) return {};
   const t = await getTranslations({ locale, namespace: "seo.player" });
   const name = localName(player, locale);
@@ -68,9 +66,7 @@ export default async function PlayerPage({ params }: Props) {
   setRequestLocale(l);
   const locale = l as Locale;
   const player = await getPlayer(slug);
-  if (player === null) notFound();
-  // API down or erroring: a 500 error page, never a 404 that search engines would drop the URL for.
-  if (!player) throw new Error("API unavailable: /players/" + slug);
+  if (!player) notFound();
 
   const nav = await getTranslations({ locale, namespace: "nav" });
   const url = absoluteUrl(`/players/${slug}`, locale);

@@ -6,16 +6,22 @@ import type { PlayerDetail } from "@/types/api";
 export const revalidate = (seconds: number): RequestInit => ({ next: { revalidate: seconds } });
 
 /**
- * The player for metadata and the page (React `cache` dedupes the two calls in one request).
- * `null` = the API says 404; `undefined` = the API is unreachable/failing (the page throws → error page).
+ * One detail resource (`/posts`, `/players`, `/festivals`, `/streams` + slug) for a page and its metadata;
+ * React `cache` dedupes the two calls in one request. The slug is URL-encoded here, once for every page.
+ * `null` = the API says 404 (→ notFound()); anything else failing — API down, 5xx — throws, so the page
+ * shows the error page and is never served as a 404 that search engines would drop.
  */
-export const getPlayer = cache(async (slug: string): Promise<PlayerDetail | null | undefined> => {
+export const fetchDetail = cache(async <T,>(collection: string, slug: string, ttl: number): Promise<T | null> => {
   try {
-    return await apiFetchWithError<PlayerDetail>(`/players/${slug}`, undefined, revalidate(300));
+    return await apiFetchWithError<T>(`${collection}/${encodeURIComponent(slug)}`, undefined, revalidate(ttl));
   } catch (e) {
-    return e instanceof ApiError && e.status === 404 ? null : undefined;
+    if (e instanceof ApiError && e.status === 404) return null;
+    throw e;
   }
-});
+}) as <T>(collection: string, slug: string, ttl: number) => Promise<T | null>;
+
+/** The player profile (fresh within 5 minutes). */
+export const getPlayer = (slug: string) => fetchDetail<PlayerDetail>("/players", slug, 300);
 
 export { localName } from "@/lib/derive";
 

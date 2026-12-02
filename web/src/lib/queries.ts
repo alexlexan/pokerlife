@@ -52,7 +52,7 @@ export const playerResultsQuery = (slug: string, online = false) =>
     queryFn: ({ pageParam }) => {
       const params = new URLSearchParams({ limit: String(RESULTS_PAGE), online: String(online) });
       if (pageParam) params.set("cursor", pageParam);
-      return apiFetch<PlayerResult[]>(`/players/${slug}/results?${params}`);
+      return apiFetch<PlayerResult[]>(`/players/${encodeURIComponent(slug)}/results?${params}`);
     },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => (lastPage.length === RESULTS_PAGE ? lastPage[lastPage.length - 1].id : undefined),

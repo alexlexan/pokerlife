@@ -70,6 +70,12 @@ describe("formatMoney", () => {
   it("compact ignores ru locale to match the design", () => expect(formatMoney(3214800, "USD", "ru", true)).toBe("$3.2M"));
   it("full ru uses thin spaces and a leading sign", () => expect(formatMoney(1342000, "USD", "ru")).toBe("$1 342 000"));
   it("full", () => expect(formatMoney(1342000, "USD", "en")).toBe("$1,342,000"));
+  it("a malformed currency code never throws: number + code", () => {
+    expect(formatMoney(1342000, "USDT", "en")).toBe("1,342,000 USDT");
+    expect(formatMoney(1342000, "USDT", "ru")).toBe("1 342 000 USDT");
+    expect(formatMoney(3214800, "GTD$", "en", true)).toBe("3.2M GTD$");
+    expect(formatMoney(500, "", "en")).toBe("500");
+  });
 });
 
 describe("formatDateRange", () => {
