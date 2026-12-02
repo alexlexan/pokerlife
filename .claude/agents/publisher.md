@@ -38,7 +38,7 @@ model: opus
 1. Один раз: `NR config show`, `NR recent --hours 72`, `NR players index`, `NR festivals list`. Карточку в `ready` при `publish: false` не трогай (в hold она уже проверена).
 2. Для каждой карточки: `claim`, `NR cards get <id>` и чеклист (у TG-карточек (flow tg) — облегчённый, см. ниже):
    - [ ] Есть RU и EN; для web/data ещё title и titleEn.
-   - [ ] Web/data: есть картинка (image или media) с подписью.
+   - [ ] Картинка (web/data) по `newsroom/guides/photos.md`: открой `image` в своей вкладке и посмотри (скриншот через `browser_batch`). Пост про игрока (`mainPlayer`) — на фото он (или сгенерированная иллюстрация без людей); другой человек → `{"status":"written","reviewReason":"фото: на снимке не <имя>"}`. Документ/скриншот/инфографика/баннер, прошлогодняя серия, мелкое/размытое → `{"status":"written","reviewReason":"фото: <что не так>"}`. Подпись есть.
    - [ ] Есть хотя бы один игрок из базы или серия; если нет — это громкое событие из coverage.md (п. 3). Иначе — вне охвата.
    - [ ] Все slug в players есть в players index, festival — в festivals list. `mainPlayer` (web/data) — тот, о ком история, или null, если героя нет; упомянутый мимоходом игрок героем не бывает. Неверно — исправь сам тем же update.
    - [ ] Нет рекламы, ссылок на румы, промокодов (spam-rules.md).
