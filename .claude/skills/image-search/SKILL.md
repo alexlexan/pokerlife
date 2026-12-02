@@ -6,13 +6,13 @@ description: Find a real photo on the internet through Google Images in the user
 # Поиск картинок через Google Images (Chrome)
 
 Только Chrome (claude-in-chrome). Никаких fetch/curl/WebFetch по сайтам. Загрузка в библиотеку — через `NR media upload` (CLI сам скачивает файл).
-`NR` = `/Users/aleks/Documents/PokerLife/parser/bin/nr `.
+`NR` = `/Users/aleks/Documents/PokerLife/parser/bin/nr` (в Bash — полный путь, одна команда на вызов, см. `newsroom/guides/_agent-preamble.md`).
 
 Что такое хорошая картинка и в каком порядке искать — `newsroom/guides/photos.md` (прочитай его первым). Здесь — только как искать в Google Images.
 
 ## 1. Своя библиотека (для портретов и обложек)
 
-Портрет: `NR media find --player <slug> --tag portrait --min-width 500`. Обложка серии: `NR media find --festival <slug> --min-width 1200 --since <YYYY>-01-01`. Если подходящее (тот же игрок/серия, это издание, крупное) уже есть, бери его и не ищи. Для картинки к посту фоторедактор идёт в библиотеку только после поиска (порядок — в photos.md).
+Портрет: `NR media find --player <slug> --tag portrait --min-width 500`, затем у каждой записи посмотри и `width`, и `height`: короткая сторона (меньшее из двух) должна быть ≥ 500 — `--min-width` проверяет только ширину, а вертикальный кадр 500×400 тоже не годится. Обложка серии: `NR media find --festival <slug> --min-width 1200 --since <YYYY>-01-01`. Если подходящее (тот же игрок/серия, это издание, крупное) уже есть, бери его и не ищи. Для картинки к посту фоторедактор идёт в библиотеку только после поиска (порядок — в photos.md).
 
 ## 2. Запрос
 
