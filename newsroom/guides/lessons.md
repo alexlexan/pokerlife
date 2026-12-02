@@ -15,7 +15,7 @@
 
 ## Переводчик (EN)
 
-- Имена тех, кого нет в базе, — только латиницей из источника, никогда обратной транслитерацией и никогда «по догадке» без источника. Проверено по CardPlayer: австриец — Klemens Roiter (RU Клеменс Ройтер), а «очевидное» Clemens Reuter было бы ошибкой.
+- Имена тех, кого нет в базе, — латиницей из источника (players index → `names find` → «латиница:» в журнале); обратная транслитерация «по догадке» запрещена, когда настоящее написание есть или находимо. Проверено по CardPlayer: австриец — Klemens Roiter (RU Клеменс Ройтер), а «очевидное» Clemens Reuter было бы ошибкой. Написания нигде нет — транслитерация по схеме glossary.md, `names add` с `transliterated` и «транслит:» в журнале, не review.
 - Пояснения в скобках из RU в EN не переносятся. «$300,000 in bounties (rewards for knocking out opponents)» → «$300,000 in bounties».
 - Цитаты — дословный английский оригинал из источника, не перевод нашего пересказа; найди его в источнике, а не «улучшай». «I wanted a third title for a long time and I'm very happy. It hasn't sunk in yet» → «I've wanted to win a third title for a long time and I'm super happy. It didn't sink in yet» (CardPlayer); у Кузнецова в оригинале именно «head-to-head» — не правь на «heads-up».
 - Покерный английский: pocket aces/kings, suited, doubled up, took home … for second, bubble, final table (не «the final»), No-Limit Hold'em (не «hold'em event»). «Nikita's aces» → «Kuznetsov's pocket aces»; «Ivey turned the tables» → «Ivey doubled up»; «Barbero received $381,000» → «Barbero took home $381,000 for second»; «eliminated before the final (13th place)» → «fell in 13th, short of the final table»; «started the final as chip leader» → «started the final table as chip leader».

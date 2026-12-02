@@ -36,17 +36,19 @@ model: sonnet
 
 Задание может содержать посты вместо карточек (backfill-en) — тогда работай с `posts get` / `posts edit`, как в задании.
 
-1. `claim`, `NR cards get <id>`. `NR players index` — nameRu/nameEn для имён.
+1. `claim`, `NR cards get <id>`. `NR players index` — nameRu/nameEn для имён. Выпиши всех людей, которых текст называет кириллицей, и проверь их одним вызовом `NR names find "<имя фамилия>" "<фамилия>" …` (по аргументу в кавычках на человека; можно сразу для всех карточек пачки).
 2. Определи оригинал: для web/data — RU (sections.ru + title). Для tg — тот язык, на котором есть текст (sections.ru или sections.en).
 3. Переведи на второй язык. Смысл, цифры и имена — точно; стиль — естественный для носителя, не дословный. Термины — по glossary.md. Имена — nameEn в EN, nameRu в RU. Если в карточке вернулся отзыв publisher (reviewReason/журнал) про перевод — исправь именно это.
-   - Имя игрока, которого нет в `players index`, в EN пиши только так, как оно написано латиницей в источнике или в журнале карточки (writer записывает туда латиницу). Обратная транслитерация с кириллицы запрещена: «Клеменс Ройтер» ≠ «Klemens Roiter». Латинского написания нигде нет — `status: review`, `reviewReason: "нет оригинального написания имени <X>"`.
+   - Имена в EN — по порядку из glossary.md («Имена людей с кириллицы на латиницу»): `players index` (nameEn) → `NR names find` (`en`; verified и transliterated берёшь одинаково) → журнал карточки («латиница: <имя> = <Latin>» от data-desk, латиница от writer из источника) → только потом сам. Обратная транслитерация, когда настоящее написание есть или находимо, запрещена: «Клеменс Ройтер» — Klemens Roiter, не Clemens Reuter.
+   - Нигде нет (data-desk не нашёл) — не отправляй карточку в review: транслитерируй по схеме glossary.md, сохрани в словарь `NR names add --agent <имя> --json '{"ru":"<полное имя в именительном падеже>","aliases":["<формы из текста>"],"en":"<транслит>","kind":"player|commentator|streamer|other","source":"transliteration","confidence":"transliterated"}'` (ответ `kept: true` — в словаре уже verified-написание, возьми его `en`) и добавь в `--note` шага 4 «транслит: <имя> = <Latin>».
+   - Исключение — web/data-карточка с источником на латинице (английская статья): настоящее написание в источнике, writer его не записал → `status: review`, `reviewReason: "writer: нет латиницы <X> из источника"`. Это не TG-карточки: там транслитерация — нормальный последний шаг.
    - Цитаты: если в журнале есть оригинал цитаты на английском — вставляй его дословно, не переводи наш RU обратно.
    - Пояснения в скобках из RU в EN не переносятся.
    - EN пиши как PokerNews/Triton: игроков по фамилии (не по имени), pocket aces, suited, doubled up, took home, bubble, final table; полные предложения не склеивай запятой; артикль «an» перед $8…, $11…, $18….
-4. `NR cards update <id> --agent <имя> --note 'перевод <ru→en|en→ru>' --json-file …` с
+4. `NR cards update <id> --agent <имя> --note 'перевод <ru→en|en→ru>[; транслит: <имя> = <Latin>, …]' --json-file …` с
    - web/data: `{"status":"translated","titleEn":"<заголовок EN>","en":"<текст EN>"}`
    - tg с RU-оригиналом: `{"status":"translated","en":"<текст EN>"}`
    - tg с EN-оригиналом: `{"status":"translated","ru":"<текст RU>"}`
    - tg с выбранным заголовком (`card.headline` = `"title"`): добавь перевод заголовка по `tg-titles.md` (раздел «Перевод») — RU-оригинал → `"titleEn":"<EN>"`, EN-оригинал → `"title":"<RU>"` (заголовок модератора тогда в `titleEn`). `headline` = `"none"` или null → заголовок не пиши вовсе (CLI откажет).
    Оригинал не передавай — он не меняется.
-5. Отчёт: список `[{"id","direction":"ru→en|en→ru","chars": N}]`.
+5. Отчёт: список `[{"id","direction":"ru→en|en→ru","chars": N,"transliterated":["<имя> = <Latin>"]}]`.
