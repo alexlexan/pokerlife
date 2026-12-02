@@ -35,9 +35,9 @@ describe("uploadFromUrl", () => {
   });
 
   it("rejects an image too small for its role unless allowSmall", async () => {
-    const run = (allowSmall?: boolean) => uploadFromUrl("https://s/a.png", { lookup, fetchImpl: vi.fn(async () => png(940, 650)), upload: vi.fn(async () => "u"), role: "post", allowSmall });
+    const run = (allowSmall?: boolean) => uploadFromUrl("https://s/a.png", { lookup, fetchImpl: vi.fn(async () => png(700, 480)), upload: vi.fn(async () => "u"), role: "post", allowSmall });
     await expect(run()).rejects.toThrow(/too small/);
-    await expect(run(true)).resolves.toMatchObject({ width: 940 });
+    await expect(run(true)).resolves.toMatchObject({ width: 700 });
   });
 
   it("swaps the size of an EXIF-rotated JPEG (Orientation 6) and judges the displayed shape", async () => {
