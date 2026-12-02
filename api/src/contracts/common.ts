@@ -11,6 +11,11 @@ export const str = z.string().nullable();
 export const num = z.number().nullable();
 export const int = z.int().nullable();
 
+/**
+ * Festival / event status as the public endpoints return it: derived from startDate/endDate, day-granular in the
+ * venue zone (Festival.timezone, default Europe/Moscow); the stored value only when there is no startDate
+ * (api/src/lib/phase.ts).
+ */
 export const eventStatusSchema = z.enum(["UPCOMING", "ONGOING", "FINISHED"]);
 export const streamKindSchema = z.enum(["PLAYER", "TOURNAMENT", "STREAMER"]);
 export const platformSchema = z.enum(["TWITCH", "YOUTUBE"]);

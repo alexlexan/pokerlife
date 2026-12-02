@@ -1,13 +1,15 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
-import { EventStatus } from "../generated/prisma/client";
+import { EventStatus, Prisma } from "../generated/prisma/client";
 import { oneOf, parseLimit } from "../lib/paging";
 import { sendError } from "../lib/httpError";
+import { phase, phaseRankSql, phaseSql, type Phase } from "../lib/phase";
 
 const router = Router();
 
-// GET /events?status=UPCOMING&limit=50 — events with their top 3
+// GET /events?status=UPCOMING&limit=50 — events with their top 3; status derived from the dates in the zone of the
+// event's festival (lib/phase.ts), grouped by phase, newest first
 router.get("/", asyncHandler(async (req, res) => {
   const status = oneOf(req.query.status, Object.values(EventStatus));
   if (req.query.status !== undefined && !status) {
@@ -15,10 +17,24 @@ router.get("/", asyncHandler(async (req, res) => {
     return;
   }
 
-  const events = await prisma.event.findMany({
-    where: status ? { status } : undefined,
-    orderBy: [{ status: "asc" }, { startDate: "desc" }, { id: "asc" }],
-    take: parseLimit(req.query.limit, 50, 100),
+  const now = new Date();
+  const page = await prisma.$queryRaw<{ id: string; phase: Phase }[]>`
+    SELECT id, phase FROM (
+      SELECT e.id, e."startDate", ${phaseSql("e", Prisma.sql`f."timezone"`, now)} AS phase
+      FROM "Event" e LEFT JOIN "Festival" f ON f.id = e."festivalId"
+    ) x
+    ${status ? Prisma.sql`WHERE phase = ${status}` : Prisma.empty}
+    ORDER BY ${phaseRankSql(Prisma.raw("phase"))}, "startDate" DESC, id ASC
+    LIMIT ${parseLimit(req.query.limit, 50, 100)}`;
+  if (page.length === 0) {
+    res.json([]);
+    return;
+  }
+  const rows = await prisma.event.findMany({ where: { id: { in: page.map((r) => r.id) } } });
+  const byId = new Map(rows.map((e) => [e.id, e]));
+  const events = page.flatMap(({ id, phase: p }) => {
+    const e = byId.get(id);
+    return e ? [{ ...e, status: p }] : [];
   });
   // podiums of all listed events in one query (no per-event subquery)
   const podium = events.length
@@ -39,6 +55,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
   const event = await prisma.event.findUnique({
     where: { slug: req.params.slug },
     include: {
+      festival: { select: { timezone: true } },
       results: {
         orderBy: { position: "asc" },
         include: {
@@ -53,7 +70,8 @@ router.get("/:slug", asyncHandler(async (req, res) => {
     return;
   }
 
-  res.json(event);
+  const { festival, ...row } = event;
+  res.json({ ...row, status: phase(row, festival?.timezone, new Date()) });
 }));
 
 export default router;

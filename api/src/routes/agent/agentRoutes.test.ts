@@ -202,6 +202,12 @@ describe("currency on festival/event writes", () => {
     expect(r.body.message).toMatch(/guaranteeCurrency must be a 3-letter ISO currency code/);
   });
 
+  it.each(["+03:00", "UTC+3", "Not/AZone"])("PATCH /agent/festivals/:slug rejects timezone %s (only IANA names: SQL reads offsets inverted)", async (tz) => {
+    const r = await call({}, "/agent/festivals/x", { method: "PATCH", headers: AGENT, body: { timezone: tz } });
+    expect(r.status).toBe(400);
+    expect(r.body.message).toMatch(/timezone/);
+  });
+
   it("POST /agent/festivals rejects a malformed event currency", async () => {
     const r = await call({}, "/agent/festivals", {
       method: "POST", headers: AGENT,

@@ -259,6 +259,10 @@ export type Festival = {
   prizePool: number | null;
   /** Sum of the events' entries; null when none is known */
   entries: number | null;
+  /** Today's day of the series (1 = start day, venue zone) while ONGOING, else null */
+  dayNumber: number | null;
+  /** Days from start through end inclusive (1 without endDate); null without startDate */
+  totalDays: number | null;
   events: TournamentEvent[];
 };
 
@@ -347,6 +351,10 @@ export type FestivalDetail = {
   prizePool: number | null;
   /** Sum of the events' entries; null when none is known */
   entries: number | null;
+  /** Today's day of the series (1 = start day, venue zone) while ONGOING, else null */
+  dayNumber: number | null;
+  /** Days from start through end inclusive (1 without endDate); null without startDate */
+  totalDays: number | null;
   events: FestivalEvent[];
   results: FestivalResult[];
   posts: PostSummary[];

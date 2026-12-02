@@ -6,6 +6,7 @@ import { postSummarySelect, toPostSummary } from "../lib/postDto";
 import { alsoLive, compareStreams, parseLiveFilter, publicStreamSelect, relatedTarget, toPublicStream } from "../lib/streams";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
 import { sendError } from "../lib/httpError";
+import { phase } from "../lib/phase";
 
 const router = Router();
 
@@ -96,7 +97,7 @@ async function relatedBlock(target: ReturnType<typeof relatedTarget>) {
         where: { id: target.festivalId },
         select: {
           slug: true, nameEn: true, nameRu: true, startDate: true, endDate: true, location: true, country: true,
-          status: true, coverUrl: true, _count: { select: { events: true } },
+          status: true, timezone: true, coverUrl: true, _count: { select: { events: true } },
         },
       }),
       // our players with results in this series, biggest live earnings first
@@ -108,8 +109,8 @@ async function relatedBlock(target: ReturnType<typeof relatedTarget>) {
       }),
     ]);
     if (!festival) return null;
-    const { _count, ...f } = festival;
-    return { festival: { ...f, eventsCount: _count.events }, players };
+    const { _count, timezone, ...f } = festival;
+    return { festival: { ...f, status: phase(f, timezone, new Date()), eventsCount: _count.events }, players };
   }
   const player = await prisma.player.findUnique({ where: { id: target.playerId }, select: playerCardSelect });
   if (!player) return null;

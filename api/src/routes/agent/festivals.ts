@@ -31,13 +31,18 @@ const EVENT_SELECT = {
   ...Object.fromEntries(Object.keys(EVENT_FIELDS).map((k) => [k, true])),
 } as { [K in keyof typeof EVENT_FIELDS | "id" | "slug" | "festivalId" | "series" | "prizePoolUsd"]: true };
 
-/** parseFields + an IANA check of timezone ("Europe/Minsk"), which the schedule is rendered in. */
+/**
+ * parseFields + an IANA check of timezone ("Europe/Minsk"), which the schedule is rendered in and the status derived
+ * in (lib/phase.ts, also in SQL). Offsets ("+03:00") are refused although Intl takes them: Postgres reads them POSIX-style,
+ * sign inverted.
+ */
 function parseFestival(body: Record<string, unknown>) {
   const f = parseFields(body, FESTIVAL_FIELDS, FESTIVAL_NN);
   if ("error" in f) return f;
   const tz = f.data.timezone;
   if (typeof tz === "string") {
     try {
+      if (!/^[A-Za-z]/.test(tz)) throw new Error("offset");
       new Intl.DateTimeFormat("en", { timeZone: tz });
     } catch {
       return { error: `timezone must be an IANA zone like "Europe/Minsk", got ${JSON.stringify(tz)}` };

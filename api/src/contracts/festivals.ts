@@ -29,6 +29,8 @@ const festivalBase = z.object({
   updatedAt: isoDate,
   prizePool: num.describe("Sum of the events' prize pools in USD; null when none is known"),
   entries: int.describe("Sum of the events' entries; null when none is known"),
+  dayNumber: int.describe("Today's day of the series (1 = start day, venue zone) while ONGOING, else null"),
+  totalDays: int.describe("Days from start through end inclusive (1 without endDate); null without startDate"),
 });
 
 /** An event inside a festival list item. */

@@ -89,6 +89,7 @@ export function eventRow(over: Record<string, unknown> = {}) {
     createdAt: d("2026-09-01T00:00:00.000Z"),
     updatedAt: d("2026-10-06T00:00:00.000Z"),
     results: [resultRow()],
+    festival: { timezone: "Asia/Nicosia" },
     ...over,
   };
 }

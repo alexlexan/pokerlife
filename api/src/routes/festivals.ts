@@ -9,6 +9,7 @@ import { parseFields } from "../lib/fields";
 import { oneOf, parseCursor, parseLimit } from "../lib/paging";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
 import { sendError } from "../lib/httpError";
+import { phase, phaseRankSql, phaseSql, seriesDays, withPhase, type Phase } from "../lib/phase";
 
 const router = Router();
 
@@ -47,7 +48,8 @@ const FESTIVAL_PUBLIC_SELECT = {
   updatedAt: true,
 } as const;
 
-// GET /festivals?status=UPCOMING&limit=50 — past festivals newest first, the rest soonest first
+// GET /festivals?status=UPCOMING&limit=50 — status derived from the dates (lib/phase.ts): grouped by phase
+// (UPCOMING, ONGOING, FINISHED), past festivals newest first, the rest soonest first
 router.get("/", asyncHandler(async (req, res) => {
   const status = oneOf(req.query.status, Object.values(EventStatus));
   if (req.query.status !== undefined && !status) {
@@ -55,10 +57,23 @@ router.get("/", asyncHandler(async (req, res) => {
     return;
   }
 
+  const now = new Date();
+  const take = parseLimit(req.query.limit, 50, 100);
+  // the page is picked in SQL by the computed phase, so a filter never thins out a limited page
+  const page = await prisma.$queryRaw<{ id: string; phase: Phase }[]>`
+    SELECT id, phase FROM (
+      SELECT f.id, f."startDate", ${phaseSql("f", Prisma.sql`f."timezone"`, now)} AS phase FROM "Festival" f
+    ) x
+    ${status ? Prisma.sql`WHERE phase = ${status}` : Prisma.empty}
+    ORDER BY ${phaseRankSql(Prisma.raw("phase"))}, "startDate" ${Prisma.raw(status === "FINISHED" ? "DESC" : "ASC")}, id ASC
+    LIMIT ${take}`;
+  if (page.length === 0) {
+    res.json([]);
+    return;
+  }
+
   const festivals = await prisma.festival.findMany({
-    where: status ? { status } : undefined,
-    orderBy: [{ status: "asc" }, { startDate: status === "FINISHED" ? "desc" : "asc" }, { id: "asc" }],
-    take: parseLimit(req.query.limit, 50, 100),
+    where: { id: { in: page.map((r) => r.id) } },
     select: {
       ...FESTIVAL_PUBLIC_SELECT,
       events: {
@@ -79,9 +94,22 @@ router.get("/", asyncHandler(async (req, res) => {
       },
     },
   });
+  const byId = new Map(festivals.map((f) => [f.id, f]));
 
   // prizePool / entries of a series = sum over its events (null when unknown)
-  res.json(festivals.map((f) => ({ ...f, ...festivalTotals(f.events) })));
+  res.json(
+    page.flatMap(({ id, phase: p }) => {
+      const f = byId.get(id);
+      if (!f) return [];
+      return [{
+        ...f,
+        status: p,
+        ...seriesDays({ ...f, status: p }, f.timezone, now),
+        events: f.events.map((e) => withPhase(e, f.timezone, now)),
+        ...festivalTotals(f.events),
+      }];
+    }),
+  );
 }));
 
 /** Places per event inline on the festival page; the full table comes from …/events/:eventSlug/results. */
@@ -147,10 +175,15 @@ router.get("/:slug", asyncHandler(async (req: Request, res: Response) => {
   results.sort((a, b) => (order.get(a.eventId!) ?? 0) - (order.get(b.eventId!) ?? 0));
   const totals = new Map(counts.map((c) => [c.eventId, c._count._all]));
 
+  const now = new Date();
+  const tz = festival.timezone;
+  const status = phase(festival, tz, now);
   res.json({
     ...festival,
+    status,
+    ...seriesDays({ ...festival, status }, tz, now),
     ...festivalTotals(festival.events),
-    events: festival.events.map((e) => ({ ...e, resultsTotal: totals.get(e.id) ?? 0 })),
+    events: festival.events.map((e) => ({ ...withPhase(e, tz, now), resultsTotal: totals.get(e.id) ?? 0 })),
     results: results.map(({ event, ...r }) => ({ ...r, eventSlug: event?.slug ?? null })),
     posts: posts.map((p) => toPostSummary(p)),
   });

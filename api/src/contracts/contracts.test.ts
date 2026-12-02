@@ -229,8 +229,23 @@ describe("players", () => {
 });
 
 describe("festivals", () => {
-  it("GET /festivals", async () => {
-    expectContract(z.array(festivalSchema), await call({ "festival.findMany": [festivalRow(), festivalRow({ id: "f2", events: [] })] }, "/festivals"));
+  it("GET /festivals: the page and its phases come from SQL, in its order", async () => {
+    const body = await call(
+      {
+        $queryRaw: [{ id: "f2", phase: "UPCOMING" }, { id: "f1", phase: "FINISHED" }],
+        "festival.findMany": [festivalRow(), festivalRow({ id: "f2", status: "FINISHED", events: [] })],
+      },
+      "/festivals?status=UPCOMING",
+    );
+    expectContract(z.array(festivalSchema), body);
+    expect(body.map((f: { id: string; status: string }) => [f.id, f.status])).toEqual([["f2", "UPCOMING"], ["f1", "FINISHED"]]);
+    // the October events are long over: derived, not the stored value
+    expect(body[1].events.map((e: { status: string }) => e.status)).toEqual(["FINISHED", "FINISHED"]);
+    expect(body[1]).toMatchObject({ dayNumber: null, totalDays: 10 });
+  });
+
+  it("GET /festivals with an empty page skips the row query", async () => {
+    expect(await call({ $queryRaw: [] }, "/festivals")).toEqual([]);
   });
 
   it("GET /festivals/:slug", async () => {
@@ -246,6 +261,8 @@ describe("festivals", () => {
     );
     expectContract(festivalDetailSchema, body);
     for (const k of ["tier", "liveCoverage", "hendonmobId"]) expect(body).not.toHaveProperty(k);
+    expect(body.status).toBe("FINISHED");
+    expect(body.totalDays).toBe(10);
     expect(body.events.map((e: { resultsTotal: number }) => e.resultsTotal)).toEqual([41, 0]);
   });
 
@@ -260,11 +277,22 @@ describe("festivals", () => {
 
 describe("events", () => {
   it("GET /events and /events/:slug", async () => {
-    expectContract(
-      z.array(eventSchema),
-      await call({ "event.findMany": [eventRow(), eventRow({ id: "ev2", slug: "x" })], "playerResult.findMany": [resultRow()] }, "/events"),
+    const list = await call(
+      {
+        $queryRaw: [{ id: "ev2", phase: "ONGOING" }, { id: "ev1", phase: "FINISHED" }],
+        "event.findMany": [eventRow(), eventRow({ id: "ev2", slug: "x" })],
+        "playerResult.findMany": [resultRow()],
+      },
+      "/events",
     );
-    expectContract(eventDetailSchema, await call({ "event.findUnique": eventRow() }, "/events/main-event"));
+    expectContract(z.array(eventSchema), list);
+    expect(list.map((e: { id: string; status: string }) => [e.id, e.status])).toEqual([["ev2", "ONGOING"], ["ev1", "FINISHED"]]);
+    const detail = await call(
+      { "event.findUnique": eventRow({ status: "UPCOMING", startDate: new Date("2026-10-01T12:00:00Z") }) },
+      "/events/main-event",
+    );
+    expectContract(eventDetailSchema, detail);
+    expect(detail.status).toBe("FINISHED");
   });
 });
 
