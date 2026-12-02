@@ -8,7 +8,7 @@ import { usePostStats } from "@/hooks/use-post-stats";
 import { isPendingSubscription } from "@/lib/engagement";
 import { useNow } from "@/hooks/use-now";
 import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
-import { postSourceName, postHeadline, postSeoTitle, postText } from "@/lib/derive";
+import { postSourceAvatar, postSourceName, postHeadline, postSeoTitle, postText } from "@/lib/derive";
 import { formatRelative } from "@/lib/format";
 
 /** Everything a feed card needs: source, texts, category, live counters, like/subscribe handlers. */
@@ -24,7 +24,7 @@ export function usePostActions(post: AnyPost) {
   const { subscribe, unsubscribe } = useToggleSubscription();
 
   const sourceName = postSourceName(post, locale);
-  const sourceAvatar = post.player?.photoUrl ?? post.mediaSource?.avatarUrl ?? null;
+  const sourceAvatar = postSourceAvatar(post);
   const text = postText(post, locale);
   const { title, excerpt, body } = postHeadline(post, locale);
   const playerId = post.player?.id;

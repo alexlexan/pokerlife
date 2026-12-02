@@ -504,3 +504,12 @@ describe("parseCredit", () => {
     expect(parseCredit("Фото:  ")).toBeNull();
   });
 });
+
+describe("postSourceAvatar", () => {
+  it("player photo, else media avatar, else our logo", async () => {
+    const { postSourceAvatar, SITE_AVATAR } = await import("./derive");
+    expect(postSourceAvatar({ player: { photoUrl: "p.jpg" }, mediaSource: null } as never)).toBe("p.jpg");
+    expect(postSourceAvatar({ player: null, mediaSource: { avatarUrl: "m.jpg" } } as never)).toBe("m.jpg");
+    expect(postSourceAvatar({ player: null, mediaSource: null } as never)).toBe(SITE_AVATAR);
+  });
+});

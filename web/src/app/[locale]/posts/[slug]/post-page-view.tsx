@@ -5,7 +5,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { ServerMarkdownText } from "@/components/feed/markdown-server";
 import { PostMedia } from "@/components/feed/post-media";
 import { PostExtras } from "@/components/feed/post-extras";
-import { postHeadline, postSeoTitle, postSourceName } from "@/lib/derive";
+import { postHeadline, postSeoTitle, postSourceAvatar, postSourceName } from "@/lib/derive";
 import { formatDate } from "@/lib/format";
 import type { Locale } from "@/lib/seo";
 import { PostEngagement, PostSubscribe } from "./post-page-actions";
@@ -18,7 +18,7 @@ import { PostEngagement, PostSubscribe } from "./post-page-actions";
 export async function PostPageView({ post, locale }: { post: Post; locale: Locale }) {
   const [t, format] = await Promise.all([getTranslations({ locale, namespace: "feed" }), getFormatter({ locale })]);
   const sourceName = postSourceName(post, locale);
-  const sourceAvatar = post.player?.photoUrl ?? post.mediaSource?.avatarUrl ?? null;
+  const sourceAvatar = postSourceAvatar(post);
   const { title, body } = postHeadline(post, locale);
 
   const source = (
