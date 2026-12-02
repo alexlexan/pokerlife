@@ -1,6 +1,6 @@
 // parser/src/newsroom/cards.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { NotionHttp } from "./notion/http";
+import { NotionError, type NotionHttp } from "./notion/http";
 import { Card, CardProps, Flow, Status, cardFromPage, cardPropsPatch, nextStatus, statusClock, P } from "./card";
 import { validateCreate, validateUpdate } from "./validate";
 import { normalizeUrl } from "./seen";
@@ -41,9 +41,44 @@ export interface CardsRepo {
 
 const SECTION_KEYS: (keyof Omit<Sections, "log">)[] = ["ru", "en", "sources", "media"];
 
-export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: () => Date }): CardsRepo {
+/**
+ * Card properties added after the database was first set up (`nr-admin notion setup` adds them). A database that
+ * lacks one still works: writes go without it (with a warning) instead of failing the whole card.
+ */
+const OPTIONAL_PROPS = [P.unknownPlayers, P.stampedStatus, P.statusChangedAt, P.claims];
+
+/** The optional property a Notion 400 says does not exist ("X is not a property that exists", "Could not find property … X"). */
+export function missingOptionalProp(e: unknown): string | null {
+  if (!(e instanceof NotionError) || e.status !== 400) return null;
+  if (!/is not a property that exists|Could not find property/i.test(e.message)) return null;
+  return OPTIONAL_PROPS.find((name) => new RegExp(`(^|[^A-Za-z])${name}([^A-Za-z]|$)`).test(e.message)) ?? null;
+}
+
+export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: () => Date; warn?: (msg: string) => void }): CardsRepo {
   const { http, dbId } = opts;
   const now = opts.now ?? (() => new Date());
+  const warn = opts.warn ?? ((m: string) => console.warn(m));
+  /** Optional properties found missing in this process: later writes leave them out up front. */
+  const missing = new Set<string>();
+  const noteMissing = (name: string) => {
+    if (!missing.has(name)) warn(`warning: property "${name}" is not in the Notion database — written without it (add it: nr-admin notion setup)`);
+    missing.add(name);
+  };
+
+  /** POST/PATCH with `properties`; a 400 about a missing optional property → once more without it (per property). */
+  async function writeProps(method: string, path: string, body: { properties: Record<string, unknown> } & Record<string, unknown>): Promise<any> {
+    let props = Object.fromEntries(Object.entries(body.properties).filter(([k]) => !missing.has(k)));
+    for (;;) {
+      try {
+        return await http.request(method, path, { ...body, properties: props });
+      } catch (e) {
+        const name = missingOptionalProp(e);
+        if (!name || !(name in props)) throw e;
+        noteMissing(name);
+        props = Object.fromEntries(Object.entries(props).filter(([k]) => k !== name));
+      }
+    }
+  }
 
   const isLocked = (c: Card) => isLockFresh(c, now().getTime());
   const logLine = (agent: string, status: Status, note: string) =>
@@ -140,7 +175,7 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
     const sections: Partial<Sections> = {};
     for (const k of SECTION_KEYS) if ((patch as any)[k] !== undefined) (sections as any)[k] = (patch as any)[k];
     await writeBody(id, sections, logLine(agent, status, reason));
-    const page = await http.request("PATCH", `/pages/${id}`, { properties: cardPropsPatch(props) });
+    const page = await writeProps("PATCH", `/pages/${id}`, { properties: cardPropsPatch(props) });
     return cardFromPage(page);
   }
 
@@ -163,7 +198,15 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       if (flow) and.push({ property: P.flow, select: { equals: flow } });
       if (unknownPlayers) and.push({ property: P.unknownPlayers, rich_text: { is_not_empty: true } });
       const reviewOnly = status === "review";
-      const cards = await query(and.length ? { and } : undefined, reviewOnly ? 10_000 : includeLocked ? limit : limit * 2);
+      let cards: Card[];
+      try {
+        cards = await query(and.length ? { and } : undefined, reviewOnly ? 10_000 : includeLocked ? limit : limit * 2);
+      } catch (e) {
+        // a database without UnknownPlayers has no such cards
+        if (!unknownPlayers || missingOptionalProp(e) !== P.unknownPlayers) throw e;
+        noteMissing(P.unknownPlayers);
+        return [];
+      }
       return cards.filter((c) => (!reviewOnly || c.status === "review") && (includeLocked || !isLocked(c))).slice(0, limit);
     },
 
@@ -192,7 +235,8 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       const { ru, en, sources, media, ...props } = input;
       const body: Partial<Sections> = { ru: ru ?? null, en: en ?? null, sources: sources ?? [], media: (media ?? []) as MediaItem[], log: [logLine(agent, input.status, note)] };
       const children = SECTION_ORDER.flatMap((k) => [headingBlock(k), ...renderSection(k as SectionKey, body)]);
-      const page = await http.request("POST", "/pages", {
+      // a 400 (missing property) creates nothing, so the retry cannot duplicate the page
+      const page = await writeProps("POST", "/pages", {
         parent: { database_id: dbId },
         properties: cardPropsPatch({ attempts: 0, ...props, statusChangedAt: now().toISOString(), stampedStatus: input.status, claims: 0 }),
         children: children.slice(0, 100),
@@ -216,7 +260,7 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       const current = await getCard(id);
       // any fresh lock blocks, even one with the same name: parallel workers must use unique --agent names
       if (isLocked(current)) throw new Error(`locked by ${current.lockedBy}`);
-      await http.request("PATCH", `/pages/${id}`, {
+      await writeProps("PATCH", `/pages/${id}`, {
         // Claims: how often the card was taken without its status moving (cleanup sends loops to review)
         properties: cardPropsPatch({ lockedBy: agent, lockedAt: now().toISOString(), claims: current.claims + 1, ...restamp(current, 1) }),
       });

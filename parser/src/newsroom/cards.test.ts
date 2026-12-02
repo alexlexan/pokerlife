@@ -1,7 +1,7 @@
 // parser/src/newsroom/cards.test.ts
 import { describe, it, expect } from "vitest";
 import { createCardsRepo } from "./cards";
-import type { NotionHttp } from "./notion/http";
+import { NotionError, type NotionHttp } from "./notion/http";
 
 /** Minimal in-memory Notion: pages with properties, blocks as ordered children. */
 function fakeNotion() {
@@ -325,6 +325,58 @@ describe("cards repo", () => {
     const { id } = await repo.create({ title: "A", flow: "web", status: "found", unknownPlayers: ["Klemens Roiter"] }, "scout", "x");
     await repo.update(id, { unknownPlayers: [] }, "data-desk", "игроки заведены");
     expect((await repo.getCard(id)).unknownPlayers).toEqual([]);
+  });
+
+  describe("a Notion database without the newer optional properties", () => {
+    /** Notion as it answers when `missing` properties do not exist in the database. */
+    function olderDb(missing: string[]) {
+      const f = fakeNotion();
+      const sent: any[] = [];
+      const http: NotionHttp = {
+        async request(method, path, body: any) {
+          if (body?.properties) {
+            sent.push({ method, path, props: Object.keys(body.properties) });
+            const bad = missing.find((m) => m in body.properties);
+            if (bad) throw new NotionError(400, `${bad} is not a property that exists.`);
+          }
+          const filters = JSON.stringify(body?.filter ?? {});
+          const badFilter = missing.find((m) => filters.includes(`"property":"${m}"`));
+          if (badFilter) throw new NotionError(400, `Could not find property with name or id: ${badFilter}`);
+          return f.http.request(method, path, body);
+        },
+      };
+      const warnings: string[] = [];
+      const repo = createCardsRepo({ http, dbId: "db", now, warn: (m) => warnings.push(m) });
+      return { repo, sent, warnings, pages: f.pages };
+    }
+
+    it("create retries without UnknownPlayers and warns", async () => {
+      const { repo, sent, warnings, pages } = olderDb(["UnknownPlayers"]);
+      const c = await repo.create({ title: "A", flow: "web", status: "found", unknownPlayers: ["Ivan Petrov"] }, "scout", "x");
+      expect(pages.get(c.id).properties.UnknownPlayers).toBeUndefined();
+      expect(sent.filter((x) => x.path === "/pages")).toHaveLength(2);
+      expect(warnings.join("\n")).toMatch(/UnknownPlayers.*not in the Notion database/);
+    });
+
+    it("update/claim retry without StampedStatus, StatusChangedAt and Claims", async () => {
+      const { repo, warnings } = olderDb(["StampedStatus", "StatusChangedAt", "Claims"]);
+      const c = await repo.create({ title: "A", flow: "web", status: "found" }, "scout", "x");
+      await repo.claim(c.id, "writer-1");
+      const u = await repo.update(c.id, { status: "assigned", ru: "текст" }, "writer-1", "в работу");
+      expect(u.status).toBe("assigned");
+      expect(warnings.some((w) => w.includes("StampedStatus"))).toBe(true);
+    });
+
+    it("an error about another property is not swallowed", async () => {
+      const { repo } = olderDb(["Title"]);
+      await expect(repo.create({ title: "A", flow: "web", status: "found" }, "scout", "x")).rejects.toThrow(/Title is not a property/);
+    });
+
+    it("list --unknown-players is [] with a warning when the property is missing", async () => {
+      const { repo, warnings } = olderDb(["UnknownPlayers"]);
+      expect(await repo.list({ unknownPlayers: true })).toEqual([]);
+      expect(warnings.join("\n")).toMatch(/UnknownPlayers/);
+    });
   });
 
   describe("StatusChangedAt / Claims", () => {
