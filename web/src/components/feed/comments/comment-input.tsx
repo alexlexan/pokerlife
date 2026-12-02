@@ -14,7 +14,7 @@ export interface CommentInputHandle {
   prefill: (text: string) => void;
 }
 
-const ERROR_CODES = ["empty", "too_long", "links", "blocked", "banned", "rate_limited"] as const;
+const ERROR_CODES = ["empty", "too_long", "links", "blocked", "mention", "daily_limit", "duplicate", "banned", "rate_limited"] as const;
 type ErrorCode = (typeof ERROR_CODES)[number];
 const MAX_HEIGHT = 96; // ~4 lines
 

@@ -2,7 +2,7 @@ import { Router, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { forgetUser } from "../lib/users";
-import { COMMENT_ERROR_MESSAGES, validateComment } from "../lib/moderation";
+import { COMMENT_ERROR_MESSAGES, isKnownMention, publicName, validateComment } from "../lib/moderation";
 import { commentCountDelta } from "../lib/postDto";
 import { optionalAuth, requireAuth, AuthRequest } from "../middleware/auth";
 import { requireSyncSecret } from "../middleware/syncSecret";
@@ -11,6 +11,11 @@ import { sendError } from "../lib/httpError";
 
 const PAGE_SIZE = 30;
 const RATE_LIMIT = { count: 5, windowMs: 60_000 };
+const DAY_MS = 24 * 60 * 60_000;
+/** Comments one account may post in 24 hours (all posts together). */
+const DAILY_LIMIT = 50;
+/** The same text (case-insensitive) one account may post in 24 hours — the third copy is spam. */
+const DUPLICATE_LIMIT = 2;
 /** Reports from this many different users hide a comment until a moderator looks at it. */
 const AUTO_HIDE_REPORTS = 3;
 
@@ -40,7 +45,7 @@ function toDto(c: CommentRow, viewerId: string | undefined, postPlayerId: string
     createdAt: c.createdAt,
     isAuthor: postPlayerId !== null && c.user.playerId === postPlayerId,
     isMine: viewerId === c.userId,
-    user: { id: c.user.id, name: c.user.name, image: c.user.image },
+    user: { id: c.user.id, name: publicName(c.user.name), image: c.user.image },
   };
 }
 
@@ -48,6 +53,34 @@ async function findPublishedPost(id: string, res: Response) {
   const post = await prisma.post.findFirst({ where: { id, published: true }, select: { id: true, playerId: true } });
   if (!post) sendError(res, 404, "not_found", "Post not found");
   return post;
+}
+
+/**
+ * Telegram-like @handles in a comment must name someone from this discussion (a commenter of the post)
+ * or a player (the post's or any other: people tag players by nickname). Anything else is an ad for a channel or bot.
+ */
+async function mentionsAllowed(postId: string, handles: string[]): Promise<boolean> {
+  const [commenters, players] = await Promise.all([
+    prisma.user.findMany({ where: { comments: { some: { postId } } }, select: { name: true } }),
+    prisma.player.findMany({
+      where: {
+        OR: handles.flatMap((h) => [
+          { nameEn: { startsWith: h.replace(/_/g, " "), mode: "insensitive" as const } },
+          { nameRu: { startsWith: h, mode: "insensitive" as const } },
+          // aliases is a text[]: no case-insensitive match, so ask for the usual spellings
+          { aliases: { hasSome: [h, h[0].toUpperCase() + h.slice(1), h.toUpperCase()] } },
+          { tgChannel: { contains: h, mode: "insensitive" as const } },
+        ]),
+      },
+      select: { nameEn: true, nameRu: true, aliases: true, tgChannel: true },
+      take: 50,
+    }),
+  ]);
+  const names = [
+    ...commenters.map((u) => u.name ?? ""),
+    ...players.flatMap((p) => [p.nameEn, p.nameRu ?? "", ...p.aliases, p.tgChannel?.replace(/^.*[/@]/, "") ?? ""]),
+  ].filter(Boolean);
+  return handles.every((h) => isKnownMention(h, names));
 }
 
 // ── /posts/:id/comments ─────────────────────────────────────────────────────
@@ -90,15 +123,32 @@ postCommentsRouter.post("/:id/comments", requireAuth, asyncHandler(async (req: A
     sendError(res, 400, checked.error, COMMENT_ERROR_MESSAGES[checked.error]);
     return;
   }
-  const recent = await prisma.comment.count({
-    where: { userId: req.userId!, createdAt: { gte: new Date(Date.now() - RATE_LIMIT.windowMs) } },
-  });
+  const now = Date.now();
+  const [recent, today, copies] = await Promise.all([
+    prisma.comment.count({ where: { userId: req.userId!, createdAt: { gte: new Date(now - RATE_LIMIT.windowMs) } } }),
+    prisma.comment.count({ where: { userId: req.userId!, createdAt: { gte: new Date(now - DAY_MS) } } }),
+    prisma.comment.count({
+      where: { userId: req.userId!, createdAt: { gte: new Date(now - DAY_MS) }, text: { equals: checked.text, mode: "insensitive" } },
+    }),
+  ]);
   if (recent >= RATE_LIMIT.count) {
     sendError(res, 429, "rate_limited", "Too many comments — try again in a minute");
     return;
   }
+  if (today >= DAILY_LIMIT) {
+    sendError(res, 429, "daily_limit", COMMENT_ERROR_MESSAGES.daily_limit);
+    return;
+  }
+  if (copies >= DUPLICATE_LIMIT) {
+    sendError(res, 400, "duplicate", COMMENT_ERROR_MESSAGES.duplicate);
+    return;
+  }
   const post = await findPublishedPost(req.params.id as string, res);
   if (!post) return;
+  if (checked.handles.length && !(await mentionsAllowed(post.id, checked.handles))) {
+    sendError(res, 400, "mention", COMMENT_ERROR_MESSAGES.mention);
+    return;
+  }
 
   const comment = await prisma.$transaction(async (tx) => {
     const created = await tx.comment.create({

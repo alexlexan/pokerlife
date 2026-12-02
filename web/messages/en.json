@@ -284,6 +284,9 @@
       "too_long": "Comment is too long",
       "links": "Links are not allowed in comments",
       "blocked": "Comment didn't pass moderation",
+      "mention": "You can only mention people in this discussion or players",
+      "daily_limit": "Daily comment limit reached — try again tomorrow",
+      "duplicate": "You have already posted this comment",
       "banned": "You can't post comments",
       "rate_limited": "Too fast — try again in a minute",
       "generic": "Couldn't post the comment"
