@@ -61,6 +61,15 @@ services:
       # Media URLs are accepted on the code defaults + the S3_PUBLIC_URL host + MEDIA_HOSTS (see .env.example)
       S3_PUBLIC_URL: ${S3_PUBLIC_URL:-}
       MEDIA_HOSTS: ${MEDIA_HOSTS:-}
+      # «Сообщить о проблеме» screenshots go to the same bucket (assets/feedback/); unset = uploads answer 503
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+      # Feedback / partner requests are mirrored to this Notion database; either empty = DB only
+      NOTION_TOKEN: ${NOTION_TOKEN:-}
+      NOTION_FEEDBACK_DB_ID: ${NOTION_FEEDBACK_DB_ID:-}
       SITEMAP_CHUNK: ${SITEMAP_CHUNK:-}
       # Stream live checker (optional): without keys a platform is skipped
       TWITCH_CLIENT_ID: ${TWITCH_CLIENT_ID:-}
@@ -96,6 +105,9 @@ services:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
         # Twitch embed `parent` hosts (see .env.example); inlined into the client bundle at build time
         NEXT_PUBLIC_SITE_HOSTS: ${NEXT_PUBLIC_SITE_HOSTS:-pokerlife.ru,www.pokerlife.ru}
+        # /partners «Напрямую» block (see .env.example); both empty = the block is hidden
+        NEXT_PUBLIC_PARTNERS_EMAIL: ${NEXT_PUBLIC_PARTNERS_EMAIL:-}
+        NEXT_PUBLIC_PARTNERS_TELEGRAM: ${NEXT_PUBLIC_PARTNERS_TELEGRAM:-}
     container_name: pokerlife_web
     restart: unless-stopped
     expose:
@@ -110,7 +122,7 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
-      # NEXT_PUBLIC_SITE_HOSTS is build-time only (the build arg above): Next inlines it, a runtime value is ignored
+      # NEXT_PUBLIC_SITE_HOSTS / NEXT_PUBLIC_PARTNERS_* are build-time only (the build args above): Next inlines them, a runtime value is ignored
       # Server-side rendering calls the API inside Docker (no TLS hop, no nginx rate limit)
       API_INTERNAL_URL: http://api:4000
       # Optional, must match the api's value (see .env.example); empty = 5000

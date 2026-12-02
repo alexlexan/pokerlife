@@ -219,6 +219,20 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
   `.claude/agents/proofreader.md`. Флаг, а не переменная перед командой: команда по-прежнему начинается с
   `/Users/aleks/Documents/PokerLife/parser/bin/nr` и проходит allow-list в `.claude/settings.json` без новых правил.
 
+## Обратная связь и заявки партнёров
+
+Футер сайта → «Сообщить о проблеме» (диалог/шторка) и форма `/partners` пишут в `POST /feedback` (таблица `Feedback`,
+скриншот — `POST /feedback/screenshot` → `assets/feedback/<sha1>.<ext>` в том же бакете). Каждая запись зеркалится
+в базу Notion «Обратная связь» (статусы Новое / В работе / Готово ведутся там).
+
+- База создаётся один раз: `parser/bin/nr-admin notion setup-feedback` (оператор; создаёт базу под страницей
+  `NOTION_DIGEST_PAGE_ID`, печатает id). Интеграция `NOTION_TOKEN` должна иметь доступ к этой странице.
+- Серверный `.env` (api): `NOTION_TOKEN`, `NOTION_FEEDBACK_DB_ID=<id>`; для скриншотов api нужны `S3_*`
+  (те же, что у parser). Без Notion-переменных отзывы остаются только в БД (в логе api одна строка об этом).
+- Серверный `.env` (web, на этапе сборки): `NEXT_PUBLIC_PARTNERS_EMAIL`, `NEXT_PUBLIC_PARTNERS_TELEGRAM` — блок
+  «Напрямую» на `/partners`; оба пустые = блока нет. После изменения — пересобрать web.
+- Лимиты: 5 сообщений и 10 скриншотов на IP за 10 минут (429), скрытое поле `website` отсекает ботов.
+
 ## Перед первым деплоем
 
 - [ ] Сменить секреты (новые случайные значения в серверном `.env`, например `openssl rand -hex 32`):
@@ -235,4 +249,6 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
       потом вернуть `true` (сейчас стоит `true`; там же `maxPostsPerRun: 7`).
 - [ ] Старый parser на сервере: перестать писать устаревшее свойство Notion `Text` (доска редакции
       реорганизована).
+- [ ] Серверный `.env`: `NOTION_FEEDBACK_DB_ID` (+ `NOTION_TOKEN` для api), `NEXT_PUBLIC_PARTNERS_EMAIL` /
+      `NEXT_PUBLIC_PARTNERS_TELEGRAM` — см. «Обратная связь и заявки партнёров».
 - [ ] Бэкапы делает сервер (novps). Перед деплоем с миграцией — сделать снимок в панели novps.
