@@ -11,6 +11,12 @@ import { Header } from "@/components/header";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SiteFooter } from "@/components/site-footer";
 
+/**
+ * Runs in <head> before the first paint: applies the theme next-themes stored ("theme" in localStorage, default
+ * dark). next-themes' own script sits inside <body>, too late for a full reload — without this a light flash shows.
+ */
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme"),d=t!=="light",e=document.documentElement;e.classList.toggle("dark",d);e.classList.toggle("light",!d);e.style.colorScheme=d?"dark":"light"}catch(_){}`;
+
 const onest = Onest({
   variable: "--font-onest",
   subsets: ["latin", "cyrillic"],
@@ -88,9 +94,15 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${onest.variable} ${unbounded.variable} h-full antialiased`}
+      // dark is the default theme: render it on the server so a full reload (e.g. switching ru/en, which changes
+      // this root layout) never paints the light ground first; THEME_SCRIPT corrects it before paint for light users
+      className={`${onest.variable} ${unbounded.variable} dark h-full antialiased`}
+      style={{ colorScheme: "dark" }}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <JsonLd
           data={[
