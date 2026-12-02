@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cardFromPage, cardPropsPatch, nextStatus, P } from "./card";
+import { cardFromPage, cardPropsPatch, nextStatus, statusClock, P } from "./card";
 
 const page = {
   id: "page-1",
@@ -29,6 +29,7 @@ const page = {
     TgDate: { type: "date", date: null },
     StatusChangedAt: { type: "date", date: { start: "2026-11-30T09:00:00.000Z" } },
     Claims: { type: "number", number: 2 },
+    StampedStatus: { type: "rich_text", rich_text: [{ plain_text: "written" }] },
   },
 };
 
@@ -54,6 +55,7 @@ describe("cardFromPage", () => {
       attempts: 0,
       statusChangedAt: "2026-11-30T09:00:00.000Z",
       claims: 2,
+      stampedStatus: "written",
       unknownStatus: null,
       tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: ["https://s3/a.jpg"], date: null },
       createdAt: "2026-11-30T10:00:00.000Z",
@@ -113,15 +115,17 @@ describe("cardPropsPatch", () => {
 
 describe("StatusChangedAt / Claims", () => {
   it("default to null / 0 on a board without them", () => {
-    const { StatusChangedAt: _a, Claims: _b, ...rest } = page.properties;
+    const { StatusChangedAt: _a, Claims: _b, StampedStatus: _c, ...rest } = page.properties;
     const c = cardFromPage({ ...page, properties: rest });
     expect(c.statusChangedAt).toBeNull();
     expect(c.claims).toBe(0);
+    expect(c.stampedStatus).toBeNull();
   });
   it("are written by cardPropsPatch", () => {
-    expect(cardPropsPatch({ statusChangedAt: "2026-12-01T00:00:00.000Z", claims: 3 })).toEqual({
+    expect(cardPropsPatch({ statusChangedAt: "2026-12-01T00:00:00.000Z", claims: 3, stampedStatus: "found" })).toEqual({
       [P.statusChangedAt]: { date: { start: "2026-12-01T00:00:00.000Z" } },
       [P.claims]: { number: 3 },
+      [P.stampedStatus]: { rich_text: [{ type: "text", text: { content: "found" } }] },
     });
   });
 });
@@ -151,5 +155,19 @@ describe("hold mode and escalation transitions", () => {
   });
   it.each(["draft", "found", "assigned", "written", "illustrated", "approved", "translated"] as const)("allows %s → review (escalation, stuck-card cleanup)", (from) => {
     expect(nextStatus({ status: from, attempts: 0 }, "review")).toEqual({ status: "review", attempts: 0 });
+  });
+});
+
+describe("statusClock", () => {
+  const base = cardFromPage(page);
+  it("trusts StatusChangedAt / Claims when the status is the one the CLI stamped", () => {
+    expect(statusClock(base)).toEqual({ changedAt: "2026-11-30T09:00:00.000Z", claims: 2, external: false });
+  });
+  it("a status changed outside the CLI (by hand in Notion): last edit time, claims start afresh", () => {
+    expect(statusClock({ ...base, status: "assigned" })).toEqual({ changedAt: "2026-11-30T11:00:00.000Z", claims: 0, external: true });
+  });
+  it("legacy cards without StampedStatus keep the old rule", () => {
+    expect(statusClock({ ...base, stampedStatus: null, status: "assigned" })).toEqual({ changedAt: "2026-11-30T09:00:00.000Z", claims: 2, external: false });
+    expect(statusClock({ ...base, stampedStatus: null, statusChangedAt: null })).toMatchObject({ changedAt: "2026-11-30T10:00:00.000Z" });
   });
 });

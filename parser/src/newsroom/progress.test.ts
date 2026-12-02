@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PROGRESS_KEY, recordProgress, resetProgress, statusFromRun, isProgressWrite } from "./progress";
+import { PROGRESS_KEY, recordProgress, resetProgress, statusFromRun, isProgressWrite, markIdle, startedSince } from "./progress";
 
 function store(initial: string | null = null, fail = false) {
   let value = initial;
@@ -41,12 +41,37 @@ describe("run progress", () => {
     await expect(recordProgress("write", { ...store(null, true), now })).resolves.toBeUndefined();
   });
 
-  it("decides the run status from the progress", () => {
-    expect(statusFromRun('{"startedAt":"t","writes":3,"errors":5}')).toBe("ok");
-    expect(statusFromRun('{"startedAt":"t","writes":0,"errors":0}')).toBe("ok"); // nothing to do, nothing failed
-    expect(statusFromRun('{"startedAt":"t","writes":0,"errors":2}')).toBe("fail:nowork");
-    expect(statusFromRun(null)).toBe("fail:nowork"); // start never recorded: progress unknown
-    expect(statusFromRun("garbage")).toBe("fail:nowork");
+  it("decides the run status from the progress of THIS run", () => {
+    const since = Date.parse("2026-12-10T07:00:00.000Z") / 1000;
+    const p = (o: object) => JSON.stringify({ startedAt: "2026-12-10T07:00:01.000Z", writes: 0, errors: 0, ...o });
+    expect(statusFromRun(p({ writes: 3, errors: 5 }), since)).toBe("ok");
+    expect(statusFromRun(p({ writes: 0, errors: 0, idle: true }), since)).toBe("ok"); // reached the end, nothing to do
+    expect(statusFromRun(p({ writes: 0, errors: 0 }), since)).toBe("fail:nowork"); // nothing reached the CLI
+    expect(statusFromRun(p({ writes: 0, errors: 2, idle: true }), since)).toBe("fail:nowork");
+    expect(statusFromRun(p({ writes: 0, errors: 2 }), since)).toBe("fail:nowork");
+    // a previous run's progress (this run's start never recorded) proves nothing
+    expect(statusFromRun(p({ startedAt: "2026-12-10T06:59:59.000Z", writes: 9 }), since)).toBe("fail:nowork");
+    expect(statusFromRun(p({ startedAt: "t", writes: 9 }), since)).toBe("fail:nowork");
+    expect(statusFromRun(null, since)).toBe("fail:nowork");
+    expect(statusFromRun("garbage", since)).toBe("fail:nowork");
+  });
+
+  it("startedSince: progress started at/after the epoch", () => {
+    const since = Date.parse("2026-12-10T07:00:00.000Z") / 1000;
+    expect(startedSince('{"startedAt":"2026-12-10T07:00:00.500Z","writes":0,"errors":0}', since)).toBe(true);
+    expect(startedSince('{"startedAt":"2026-12-10T06:00:00.000Z","writes":0,"errors":0}', since)).toBe(false);
+    expect(startedSince(null, since)).toBe(false);
+  });
+
+  it("idle marks the current counter, keeps it on later writes, never creates one", async () => {
+    const s = store('{"startedAt":"2026-12-10T07:00:00.000Z","writes":0,"errors":0}');
+    await markIdle({ ...s, now });
+    expect(JSON.parse(s.value!)).toEqual({ startedAt: "2026-12-10T07:00:00.000Z", writes: 0, errors: 0, idle: true });
+    await recordProgress("write", { ...s, now });
+    expect(JSON.parse(s.value!)).toMatchObject({ writes: 1, idle: true });
+    const empty = store(null);
+    await expect(markIdle({ ...empty, now })).rejects.toThrow(/no run progress/);
+    expect(empty.value).toBeNull();
   });
 
   it("knows which commands are content writes", () => {

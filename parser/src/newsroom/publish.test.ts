@@ -1,19 +1,20 @@
 // parser/src/newsroom/publish.test.ts
 import { describe, it, expect, vi } from "vitest";
-import { buildPostPayload, publishCard, postSlugCandidates } from "./publish";
+import { buildPostPayload, publishCard } from "./publish";
 import { ApiError } from "./agentApi";
 import { NotionError } from "./notion/http";
 import type { CardFull } from "./cards";
 import type { Card } from "./card";
 
-/** GET /agent/posts/:slug → 404: no post for this card yet. */
-const notFound = () => vi.fn(async () => { throw new ApiError(404, "Post not found", "not_found"); });
+/** GET /agent/posts?notionPageId → []: no post for this card yet. */
+const notFound = () => vi.fn(async () => []);
+const LOOKUP = `/agent/posts?notionPageId=${encodeURIComponent("1f2e3d4c-aaaa-bbbb-cccc-0123456789ab")}`;
 
 const baseCard: Card = {
   id: "1f2e3d4c-aaaa-bbbb-cccc-0123456789ab", title: "Кленин берёт титул", titleEn: "Klenin wins", status: "translated",
   flow: "web", category: "EVENTS", players: ["klenin"], mainPlayer: null, festival: "triton-cyprus-2026", priority: 4,
   source: "https://cardplayer.com/a", image: "https://s3/a.jpg", reviewReason: null, postSlug: null,
-  lockedBy: null, lockedAt: null, attempts: 0, statusChangedAt: null, claims: 0, unknownStatus: null,
+  lockedBy: null, lockedAt: null, attempts: 0, statusChangedAt: null, claims: 0, stampedStatus: null, unknownStatus: null,
   tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: [], date: null },
   createdAt: "2026-11-30T10:00:00.000Z", lastEditedAt: "2026-11-30T10:00:00.000Z",
 };
@@ -82,27 +83,22 @@ describe("publishCard", () => {
 describe("publishCard is idempotent (NR-5)", () => {
   const sleep = async () => {};
 
-  it("guesses the slug the API gives a new post", () => {
-    expect(postSlugCandidates(baseCard)).toEqual(["klenin-beryot-titul-6789ab"]);
-    const tg = { ...baseCard, flow: "tg" as const, tg: { ...baseCard.tg, channelId: "123", messageId: "45" } };
-    expect(postSlugCandidates(tg)).toEqual(["tg-123-45"]);
-    expect(postSlugCandidates({ ...baseCard, postSlug: "old-slug" })).toEqual([]);
-  });
-
   it("a post already made from this card (earlier run died before Notion) → only the card status is set, the body is not resent", async () => {
     const repo = { get: vi.fn(async () => web), updateInternal: vi.fn(async () => ({})) };
-    const api = { get: vi.fn(async () => ({ slug: "klenin-beryot-titul-6789ab", notionPageId: baseCard.id })), post: vi.fn() };
+    // the slug does not follow the current title (title edited since the first publish): looked up by the page id
+    const api = { get: vi.fn(async () => [{ slug: "old-title-6789ab", published: true, origin: "WEB" }]), post: vi.fn() };
     const res = await publishCard(repo as never, api as never, baseCard.id, "publisher", { publish: true, sleep });
-    expect(api.get).toHaveBeenCalledWith("/agent/posts/klenin-beryot-titul-6789ab");
+    expect(api.get).toHaveBeenCalledWith(LOOKUP);
     expect(api.post).not.toHaveBeenCalled();
-    expect(repo.updateInternal).toHaveBeenCalledWith(baseCard.id, { status: "published", postSlug: "klenin-beryot-titul-6789ab", reviewReason: null }, "publisher", "уже опубликовано ранее: только статус");
-    expect(res).toEqual({ slug: "klenin-beryot-titul-6789ab", created: false, alreadyPublished: true });
+    expect(repo.updateInternal).toHaveBeenCalledWith(baseCard.id, { status: "published", postSlug: "old-title-6789ab", reviewReason: null }, "publisher", "уже опубликовано ранее: только статус");
+    expect(res).toEqual({ slug: "old-title-6789ab", created: false, alreadyPublished: true });
   });
 
-  it("a post with that slug from another card does not count", async () => {
+  it("no post for this card yet → the body is posted", async () => {
     const repo = { get: vi.fn(async () => web), updateInternal: vi.fn(async () => ({})) };
-    const api = { get: vi.fn(async () => ({ slug: "klenin-beryot-titul-6789ab", notionPageId: "other" })), post: vi.fn(async () => ({ slug: "x", created: true })) };
+    const api = { get: notFound(), post: vi.fn(async () => ({ slug: "x", created: true })) };
     await publishCard(repo as never, api as never, baseCard.id, "publisher", { publish: true, sleep });
+    expect(api.get).toHaveBeenCalledWith(LOOKUP);
     expect(api.post).toHaveBeenCalled();
   });
 

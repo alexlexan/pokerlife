@@ -4,39 +4,17 @@ import type { AgentApi } from "./agentApi";
 import { nextStatus, type Card } from "./card";
 import { retryTransient } from "./notion/http";
 
-// Mirrors api/src/lib/slug.ts (slugify + postSlug): the slug the API gives a new WEB/DATA post.
-const RU: Record<string, string> = {
-  а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "zh", з: "z", и: "i", й: "y",
-  к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f",
-  х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "sch", і: "i", ї: "yi", є: "ye", ґ: "g", ў: "u", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya",
-};
-function slugify(text: string): string {
-  const latin = Array.from(text.toLowerCase()).map((c) => RU[c] ?? c).join("");
-  return latin.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/g, "");
-}
-
 /**
- * Slugs a post made from this card may already have, for a card that was never marked published (PostSlug empty):
- * the previous publish may have created the post and died before the Notion update. A card with PostSlug was
- * published and deliberately returned (published → ready) — that is a republish, nothing to look up.
- * The API has no lookup by notionPageId; a title edited since the first publish is missed (then it posts as before).
+ * The post a previous publish of this card already created, for a card never marked published (PostSlug empty): that
+ * publish may have created the post and died before the Notion update. A card with PostSlug was published and
+ * deliberately returned (published → ready) — that is a republish, nothing to look up. Looked up by the Notion page id,
+ * so a title edited since the first publish does not matter.
  */
-export function postSlugCandidates(card: Card): string[] {
-  if (card.postSlug) return [];
-  if (card.flow === "tg") return card.tg.channelId && card.tg.messageId ? [`tg-${card.tg.channelId}-${card.tg.messageId}`] : [];
-  return [`${slugify(card.title) || "post"}-${card.id.replace(/-/g, "").slice(-6)}`];
-}
-
 async function findExistingPost(api: Pick<AgentApi, "get">, card: Card): Promise<string | null> {
-  for (const slug of postSlugCandidates(card)) {
-    try {
-      const post = await api.get<{ slug: string; notionPageId: string | null }>(`/agent/posts/${encodeURIComponent(slug)}`);
-      if (post?.notionPageId === card.id) return post.slug;
-    } catch (e: any) { // eslint-disable-line @typescript-eslint/no-explicit-any
-      if (e?.status !== 404) throw e; // API trouble: stop rather than risk resending the body
-    }
-  }
-  return null;
+  if (card.postSlug) return null;
+  // API trouble throws: stop rather than risk resending the body
+  const posts = await api.get<{ slug: string }[]>(`/agent/posts?notionPageId=${encodeURIComponent(card.id)}`);
+  return Array.isArray(posts) && posts[0]?.slug ? posts[0].slug : null;
 }
 
 export function buildPostPayload({ card, sections }: CardFull): Record<string, unknown> {

@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { NotionHttp } from "./notion/http";
 import type { CardsRepo } from "./cards";
-import { Card, CATEGORIES, FLOWS, P, STATUSES, Status } from "./card";
+import { Card, CATEGORIES, FLOWS, P, STATUSES, Status, statusClock } from "./card";
 
 /** Desired non-title properties and their Notion type config. */
 export const DESK_PROPERTIES: Record<string, any> = {
@@ -28,6 +28,7 @@ export const DESK_PROPERTIES: Record<string, any> = {
   [P.tgDate]: { date: {} },
   [P.statusChangedAt]: { date: {} },
   [P.claims]: { number: {} },
+  [P.stampedStatus]: { rich_text: {} },
 };
 
 /** PATCH /databases body (properties part) that brings `db` to the desk schema. Empty = nothing to do. */
@@ -101,8 +102,10 @@ export function selectForCleanup(cards: Card[], now: Date, opts: { retentionDays
   const overclaimed: string[] = [];
   for (const c of cards) {
     const edited = Date.parse(c.lastEditedAt);
-    // not lastEditedAt: `cards claim` edits the page, so a card claimed and dropped every run would never look stuck
-    const changed = Date.parse(c.statusChangedAt ?? c.createdAt);
+    // not lastEditedAt: `cards claim` edits the page, so a card claimed and dropped every run would never look stuck —
+    // except for a status set by hand in Notion (statusClock): then the last edit is the best estimate (re-stamped at the next CLI touch)
+    const clock = statusClock(c);
+    const changed = Date.parse(clock.changedAt);
     if (c.status === "review") {
       if (edited < reviewCut) timeoutReview.push(c.id);
     } else if (FINISHED.includes(c.status)) {
@@ -111,7 +114,7 @@ export function selectForCleanup(cards: Card[], now: Date, opts: { retentionDays
       expired.push(c.id);
     } else if (IN_PROGRESS.includes(c.status) && changed <= stuckCut) {
       stuck.push(c.id);
-    } else if ((NOT_STARTED.includes(c.status) || IN_PROGRESS.includes(c.status)) && c.claims >= MAX_CLAIMS) {
+    } else if ((NOT_STARTED.includes(c.status) || IN_PROGRESS.includes(c.status)) && clock.claims >= MAX_CLAIMS) {
       overclaimed.push(c.id);
     }
   }

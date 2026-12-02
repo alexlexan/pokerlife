@@ -1,7 +1,7 @@
 // parser/src/newsroom/cards.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { NotionHttp } from "./notion/http";
-import { Card, CardProps, Flow, Status, cardFromPage, cardPropsPatch, nextStatus, P } from "./card";
+import { Card, CardProps, Flow, Status, cardFromPage, cardPropsPatch, nextStatus, statusClock, P } from "./card";
 import { validateCreate, validateUpdate } from "./validate";
 import { normalizeUrl } from "./seen";
 import { Sections, SectionKey, SECTION_ORDER, parseBody, renderSection, headingBlock, MediaItem } from "./body";
@@ -123,6 +123,7 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       // the only place a status changes: stamp it and start counting claims afresh (stuck detection, admin.ts)
       if (next.status !== current.status) {
         props.statusChangedAt = now().toISOString();
+        props.stampedStatus = next.status;
         props.claims = 0;
       }
       if (next.reason) {
@@ -130,6 +131,8 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
         reason = `${note} → ${next.reason}`;
       }
     }
+    // the status was changed by hand in Notion: stamp it now from the last edit (see statusClock)
+    if (props.stampedStatus === undefined) Object.assign(props, restamp(current, 0));
     props.lockedBy = null;
     props.lockedAt = null;
     // body first: if it fails the card keeps its old status (and lock) and the agent can retry
@@ -138,6 +141,12 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
     await writeBody(id, sections, logLine(agent, status, reason));
     const page = await http.request("PATCH", `/pages/${id}`, { properties: cardPropsPatch(props) });
     return cardFromPage(page);
+  }
+
+  /** Props that re-stamp a card whose status was set outside the CLI; {} when the stamp is the CLI's own. */
+  function restamp(c: Card, claims: number): CardProps {
+    const clock = statusClock(c);
+    return clock.external ? { statusChangedAt: clock.changedAt, stampedStatus: c.status, claims } : {};
   }
 
   async function getCard(id: string): Promise<Card> {
@@ -182,7 +191,7 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       const children = SECTION_ORDER.flatMap((k) => [headingBlock(k), ...renderSection(k as SectionKey, body)]);
       const page = await http.request("POST", "/pages", {
         parent: { database_id: dbId },
-        properties: cardPropsPatch({ attempts: 0, ...props, statusChangedAt: now().toISOString(), claims: 0 }),
+        properties: cardPropsPatch({ attempts: 0, ...props, statusChangedAt: now().toISOString(), stampedStatus: input.status, claims: 0 }),
         children: children.slice(0, 100),
       });
       if (children.length > 100) await append(page.id, children.slice(100));
@@ -206,7 +215,7 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       if (isLocked(current)) throw new Error(`locked by ${current.lockedBy}`);
       await http.request("PATCH", `/pages/${id}`, {
         // Claims: how often the card was taken without its status moving (cleanup sends loops to review)
-        properties: cardPropsPatch({ lockedBy: agent, lockedAt: now().toISOString(), claims: current.claims + 1 }),
+        properties: cardPropsPatch({ lockedBy: agent, lockedAt: now().toISOString(), claims: current.claims + 1, ...restamp(current, 1) }),
       });
       const after = await getCard(id);
       if (after.lockedBy !== agent) throw new Error(`lost the lock to ${after.lockedBy}`);

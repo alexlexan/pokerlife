@@ -1,7 +1,6 @@
 // parser/src/newsroom/cli.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import "dotenv/config";
-import fs from "fs";
 import { parseArgs, readJsonInput, needPos, parseLimit, parseEnum } from "./args";
 import { agentApiFromEnv } from "./agentApi";
 import { notionHttpFromEnv } from "./notion/http";
@@ -10,9 +9,9 @@ import { publishCard } from "./publish";
 import { loadConfig } from "./config";
 import { mergeSeen } from "./seen";
 import { setupNotion, cleanupNotion } from "./admin";
-import { buildDigest, writeDigest, parseLessonsLog, lessonsLeft } from "./digest";
+import { buildDigest, writeDigest, parseLessonsLog, lessonsLeft, readExtraFile } from "./digest";
 import { heartbeat } from "./heartbeat";
-import { PROGRESS_KEY, isProgressWrite, parseProgress, recordProgress, resetProgress, statusFromRun } from "./progress";
+import { PROGRESS_KEY, isProgressWrite, parseProgress, recordProgress, resetProgress, statusFromRun, startedSince, markIdle } from "./progress";
 import { uploadFromUrl, generateImage } from "./media";
 import { uploadBuffer } from "../lib/s3";
 import { STATUSES, FLOWS } from "./card";
@@ -64,9 +63,10 @@ scout seen <site>
 scout mark <site> --urls URL1,URL2
 notion setup   (operator: parser/bin/nr-admin)
 notion cleanup [--dry-run] [--yes]   (--yes: operator, parser/bin/nr-admin)
-notion digest [--extra-file PATH]   (also shows the last run and lessons added since the previous digest, then clears that log)
-heartbeat [--status start|ok|fail:CODE]   (records newsroom:last-run {at,status}; pings HEALTHCHECK_URL if set; ok = default, only with NEWSROOM_ORCHESTRATOR=1; start resets newsroom:run-progress)
-heartbeat --from-run   (ok if the run made writes or had no failed ones, else fail:nowork — from newsroom:run-progress, counted by the CLI)`;
+notion digest [--extra-file /tmp/nr-*]   (also shows the last run and lessons added since the previous digest, then clears that log)
+heartbeat [--status start|ok|fail:CODE]   (records newsroom:last-run {at,status}; pings HEALTHCHECK_URL if set; ok = default, only with NEWSROOM_ORCHESTRATOR=1; start resets newsroom:run-progress — a no-op when ops/run-newsroom.sh already started this run)
+heartbeat --status idle   (last command of a full run: marks that the run reached the end; makes a run with 0 writes and 0 failed writes green)
+heartbeat --from-run --since EPOCH   (ok if this run's progress — started at/after EPOCH — has writes, or no failed writes plus the idle marker; else fail:nowork)`;
 
 function need(flags: Record<string, string | true>, name: string): string {
   const v = flags[name];
@@ -270,25 +270,34 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "heartbeat": {
       const getState = (key: string) => readState(api(), key);
       const putState = (key: string, value: string) => api().put(`/agent/state/${enc(key)}`, { value });
+      const deps = { getState, putState, now: () => new Date() };
       let status = typeof flags.status === "string" ? flags.status : "ok";
+      // idle: the orchestrator reached the end of a full run; only marks the progress (no last-run, no ping)
+      if (status === "idle") return { idle: true, run: await markIdle(deps) };
+      // ops/run-newsroom.sh records the start itself and exports NEWSROOM_RUN_START: the orchestrator's own
+      // `--status start` within the same run is then a no-op (no reset of the counted writes, no second ping)
+      const runStart = process.env.NEWSROOM_RUN_START;
+      if (status === "start" && runStart && /^\d+$/.test(runStart) && startedSince(await getState(PROGRESS_KEY).catch(() => null), Number(runStart))) {
+        return { status, skipped: true, reason: "already started by this run (ops/run-newsroom.sh)" };
+      }
       let runInfo: ReturnType<typeof parseProgress> | undefined;
       if (flags["from-run"] === true) {
         if (flags.status !== undefined) throw new Error("--from-run decides the status itself; drop --status");
+        const since = typeof flags.since === "string" && /^\d+$/.test(flags.since) ? Number(flags.since) : NaN;
+        if (!Number.isFinite(since)) throw new Error("--from-run needs --since <epoch seconds of the run start>");
         const raw = await getState(PROGRESS_KEY).catch(() => null);
-        status = statusFromRun(raw);
+        status = statusFromRun(raw, since);
         runInfo = parseProgress(raw);
       }
       const res = await heartbeat(status, { env: process.env, now: new Date(), fetch, getState, putState });
       let progressError: string | undefined;
-      if (status === "start") await resetProgress({ getState, putState, now: () => new Date() }).catch((e: any) => { progressError = e?.message ?? String(e); });
+      if (status === "start") await resetProgress(deps).catch((e: any) => { progressError = e?.message ?? String(e); });
       return { ...res, ...(runInfo !== undefined ? { run: runInfo } : {}), ...(progressError ? { progressError } : {}) };
     }
     case "notion digest": {
       const pageId = process.env.NOTION_DIGEST_PAGE_ID;
       if (!pageId) throw new Error("NOTION_DIGEST_PAGE_ID is not set");
-      const extra = typeof flags["extra-file"] === "string"
-        ? fs.readFileSync(flags["extra-file"], "utf8").split("\n").map((l) => l.trim()).filter(Boolean)
-        : [];
+      const extra = typeof flags["extra-file"] === "string" ? readExtraFile(flags["extra-file"]) : [];
       const [recent, cards, lastRun, lessonsRaw] = await Promise.all([
         api().get<any[]>("/agent/recent?hours=168"), repo().listAll(),
         readState(api(), "newsroom:last-run"), readState(api(), "newsroom:lessons-log"),

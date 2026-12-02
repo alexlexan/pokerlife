@@ -26,6 +26,7 @@ describe("planSchemaPatch", () => {
     expect(patch.LockedAt).toEqual({ date: {} });
     expect(patch.StatusChangedAt).toEqual({ date: {} });
     expect(patch.Claims).toEqual({ number: {} });
+    expect(patch.StampedStatus).toEqual({ rich_text: {} });
     expect(patch.TgMessageId).toBeUndefined();
   });
 
@@ -42,7 +43,7 @@ describe("planSchemaPatch", () => {
 const card = (over: Partial<Card>): Card => ({
   id: "x", title: "t", titleEn: null, status: "published", flow: "web", category: null, players: [], festival: null,
   priority: null, source: null, image: null, reviewReason: null, postSlug: null, lockedBy: null, lockedAt: null, attempts: 0,
-  statusChangedAt: null, claims: 0, unknownStatus: null,
+  statusChangedAt: null, claims: 0, stampedStatus: null, unknownStatus: null,
   tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: [], date: null },
   createdAt: "2026-11-01T00:00:00.000Z", lastEditedAt: "2026-11-01T00:00:00.000Z", ...over,
 });
@@ -118,6 +119,19 @@ describe("selectForCleanup (archive only finished work)", () => {
     ], now, opts);
     expect(r.overclaimed).toEqual(["loop", "found"]);
     expect(r.stuck).toEqual(["both"]);
+  });
+  it("a status changed by hand in Notion counts from the last edit, its stale claims are ignored", () => {
+    const recent = "2026-12-09T20:00:00.000Z";
+    const r = selectForCleanup([
+      // the owner moved it back to assigned yesterday: StatusChangedAt/Claims belong to the old status
+      card({ id: "manual", status: "assigned", stampedStatus: "written", statusChangedAt: old, claims: 5, lastEditedAt: recent }),
+      // stamped by the CLI: the old rule
+      card({ id: "cli", status: "assigned", stampedStatus: "assigned", statusChangedAt: old, lastEditedAt: recent }),
+      // manual change long ago, untouched since → stuck
+      card({ id: "manual-old", status: "written", stampedStatus: "assigned", statusChangedAt: recent, lastEditedAt: old }),
+    ], now, opts);
+    expect(r.stuck).toEqual(["cli", "manual-old"]);
+    expect(r.overclaimed).toEqual([]);
   });
   it("ready cards in hold mode are not stuck", () => {
     const r = selectForCleanup([card({ id: "r", status: "ready", lastEditedAt: old })], now, opts);

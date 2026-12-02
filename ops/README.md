@@ -24,9 +24,16 @@ see below; `launchctl start ru.pokerlife.newsroom` has no `--force`).
    and exits 0 (no fail ping). This catches launchd's on-wake catch-up while the owner is working.
 2. **Lock.** `ops/logs/.lock` (a directory): a second copy prints `already running` and exits 0.
    A lock older than 3 h is left by a crashed run and is removed.
-3. Starts Chrome in the background (`open -ga "Google Chrome"`, 5 s for the extension to connect):
+3. **Run start.** Records `RUN_START=$(date +%s)`, exports it as `NEWSROOM_RUN_START` and calls
+   `parser/bin/nr heartbeat --status start` itself (healthchecks `/start` + a fresh `newsroom:run-progress`).
+   The orchestrator's own `heartbeat --status start` (stage 0 of `/newsroom`) is then a no-op within this run.
+   Then starts Chrome in the background (`open -ga "Google Chrome"`, 5 s for the extension to connect):
    the agents read sites through Claude in Chrome (`--chrome`).
-4. After claude exits 0 it calls `parser/bin/nr heartbeat --from-run` with `NEWSROOM_ORCHESTRATOR=1` set only for that command; the run and its agents never get that variable, so a misled agent cannot fake a healthy run. `--from-run` makes the CLI decide `ok` vs `fail:nowork` from the progress the run recorded (successful writes), so exit 0 of a run that did nothing is not reported as healthy.
+4. After claude exits 0 it calls `parser/bin/nr heartbeat --from-run --since $RUN_START` with `NEWSROOM_ORCHESTRATOR=1` set only for that command; the run and its agents never get that variable, so a misled agent cannot fake a healthy run. `--from-run` makes the CLI decide `ok` vs `fail:nowork` from the progress the CLI itself counted:
+   - progress started before `--since` (this run's start was never recorded) or missing → `fail:nowork`;
+   - at least one successful content write → `ok`;
+   - no writes: `ok` only if no write failed AND the orchestrator ran its last command `nr heartbeat --status idle`
+     («the run reached the end»), so a run where nothing reached the CLI is never green.
 5. Runs `claude` under `caffeinate -i` (the Mac does not idle-sleep during a run) with a 2 h limit.
 6. If `claude` exits non-zero (124 = time limit), sends `parser/bin/nr heartbeat --status fail:<code>`.
 
@@ -84,8 +91,9 @@ sudo pmset repeat wakeorpoweron MTWRFSU 07:58:00   # check: pmset -g sched; remo
 
 ## Dead-man alert
 
-Every full run calls `NR heartbeat --status start` first; after it the script calls `nr heartbeat --from-run`
-(exit 0: `ok`, or `fail:nowork` if the run recorded no progress); a failed `claude` run calls
+The script calls `NR heartbeat --status start` before the run (the orchestrator's own stage-0 call is a no-op then);
+the orchestrator ends a full run with `NR heartbeat --status idle`; after it the script calls
+`nr heartbeat --from-run --since <run start>` (exit 0: `ok`, or `fail:nowork` — see step 4 above); a failed `claude` run calls
 `heartbeat --status fail:<code>`. The heartbeat records `newsroom:last-run` as `{at, status}`
 (the digest shows «Последний запуск: … (ok | start — не завершился | fail:N)») and pings `HEALTHCHECK_URL`
 if it is set (`/start`, `/fail` or the bare URL for success). The ping is sent even if the API is down

@@ -16,7 +16,7 @@ export const P = {
   reviewReason: "ReviewReason", postSlug: "PostSlug", lockedBy: "LockedBy", lockedAt: "LockedAt",
   attempts: "Attempts", tgMessageId: "TgMessageId", tgChannelId: "TgChannelId", playerSlug: "PlayerSlug",
   mediaSourceSlug: "MediaSourceSlug", mediaUrls: "MediaUrls", tgDate: "TgDate",
-  statusChangedAt: "StatusChangedAt", claims: "Claims",
+  statusChangedAt: "StatusChangedAt", claims: "Claims", stampedStatus: "StampedStatus",
 } as const;
 
 export interface Card {
@@ -42,6 +42,8 @@ export interface Card {
   statusChangedAt: string | null;
   /** `cards claim` count since the last status change: a card taken again and again without progress is looping. */
   claims: number;
+  /** The status StatusChangedAt was stamped for; differs from `status` when someone changed the status by hand in Notion. Null on older cards. */
+  stampedStatus: string | null;
   /** Raw Notion status that is not in STATUSES (card is treated as "review"); null normally. */
   unknownStatus: string | null;
   tg: { messageId: string | null; channelId: string | null; playerSlug: string | null; mediaSourceSlug: string | null; mediaUrls: string[]; date: string | null };
@@ -52,7 +54,7 @@ export interface Card {
 export type CardProps = Partial<Pick<Card,
   "title" | "titleEn" | "status" | "flow" | "category" | "players" | "festival" | "priority" |
   "source" | "image" | "reviewReason" | "postSlug" | "lockedBy" | "lockedAt" | "attempts" | "mainPlayer" |
-  "statusChangedAt" | "claims">>;
+  "statusChangedAt" | "claims" | "stampedStatus">>;
 
 const plain = (arr: any[] | undefined) => (arr ?? []).map((t) => t.plain_text ?? t.text?.content ?? "").join("");
 const textOrNull = (p: any) => {
@@ -92,6 +94,7 @@ export function cardFromPage(page: any): Card {
     attempts: props[P.attempts]?.number ?? 0,
     statusChangedAt: props[P.statusChangedAt]?.date?.start ?? null,
     claims: props[P.claims]?.number ?? 0,
+    stampedStatus: textOrNull(props[P.stampedStatus]),
     unknownStatus: known ? null : (rawStatus as string),
     tg: {
       messageId: tgMessageId,
@@ -128,7 +131,18 @@ export function cardPropsPatch(patch: CardProps): Record<string, unknown> {
   if (patch.attempts !== undefined) out[P.attempts] = { number: patch.attempts };
   if (patch.statusChangedAt !== undefined) out[P.statusChangedAt] = { date: patch.statusChangedAt ? { start: patch.statusChangedAt } : null };
   if (patch.claims !== undefined) out[P.claims] = { number: patch.claims };
+  if (patch.stampedStatus !== undefined) out[P.stampedStatus] = rt(patch.stampedStatus);
   return out;
+}
+
+/**
+ * When the card's current status began and how often it was claimed since. A status that differs from the one the CLI
+ * stamped was set outside the CLI (by hand in Notion): its StatusChangedAt/Claims belong to the old status, so the
+ * last edit time is the best estimate and the claims start afresh. Legacy cards (no StampedStatus) keep the old rule.
+ */
+export function statusClock(c: Card): { changedAt: string; claims: number; external: boolean } {
+  if (c.stampedStatus !== null && c.stampedStatus !== c.status) return { changedAt: c.lastEditedAt, claims: 0, external: true };
+  return { changedAt: c.statusChangedAt ?? c.createdAt, claims: c.claims, external: false };
 }
 
 const TRANSITIONS: Record<Status, Status[]> = {

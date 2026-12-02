@@ -1,12 +1,12 @@
 // parser/src/newsroom/digest.test.ts
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterAll } from "vitest";
 import { buildDigest, writeDigest, headline, parseLastRun, parseLessonsLog, lessonsLeft } from "./digest";
 import type { Card } from "./card";
 
 const card = (over: Partial<Card>): Card => ({
   id: "1f2e3d4c-aaaa-bbbb-cccc-0123456789ab", title: "t", titleEn: null, status: "review", flow: "web", category: null,
   players: [], festival: null, priority: null, source: null, image: null, reviewReason: null, postSlug: null,
-  lockedBy: null, lockedAt: null, attempts: 0, statusChangedAt: null, claims: 0, unknownStatus: null,
+  lockedBy: null, lockedAt: null, attempts: 0, statusChangedAt: null, claims: 0, stampedStatus: null, unknownStatus: null,
   tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: [], date: null },
   createdAt: "2026-11-30T00:00:00.000Z", lastEditedAt: "2026-11-30T00:00:00.000Z", ...over,
 });
@@ -148,5 +148,35 @@ describe("lessons log", () => {
     // the 50-entry cap rotated the head away: keep what was not shown
     expect(lessonsLeft(["b", "c", "d"], ["a", "b"])).toEqual(["c", "d"]);
     expect(lessonsLeft([], ["a"])).toEqual([]);
+  });
+});
+
+import fs from "fs";
+import os from "os";
+import path from "path";
+import { readExtraFile } from "./digest";
+describe("readExtraFile (notion digest --extra-file)", () => {
+  const tag = `${process.pid}-${Date.now()}`;
+  const inTmp = `/tmp/nr-test-extra-${tag}.txt`;
+  const link = `/tmp/nr-test-link-${tag}.txt`;
+  const outside = path.join(fs.mkdtempSync(path.join(os.homedir(), ".nr-extra-test-")), "nr-x.txt");
+  fs.writeFileSync(inTmp, " сайт не открылся \n\nновый игрок\n");
+  fs.writeFileSync(outside, "secret\n");
+  fs.symlinkSync(outside, link);
+  afterAll(() => {
+    for (const f of [inTmp, link, outside]) fs.rmSync(f, { force: true });
+    fs.rmSync(path.dirname(outside), { recursive: true, force: true });
+  });
+
+  it("reads the non-empty trimmed lines of a /tmp/nr-* file", () => {
+    expect(readExtraFile(inTmp)).toEqual(["сайт не открылся", "новый игрок"]);
+    expect(readExtraFile(`/private${inTmp}`)).toEqual(["сайт не открылся", "новый игрок"]);
+  });
+
+  it("refuses any other path, including a /tmp/nr-* symlink pointing elsewhere", () => {
+    expect(() => readExtraFile(outside)).toThrow(/\/tmp\/nr-/);
+    expect(() => readExtraFile(link)).toThrow(/\/tmp\/nr-/);
+    expect(() => readExtraFile("/tmp/../etc/passwd")).toThrow(/\/tmp\/nr-/);
+    expect(() => readExtraFile(`/tmp/nr-missing-${tag}.txt`)).toThrow();
   });
 });

@@ -332,6 +332,43 @@ describe("cards repo", () => {
       }
     });
 
+    it("stamps StampedStatus with every status it stamps the time for", async () => {
+      const { http, pages } = fakeNotion();
+      const t = clock();
+      const repo = createCardsRepo({ http, dbId: "db", now: t.now });
+      const c = await repo.create({ title: "A", flow: "web", status: "found" }, "scout", "x");
+      expect(c.stampedStatus).toBe("found");
+      await repo.update(c.id, { status: "assigned" }, "editor", "назначено");
+      expect(pages.get(c.id).properties.StampedStatus.rich_text[0].plain_text).toBe("assigned");
+    });
+
+    it("a status changed by hand in Notion is re-stamped from the last edit at the next claim / update", async () => {
+      const { http, pages } = fakeNotion();
+      const t = clock();
+      const repo = createCardsRepo({ http, dbId: "db", now: t.now });
+      const { id } = await repo.create({ title: "A", flow: "web", status: "found" }, "scout", "x");
+      t.advance(3);
+      await repo.claim(id, "editor-1");
+      await repo.claim(id, "editor-1").catch(() => {});
+      // the owner sets "assigned" in Notion by hand
+      const pg = pages.get(id);
+      pg.properties.Status = { type: "select", select: { name: "assigned" } };
+      pg.last_edited_time = "2026-11-30T16:00:00.000Z";
+      t.advance(3);
+      let c = await repo.claim(id, "writer-1");
+      expect(c.statusChangedAt).toBe("2026-11-30T16:00:00.000Z");
+      expect(c.stampedStatus).toBe("assigned");
+      expect(c.claims).toBe(1);
+      // same through update (no status change)
+      pg.properties.Status = { type: "select", select: { name: "written" } };
+      pg.last_edited_time = "2026-11-30T19:00:00.000Z";
+      t.advance(3);
+      c = await repo.updateInternal(id, { ru: "текст" }, "writer-1", "пишу");
+      expect(c.statusChangedAt).toBe("2026-11-30T19:00:00.000Z");
+      expect(c.stampedStatus).toBe("written");
+      expect(c.claims).toBe(0);
+    });
+
     it("an update without a status change keeps both; a status change stamps the time and resets Claims", async () => {
       const { http } = fakeNotion();
       const t = clock();

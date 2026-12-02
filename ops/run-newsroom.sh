@@ -53,6 +53,15 @@ trap '[ -n "$PGID" ] && kill -TERM -$PGID 2>/dev/null; exit 143' INT TERM HUP
 # The success ping is sent by THIS script after claude exits 0 — never by the run itself, so an agent misled by a
 # web page cannot report a dead run as healthy. NEWSROOM_ORCHESTRATOR=1 is set only for that one command below.
 unset NEWSROOM_ORCHESTRATOR
+NR=/Users/aleks/Documents/PokerLife/parser/bin/nr
+
+# The script records the run start itself (healthchecks /start + a fresh newsroom:run-progress) and remembers its
+# epoch: `heartbeat --from-run --since` below trusts only progress started at/after it, so a run whose start failed
+# cannot be judged by a previous run's writes. NEWSROOM_RUN_START also makes the orchestrator's own
+# `heartbeat --status start` (.claude/commands/newsroom.md, stage 0) a no-op within this run.
+RUN_START=$(date +%s)
+export NEWSROOM_RUN_START=$RUN_START
+$NR heartbeat --status start >>"$LOG" 2>&1
 
 # the agents work in Chrome: start it in the background (no focus) and let the extension connect
 open -ga "Google Chrome"
@@ -61,7 +70,6 @@ sleep 5
 # --setting-sources project: only .claude/settings.json — never the owner's ~/.claude/settings.json or the broad
 # .claude/settings.local.json (git, cat, docker…). --settings adds the run-only denies (secrets, git, cat, docker, npm…)
 # plus the model/effort that used to come from the user settings; see ops/README.md.
-NR=/Users/aleks/Documents/PokerLife/parser/bin/nr
 CMD=(claude -p "/newsroom" --chrome --setting-sources project --settings "$PWD/ops/newsroom-settings.json"
      --permission-mode dontAsk --output-format text)
 
@@ -90,8 +98,9 @@ else
 fi
 
 if [ $code -eq 0 ]; then
-  # --from-run: the CLI itself decides ok vs fail:nowork from the run's recorded progress (exit 0 alone proves nothing)
-  NEWSROOM_ORCHESTRATOR=1 $NR heartbeat --from-run >>"$LOG" 2>&1
+  # --from-run: the CLI itself decides ok vs fail:nowork from THIS run's recorded progress (exit 0 alone proves nothing):
+  # ok = some writes, or no failed writes and the orchestrator's end-of-run `heartbeat --status idle` marker
+  NEWSROOM_ORCHESTRATOR=1 $NR heartbeat --from-run --since $RUN_START >>"$LOG" 2>&1
 else
   $NR heartbeat --status "fail:$code" >>"$LOG" 2>&1
 fi
