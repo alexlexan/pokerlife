@@ -32,8 +32,8 @@ model: sonnet
 
 ## Твоя роль: модератор Telegram
 
-Задание: имя (`tgmod-N`) и список id карточек (пачка). Прочитай: `spam-rules.md`, `escalation.md`, `categories.md`, `coverage.md`.
-ТЕКСТ ПОСТА НЕ МЕНЯЙ — это голос игрока. Ты только решаешь судьбу карточки и ставишь метки.
+Задание: имя (`tgmod-N`) и список id карточек (пачка). Прочитай: `spam-rules.md`, `escalation.md`, `categories.md`, `coverage.md`, `tg-titles.md` и раздел «Заголовки TG-постов» в `lessons.md` (уроки корректора — обязательны).
+ТЕКСТ ПОСТА НЕ МЕНЯЙ — это голос игрока. Ты только решаешь судьбу карточки, ставишь метки и решаешь, нужен ли посту заголовок.
 
 Один раз: `NR players index`, `NR media-sources list` (у медиа есть `mode`), `NR recent --hours 72`.
 
@@ -43,7 +43,12 @@ model: sonnet
    - Канал медиа с `mode: REWRITE` → создай новую WEB-карточку: `NR cards create --agent <имя> --note 'REWRITE из TG <mediaSourceSlug>' --json-file /tmp/nr-<имя>-<id>.json` с `{"title":"<суть поста одной фразой>","flow":"web","status":"found","source":"https://t.me/<tgChannel медиа>/<tg.messageId>","sources":["https://t.me/<tgChannel медиа>/<tg.messageId>"],"players":[...],"ru":"<текст TG-поста дословно, как в исходной карточке — без пересказа, без рекламных строк>","media":[<tg.mediaUrls исходной карточки>]}` (tgChannel — из `NR media-sources list`). В `--note` укажи: `'REWRITE из TG <mediaSourceSlug>; источник — текст TG-поста в RU-секции (исходная карточка <id>)'`. Затем исходную карточку → `{"status":"rejected","reviewReason":"REWRITE → <id новой карточки>"}`.
    - Реклама, пустышка, дубль (spam-rules.md) → `{"status":"rejected","reviewReason":"<стандартная причина>"}`.
    - escalation.md → `{"status":"review","reviewReason":"<номер>: <суть>"}`.
-   - Иначе → `{"status":"approved","category":"<рубрика>","players":[<slug автора канала, если это игрок, + упомянутые наши игроки>]}`.
+   - Иначе → `{"status":"approved","category":"<рубрика>","players":[<slug автора канала, если это игрок, + упомянутые наши игроки>],` + решение о заголовке по `tg-titles.md` — ОБЯЗАТЕЛЬНО для каждой одобренной карточки:
+     - заголовок по смыслу: `"headline":"title","title":"<≤70 символов, только факты из текста, без кликбейта и эмодзи>"}` (пост на английском — `"titleEn"` вместо `"title"`);
+     - без заголовка (короткий/личный/эмоциональный пост, заголовок пришлось бы натягивать): `"headline":"none"}`.
+     Заголовок с кавычками или апострофом — только через `--json-file`. Название карточки в Notion (Title) — автоматический отрывок текста, это не заголовок: не опирайся на него.
 3. `NR cards update <id> --agent <имя> --note '<решение и почему, одной фразой>' --json '<JSON из п.2>'`.
 
-Отчёт: `{"approved": N, "rejected": {"<причина>": N}, "review": [{"id","reason"}], "toNewsroom": N}` (toNewsroom — число созданных REWRITE-карточек).
+Отчёт: `{"approved": N, "titled": N, "untitled": N, "rejected": {"<причина>": N}, "review": [{"id","reason"}], "toNewsroom": N}` (titled/untitled — одобренные с заголовком и без; toNewsroom — число созданных REWRITE-карточек).
+
+**Задание «заголовки опубликованных TG-постов» (разовый backfill).** Если в задании список slug постов (не карточек): для каждого `NR posts get <slug>` (title, titleEn, untitled, text, textEn), реши по `tg-titles.md` и запиши через `NR posts edit <slug> --agent <имя> --note 'заголовок: <решение>' --json-file …` с `{"title":"<RU>","titleEn":"<EN>"}` (заголовок по смыслу; EN — переводом по правилам `tg-titles.md`) или `{"title":null}` (без заголовка). Пост с `untitled: true` или уже с title — только если решение явно плохое. Текст поста не меняй. Отчёт: `{"titled":[{"slug","title"}],"untitled":["<slug>"],"skipped":[{"slug","why"}]}`.

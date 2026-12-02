@@ -14,7 +14,7 @@ argument-hint: "<url | text> [player] | edit <slug> <what> | hide <slug> [reason
 5. Отчёт: ссылка на пост (`https://pokerlife.ru/ru/posts/<slug>`) или на каком этапе остановилось и почему.
 
 ## edit <slug> <что поправить>
-`NR posts get <slug>`. Внеси правку в оба языка по смыслу правки (`title`/`text` — RU, `titleEn`/`textEn` — EN). TG-пост (`origin: TG`): текст на языке оригинала не переписывай — правь только перевод (кроме явной опечатки, которую назвал владелец). Можно также `imageCredit`, `mainPlayerSlug`, `playerSlugs` (полный список); другие поля через `posts edit` не меняются. Покажи владельцу «было → стало» для изменённых абзацев, после «да»: `NR posts edit <slug> --agent operator --note '/post edit: <суть>' --json-file /tmp/nr-post-edit.json` (в JSON — только изменённые поля).
+`NR posts get <slug>`. Внеси правку в оба языка по смыслу правки (`title`/`text` — RU, `titleEn`/`textEn` — EN). TG-пост (`origin: TG`): текст на языке оригинала не переписывай — правь только перевод (кроме явной опечатки, которую назвал владелец). Заголовок TG-поста (newsroom/guides/tg-titles.md) можно поставить или поправить (`title` + `titleEn`) или снять (`{"title":null}` — пост станет «без заголовка», titleEn очистится сам). Можно также `imageCredit`, `mainPlayerSlug`, `playerSlugs` (полный список); другие поля через `posts edit` не меняются. Покажи владельцу «было → стало» для изменённых абзацев, после «да»: `NR posts edit <slug> --agent operator --note '/post edit: <суть>' --json-file /tmp/nr-post-edit.json` (в JSON — только изменённые поля).
 
 ## hide <slug> [причина]
 Покажи заголовок поста (`NR posts get <slug>`), спроси подтверждение → `NRA posts hide <slug>`. Причину упомяни в отчёте.
