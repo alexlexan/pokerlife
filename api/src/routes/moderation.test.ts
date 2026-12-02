@@ -80,6 +80,16 @@ describe("POST /moderation/players/:slug/account", () => {
     ]);
   });
 
+  it("looks the account up by the trimmed email (stored as Google sends it, not case-folded)", async () => {
+    const { spec, writes } = db({ id: "u1", playerId: null });
+    const lookups: unknown[] = [];
+    spec["user.findUnique"] = (args: unknown) => { lookups.push(args); return { id: "u1", playerId: null }; };
+    const r = await link(spec, { email: "  a@b.c \n" });
+    expect(r).toEqual({ status: 200, body: { ok: true, linked: "a@b.c" } });
+    expect(lookups).toEqual([{ where: { email: "a@b.c" }, select: { id: true, playerId: true } }]);
+    expect(writes.some((w) => w.op === "update")).toBe(true);
+  });
+
   it("re-linking the same account is a no-op success", async () => {
     const { spec, writes } = db({ id: "u1", playerId: "pl1" });
     const r = await link(spec, { email: "a@b.c" });

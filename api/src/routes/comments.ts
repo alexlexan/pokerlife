@@ -200,7 +200,8 @@ moderationRouter.post("/comments/:id/hide", asyncHandler(async (req, res) => {
 
 // POST /moderation/users/ban { email, banned: boolean }
 moderationRouter.post("/users/ban", asyncHandler(async (req, res) => {
-  const { email, banned = true } = (req.body ?? {}) as { email?: string; banned?: boolean };
+  const { email: raw, banned = true } = (req.body ?? {}) as { email?: unknown; banned?: boolean };
+  const email = typeof raw === "string" ? raw.trim() : "";
   if (!email) {
     sendError(res, 400, "invalid_body", "email required");
     return;
@@ -218,11 +219,13 @@ moderationRouter.post("/users/ban", asyncHandler(async (req, res) => {
 // POST /moderation/players/:slug/account { email | null } — links a player to their site account («Автор» badge).
 // Atomic: an unknown email (404) or an account already linked to another player (409) changes nothing.
 moderationRouter.post("/players/:slug/account", asyncHandler(async (req, res) => {
-  const { email } = (req.body ?? {}) as { email?: unknown };
-  if (email !== null && (typeof email !== "string" || !email.trim())) {
+  const { email: raw } = (req.body ?? {}) as { email?: unknown };
+  if (raw !== null && (typeof raw !== "string" || !raw.trim())) {
     sendError(res, 400, "invalid_body", "email must be an email string, or null to unlink");
     return;
   }
+  // trimmed, not case-folded: User.email is stored as Google sends it (lib/users.ts)
+  const email = raw === null ? null : (raw as string).trim();
   const player = await prisma.player.findUnique({ where: { slug: req.params.slug as string }, select: { id: true } });
   if (!player) {
     sendError(res, 404, "not_found", "Player not found");
