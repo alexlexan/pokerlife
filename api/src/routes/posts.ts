@@ -6,6 +6,7 @@ import { Prisma, PostCategory } from "../generated/prisma/client";
 import { parseIds, parseLang, postDetailSelect, postSummarySelect, toPostDetail, toPostSummary } from "../lib/postDto";
 import { NEWS_MAX, SITEMAP_CACHE_CONTROL, SITEMAP_CHUNK, chunkIndex, newsSelect, parseLimit, parseSince, sitemapSelect, toSitemapItem } from "../lib/sitemap";
 import { sendError } from "../lib/httpError";
+import { parseCursor } from "../lib/paging";
 
 const VALID_CATEGORIES = new Set<string>([
   "EVENTS", "EDUCATION", "HIGHLIGHTS", "OFFLINE", "LIFE", "ANALYSIS",
@@ -27,7 +28,12 @@ function cacheList(req: AuthRequest, res: Response) {
 // `likedByMe` comes from GET /posts/likes). Only `favorites` needs the token.
 router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
   cacheList(req, res);
-  const { category, limit = "20", cursor, favorites } = req.query;
+  const { category, limit = "20", favorites } = req.query;
+  if (Array.isArray(req.query.cursor)) {
+    sendError(res, 400, "invalid_query", "cursor must be a single value");
+    return;
+  }
+  const cursor = parseCursor(req.query.cursor);
   const rawPlayerId = req.query.playerId;
   const playerId = typeof rawPlayerId === "string" ? rawPlayerId : Array.isArray(rawPlayerId) && typeof rawPlayerId[0] === "string" ? rawPlayerId[0] : undefined;
   const userId = req.userId;
@@ -73,7 +79,7 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take,
-    ...(cursor ? { skip: 1, cursor: { id: cursor as string } } : {}),
+    ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
     select: postSummarySelect,
   });
 
@@ -147,6 +153,10 @@ router.get("/:slug", optionalAuth, asyncHandler(async (req: AuthRequest, res) =>
 
 // POST /posts/:id/like — toggle like; the counter moves in the same transaction
 router.post("/:id/like", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
+  if (req.userBanned) {
+    sendError(res, 403, "banned", "You are banned from liking");
+    return;
+  }
   const postId = req.params.id as string;
   const userId = req.userId!;
   const post = await prisma.post.findFirst({ where: { id: postId, published: true }, select: { id: true } });

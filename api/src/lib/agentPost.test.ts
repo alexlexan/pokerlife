@@ -23,7 +23,7 @@ describe("parsePostBody", () => {
         text: "текст",
         textEn: "text",
         category: "EVENTS",
-        mediaUrls: ["https://s3/x.jpg"],
+        mediaUrls: ["https://life-ynoig.cdn.europe.novps.app/x.jpg"],
         sourceUrls: ["https://cardplayer.com/a"],
         imageCredit: "Фото: Triton",
         playerSlugs: ["kuznetsov", "voskoboinikov"],
@@ -41,7 +41,7 @@ describe("parsePostBody", () => {
         text: "текст",
         textEn: "text",
         category: "EVENTS",
-        mediaUrls: ["https://s3/x.jpg"],
+        mediaUrls: ["https://life-ynoig.cdn.europe.novps.app/x.jpg"],
         sourceUrls: ["https://cardplayer.com/a"],
         imageCredit: "Фото: Triton",
       },
@@ -89,12 +89,20 @@ describe("parsePostBody", () => {
 });
 
 describe("parsePostBody URL lists", () => {
+  it("media must live on our CDN (like every other media field)", () => {
+    for (const bad of ["https://evil.example/x.jpg", "http://life-ynoig.cdn.europe.novps.app/x.jpg"]) {
+      expect(parsePostBody({ mediaUrls: [bad] }, "update")).toMatchObject({
+        error: expect.stringMatching(/^mediaUrls must be an https URL on our media CDN/),
+      });
+    }
+  });
+
   it("rejects empty or non-http media and source URLs", () => {
-    expect(parsePostBody({ mediaUrls: [""] }, "update")).toEqual({ error: 'mediaUrls must contain only http(s) URLs, got ""' });
+    expect(parsePostBody({ mediaUrls: [""] }, "update")).toMatchObject({ error: expect.stringMatching(/^mediaUrls must be an https URL on our media CDN/) });
     expect(parsePostBody({ sourceUrls: ["javascript:alert(1)"] }, "update")).toEqual({
       error: 'sourceUrls must contain only http(s) URLs, got "javascript:alert(1)"',
     });
-    expect("data" in parsePostBody({ mediaUrls: ["https://s3/x.jpg"], sourceUrls: [] }, "update")).toBe(true);
+    expect("data" in parsePostBody({ mediaUrls: ["https://life-ynoig.cdn.europe.novps.app/x.jpg"], sourceUrls: [] }, "update")).toBe(true);
   });
 });
 

@@ -252,3 +252,18 @@ describe("GET /agent/posts?notionPageId — publish's lookup of an already creat
     expect(r.status).toBe(400);
   });
 });
+
+describe("POST /agent/media — the url must be on our CDN", () => {
+  const db = { "mediaAsset.create": { id: "m1", url: "https://life-ynoig.cdn.europe.novps.app/a.jpg" } };
+  it.each(["https://evil.example/a.jpg", "javascript:alert(1)", "http://life-ynoig.cdn.europe.novps.app/a.jpg"])("%s → 400", async (url) => {
+    const r = await call(db, "/agent/media", { method: "POST", headers: AGENT, body: { url, kind: "PHOTO" } });
+    expect(r.status).toBe(400);
+    expect(r.body.message).toMatch(/media CDN/);
+  });
+  it("a CDN url → 201", async () => {
+    const r = await call(db, "/agent/media", {
+      method: "POST", headers: AGENT, body: { url: "https://life-ynoig.cdn.europe.novps.app/a.jpg", kind: "PHOTO" },
+    });
+    expect(r.status).toBe(201);
+  });
+});

@@ -18,21 +18,26 @@ router.get("/", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
   res.json(subs);
 }));
 
-// POST /subscriptions — create subscription
+// POST /subscriptions { playerId } | { mediaSourceId } — subscribe to exactly one player or media source
 router.post("/", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
-  const { playerId, mediaSourceId } = req.body as { playerId?: string; mediaSourceId?: string };
+  const body = (req.body ?? {}) as { playerId?: unknown; mediaSourceId?: unknown };
+  const isId = (v: unknown): v is string => typeof v === "string" && v.length > 0;
+  const { playerId, mediaSourceId } = body;
+  if (isId(playerId) === isId(mediaSourceId) || (playerId !== undefined && !isId(playerId)) || (mediaSourceId !== undefined && !isId(mediaSourceId))) {
+    sendError(res, 400, "invalid_body", "exactly one of playerId or mediaSourceId (a non-empty string) required");
+    return;
+  }
 
-  if (!playerId && !mediaSourceId) {
-    sendError(res, 400, "invalid_body", "playerId or mediaSourceId required");
+  const exists = isId(playerId)
+    ? await prisma.player.findUnique({ where: { id: playerId }, select: { id: true } })
+    : await prisma.mediaSource.findUnique({ where: { id: mediaSourceId as string }, select: { id: true } });
+  if (!exists) {
+    sendError(res, 404, "not_found", isId(playerId) ? "Player not found" : "Media source not found");
     return;
   }
 
   const sub = await prisma.subscription.create({
-    data: {
-      userId: req.userId!,
-      ...(playerId ? { playerId } : {}),
-      ...(mediaSourceId ? { mediaSourceId } : {}),
-    },
+    data: { userId: req.userId!, ...(isId(playerId) ? { playerId } : { mediaSourceId: mediaSourceId as string }) },
   });
   res.status(201).json(sub);
 }));

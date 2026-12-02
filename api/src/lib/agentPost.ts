@@ -1,5 +1,6 @@
 // api/src/lib/agentPost.ts
 import { parseFields, oneOf } from "./fields";
+import { mediaUrlError } from "./mediaHosts";
 
 export const CATEGORIES = ["EVENTS", "EDUCATION", "HIGHLIGHTS", "OFFLINE", "LIFE", "ANALYSIS"] as const;
 export const ORIGINS = ["TG", "WEB", "DATA"] as const;
@@ -58,10 +59,13 @@ export function parsePostBody(body: Record<string, unknown>, mode: "create" | "u
   }
 
   const data = fields.data;
-  for (const key of ["mediaUrls", "sourceUrls"] as const) {
-    const bad = ((data[key] as string[] | undefined) ?? []).find((u) => !/^https?:\/\/\S+$/.test(u));
-    if (bad !== undefined) return { error: `${key} must contain only http(s) URLs, got ${JSON.stringify(bad)}` };
+  // images/videos are shown from our CDN only (uploaded via `NR media upload`), like every other media field
+  for (const url of (data.mediaUrls as string[] | undefined) ?? []) {
+    const err = mediaUrlError("mediaUrls", url);
+    if (err) return { error: `${err} (got ${JSON.stringify(url)})` };
   }
+  const bad = ((data.sourceUrls as string[] | undefined) ?? []).find((u) => !/^https?:\/\/\S+$/.test(u));
+  if (bad !== undefined) return { error: `sourceUrls must contain only http(s) URLs, got ${JSON.stringify(bad)}` };
   if (mode === "create") {
     if (!data.notionPageId) return { error: "notionPageId is required" };
     const origin = (data.origin as string | undefined) ?? "TG";

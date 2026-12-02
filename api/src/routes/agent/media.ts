@@ -8,7 +8,7 @@ import { sendError } from "../../lib/httpError";
 const router = Router();
 
 const MEDIA_FIELDS = {
-  url: "string", sourceUrl: "string", credit: "string", kind: oneOf(["PHOTO", "GENERATED"] as const),
+  url: "mediaUrl", sourceUrl: "string", credit: "string", kind: oneOf(["PHOTO", "GENERATED"] as const),
   tags: "strings", width: "int", height: "int", usedInPostIds: "strings",
 } as const;
 
