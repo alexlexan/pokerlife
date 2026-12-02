@@ -15,7 +15,7 @@ import { setupNotion, cleanupNotion, planSchemaPatch } from "./admin";
 import { buildDigest, writeDigest, parseLessonsLog, lessonsLeft, readExtraFile } from "./digest";
 import { heartbeat } from "./heartbeat";
 import { PROGRESS_KEY, isProgressWrite, parseProgress, recordProgress, resetProgress, statusFromRun, startedSince, markDone } from "./progress";
-import { uploadFromUrl, generateImage } from "./media";
+import { uploadFromUrl, generateImage, backfillDims } from "./media";
 import { roleOf } from "./imageRules";
 import { uploadBuffer } from "../lib/s3";
 import { STATUSES, FLOWS } from "./card";
@@ -70,6 +70,7 @@ media patch <id> --json '{width?, height?, tags?, credit?, sourceUrl?, playerSlu
 media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag cover|portrait|avatar|post] [--kind photo|generated] [--allow-small]   (rejects images too small for the tag's role: post/cover ≥1200 wide landscape, portrait ≥500, avatar ≥200; --allow-small: operator override, parser/bin/nr-admin; the same url uploaded again updates its library row and merges tags → existed:true)
 media generate --prompt TEXT [--festival SLUG] [--tag T]
 media add --json '{url, sourceUrl?, credit?, kind?, playerSlug?, festivalSlug?, tags?}'
+media backfill-dims [--limit N]   (operator: parser/bin/nr-admin; library rows without width get width/height read from the file on our CDN → {checked, updated, failed:[{id,url,error}]})
 recent [--hours N]
 tg info <username> [--avatar]   (operator: parser/bin/nr-admin; reads the channel over the TG session, no Chrome: {username, title, about, subscribers, lastMessageId, broadcast}; --avatar: also uploads the channel photo to our CDN + media library (tag avatar) → avatarUrl, null when there is no photo)
 tg position <username> [--set N]   (read or set the TG reading position; N = last message id already read; --set: operator, parser/bin/nr-admin)
@@ -336,6 +337,7 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     }
 
     case "media add": return api().post("/agent/media", readJsonInput(flags));
+    case "media backfill-dims": return backfillDims({ api: api(), publicUrl: process.env.S3_PUBLIC_URL, limit: parseLimit(flags.limit) });
 
     case "recent": return api().get(`/agent/recent?hours=${enc(String(flags.hours ?? "72"))}`);
     case "tg info": {

@@ -38,6 +38,9 @@ describe("assertAgentCommand", () => {
     expect(() => assertAgentCommand("tg position", {}, ["somechannel"])).not.toThrow();
     expect(() => assertAgentCommand("tg info", {}, ["somechannel"])).toThrow(/operator command/);
   });
+  it("media backfill-dims is operator-only", () => {
+    expect(() => assertAgentCommand("media backfill-dims", {})).toThrow("parser/bin/nr-admin media backfill-dims");
+  });
   it("lets the everyday commands through", () => {
     for (const c of ["posts list", "cards list", "cards update", "cards publish", "posts get", "posts edit", "players upsert", "lessons add", "streams list"]) {
       expect(() => assertAgentCommand(c, {})).not.toThrow();

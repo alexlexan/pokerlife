@@ -130,6 +130,67 @@ export function sniffType(b: Buffer): keyof typeof EXT | null {
 }
 
 /**
+ * Pixel size as the browser shows it: EXIF orientation 5–8 (JPEG, AVIF irot) = turned 90°, so width/height are swapped.
+ * Throws "cannot read image size of <label>: …" when the bytes carry no readable size.
+ */
+export function displaySize(buffer: Buffer, label: string = sniffType(buffer) ?? "image"): { width: number; height: number } {
+  let dim: { width?: number; height?: number; orientation?: number };
+  try {
+    dim = imageSize(buffer);
+  } catch (e: any) {
+    throw new Error(`cannot read image size of ${label}: ${e?.message ?? e}`);
+  }
+  if (!dim.width || !dim.height) throw new Error(`cannot read image size of ${label}: no width/height`);
+  return dim.orientation && dim.orientation >= 5 ? { width: dim.height, height: dim.width } : { width: dim.width, height: dim.height };
+}
+
+type MediaRow = { id: string; url: string; width?: number | null };
+type BackfillApi = { get<T>(path: string): Promise<T>; patch<T>(path: string, body: unknown): Promise<T> };
+
+/**
+ * Operator backfill (`nr-admin media backfill-dims`): library rows without width get their displayed size, read from the
+ * file on OUR CDN (the host of S3_PUBLIC_URL; anything else is reported, not downloaded). Pages through
+ * `GET /agent/media?noSize=true` until no new row comes back; `limit` caps how many rows are checked.
+ */
+export async function backfillDims(deps: { api: BackfillApi; publicUrl: string | undefined; fetchImpl?: typeof fetch; limit?: number }): Promise<{
+  checked: number; updated: number; failed: { id: string; url: string; error: string }[];
+}> {
+  let cdnHost: string;
+  try {
+    cdnHost = new URL(deps.publicUrl ?? "").hostname.toLowerCase();
+  } catch {
+    throw new Error("S3_PUBLIC_URL is not set (or not a URL): cannot tell which host is our CDN");
+  }
+  const f = deps.fetchImpl ?? fetch;
+  const max = deps.limit ?? Infinity;
+  const seen = new Set<string>();
+  const failed: { id: string; url: string; error: string }[] = [];
+  let updated = 0;
+  while (seen.size < max) {
+    const page = await deps.api.get<MediaRow[]>(`/agent/media?noSize=true&limit=100`);
+    const todo = page.filter((r) => r.width == null && !seen.has(r.id));
+    if (!todo.length) break;
+    for (const row of todo) {
+      if (seen.size >= max) break;
+      seen.add(row.id);
+      try {
+        let u: URL;
+        try { u = new URL(row.url); } catch { throw new Error("invalid url"); }
+        if (u.protocol !== "https:" || u.hostname.toLowerCase() !== cdnHost) throw new Error(`not on our CDN (${cdnHost}): skipped`);
+        const res = await f(u.toString(), { redirect: "error", signal: AbortSignal.timeout(30_000) });
+        if (!res.ok) throw new Error(`download failed: ${res.status}`);
+        const { width, height } = displaySize(await readLimited(res));
+        await deps.api.patch(`/agent/media/${encodeURIComponent(row.id)}`, { width, height });
+        updated++;
+      } catch (e: any) {
+        failed.push({ id: row.id, url: row.url, error: e?.message ?? String(e) });
+      }
+    }
+  }
+  return { checked: seen.size, updated, failed };
+}
+
+/**
  * Downloads one image file (the agent found its URL in Chrome) and stores it in S3. The type comes from the bytes, not
  * the header (CDNs send octet-stream, image/jpg, nothing); `referer` = the page the image was found on (hotlink guards).
  * With `role`, an image too small / wrongly shaped for that slot is refused unless `allowSmall` (operator override).
@@ -146,15 +207,7 @@ export async function uploadFromUrl(
     const declared = (res.headers.get("content-type") ?? "").split(";")[0].trim() || "unknown";
     throw new Error(`not a supported image (declared ${declared}); allowed: ${Object.keys(EXT).join(", ")}`);
   }
-  let dim: { width?: number; height?: number; orientation?: number };
-  try {
-    dim = imageSize(buffer);
-  } catch (e: any) {
-    throw new Error(`cannot read image size of ${type}: ${e?.message ?? e}`);
-  }
-  if (!dim.width || !dim.height) throw new Error(`cannot read image size of ${type}: no width/height`);
-  // EXIF orientation 5–8 (JPEG, AVIF irot) = turned 90°: browsers show it rotated, so the displayed size is swapped.
-  const [width, height] = dim.orientation && dim.orientation >= 5 ? [dim.height, dim.width] : [dim.width, dim.height];
+  const { width, height } = displaySize(buffer, type);
   if (deps.role && !deps.allowSmall) {
     const problem = checkSize(deps.role, width, height);
     if (problem) throw new Error(problem);

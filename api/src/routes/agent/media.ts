@@ -32,10 +32,11 @@ async function resolveMediaRefs(body: Record<string, unknown>, res: Response) {
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}/;
 
-// GET /agent/media?player=slug&festival=slug&tag=x&kind=PHOTO|GENERATED&minWidth=1200&unused=true&since=2026-01-01&url=…&limit=20
+// GET /agent/media?player=slug&festival=slug&tag=x&kind=PHOTO|GENERATED&minWidth=1200&unused=true&since=2026-01-01&url=…&noSize=true&limit=20
+// noSize=true: only rows whose width is unknown (nr-admin media backfill-dims).
 // Ranked for the photo-editor: unused first, then larger width, then newer. Each item carries usedCount.
 router.get("/media", asyncHandler(async (req, res) => {
-  const { player, festival, tag, kind, minWidth, unused, since, url } = req.query as Record<string, string | undefined>;
+  const { player, festival, tag, kind, minWidth, unused, since, url, noSize } = req.query as Record<string, string | undefined>;
   const take = Math.max(1, Math.min(parseInt(String(req.query.limit ?? "20"), 10) || 20, 100));
   const minW = minWidth === undefined ? undefined : parseInt(minWidth, 10);
   if (minWidth !== undefined && (!Number.isInteger(minW) || (minW as number) < 0)) {
@@ -57,7 +58,7 @@ router.get("/media", asyncHandler(async (req, res) => {
       ...(festival ? { festival: { slug: festival } } : {}),
       ...(tag ? { tags: { has: tag } } : {}),
       ...(kind ? { kind } : {}),
-      ...(minW !== undefined ? { width: { gte: minW } } : {}),
+      ...(minW !== undefined ? { width: { gte: minW } } : noSize === "true" ? { width: null } : {}),
       ...(unused === "true" ? { usedInPostIds: { isEmpty: true } } : {}),
       ...(sinceDate ? { createdAt: { gte: sinceDate } } : {}),
       ...(url ? { url } : {}),

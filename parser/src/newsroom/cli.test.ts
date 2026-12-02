@@ -438,3 +438,61 @@ describe("media upload flags", () => {
     expect(calls.find((c) => c.method === "POST")!.body).toMatchObject({ sourceUrl: "https://news.example.com/story" });
   });
 });
+
+describe("nr-admin media backfill-dims", () => {
+  /** A real PNG header (signature + IHDR) so image-size reads the pixel size. */
+  const pngBytes = (w: number, h: number) => {
+    const b = Buffer.alloc(33);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b, 0);
+    b.writeUInt32BE(13, 8);
+    b.write("IHDR", 12, "latin1");
+    b.writeUInt32BE(w, 16);
+    b.writeUInt32BE(h, 20);
+    return b;
+  };
+
+  function stubWorld(rows: { id: string; url: string; width: number | null }[]) {
+    const calls: Call[] = [];
+    vi.stubEnv("S3_PUBLIC_URL", "https://cdn.example.com");
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit = {}) => {
+      const c: Call = { url, method: init.method ?? "GET", headers: (init.headers ?? {}) as Record<string, string>, body: parseBody(init.body) };
+      calls.push(c);
+      if (url.startsWith("https://cdn.example.com/")) return new Response(new Uint8Array(pngBytes(1600, 900)), { status: 200 });
+      if (c.method === "GET" && url.startsWith("http://api/agent/media?")) return new Response(JSON.stringify(rows.filter((r) => r.width == null)));
+      const m = url.match(/^http:\/\/api\/agent\/media\/(.+)$/);
+      if (c.method === "PATCH" && m) {
+        const row = rows.find((r) => r.id === decodeURIComponent(m[1]))!;
+        row.width = (c.body as { width: number }).width;
+        return new Response(JSON.stringify(row));
+      }
+      throw new Error(`unexpected fetch ${c.method} ${url}`);
+    }));
+    return calls;
+  }
+
+  it("PATCHes a row without width with the file's size; a foreign host is reported, not downloaded", async () => {
+    const rows = [
+      { id: "a", url: "https://cdn.example.com/assets/library/a.png", width: null },
+      { id: "b", url: "https://evil.example.org/b.png", width: null },
+    ];
+    const calls = stubWorld(rows);
+    const out = await run(["media", "backfill-dims"], { operator: true });
+    expect(calls[0].url).toContain("noSize=true");
+    expect(calls.find((c) => c.method === "PATCH")).toMatchObject({ url: "http://api/agent/media/a", body: { width: 1600, height: 900 } });
+    expect(calls.some((c) => c.url.startsWith("https://evil."))).toBe(false);
+    expect(out).toEqual({ checked: 2, updated: 1, failed: [{ id: "b", url: "https://evil.example.org/b.png", error: expect.stringMatching(/not on our CDN/) }] });
+  });
+
+  it("--limit caps the rows checked", async () => {
+    stubWorld([
+      { id: "a", url: "https://cdn.example.com/a.png", width: null },
+      { id: "b", url: "https://cdn.example.com/b.png", width: null },
+    ]);
+    expect(await run(["media", "backfill-dims", "--limit", "1"], { operator: true })).toMatchObject({ checked: 1, updated: 1 });
+  });
+
+  it("is refused through the agents' CLI", async () => {
+    stubWorld([]);
+    await expect(run(["media", "backfill-dims"], { operator: false })).rejects.toThrow(/operator command/);
+  });
+});

@@ -98,6 +98,12 @@ describe("GET /agent/media — filters and ranking", () => {
     expect((await call(spec, "/agent/media?minWidth=big")).status).toBe(400);
   });
 
+  it("?noSize=true returns only rows with unknown width", async () => {
+    const { findMany, spec } = listing([]);
+    await call(spec, "/agent/media?noSize=true");
+    expect(findMany.mock.calls[0][0]).toMatchObject({ where: { width: null } });
+  });
+
   it("?unused=true returns only rows with empty usedInPostIds", async () => {
     const { findMany, spec } = listing([]);
     await call(spec, "/agent/media?unused=true");
