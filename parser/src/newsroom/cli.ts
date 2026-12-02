@@ -65,8 +65,9 @@ streams list   (tracked Twitch/YouTube channels: kind, platform, live, last chec
 streams add --json '{url, kind:"TOURNAMENT"|"STREAMER"|"PLAYER", lang?, displayName?, avatarUrl? (our CDN), playerSlug?, festivalSlug?}'   (operator: parser/bin/nr-admin)
 streams update <slug> --json '{kind?, lang?, displayName?, avatarUrl?, playerSlug?, festivalSlug?, active?}'   (operator: parser/bin/nr-admin)
 streams remove <slug>   (operator: parser/bin/nr-admin; stops tracking, the row stays)
-media find [--player SLUG] [--festival SLUG] [--tag T] [--limit N]
-media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag cover|portrait|avatar|post] [--kind photo|generated] [--allow-small]   (rejects images too small for the tag's role: post/cover ≥1200 wide landscape, portrait ≥500, avatar ≥200; --allow-small: operator override, parser/bin/nr-admin)
+media find [--player SLUG] [--festival SLUG] [--tag T] [--kind photo|generated] [--min-width PX] [--unused] [--since YYYY-MM-DD] [--url URL] [--limit N]   (ranked: unused first, then larger width, then newer; each item has usedCount, width, height)
+media patch <id> --json '{width?, height?, tags?, credit?, sourceUrl?, playerSlug?, festivalSlug?}'   (fix a library row: size, tags (replace), credit, source, player/festival link)
+media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag cover|portrait|avatar|post] [--kind photo|generated] [--allow-small]   (rejects images too small for the tag's role: post/cover ≥1200 wide landscape, portrait ≥500, avatar ≥200; --allow-small: operator override, parser/bin/nr-admin; the same url uploaded again updates its library row and merges tags → existed:true)
 media generate --prompt TEXT [--festival SLUG] [--tag T]
 media add --json '{url, sourceUrl?, credit?, kind?, playerSlug?, festivalSlug?, tags?}'
 recent [--hours N]
@@ -121,6 +122,39 @@ async function readState(api: ReturnType<typeof agentApiFromEnv>, key: string): 
     if (e?.status === 404) return null;
     throw e;
   }
+}
+
+/** `--<name> URL`: an absolute http(s) URL, normalized (`.href`); undefined when the flag is absent. */
+export function parseHttpUrl(name: string, v: string | true | undefined): string | undefined {
+  if (v === undefined) return undefined;
+  let u: URL | null = null;
+  try { u = typeof v === "string" ? new URL(v) : null; } catch { u = null; }
+  if (!u || (u.protocol !== "https:" && u.protocol !== "http:")) throw new Error(`--${name} must be an http(s) URL (got ${JSON.stringify(v)})`);
+  return u.href;
+}
+
+/** `media find` flags → GET /agent/media query (filters + limit; the API ranks unused → larger → newer). */
+export function mediaFindQuery(flags: Record<string, string | true>): URLSearchParams {
+  const q = new URLSearchParams();
+  for (const k of ["player", "festival", "tag", "url"]) if (typeof flags[k] === "string") q.set(k, flags[k] as string);
+  const kind = parseEnum("kind", flags.kind, ["photo", "generated"] as const);
+  if (kind) q.set("kind", kind.toUpperCase());
+  const minWidth = flags["min-width"];
+  if (minWidth !== undefined) {
+    if (typeof minWidth !== "string" || !/^\d+$/.test(minWidth)) throw new Error("--min-width must be a number of pixels, e.g. --min-width 1200");
+    q.set("minWidth", minWidth);
+  }
+  if (flags.unused !== undefined) {
+    if (flags.unused !== true && flags.unused !== "true") throw new Error("--unused takes no value");
+    q.set("unused", "true");
+  }
+  if (flags.since !== undefined) {
+    if (typeof flags.since !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(flags.since)) throw new Error("--since must be a date YYYY-MM-DD");
+    q.set("since", flags.since);
+  }
+  const limit = parseLimit(flags.limit);
+  if (limit) q.set("limit", String(limit));
+  return q;
 }
 
 export async function run(argv: string[], opts: { operator: boolean }) {
@@ -264,25 +298,28 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "streams update": return api().patch(`/agent/streams/${enc(pos())}`, readJsonInput(flags));
     case "streams remove": return api().del(`/agent/streams/${enc(pos())}`);
 
-    case "media find": {
-      const q = new URLSearchParams();
-      for (const k of ["player", "festival", "tag"]) if (typeof flags[k] === "string") q.set(k, flags[k] as string);
-      const limit = parseLimit(flags.limit);
-      if (limit) q.set("limit", String(limit));
-      return api().get(`/agent/media?${q}`);
-    }
+    case "media find": return api().get(`/agent/media?${mediaFindQuery(flags)}`);
+    case "media patch": return api().patch(`/agent/media/${enc(pos())}`, readJsonInput(flags));
     case "media upload": {
-      const src = pos();
+      // --allow-small takes no value, but parseArgs gives it the next word: `--allow-small <url>` must still work
+      const allowSmallValue = flags["allow-small"];
+      const allowSmall = allowSmallValue !== undefined;
+      let src: string;
+      if (typeof allowSmallValue === "string") {
+        if (positional.length || !/^https?:\/\//i.test(allowSmallValue)) throw new Error(`--allow-small takes no value (got "${allowSmallValue}")`);
+        src = allowSmallValue;
+      } else src = pos();
+      const sourceUrl = parseHttpUrl("source-url", flags["source-url"]);
       const tags = typeof flags.tag === "string" ? [flags.tag] : [];
+      const kind = (parseEnum("kind", flags.kind, ["photo", "generated"] as const) ?? "photo").toUpperCase();
       const { url, width, height } = await uploadFromUrl(src, {
         upload: uploadBuffer,
-        referer: typeof flags["source-url"] === "string" ? flags["source-url"] : undefined,
+        referer: sourceUrl,
         role: roleOf(tags),
-        allowSmall: flags["allow-small"] === true,
+        allowSmall,
       });
-      const kind = flags.kind === "generated" ? "GENERATED" : "PHOTO";
       return api().post("/agent/media", {
-        url, kind, width, height, sourceUrl: (flags["source-url"] as string) ?? src,
+        url, kind, width, height, sourceUrl: sourceUrl ?? src,
         ...(typeof flags.credit === "string" ? { credit: flags.credit } : {}),
         ...(typeof flags.player === "string" ? { playerSlug: flags.player } : {}),
         ...(typeof flags.festival === "string" ? { festivalSlug: flags.festival } : {}),

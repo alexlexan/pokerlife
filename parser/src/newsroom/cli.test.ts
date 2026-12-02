@@ -1,6 +1,9 @@
 // parser/src/newsroom/cli.test.ts — the CLI↔API seam: what actually goes over the wire.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { run } from "./cli";
+import { run, mediaFindQuery } from "./cli";
+
+const mediaMock = vi.hoisted(() => ({ uploadFromUrl: vi.fn() }));
+vi.mock("./media", async (importOriginal) => ({ ...(await importOriginal<typeof import("./media")>()), uploadFromUrl: mediaMock.uploadFromUrl }));
 
 type Call = { url: string; method: string; headers: Record<string, string>; body: unknown };
 
@@ -355,5 +358,83 @@ describe("names (name dictionary)", () => {
     expect(add.headers["x-agent-name"]).toBe("translator-1");
     await run(["names", "list", "--unverified"], { operator: false });
     expect(calls.some((c) => c.method === "GET" && c.url === "http://api/agent/names?unverified=true")).toBe(true);
+  });
+});
+
+describe("media find / patch (library)", () => {
+  it("passes the filters through as the API query", () => {
+    const q = mediaFindQuery({ player: "ivan", kind: "generated", "min-width": "1200", unused: true, since: "2026-01-01", url: "https://cdn/x.jpg", limit: "5" });
+    expect(Object.fromEntries(q)).toEqual({
+      player: "ivan", kind: "GENERATED", minWidth: "1200", unused: "true", since: "2026-01-01", url: "https://cdn/x.jpg", limit: "5",
+    });
+    expect(mediaFindQuery({}).toString()).toBe("");
+  });
+
+  it.each([
+    [{ kind: "photos" }, /--kind must be one of/],
+    [{ "min-width": "big" }, /--min-width/],
+    [{ unused: "yes" }, /--unused takes no value/],
+    [{ since: "yesterday" }, /--since/],
+  ])("rejects bad flags %o", (flags, err) => {
+    expect(() => mediaFindQuery(flags as Record<string, string | true>)).toThrow(err);
+  });
+
+  it("media find --unused --min-width 1200 goes over the wire as one GET", async () => {
+    const calls = stubFetch(() => ({ status: 200, body: [] }));
+    await run(["media", "find", "--tag", "cover", "--unused", "--min-width", "1200"], { operator: false });
+    expect(calls).toHaveLength(1);
+    const u = new URL(calls[0].url);
+    expect(u.pathname).toBe("/agent/media");
+    expect(Object.fromEntries(u.searchParams)).toEqual({ tag: "cover", unused: "true", minWidth: "1200" });
+  });
+
+  it("media patch <id> sends the JSON as PATCH /agent/media/:id", async () => {
+    const calls = stubFetch();
+    await run(["media", "patch", "m1", "--json", '{"width":1600,"height":900,"tags":["cover"]}'], { operator: false });
+    expect(calls[0]).toMatchObject({ method: "PATCH", url: "http://api/agent/media/m1", body: { width: 1600, height: 900, tags: ["cover"] } });
+  });
+});
+
+describe("media upload flags", () => {
+  beforeEach(() => {
+    mediaMock.uploadFromUrl.mockReset();
+    mediaMock.uploadFromUrl.mockResolvedValue({ url: "https://cdn/u.jpg", width: 1600, height: 900 });
+  });
+
+  it("--allow-small swallowing the url still uploads that url with the override on (operator)", async () => {
+    const calls = stubFetch(() => ({ status: 201, body: { id: "m1" } }));
+    await run(["media", "upload", "--tag", "cover", "--allow-small", "https://x.com/a.jpg"], { operator: true });
+    expect(mediaMock.uploadFromUrl).toHaveBeenCalledWith("https://x.com/a.jpg", expect.objectContaining({ allowSmall: true, role: "cover" }));
+    const post = calls.find((c) => c.method === "POST" && c.url === "http://api/agent/media")!;
+    expect(post.body).toMatchObject({ url: "https://cdn/u.jpg", kind: "PHOTO", width: 1600, sourceUrl: "https://x.com/a.jpg", tags: ["cover"] });
+  });
+
+  it("--allow-small as the last flag works too; with a junk value it is an error", async () => {
+    stubFetch(() => ({ status: 201, body: {} }));
+    await run(["media", "upload", "https://x.com/a.jpg", "--allow-small"], { operator: true });
+    expect(mediaMock.uploadFromUrl).toHaveBeenCalledWith("https://x.com/a.jpg", expect.objectContaining({ allowSmall: true }));
+    await expect(run(["media", "upload", "https://x.com/a.jpg", "--allow-small", "yes"], { operator: true })).rejects.toThrow(/takes no value/);
+  });
+
+  it("--kind typo is an error, not a silent PHOTO", async () => {
+    const calls = stubFetch();
+    await expect(run(["media", "upload", "https://x.com/a.jpg", "--kind", "generatd"], { operator: false })).rejects.toThrow(/--kind must be one of/);
+    expect(mediaMock.uploadFromUrl).not.toHaveBeenCalled();
+    expect(calls.some((c) => c.url.startsWith("http://api/agent/media"))).toBe(false);
+  });
+
+  it("--kind generated is stored as GENERATED", async () => {
+    const calls = stubFetch(() => ({ status: 201, body: {} }));
+    await run(["media", "upload", "https://doop.design/a/x.webp", "--kind", "generated"], { operator: false });
+    expect(calls.find((c) => c.method === "POST")!.body).toMatchObject({ kind: "GENERATED" });
+  });
+
+  it("--source-url is validated and normalized before it is sent as Referer", async () => {
+    const calls = stubFetch(() => ({ status: 201, body: {} }));
+    await expect(run(["media", "upload", "https://x.com/a.jpg", "--source-url", "not a url"], { operator: false })).rejects.toThrow(/--source-url must be an http\(s\) URL/);
+    expect(mediaMock.uploadFromUrl).not.toHaveBeenCalled();
+    await run(["media", "upload", "https://x.com/a.jpg", "--source-url", "https://News.example.com/story"], { operator: false });
+    expect(mediaMock.uploadFromUrl).toHaveBeenCalledWith("https://x.com/a.jpg", expect.objectContaining({ referer: "https://news.example.com/story" }));
+    expect(calls.find((c) => c.method === "POST")!.body).toMatchObject({ sourceUrl: "https://news.example.com/story" });
   });
 });
