@@ -149,13 +149,14 @@ raises an alert.
 
 ## Разрешения для ночного запуска
 
-В headless-запуске (`dontAsk`) всё, чего нет в allow-list, запрещается молча. Оркестратору нужно текущее время
-в ISO (`NR state set newsroom:data-desk-last --value <ISO now>`), поэтому владельцу нужно добавить в
-`.claude/settings.json` → `permissions.allow` строку:
+В headless-запуске (`dontAsk`) всё, чего нет в allow-list, запрещается молча. В `.claude/settings.json` →
+`permissions.allow` уже есть всё, что нужно запуску: `Bash(date:*)` (оркестратору — текущее время в ISO для
+`NR state set … --value <ISO now>` и день недели), обёртка `parser/bin/nr`, запись `/tmp/nr-*`, инструменты Claude in
+Chrome и Doop (`generate_image`, `search_images`). Файлы `newsroom/…` оркестратор читает инструментами Read/Glob/Grep,
+а не `grep`/`ls` в Bash.
 
-```json
-"Bash(date:*)",
-```
+Doop — коннектор claude.ai (аккаунт владельца), а не настройка проекта: он доступен в запуске, пока владелец вошёл в
+`claude`. Нет коннектора — фоторедактор переходит к следующему пункту порядка (photos.md), запуск не падает.
 
 Вход в CLI — только обёртка `parser/bin/nr` (см. «CLI entry» выше): в `permissions.allow` должна быть строка
 `"Bash(/Users/aleks/Documents/PokerLife/parser/bin/nr:*)"`, а старые `"Bash(npm run -s newsroom:*)"`,
@@ -168,6 +169,14 @@ raises an alert.
 
 Проверка перед первым ночным запуском: прогнать `./ops/run-newsroom.sh --force` днём и поискать в логе
 отказы в разрешениях.
+
+## Что CLI и API делают сами
+
+- `media upload` отказывает картинкам меньше минимума роли (пост и обложка — ширина ≥ 750, горизонтальные 1.2–2.4;
+  портрет ≥ 500 по короткой стороне; аватар ≥ 200). Правила картинок — `newsroom/guides/photos.md`;
+  `--allow-small` — только `nr-admin`.
+- Публикация (`cards publish`) и `posts edit`, а также записи игроков и серий сами сбрасывают кэш страниц сайта
+  (revalidate) — ждать или чистить кэш не нужно.
 
 ## Уроки корректора и ветка git
 
@@ -188,7 +197,7 @@ raises an alert.
   запуск — сначала необновлённые, потом самые давние.
   Агенты не могут записать ключ через `state set`.
 - Свойство карточки `UnknownPlayers` (Notion, текст; имена по строке) — игроки из истории, которых нет в базе; пишут
-  скауты и авторы, очищает data-desk, когда заводит игроков. Стадия 2b запускается, только если такие карточки есть
+  скауты и авторы, очищает data-desk, когда заводит игроков. Этап players запускается, только если такие карточки есть
   (`NR cards list --unknown-players`). Добавлено `nr-admin notion setup` (проверка без записи: `nr-admin notion setup --plan`).
 - Свойство карточки `Headline` (Notion, select `title` | `none`) — решение tg-moderator о заголовке TG-поста: `title` —
   заголовок по смыслу в Title (≤70 символов; EN-пост — в TitleEn), переводчик пишет второй язык; `none` — пост без
@@ -200,7 +209,8 @@ raises an alert.
 
 `AGENT_SECRET` даёт CLI полный доступ к `/agent/*`. Для корректора есть узкий токен `AGENT_EDIT_SECRET`
 (защита в глубину): API пускает с ним только `GET /agent/posts*`, `GET /agent/recent`, `GET /agent/players`,
-`PATCH /agent/posts/:slug/edit` и `GET/PUT /agent/state/` для ключей `scout:proofread` и `newsroom:lessons-log`;
+`GET /agent/names`, `GET /agent/names/find`, `POST /agent/names` (словарь имён), `PATCH /agent/posts/:slug/edit` и
+`GET/PUT /agent/state/` для ключей `scout:proofread`, `newsroom:lessons-log` и `newsroom:run-progress` (счётчик записей запуска);
 всё остальное — 403 `forbidden`.
 
 - Значение — в серверный `.env` (api) и в `parser/.env` на Mac. Пусто = роль выключена.
@@ -222,7 +232,7 @@ raises an alert.
 - [ ] `nginx/agent-allow.conf` — если у Mac статический IP, вписать `allow <IP>;` и `deny all;`
       (пустой файл = `/agent/*` открыт всем, защищает только `AGENT_SECRET`).
 - [ ] `newsroom/config.json` → `"publish": false`, пока первый прод-запуск редакции не проверен вручную;
-      потом вернуть `true`.
+      потом вернуть `true` (сейчас стоит `true`; там же `maxPostsPerRun: 7`).
 - [ ] Старый parser на сервере: перестать писать устаревшее свойство Notion `Text` (доска редакции
       реорганизована).
 - [ ] Бэкапы делает сервер (novps). Перед деплоем с миграцией — сделать снимок в панели novps.

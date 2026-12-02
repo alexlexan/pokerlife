@@ -56,7 +56,7 @@ export interface Card {
   /** The status StatusChangedAt was stamped for; differs from `status` when someone changed the status by hand in Notion. Null on older cards. */
   stampedStatus: string | null;
   /** Names (as written in the source) of players the story mentions who are not in `players index` yet: scouts/writers
-   *  record them, the data desk adds the players and clears the list (stage 2b runs only when some card has names). */
+   *  record them, the data desk adds the players and clears the list (the /newsroom «players» stage runs only when some card has names). */
   unknownPlayers: string[];
   /** TG cards: the moderator's headline decision (see HEADLINES); null = not decided yet. */
   headline: Headline | null;

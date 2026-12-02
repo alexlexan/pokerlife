@@ -30,7 +30,7 @@ https://www.google.com/search?q=<запрос через +>&udm=2&tbs=isz:l,qdr:
   Для СНГ попробуй и по-русски (`Russian Poker Tour Минск 2026`).
 - Сделай скриншот выдачи (`computer` → screenshot, scale 0.5) и выбери 2–3 кандидата глазами: источник под миниатюрой должен быть официальным (сайт серии, PokerNews, PokerStars Blog, Triton, WSOP, сайт площадки, Hendon Mob) или крупным медиа.
 
-**Капча.** Google Images — основной источник. Одновременно в Google ищут не больше 2 агентов (правило оркестратора — `.claude/commands/newsroom.md` и `newsroom/guides/operator.md`); сам не делай больше 6 запросов подряд — между ними открывай кандидатов. Если Google показал «я не робот» (страница google.com/sorry, reCAPTCHA) — ничего не нажимай и не обходи, сразу продолжай тот же запрос в Bing Images: `https://www.bing.com/images/search?q=<запрос>&qft=+filterui:imagesize-large` (свежесть: `+filterui:age-lt525600` — последний год). В отчёте отметь «Google: капча → Bing». Капча и в Bing — переходи к следующему пункту порядка поиска photos.md.
+**Капча.** Google Images — основной источник. Сколько агентов ищут одновременно — правило «Поиск картинок» в `.claude/commands/newsroom.md`; сам не делай больше 6 запросов подряд — между ними открывай кандидатов. Если Google показал «я не робот» (страница google.com/sorry, reCAPTCHA) — ничего не нажимай и не обходи, сразу продолжай тот же запрос в Bing Images: `https://www.bing.com/images/search?q=<запрос>&qft=+filterui:imagesize-large` (свежесть: `+filterui:age-lt525600` — последний год). В отчёте отметь «Google: капча → Bing». Капча и в Bing — переходи к следующему пункту порядка поиска photos.md.
 
 ## 3. Оригинал и страница-источник
 

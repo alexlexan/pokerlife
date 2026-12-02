@@ -6,7 +6,7 @@
 
 **CLI.**
 - `NR` = `/Users/aleks/Documents/PokerLife/parser/bin/nr `.
-- Операторские действия — через `NRA` = `/Users/aleks/Documents/PokerLife/parser/bin/nr-admin `. Это всё, что в справке (`NR` без аргументов) помечено `(operator: parser/bin/nr-admin)`: скрыть или переписать пост, слить игроков, очистить результаты, привязать или отвязать канал, `tg info`, позиция чтения TG (`--set`), медиа-источники, стримы, `media upload --allow-small`, `media generate`, `notion setup`, `notion cleanup --yes`. Владелец подтверждает их в окне разрешений — это нормально.
+- Операторские действия — через `NRA` = `/Users/aleks/Documents/PokerLife/parser/bin/nr-admin `. Это всё, что в справке (`NR` без аргументов) помечено `(operator: parser/bin/nr-admin)`: скрыть или переписать пост, слить игроков, очистить результаты, привязать или отвязать канал, `tg info`, позиция чтения TG (`--set`), медиа-источники, стримы, `media upload --allow-small`, `media generate`, `media backfill-dims`, `notion setup`, `notion cleanup --yes`. Владелец подтверждает их в окне разрешений — это нормально.
 - Одна команда на вызов Bash, полный путь первым словом (см. `_agent-preamble.md`).
 
 **Картинки.**
@@ -26,7 +26,7 @@
   - `photo-editor` — фото;
   - `scout` — пробный обход источника;
   - `translator` — переводы.
-- Ищущих картинки агентов (`photo-editor`, `data-desk` с фото) — не больше 2 одновременно, включая идущий `/newsroom` (решение владельца: Google показывает капчу).
+- Ищущие картинки агенты (`photo-editor`, `data-desk` с фото) — по правилу «Поиск картинок» в `.claude/commands/newsroom.md` (там же число), считая и идущий `/newsroom`. Идёт ли он сейчас — есть ли каталог `ops/logs/.lock` (Glob); идёт — запускай не больше одного такого агента.
 
 **Неоднозначность — спроси, не угадывай** (AskUserQuestion):
 - два кандидата на Hendon Mob;

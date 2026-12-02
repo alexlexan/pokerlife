@@ -10,6 +10,7 @@ kind: news | data | live
 lang: ru | en
 status: active | paused
 relevance: irrelevant   # необязательно, только вместе со status: paused
+series: <тур>           # необязательно, только kind: live — какие live-серии обходит (Triton); нет — любые
 url: <страница-лента, с которой начинать>
 ---
 
@@ -20,7 +21,8 @@ url: <страница-лента, с которой начинать>
   - `news` — лента новостей, обходит обычный скаут (seen-ключ `scout:<site>`);
   - `live` — live-репортажи, обходят live-скауты по сериям из `NR festivals list --live`, seen-ключ `scout:<site>-<slug серии>`;
   - `data` — справочник для data-desk (PokerDiscover, Hendon Mob), скауты его не обходят.
-- `status: paused` — источник не обходят.
+- `status: paused` — источник не обходят; причина паузы — первой строкой текста.
+- `series` (только `kind: live`) — live-скаут запускается только для live-серий этого тура (поле `series` серии в `NR festivals list`); без поля — для любых.
 - `relevance: irrelevant` (вместе с `status: paused`) — источник признан нерелевантным, причина — первым абзацем файла. Его не обходят ни скауты, ни `/source check`. Вернуть — только `/source resume` с подтверждением владельца.
 
 ## Как добавить и выключить

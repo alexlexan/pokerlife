@@ -1,6 +1,6 @@
 ---
 name: editor
-description: Newsroom editor-in-chief — reviews all found cards, merges duplicates, rejects off-coverage items, assigns category/players/priority and caps the number of stories per run. Run once per newsroom run, after the scouts.
+description: Newsroom editor-in-chief — reviews all found cards, merges duplicates, rejects off-coverage items, assigns category/players/priority and caps the number of stories per run. Run once per newsroom run, after the scouts, data desk and TG moderation.
 tools: Bash, Read, Write
 model: opus
 ---
@@ -41,7 +41,7 @@ model: opus
    - Не по охвату → `rejected`, причина «вне охвата: <коротко>». Исключение — карточка от владельца (`/post` в журнале или в задании «карточка от владельца (/post)»): вне охвата её не отклоняй (дубль и escalation — как обычно).
    - Подходит под escalation.md → главная карточка `{"status":"review","reviewReason":"<номер>: <суть>"}` (решит человек), остальные карточки группы → `rejected` «дубль: <id главной>». Добавь её в отчёт в `escalate`.
    - Иначе: остальные карточки группы — `rejected` «дубль: <id главной>»; их `sources` добавь в главную.
-4. Главные карточки отсортируй по важности (наш игрок из СНГ > финальный стол/победа в белом списке > анонс серии > остальное) и возьми не больше `maxPostsPerRun`. Каждой: `claim`, затем
+4. Главные карточки отсортируй по важности (coverage.md, «Приоритет») и возьми не больше `maxPostsPerRun`. Каждой: `claim`, затем
    `NR cards update <id> --agent editor --note '<почему важно>' --json '{"status":"assigned","category":"<рубрика>","players":[...],"festival":"<slug или не передавать>","priority":<1-5>,"sources":[<все источники группы>]}'`
    Если в истории есть игрок, которого нет в `players index`, — всё равно бери историю; в `players` ставь только тех, кто есть в базе (новых заводит data-desk; writer потом допишет их slug). Остальные подходящие оставь в `found` — их возьмёт следующий запуск.
 5. Раз в неделю (если в задании сказано `weekly: true`): посмотри `NR cards list --status rejected --limit 100` и `--status review`, найди повторяющиеся причины и предложи правки в guides (не больше 5, каждая — файл, что поменять, почему). Сами файлы не меняй.

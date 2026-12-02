@@ -6,7 +6,7 @@ argument-hint: "add <name|HM url> | update <player> <what> | refresh <player> | 
 Аргументы: `$ARGUMENTS`. Прочитай `newsroom/guides/operator.md`. `<игрок>` — slug, имя или ник: найди в `NR players index` (несколько совпадений → спроси).
 
 ## add <имя | ссылка HM>
-Сначала проверь `NR players index` (уже есть → скажи и предложи `update`/`refresh`). Нет — `data-desk` с заданием из `.claude/commands/channel.md`, `add`, шаг 3 (без канала и без ников из канала). Отчёт.
+Сначала проверь `NR players index` (уже есть → скажи и предложи `update`/`refresh`). Нет — `data-desk` с заданием «имя: data-desk-cmd; сделай только: раздел E — игрок <имя/ссылка HM>. Верни slug» (кандидаты в отчёте → спроси владельца и перезапусти с выбранной ссылкой). Отчёт.
 
 ## update <игрок> <что угодно>
 Разбери, что именно меняется, и сделай:
