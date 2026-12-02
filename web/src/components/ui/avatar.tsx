@@ -1,5 +1,4 @@
-import Image from "next/image";
-import { isOptimizableSrc } from "@/lib/image-hosts";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { cn } from "@/lib/utils";
 
 export function Avatar({ src, name, className }: { src?: string | null; name: string; className?: string }) {
@@ -17,8 +16,7 @@ export function Avatar({ src, name, className }: { src?: string | null; name: st
       )}
     >
       {src ? (
-        // Hosts outside next.config's remotePatterns would make next/image throw: serve those as is.
-        <Image src={src} alt={name} fill sizes="64px" unoptimized={!isOptimizableSrc(src)} className="object-cover" />
+        <RemoteImage src={src} alt={name} fill sizes="64px" className="object-cover" />
       ) : (
         initials
       )}

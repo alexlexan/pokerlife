@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { Play } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -38,11 +38,14 @@ export function LiveTile({
       )}
     >
       {stream.thumbnailUrl ? (
-        <Image
+        <RemoteImage
           src={stream.thumbnailUrl}
           alt={stream.title ?? name}
           fill
           sizes={lg ? "(min-width: 1024px) 800px, 100vw" : "(min-width: 1024px) 400px, 50vw"}
+          // The large tile is the home hero (LCP): load it at once, not lazily.
+          loading={lg ? "eager" : undefined}
+          fetchPriority={lg ? "high" : undefined}
           // Twitch live previews change every few minutes under a fixed URL; the optimizer's day-long cache would freeze them.
           unoptimized
           className="object-cover"

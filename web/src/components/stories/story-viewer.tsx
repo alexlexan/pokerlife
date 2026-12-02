@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { ChevronLeft, ChevronRight, Spade, Volume2, VolumeX, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -161,7 +161,7 @@ export function StoryViewer({
           <header className="mt-3.5 flex items-center gap-2.5 self-stretch pr-10 md:pr-0">
             <span className="relative size-9 shrink-0 overflow-hidden rounded-full bg-white/10 shadow-[0_0_0_2px_var(--accent-brand)]">
               {group.player?.photoUrl && (
-                <Image src={group.player.photoUrl} alt={name} fill sizes="36px" className="object-cover" />
+                <RemoteImage src={group.player.photoUrl} alt={name} fill sizes="36px" className="object-cover" />
               )}
             </span>
             <div className="leading-tight">
@@ -280,7 +280,7 @@ function SideGroup({ group, name, day, onClick }: { group: StoryGroup; name: str
         <span aria-hidden className="absolute -inset-1.5 rounded-full" style={segmentedRing(group.stories.length, group.seen)} />
         <span className="absolute inset-0 overflow-hidden rounded-full bg-white/10">
           {photo ? (
-            <Image src={photo} alt={name} fill sizes="150px" className="object-cover brightness-75" />
+            <RemoteImage src={photo} alt={name} fill sizes="150px" className="object-cover brightness-75" />
           ) : (
             <video src={group.stories[0].s3Url} preload="metadata" muted playsInline className={cn("size-full object-cover brightness-75")} />
           )}

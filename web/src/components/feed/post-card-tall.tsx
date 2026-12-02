@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { Heart, BellPlus, BellOff, MessageCircle } from "lucide-react";
 import type { PostSummary } from "@/types/api";
 import { usePrefetchPost } from "@/hooks/use-post-detail";
@@ -74,7 +74,7 @@ export function PostCardTall({
           {isVideoUrl(a.preview) ? (
             <video src={a.preview} poster={a.poster} muted playsInline preload={a.poster ? "none" : "metadata"} className="size-full object-cover" />
           ) : (
-            <Image src={a.preview} alt={a.title || a.sourceName} fill sizes="520px" loading={eager ? "eager" : undefined} fetchPriority={eager ? "high" : undefined} className="object-cover" />
+            <RemoteImage src={a.preview} alt={a.title || a.sourceName} fill sizes="520px" loading={eager ? "eager" : undefined} fetchPriority={eager ? "high" : undefined} className="object-cover" />
           )}
         </div>
       )}

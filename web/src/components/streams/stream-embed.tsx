@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Stream } from "@/types/api";
@@ -47,7 +47,7 @@ export function StreamEmbed({ stream, name }: { stream: Stream; name: string }) 
       ) : (
         <>
           {stream.thumbnailUrl ? (
-            <Image
+            <RemoteImage
               src={stream.thumbnailUrl}
               alt={stream.title ?? name}
               fill

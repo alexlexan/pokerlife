@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -119,7 +119,7 @@ export async function FestivalView({ festival, locale }: { festival: FestivalDet
       <Tile className="grid md:min-h-[360px] md:grid-cols-[1.15fr_1fr]">
         <div className="relative h-[200px] md:h-auto" style={{ background: slugGradient(festival.slug) }}>
           {festival.coverUrl && (
-            <Image src={festival.coverUrl} alt={name} fill preload sizes="(min-width: 768px) 640px, 100vw" className="object-cover" />
+            <RemoteImage src={festival.coverUrl} alt={name} fill preload sizes="(min-width: 768px) 640px, 100vw" className="object-cover" />
           )}
           <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,var(--color-surface))] md:bg-[linear-gradient(90deg,transparent_50%,var(--color-surface))]" />
           <GlassPill

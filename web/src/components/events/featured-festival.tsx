@@ -1,7 +1,7 @@
 "use client";
 import { pill } from "@/components/ui/pill";
 
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useNow } from "@/hooks/use-now";
@@ -37,7 +37,7 @@ export function FeaturedFestival({ festival, locale }: { festival: Festival; loc
     <Tile className="grid md:h-[300px] md:grid-cols-[1.1fr_1fr]">
       <div className="relative h-[180px] md:h-auto" style={{ background: slugGradient(festival.slug) }}>
         {festival.coverUrl && (
-          <Image src={festival.coverUrl} alt={name} fill preload sizes="(min-width: 768px) 640px, 100vw" className="object-cover" />
+          <RemoteImage src={festival.coverUrl} alt={name} fill preload sizes="(min-width: 768px) 640px, 100vw" className="object-cover" />
         )}
         <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(10_9_16/0.6),transparent_60%)] md:bg-[linear-gradient(90deg,transparent_55%,var(--surface))]" />
         <div className="absolute left-4 top-4 flex gap-2 md:left-5 md:top-5">

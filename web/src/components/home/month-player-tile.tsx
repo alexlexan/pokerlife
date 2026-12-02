@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { MonthPlayer } from "@/types/api";
@@ -41,7 +41,7 @@ export function MonthPlayerTile({ player, locale }: { player: MonthPlayer; local
       style={player.photoUrl ? undefined : { background: slugGradient(player.slug) }}
     >
       {player.photoUrl && (
-        <Image src={player.photoUrl} alt="" fill sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" className="object-cover object-top" />
+        <RemoteImage src={player.photoUrl} alt="" fill sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" className="object-cover object-top" />
       )}
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(10_9_16/0.92)_0%,rgb(10_9_16/0.7)_48%,rgb(10_9_16/0)_80%)]" />
       <GlassPill className="absolute left-4 top-3.5 gap-1.5 px-2.5 py-1 text-xs-plus">

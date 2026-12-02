@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { PlayerDetail } from "@/types/api";
@@ -54,7 +54,7 @@ export function ProfileHeader({
   const avatar = (
     <span className="absolute inset-[8px] overflow-hidden rounded-full bg-surface-2 md:inset-[10px]">
       {player.photoUrl ? (
-        <Image src={player.photoUrl} alt={name} fill loading="eager" fetchPriority="high" sizes="168px" className="object-cover" />
+        <RemoteImage src={player.photoUrl} alt={name} fill loading="eager" fetchPriority="high" sizes="168px" className="object-cover" />
       ) : (
         <span className="num grid size-full place-items-center text-4xl text-white" style={{ background: slugGradient(player.slug) }}>
           {name[0]}

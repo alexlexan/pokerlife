@@ -3,7 +3,7 @@ import { pill } from "@/components/ui/pill";
 
 import { useSession, signIn, signOut } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 
 export function AuthButton() {
   const { data: session } = useSession();
@@ -13,7 +13,7 @@ export function AuthButton() {
     return (
       <div className="flex items-center gap-2">
         {session.user.image && (
-          <Image
+          <RemoteImage
             src={session.user.image}
             alt={session.user.name ?? ""}
             width={28}

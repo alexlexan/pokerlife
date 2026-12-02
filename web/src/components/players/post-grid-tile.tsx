@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { useLocale } from "next-intl";
 import { Copy, Heart, Play } from "lucide-react";
 import type { PlayerPost } from "@/types/api";
@@ -43,7 +43,7 @@ export function PostGridTile({ post, onOpen }: { post: PlayerPost; onOpen: () =>
         video ? (
           <video src={media} poster={poster} muted playsInline preload={poster ? "none" : "metadata"} className="size-full object-cover" />
         ) : (
-          <Image
+          <RemoteImage
             src={media}
             alt={title}
             fill

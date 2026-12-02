@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { Link } from "@/i18n/navigation";
 import type { Player } from "@/types/api";
 import { GlassPill } from "@/components/ui/glass-pill";
@@ -29,7 +29,7 @@ export function PlayerTile({
     >
       <div className="relative aspect-square overflow-hidden bg-surface-2">
         {player.photoUrl ? (
-          <Image src={player.photoUrl} alt={name} fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover" />
+          <RemoteImage src={player.photoUrl} alt={name} fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover" />
         ) : (
           <div
             className="num absolute inset-0 grid place-items-center text-6xl text-white/85"

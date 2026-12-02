@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { useFormatter, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Stream } from "@/types/api";
@@ -25,7 +25,7 @@ export function LiveRow({ stream }: { stream: Stream }) {
       <span className="relative h-[63px] w-28 shrink-0 overflow-hidden rounded-xl" style={{ background: slugGradient(stream.slug) }}>
         {stream.thumbnailUrl && (
           // Live previews change under a fixed URL: not through the optimizer's day-long cache.
-          <Image src={stream.thumbnailUrl} alt="" fill sizes="112px" unoptimized className="object-cover" />
+          <RemoteImage src={stream.thumbnailUrl} alt="" fill sizes="112px" unoptimized className="object-cover" />
         )}
       </span>
       <span className="min-w-0 leading-tight">

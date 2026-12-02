@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, ChevronLeft } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -168,7 +168,7 @@ function SeriesCard({ related, locale }: { related: FestivalRelated; locale: str
     <Link href={`/events/${f.slug}`} className={cn(FOCUS_RING, "group block rounded-tile")}>
       <Tile>
         <div className="relative h-[120px]" style={{ background: slugGradient(f.slug) }}>
-          {f.coverUrl && <Image src={f.coverUrl} alt="" fill sizes="340px" className="object-cover" />}
+          {f.coverUrl && <RemoteImage src={f.coverUrl} alt="" fill sizes="340px" className="object-cover" />}
           <div className="absolute inset-0 bg-[linear-gradient(transparent_30%,var(--color-surface))]" />
           <GlassPill className="absolute left-3 top-3 px-2.5 py-1 text-xs-plus">{t("series")}</GlassPill>
         </div>

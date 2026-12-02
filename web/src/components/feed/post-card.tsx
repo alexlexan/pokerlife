@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { RemoteImage } from "@/components/ui/remote-image";
 import { Heart, BellPlus, BellOff, MessageCircle } from "lucide-react";
 import type { PostSummary } from "@/types/api";
 import { usePrefetchPost } from "@/hooks/use-post-detail";
@@ -34,7 +34,7 @@ export function PostCard({ post, onExpand, eager }: { post: PostSummary; onExpan
           {isVideoUrl(a.preview) ? (
             <video src={a.preview} poster={a.poster} muted playsInline preload={a.poster ? "none" : "metadata"} className="size-full object-cover" />
           ) : (
-            <Image
+            <RemoteImage
               src={a.preview}
               alt={a.title || a.sourceName}
               fill
