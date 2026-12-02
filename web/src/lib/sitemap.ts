@@ -161,6 +161,7 @@ export function pagesEntries(
       }),
     ),
     ...localizedEntries("/streams", undefined, { changeFrequency: "hourly", priority: 0.6 }),
+    ...localizedEntries("/partners", undefined, { changeFrequency: "monthly", priority: 0.3 }),
     // no lastmod: a stream page changes with every broadcast, not with an edit
     ...streams.flatMap((s) => localizedEntries(`/streams/${s.slug}`, undefined, { changeFrequency: "daily", priority: 0.4 })),
     ...players.flatMap((p) =>

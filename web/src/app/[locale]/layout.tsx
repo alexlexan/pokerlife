@@ -9,6 +9,7 @@ import { routing } from "@/i18n/routing";
 import { Providers } from "@/components/providers";
 import { Header } from "@/components/header";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
+import { SiteFooter } from "@/components/site-footer";
 
 const onest = Onest({
   variable: "--font-onest",
@@ -116,7 +117,9 @@ export default async function LocaleLayout({
         <div aria-hidden className="app-grain" />
         <Providers messages={messages} locale={locale}>
           <Header />
-          <main className="flex-1 pb-24 md:pb-0">{children}</main>
+          <main className="flex-1">{children}</main>
+          {/* the footer keeps the bottom space for the mobile tab bar */}
+          <SiteFooter />
           <MobileTabBar />
           {modal}
         </Providers>

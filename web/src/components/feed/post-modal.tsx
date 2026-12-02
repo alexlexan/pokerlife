@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Heart, MessageCircle, X } from "lucide-react
 import type { AnyPost, Post } from "@/types/api";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { usePostDetail } from "@/hooks/use-post-detail";
+import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { Avatar } from "@/components/ui/avatar";
 import { useComments } from "@/hooks/use-comments";
 import { formatDate } from "@/lib/format";
@@ -26,20 +27,6 @@ interface ViewProps {
   onClose: () => void;
   onPrev?: () => void;
   onNext?: () => void;
-}
-
-const DESKTOP = "(min-width: 768px)";
-
-function useIsDesktop(): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const mq = window.matchMedia(DESKTOP);
-      mq.addEventListener("change", onChange);
-      return () => mq.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(DESKTOP).matches,
-    () => true,
-  );
 }
 
 /**
