@@ -32,5 +32,6 @@
 - В лёгких и разговорных историях в EN пиши с сокращениями (didn't, we'll, it's) — полные формы звучат как официальный пресс-релиз. «which we will leave out. If you did not catch» → «that we'll leave out. If you didn't catch»
 - Переводи смысл, а не слова: русские канцелярские сочетания не переносятся буквально. «According to the regulator's operational data» → «According to the regulator's intelligence»
 - Проверяй значение идиомы: caps = «увенчал» (вершина), для продолжения серии — extends/continues. «For Batsyan, it caps a strong month» → «It extends a strong month for Batsyan»
+- Сравнения и кратности — английскими конструкциями: down from / up from, N times his buy-in; не «against» и не «turned into N times as much». «600 entries against 691» → «600 entries, down from 691»
 
 ## Заголовки TG-постов
