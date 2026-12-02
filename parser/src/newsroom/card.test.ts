@@ -57,6 +57,7 @@ describe("cardFromPage", () => {
       claims: 2,
       stampedStatus: "written",
       unknownPlayers: [],
+      headline: null,
       unknownStatus: null,
       tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: ["https://s3/a.jpg"], date: null },
       createdAt: "2026-11-30T10:00:00.000Z",
@@ -170,6 +171,20 @@ describe("statusClock", () => {
   it("legacy cards without StampedStatus keep the old rule", () => {
     expect(statusClock({ ...base, stampedStatus: null, status: "assigned" })).toEqual({ changedAt: "2026-11-30T09:00:00.000Z", claims: 2, external: false });
     expect(statusClock({ ...base, stampedStatus: null, statusChangedAt: null })).toMatchObject({ changedAt: "2026-11-30T10:00:00.000Z" });
+  });
+});
+
+describe("Headline", () => {
+  it("reads the decision; unset or an unknown option = not decided", () => {
+    expect(cardFromPage(page).headline).toBeNull();
+    const withH = (name: string) => cardFromPage({ ...page, properties: { ...page.properties, Headline: { type: "select", select: { name } } } });
+    expect(withH("title").headline).toBe("title");
+    expect(withH("none").headline).toBe("none");
+    expect(withH("maybe").headline).toBeNull();
+  });
+  it("is written as a select; null clears it", () => {
+    expect(cardPropsPatch({ headline: "none" })).toEqual({ [P.headline]: { select: { name: "none" } } });
+    expect(cardPropsPatch({ headline: null })).toEqual({ [P.headline]: { select: null } });
   });
 });
 

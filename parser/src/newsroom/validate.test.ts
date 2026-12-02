@@ -66,3 +66,22 @@ describe("unknownPlayers", () => {
     expect(validateUpdate({ unknownPlayers: [" Ivan Petrov ", "Ivan Petrov"] }).unknownPlayers).toEqual(["Ivan Petrov"]);
   });
 });
+
+describe("headline (TG cards)", () => {
+  it("title: the chosen headline comes in the same update (RU title or, for an EN post, titleEn), at most 70 chars", () => {
+    expect(validateUpdate({ headline: "title", title: " Злотников подписал команду по Dota 2 " })).toEqual({ headline: "title", title: "Злотников подписал команду по Dota 2" });
+    expect(validateUpdate({ headline: "title", titleEn: "Ivey signs with a new team" })).toEqual({ headline: "title", titleEn: "Ivey signs with a new team" });
+    expect(() => validateUpdate({ headline: "title" })).toThrow(/in the same update/);
+    expect(() => validateUpdate({ headline: "title", title: "x".repeat(71) })).toThrow(/at most 70/);
+    expect(() => validateUpdate({ headline: "title", title: "a\nb" })).toThrow(/one line/);
+  });
+  it("none: no title passed, any titleEn dropped", () => {
+    expect(validateUpdate({ headline: "none", status: "approved" })).toEqual({ headline: "none", status: "approved", titleEn: null });
+    expect(() => validateUpdate({ headline: "none", title: "x" })).toThrow(/do not pass "title"/);
+    expect(() => validateUpdate({ headline: "none", titleEn: "x" })).toThrow(/no titleEn/);
+  });
+  it("rejects other values; null resets to undecided", () => {
+    expect(() => validateUpdate({ headline: "yes" })).toThrow(/headline must be one of/);
+    expect(validateUpdate({ headline: null })).toEqual({ headline: null });
+  });
+});

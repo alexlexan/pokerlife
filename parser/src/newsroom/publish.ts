@@ -35,8 +35,17 @@ export function buildPostPayload({ card, sections }: CardFull): Record<string, u
   };
 
   if (origin === "TG") {
+    // the moderator's headline decision (card.ts HEADLINES); undecided (legacy) cards send neither — the web derives one
+    let headline: Record<string, unknown> = {};
+    if (card.headline === "title") {
+      if (!card.title.trim() || !card.titleEn?.trim()) throw new Error("TG post with a chosen headline needs Title and TitleEn (translator)");
+      headline = { title: card.title.trim(), titleEn: card.titleEn.trim() };
+    } else if (card.headline === "none") {
+      headline = { untitled: true };
+    }
     return {
       ...base,
+      ...headline,
       mediaUrls: card.tg.mediaUrls,
       ...(card.tg.mediaSourceSlug ? { mediaSourceSlug: card.tg.mediaSourceSlug } : {}),
       ...(card.tg.channelId && card.tg.messageId ? { tgChannelId: card.tg.channelId, tgMessageId: card.tg.messageId } : {}),

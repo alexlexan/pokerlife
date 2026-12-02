@@ -1,14 +1,16 @@
 // parser/src/newsroom/validate.ts — input validation for what AI agents pass via --json
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { CATEGORIES, FLOWS, STATUSES } from "./card";
+import { CATEGORIES, FLOWS, HEADLINES, STATUSES } from "./card";
 import type { CardInput, CardPatch } from "./cards";
 
 const MAX_UNKNOWN = 20;
 const START_STATUSES = ["draft", "found"];
 const UPDATE_KEYS = [
   "title", "titleEn", "status", "category", "players", "mainPlayer", "festival", "priority", "source", "image",
-  "reviewReason", "ru", "en", "sources", "media", "unknownPlayers",
+  "reviewReason", "ru", "en", "sources", "media", "unknownPlayers", "headline",
 ];
+/** A chosen TG headline: short enough for a feed card (newsroom/guides/tg-titles.md). */
+export const TG_TITLE_MAX = 70;
 const CREATE_KEYS = [...UPDATE_KEYS, "flow"];
 const FORBIDDEN_HINT: Record<string, string> = {
   attempts: "is managed by the status rules",
@@ -68,6 +70,27 @@ function checkFields(o: Record<string, any>) {
   }
   if (o.sources !== undefined && !(Array.isArray(o.sources) && o.sources.every(isHttp))) {
     throw new Error("sources must be an array of http(s) URLs, e.g. [\"https://site.com/article\"]");
+  }
+  if (o.headline !== undefined) {
+    if (o.headline !== null && !(HEADLINES as readonly string[]).includes(o.headline)) {
+      throw new Error(`headline must be one of: ${list(HEADLINES)} (or null = not decided)`);
+    }
+    if (o.headline === "title") {
+      const given = (["title", "titleEn"] as const).filter((k) => typeof o[k] === "string" && o[k].trim());
+      if (!given.length) {
+        throw new Error('headline "title" needs the chosen headline in the same update: "title" (RU post) or "titleEn" (EN post) — the card title is only an auto excerpt');
+      }
+      for (const k of given) {
+        o[k] = o[k].trim();
+        if (o[k].length > TG_TITLE_MAX) throw new Error(`a TG headline must be at most ${TG_TITLE_MAX} characters (${k} has ${o[k].length}); shorten it or choose headline "none"`);
+        if (/\n/.test(o[k])) throw new Error(`a TG headline is one line (${k})`);
+      }
+    }
+    if (o.headline === "none") {
+      if (o.title !== undefined) throw new Error('headline "none" keeps the card title as is: do not pass "title"');
+      if (typeof o.titleEn === "string") throw new Error('headline "none" has no titleEn');
+      o.titleEn = null; // a headline chosen earlier is dropped with its translation
+    }
   }
   if (o.unknownPlayers !== undefined) {
     const names = o.unknownPlayers;

@@ -8,6 +8,13 @@ export type Status = (typeof STATUSES)[number];
 export const FLOWS = ["web", "tg", "data"] as const;
 export type Flow = (typeof FLOWS)[number];
 export const CATEGORIES = ["EVENTS", "EDUCATION", "HIGHLIGHTS", "OFFLINE", "LIFE", "ANALYSIS"] as const;
+/**
+ * TG cards: the moderator's headline decision. "title" = the card's Title (and TitleEn) is a headline chosen by meaning;
+ * "none" = the post deliberately has no headline (its text is a caption). Unset (null) = not decided yet — the parser
+ * fills Title with a plain-text excerpt, so Title alone never says a headline was chosen.
+ */
+export const HEADLINES = ["title", "none"] as const;
+export type Headline = (typeof HEADLINES)[number];
 
 /** Notion property names — one place to rename. */
 export const P = {
@@ -17,7 +24,7 @@ export const P = {
   attempts: "Attempts", tgMessageId: "TgMessageId", tgChannelId: "TgChannelId", playerSlug: "PlayerSlug",
   mediaSourceSlug: "MediaSourceSlug", mediaUrls: "MediaUrls", tgDate: "TgDate",
   statusChangedAt: "StatusChangedAt", claims: "Claims", stampedStatus: "StampedStatus",
-  unknownPlayers: "UnknownPlayers",
+  unknownPlayers: "UnknownPlayers", headline: "Headline",
 } as const;
 
 export interface Card {
@@ -48,6 +55,8 @@ export interface Card {
   /** Names (as written in the source) of players the story mentions who are not in `players index` yet: scouts/writers
    *  record them, the data desk adds the players and clears the list (stage 2b runs only when some card has names). */
   unknownPlayers: string[];
+  /** TG cards: the moderator's headline decision (see HEADLINES); null = not decided yet. */
+  headline: Headline | null;
   /** Raw Notion status that is not in STATUSES (card is treated as "review"); null normally. */
   unknownStatus: string | null;
   tg: { messageId: string | null; channelId: string | null; playerSlug: string | null; mediaSourceSlug: string | null; mediaUrls: string[]; date: string | null };
@@ -58,7 +67,7 @@ export interface Card {
 export type CardProps = Partial<Pick<Card,
   "title" | "titleEn" | "status" | "flow" | "category" | "players" | "festival" | "priority" |
   "source" | "image" | "reviewReason" | "postSlug" | "lockedBy" | "lockedAt" | "attempts" | "mainPlayer" |
-  "statusChangedAt" | "claims" | "stampedStatus" | "unknownPlayers">>;
+  "statusChangedAt" | "claims" | "stampedStatus" | "unknownPlayers" | "headline">>;
 
 const plain = (arr: any[] | undefined) => (arr ?? []).map((t) => t.plain_text ?? t.text?.content ?? "").join("");
 const textOrNull = (p: any) => {
@@ -100,6 +109,7 @@ export function cardFromPage(page: any): Card {
     claims: props[P.claims]?.number ?? 0,
     stampedStatus: textOrNull(props[P.stampedStatus]),
     unknownPlayers: plain(props[P.unknownPlayers]?.rich_text).split("\n").map((x) => x.trim()).filter(Boolean),
+    headline: (HEADLINES as readonly string[]).includes(props[P.headline]?.select?.name) ? props[P.headline].select.name : null,
     unknownStatus: known ? null : (rawStatus as string),
     tg: {
       messageId: tgMessageId,
@@ -138,6 +148,7 @@ export function cardPropsPatch(patch: CardProps): Record<string, unknown> {
   if (patch.claims !== undefined) out[P.claims] = { number: patch.claims };
   if (patch.stampedStatus !== undefined) out[P.stampedStatus] = rt(patch.stampedStatus);
   if (patch.unknownPlayers !== undefined) out[P.unknownPlayers] = rt(patch.unknownPlayers.join("\n"));
+  if (patch.headline !== undefined) out[P.headline] = { select: patch.headline ? { name: patch.headline } : null };
   return out;
 }
 

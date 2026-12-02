@@ -1,6 +1,6 @@
 # Уроки корректора
 
-Правила, выведенные из ошибок в опубликованных постах. Пишет и обновляет агент `proofreader` после каждой вычитки, читают `writer` и `translator` перед работой. Уроки уточняют tone.md и glossary.md, но не отменяют их: если урок им противоречит, главнее tone.md / glossary.md (корректор такой урок не добавляет, а предлагает правку этих файлов). Формат: правило в одну строку + пример «плохо → хорошо». Похожие правила сливаются в одно; в каждом разделе не больше 60 правил — `lessons add` отказывает при заполненном разделе, тогда владелец сливает правила.
+Правила, выведенные из ошибок в опубликованных постах. Пишет и обновляет агент `proofreader` после каждой вычитки, читают `writer` и `translator` перед работой (раздел «Заголовки TG-постов» — `tg-moderator` и `translator`). Уроки уточняют tone.md и glossary.md, но не отменяют их: если урок им противоречит, главнее tone.md / glossary.md (корректор такой урок не добавляет, а предлагает правку этих файлов). Формат: правило в одну строку + пример «плохо → хорошо». Похожие правила сливаются в одно; в каждом разделе не больше 60 правил — `lessons add` отказывает при заполненном разделе, тогда владелец сливает правила.
 
 ## Автор (RU)
 
@@ -21,3 +21,5 @@
 - Покерный английский: pocket aces/kings, suited, doubled up, took home … for second, bubble, final table (не «the final»), No-Limit Hold'em (не «hold'em event»). «Nikita's aces» → «Kuznetsov's pocket aces»; «Ivey turned the tables» → «Ivey doubled up»; «Barbero received $381,000» → «Barbero took home $381,000 for second»; «eliminated before the final (13th place)» → «fell in 13th, short of the final table»; «started the final as chip leader» → «started the final table as chip leader».
 - Артикль «an» перед суммами, которые читаются с гласной: an $11.7M, an $8M, an $18M.
 - Не склеивай два полных предложения запятой и не оставляй висящих хвостов. «Ivey shoved with K6, Kuznetsov called» → «Ivey shoved with K6, and Kuznetsov called»; «her KQ lost to Eibinger's pair of fours, for $92,000» → «Foxen was the first to go, collecting $92,000 after her KQ lost to Eibinger's pocket fours».
+
+## Заголовки TG-постов

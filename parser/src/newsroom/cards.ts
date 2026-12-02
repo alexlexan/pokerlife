@@ -54,6 +54,14 @@ export function missingOptionalProp(e: unknown): string | null {
   return OPTIONAL_PROPS.find((name) => new RegExp(`(^|[^A-Za-z])${name}([^A-Za-z]|$)`).test(e.message)) ?? null;
 }
 
+/** Headline rules that depend on the card: only TG cards decide one, and a TG titleEn translates a chosen headline. */
+export function checkHeadline(current: Pick<Card, "flow" | "headline">, patch: CardPatch): void {
+  if (patch.headline !== undefined && current.flow !== "tg") throw new Error("headline is decided only for TG cards (web/data cards always have a title)");
+  if (current.flow !== "tg" || typeof patch.titleEn !== "string") return;
+  const headline = patch.headline !== undefined ? patch.headline : current.headline;
+  if (headline !== "title") throw new Error('this TG card has no chosen headline (headline is not "title"): do not write titleEn');
+}
+
 export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: () => Date; warn?: (msg: string) => void }): CardsRepo {
   const { http, dbId } = opts;
   const now = opts.now ?? (() => new Date());
@@ -253,6 +261,7 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       const valid = validateUpdate(patch); // invalid input fails before touching Notion
       const current = await getCard(id);
       if (isLockedByOther(current, agent, now().getTime())) throw new Error(`locked by ${current.lockedBy}`);
+      checkHeadline(current, valid);
       return write(current, valid, agent, note);
     },
 

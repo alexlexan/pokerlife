@@ -28,15 +28,17 @@ cards list [--status S] [--flow web|tg|data] [--limit N] [--include-locked] [--u
 cards get <id>
 cards claim <id> --agent NAME   (--agent must be UNIQUE per parallel worker, e.g. writer-1, writer-2: a fresh lock blocks even the same name)
 cards create --agent NAME --note TEXT --json '{title,flow,status,...,ru,en,sources,media,unknownPlayers?}' | --json-file PATH
-cards update <id> --agent NAME --note TEXT --json '{status?,...,ru?,en?,sources?,media?,unknownPlayers?}' | --json-file PATH
+cards update <id> --agent NAME --note TEXT --json '{status?,...,ru?,en?,sources?,media?,unknownPlayers?,headline?}' | --json-file PATH
    (unknownPlayers: names as in the source of players the story mentions who are NOT in players index; [] clears)
+   (headline — TG cards only, the moderator's decision: {"headline":"title","title":"<≤70 chars>"} (EN post: "titleEn") or {"headline":"none"};
+    unset = not decided. A TG titleEn is written only when headline is "title". Rules: newsroom/guides/tg-titles.md)
 cards publish <id> --agent NAME
 posts get <slug>
 posts list --missing-en [--limit N]   (published posts without EN text, oldest first)
 posts hide <slug>   (operator: parser/bin/nr-admin)
-posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn?,imageCredit?,mainPlayerSlug?,playerSlugs?}'
+posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn?,imageCredit?,mainPlayerSlug?,playerSlugs?}'   (TG posts: title null = no headline, clears titleEn too)
 posts update <slug> --json '{...}'   (operator: parser/bin/nr-admin)
-lessons add --post SLUG --json '{section:"author"|"translator", rule, bad, good}'   (good = verbatim from the post's current RU/EN text; commits lessons.md to git only on NEWSROOM_LESSONS_BRANCH, default main — elsewhere writes it uncommitted and says so)
+lessons add --post SLUG --json '{section:"author"|"translator"|"headline", rule, bad, good}'   (good = verbatim from the post's current RU/EN text; headline (TG posts): from its current title/titleEn, or «без заголовка» when the fix dropped it; commits lessons.md to git only on NEWSROOM_LESSONS_BRANCH, default main — elsewhere writes it uncommitted and says so)
 players index
 players get <slug>   (public profile with results; no aliases/isActive/HM ranks — see players index)
 players upsert --json '{nameEn,...}'
@@ -175,8 +177,11 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     }
     case "lessons add": {
       const slug = need(flags, "post");
-      const post = await api().get<{ text: string | null; textEn: string | null; published: boolean; origin: string }>(`/agent/posts/${enc(slug)}`);
-      const res = addLesson(readJsonInput(flags), { slug, text: post.text, textEn: post.textEn, published: post.published, origin: post.origin });
+      const post = await api().get<{ text: string | null; textEn: string | null; published: boolean; origin: string; title: string | null; titleEn: string | null; untitled?: boolean }>(`/agent/posts/${enc(slug)}`);
+      const res = addLesson(readJsonInput(flags), {
+        slug, text: post.text, textEn: post.textEn, published: post.published, origin: post.origin,
+        title: post.title, titleEn: post.titleEn, untitled: post.untitled === true,
+      });
       // the lesson is committed; a failure to log it must not lose the earlier log entries or hide the commit
       const logKey = enc("newsroom:lessons-log");
       try {

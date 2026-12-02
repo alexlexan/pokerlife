@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { NotionHttp } from "./notion/http";
 import type { CardsRepo } from "./cards";
-import { Card, CATEGORIES, FLOWS, P, STATUSES, Status, statusClock } from "./card";
+import { Card, CATEGORIES, FLOWS, HEADLINES, P, STATUSES, Status, statusClock } from "./card";
 
 /** Desired non-title properties and their Notion type config. */
 export const DESK_PROPERTIES: Record<string, any> = {
@@ -30,6 +30,8 @@ export const DESK_PROPERTIES: Record<string, any> = {
   [P.claims]: { number: {} },
   [P.stampedStatus]: { rich_text: {} },
   [P.unknownPlayers]: { rich_text: {} },
+  // required, not optional: a write without it would silently lose the moderator's decision
+  [P.headline]: { select: { options: HEADLINES.map((name) => ({ name })) } },
 };
 
 /** PATCH /databases body (properties part) that brings `db` to the desk schema. Empty = nothing to do. */

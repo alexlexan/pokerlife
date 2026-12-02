@@ -319,6 +319,21 @@ describe("cards repo", () => {
     expect(list.map((x) => [x.title, x.unknownPlayers])).toEqual([["A", ["Klemens Roiter"]]]);
   });
 
+  it("headline: TG cards only; a TG titleEn only translates a chosen headline", async () => {
+    const { http } = fakeNotion();
+    const repo = createCardsRepo({ http, dbId: "db", now });
+    const tg = await repo.create({ title: "И еще важная инфа я подписал стак по доте 2", flow: "tg", status: "draft" }, "parser", "x");
+    await expect(repo.update(tg.id, { titleEn: "Zlotnikov signs" }, "translator", "x")).rejects.toThrow(/no chosen headline/);
+    const decided = await repo.update(tg.id, { status: "approved", headline: "title", title: "Злотников подписал команду по Dota 2" }, "tgmod", "x");
+    expect([decided.headline, decided.title]).toEqual(["title", "Злотников подписал команду по Dota 2"]);
+    const translated = await repo.update(tg.id, { status: "translated", titleEn: "Zlotnikov signs a Dota 2 team" }, "translator", "x");
+    expect(translated.titleEn).toBe("Zlotnikov signs a Dota 2 team");
+    const none = await repo.update(tg.id, { headline: "none" }, "tgmod", "x");
+    expect([none.headline, none.titleEn]).toEqual(["none", null]);
+    const web = await repo.create({ title: "Новость", flow: "web", status: "found" }, "scout", "x");
+    await expect(repo.update(web.id, { headline: "none" }, "editor", "x")).rejects.toThrow(/only for TG cards/);
+  });
+
   it("update with unknownPlayers: [] clears the names", async () => {
     const { http } = fakeNotion();
     const repo = createCardsRepo({ http, dbId: "db", now });
@@ -349,6 +364,14 @@ describe("cards repo", () => {
       const repo = createCardsRepo({ http, dbId: "db", now, warn: (m) => warnings.push(m) });
       return { repo, sent, warnings, pages: f.pages };
     }
+
+    it("never drops a headline decision silently: a database without Headline fails the update", async () => {
+      const { repo } = olderDb(["Headline"]);
+      const c = await repo.create({ title: "пост", flow: "tg", status: "draft" }, "parser", "x");
+      await expect(repo.update(c.id, { status: "approved", headline: "none" }, "tgmod", "x")).rejects.toThrow(/Headline is not a property/);
+      // writes without a decision are not affected
+      await expect(repo.update(c.id, { category: "LIFE" }, "tgmod", "x")).resolves.toMatchObject({ category: "LIFE" });
+    });
 
     it("create retries without UnknownPlayers and warns", async () => {
       const { repo, sent, warnings, pages } = olderDb(["UnknownPlayers"]);

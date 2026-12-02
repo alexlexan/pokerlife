@@ -50,6 +50,29 @@ describe("validateLesson", () => {
   });
 });
 
+describe("headline lessons (TG posts)", () => {
+  const tg = { text: "И еще важная инфа я подписал стак по доте 2", textEn: "One more thing", published: true, origin: "TG",
+    title: "Злотников подписал команду по Dota 2", titleEn: "Zlotnikov signs a Dota 2 team", untitled: false };
+  const ok = { section: "headline", rule: "Заголовок — по смыслу поста, а не его первые слова", bad: "И еще важная инфа", good: "Злотников подписал команду по Dota 2" };
+  it("good comes from the post's current title or titleEn", () => {
+    expect(validateLesson(ok, tg)).toEqual(ok);
+    expect(validateLesson({ ...ok, good: "Zlotnikov signs a Dota 2 team" }, tg).good).toBe("Zlotnikov signs a Dota 2 team");
+    expect(() => validateLesson({ ...ok, good: "Злотников купил команду" }, tg)).toThrow(/title\/titleEn/);
+  });
+  it("«без заголовка» only when the post is untitled now", () => {
+    const fix = { ...ok, rule: "Короткому личному посту заголовок не нужен", bad: "Мощный заряд от Бориса", good: "без заголовка" };
+    expect(() => validateLesson(fix, tg)).toThrow(/untitled/);
+    expect(validateLesson(fix, { ...tg, title: null, titleEn: null, untitled: true }).good).toBe("без заголовка");
+  });
+  it("only from TG posts", () => {
+    expect(() => validateLesson(ok, { ...tg, origin: "WEB" })).toThrow(/TG posts/);
+  });
+  it("appends under its own section", () => {
+    const md = "# Уроки\n\n## Автор (RU)\n\n- old\n\n## Переводчик (EN)\n\n- old en\n\n## Заголовки TG-постов\n";
+    expect(appendLesson(md, ok)).toMatch(/## Заголовки TG-постов\n- Заголовок — по смыслу/);
+  });
+});
+
 describe("appendLesson", () => {
   const md = "# Уроки\n\n## Автор (RU)\n\n- old\n\n## Переводчик (EN)\n\n- old en\n";
   it("appends under the right section", () => {

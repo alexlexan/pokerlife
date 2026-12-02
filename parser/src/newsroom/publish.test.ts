@@ -14,7 +14,7 @@ const baseCard: Card = {
   id: "1f2e3d4c-aaaa-bbbb-cccc-0123456789ab", title: "Кленин берёт титул", titleEn: "Klenin wins", status: "translated",
   flow: "web", category: "EVENTS", players: ["klenin"], mainPlayer: null, festival: "triton-cyprus-2026", priority: 4,
   source: "https://cardplayer.com/a", image: "https://s3/a.jpg", reviewReason: null, postSlug: null,
-  lockedBy: null, lockedAt: null, attempts: 0, statusChangedAt: null, claims: 0, stampedStatus: null, unknownStatus: null,
+  lockedBy: null, lockedAt: null, attempts: 0, statusChangedAt: null, claims: 0, stampedStatus: null, unknownStatus: null, unknownPlayers: [], headline: null,
   tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: [], date: null },
   createdAt: "2026-11-30T10:00:00.000Z", lastEditedAt: "2026-11-30T10:00:00.000Z",
 };
@@ -49,6 +49,22 @@ describe("buildPostPayload", () => {
       mediaUrls: ["https://s3/m.jpg"], sourceUrls: [], playerSlugs: ["inner"], mainPlayerSlug: "inner",
       tgChannelId: "123", tgMessageId: "45", date: "2026-11-29T08:00:00.000Z",
     });
+  });
+
+  it("TG headline decision: a chosen title goes with its translation, none → untitled, undecided → nothing", () => {
+    const card = { ...baseCard, flow: "tg" as const, title: "Злотников подписал команду по Dota 2", titleEn: "Zlotnikov signs a Dota 2 team",
+      tg: { messageId: "45", channelId: "123", playerSlug: "inner", mediaSourceSlug: null, mediaUrls: [], date: null } };
+    const sections = { ru: "И еще важная инфа я подписал стак по доте 2", en: "One more thing", sources: [], media: [], log: [] };
+    expect(buildPostPayload({ card: { ...card, headline: "title" }, sections })).toMatchObject({
+      title: "Злотников подписал команду по Dota 2", titleEn: "Zlotnikov signs a Dota 2 team", text: sections.ru,
+    });
+    const none = buildPostPayload({ card: { ...card, headline: "none" }, sections });
+    expect(none).toMatchObject({ untitled: true, text: sections.ru });
+    expect(none).not.toHaveProperty("title");
+    const legacy = buildPostPayload({ card: { ...card, headline: null }, sections });
+    expect(legacy).not.toHaveProperty("title");
+    expect(legacy).not.toHaveProperty("untitled");
+    expect(() => buildPostPayload({ card: { ...card, headline: "title", titleEn: null }, sections })).toThrow("needs Title and TitleEn");
   });
 
   it.each([
