@@ -12,7 +12,8 @@ export const PROTECTED_STATE_KEYS = ["newsroom:lessons-log", "newsroom:last-run"
 export function assertAgentCommand(cmd: string, flags: Record<string, string | true>, positional: string[] = []): void {
   const op = (OPERATOR_COMMANDS as readonly string[]).includes(cmd)
     || (cmd === "notion cleanup" && flags.yes === true)
-    || (cmd === "tg position" && flags.set !== undefined);
+    || (cmd === "tg position" && flags.set !== undefined)
+    || (cmd === "media upload" && flags["allow-small"] !== undefined);
   if (op) throw new Error(`"${cmd}" is an operator command: the owner runs it via \`parser/bin/nr-admin ${cmd} …\``);
   if (cmd === "state set" && (positional[0] ?? "").startsWith("tg:")) {
     throw new Error("tg:* reading positions are set only by the operator: `parser/bin/nr-admin tg position <channel> --set N`");

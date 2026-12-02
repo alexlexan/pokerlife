@@ -4,6 +4,8 @@ import crypto from "crypto";
 import net from "net";
 import { promises as dns } from "dns";
 import OpenAI from "openai";
+import { imageSize } from "image-size";
+import { checkSize, type Role } from "./imageRules";
 
 export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 const EXT = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif", "image/avif": ".avif" } as const;
@@ -130,11 +132,12 @@ export function sniffType(b: Buffer): keyof typeof EXT | null {
 /**
  * Downloads one image file (the agent found its URL in Chrome) and stores it in S3. The type comes from the bytes, not
  * the header (CDNs send octet-stream, image/jpg, nothing); `referer` = the page the image was found on (hotlink guards).
+ * With `role`, an image too small / wrongly shaped for that slot is refused unless `allowSmall` (operator override).
  */
 export async function uploadFromUrl(
   url: string,
-  deps: { fetchImpl?: typeof fetch; lookup?: Lookup; upload: Upload; referer?: string },
-): Promise<{ url: string }> {
+  deps: { fetchImpl?: typeof fetch; lookup?: Lookup; upload: Upload; referer?: string; role?: Role; allowSmall?: boolean },
+): Promise<{ url: string; width: number; height: number }> {
   const res = await fetchPublic(url, deps.fetchImpl ?? fetch, deps.lookup ?? dnsLookup, deps.referer);
   if (!res.ok) throw new Error(`download failed: ${res.status}`);
   const buffer = await readLimited(res);
@@ -143,8 +146,19 @@ export async function uploadFromUrl(
     const declared = (res.headers.get("content-type") ?? "").split(";")[0].trim() || "unknown";
     throw new Error(`not a supported image (declared ${declared}); allowed: ${Object.keys(EXT).join(", ")}`);
   }
+  let dim: { width?: number; height?: number };
+  try {
+    dim = imageSize(buffer);
+  } catch {
+    dim = {};
+  }
+  if (!dim.width || !dim.height) throw new Error("cannot read image size");
+  if (deps.role && !deps.allowSmall) {
+    const problem = checkSize(deps.role, dim.width, dim.height);
+    if (problem) throw new Error(problem);
+  }
   const hash = crypto.createHash("sha1").update(buffer).digest("hex").slice(0, 16);
-  return { url: await deps.upload(buffer, `assets/library/${hash}${EXT[type]}`, type) };
+  return { url: await deps.upload(buffer, `assets/library/${hash}${EXT[type]}`, type), width: dim.width, height: dim.height };
 }
 
 /** Cover image without people (spec: never generate faces of real people). */

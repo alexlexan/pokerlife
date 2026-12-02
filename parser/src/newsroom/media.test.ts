@@ -5,20 +5,52 @@ import { uploadFromUrl, MAX_IMAGE_BYTES, isBlockedAddress, MAX_REDIRECTS } from 
 /** Public DNS answer for every host: tests must never hit the real resolver. */
 const lookup = vi.fn(async () => [{ address: "93.184.216.34", family: 4 }]);
 
+/** image/jpeg = SOI + a SOF0 segment (1600×900), so image-size can read it. */
 const MAGIC: Record<string, number[]> = {
-  "image/jpeg": [0xff, 0xd8, 0xff],
+  "image/jpeg": [0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x03, 0x84, 0x06, 0x40, 0x03, 0x01, 0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01],
   "image/png": [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
   "image/gif": [0x47, 0x49, 0x46, 0x38],
 };
 const bytes = (n: number, type: string) => {
-  const b = new Uint8Array(Math.max(n, 16));
+  const b = new Uint8Array(Math.max(n, 32));
   b.set(MAGIC[type] ?? [], 0);
   return b;
 };
 const img = (n: number, type = "image/jpeg", headers: Record<string, string> = {}) =>
   new Response(bytes(n, type), { status: 200, headers: { "content-type": type, ...headers } });
 
+/** A real PNG header (signature + IHDR) so image-size can read the pixel size. */
+const pngBytes = (w: number, h: number) => {
+  const b = Buffer.alloc(33);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b, 0);
+  b.writeUInt32BE(13, 8); b.write("IHDR", 12, "latin1"); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20);
+  return b;
+};
+const png = (w: number, h: number) => new Response(new Uint8Array(pngBytes(w, h)), { status: 200, headers: { "content-type": "image/png" } });
+
 describe("uploadFromUrl", () => {
+  it("returns the pixel size", async () => {
+    const out = await uploadFromUrl("https://s/a.png", { lookup, fetchImpl: vi.fn(async () => png(1600, 900)), upload: vi.fn(async () => "u") });
+    expect(out).toMatchObject({ width: 1600, height: 900 });
+  });
+
+  it("rejects an image too small for its role unless allowSmall", async () => {
+    const run = (allowSmall?: boolean) => uploadFromUrl("https://s/a.png", { lookup, fetchImpl: vi.fn(async () => png(940, 650)), upload: vi.fn(async () => "u"), role: "post", allowSmall });
+    await expect(run()).rejects.toThrow(/too small/);
+    await expect(run(true)).resolves.toMatchObject({ width: 940 });
+  });
+
+  it("does not check the size when no role is given", async () => {
+    await expect(uploadFromUrl("https://s/a.png", { lookup, fetchImpl: vi.fn(async () => png(120, 120)), upload: vi.fn(async () => "u") }))
+      .resolves.toMatchObject({ url: "u", width: 120, height: 120 });
+  });
+
+  it("rejects an image whose size cannot be read", async () => {
+    const noSof = new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), { headers: { "content-type": "image/jpeg" } });
+    await expect(uploadFromUrl("https://s/a.jpg", { lookup, fetchImpl: vi.fn(async () => noSof), upload: vi.fn(async () => "u") }))
+      .rejects.toThrow("cannot read image size");
+  });
+
   it("downloads an image and stores it under a content-hash key", async () => {
     const upload = vi.fn(async (_b: Buffer, key: string) => `https://cdn/${key}`);
     const out = await uploadFromUrl("https://site/a.jpg", { lookup, fetchImpl: vi.fn(async () => img(32)), upload });
@@ -94,7 +126,7 @@ describe("uploadFromUrl", () => {
 
 describe("uploadFromUrl content-type aliases", () => {
   it("accepts image/jpg as image/jpeg", async () => {
-    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]);
+    const jpeg = bytes(32, "image/jpeg");
     const fetchImpl = (async () => new Response(jpeg, { status: 200, headers: { "content-type": "image/jpg" } })) as unknown as typeof fetch;
     const upload = vi.fn(async (_b: Buffer, key: string, type: string) => `https://cdn/${key}|${type}`);
     const out = await uploadFromUrl("https://pokerdb.thehendonmob.com/pictures/x.jpg", { lookup, fetchImpl, upload });

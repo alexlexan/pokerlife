@@ -16,6 +16,7 @@ import { buildDigest, writeDigest, parseLessonsLog, lessonsLeft, readExtraFile }
 import { heartbeat } from "./heartbeat";
 import { PROGRESS_KEY, isProgressWrite, parseProgress, recordProgress, resetProgress, statusFromRun, startedSince, markDone } from "./progress";
 import { uploadFromUrl, generateImage } from "./media";
+import { roleOf } from "./imageRules";
 import { uploadBuffer } from "../lib/s3";
 import { STATUSES, FLOWS } from "./card";
 import { assertAgentCommand } from "./guard";
@@ -65,7 +66,7 @@ streams add --json '{url, kind:"TOURNAMENT"|"STREAMER"|"PLAYER", lang?, displayN
 streams update <slug> --json '{kind?, lang?, displayName?, avatarUrl?, playerSlug?, festivalSlug?, active?}'   (operator: parser/bin/nr-admin)
 streams remove <slug>   (operator: parser/bin/nr-admin; stops tracking, the row stays)
 media find [--player SLUG] [--festival SLUG] [--tag T] [--limit N]
-media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag T]
+media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag cover|portrait|avatar|post] [--kind photo|generated] [--allow-small]   (rejects images too small for the tag's role: post/cover ≥1200 wide landscape, portrait ≥500, avatar ≥200; --allow-small: operator override, parser/bin/nr-admin)
 media generate --prompt TEXT [--festival SLUG] [--tag T]
 media add --json '{url, sourceUrl?, credit?, kind?, playerSlug?, festivalSlug?, tags?}'
 recent [--hours N]
@@ -272,16 +273,20 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     }
     case "media upload": {
       const src = pos();
-      const { url } = await uploadFromUrl(src, {
+      const tags = typeof flags.tag === "string" ? [flags.tag] : [];
+      const { url, width, height } = await uploadFromUrl(src, {
         upload: uploadBuffer,
         referer: typeof flags["source-url"] === "string" ? flags["source-url"] : undefined,
+        role: roleOf(tags),
+        allowSmall: flags["allow-small"] === true,
       });
+      const kind = flags.kind === "generated" ? "GENERATED" : "PHOTO";
       return api().post("/agent/media", {
-        url, kind: "PHOTO", sourceUrl: (flags["source-url"] as string) ?? src,
+        url, kind, width, height, sourceUrl: (flags["source-url"] as string) ?? src,
         ...(typeof flags.credit === "string" ? { credit: flags.credit } : {}),
         ...(typeof flags.player === "string" ? { playerSlug: flags.player } : {}),
         ...(typeof flags.festival === "string" ? { festivalSlug: flags.festival } : {}),
-        ...(typeof flags.tag === "string" ? { tags: [flags.tag] } : {}),
+        ...(tags.length ? { tags } : {}),
       });
     }
     case "media generate": {

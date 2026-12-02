@@ -6,6 +6,10 @@ describe("assertAgentCommand", () => {
     "refuses operator command %s", (cmd) => {
       expect(() => assertAgentCommand(cmd, {})).toThrow(/operator command/);
     });
+  it("refuses media upload --allow-small (operator override of the size gate) but allows a plain upload", () => {
+    expect(() => assertAgentCommand("media upload", { "allow-small": true }, ["x"])).toThrow(/operator command/);
+    expect(() => assertAgentCommand("media upload", { tag: "portrait" }, ["x"])).not.toThrow();
+  });
   it("refuses cleanup --yes but allows a plain cleanup", () => {
     expect(() => assertAgentCommand("notion cleanup", { yes: true })).toThrow(/operator command/);
     expect(() => assertAgentCommand("notion cleanup", {})).not.toThrow();
