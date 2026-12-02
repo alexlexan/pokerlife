@@ -8,7 +8,7 @@ import { usePostStats } from "@/hooks/use-post-stats";
 import { isPendingSubscription } from "@/lib/engagement";
 import { useNow } from "@/hooks/use-now";
 import { useSubscriptions, useToggleSubscription } from "@/hooks/use-subscription";
-import { isVideoUrl, postSourceName, postHeadline, postSeoTitle, postText } from "@/lib/derive";
+import { postSourceName, postHeadline, postSeoTitle, postText } from "@/lib/derive";
 import { formatRelative } from "@/lib/format";
 
 /** Everything a feed card needs: source, texts, category, live counters, like/subscribe handlers. */
@@ -54,8 +54,6 @@ export function usePostActions(post: AnyPost) {
     /** Document title text: the headline, or «<author>: <start of the text>» for a post without one. */
     seoTitle: postSeoTitle(post, sourceName, locale),
     preview: post.mediaUrls[0] ?? null,
-    /** First still image of the post: the poster of a video preview, so the video itself loads only on play. */
-    poster: post.mediaUrls.find((u) => !isVideoUrl(u)),
     category: t(`categories.${post.category}` as "categories.EVENTS"),
     time: now === null ? "" : formatRelative(format, post.createdAt, now, t("justNow")),
     canSubscribe: Boolean(playerId || mediaId),

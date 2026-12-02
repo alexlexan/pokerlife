@@ -47,7 +47,7 @@ export async function PostPageView({ post, locale }: { post: Post; locale: Local
 
       {post.mediaUrls.length > 0 && (
         <div className="flex aspect-[4/3] max-h-[75vh] w-full items-center justify-center overflow-hidden bg-black">
-          <PostMedia urls={post.mediaUrls} alt={title || sourceName} fill />
+          <PostMedia urls={post.mediaUrls} poster={post.posterUrl} alt={title || sourceName} fill />
         </div>
       )}
 

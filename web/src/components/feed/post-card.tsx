@@ -1,6 +1,5 @@
 "use client";
 
-import { RemoteImage } from "@/components/ui/remote-image";
 import { Heart, BellPlus, BellOff, MessageCircle } from "lucide-react";
 import type { PostSummary } from "@/types/api";
 import { usePrefetchPost } from "@/hooks/use-post-detail";
@@ -8,7 +7,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { FitLines } from "@/components/ui/fit-lines";
 import { Tile } from "@/components/ui/tile";
 import { cn } from "@/lib/utils";
-import { isVideoUrl, usePostActions } from "./use-post-actions";
+import { usePostActions } from "./use-post-actions";
+import { CardMedia } from "./card-media";
 import { PostLink } from "./post-link";
 
 /**
@@ -31,19 +31,15 @@ export function PostCard({ post, onExpand, eager }: { post: PostSummary; onExpan
     >
       {a.preview && (
         <div className="relative aspect-[16/10] shrink-0 overflow-hidden bg-surface-2">
-          {isVideoUrl(a.preview) ? (
-            <video src={a.preview} poster={a.poster} muted playsInline preload={a.poster ? "none" : "metadata"} className="size-full object-cover" />
-          ) : (
-            <RemoteImage
-              src={a.preview}
-              alt={a.title || a.sourceName}
-              fill
-              sizes="(min-width: 1024px) 400px, 100vw"
-              loading={eager ? "eager" : undefined}
-              fetchPriority={eager ? "high" : undefined}
-              className="object-cover"
-            />
-          )}
+          <CardMedia
+            urls={post.mediaUrls}
+          poster={post.posterUrl}
+            author={{ name: a.sourceName, photoUrl: a.sourceAvatar }}
+            alt={a.title || a.sourceName}
+            sizes="(min-width: 1024px) 400px, 100vw"
+            box={16 / 10}
+            eager={eager}
+          />
           <span className="glass absolute left-3.5 top-3.5 rounded-full px-2.5 py-1 text-xs-plus font-semibold">
             {a.category}
           </span>

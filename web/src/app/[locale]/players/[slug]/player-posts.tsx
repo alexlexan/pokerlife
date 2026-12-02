@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
+import { useLocale } from "next-intl";
 import type { PlayerDetail, PlayerPost, PostSummary } from "@/types/api";
+import { localName } from "@/lib/derive";
 import { PostGridTile } from "@/components/players/post-grid-tile";
 import { useRememberPostList } from "@/components/feed/use-open-post";
 
@@ -16,11 +18,16 @@ function toPost(post: PlayerPost, player: PlayerRef): PostSummary {
 export function PlayerPosts({ posts, player }: { posts: PlayerPost[]; player: PlayerRef }) {
   const list = useMemo(() => posts.map((p) => toPost(p, player)), [posts, player]);
   const remember = useRememberPostList(`player:${player.slug}`, list);
+  const locale = useLocale();
+  const author = useMemo(
+    () => ({ name: localName(player, locale), photoUrl: player.photoUrl }),
+    [locale, player],
+  );
 
   return (
     <div className="-mx-4 grid grid-cols-3 gap-0.5 md:mx-0 md:gap-1.5">
       {posts.map((post) => (
-        <PostGridTile key={post.id} post={post} onOpen={() => remember()} />
+        <PostGridTile key={post.id} post={post} author={author} onOpen={() => remember()} />
       ))}
     </div>
   );

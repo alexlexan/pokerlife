@@ -8,7 +8,18 @@ import { ImageCarousel } from "./image-carousel";
  * Post media without hooks, so Server Components can render it: a single image/video fills the frame;
  * several images become a carousel (a client island). Same markup as `Media` in post-modal.tsx.
  */
-export function PostMedia({ urls, alt, fill }: { urls: string[]; alt: string; fill?: boolean }) {
+export function PostMedia({
+  urls,
+  poster,
+  alt,
+  fill,
+}: {
+  urls: string[];
+  /** Cover image of a video post (`posterUrl`): shown until play instead of a frame of the video. */
+  poster?: string | null;
+  alt: string;
+  fill?: boolean;
+}) {
   const first = urls[0];
   const images = urls.filter((u) => !isVideoUrl(u));
 
@@ -16,6 +27,7 @@ export function PostMedia({ urls, alt, fill }: { urls: string[]; alt: string; fi
     return (
       <video
         src={first}
+        poster={poster ?? undefined}
         controls
         playsInline
         preload="metadata"

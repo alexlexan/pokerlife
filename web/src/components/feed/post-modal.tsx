@@ -243,7 +243,7 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
         >
           {hasMedia && (
             <div className="flex min-h-0 items-center justify-center overflow-hidden bg-black">
-              <PostMedia urls={post.mediaUrls} alt={a.title || a.sourceName} fill />
+              <PostMedia urls={post.mediaUrls} poster={post.posterUrl} alt={a.title || a.sourceName} fill />
             </div>
           )}
           <div className={cn("flex min-h-0 flex-col", hasMedia && "border-l border-ink/9")}>
@@ -289,7 +289,7 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
         {header}
         {hasMedia && (
           <div className="flex aspect-[4/5] max-h-[70vh] w-full items-center justify-center overflow-hidden bg-black">
-            <PostMedia urls={post.mediaUrls} alt={a.title || a.sourceName} fill />
+            <PostMedia urls={post.mediaUrls} poster={post.posterUrl} alt={a.title || a.sourceName} fill />
           </div>
         )}
         {actions}

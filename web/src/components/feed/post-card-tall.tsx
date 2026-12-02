@@ -1,12 +1,12 @@
 "use client";
 
-import { RemoteImage } from "@/components/ui/remote-image";
 import { Heart, BellPlus, BellOff, MessageCircle } from "lucide-react";
 import type { PostSummary } from "@/types/api";
 import { usePrefetchPost } from "@/hooks/use-post-detail";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import { isVideoUrl, usePostActions } from "./use-post-actions";
+import { usePostActions } from "./use-post-actions";
+import { CardMedia } from "./card-media";
 import { PostLink } from "./post-link";
 
 /** Tall carousel card (the pre-redesign feed, D2 style): long text with fade, media at the bottom. */
@@ -71,11 +71,15 @@ export function PostCardTall({
 
       {a.preview && (
         <div className="relative mt-3.5 h-[180px] shrink-0 overflow-hidden rounded-[14px] bg-surface-2 md:h-[230px]">
-          {isVideoUrl(a.preview) ? (
-            <video src={a.preview} poster={a.poster} muted playsInline preload={a.poster ? "none" : "metadata"} className="size-full object-cover" />
-          ) : (
-            <RemoteImage src={a.preview} alt={a.title || a.sourceName} fill sizes="520px" loading={eager ? "eager" : undefined} fetchPriority={eager ? "high" : undefined} className="object-cover" />
-          )}
+          <CardMedia
+            urls={post.mediaUrls}
+          poster={post.posterUrl}
+            author={{ name: a.sourceName, photoUrl: a.sourceAvatar }}
+            alt={a.title || a.sourceName}
+            sizes="520px"
+            box={2}
+            eager={eager}
+          />
         </div>
       )}
 

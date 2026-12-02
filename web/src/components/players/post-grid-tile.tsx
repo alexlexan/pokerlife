@@ -1,6 +1,6 @@
 "use client";
 
-import { RemoteImage } from "@/components/ui/remote-image";
+import { CardMedia, type CardAuthor } from "@/components/feed/card-media";
 import { useLocale } from "next-intl";
 import { Copy, Heart, Play } from "lucide-react";
 import type { PlayerPost } from "@/types/api";
@@ -18,12 +18,11 @@ import { cn } from "@/lib/utils";
  * A real link to /posts/<slug> (crawlable, cmd/middle-click opens a tab); a plain click is a soft
  * navigation that the @modal slot intercepts, `onOpen` remembers the grid for the modal's prev/next.
  */
-export function PostGridTile({ post, onOpen }: { post: PlayerPost; onOpen: () => void }) {
+export function PostGridTile({ post, author, onOpen }: { post: PlayerPost; author: CardAuthor; onOpen: () => void }) {
   const media = post.mediaUrls[0];
   const locale = useLocale();
   const { title, excerpt } = postHeadline(post, locale);
   const video = media ? isVideoUrl(media) : false;
-  const poster = post.mediaUrls.find((u) => !isVideoUrl(u));
   const prefetch = usePrefetchPost();
   const { likeCount } = usePostStats(post);
 
@@ -42,17 +41,16 @@ export function PostGridTile({ post, onOpen }: { post: PlayerPost; onOpen: () =>
       className={cn(FOCUS_RING_INSET, "group relative block aspect-square cursor-pointer overflow-hidden bg-surface-2 md:rounded-md")}
     >
       {media ? (
-        video ? (
-          <video src={media} poster={poster} muted playsInline preload={poster ? "none" : "metadata"} className="size-full object-cover" />
-        ) : (
-          <RemoteImage
-            src={media}
-            alt={title || excerpt}
-            fill
-            sizes="(min-width: 768px) 320px, 33vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
-          />
-        )
+        <CardMedia
+          urls={post.mediaUrls}
+          poster={post.posterUrl}
+          author={author}
+          alt={title || excerpt}
+          sizes="(min-width: 768px) 320px, 33vw"
+          box={1}
+          playBadge={false}
+          imageClassName="transition-transform duration-300 group-hover:scale-[1.04]"
+        />
       ) : title ? (
         <span
           className="absolute inset-0 flex items-end p-3 text-left font-display text-xs font-bold leading-tight tracking-[-0.02em] text-white md:p-4 md:text-base"
