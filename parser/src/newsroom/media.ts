@@ -146,19 +146,21 @@ export async function uploadFromUrl(
     const declared = (res.headers.get("content-type") ?? "").split(";")[0].trim() || "unknown";
     throw new Error(`not a supported image (declared ${declared}); allowed: ${Object.keys(EXT).join(", ")}`);
   }
-  let dim: { width?: number; height?: number };
+  let dim: { width?: number; height?: number; orientation?: number };
   try {
     dim = imageSize(buffer);
-  } catch {
-    dim = {};
+  } catch (e: any) {
+    throw new Error(`cannot read image size of ${type}: ${e?.message ?? e}`);
   }
-  if (!dim.width || !dim.height) throw new Error("cannot read image size");
+  if (!dim.width || !dim.height) throw new Error(`cannot read image size of ${type}: no width/height`);
+  // EXIF orientation 5–8 (JPEG, AVIF irot) = turned 90°: browsers show it rotated, so the displayed size is swapped.
+  const [width, height] = dim.orientation && dim.orientation >= 5 ? [dim.height, dim.width] : [dim.width, dim.height];
   if (deps.role && !deps.allowSmall) {
-    const problem = checkSize(deps.role, dim.width, dim.height);
+    const problem = checkSize(deps.role, width, height);
     if (problem) throw new Error(problem);
   }
   const hash = crypto.createHash("sha1").update(buffer).digest("hex").slice(0, 16);
-  return { url: await deps.upload(buffer, `assets/library/${hash}${EXT[type]}`, type), width: dim.width, height: dim.height };
+  return { url: await deps.upload(buffer, `assets/library/${hash}${EXT[type]}`, type), width, height };
 }
 
 /** Cover image without people (spec: never generate faces of real people). */

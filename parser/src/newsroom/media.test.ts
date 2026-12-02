@@ -40,6 +40,19 @@ describe("uploadFromUrl", () => {
     await expect(run(true)).resolves.toMatchObject({ width: 940 });
   });
 
+  it("swaps the size of an EXIF-rotated JPEG (Orientation 6) and judges the displayed shape", async () => {
+    // stored 4032×3024 landscape, Orientation=6 → shown as 3024×4032 portrait
+    const tiff = [0x4d, 0x4d, 0x00, 0x2a, 0, 0, 0, 8, 0x00, 0x01, 0x01, 0x12, 0x00, 0x03, 0, 0, 0, 1, 0x00, 0x06, 0, 0, 0, 0, 0, 0];
+    const exif = [0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff];
+    const app1 = [0xff, 0xe1, 0, exif.length + 2, ...exif];
+    const sof = [0xff, 0xc0, 0x00, 0x11, 0x08, 3024 >> 8, 3024 & 255, 4032 >> 8, 4032 & 255, 0x03, 0x01, 0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01];
+    const rotated = () => new Response(new Uint8Array([0xff, 0xd8, ...app1, ...sof, ...new Array(16).fill(0)]), { headers: { "content-type": "image/jpeg" } });
+    await expect(uploadFromUrl("https://s/a.jpg", { lookup, fetchImpl: vi.fn(async () => rotated()), upload: vi.fn(async () => "u"), role: "post" }))
+      .rejects.toThrow(/3024×4032/);
+    await expect(uploadFromUrl("https://s/a.jpg", { lookup, fetchImpl: vi.fn(async () => rotated()), upload: vi.fn(async () => "u") }))
+      .resolves.toMatchObject({ width: 3024, height: 4032 });
+  });
+
   it("does not check the size when no role is given", async () => {
     await expect(uploadFromUrl("https://s/a.png", { lookup, fetchImpl: vi.fn(async () => png(120, 120)), upload: vi.fn(async () => "u") }))
       .resolves.toMatchObject({ url: "u", width: 120, height: 120 });
@@ -48,7 +61,7 @@ describe("uploadFromUrl", () => {
   it("rejects an image whose size cannot be read", async () => {
     const noSof = new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), { headers: { "content-type": "image/jpeg" } });
     await expect(uploadFromUrl("https://s/a.jpg", { lookup, fetchImpl: vi.fn(async () => noSof), upload: vi.fn(async () => "u") }))
-      .rejects.toThrow("cannot read image size");
+      .rejects.toThrow(/cannot read image size of image\/jpeg: .+/);
   });
 
   it("downloads an image and stores it under a content-hash key", async () => {

@@ -18,6 +18,10 @@ describe("checkSize", () => {
     expect(checkSize("cover", 968, 1200)).toMatch(/too small|shape/);
     expect(checkSize("cover", 1650, 340)).toMatch(/shape/);
   });
+  it("post/cover rejections say how to pick another role", () => {
+    expect(checkSize("post", 940, 650)).toContain("--tag portrait");
+    expect(checkSize("cover", 1650, 340)).toContain("--tag avatar");
+  });
   it("portrait: shorter side at least 500", () => {
     expect(checkSize("portrait", 600, 800)).toBeNull();
     expect(checkSize("portrait", 400, 321)).toMatch(/too small/);
