@@ -410,6 +410,12 @@ describe("media upload flags", () => {
     expect(post.body).not.toHaveProperty("kind"); // no --kind: the API's default on create, the row's kind on re-upload
   });
 
+  it("returns the library row with the measured width and height", async () => {
+    stubFetch(() => ({ status: 201, body: { id: "m1", url: "https://cdn/u.jpg" } }));
+    const out = await run(["media", "upload", "https://x.com/a.jpg", "--tag", "post"], { operator: false });
+    expect(out).toEqual({ id: "m1", url: "https://cdn/u.jpg", width: 1600, height: 900 });
+  });
+
   it("--allow-small as the last flag works too; with a junk value it is an error", async () => {
     stubFetch(() => ({ status: 201, body: {} }));
     await run(["media", "upload", "https://x.com/a.jpg", "--allow-small"], { operator: true });

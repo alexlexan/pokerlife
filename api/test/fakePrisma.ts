@@ -37,7 +37,7 @@ export function project(value: any, args: any): any {
 
 const PROJECTED = /^(find|create|update|upsert|delete)(?!Many$)|^findMany$/;
 
-/** `spec` keys: "post.findMany", "player.count", "$queryRaw" (gets the SQL text), … A call without a fixture throws. */
+/** `spec` keys: "post.findMany", "player.count", "$queryRaw" (gets the SQL text), "$executeRaw" (gets { sql, values }), … A call without a fixture throws. */
 export function fakePrisma(spec: FakeSpec): any {
   const call = (key: string, method: string, args: any) => {
     if (!(key in spec)) throw new Error(`fake prisma: no fixture for ${key}`);
@@ -51,6 +51,7 @@ export function fakePrisma(spec: FakeSpec): any {
       get(_t, model: string) {
         if (model === "then") return undefined;
         if (model === "$queryRaw") return (strings: TemplateStringsArray) => call("$queryRaw", "$queryRaw", strings.join("?"));
+        if (model === "$executeRaw") return (strings: TemplateStringsArray, ...values: unknown[]) => call("$executeRaw", "$executeRaw", { sql: strings.join("?"), values });
         if (model === "$transaction") return (fn: (tx: any) => unknown) => fn(db);
         return new Proxy({}, { get: (_m, method: string) => (args: any) => call(`${model}.${method}`, method, args) });
       },

@@ -135,6 +135,9 @@ export function parsePostEdit(body: Record<string, unknown>): { data: Record<str
     }
   }
   if (!Object.keys(data).length && !Object.keys(refs).length && !mediaUrls) return { error: "nothing to edit" };
+  if (mediaUrls && !(typeof data.imageCredit === "string" && data.imageCredit.trim())) {
+    return { error: "mediaUrls needs a non-empty imageCredit in the same edit (where the new image is from)" };
+  }
   if ("text" in data && !data.text?.trim()) return { error: "text cannot be empty" };
   if ("title" in data && data.title !== null && !data.title.trim()) return { error: "title cannot be empty (null = no headline, TG posts only)" };
   if (data.title === null) {

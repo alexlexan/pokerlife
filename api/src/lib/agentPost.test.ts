@@ -152,6 +152,13 @@ describe("parsePostEdit", () => {
     expect(parsePostEdit({ mediaUrls: ["https://evil.example.com/x.jpg"] })).toEqual({ error: expect.stringContaining("our media CDN") });
     expect(parsePostEdit({ mediaUrls: "x" })).toEqual({ error: expect.stringContaining("mediaUrls") });
   });
+
+  it("mediaUrls requires a non-empty imageCredit", () => {
+    const cdn = "https://life-ynoig.cdn.europe.novps.app/x.jpg";
+    expect(parsePostEdit({ mediaUrls: [cdn] })).toEqual({ error: expect.stringContaining("imageCredit") });
+    expect(parsePostEdit({ mediaUrls: [cdn], imageCredit: "  " })).toEqual({ error: expect.stringContaining("imageCredit") });
+    expect(parsePostEdit({ mediaUrls: [cdn], imageCredit: null })).toEqual({ error: expect.stringContaining("imageCredit") });
+  });
   it("needs at least one field and a non-empty title", () => {
     expect(parsePostEdit({})).toEqual({ error: expect.stringContaining("nothing to edit") });
     expect(parsePostEdit({ title: " " })).toEqual({ error: expect.stringContaining("title") });

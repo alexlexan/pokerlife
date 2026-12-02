@@ -325,13 +325,15 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
         role: roleOf(tags),
         allowSmall,
       });
-      return api().post("/agent/media", {
+      const saved = await api().post("/agent/media", {
         url, ...(kind ? { kind } : {}), width, height, sourceUrl: sourceUrl ?? src,
         ...(typeof flags.credit === "string" ? { credit: flags.credit } : {}),
         ...(typeof flags.player === "string" ? { playerSlug: flags.player } : {}),
         ...(typeof flags.festival === "string" ? { festivalSlug: flags.festival } : {}),
         ...(tags.length ? { tags } : {}),
       });
+      // agents report the size (photo-editor «size»): the library row may not echo it back
+      return { ...(saved && typeof saved === "object" ? saved : {}), width, height };
     }
     case "media generate": {
       const url = await generateImage(need(flags, "prompt"), { upload: uploadBuffer });

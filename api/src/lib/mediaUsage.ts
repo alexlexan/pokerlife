@@ -22,20 +22,17 @@ export function markMediaUsedLater(db: Pick<PrismaClient, "mediaAsset">, postId:
 
 /**
  * After an edit replaced a post's mediaUrls: the assets still/newly in the post get its id, the ones it dropped lose it.
+ * The removal is one atomic SQL array_remove (no read-modify-write race with a concurrent push of another post id).
  */
-export async function syncMediaUsage(db: Pick<PrismaClient, "mediaAsset">, postId: string, before: string[], after: string[]): Promise<void> {
+export async function syncMediaUsage(db: Pick<PrismaClient, "mediaAsset" | "$executeRaw">, postId: string, before: string[], after: string[]): Promise<void> {
   const dropped = before.filter((u) => !after.includes(u));
   if (dropped.length) {
-    const assets = await db.mediaAsset.findMany({ where: { url: { in: dropped } }, select: { id: true, usedInPostIds: true } });
-    for (const a of assets) {
-      if (!a.usedInPostIds.includes(postId)) continue;
-      await db.mediaAsset.update({ where: { id: a.id }, data: { usedInPostIds: a.usedInPostIds.filter((id) => id !== postId) } });
-    }
+    await db.$executeRaw`UPDATE "MediaAsset" SET "usedInPostIds" = array_remove("usedInPostIds", ${postId}) WHERE "url" = ANY(${dropped}::text[]) AND ${postId} = ANY("usedInPostIds")`;
   }
   await markMediaUsed(db, postId, after);
 }
 
 /** Fire-and-forget wrapper of syncMediaUsage for the edit route. */
-export function syncMediaUsageLater(db: Pick<PrismaClient, "mediaAsset">, postId: string, before: string[], after: string[]): void {
+export function syncMediaUsageLater(db: Pick<PrismaClient, "mediaAsset" | "$executeRaw">, postId: string, before: string[], after: string[]): void {
   syncMediaUsage(db, postId, before, after).catch((e) => console.warn("[media] usage", e));
 }

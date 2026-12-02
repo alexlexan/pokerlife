@@ -43,14 +43,24 @@ describe("markMediaUsedLater", () => {
 });
 
 describe("syncMediaUsage", () => {
-  it("removes the post id from dropped assets and adds it to the new ones", async () => {
-    const findMany = vi.fn(async (args: { where: { url: { in: string[] } } }) =>
-      args.where.url.in.includes("old") ? [{ id: "o", usedInPostIds: ["p0", "p1"] }] : [{ id: "n", usedInPostIds: [] }]);
+  it("removes the post id from dropped assets with one atomic array_remove and adds it to the new ones", async () => {
+    const findMany = vi.fn(async () => [{ id: "n", usedInPostIds: [] }]);
     const update = vi.fn(async () => ({}));
-    await syncMediaUsage({ mediaAsset: { findMany, update } } as never, "p1", ["old", "kept"], ["kept", "new"]);
-    expect(findMany.mock.calls[0][0].where.url.in).toEqual(["old"]);
-    expect(update).toHaveBeenCalledWith({ where: { id: "o" }, data: { usedInPostIds: ["p0"] } });
-    expect(findMany.mock.calls[1][0].where.url.in).toEqual(["kept", "new"]);
+    const executeRaw = vi.fn(async () => 1);
+    await syncMediaUsage({ mediaAsset: { findMany, update }, $executeRaw: executeRaw } as never, "p1", ["old", "kept"], ["kept", "new"]);
+    expect(executeRaw).toHaveBeenCalledTimes(1);
+    const [strings, ...values] = executeRaw.mock.calls[0] as unknown as [TemplateStringsArray, ...unknown[]];
+    expect(strings.join("?")).toMatch(/array_remove\("usedInPostIds", \?\)/);
+    expect(values).toEqual(["p1", ["old"], "p1"]);
+    expect(findMany).toHaveBeenCalledTimes(1);
+    expect((findMany.mock.calls[0] as unknown as [{ where: { url: { in: string[] } } }])[0].where.url.in).toEqual(["kept", "new"]);
     expect(update).toHaveBeenCalledWith({ where: { id: "n" }, data: { usedInPostIds: { push: "p1" } } });
+  });
+
+  it("nothing dropped: no raw SQL", async () => {
+    const executeRaw = vi.fn(async () => 0);
+    const db = { mediaAsset: { findMany: vi.fn(async () => []), update: vi.fn() }, $executeRaw: executeRaw };
+    await syncMediaUsage(db as never, "p1", ["a"], ["a", "b"]);
+    expect(executeRaw).not.toHaveBeenCalled();
   });
 });

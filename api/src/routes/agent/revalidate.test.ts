@@ -124,27 +124,36 @@ describe("library usage after /agent/posts writes (lib/mediaUsage.ts)", () => {
     let reads = 0;
     const update = vi.fn(() => ({}));
     const mediaUpdate = vi.fn(() => ({}));
-    const findMany = vi.fn((args: { where: { url: { in: string[] } } }) =>
-      args.where.url.in.includes(`${CDN}/old.jpg`) ? [{ id: "old", usedInPostIds: ["p1"] }] : [{ id: "new", usedInPostIds: [] }]);
+    const findMany = vi.fn(() => [{ id: "new", usedInPostIds: [] }]);
+    const executeRaw = vi.fn(() => 1);
     const r = await call({
       "post.findUnique": () => (++reads === 1 ? { ...row([]), mediaUrls: [`${CDN}/old.jpg`] } : row([])),
       "post.update": update,
       "mediaAsset.findMany": findMany,
       "mediaAsset.update": mediaUpdate,
+      "$executeRaw": executeRaw,
     }, "/agent/posts/big-win/edit", "PATCH", { mediaUrls: [`${CDN}/new.jpg`], imageCredit: "pokernews.com" });
     expect(r).toEqual({ status: 200, body: { slug: "big-win", ok: true } });
     expect(update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ mediaUrls: [`${CDN}/new.jpg`], imageCredit: "pokernews.com" }) }));
     expect(h.revalidateWeb).toHaveBeenCalledTimes(1);
     await vi.waitFor(() => expect(mediaUpdate).toHaveBeenCalledWith({ where: { id: "new" }, data: { usedInPostIds: { push: "p1" } } }));
-    expect(mediaUpdate).toHaveBeenCalledWith({ where: { id: "old" }, data: { usedInPostIds: [] } });
+    expect(executeRaw).toHaveBeenCalledWith({ sql: expect.stringContaining("array_remove"), values: ["p1", [`${CDN}/old.jpg`], "p1"] });
   });
 
   it("edit with mediaUrls on a TG post → 400, nothing written", async () => {
     const update = vi.fn(() => ({}));
     const r = await call({ "post.findUnique": { ...row([]), origin: "TG", mediaUrls: [] }, "post.update": update },
-      "/agent/posts/big-win/edit", "PATCH", { mediaUrls: [`${CDN}/new.jpg`] });
+      "/agent/posts/big-win/edit", "PATCH", { mediaUrls: [`${CDN}/new.jpg`], imageCredit: "pokernews.com" });
     expect(r.status).toBe(400);
     expect(JSON.stringify(r.body)).toMatch(/TG post/);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("edit with mediaUrls but no imageCredit → 400, nothing written", async () => {
+    const update = vi.fn(() => ({}));
+    const r = await call({ "post.findUnique": row([]), "post.update": update }, "/agent/posts/big-win/edit", "PATCH", { mediaUrls: [`${CDN}/new.jpg`] });
+    expect(r.status).toBe(400);
+    expect(JSON.stringify(r.body)).toMatch(/imageCredit/);
     expect(update).not.toHaveBeenCalled();
   });
 
