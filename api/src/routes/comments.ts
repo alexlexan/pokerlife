@@ -215,21 +215,42 @@ moderationRouter.post("/users/ban", asyncHandler(async (req, res) => {
   res.json({ ok: true, banned });
 }));
 
-// POST /moderation/players/:slug/account { email | null } — links a player to their site account («Автор» badge)
+// POST /moderation/players/:slug/account { email | null } — links a player to their site account («Автор» badge).
+// Atomic: an unknown email (404) or an account already linked to another player (409) changes nothing.
 moderationRouter.post("/players/:slug/account", asyncHandler(async (req, res) => {
-  const { email } = (req.body ?? {}) as { email?: string | null };
+  const { email } = (req.body ?? {}) as { email?: unknown };
+  if (email !== null && (typeof email !== "string" || !email.trim())) {
+    sendError(res, 400, "invalid_body", "email must be an email string, or null to unlink");
+    return;
+  }
   const player = await prisma.player.findUnique({ where: { slug: req.params.slug as string }, select: { id: true } });
   if (!player) {
     sendError(res, 404, "not_found", "Player not found");
     return;
   }
-  await prisma.user.updateMany({ where: { playerId: player.id }, data: { playerId: null } });
-  if (email) {
-    const linked = await prisma.user.updateMany({ where: { email }, data: { playerId: player.id } });
-    if (!linked.count) {
-      sendError(res, 404, "not_found", "User not found — the player must sign in once first");
-      return;
+  const outcome = await prisma.$transaction(async (tx) => {
+    const user = email
+      ? await tx.user.findUnique({ where: { email }, select: { id: true, playerId: true } })
+      : null;
+    if (email && !user) return "no_user" as const;
+    if (user?.playerId && user.playerId !== player.id) return "taken" as const;
+    // the player's other account (if any) loses the link; this one keeps or gets it
+    await tx.user.updateMany({
+      where: { playerId: player.id, ...(user ? { id: { not: user.id } } : {}) },
+      data: { playerId: null },
+    });
+    if (user && user.playerId !== player.id) {
+      await tx.user.update({ where: { id: user.id }, data: { playerId: player.id } });
     }
+    return "ok" as const;
+  });
+  if (outcome === "no_user") {
+    sendError(res, 404, "not_found", "User not found — the player must sign in once first");
+    return;
   }
-  res.json({ ok: true, linked: email ?? null });
+  if (outcome === "taken") {
+    sendError(res, 409, "conflict", "This account is linked to another player — unlink it there first");
+    return;
+  }
+  res.json({ ok: true, linked: email });
 }));
