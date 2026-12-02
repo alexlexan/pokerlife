@@ -11,7 +11,7 @@ import { loadConfig } from "./config";
 import { mergeSeen, filterUnseen } from "./seen";
 import { cleanTmp } from "./tmp";
 import { HM_REFRESH_KEY, HM_REFRESH_LIMIT, isHmRefresh, markRefreshed, parseRefreshed, refreshQueue } from "./refresh";
-import { setupNotion, cleanupNotion, planSchemaPatch } from "./admin";
+import { setupNotion, cleanupNotion, planSchemaPatch, setupFeedbackDb } from "./admin";
 import { buildDigest, writeDigest, parseLessonsLog, lessonsLeft, readExtraFile } from "./digest";
 import { heartbeat } from "./heartbeat";
 import { PROGRESS_KEY, isProgressWrite, parseProgress, recordProgress, resetProgress, statusFromRun, startedSince, markDone } from "./progress";
@@ -80,6 +80,7 @@ scout seen <key> --check URL1,URL2,… | --check-file /tmp/nr-NAME-urls.txt   (r
 scout seen <key>   (the whole list, up to 2000 URLs — prefer --check)
 scout mark <key> --urls URL1,URL2 | --urls-file /tmp/nr-NAME-urls.txt
 notion setup [--plan]   (operator: parser/bin/nr-admin; --plan: read-only, shows which properties setup would add/change)
+notion setup-feedback   (operator: parser/bin/nr-admin; creates the site feedback database «Обратная связь» under NOTION_DIGEST_PAGE_ID's page → {databaseId, env}; put the id into the api's NOTION_FEEDBACK_DB_ID)
 notion cleanup [--dry-run] [--yes]   (--yes: operator, parser/bin/nr-admin)
 notion digest [--extra-file /tmp/nr-*]   (also shows the last run and lessons added since the previous digest, then clears that log; the extra file is deleted once the digest is written)
 tmp clean   (removes the agents' /tmp/nr-*.json and /tmp/nr-*.txt files from earlier runs; stage 0 of /newsroom)
@@ -413,6 +414,11 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
         return { plan: true, changes: planSchemaPatch(db) };
       }
       return setupNotion(notionHttpFromEnv(), dbId);
+    }
+    case "notion setup-feedback": {
+      const pageId = process.env.NOTION_DIGEST_PAGE_ID;
+      if (!pageId) throw new Error("NOTION_DIGEST_PAGE_ID is not set");
+      return setupFeedbackDb(notionHttpFromEnv(), pageId);
     }
     case "notion cleanup":
       return cleanupNotion(repo(), {

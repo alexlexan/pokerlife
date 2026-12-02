@@ -85,6 +85,38 @@ export async function setupNotion(http: NotionHttp, dbId: string): Promise<{ cha
   return { changed: [...Object.keys(schema), ...(db.properties.Published ? ["Published"] : [])], migratedPublished };
 }
 
+/**
+ * The owner's feedback database (site «Сообщить о проблеме» + /partners requests), filled by the API
+ * (api/src/lib/notionFeedback.ts — keep the property names in sync).
+ */
+export const FEEDBACK_DB_TITLE = "Обратная связь";
+export const FEEDBACK_DB_PROPERTIES: Record<string, any> = {
+  Name: { title: {} },
+  "Тип": { select: { options: [
+    { name: "Баг", color: "red" }, { name: "Ошибка в данных", color: "orange" }, { name: "Идея", color: "blue" }, { name: "Партнёр", color: "green" },
+  ] } },
+  "Статус": { select: { options: [{ name: "Новое", color: "gray" }, { name: "В работе", color: "yellow" }, { name: "Готово", color: "green" }] } },
+  "Контакт": { rich_text: {} },
+  "Имя": { rich_text: {} },
+  "Компания": { rich_text: {} },
+  "Интерес": { rich_text: {} },
+  "Страница": { url: {} },
+  "Браузер": { rich_text: {} },
+  "Пользователь": { rich_text: {} },
+  "Скриншот": { url: {} },
+  "Создано": { date: {} },
+};
+
+/** Creates the feedback database under `parentPageId` (operator: `nr-admin notion setup-feedback`); returns its id. */
+export async function setupFeedbackDb(http: NotionHttp, parentPageId: string): Promise<{ databaseId: string; url: string | null; env: string }> {
+  const db = await http.request("POST", "/databases", {
+    parent: { type: "page_id", page_id: parentPageId },
+    title: [{ type: "text", text: { content: FEEDBACK_DB_TITLE } }],
+    properties: FEEDBACK_DB_PROPERTIES,
+  });
+  return { databaseId: db.id, url: db.url ?? null, env: `NOTION_FEEDBACK_DB_ID=${db.id}` };
+}
+
 const FINISHED: Status[] = ["published", "rejected"];
 /** Not taken into work: untouched for `stuckHours` → rejected (the news is stale by then). */
 const NOT_STARTED: Status[] = ["draft", "found"];

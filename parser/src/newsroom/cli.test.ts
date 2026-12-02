@@ -511,3 +511,23 @@ describe("nr-admin media backfill-dims", () => {
     await expect(run(["media", "backfill-dims"], { operator: false })).rejects.toThrow(/operator command/);
   });
 });
+
+describe("notion setup-feedback", () => {
+  it("creates the feedback database under the digest page with the API's property names (operator only)", async () => {
+    vi.stubEnv("NOTION_TOKEN", "t");
+    vi.stubEnv("NOTION_DIGEST_PAGE_ID", "digest-page");
+    const calls = stubFetch(() => ({ status: 200, body: { id: "fb-db-1", url: "https://notion.so/fb-db-1" } }));
+    await expect(run(["notion", "setup-feedback"], { operator: false })).rejects.toThrow(/operator command/);
+    const out = await run(["notion", "setup-feedback"], { operator: true });
+    expect(out).toMatchObject({ databaseId: "fb-db-1", env: "NOTION_FEEDBACK_DB_ID=fb-db-1" });
+    const c = calls.find((x) => x.url === "https://api.notion.com/v1/databases")!;
+    expect(c.method).toBe("POST");
+    const body = c.body as { parent: unknown; properties: Record<string, Record<string, unknown>> };
+    expect(body.parent).toEqual({ type: "page_id", page_id: "digest-page" });
+    expect(Object.keys(body.properties).sort()).toEqual(
+      ["Name", "Тип", "Статус", "Контакт", "Имя", "Компания", "Интерес", "Страница", "Браузер", "Пользователь", "Скриншот", "Создано"].sort(),
+    );
+    expect(Object.keys(body.properties["Страница"])).toEqual(["url"]);
+    expect(Object.keys(body.properties["Создано"])).toEqual(["date"]);
+  });
+});
