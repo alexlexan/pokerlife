@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { ChevronLeft, ChevronRight, Spade, Volume2, VolumeX, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format";
 import type { StoryGroup } from "@/lib/stories";
 import { cn } from "@/lib/utils";
@@ -222,15 +221,6 @@ export function StoryViewer({
             {fmt(progress.time)} / {fmt(progress.duration)}
           </div>
 
-          {group.player && (
-            <Link
-              href={`/players/${group.player.slug}`}
-              onClick={onClose}
-              className="flex h-11 w-full items-center justify-center rounded-full border border-white/30 bg-white/5 text-sm font-semibold transition-colors hover:bg-white/10"
-            >
-              {t("openProfile")}
-            </Link>
-          )}
         </div>
 
         <NavButton label={t("next")} onClick={next}>
