@@ -35,5 +35,6 @@
 - Сравнения и кратности — английскими конструкциями: down from / up from, N times his buy-in; не «against» и не «turned into N times as much». «600 entries against 691» → «600 entries, down from 691»
 - Покерный жаргон EN: trip fives (не three fives), runner-runner flush, X bubbled (не «was the bubble»), called off his stack. «Isaac Haxton was the bubble.» → «Isaac Haxton bubbled.»
 - Коэффициенты букмекеров: bookmakers had him at X to win, а не «bets were being taken at odds of». «bets on him to win were being taken at odds of 21.1» → «bookmakers had him at 21.1 to win»
+- Русский сленг (стак, медийка, итмнул) переводи значением, а не транслитом: стак в доте = team. «I've signed a Dota 2 stack» → «I've signed a Dota 2 team»
 
 ## Заголовки TG-постов
