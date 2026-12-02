@@ -68,7 +68,7 @@ streams remove <slug>   (operator: parser/bin/nr-admin; stops tracking, the row 
 media find [--player SLUG] [--festival SLUG] [--tag T] [--kind photo|generated] [--min-width PX] [--unused] [--since YYYY-MM-DD] [--url URL] [--limit N]   (ranked: unused first, then larger width, then newer; each item has usedCount, width, height)
 media patch <id> --json '{width?, height?, tags?, credit?, sourceUrl?, playerSlug?, festivalSlug?}'   (fix a library row: size, tags (replace), credit, source, player/festival link)
 media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag cover|portrait|avatar|post] [--kind photo|generated] [--allow-small]   (rejects images too small for the tag's role: post/cover ≥750 wide, landscape 1.2–2.4, portrait ≥500, avatar ≥200; --allow-small: operator override, parser/bin/nr-admin; the same url uploaded again updates its library row and merges tags → existed:true)
-media generate --prompt TEXT [--festival SLUG] [--tag T]
+media generate --prompt TEXT [--festival SLUG] [--tag T]   (operator: parser/bin/nr-admin; legacy OpenAI generation — agents generate only in Doop, newsroom/guides/photos.md)
 media add --json '{url, sourceUrl?, credit?, kind?, playerSlug?, festivalSlug?, tags?}'
 media backfill-dims [--limit N]   (operator: parser/bin/nr-admin; library rows without width get width/height read from the file on our CDN → {checked, updated, failed:[{id,url,error}]})
 recent [--hours N]
