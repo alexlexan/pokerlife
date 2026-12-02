@@ -67,11 +67,13 @@ export async function uploadMedia(
   );
 }
 
-function extToContentType(ext: string): string {
+export function extToContentType(ext: string): string {
   switch (ext) {
     case ".jpg": return "image/jpeg";
     case ".png": return "image/png";
     case ".gif": return "image/gif";
+    case ".webp": return "image/webp";
+    case ".avif": return "image/avif";
     case ".mp4": return "video/mp4";
     case ".ogg": return "audio/ogg";
     default:     return "application/octet-stream";
