@@ -120,6 +120,11 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       status = next.status;
       props.status = next.status;
       props.attempts = next.attempts;
+      // the only place a status changes: stamp it and start counting claims afresh (stuck detection, admin.ts)
+      if (next.status !== current.status) {
+        props.statusChangedAt = now().toISOString();
+        props.claims = 0;
+      }
       if (next.reason) {
         props.reviewReason = next.reason;
         reason = `${note} → ${next.reason}`;
@@ -177,7 +182,7 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       const children = SECTION_ORDER.flatMap((k) => [headingBlock(k), ...renderSection(k as SectionKey, body)]);
       const page = await http.request("POST", "/pages", {
         parent: { database_id: dbId },
-        properties: cardPropsPatch({ attempts: 0, ...props }),
+        properties: cardPropsPatch({ attempts: 0, ...props, statusChangedAt: now().toISOString(), claims: 0 }),
         children: children.slice(0, 100),
       });
       if (children.length > 100) await append(page.id, children.slice(100));
@@ -200,7 +205,8 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       // any fresh lock blocks, even one with the same name: parallel workers must use unique --agent names
       if (isLocked(current)) throw new Error(`locked by ${current.lockedBy}`);
       await http.request("PATCH", `/pages/${id}`, {
-        properties: cardPropsPatch({ lockedBy: agent, lockedAt: now().toISOString() }),
+        // Claims: how often the card was taken without its status moving (cleanup sends loops to review)
+        properties: cardPropsPatch({ lockedBy: agent, lockedAt: now().toISOString(), claims: current.claims + 1 }),
       });
       const after = await getCard(id);
       if (after.lockedBy !== agent) throw new Error(`lost the lock to ${after.lockedBy}`);

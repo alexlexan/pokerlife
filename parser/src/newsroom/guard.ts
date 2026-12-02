@@ -1,5 +1,5 @@
 // parser/src/newsroom/guard.ts — commands only the operator (owner/Claude in chat) may run.
-// Agents use `npm run -s newsroom`; these live behind `npm run -s nr-admin`, which is not in the agents' allow-list.
+// Agents use `parser/bin/nr`; these live behind `parser/bin/nr-admin`, which is not in the agents' allow-list.
 export const OPERATOR_COMMANDS = [
   "posts hide", "posts update", "players merge", "players results-clear",
   "channels add", "channels remove", "media-sources update", "notion setup",
@@ -7,20 +7,20 @@ export const OPERATOR_COMMANDS = [
 ] as const;
 
 /** State keys that feed the owner's digest: agents must not forge them. */
-export const PROTECTED_STATE_KEYS = ["newsroom:lessons-log", "newsroom:last-run"];
+export const PROTECTED_STATE_KEYS = ["newsroom:lessons-log", "newsroom:last-run", "newsroom:run-progress"];
 
 export function assertAgentCommand(cmd: string, flags: Record<string, string | true>, positional: string[] = []): void {
   const op = (OPERATOR_COMMANDS as readonly string[]).includes(cmd)
     || (cmd === "notion cleanup" && flags.yes === true)
     || (cmd === "tg position" && flags.set !== undefined);
-  if (op) throw new Error(`"${cmd}" is an operator command: the owner runs it via \`npm run -s nr-admin -- ${cmd} …\``);
+  if (op) throw new Error(`"${cmd}" is an operator command: the owner runs it via \`parser/bin/nr-admin ${cmd} …\``);
   if (cmd === "state set" && (positional[0] ?? "").startsWith("tg:")) {
-    throw new Error("tg:* reading positions are set only by the operator: `nr-admin -- tg position <channel> --set N`");
+    throw new Error("tg:* reading positions are set only by the operator: `parser/bin/nr-admin tg position <channel> --set N`");
   }
   if (cmd === "state set" && (positional[0] ?? "").startsWith("scout:")) {
     throw new Error("scout:* keys are written only by `scout mark`");
   }
   if (cmd === "state set" && PROTECTED_STATE_KEYS.includes(positional[0] ?? "")) {
-    throw new Error(`${positional[0]} is written only by its own command (lessons add / heartbeat)`);
+    throw new Error(`${positional[0]} is written only by its own command (lessons add / heartbeat / the CLI's own write counter)`);
   }
 }

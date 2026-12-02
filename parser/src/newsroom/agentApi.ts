@@ -1,3 +1,5 @@
+import { sliceSafe } from "./text";
+
 /** Non-2xx from the API. `message` is the API's human text (`{ error, message }`), `code` its stable `error` code. */
 export class ApiError extends Error {
   constructor(public status: number, message: string, public code: string | null = null) {
@@ -13,14 +15,33 @@ export interface AgentApi {
   del<T = unknown>(path: string): Promise<T>;
 }
 
-export function createAgentApi(opts: { baseUrl: string; secret: string; fetchImpl?: typeof fetch }): AgentApi {
+/** Who makes the writes and why (`--agent` / `--note`): the API logs them on every agent write (requestLog.ts). */
+export interface AgentAudit { agent?: string; note?: string }
+
+/** The API keeps at most this many characters of a header text (requestLog.ts MAX_HEADER_TEXT). */
+const AUDIT_TEXT_MAX = 120;
+
+/** Header values must be ASCII (fetch rejects others): URI-encoded; the text is capped before encoding. */
+function auditHeaders(audit: AgentAudit | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  const put = (name: string, v: string | undefined) => {
+    const clean = (v ?? "").replace(/\s+/g, " ").trim();
+    if (clean) out[name] = encodeURIComponent(sliceSafe(clean, AUDIT_TEXT_MAX));
+  };
+  put("x-agent-name", audit?.agent);
+  put("x-agent-note", audit?.note);
+  return out;
+}
+
+export function createAgentApi(opts: { baseUrl: string; secret: string; fetchImpl?: typeof fetch; audit?: AgentAudit }): AgentApi {
   if (!opts.secret) throw new Error("AGENT_SECRET is not set");
   const f = opts.fetchImpl ?? fetch;
+  const audit = auditHeaders(opts.audit);
 
   async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
     const res = await f(`${opts.baseUrl}${path}`, {
       method,
-      headers: { "content-type": "application/json", "x-agent-secret": opts.secret },
+      headers: { "content-type": "application/json", "x-agent-secret": opts.secret, ...(method === "GET" ? {} : audit) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     const text = await res.text();
@@ -57,6 +78,6 @@ export function agentSecretFromEnv(env: Record<string, string | undefined> = pro
 }
 
 /** From env, for the CLI. The secret is never printed. */
-export function agentApiFromEnv(): AgentApi {
-  return createAgentApi({ baseUrl: process.env.API_URL ?? "http://localhost:4000", secret: agentSecretFromEnv() });
+export function agentApiFromEnv(audit?: AgentAudit): AgentApi {
+  return createAgentApi({ baseUrl: process.env.API_URL ?? "http://localhost:4000", secret: agentSecretFromEnv(), audit });
 }

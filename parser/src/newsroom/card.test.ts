@@ -27,6 +27,8 @@ const page = {
     MediaSourceSlug: { type: "rich_text", rich_text: [] },
     MediaUrls: { type: "rich_text", rich_text: [{ plain_text: '["https://s3/a.jpg"]' }] },
     TgDate: { type: "date", date: null },
+    StatusChangedAt: { type: "date", date: { start: "2026-11-30T09:00:00.000Z" } },
+    Claims: { type: "number", number: 2 },
   },
 };
 
@@ -50,6 +52,8 @@ describe("cardFromPage", () => {
       lockedBy: "writer",
       lockedAt: "2026-11-30T10:30:00.000Z",
       attempts: 0,
+      statusChangedAt: "2026-11-30T09:00:00.000Z",
+      claims: 2,
       unknownStatus: null,
       tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: ["https://s3/a.jpg"], date: null },
       createdAt: "2026-11-30T10:00:00.000Z",
@@ -103,6 +107,21 @@ describe("cardPropsPatch", () => {
       [P.players]: { multi_select: [{ name: "a" }, { name: "b" }] },
       [P.priority]: { number: 5 },
       [P.reviewReason]: { rich_text: [] },
+    });
+  });
+});
+
+describe("StatusChangedAt / Claims", () => {
+  it("default to null / 0 on a board without them", () => {
+    const { StatusChangedAt: _a, Claims: _b, ...rest } = page.properties;
+    const c = cardFromPage({ ...page, properties: rest });
+    expect(c.statusChangedAt).toBeNull();
+    expect(c.claims).toBe(0);
+  });
+  it("are written by cardPropsPatch", () => {
+    expect(cardPropsPatch({ statusChangedAt: "2026-12-01T00:00:00.000Z", claims: 3 })).toEqual({
+      [P.statusChangedAt]: { date: { start: "2026-12-01T00:00:00.000Z" } },
+      [P.claims]: { number: 3 },
     });
   });
 });

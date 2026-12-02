@@ -55,6 +55,42 @@ describe("createAgentApi", () => {
   });
 });
 
+describe("createAgentApi audit headers", () => {
+  const headersOf = (f: ReturnType<typeof fakeFetch>, i = 0) => (f.mock.calls[i] as unknown as [string, RequestInit])[1].headers as Record<string, string>;
+
+  it("sends x-agent-name / x-agent-note on every write, URI-encoded (ASCII-safe)", async () => {
+    const fetchImpl = fakeFetch(200, {});
+    const api = createAgentApi({ baseUrl: "http://api", secret: "s", fetchImpl, audit: { agent: "writer-1", note: "правка: стиль & термины" } });
+    await api.post("/a", {});
+    await api.put("/a", {});
+    await api.patch("/a", {});
+    await api.del("/a");
+    for (let i = 0; i < 4; i++) {
+      const h = headersOf(fetchImpl, i);
+      expect(h["x-agent-name"]).toBe("writer-1");
+      expect(decodeURIComponent(h["x-agent-note"])).toBe("правка: стиль & термины");
+      expect(h["x-agent-note"]).toMatch(/^[\x20-\x7e]+$/);
+    }
+  });
+
+  it("does not send them on GET", async () => {
+    const fetchImpl = fakeFetch(200, {});
+    const api = createAgentApi({ baseUrl: "http://api", secret: "s", fetchImpl, audit: { agent: "writer-1", note: "n" } });
+    await api.get("/a");
+    expect(headersOf(fetchImpl)).not.toHaveProperty("x-agent-name");
+    expect(headersOf(fetchImpl)).not.toHaveProperty("x-agent-note");
+  });
+
+  it("omits absent fields and caps the note at 120 characters before encoding", async () => {
+    const fetchImpl = fakeFetch(200, {});
+    const api = createAgentApi({ baseUrl: "http://api", secret: "s", fetchImpl, audit: { note: "я".repeat(500) } });
+    await api.post("/a", {});
+    const h = headersOf(fetchImpl);
+    expect(h).not.toHaveProperty("x-agent-name");
+    expect(decodeURIComponent(h["x-agent-note"])).toBe("я".repeat(120));
+  });
+});
+
 describe("agentSecretFromEnv", () => {
   it("uses AGENT_SECRET by default", () => {
     expect(agentSecretFromEnv({ AGENT_SECRET: "full", AGENT_EDIT_SECRET: "edit" })).toBe("full");

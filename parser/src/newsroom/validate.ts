@@ -14,6 +14,8 @@ const FORBIDDEN_HINT: Record<string, string> = {
   lockedBy: "is managed by `cards claim`",
   lockedAt: "is managed by `cards claim`",
   postSlug: "is set only by `cards publish`",
+  statusChangedAt: "is set when the status changes",
+  claims: "is counted by `cards claim`",
   flow: "cannot be changed after creation",
 };
 

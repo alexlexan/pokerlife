@@ -20,6 +20,13 @@ describe("assertAgentCommand", () => {
   it("refuses forging the digest's state keys", () => {
     expect(() => assertAgentCommand("state set", {}, ["newsroom:lessons-log"])).toThrow(/lessons add/);
     expect(() => assertAgentCommand("state set", {}, ["newsroom:last-run"])).toThrow();
+    expect(() => assertAgentCommand("state set", {}, ["newsroom:run-progress"])).toThrow(/write counter/);
+  });
+  it("names the nr-admin wrapper in the operator hint", () => {
+    expect(() => assertAgentCommand("posts hide", {})).toThrow("parser/bin/nr-admin posts hide");
+  });
+  it("still lets data-desk write hook:<player>:<event> keys", () => {
+    expect(() => assertAgentCommand("state set", {}, ["hook:ivey:12345"])).not.toThrow();
   });
   it("refuses setting the TG reading position but allows reading it", () => {
     expect(() => assertAgentCommand("tg position", { set: "123" }, ["somechannel"])).toThrow(/operator command/);

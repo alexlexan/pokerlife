@@ -16,6 +16,7 @@ export const P = {
   reviewReason: "ReviewReason", postSlug: "PostSlug", lockedBy: "LockedBy", lockedAt: "LockedAt",
   attempts: "Attempts", tgMessageId: "TgMessageId", tgChannelId: "TgChannelId", playerSlug: "PlayerSlug",
   mediaSourceSlug: "MediaSourceSlug", mediaUrls: "MediaUrls", tgDate: "TgDate",
+  statusChangedAt: "StatusChangedAt", claims: "Claims",
 } as const;
 
 export interface Card {
@@ -37,6 +38,10 @@ export interface Card {
   lockedBy: string | null;
   lockedAt: string | null;
   attempts: number;
+  /** When the status last changed (set by the CLI's single write path; claims never touch it). Null on cards older than the property. */
+  statusChangedAt: string | null;
+  /** `cards claim` count since the last status change: a card taken again and again without progress is looping. */
+  claims: number;
   /** Raw Notion status that is not in STATUSES (card is treated as "review"); null normally. */
   unknownStatus: string | null;
   tg: { messageId: string | null; channelId: string | null; playerSlug: string | null; mediaSourceSlug: string | null; mediaUrls: string[]; date: string | null };
@@ -46,7 +51,8 @@ export interface Card {
 
 export type CardProps = Partial<Pick<Card,
   "title" | "titleEn" | "status" | "flow" | "category" | "players" | "festival" | "priority" |
-  "source" | "image" | "reviewReason" | "postSlug" | "lockedBy" | "lockedAt" | "attempts" | "mainPlayer">>;
+  "source" | "image" | "reviewReason" | "postSlug" | "lockedBy" | "lockedAt" | "attempts" | "mainPlayer" |
+  "statusChangedAt" | "claims">>;
 
 const plain = (arr: any[] | undefined) => (arr ?? []).map((t) => t.plain_text ?? t.text?.content ?? "").join("");
 const textOrNull = (p: any) => {
@@ -84,6 +90,8 @@ export function cardFromPage(page: any): Card {
     lockedBy: textOrNull(props[P.lockedBy]),
     lockedAt: props[P.lockedAt]?.date?.start ?? null,
     attempts: props[P.attempts]?.number ?? 0,
+    statusChangedAt: props[P.statusChangedAt]?.date?.start ?? null,
+    claims: props[P.claims]?.number ?? 0,
     unknownStatus: known ? null : (rawStatus as string),
     tg: {
       messageId: tgMessageId,
@@ -118,6 +126,8 @@ export function cardPropsPatch(patch: CardProps): Record<string, unknown> {
   if (patch.lockedBy !== undefined) out[P.lockedBy] = rt(patch.lockedBy);
   if (patch.lockedAt !== undefined) out[P.lockedAt] = { date: patch.lockedAt ? { start: patch.lockedAt } : null };
   if (patch.attempts !== undefined) out[P.attempts] = { number: patch.attempts };
+  if (patch.statusChangedAt !== undefined) out[P.statusChangedAt] = { date: patch.statusChangedAt ? { start: patch.statusChangedAt } : null };
+  if (patch.claims !== undefined) out[P.claims] = { number: patch.claims };
   return out;
 }
 

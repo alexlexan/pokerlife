@@ -303,4 +303,54 @@ describe("cards repo", () => {
     expect(c.source).toBe("https://site.com/c");
     expect(c.existed).toBeUndefined();
   });
+
+  describe("StatusChangedAt / Claims", () => {
+    function clock() {
+      let t = Date.parse("2026-11-30T12:00:00.000Z");
+      return { now: () => new Date(t), advance: (h: number) => { t += h * 3600_000; } };
+    }
+
+    it("create stamps StatusChangedAt and zero Claims", async () => {
+      const { http, pages } = fakeNotion();
+      const repo = createCardsRepo({ http, dbId: "db", now });
+      const c = await repo.create({ title: "A", flow: "web", status: "found" }, "scout", "x");
+      expect(pages.get(c.id).properties.StatusChangedAt.date.start).toBe("2026-11-30T12:00:00.000Z");
+      expect(c.statusChangedAt).toBe("2026-11-30T12:00:00.000Z");
+      expect(c.claims).toBe(0);
+    });
+
+    it("claim counts up Claims and never touches StatusChangedAt", async () => {
+      const { http } = fakeNotion();
+      const t = clock();
+      const repo = createCardsRepo({ http, dbId: "db", now: t.now });
+      const { id } = await repo.create({ title: "A", flow: "web", status: "found" }, "scout", "x");
+      for (let i = 1; i <= 3; i++) {
+        t.advance(3); // past the lock TTL
+        const c = await repo.claim(id, `writer-${i}`);
+        expect(c.claims).toBe(i);
+        expect(c.statusChangedAt).toBe("2026-11-30T12:00:00.000Z");
+      }
+    });
+
+    it("an update without a status change keeps both; a status change stamps the time and resets Claims", async () => {
+      const { http } = fakeNotion();
+      const t = clock();
+      const repo = createCardsRepo({ http, dbId: "db", now: t.now });
+      const { id } = await repo.create({ title: "A", flow: "web", status: "found" }, "scout", "x");
+      t.advance(1);
+      await repo.update(id, { status: "assigned" }, "editor", "назначено");
+      await repo.claim(id, "writer");
+      t.advance(1);
+      let c = await repo.update(id, { ru: "черновик" }, "writer", "пишу");
+      expect(c.claims).toBe(1);
+      expect(c.statusChangedAt).toBe("2026-11-30T13:00:00.000Z");
+      c = await repo.update(id, { status: "assigned" }, "writer", "тот же статус");
+      expect(c.claims).toBe(1);
+      expect(c.statusChangedAt).toBe("2026-11-30T13:00:00.000Z");
+      t.advance(1);
+      c = await repo.update(id, { status: "written", ru: "текст" }, "writer", "написано");
+      expect(c.claims).toBe(0);
+      expect(c.statusChangedAt).toBe("2026-11-30T15:00:00.000Z");
+    });
+  });
 });

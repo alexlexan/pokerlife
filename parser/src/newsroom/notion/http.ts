@@ -64,6 +64,27 @@ export function createNotionHttp(opts: {
   };
 }
 
+/** Transient Notion failure: network (status 0), 409 conflict or 5xx. */
+export const isTransientNotionError = (e: unknown) =>
+  e instanceof NotionError && (e.status === 0 || e.status === 409 || e.status >= 500);
+
+/**
+ * Re-runs `fn` on a transient Notion error (same backoff as `request`). For multi-call writes that `request` itself
+ * will not retry (appends): the caller accepts that a retry may repeat a part that already went through.
+ */
+export async function retryTransient<T>(fn: () => Promise<T>, opts: { tries?: number; sleep?: (ms: number) => Promise<void> } = {}): Promise<T> {
+  const tries = opts.tries ?? 3;
+  const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (!isTransientNotionError(e) || attempt + 1 >= tries) throw e;
+      await sleep(1000 * 2 ** attempt);
+    }
+  }
+}
+
 export function notionHttpFromEnv(): NotionHttp {
   const token = process.env.NOTION_TOKEN;
   if (!token) throw new Error("NOTION_TOKEN is not set");

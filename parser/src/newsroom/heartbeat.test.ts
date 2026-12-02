@@ -62,6 +62,12 @@ describe("heartbeat", () => {
     expect(b.pings).toEqual([]);
   });
 
+  it("fail:nowork (from --from-run) pings /fail", async () => {
+    const { d, pings } = deps();
+    expect(await heartbeat("fail:nowork", d)).toMatchObject({ status: "fail:nowork", pinged: true });
+    expect(pings[0].url).toBe("https://hc-ping.com/u/fail");
+  });
+
   it("refuses unknown statuses", async () => {
     await expect(heartbeat("done", deps().d)).rejects.toThrow(/status/);
   });

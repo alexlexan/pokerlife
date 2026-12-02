@@ -24,6 +24,8 @@ describe("planSchemaPatch", () => {
     ]);
     expect(patch.Players).toEqual({ multi_select: { options: [] } });
     expect(patch.LockedAt).toEqual({ date: {} });
+    expect(patch.StatusChangedAt).toEqual({ date: {} });
+    expect(patch.Claims).toEqual({ number: {} });
     expect(patch.TgMessageId).toBeUndefined();
   });
 
@@ -39,7 +41,8 @@ describe("planSchemaPatch", () => {
 
 const card = (over: Partial<Card>): Card => ({
   id: "x", title: "t", titleEn: null, status: "published", flow: "web", category: null, players: [], festival: null,
-  priority: null, source: null, image: null, reviewReason: null, postSlug: null, lockedBy: null, lockedAt: null, attempts: 0, unknownStatus: null,
+  priority: null, source: null, image: null, reviewReason: null, postSlug: null, lockedBy: null, lockedAt: null, attempts: 0,
+  statusChangedAt: null, claims: 0, unknownStatus: null,
   tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: [], date: null },
   createdAt: "2026-11-01T00:00:00.000Z", lastEditedAt: "2026-11-01T00:00:00.000Z", ...over,
 });
@@ -54,7 +57,7 @@ describe("selectForCleanup", () => {
       card({ id: "fresh-pub", lastEditedAt: "2026-11-28T00:00:00.000Z" }),
       card({ id: "old-review", status: "review", lastEditedAt: "2026-11-20T00:00:00.000Z" }),
       card({ id: "new-review", status: "review", lastEditedAt: "2026-11-27T00:00:00.000Z" }),
-      card({ id: "stuck-found", status: "found", lastEditedAt: "2026-11-01T00:00:00.000Z" }),
+      card({ id: "stuck-found", status: "found", statusChangedAt: "2026-11-01T00:00:00.000Z" }),
     ], now, opts);
     expect(r.timeoutReview).toEqual(["old-review"]);
     expect(r.archive).toEqual(["old-pub"]);
@@ -77,17 +80,44 @@ describe("selectForCleanup (archive only finished work)", () => {
     expect(selectForCleanup([card({ id: "r", status: "rejected", lastEditedAt: old })], now, opts).archive).toEqual(["r"]);
   });
   it("in-progress card untouched for 48h+ is stuck", () => {
-    const r = selectForCleanup([card({ id: "a", status: "assigned", lastEditedAt: twoDays }), card({ id: "f", status: "found", lastEditedAt: "2026-12-09T12:00:00.000Z" })], now, opts);
+    const r = selectForCleanup([card({ id: "a", status: "assigned", statusChangedAt: twoDays }), card({ id: "f", status: "found", statusChangedAt: "2026-12-09T12:00:00.000Z" })], now, opts);
     expect(r.stuck).toEqual(["a"]);
     expect(r.expired).toEqual([]);
   });
   it("found/draft untouched for 48h+ expire; assigned…translated get stuck", () => {
     const r = selectForCleanup(
-      (["found", "draft", "assigned", "written", "illustrated", "approved", "translated"] as const).map((status) => card({ id: status, status, lastEditedAt: twoDays })),
+      (["found", "draft", "assigned", "written", "illustrated", "approved", "translated"] as const).map((status) => card({ id: status, status, statusChangedAt: twoDays })),
       now, opts,
     );
     expect(r.expired).toEqual(["found", "draft"]);
     expect(r.stuck).toEqual(["assigned", "written", "illustrated", "approved", "translated"]);
+  });
+  it("counts from StatusChangedAt, not lastEditedAt: a claim does not make a card look alive", () => {
+    const r = selectForCleanup([
+      card({ id: "w", status: "written", statusChangedAt: old, lastEditedAt: "2026-12-09T23:00:00.000Z" }),
+      card({ id: "f", status: "found", statusChangedAt: old, lastEditedAt: "2026-12-09T23:00:00.000Z" }),
+    ], now, opts);
+    expect(r.stuck).toEqual(["w"]);
+    expect(r.expired).toEqual(["f"]);
+  });
+  it("falls back to createdAt when StatusChangedAt is missing", () => {
+    const r = selectForCleanup([
+      card({ id: "old", status: "written", createdAt: old, lastEditedAt: "2026-12-09T23:00:00.000Z" }),
+      card({ id: "new", status: "written", createdAt: "2026-12-09T00:00:00.000Z" }),
+    ], now, opts);
+    expect(r.stuck).toEqual(["old"]);
+  });
+  it("a card claimed 3+ times without a status change goes to review, even when its status changed recently", () => {
+    const recent = "2026-12-09T20:00:00.000Z";
+    const r = selectForCleanup([
+      card({ id: "loop", status: "assigned", statusChangedAt: recent, claims: 3 }),
+      card({ id: "two", status: "assigned", statusChangedAt: recent, claims: 2 }),
+      card({ id: "found", status: "found", statusChangedAt: recent, claims: 5 }),
+      card({ id: "ready", status: "ready", statusChangedAt: recent, claims: 9 }),
+      card({ id: "both", status: "written", statusChangedAt: old, claims: 4 }),
+    ], now, opts);
+    expect(r.overclaimed).toEqual(["loop", "found"]);
+    expect(r.stuck).toEqual(["both"]);
   });
   it("ready cards in hold mode are not stuck", () => {
     const r = selectForCleanup([card({ id: "r", status: "ready", lastEditedAt: old })], now, opts);
@@ -109,7 +139,7 @@ describe("cleanupNotion", () => {
   });
 
   it("sends stuck cards to review and archives only finished ones", async () => {
-    const repo = makeRepo([card({ id: "p", status: "published", lastEditedAt: old }), card({ id: "w", status: "written", lastEditedAt: old })]);
+    const repo = makeRepo([card({ id: "p", status: "published", lastEditedAt: old }), card({ id: "w", status: "written", statusChangedAt: old })]);
     const res = await cleanupNotion(repo as never, { ...base, dryRun: false });
     expect(repo.updateInternal).toHaveBeenCalledWith("w", { status: "review", reviewReason: "застряла в written больше 48 ч" }, "cleanup", "застряла");
     expect(repo.archive).toHaveBeenCalledWith("p");
@@ -157,6 +187,13 @@ describe("cleanupNotion", () => {
       expect(repo.updateInternal).toHaveBeenCalledWith(id, { status: "rejected", reviewReason: "устарела: не взяли в работу за 48 ч" }, "cleanup", "устарела");
     }
     expect(res).toMatchObject({ expired: 2, stuck: 0 });
+  });
+
+  it("sends an over-claimed card to review with the count in the note", async () => {
+    const repo = makeRepo([card({ id: "a", status: "assigned", statusChangedAt: "2026-12-09T20:00:00.000Z", claims: 3 })]);
+    const res = await cleanupNotion(repo as never, { ...base, dryRun: false });
+    expect(repo.updateInternal).toHaveBeenCalledWith("a", { status: "review", reviewReason: "захватов без смены статуса: 3 (assigned)" }, "cleanup", "зациклилась");
+    expect(res).toMatchObject({ overclaimed: 1, stuck: 0 });
   });
 
   it("dry run touches nothing", async () => {

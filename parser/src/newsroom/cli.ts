@@ -12,6 +12,7 @@ import { mergeSeen } from "./seen";
 import { setupNotion, cleanupNotion } from "./admin";
 import { buildDigest, writeDigest, parseLessonsLog, lessonsLeft } from "./digest";
 import { heartbeat } from "./heartbeat";
+import { PROGRESS_KEY, isProgressWrite, parseProgress, recordProgress, resetProgress, statusFromRun } from "./progress";
 import { uploadFromUrl, generateImage } from "./media";
 import { uploadBuffer } from "../lib/s3";
 import { STATUSES, FLOWS } from "./card";
@@ -29,42 +30,43 @@ cards update <id> --agent NAME --note TEXT --json '{status?,...,ru?,en?,sources?
 cards publish <id> --agent NAME
 posts get <slug>
 posts list --missing-en [--limit N]   (published posts without EN text, oldest first)
-posts hide <slug>   (operator: nr-admin)
+posts hide <slug>   (operator: parser/bin/nr-admin)
 posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn?,imageCredit?,mainPlayerSlug?,playerSlugs?}'
-posts update <slug> --json '{...}'   (operator: nr-admin)
+posts update <slug> --json '{...}'   (operator: parser/bin/nr-admin)
 lessons add --post SLUG --json '{section:"author"|"translator", rule, bad, good}'   (good = verbatim from the post's current RU/EN text; commits lessons.md to git)
 players index
 players get <slug>   (public profile with results; no aliases/isActive/HM ranks — see players index)
 players upsert --json '{nameEn,...}'
 players update <slug> --json '{...}'
-players merge --keep SLUG --remove SLUG   (operator: nr-admin)
+players merge --keep SLUG --remove SLUG   (operator: parser/bin/nr-admin)
 players results-add <slug> --json '{"results":[...]}'
-players results-clear <slug> --source HENDONMOB|MANUAL   (operator: nr-admin)
+players results-clear <slug> --source HENDONMOB|MANUAL   (operator: parser/bin/nr-admin)
 festivals list [--live]
 festivals sync --json '{"festival":{slug,...},"events":[...]}'
 festivals update <slug> --json '{...}'
 channels add --json '{username, playerSlug | mediaSource:{slug,name?,avatarUrl?,description?,mode?}, movePosts?, tgChannelId? (required with movePosts; numeric TG channel id, see posts get)}'
-channels remove <username>   (operator: nr-admin; channels add too)
+channels remove <username>   (operator: parser/bin/nr-admin; channels add too)
 media-sources list
-media-sources update <slug> --json '{...}'   (operator: nr-admin)
+media-sources update <slug> --json '{...}'   (operator: parser/bin/nr-admin)
 streams list   (tracked Twitch/YouTube channels: kind, platform, live, last checked; note = problem, e.g. «handle not found»)
-streams add --json '{url, kind:"TOURNAMENT"|"STREAMER"|"PLAYER", lang?, displayName?, avatarUrl? (our CDN), playerSlug?, festivalSlug?}'   (operator: nr-admin)
-streams update <slug> --json '{kind?, lang?, displayName?, avatarUrl?, playerSlug?, festivalSlug?, active?}'   (operator: nr-admin)
-streams remove <slug>   (operator: nr-admin; stops tracking, the row stays)
+streams add --json '{url, kind:"TOURNAMENT"|"STREAMER"|"PLAYER", lang?, displayName?, avatarUrl? (our CDN), playerSlug?, festivalSlug?}'   (operator: parser/bin/nr-admin)
+streams update <slug> --json '{kind?, lang?, displayName?, avatarUrl?, playerSlug?, festivalSlug?, active?}'   (operator: parser/bin/nr-admin)
+streams remove <slug>   (operator: parser/bin/nr-admin; stops tracking, the row stays)
 media find [--player SLUG] [--festival SLUG] [--tag T] [--limit N]
 media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag T]
 media generate --prompt TEXT [--festival SLUG] [--tag T]
 media add --json '{url, sourceUrl?, credit?, kind?, playerSlug?, festivalSlug?, tags?}'
 recent [--hours N]
-tg position <username> [--set N]   (read or set the TG reading position; N = last message id already read; --set: operator, nr-admin)
+tg position <username> [--set N]   (read or set the TG reading position; N = last message id already read; --set: operator, parser/bin/nr-admin)
 config show
 state get|set <key> [--value V]
 scout seen <site>
 scout mark <site> --urls URL1,URL2
-notion setup   (operator: nr-admin)
-notion cleanup [--dry-run] [--yes]   (--yes: operator, nr-admin)
+notion setup   (operator: parser/bin/nr-admin)
+notion cleanup [--dry-run] [--yes]   (--yes: operator, parser/bin/nr-admin)
 notion digest [--extra-file PATH]   (also shows the last run and lessons added since the previous digest, then clears that log)
-heartbeat [--status start|ok|fail:CODE]   (records newsroom:last-run {at,status}; pings HEALTHCHECK_URL if set; ok = default, only with NEWSROOM_ORCHESTRATOR=1)`;
+heartbeat [--status start|ok|fail:CODE]   (records newsroom:last-run {at,status}; pings HEALTHCHECK_URL if set; ok = default, only with NEWSROOM_ORCHESTRATOR=1; start resets newsroom:run-progress)
+heartbeat --from-run   (ok if the run made writes or had no failed ones, else fail:nowork — from newsroom:run-progress, counted by the CLI)`;
 
 function need(flags: Record<string, string | true>, name: string): string {
   const v = flags[name];
@@ -95,15 +97,33 @@ async function readState(api: ReturnType<typeof agentApiFromEnv>, key: string): 
 }
 
 export async function run(argv: string[], opts: { operator: boolean }) {
-  const { cmd, positional, flags } = parseArgs(argv);
+  const parsed = parseArgs(argv);
+  if (!isProgressWrite(parsed.cmd)) return dispatch(parsed, opts);
+  // content writes feed the honest heartbeat: the CLI counts them itself, agents cannot fake progress
+  const progress = { getState: (k: string) => readState(agentApiFromEnv(), k), putState: (k: string, v: string) => agentApiFromEnv().put(`/agent/state/${enc(k)}`, { value: v }), now: () => new Date() };
+  let out: any;
+  try {
+    out = await dispatch(parsed, opts);
+  } catch (e) {
+    await recordProgress("error", progress);
+    throw e;
+  }
+  // a deduped create (`existed`) wrote nothing
+  if (!out?.existed) await recordProgress("write", progress);
+  return out;
+}
+
+async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>, opts: { operator: boolean }) {
   if (!opts.operator) assertAgentCommand(cmd, flags, positional);
   // `--role editor` (the proofreader): the CLI sends the narrow AGENT_EDIT_SECRET when it is configured.
-  // A flag, not an env prefix, so the command still matches the `npm run -s newsroom` allow rule in a headless run.
+  // A flag, not an env prefix, so the command still matches the `parser/bin/nr` allow rule in a headless run.
   if (flags.role !== undefined) {
     if (flags.role !== "editor") throw new Error('--role accepts only "editor"');
     process.env.NEWSROOM_ROLE = "editor";
   }
-  const api = () => agentApiFromEnv();
+  // every API write carries who (--agent) and why (--note) for the API's audit log
+  const audit = { agent: typeof flags.agent === "string" ? flags.agent : undefined, note: typeof flags.note === "string" ? flags.note : undefined };
+  const api = () => agentApiFromEnv(audit);
   const repo = () => cardsRepoFromEnv(notionHttpFromEnv());
   const pos = () => needPos(positional, 0, cmd === "state get" || cmd === "state set" ? "<key>" : cmd.includes("upload") ? "<url>" : cmd.startsWith("cards") ? "<id>" : "<slug>/<id>");
 
@@ -247,12 +267,22 @@ export async function run(argv: string[], opts: { operator: boolean }) {
         yes: flags.yes === true,
         maxArchive: 100,
       });
-    case "heartbeat":
-      return heartbeat(typeof flags.status === "string" ? flags.status : "ok", {
-        env: process.env, now: new Date(), fetch,
-        getState: (key) => readState(api(), key),
-        putState: (key, value) => api().put(`/agent/state/${enc(key)}`, { value }),
-      });
+    case "heartbeat": {
+      const getState = (key: string) => readState(api(), key);
+      const putState = (key: string, value: string) => api().put(`/agent/state/${enc(key)}`, { value });
+      let status = typeof flags.status === "string" ? flags.status : "ok";
+      let runInfo: ReturnType<typeof parseProgress> | undefined;
+      if (flags["from-run"] === true) {
+        if (flags.status !== undefined) throw new Error("--from-run decides the status itself; drop --status");
+        const raw = await getState(PROGRESS_KEY).catch(() => null);
+        status = statusFromRun(raw);
+        runInfo = parseProgress(raw);
+      }
+      const res = await heartbeat(status, { env: process.env, now: new Date(), fetch, getState, putState });
+      let progressError: string | undefined;
+      if (status === "start") await resetProgress({ getState, putState, now: () => new Date() }).catch((e: any) => { progressError = e?.message ?? String(e); });
+      return { ...res, ...(runInfo !== undefined ? { run: runInfo } : {}), ...(progressError ? { progressError } : {}) };
+    }
     case "notion digest": {
       const pageId = process.env.NOTION_DIGEST_PAGE_ID;
       if (!pageId) throw new Error("NOTION_DIGEST_PAGE_ID is not set");

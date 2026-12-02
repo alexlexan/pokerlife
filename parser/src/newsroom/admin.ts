@@ -26,6 +26,8 @@ export const DESK_PROPERTIES: Record<string, any> = {
   [P.mediaSourceSlug]: { rich_text: {} },
   [P.mediaUrls]: { rich_text: {} },
   [P.tgDate]: { date: {} },
+  [P.statusChangedAt]: { date: {} },
+  [P.claims]: { number: {} },
 };
 
 /** PATCH /databases body (properties part) that brings `db` to the desk schema. Empty = nothing to do. */
@@ -85,6 +87,9 @@ const NOT_STARTED: Status[] = ["draft", "found"];
 /** Work in progress: never archived; untouched for `stuckHours` → sent to review. `ready` (hold mode) and `review` are excluded. */
 const IN_PROGRESS: Status[] = ["assigned", "written", "illustrated", "approved", "translated"];
 
+/** Claimed this many times without a status change → the card is looping between agents → review. */
+export const MAX_CLAIMS = 3;
+
 export function selectForCleanup(cards: Card[], now: Date, opts: { retentionDays: number; reviewTimeoutHours: number; stuckHours: number }) {
   const retentionCut = now.getTime() - opts.retentionDays * 86400_000;
   const reviewCut = now.getTime() - opts.reviewTimeoutHours * 3600_000;
@@ -93,19 +98,24 @@ export function selectForCleanup(cards: Card[], now: Date, opts: { retentionDays
   const archive: string[] = [];
   const expired: string[] = [];
   const stuck: string[] = [];
+  const overclaimed: string[] = [];
   for (const c of cards) {
     const edited = Date.parse(c.lastEditedAt);
+    // not lastEditedAt: `cards claim` edits the page, so a card claimed and dropped every run would never look stuck
+    const changed = Date.parse(c.statusChangedAt ?? c.createdAt);
     if (c.status === "review") {
       if (edited < reviewCut) timeoutReview.push(c.id);
     } else if (FINISHED.includes(c.status)) {
       if (edited < retentionCut) archive.push(c.id);
-    } else if (NOT_STARTED.includes(c.status) && edited <= stuckCut) {
+    } else if (NOT_STARTED.includes(c.status) && changed <= stuckCut) {
       expired.push(c.id);
-    } else if (IN_PROGRESS.includes(c.status) && edited <= stuckCut) {
+    } else if (IN_PROGRESS.includes(c.status) && changed <= stuckCut) {
       stuck.push(c.id);
+    } else if ((NOT_STARTED.includes(c.status) || IN_PROGRESS.includes(c.status)) && c.claims >= MAX_CLAIMS) {
+      overclaimed.push(c.id);
     }
   }
-  return { timeoutReview, archive, expired, stuck };
+  return { timeoutReview, archive, expired, stuck, overclaimed };
 }
 
 export async function cleanupNotion(
@@ -145,7 +155,10 @@ export async function cleanupNotion(
     for (const id of plan.stuck) {
       await safely(id, (c) => repo.updateInternal(id, { status: "review", reviewReason: `застряла в ${c.status} больше ${opts.stuckHours} ч` }, "cleanup", "застряла"));
     }
+    for (const id of plan.overclaimed) {
+      await safely(id, (c) => repo.updateInternal(id, { status: "review", reviewReason: `захватов без смены статуса: ${c.claims} (${c.status})` }, "cleanup", "зациклилась"));
+    }
     for (const id of plan.archive) await safely(id, () => repo.archive(id));
   }
-  return { dryRun: opts.dryRun, timedOutReview: plan.timeoutReview.length, expired: plan.expired.length, stuck: plan.stuck.length, archived: plan.archive.length, skipped, errors };
+  return { dryRun: opts.dryRun, timedOutReview: plan.timeoutReview.length, expired: plan.expired.length, stuck: plan.stuck.length, overclaimed: plan.overclaimed.length, archived: plan.archive.length, skipped, errors };
 }
