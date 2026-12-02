@@ -218,6 +218,34 @@ describe("currency on festival/event writes", () => {
     expect(written).toEqual({ timezone: "Europe/Minsk" });
   });
 
+  it("GET /agent/festivals returns the status derived from the dates, not the stored column", async () => {
+    const cols = {
+      nameEn: "F", nameRu: null, series: null, tier: null, liveCoverage: false, sourceUrl: null, hendonmobId: null, coverUrl: null,
+      guarantee: null, guaranteeCurrency: null, venue: null, location: null, country: null,
+    };
+    const r = await call({
+      "festival.findMany": [
+        { ...cols, slug: "old", timezone: "Europe/Minsk", startDate: new Date("2020-01-01T00:00:00Z"), endDate: new Date("2020-01-05T00:00:00Z"), status: "UPCOMING" },
+        { ...cols, slug: "undated", timezone: null, startDate: null, endDate: null, status: "ONGOING" },
+      ],
+    }, "/agent/festivals", { headers: AGENT });
+    expect(r.status).toBe(200);
+    expect(r.body.map((f: { slug: string; status: string }) => [f.slug, f.status])).toEqual([["old", "FINISHED"], ["undated", "ONGOING"]]);
+  });
+
+  it("POST /agent/festivals: status is optional (derived from the dates)", async () => {
+    let created: Record<string, unknown> | undefined;
+    const r = await call({
+      "festival.findUnique": null,
+      "festival.create": (a: { data: Record<string, unknown> }) => { created = a.data; return { id: "f1" }; },
+    }, "/agent/festivals", {
+      method: "POST", headers: AGENT,
+      body: { festival: { slug: "f", nameEn: "F", startDate: "2026-12-03", endDate: "2026-12-10", timezone: "Europe/Minsk" } },
+    });
+    expect(r.status).toBe(201);
+    expect(created).not.toHaveProperty("status");
+  });
+
   it("POST /agent/festivals rejects a malformed event currency", async () => {
     const r = await call({}, "/agent/festivals", {
       method: "POST", headers: AGENT,

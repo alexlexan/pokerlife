@@ -7,11 +7,13 @@ import { Prisma } from "../../generated/prisma/client";
 import { toUsd } from "../../lib/fx";
 import { changedFields, duplicateEventError, matchConflictError, matchEvents } from "../../lib/bulkSync";
 import { sendError } from "../../lib/httpError";
-import { canonicalTimezone } from "../../lib/phase";
+import { canonicalTimezone, withPhase } from "../../lib/phase";
 
 const router = Router();
 const STATUS = oneOf(["UPCOMING", "ONGOING", "FINISHED"] as const);
 
+// `status` is optional everywhere: it is derived from the dates (lib/phase.ts); the stored value (default UPCOMING)
+// only matters for a series without startDate
 const FESTIVAL_NN = ["nameEn", "liveCoverage", "status"];
 const FESTIVAL_FIELDS = {
   nameEn: "string", nameRu: "string", series: "string", location: "string", country: "string",
@@ -151,7 +153,8 @@ router.post("/festivals", asyncHandler(async (req, res) => {
   res.status(outcome.created ? 201 : 200).json({ slug, ...outcome });
 }));
 
-// PATCH /agent/festivals/:slug — status, totals, liveCoverage...
+// PATCH /agent/festivals/:slug — totals, liveCoverage... (`status` is derived from the dates; the stored value is
+// only an override for a series without dates)
 router.patch("/festivals/:slug", asyncHandler(async (req, res) => {
   const f = parseFestival(req.body ?? {});
   if ("error" in f) {
@@ -180,7 +183,9 @@ router.get("/festivals", asyncHandler(async (req, res) => {
       venue: true, location: true, country: true,
     },
   });
-  res.json(list);
+  // status as the site shows it (derived from the dates in the venue zone); the stored column only for undated series
+  const now = new Date();
+  res.json(list.map((f) => withPhase(f, f.timezone, now)));
 }));
 
 export default router;
