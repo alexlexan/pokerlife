@@ -17,7 +17,9 @@
       "mcp__claude-in-chrome__javascript_tool",
       "mcp__claude-in-chrome__find",
       "mcp__claude-in-chrome__computer",
-      "mcp__claude-in-chrome__browser_batch"
+      "mcp__claude-in-chrome__browser_batch",
+      "mcp__claude_ai_Doop__generate_image",
+      "mcp__claude_ai_Doop__search_images"
     ],
     "deny": [
     ]
