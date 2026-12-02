@@ -406,7 +406,8 @@ describe("media upload flags", () => {
     await run(["media", "upload", "--tag", "cover", "--allow-small", "https://x.com/a.jpg"], { operator: true });
     expect(mediaMock.uploadFromUrl).toHaveBeenCalledWith("https://x.com/a.jpg", expect.objectContaining({ allowSmall: true, role: "cover" }));
     const post = calls.find((c) => c.method === "POST" && c.url === "http://api/agent/media")!;
-    expect(post.body).toMatchObject({ url: "https://cdn/u.jpg", kind: "PHOTO", width: 1600, sourceUrl: "https://x.com/a.jpg", tags: ["cover"] });
+    expect(post.body).toMatchObject({ url: "https://cdn/u.jpg", width: 1600, sourceUrl: "https://x.com/a.jpg", tags: ["cover"] });
+    expect(post.body).not.toHaveProperty("kind"); // no --kind: the API's default on create, the row's kind on re-upload
   });
 
   it("--allow-small as the last flag works too; with a junk value it is an error", async () => {
@@ -421,6 +422,14 @@ describe("media upload flags", () => {
     await expect(run(["media", "upload", "https://x.com/a.jpg", "--kind", "generatd"], { operator: false })).rejects.toThrow(/--kind must be one of/);
     expect(mediaMock.uploadFromUrl).not.toHaveBeenCalled();
     expect(calls.some((c) => c.url.startsWith("http://api/agent/media"))).toBe(false);
+  });
+
+  it("--kind is case-insensitive (media find and upload)", async () => {
+    expect(mediaFindQuery({ kind: "PHOTO" }).get("kind")).toBe("PHOTO");
+    expect(mediaFindQuery({ kind: "Generated" }).get("kind")).toBe("GENERATED");
+    const calls = stubFetch(() => ({ status: 201, body: {} }));
+    await run(["media", "upload", "https://x.com/a.jpg", "--kind", "PHOTO"], { operator: false });
+    expect(calls.find((c) => c.method === "POST")!.body).toMatchObject({ kind: "PHOTO" });
   });
 
   it("--kind generated is stored as GENERATED", async () => {

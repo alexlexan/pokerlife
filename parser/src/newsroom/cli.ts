@@ -134,12 +134,17 @@ export function parseHttpUrl(name: string, v: string | true | undefined): string
   return u.href;
 }
 
+/** `--kind photo|generated` (any case) → PHOTO | GENERATED; undefined when the flag is absent. */
+function parseKind(v: string | true | undefined): "PHOTO" | "GENERATED" | undefined {
+  return parseEnum("kind", typeof v === "string" ? v.toLowerCase() : v, ["photo", "generated"] as const)?.toUpperCase() as "PHOTO" | "GENERATED" | undefined;
+}
+
 /** `media find` flags → GET /agent/media query (filters + limit; the API ranks unused → larger → newer). */
 export function mediaFindQuery(flags: Record<string, string | true>): URLSearchParams {
   const q = new URLSearchParams();
   for (const k of ["player", "festival", "tag", "url"]) if (typeof flags[k] === "string") q.set(k, flags[k] as string);
-  const kind = parseEnum("kind", flags.kind, ["photo", "generated"] as const);
-  if (kind) q.set("kind", kind.toUpperCase());
+  const kind = parseKind(flags.kind);
+  if (kind) q.set("kind", kind);
   const minWidth = flags["min-width"];
   if (minWidth !== undefined) {
     if (typeof minWidth !== "string" || !/^\d+$/.test(minWidth)) throw new Error("--min-width must be a number of pixels, e.g. --min-width 1200");
@@ -312,7 +317,8 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
       } else src = pos();
       const sourceUrl = parseHttpUrl("source-url", flags["source-url"]);
       const tags = typeof flags.tag === "string" ? [flags.tag] : [];
-      const kind = (parseEnum("kind", flags.kind, ["photo", "generated"] as const) ?? "photo").toUpperCase();
+      // kind only when --kind is given: a re-upload of a known url must not flip GENERATED → PHOTO (the API defaults to PHOTO on create)
+      const kind = parseKind(flags.kind);
       const { url, width, height } = await uploadFromUrl(src, {
         upload: uploadBuffer,
         referer: sourceUrl,
@@ -320,7 +326,7 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
         allowSmall,
       });
       return api().post("/agent/media", {
-        url, kind, width, height, sourceUrl: sourceUrl ?? src,
+        url, ...(kind ? { kind } : {}), width, height, sourceUrl: sourceUrl ?? src,
         ...(typeof flags.credit === "string" ? { credit: flags.credit } : {}),
         ...(typeof flags.player === "string" ? { playerSlug: flags.player } : {}),
         ...(typeof flags.festival === "string" ? { festivalSlug: flags.festival } : {}),

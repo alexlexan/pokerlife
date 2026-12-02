@@ -10,6 +10,7 @@ vi.mock("../../lib/prisma", () => ({ get prisma() { return h.db; } }));
 import agentRouter from "./index";
 import { errorHandler } from "../../middleware/errorHandler";
 import { fakePrisma, type FakeSpec } from "../../../test/fakePrisma";
+import { Prisma } from "../../generated/prisma/client";
 
 let server: Server;
 let base: string;
@@ -66,6 +67,27 @@ describe("POST /agent/media — upsert by url", () => {
     expect(update.mock.calls[0][0].data).not.toHaveProperty("festivalId");
   });
 
+  it("the update path never overwrites usedInPostIds and keeps kind unless sent", async () => {
+    const update = vi.fn((a: { where: { id: string }; data: Record<string, unknown> }) => ({ id: a.where.id, url: `${CDN}/a.jpg` }));
+    await call({ "mediaAsset.findUnique": { id: "m1", tags: [] }, "mediaAsset.update": update }, "/agent/media", {
+      method: "POST", body: { url: `${CDN}/a.jpg`, usedInPostIds: [], tags: ["post"] },
+    });
+    expect(update.mock.calls[0][0].data).not.toHaveProperty("usedInPostIds");
+    expect(update.mock.calls[0][0].data).not.toHaveProperty("kind");
+  });
+
+  it("two concurrent creates of one url: the loser's P2002 takes the update path → 200 existed:true", async () => {
+    let finds = 0;
+    const update = vi.fn((a: { where: { id: string } }) => ({ id: a.where.id, url: `${CDN}/a.jpg` }));
+    const r = await call({
+      "mediaAsset.findUnique": () => (++finds === 1 ? null : { id: "m1", tags: ["cover"] }),
+      "mediaAsset.create": () => { throw new Prisma.PrismaClientKnownRequestError("Unique constraint failed", { code: "P2002", clientVersion: "test" }); },
+      "mediaAsset.update": update,
+    }, "/agent/media", { method: "POST", body: { url: `${CDN}/a.jpg`, tags: ["post"] } });
+    expect(r).toEqual({ status: 200, body: { id: "m1", url: `${CDN}/a.jpg`, existed: true } });
+    expect(update.mock.calls[0][0]).toMatchObject({ where: { id: "m1" }, data: { tags: ["cover", "post"] } });
+  });
+
   it("an unknown playerSlug → 400 unknown_ref", async () => {
     const r = await call({ "player.findUnique": null }, "/agent/media", {
       method: "POST", body: { url: `${CDN}/a.jpg`, kind: "PHOTO", playerSlug: "nobody" },
@@ -96,6 +118,8 @@ describe("GET /agent/media — filters and ranking", () => {
     await call(spec, "/agent/media?minWidth=1200");
     expect(findMany.mock.calls[0][0]).toMatchObject({ where: { width: { gte: 1200 } } });
     expect((await call(spec, "/agent/media?minWidth=big")).status).toBe(400);
+    expect((await call(spec, "/agent/media?minWidth=12abc")).status).toBe(400);
+    expect((await call(spec, "/agent/media?minWidth=-5")).status).toBe(400);
   });
 
   it("?noSize=true returns only rows with unknown width", async () => {
@@ -115,30 +139,49 @@ describe("GET /agent/media — filters and ranking", () => {
     await call(spec, "/agent/media?since=2026-01-01");
     expect(findMany.mock.calls[0][0].where.createdAt).toEqual({ gte: new Date("2026-01-01") });
     expect((await call(spec, "/agent/media?since=yesterday")).status).toBe(400);
+    expect((await call(spec, "/agent/media?since=2026-01-01junk")).status).toBe(400);
+    expect((await call(spec, "/agent/media?since=2026-02-31")).status).toBe(400);
   });
 
   it("?url=<url> returns that one row", async () => {
-    const { findMany, spec } = listing([row({ id: "m1", url: `${CDN}/a.jpg` })]);
-    const r = await call(spec, `/agent/media?url=${encodeURIComponent(`${CDN}/a.jpg`)}`);
+    // the row is unused: the unused query finds it, the used fill-up finds nothing
+    const findMany = vi.fn((a: { where: { usedInPostIds?: unknown } }) => (a.where.usedInPostIds ? [row({ id: "m1", url: `${CDN}/a.jpg` })] : []));
+    const r = await call({ "mediaAsset.findMany": findMany }, `/agent/media?url=${encodeURIComponent(`${CDN}/a.jpg`)}`);
     expect(findMany.mock.calls[0][0]).toMatchObject({ where: { url: `${CDN}/a.jpg` } });
     expect(r.body).toHaveLength(1);
     expect(r.body[0]).toMatchObject({ id: "m1", usedCount: 0, playerSlug: null, festivalSlug: null });
   });
 
-  it("orders unused first, then larger width, then newest; fetches 3× limit and slices", async () => {
-    const { findMany, spec } = listing([
-      row({ id: "used-big", width: 4000, usedInPostIds: ["p1"] }),
-      row({ id: "small-new", width: 800, createdAt: new Date("2026-12-02T00:00:00Z") }),
-      row({ id: "nosize", width: null }),
-      row({ id: "big-old", width: 2000, createdAt: new Date("2026-11-01T00:00:00Z") }),
+  it("unused rows come straight from the DB (width desc nulls last, newer); used ones fill up only the rest", async () => {
+    const unusedRows = [
       row({ id: "big-new", width: 2000, createdAt: new Date("2026-12-01T00:00:00Z"), player: { slug: "ivan" } }),
+      row({ id: "big-old", width: 2000, createdAt: new Date("2026-11-01T00:00:00Z") }),
+      row({ id: "nosize", width: null }),
+    ];
+    const usedRows = [
       row({ id: "used-twice", width: 4000, usedInPostIds: ["p1", "p2"] }),
-    ]);
-    const r = await call(spec, "/agent/media?limit=5");
-    expect(findMany.mock.calls[0][0]).toMatchObject({ take: 15, orderBy: { createdAt: "desc" } });
-    expect(r.body.map((m: { id: string }) => m.id)).toEqual(["big-new", "big-old", "small-new", "nosize", "used-big"]);
+      row({ id: "used-small", width: 800, usedInPostIds: ["p1"] }),
+      row({ id: "used-big", width: 4000, usedInPostIds: ["p1"] }),
+    ];
+    const findMany = vi.fn((a: { where: { usedInPostIds?: unknown } }) => (a.where.usedInPostIds ? unusedRows : usedRows));
+    const r = await call({ "mediaAsset.findMany": findMany }, "/agent/media?limit=5");
+    expect(findMany.mock.calls[0][0]).toMatchObject({
+      where: { usedInPostIds: { isEmpty: true } }, take: 5,
+      orderBy: [{ width: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+    });
+    expect(findMany.mock.calls[1][0]).toMatchObject({ where: { NOT: { usedInPostIds: { isEmpty: true } } }, take: 6 });
+    expect(r.body.map((m: { id: string }) => m.id)).toEqual(["big-new", "big-old", "nosize", "used-big", "used-small"]);
     expect(r.body[0]).toMatchObject({ playerSlug: "ivan", usedCount: 0 });
-    expect(r.body[4].usedCount).toBe(1);
+    expect(r.body[3].usedCount).toBe(1);
+  });
+
+  it("enough unused rows (or ?unused=true) → used rows are not queried", async () => {
+    const findMany = vi.fn(() => [row({ id: "a", width: 2000 }), row({ id: "b", width: 1500 })]);
+    await call({ "mediaAsset.findMany": findMany }, "/agent/media?limit=2");
+    expect(findMany).toHaveBeenCalledTimes(1);
+    const one = vi.fn(() => [row({ id: "a", width: 2000 })]);
+    await call({ "mediaAsset.findMany": one }, "/agent/media?limit=5&unused=true");
+    expect(one).toHaveBeenCalledTimes(1);
   });
 });
 
