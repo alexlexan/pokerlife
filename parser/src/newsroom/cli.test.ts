@@ -330,3 +330,30 @@ describe("players refresh-queue / HM refresh stamps", () => {
     await expect(run(["state", "set", "newsroom:hm-refreshed", "--value", "{}"], { operator: false })).rejects.toThrow(/written only/);
   });
 });
+
+describe("names (name dictionary)", () => {
+  it("names find sends each quoted name as its own ?q", async () => {
+    const calls = stubFetch(() => ({ status: 200, body: [] }));
+    await run(["names", "find", "Илья Трифанов", "Ласовский"], { operator: false });
+    expect(calls[0].method).toBe("GET");
+    const u = new URL(calls[0].url);
+    expect(u.pathname).toBe("/agent/names/find");
+    expect(u.searchParams.getAll("q")).toEqual(["Илья Трифанов", "Ласовский"]);
+  });
+
+  it("names find without a name fails before the API", async () => {
+    const calls = stubFetch();
+    await expect(run(["names", "find"], { operator: false })).rejects.toThrow("missing <name>");
+    expect(calls).toEqual([]);
+  });
+
+  it("names add posts the JSON with --agent; names list --unverified", async () => {
+    const calls = stubFetch();
+    await run(["names", "add", "--agent", "translator-1", "--json", '{"ru":"Вусден","en":"Vusden","kind":"player","source":"transliteration","confidence":"transliterated"}'], { operator: false });
+    const add = calls.find((c) => c.method === "POST" && c.url === "http://api/agent/names")!;
+    expect(add.body).toMatchObject({ ru: "Вусден", confidence: "transliterated" });
+    expect(add.headers["x-agent-name"]).toBe("translator-1");
+    await run(["names", "list", "--unverified"], { operator: false });
+    expect(calls.some((c) => c.method === "GET" && c.url === "http://api/agent/names?unverified=true")).toBe(true);
+  });
+});

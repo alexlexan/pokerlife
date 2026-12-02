@@ -19,7 +19,7 @@ export interface ProgressDeps {
 const PROGRESS_WRITES = new Set([
   "cards create", "cards update", "cards publish", "posts edit", "lessons add",
   "players upsert", "players update", "players results-add", "festivals sync", "festivals update",
-  "media upload", "media generate", "media add",
+  "media upload", "media generate", "media add", "names add",
 ]);
 export const isProgressWrite = (cmd: string) => PROGRESS_WRITES.has(cmd);
 

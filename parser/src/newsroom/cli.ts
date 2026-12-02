@@ -48,6 +48,11 @@ players refresh-failed <slug> --agent NAME   (the Hendon Mob profile would not o
 players merge --keep SLUG --remove SLUG   (operator: parser/bin/nr-admin)
 players results-add <slug> --json '{"results":[...]}'
 players results-clear <slug> --source HENDONMOB|MANUAL   (operator: parser/bin/nr-admin)
+names find <name> [<name> …]   (people named in Cyrillic → Latin spelling: players index (nameRu/aliases) + the name dictionary; one quoted argument per person, e.g. names find "Илья Трифанов" Ласовский; ё/е and case do not matter, a surname alone resolves only when one person has it; found:false + ambiguous = several candidates, do not guess)
+names add --agent NAME --json '{ru, en, kind:"player"|"commentator"|"streamer"|"other", source, confidence:"verified"|"transliterated", aliases?, hendonmobId?, playerSlug?, replace?}'
+   (verified: source = the URL where this Latin spelling is written (Hendon Mob profile, article, own channel/site); transliterated: source "transliteration",
+    the glossary.md scheme. Upsert by ru: a verified entry is never downgraded; a different verified spelling needs "replace":true)
+names list [--unverified]   (the dictionary; --unverified: transliterated entries waiting for a real spelling)
 festivals list [--live]
 festivals sync --json '{"festival":{slug,...},"events":[...]}'
 festivals update <slug> --json '{...}'
@@ -237,6 +242,13 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "players merge": return api().post("/agent/players/merge", { keep: need(flags, "keep"), remove: need(flags, "remove") });
     case "players results-add": return api().post(`/agent/players/${enc(pos())}/results`, readJsonInput(flags));
     case "players results-clear": return api().del(`/agent/players/${enc(pos())}/results?source=${enc(need(flags, "source"))}`);
+
+    case "names find": {
+      if (!positional.length) throw new Error('missing <name>: names find "Илья Трифанов" Ласовский');
+      return api().get(`/agent/names/find?${positional.map((n) => `q=${enc(n)}`).join("&")}`);
+    }
+    case "names add": return api().post("/agent/names", readJsonInput(flags));
+    case "names list": return api().get(`/agent/names${flags.unverified === true ? "?unverified=true" : ""}`);
 
     case "festivals list": return api().get(`/agent/festivals${flags.live ? "?liveCoverage=true" : ""}`);
     case "festivals sync": return api().post("/agent/festivals", readJsonInput(flags));
