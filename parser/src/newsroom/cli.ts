@@ -31,6 +31,7 @@ cards claim <id> --agent NAME   (--agent must be UNIQUE per parallel worker, e.g
 cards create --agent NAME --note TEXT --json '{title,flow,status,...,ru,en,sources,media,unknownPlayers?}' | --json-file PATH
 cards update <id> --agent NAME --note TEXT --json '{status?,...,ru?,en?,sources?,media?,unknownPlayers?,headline?}' | --json-file PATH
    (unknownPlayers: names as in the source of players the story mentions who are NOT in players index; [] clears)
+   (priority: integer 1–5, 1 = most important (first in the queue), 5 = least; the scale: newsroom/guides/coverage.md «Приоритет»)
    (headline — TG cards only, the moderator's decision: {"headline":"title","title":"<≤70 chars>"} (EN post: "titleEn") or {"headline":"none"};
     unset = not decided. A TG titleEn is written only when headline is "title". Rules: newsroom/guides/tg-titles.md)
 cards publish <id> --agent NAME
