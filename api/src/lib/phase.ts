@@ -28,15 +28,25 @@ export interface Dated {
 const DAY_MS = 86_400_000;
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
+/**
+ * The canonical IANA name of `tz` ("europe/minsk" → "Europe/Minsk"), or null when it is not one. Offsets ("+03:00",
+ * "UTC+3") are refused although Intl takes some: Postgres reads them POSIX-style, sign inverted. Writes store the
+ * canonical name, so the SQL fallback (exact match in pg_timezone_names) and phase() agree.
+ */
+export function canonicalTimezone(tz: string): string | null {
+  if (!/^[A-Za-z][A-Za-z0-9_+\-]*(\/[A-Za-z0-9_+\-]+)*$/.test(tz) || /^(UTC|GMT)[+-]/i.test(tz)) return null;
+  try {
+    return new Intl.DateTimeFormat("en", { timeZone: tz }).resolvedOptions().timeZone;
+  } catch {
+    return null;
+  }
+}
+
 function formatter(tz: string | null | undefined): Intl.DateTimeFormat {
-  const zone = tz || DEFAULT_TZ;
+  const zone = (tz && canonicalTimezone(tz)) || DEFAULT_TZ;
   let f = formatters.get(zone);
   if (!f) {
-    try {
-      f = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" });
-    } catch {
-      return formatter(DEFAULT_TZ);
-    }
+    f = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" });
     formatters.set(zone, f);
   }
   return f;
@@ -84,20 +94,33 @@ export function seriesDays(
 
 /**
  * `phase()` as an SQL expression (text) over the `startDate` / `endDate` / `status` columns of table alias `alias`
- * (a trusted identifier, never user input); `tz` is the venue zone expression (may be NULL).
+ * (a trusted identifier, never user input); `tz` is the venue zone expression (may be NULL). A zone Postgres does not
+ * know (NULL, legacy or hand-edited rows) falls back to DEFAULT_TZ instead of failing the whole query with
+ * "time zone … not recognized"; the zone list is read once per query (an uncorrelated sub-select → InitPlan).
  */
 export function phaseSql(alias: string, tz: Prisma.Sql, now: Date): Prisma.Sql {
   const start = Prisma.raw(`${alias}."startDate"`);
   const end = Prisma.raw(`COALESCE(${alias}."endDate", ${alias}."startDate")`);
   const status = Prisma.raw(`${alias}."status"::text`);
-  const zone = Prisma.sql`COALESCE(${tz}, ${DEFAULT_TZ})`;
+  // the zone is resolved once per row in a fenced sub-select (OFFSET 0 keeps the planner from inlining it, which
+  // would repeat the pg_timezone_names scan — ~15 ms — once per use); the name list is hashed once per query
+  const zone = Prisma.sql`(CASE WHEN ${tz} IN (SELECT name FROM pg_timezone_names) THEN ${tz} ELSE ${DEFAULT_TZ} END)`;
+  const z = Prisma.raw("tzq.z");
   const day = (col: Prisma.Sql) =>
-    Prisma.sql`(CASE WHEN (${col} AT TIME ZONE 'UTC')::time = '00:00' THEN (${col} AT TIME ZONE 'UTC')::date ELSE (${col} AT TIME ZONE ${zone})::date END)`;
-  const t = Prisma.sql`((${now}::timestamptz) AT TIME ZONE ${zone})::date`;
-  return Prisma.sql`(CASE WHEN ${start} IS NULL THEN ${status} WHEN ${t} < ${day(start)} THEN 'UPCOMING' WHEN ${t} > ${day(end)} THEN 'FINISHED' ELSE 'ONGOING' END)`;
+    Prisma.sql`(CASE WHEN (${col} AT TIME ZONE 'UTC')::time = '00:00' THEN (${col} AT TIME ZONE 'UTC')::date ELSE (${col} AT TIME ZONE ${z})::date END)`;
+  const t = Prisma.sql`((${now}::timestamptz) AT TIME ZONE ${z})::date`;
+  return Prisma.sql`(SELECT CASE WHEN ${start} IS NULL THEN ${status} WHEN ${t} < ${day(start)} THEN 'UPCOMING' WHEN ${t} > ${day(end)} THEN 'FINISHED' ELSE 'ONGOING' END FROM (SELECT ${zone} AS z OFFSET 0) tzq)`;
 }
 
 /** ORDER BY rank of a phase expression (UPCOMING, ONGOING, FINISHED). */
 export function phaseRankSql(expr: Prisma.Sql): Prisma.Sql {
   return Prisma.sql`(CASE ${expr} WHEN 'UPCOMING' THEN 0 WHEN 'ONGOING' THEN 1 ELSE 2 END)`;
+}
+
+/**
+ * ORDER BY list for lists by phase: UPCOMING, ONGOING, FINISHED; upcoming/ongoing soonest first, finished newest
+ * first; undated rows last in their group; `id` breaks ties (stable pages). `phase` / `start` are column expressions.
+ */
+export function phaseOrderSql(phase: Prisma.Sql, start: Prisma.Sql): Prisma.Sql {
+  return Prisma.sql`${phaseRankSql(phase)}, (CASE WHEN ${phase} = 'FINISHED' THEN ${start} END) DESC NULLS LAST, (CASE WHEN ${phase} <> 'FINISHED' THEN ${start} END) ASC NULLS LAST, id ASC`;
 }

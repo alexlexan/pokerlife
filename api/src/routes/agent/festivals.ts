@@ -7,6 +7,7 @@ import { Prisma } from "../../generated/prisma/client";
 import { toUsd } from "../../lib/fx";
 import { changedFields, duplicateEventError, matchConflictError, matchEvents } from "../../lib/bulkSync";
 import { sendError } from "../../lib/httpError";
+import { canonicalTimezone } from "../../lib/phase";
 
 const router = Router();
 const STATUS = oneOf(["UPCOMING", "ONGOING", "FINISHED"] as const);
@@ -33,20 +34,17 @@ const EVENT_SELECT = {
 
 /**
  * parseFields + an IANA check of timezone ("Europe/Minsk"), which the schedule is rendered in and the status derived
- * in (lib/phase.ts, also in SQL). Offsets ("+03:00") are refused although Intl takes them: Postgres reads them POSIX-style,
- * sign inverted.
+ * in (lib/phase.ts, also in SQL); the canonical name is stored. Offsets ("+03:00") are refused although Intl takes
+ * them: Postgres reads them POSIX-style, sign inverted.
  */
 function parseFestival(body: Record<string, unknown>) {
   const f = parseFields(body, FESTIVAL_FIELDS, FESTIVAL_NN);
   if ("error" in f) return f;
   const tz = f.data.timezone;
   if (typeof tz === "string") {
-    try {
-      if (!/^[A-Za-z]/.test(tz)) throw new Error("offset");
-      new Intl.DateTimeFormat("en", { timeZone: tz });
-    } catch {
-      return { error: `timezone must be an IANA zone like "Europe/Minsk", got ${JSON.stringify(tz)}` };
-    }
+    const canonical = canonicalTimezone(tz);
+    if (!canonical) return { error: `timezone must be an IANA zone like "Europe/Minsk", got ${JSON.stringify(tz)}` };
+    f.data.timezone = canonical;
   }
   return f;
 }

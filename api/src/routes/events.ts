@@ -4,12 +4,13 @@ import { asyncHandler } from "../lib/asyncHandler";
 import { EventStatus, Prisma } from "../generated/prisma/client";
 import { oneOf, parseLimit } from "../lib/paging";
 import { sendError } from "../lib/httpError";
-import { phase, phaseRankSql, phaseSql, type Phase } from "../lib/phase";
+import { phase, phaseOrderSql, phaseSql, type Phase } from "../lib/phase";
 
 const router = Router();
 
 // GET /events?status=UPCOMING&limit=50 — events with their top 3; status derived from the dates in the zone of the
-// event's festival (lib/phase.ts), grouped by phase, newest first
+// event's festival (lib/phase.ts), grouped by phase (UPCOMING, ONGOING, FINISHED): past events newest first, the
+// rest soonest first (phaseOrderSql)
 router.get("/", asyncHandler(async (req, res) => {
   const status = oneOf(req.query.status, Object.values(EventStatus));
   if (req.query.status !== undefined && !status) {
@@ -22,9 +23,10 @@ router.get("/", asyncHandler(async (req, res) => {
     SELECT id, phase FROM (
       SELECT e.id, e."startDate", ${phaseSql("e", Prisma.sql`f."timezone"`, now)} AS phase
       FROM "Event" e LEFT JOIN "Festival" f ON f.id = e."festivalId"
+      OFFSET 0 -- computed once per row: without the fence the WHERE below repeats the phase expression
     ) x
     ${status ? Prisma.sql`WHERE phase = ${status}` : Prisma.empty}
-    ORDER BY ${phaseRankSql(Prisma.raw("phase"))}, "startDate" DESC, id ASC
+    ORDER BY ${phaseOrderSql(Prisma.raw("phase"), Prisma.raw(`"startDate"`))}
     LIMIT ${parseLimit(req.query.limit, 50, 100)}`;
   if (page.length === 0) {
     res.json([]);

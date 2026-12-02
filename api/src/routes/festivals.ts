@@ -9,7 +9,7 @@ import { parseFields } from "../lib/fields";
 import { oneOf, parseCursor, parseLimit } from "../lib/paging";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
 import { sendError } from "../lib/httpError";
-import { phase, phaseRankSql, phaseSql, seriesDays, withPhase, type Phase } from "../lib/phase";
+import { phase, phaseOrderSql, phaseSql, seriesDays, withPhase, type Phase } from "../lib/phase";
 
 const router = Router();
 
@@ -49,7 +49,7 @@ const FESTIVAL_PUBLIC_SELECT = {
 } as const;
 
 // GET /festivals?status=UPCOMING&limit=50 — status derived from the dates (lib/phase.ts): grouped by phase
-// (UPCOMING, ONGOING, FINISHED), past festivals newest first, the rest soonest first
+// (UPCOMING, ONGOING, FINISHED), past festivals newest first, the rest soonest first (phaseOrderSql)
 router.get("/", asyncHandler(async (req, res) => {
   const status = oneOf(req.query.status, Object.values(EventStatus));
   if (req.query.status !== undefined && !status) {
@@ -63,9 +63,10 @@ router.get("/", asyncHandler(async (req, res) => {
   const page = await prisma.$queryRaw<{ id: string; phase: Phase }[]>`
     SELECT id, phase FROM (
       SELECT f.id, f."startDate", ${phaseSql("f", Prisma.sql`f."timezone"`, now)} AS phase FROM "Festival" f
+      OFFSET 0 -- computed once per row: without the fence the WHERE below repeats the phase expression
     ) x
     ${status ? Prisma.sql`WHERE phase = ${status}` : Prisma.empty}
-    ORDER BY ${phaseRankSql(Prisma.raw("phase"))}, "startDate" ${Prisma.raw(status === "FINISHED" ? "DESC" : "ASC")}, id ASC
+    ORDER BY ${phaseOrderSql(Prisma.raw("phase"), Prisma.raw(`"startDate"`))}
     LIMIT ${take}`;
   if (page.length === 0) {
     res.json([]);

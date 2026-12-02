@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Prisma } from "../generated/prisma/client";
-import { DEFAULT_TZ, dayOf, phase, phaseSql, seriesDays } from "./phase";
+import { DEFAULT_TZ, canonicalTimezone, dayOf, phase, phaseOrderSql, phaseSql, seriesDays } from "./phase";
 
 const d = (s: string) => new Date(s);
 // festival dates are wall-clock days stored as UTC midnight
@@ -77,5 +77,42 @@ describe("phaseSql", () => {
     expect(sql.sql).toContain(`f."status"::text`);
     expect(sql.values).toContain(now);
     expect(sql.values).toContain(DEFAULT_TZ);
+  });
+
+  it("falls back to the default zone in SQL when the stored one is unknown to Postgres (no AT TIME ZONE error)", () => {
+    const sql = phaseSql("f", Prisma.sql`f."timezone"`, d("2026-12-03T00:00:00Z"));
+    expect(sql.sql).toContain(`CASE WHEN f."timezone" IN (SELECT name FROM pg_timezone_names) THEN f."timezone" ELSE ? END`);
+    // the zone list is scanned once (~15 ms each): one reference, resolved in a fenced sub-select used everywhere
+    expect(sql.sql.split("pg_timezone_names").length - 1).toBe(1);
+    expect(sql.sql).toContain("AS z OFFSET 0) tzq)");
+    expect(sql.sql).not.toContain(`AT TIME ZONE f."timezone"`);
+    expect(sql.sql).not.toContain("COALESCE(f.\"timezone\"");
+  });
+});
+
+describe("canonicalTimezone", () => {
+  it("returns the canonical IANA name", () => {
+    expect(canonicalTimezone("Europe/Minsk")).toBe("Europe/Minsk");
+    expect(canonicalTimezone("europe/minsk")).toBe("Europe/Minsk");
+    expect(canonicalTimezone("UTC")).toBe("UTC");
+  });
+  it("is null for unknown zones and offsets (Postgres reads offsets POSIX-style, sign inverted)", () => {
+    for (const tz of ["Not/AZone", "+03:00", "UTC+3", "", " "]) expect(canonicalTimezone(tz)).toBeNull();
+  });
+  it("phase() treats an offset like an unknown zone (the default), as the SQL does", () => {
+    // 22:00Z on Dec 2 is Dec 3 in Moscow (the default) but still Dec 2 at a literal +00:00
+    expect(phase(fest, "+00:00", d("2026-12-02T22:00:00Z"))).toBe("ONGOING");
+    expect(phase(fest, "Etc/UTC", d("2026-12-02T22:00:00Z"))).toBe("UPCOMING");
+  });
+});
+
+describe("phaseOrderSql", () => {
+  it("groups by phase; UPCOMING/ONGOING soonest first, FINISHED newest first; undated last; id breaks ties", () => {
+    const sql = phaseOrderSql(Prisma.raw("phase"), Prisma.raw(`"startDate"`)).sql;
+    expect(sql).toBe(
+      `(CASE phase WHEN 'UPCOMING' THEN 0 WHEN 'ONGOING' THEN 1 ELSE 2 END), ` +
+        `(CASE WHEN phase = 'FINISHED' THEN "startDate" END) DESC NULLS LAST, ` +
+        `(CASE WHEN phase <> 'FINISHED' THEN "startDate" END) ASC NULLS LAST, id ASC`,
+    );
   });
 });

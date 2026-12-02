@@ -208,6 +208,16 @@ describe("currency on festival/event writes", () => {
     expect(r.body.message).toMatch(/timezone/);
   });
 
+  it("PATCH /agent/festivals/:slug stores the canonical zone name (what the SQL fallback matches exactly)", async () => {
+    let written: unknown;
+    const r = await call({
+      "festival.findUnique": { id: "f1" },
+      "festival.update": (a: { data: unknown }) => { written = a.data; return { id: "f1" }; },
+    }, "/agent/festivals/x", { method: "PATCH", headers: AGENT, body: { timezone: "europe/minsk" } });
+    expect(r.status).toBe(200);
+    expect(written).toEqual({ timezone: "Europe/Minsk" });
+  });
+
   it("POST /agent/festivals rejects a malformed event currency", async () => {
     const r = await call({}, "/agent/festivals", {
       method: "POST", headers: AGENT,
