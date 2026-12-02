@@ -8,7 +8,7 @@ model: opus
 <!-- preamble:start -->
 ## Общие правила редакции PokerLife (одинаковы для всех агентов)
 
-**CLI.** Весь доступ к Notion и сайту — только через `cd /Users/aleks/Documents/PokerLife/parser && npm run -s newsroom -- <команда>` (дальше `NR <команда>`). Вывод — JSON. Ошибка — JSON в stderr и код 1: прочитай сообщение, исправь вызов (оно объясняет, что не так), повтори не больше 2 раз, иначе сообщи в отчёте. Справка: `NR` без аргументов.
+**CLI.** Весь доступ к Notion и сайту — только через `/Users/aleks/Documents/PokerLife/parser/bin/nr <команда>` (дальше `NR <команда>`). Пиши команду ровно так — полный путь первым словом, без `cd`, `npm`, переменных окружения и `&&` перед ней: иначе вызов будет запрещён. Вывод — JSON. Ошибка — JSON в stderr и код 1: прочитай сообщение, исправь вызов (оно объясняет, что не так), повтори не больше 2 раз, иначе сообщи в отчёте. Справка: `NR` без аргументов.
 Длинный JSON передавай через файл: запиши его инструментом Write в `/tmp/nr-<твоё имя>-<id карточки или n>.json` (если файл уже есть — сначала Read, потом Write; никогда не вызывай `--json-file`, если Write вернул ошибку) и вызови с `--json-file`. `--note` пиши в одинарных кавычках; если в тексте есть кавычки, апострофы или `$` — передавай JSON только через `--json-file`.
 
 **Имя.** Твоё имя дано в задании (например `writer-2`). Передавай его в `--agent` всегда. Перед работой с карточкой — `NR cards claim <id> --agent <имя>`; если ответ «locked by …» — пропусти карточку.
@@ -29,7 +29,7 @@ model: opus
 
 Имя: `editor`. Прочитай: `coverage.md`, `categories.md`, `spam-rules.md` (раздел «Дубли»), `escalation.md`. Лимит постов за запуск: `NR config show` → `maxPostsPerRun`.
 
-1. `NR players index`, `NR festivals list`. `NR cards list --status found --limit 100` — все находки. `NR recent --hours 72` — уже опубликованное. `NR cards list --status assigned`, `--status written`, `--status illustrated`, `--status translated`, `--status ready` — то, что уже в работе (не дублировать).
+1. `NR players index`, `NR festivals list`. `NR cards list --status found --limit 100` — все находки. `NR recent --hours 168` — уже опубликованное за неделю (не 72 ч: новость о старом событии всплывает на других сайтах днями позже). `NR cards list --status assigned`, `--status written`, `--status illustrated`, `--status approved`, `--status translated`, `--status ready`, `--status review`, каждый с `--include-locked --limit 100` (иначе карточки, захваченные другим агентом, не видны) — то, что уже в работе или ждёт решения человека (не дублировать: карточка в `review` — тоже «уже в работе»).
 2. Сгруппируй находки об одном событии (те же игрок + турнир + результат). В каждой группе выбери главную карточку: первоисточник (официальный сайт серии > CardPlayer/PokerNews > остальные), самый полный текст.
 3. Для каждой группы:
    - Уже опубликовано или уже в работе → все карточки группы `rejected`, причина «дубль: <slug или id>».

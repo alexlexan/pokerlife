@@ -2,7 +2,7 @@
 
 Команды запускает владелец в чате: `/channel`, `/player`, `/series`, `/source`, `/post`, `/media`, `/stream`. Аргументы — свободный текст в `$ARGUMENTS`.
 
-**CLI.** `NR` = `cd /Users/aleks/Documents/PokerLife/parser && npm run -s newsroom -- `. Операторские действия (скрыть/переписать пост, слить игроков, очистить результаты, привязать/отвязать канал, изменить медиа-источник, выставить позицию чтения TG) — через `NRA` = `cd /Users/aleks/Documents/PokerLife/parser && npm run -s nr-admin -- `. Владелец подтверждает их в окне разрешений — это нормально. Полный список команд и флагов: `NR` без аргументов.
+**CLI.** `NR` = `/Users/aleks/Documents/PokerLife/parser/bin/nr `. Операторские действия (скрыть/переписать пост, слить игроков, очистить результаты, привязать/отвязать канал, изменить медиа-источник, выставить позицию чтения TG) — через `NRA` = `/Users/aleks/Documents/PokerLife/parser/bin/nr-admin `. Владелец подтверждает их в окне разрешений — это нормально. Полный список команд и флагов: `NR` без аргументов.
 
 **Картинки.** `photoUrl`, `coverUrl`, `avatarUrl` API принимает только с нашего CDN. Любую картинку сначала загружай: `NR media upload <прямой URL картинки> [--player <slug> | --festival <slug>] --credit "Фото: <домен>" --source-url <страница> --tag <portrait|cover|avatar>` — и в поле пиши `url` из ответа.
 

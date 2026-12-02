@@ -2,7 +2,7 @@
 
 The newsroom runs 4 times a day (08:00, 13:00, 18:00, 23:00 local time) on this Mac via launchd.
 Each run is a fresh headless Claude Code session:
-`ops/run-newsroom.sh` → `claude -p "/newsroom" --chrome --permission-mode dontAsk --output-format text`.
+`ops/run-newsroom.sh` → `claude -p "/newsroom" --chrome --setting-sources project --settings ops/newsroom-settings.json --permission-mode dontAsk --output-format text`.
 Logs: `ops/logs/newsroom-YYYYMMDD-HHMM.log` (kept 14 days) and `ops/logs/launchd.log` (skips, lock messages);
 `ops/logs/` is git-ignored.
 
@@ -26,14 +26,45 @@ see below; `launchctl start ru.pokerlife.newsroom` has no `--force`).
    A lock older than 3 h is left by a crashed run and is removed.
 3. Starts Chrome in the background (`open -ga "Google Chrome"`, 5 s for the extension to connect):
    the agents read sites through Claude in Chrome (`--chrome`).
-4. Sends the success ping itself (`heartbeat --status ok` with `NEWSROOM_ORCHESTRATOR=1` set only for that command) after claude exits 0; the run and its agents never get that variable, so a misled agent cannot fake a healthy run.
+4. After claude exits 0 it calls `parser/bin/nr heartbeat --from-run` with `NEWSROOM_ORCHESTRATOR=1` set only for that command; the run and its agents never get that variable, so a misled agent cannot fake a healthy run. `--from-run` makes the CLI decide `ok` vs `fail:nowork` from the progress the run recorded (successful writes), so exit 0 of a run that did nothing is not reported as healthy.
 5. Runs `claude` under `caffeinate -i` (the Mac does not idle-sleep during a run) with a 2 h limit.
-6. If `claude` exits non-zero (124 = time limit), sends `heartbeat --status fail:<code>`.
+6. If `claude` exits non-zero (124 = time limit), sends `parser/bin/nr heartbeat --status fail:<code>`.
 
 Flags (checked against `claude --help` of Claude Code 2.1.333): `--chrome` turns on Claude in Chrome;
 `--permission-mode dontAsk` denies any tool that is not in the allow-list instead of waiting for an answer
 that never comes in a headless run. Every tool the agents use must therefore be in `.claude/settings.json`;
 a denied call shows up in the run log.
+
+### Settings isolation (`--setting-sources project` + `ops/newsroom-settings.json`)
+
+The run loads **only** the project settings `.claude/settings.json` plus `ops/newsroom-settings.json` (`--settings`).
+It does not load `~/.claude/settings.json` (user) or `.claude/settings.local.json` (local, with the owner's broad
+`Bash(git:*)`, `Bash(cat:*)`, `Bash(docker …)`, `Bash(npx prisma:*)` allows). Deny beats allow.
+
+- `ops/newsroom-settings.json` — run-only rules: deny reading secrets (`**/.env*`, `**/session.txt`, `~/.ssh`,
+  `~/.aws`, `~/.netrc`; a Read deny also blocks `head`/`grep`/`sed` on those paths) and deny `cat`, `git`, `docker`,
+  `npm`, `npx`, `node`, `curl`, `wget`, WebFetch, WebSearch. They live here, not in `.claude/settings.json`, so the
+  owner's own chats in this repo keep `git` and friends. No agent needs them: `lessons add` commits `lessons.md`
+  itself (the CLI runs `git` as a child process, which permission rules do not cover).
+- What the user settings used to give and the run would lose: `model` (`opus[1m]`) and `effortLevel` (`medium`) —
+  both are set in `ops/newsroom-settings.json` instead; change them there. User plugins (superpowers,
+  claude-md-management, mattpocock-skills) are no longer loaded — the newsroom uses only project agents, commands
+  and skills (`.claude/`).
+- Claude in Chrome is not a setting: `--chrome` turns it on and the extension connects to the Chrome profile it is
+  installed in; no user setting is needed. Its tools still have to be allowed in `.claude/settings.json` (they are).
+- Login: the run uses the owner's `claude` login (keychain), which is not a setting source. If `claude -p` warns
+  «this sign-in can end at any time», create a long-lived token for unattended runs: `claude setup-token`.
+- Check after changing permissions: `claude -p "<test prompt>" --setting-sources project --settings ops/newsroom-settings.json --permission-mode dontAsk --model haiku`
+  from the repo root, asking it to run `git --version` and Read `.env.example` (both must be denied).
+
+### CLI entry: `parser/bin/nr`
+
+Agents call the CLI as `/Users/aleks/Documents/PokerLife/parser/bin/nr <command>` (absolute path, nothing before it):
+the wrapper `cd`s to `parser/`, unsets `NODE_OPTIONS` and `exec`s `ts-node --transpile-only src/newsroom/cli.ts "$@"`
+— the same thing `npm run -s newsroom --` does, but every argument lands in the CLI's argv, so npm flags like
+`--node-options` cannot be smuggled in. Allow rule: `Bash(/Users/aleks/Documents/PokerLife/parser/bin/nr:*)`
+(prefix match; it does not match `parser/bin/nr-admin`). Operator commands: `parser/bin/nr-admin` (no agent guard,
+not in the allow-list — the owner confirms each call in the chat).
 
 ## Time limit
 
@@ -53,8 +84,9 @@ sudo pmset repeat wakeorpoweron MTWRFSU 07:58:00   # check: pmset -g sched; remo
 
 ## Dead-man alert
 
-Every full run calls `NR heartbeat --status start` first and `NR heartbeat` last; a failed `claude` run
-calls `heartbeat --status fail:<code>`. The heartbeat records `newsroom:last-run` as `{at, status}`
+Every full run calls `NR heartbeat --status start` first; after it the script calls `nr heartbeat --from-run`
+(exit 0: `ok`, or `fail:nowork` if the run recorded no progress); a failed `claude` run calls
+`heartbeat --status fail:<code>`. The heartbeat records `newsroom:last-run` as `{at, status}`
 (the digest shows «Последний запуск: … (ok | start — не завершился | fail:N)») and pings `HEALTHCHECK_URL`
 if it is set (`/start`, `/fail` or the bare URL for success). The ping is sent even if the API is down
 (10 s timeout).
@@ -80,6 +112,11 @@ raises an alert.
 "Bash(date:*)",
 ```
 
+Вход в CLI — только обёртка `parser/bin/nr` (см. «CLI entry» выше): в `permissions.allow` должна быть строка
+`"Bash(/Users/aleks/Documents/PokerLife/parser/bin/nr:*)"`, а старые `"Bash(npm run -s newsroom:*)"`,
+`"Bash(cd /Users/aleks/Documents/PokerLife/parser)"` и deny-правила вида `Bash(npm run -s newsroom -- …)` — удалены
+(они только косметика: операторские команды отсекает `guard.ts` в CLI).
+
 Проверка перед первым ночным запуском: прогнать `./ops/run-newsroom.sh --force` днём и поискать в логе
 отказы в разрешениях.
 
@@ -91,10 +128,10 @@ raises an alert.
 всё остальное — 403 `forbidden`.
 
 - Значение — в серверный `.env` (api) и в `parser/.env` на Mac. Пусто = роль выключена.
-- CLI берёт его, когда вызван с флагом `--role editor` (`npm run -s newsroom -- --role editor <команда>`;
+- CLI берёт его, когда вызван с флагом `--role editor` (`/Users/aleks/Documents/PokerLife/parser/bin/nr --role editor <команда>`;
   иначе `AGENT_SECRET`; без `AGENT_EDIT_SECRET` тоже `AGENT_SECRET`). Так делает корректор — это прописано в
   `.claude/agents/proofreader.md`. Флаг, а не переменная перед командой: команда по-прежнему начинается с
-  `npm run -s newsroom` и проходит allow-list в `.claude/settings.json` без новых правил.
+  `/Users/aleks/Documents/PokerLife/parser/bin/nr` и проходит allow-list в `.claude/settings.json` без новых правил.
 
 ## Перед первым деплоем
 

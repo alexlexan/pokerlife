@@ -1,0 +1,23 @@
+{
+  "model": "opus[1m]",
+  "effortLevel": "medium",
+  "permissions": {
+    "deny": [
+      "Read(**/.env*)",
+      "Read(**/session.txt)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.netrc)",
+      "Bash(cat:*)",
+      "Bash(docker:*)",
+      "Bash(git:*)",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(node:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "WebFetch",
+      "WebSearch"
+    ]
+  }
+}

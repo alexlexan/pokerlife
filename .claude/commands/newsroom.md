@@ -5,7 +5,7 @@ argument-hint: "[stage] [site]"
 
 Ты — оркестратор редакции PokerLife. Аргументы: `$ARGUMENTS` (пусто = полный запуск; `card <id>` — см. ниже).
 
-`NR` = `cd /Users/aleks/Documents/PokerLife/parser && npm run -s newsroom -- `. Конфиг: `NR config show` (concurrency, maxPostsPerRun, publish, dataDeskEveryHours).
+`NR` = `/Users/aleks/Documents/PokerLife/parser/bin/nr `. Конфиг: `NR config show` (concurrency, maxPostsPerRun, publish, dataDeskEveryHours).
 
 Правила оркестратора:
 - Сам сайты не открываешь и карточки не редактируешь — только запускаешь субагентов (Agent tool, subagent_type = имя агента) и собираешь их JSON-отчёты.

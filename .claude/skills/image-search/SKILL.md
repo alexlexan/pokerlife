@@ -6,7 +6,7 @@ description: Find a real photo on the internet through Google Images in the user
 # Поиск картинок через Google Images (Chrome)
 
 Только Chrome (claude-in-chrome). Никаких fetch/curl/WebFetch по сайтам. Загрузка в библиотеку — через `NR media upload` (CLI сам скачивает файл).
-`NR` = `cd /Users/aleks/Documents/PokerLife/parser && npm run -s newsroom -- `.
+`NR` = `/Users/aleks/Documents/PokerLife/parser/bin/nr `.
 
 ## 1. Сначала своя библиотека
 

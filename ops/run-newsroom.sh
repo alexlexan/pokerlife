@@ -58,7 +58,12 @@ unset NEWSROOM_ORCHESTRATOR
 open -ga "Google Chrome"
 sleep 5
 
-CMD=(claude -p "/newsroom" --chrome --permission-mode dontAsk --output-format text)
+# --setting-sources project: only .claude/settings.json — never the owner's ~/.claude/settings.json or the broad
+# .claude/settings.local.json (git, cat, docker…). --settings adds the run-only denies (secrets, git, cat, docker, npm…)
+# plus the model/effort that used to come from the user settings; see ops/README.md.
+NR=/Users/aleks/Documents/PokerLife/parser/bin/nr
+CMD=(claude -p "/newsroom" --chrome --setting-sources project --settings "$PWD/ops/newsroom-settings.json"
+     --permission-mode dontAsk --output-format text)
 
 if command -v gtimeout >/dev/null 2>&1; then
   # gtimeout signals the command's whole process group; -k: KILL 30 s after TERM
@@ -85,9 +90,10 @@ else
 fi
 
 if [ $code -eq 0 ]; then
-  (cd parser && NEWSROOM_ORCHESTRATOR=1 npm run -s newsroom -- heartbeat --status ok) >>"$LOG" 2>&1
+  # --from-run: the CLI itself decides ok vs fail:nowork from the run's recorded progress (exit 0 alone proves nothing)
+  NEWSROOM_ORCHESTRATOR=1 $NR heartbeat --from-run >>"$LOG" 2>&1
 else
-  (cd parser && npm run -s newsroom -- heartbeat --status "fail:$code") >>"$LOG" 2>&1
+  $NR heartbeat --status "fail:$code" >>"$LOG" 2>&1
 fi
 find ops/logs -name 'newsroom-*.log' -mtime +14 -delete
 exit $code
