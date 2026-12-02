@@ -33,5 +33,6 @@
 - Переводи смысл, а не слова: русские канцелярские сочетания не переносятся буквально. «According to the regulator's operational data» → «According to the regulator's intelligence»
 - Проверяй значение идиомы: caps = «увенчал» (вершина), для продолжения серии — extends/continues. «For Batsyan, it caps a strong month» → «It extends a strong month for Batsyan»
 - Сравнения и кратности — английскими конструкциями: down from / up from, N times his buy-in; не «against» и не «turned into N times as much». «600 entries against 691» → «600 entries, down from 691»
+- Покерный жаргон EN: trip fives (не three fives), runner-runner flush, X bubbled (не «was the bubble»), called off his stack. «Isaac Haxton was the bubble.» → «Isaac Haxton bubbled.»
 
 ## Заголовки TG-постов
