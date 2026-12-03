@@ -117,7 +117,7 @@ function OpenPostModal({ slug }: { slug: string }) {
     );
   }
 
-  // Keyed by post so drafts / expanded state reset on prev/next.
+  // Keyed by post so drafts and comment state reset on prev/next.
   return <PostView key={slug} post={post} full={full} onClose={onClose} onPrev={onPrev} onNext={onNext} />;
 }
 
@@ -128,7 +128,6 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
   const format = useFormatter();
   const comments = useComments(post.id);
   const input = useRef<CommentInputHandle>(null);
-  const [expanded, setExpanded] = useState(false);
   const [showComments, setShowComments] = useState(false);
 
   const total = comments.data?.pages[0]?.total ?? a.commentsCount;
@@ -256,7 +255,6 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
     );
   }
 
-  const long = body.length > 160 || body.split("\n").length > 3;
 
   return (
     <div className="fixed inset-0 z-[60] flex flex-col bg-surface text-foreground" role="dialog" aria-modal="true">
@@ -283,21 +281,11 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
         <div className="px-4 pb-3">
           {title}
           {body && (
+            // an opened post shows its whole text (like the desktop overlay and the post page) — nothing to expand
             <div className={cn(a.title && "mt-1.5")}>
-              <div className={cn(!expanded && long && "line-clamp-3")}>
-                <MarkdownText className={cn("leading-relaxed", a.title ? "text-sm text-muted-foreground" : "text-15 text-foreground")} stripImages={!expanded}>
-                  {body}
-                </MarkdownText>
-              </div>
-              {!expanded && long && (
-                <button
-                  type="button"
-                  onClick={() => setExpanded(true)}
-                  className="cursor-pointer text-sm text-muted-foreground"
-                >
-                  … {t("more")}
-                </button>
-              )}
+              <MarkdownText className={cn("leading-relaxed", a.title ? "text-sm text-muted-foreground" : "text-15 text-foreground")}>
+                {body}
+              </MarkdownText>
             </div>
           )}
           {full && <PostExtras post={full} />}
