@@ -24,7 +24,10 @@ export function EventsView() {
 
   const list = festivals ?? []; // the API lists past festivals newest first
   const groups = groupFestivalsByMonth(list, locale);
+  // The Upcoming tab also carries what is running now: the first live series as the featured block, the rest as
+  // their own section above the months (a series leaves UPCOMING the day it starts, so it must not vanish).
   const featured = tab === "UPCOMING" ? ongoing?.[0] : undefined;
+  const moreLive = tab === "UPCOMING" ? (ongoing ?? []).slice(1) : [];
 
   return (
     <div className={cn(PAGE, "pb-16")}>
@@ -36,7 +39,11 @@ export function EventsView() {
             value={tab}
             onChange={setTab}
             items={[
-              { value: "UPCOMING", label: t("upcoming"), count: upcoming?.length },
+              {
+                value: "UPCOMING",
+                label: t("upcoming"),
+                count: upcoming && ongoing ? upcoming.length + ongoing.length : upcoming?.length,
+              },
               { value: "FINISHED", label: t("past"), count: finished?.length },
             ]}
           />
@@ -49,30 +56,44 @@ export function EventsView() {
         </div>
       )}
 
+      {moreLive.length > 0 && (
+        <FestivalSection label={t("ongoing")} count={t("seriesCount", { count: moreLive.length })}>
+          {moreLive.map((f) => (
+            <EventTile key={f.id} festival={f} locale={locale} />
+          ))}
+        </FestivalSection>
+      )}
+
       {isLoading ? (
         <div className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="h-[360px] animate-pulse rounded-tile bg-surface-2" />
           ))}
         </div>
-      ) : groups.length === 0 ? (
+      ) : groups.length === 0 && !featured && moreLive.length === 0 ? (
         <p className="py-16 text-center text-muted-foreground">{t("empty")}</p>
       ) : (
         groups.map((group) => (
-          <section key={group.key}>
-            <div className="mb-4 mt-9 flex items-center gap-4">
-              <h2 className="text-lg md:text-[22px]">{group.label}</h2>
-              <span className="eyebrow">{t("seriesCount", { count: group.items.length })}</span>
-              <span className="h-px flex-1 bg-ink/9" />
-            </div>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {group.items.map((f) => (
-                <EventTile key={f.id} festival={f} locale={locale} />
-              ))}
-            </div>
-          </section>
+          <FestivalSection key={group.key} label={group.label} count={t("seriesCount", { count: group.items.length })}>
+            {group.items.map((f) => (
+              <EventTile key={f.id} festival={f} locale={locale} />
+            ))}
+          </FestivalSection>
         ))
       )}
     </div>
+  );
+}
+
+function FestivalSection({ label, count, children }: { label: string; count: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <div className="mb-4 mt-9 flex items-center gap-4">
+        <h2 className="text-lg md:text-[22px]">{label}</h2>
+        <span className="eyebrow">{count}</span>
+        <span className="h-px flex-1 bg-ink/9" />
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
+    </section>
   );
 }
