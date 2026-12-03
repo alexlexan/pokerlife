@@ -29,10 +29,20 @@ const csp = [
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-XSS-Protection", value: "0" }, // legacy auditor off (modern recommendation)
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]),
+];
+
 const nextConfig: NextConfig = {
   output: "standalone",
   async headers() {
-    return [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value: csp }] }];
+    // The site runs behind the granite.so edge (TLS only, no nginx), so every security header comes from here.
+    return [{ source: "/:path*", headers: securityHeaders }];
   },
   images: {
     formats: ["image/avif", "image/webp"],

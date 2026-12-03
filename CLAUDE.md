@@ -1,7 +1,8 @@
 # PokerLife — map
 
 - `web/` — Next.js site (see `web/README.md`, `web/AGENTS.md`); `api/` — Express + Prisma API; `parser/` — TG parser,
-  Hendon Mob scraper and the newsroom CLI; `nginx/`, `docker-compose*.yml` — deploy.
+  Hendon Mob scraper and the newsroom CLI. Deploy: granite.so (novps) from registry images built by
+  `.github/workflows/` — see `ops/DEPLOY.md`; `nginx/`, `docker-compose*.yml` — the whole stack on one machine.
 
 ## Newsroom (AI agents)
 - `newsroom/guides/*.md` — **the rules**, one rule in one place. If a prompt and a guide disagree, the guide wins.
