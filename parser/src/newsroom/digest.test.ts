@@ -170,7 +170,10 @@ describe("readExtraFile (notion digest --extra-file)", () => {
 
   it("reads the non-empty trimmed lines of a /tmp/nr-* file", () => {
     expect(readExtraFile(inTmp)).toEqual(["сайт не открылся", "новый игрок"]);
-    expect(readExtraFile(`/private${inTmp}`)).toEqual(["сайт не открылся", "новый игрок"]);
+    // macOS only: /tmp is a symlink to /private/tmp there; Linux (CI) has no /private
+    if (process.platform === "darwin") {
+      expect(readExtraFile(`/private${inTmp}`)).toEqual(["сайт не открылся", "новый игрок"]);
+    }
   });
 
   it("refuses any other path, including a /tmp/nr-* symlink pointing elsewhere", () => {
