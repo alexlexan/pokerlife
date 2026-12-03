@@ -20,7 +20,7 @@ nl.registry.novps.app/pokerlife/<app>:production-latest   what runs on granite
 ## One-time setup
 
 ### granite.so panel
-1. **Registry** → New namespace `pokerlife` (EU / Netherlands, like the others).
+1. **Registry** → namespace `pokerlife` (EU / Netherlands) — created 2026-12-03.
 2. **Databases** → PostgreSQL, 1 node, attached to the PokerLife app. Copy its private connection string.
 3. **Apps** → Create app `pokerlife`, three resources:
 
@@ -35,8 +35,8 @@ nl.registry.novps.app/pokerlife/<app>:production-latest   what runs on granite
 4. DNS: point `pokerlife.ru`, `www`, `api` to granite as the panel's Domain dialog says.
 
 ### GitHub repo (Settings)
-- **Secrets → Actions**: `NOVPS_REGISTRY_USERNAME`, `NOVPS_REGISTRY_PASSWORD` (registry credentials from the panel —
-  the same pair arkada uses works if the namespace is in the same project).
+- **Secrets → Actions**: `NOVPS_REGISTRY_USERNAME`, `NOVPS_REGISTRY_PASSWORD` — an access key of the `pokerlife`
+  namespace (granite → Registry → pokerlife → Settings). Keys are per namespace: arkada's keys do not push here.
 - **Environments → `production`** (and `staging` if used) → **Variables** — build-time, baked into the web bundle:
   `NEXT_PUBLIC_API_URL` (= `https://api.pokerlife.ru`, required — the build fails without it),
   `NEXT_PUBLIC_SITE_HOSTS` (default `pokerlife.ru,www.pokerlife.ru`), `NEXT_PUBLIC_PARTNERS_EMAIL`,
