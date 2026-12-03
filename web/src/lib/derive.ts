@@ -438,6 +438,16 @@ export function postText(post: PostTexts, locale: string): string | null {
 }
 
 /** Who the post is from: the player (Russian name on ru), else the media source, else the site. */
+/** Avatar of our own posts (no player, no media source): the PokerLife logo. */
+export const SITE_AVATAR = "/icons/icon-192.png";
+
+/** Who the post is from, as an image: the player's photo, else the media source's avatar, else our logo. */
+export function postSourceAvatar(post: Pick<Post, "player" | "mediaSource">): string | null {
+  if (post.player) return post.player.photoUrl ?? null;
+  if (post.mediaSource) return post.mediaSource.avatarUrl ?? null;
+  return SITE_AVATAR;
+}
+
 export function postSourceName(post: Pick<Post, "player" | "mediaSource">, locale: string): string {
   if (post.player) return localName(post.player, locale);
   return post.mediaSource?.name ?? "PokerLife";

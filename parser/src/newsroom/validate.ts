@@ -66,7 +66,7 @@ function checkFields(o: Record<string, any>) {
     throw new Error("players must be an array of player slugs (strings)");
   }
   if (o.priority !== undefined && o.priority !== null && !(Number.isInteger(o.priority) && o.priority >= 1 && o.priority <= 5)) {
-    throw new Error("priority must be an integer from 1 to 5");
+    throw new Error("priority must be an integer from 1 (most important) to 5 (least important)");
   }
   if (o.sources !== undefined && !(Array.isArray(o.sources) && o.sources.every(isHttp))) {
     throw new Error("sources must be an array of http(s) URLs, e.g. [\"https://site.com/article\"]");
