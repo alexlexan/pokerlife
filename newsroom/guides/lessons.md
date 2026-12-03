@@ -40,7 +40,7 @@
 - Не переводи русский порядок слов цепочкой глаголов: перестрой фразу так, как сказал бы англоязычный комментатор. «the last side events in Omaha are wrapping up and closing the big double series» → «the last Omaha side events are wrapping up the big back-to-back series»
 - called off his stack — только про того, кто уравнивает всем своим стеком; когда уравнивают чужой олл-ин, пиши called X shove. «he called off Watson's stack» → «he called Watson's river shove with sixes full»
 - Не повторяй в EN одно слово в соседних частях фразы (flop ... flopped): перестрой, чтобы улица или действие звучали один раз. «On a 6-5-3 flop Watson flopped the nuts with a straight» → «Watson flopped the nut straight on 6-5-3»
-- Не уточняй улицу, которой нет в RU и источнике: собрал флеш = made a flush, а не flopped a flush. «Then Suvarna flopped a flush with A♣J♣ against Eibinger s pocket queens» → «Then Suvarna made a flush with A♣J♣ to crack Eibinger»
+- Не уточняй улицу, которой нет в RU и источнике: собрал флеш = made a flush, а не flopped a flush. «Then Suvarna flopped a flush with A♣J♣ against Eibinger's pocket queens» → «Then Suvarna made a flush with A♣J♣ to crack Eibinger»
 
 ## Заголовки TG-постов
 
