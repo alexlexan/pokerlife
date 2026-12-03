@@ -11,7 +11,8 @@ import { formatNumber } from "@/lib/format";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
-const GRID = "grid grid-cols-2 auto-rows-[220px] gap-2.5 md:gap-4 lg:grid-cols-3 lg:auto-rows-[250px]";
+// one column on phones: two 50%-wide tiles are too narrow for the name and stream title
+const GRID = "grid grid-cols-1 auto-rows-[220px] gap-2.5 sm:grid-cols-2 md:gap-4 lg:grid-cols-3 lg:auto-rows-[250px]";
 
 export function StreamsView() {
   const t = useTranslations("streams");
@@ -47,7 +48,7 @@ export function StreamsView() {
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className={cn("animate-pulse rounded-tile bg-surface-2", i === 0 && "col-span-2 lg:row-span-2")}
+                className={cn("animate-pulse rounded-tile bg-surface-2", i === 0 && "sm:col-span-2 lg:row-span-2")}
               />
             ))}
           </div>
@@ -82,7 +83,7 @@ export function StreamsView() {
                 key={stream.slug}
                 stream={stream}
                 size={i === 0 ? "lg" : "md"}
-                className={i === 0 ? "col-span-2 lg:row-span-2" : undefined}
+                className={i === 0 ? "sm:col-span-2 lg:row-span-2" : undefined}
               />
             ))}
           </div>
