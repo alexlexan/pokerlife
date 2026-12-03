@@ -12,7 +12,7 @@ every push and PR.
 
 | Resource | Type | Dir | Port | Build command | Start command |
 |---|---|---|---|---|---|
-| `pokerlife-api` | Web app, Large | `api` | 4000 | `npx prisma generate && npm run build` | `sh ./entrypoint.sh node dist/index.js` (migrations, then the server) |
+| `pokerlife-api` | Web app, Large | `api` | 4000 | `npx prisma generate && npm run build` | `npx prisma migrate deploy && node dist/index.js` (Railpack images have no `entrypoint.sh`) |
 | `pokerlife-web` | Web app, Large | `web` | 3000 | auto (`npm run build`) | auto (`npm run start`) |
 | `pokerlife-parser` | Worker, Large | `parser` | — | auto | auto |
 
