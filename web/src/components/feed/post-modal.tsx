@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type TouchEvent } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, Heart, MessageCircle, X } from "lucide-react";
 import type { AnyPost, Post } from "@/types/api";
@@ -117,18 +117,18 @@ function OpenPostModal({ slug }: { slug: string }) {
     );
   }
 
-  // Keyed by post so drafts / expanded state reset on prev/next.
+  // Keyed by post so drafts and comment state reset on prev/next.
   return <PostView key={slug} post={post} full={full} onClose={onClose} onPrev={onPrev} onNext={onNext} />;
 }
 
 function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
   const desktop = useIsDesktop();
+  const swipe = useSwipeNav(onPrev, onNext);
   const a = usePostActions(post);
   const t = useTranslations("comments");
   const format = useFormatter();
   const comments = useComments(post.id);
   const input = useRef<CommentInputHandle>(null);
-  const [expanded, setExpanded] = useState(false);
   const [showComments, setShowComments] = useState(false);
 
   const total = comments.data?.pages[0]?.total ?? a.commentsCount;
@@ -256,7 +256,6 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
     );
   }
 
-  const long = body.length > 160 || body.split("\n").length > 3;
 
   return (
     <div className="fixed inset-0 z-[60] flex flex-col bg-surface text-foreground" role="dialog" aria-modal="true">
@@ -269,13 +268,19 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
         >
           <ChevronLeft className="size-6" />
         </button>
-        <span className="flex-1 pr-10 text-center text-15 font-semibold">{t("back")}</span>
+        <span className="flex-1 text-center text-15 font-semibold">{t("back")}</span>
+        {/* prev/next within the list the post was opened from (a swipe on the post does the same) */}
+        <div className="flex">
+          <HeaderArrow side="left" label={a.t("prev")} onClick={onPrev} />
+          <HeaderArrow side="right" label={a.t("next")} onClick={onNext} />
+        </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto" {...swipe}>
         {header}
         {hasMedia && (
-          <div className="flex aspect-[4/5] max-h-[70vh] w-full items-center justify-center overflow-hidden bg-black">
+          // the media has its own horizontal swipe (several photos): a swipe that starts here never changes the post
+          <div data-swipe-ignore className="flex aspect-[4/5] max-h-[70vh] w-full items-center justify-center overflow-hidden bg-black">
             <PostMedia urls={post.mediaUrls} poster={post.posterUrl} alt={a.title || a.sourceName} fill />
           </div>
         )}
@@ -283,21 +288,11 @@ function PostView({ post, full, onClose, onPrev, onNext }: ViewProps) {
         <div className="px-4 pb-3">
           {title}
           {body && (
+            // an opened post shows its whole text (like the desktop overlay and the post page) — nothing to expand
             <div className={cn(a.title && "mt-1.5")}>
-              <div className={cn(!expanded && long && "line-clamp-3")}>
-                <MarkdownText className={cn("leading-relaxed", a.title ? "text-sm text-muted-foreground" : "text-15 text-foreground")} stripImages={!expanded}>
-                  {body}
-                </MarkdownText>
-              </div>
-              {!expanded && long && (
-                <button
-                  type="button"
-                  onClick={() => setExpanded(true)}
-                  className="cursor-pointer text-sm text-muted-foreground"
-                >
-                  … {t("more")}
-                </button>
-              )}
+              <MarkdownText className={cn("leading-relaxed", a.title ? "text-sm text-muted-foreground" : "text-15 text-foreground")}>
+                {body}
+              </MarkdownText>
             </div>
           )}
           {full && <PostExtras post={full} />}
@@ -351,6 +346,50 @@ function NavArrow({ side, label, onClick }: { side: "left" | "right"; label: str
         "absolute top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-black shadow-lg transition-colors hover:bg-white",
         side === "left" ? "left-8" : "right-8",
       )}
+    >
+      <Icon className="size-5" />
+    </button>
+  );
+}
+
+/**
+ * Horizontal swipe on the mobile post sheet → previous / next post. Ignored when it starts inside
+ * `[data-swipe-ignore]` (the media carousel swipes its own photos) or a text field, and when the gesture is
+ * mostly vertical (reading scroll).
+ */
+function useSwipeNav(onPrev?: () => void, onNext?: () => void) {
+  const start = useRef<{ x: number; y: number; t: number } | null>(null);
+  return {
+    onTouchStart(e: TouchEvent) {
+      const target = e.target as Element;
+      const t = e.touches[0];
+      start.current =
+        e.touches.length === 1 && !target.closest("[data-swipe-ignore], input, textarea, [contenteditable=true]")
+          ? { x: t.clientX, y: t.clientY, t: Date.now() }
+          : null;
+    },
+    onTouchEnd(e: TouchEvent) {
+      const s = start.current;
+      start.current = null;
+      if (!s) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - s.x;
+      const dy = t.clientY - s.y;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - s.t > 700) return;
+      (dx < 0 ? onNext : onPrev)?.();
+    },
+  };
+}
+
+function HeaderArrow({ side, label, onClick }: { side: "left" | "right"; label: string; onClick?: () => void }) {
+  const Icon = side === "left" ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!onClick}
+      aria-label={label}
+      className="grid size-10 cursor-pointer place-items-center disabled:cursor-default disabled:opacity-30"
     >
       <Icon className="size-5" />
     </button>
