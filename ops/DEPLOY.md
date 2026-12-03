@@ -1,0 +1,73 @@
+# Deploy — granite.so (novps)
+
+**GitHub Actions builds the images, granite runs them** (same scheme as Arkada finance).
+`.github/workflows/build-image.yml` builds each app with its own Dockerfile and pushes
+`nl.registry.novps.app/pokerlife/<app>:<sha>` and `:<env>-latest`; each granite resource of app `pokerlife`
+(project «Trinity (private)») follows its `production-latest` tag and redeploys when it moves. A push to `main`
+builds only the apps whose folders changed; Actions → Build and Push Images → Run workflow builds any branch/app.
+`.github/workflows/verify.yml` — lint (web), typecheck, tests for api/web/parser on every push and PR.
+
+Not granite's own GitHub source: granite's build (Railpack) ignores our Dockerfiles and wrote every resource of a
+monorepo into one image tag (`alexlexan-pokerlife:main`), so web and parser ran the api image (tried 2026-12-03).
+
+GitHub setup (repo Settings): secrets `NOVPS_REGISTRY_USERNAME` / `NOVPS_REGISTRY_PASSWORD` — an access key of
+registry namespace `pokerlife` (granite → Registry → pokerlife → access keys; keys are per namespace);
+Environment `production` → variables `NEXT_PUBLIC_API_URL` (api public URL), `NEXT_PUBLIC_SITE_HOSTS`
+(web host(s), comma-separated), optional `NEXT_PUBLIC_PARTNERS_EMAIL`, `NEXT_PUBLIC_PARTNERS_TELEGRAM`.
+
+## Resources
+
+| Resource | Type | Image | Port |
+|---|---|---|---|
+| `pokerlife-api` | Web app, Large | `pokerlife/api:production-latest` (entrypoint runs `prisma migrate deploy`) | 4000 |
+| `pokerlife-web` | Web app, Large | `pokerlife/web:production-latest` | 3000 |
+| `pokerlife-parser` | Worker, Large | `pokerlife/parser:production-latest` | — |
+
+No build/start command overrides: the Dockerfiles' own CMD/ENTRYPOINT run.
+
+Database: PostgreSQL 16 `ultimate-twila` (1 node), database `novpsdb`, user `admin`,
+private `ultimate-twila.azoqwk.svc.novps.internal:16050`, max 22 connections. No PgBouncer: `DIRECT_DATABASE_URL`
+is not needed (prisma.config.ts falls back to `DATABASE_URL`). Keep api at 1 replica (`STREAMS_CRON`).
+
+Temporary addresses until the pokerlife.ru domains are attached:
+
+| | public | private (between resources) |
+|---|---|---|
+| api | `https://prime-monique-dyumj.novps.app` | `prime-monique-dyumj.faesqewnpcyx.svc.novps.internal` |
+| web | `https://prime-monique-mcnit.novps.app` | `prime-monique-mcnit.faesqewnpcyx.svc.novps.internal` |
+
+## Environment (granite → app / resource → Environment)
+
+Descriptions of every variable: `.env.example`. `CHANGE_ME` marks a value still to fill in.
+
+**App-level (shared by all three):** `NODE_ENV=production`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`,
+`S3_PUBLIC_URL`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `NOTION_TOKEN`. Secrets that two resources must share
+(`NEXTAUTH_SECRET`, `API_JWT_SECRET` — api+web; `SYNC_SECRET` — api+parser; `REVALIDATE_SECRET` — api+web) also
+belong here, once.
+
+**api:** `PORT=4000`, `STREAMS_CRON=on`, `FRONTEND_URL` (web public URL), `WEB_INTERNAL_URL=http://<web-private>:3000`,
+`DATABASE_URL=postgresql://admin:<password>@ultimate-twila.azoqwk.svc.novps.internal:16050/novpsdb`,
+`AGENT_SECRET`, optional `AGENT_EDIT_SECRET`, `MEDIA_HOSTS`, `NOTION_FEEDBACK_DB_ID`, `TWITCH_CLIENT_ID`,
+`TWITCH_CLIENT_SECRET`, `YOUTUBE_API_KEY`.
+
+**web:** `PORT=3000`, `AUTH_TRUST_HOST=true`, `NEXTAUTH_URL` (web public URL), `NEXT_PUBLIC_API_URL` (api public URL),
+`API_INTERNAL_URL=http://<api-private>:4000`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. The `NEXT_PUBLIC_*` that the
+browser sees are baked in at build time from the GitHub Environment (above) — changing them needs a rebuild.
+
+**parser:** `API_URL=http://<api-private>:4000`, `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `NOTION_DATABASE_ID`,
+`TG_SESSION_INIT` (first start only; afterwards the session lives in the DB).
+
+Empty `SYNC_SECRET` / `AGENT_SECRET` / `REVALIDATE_SECRET` make the api reject those calls (fail closed) — never set
+them to a guessable placeholder. Generate each with `openssl rand -base64 48`.
+
+## Switching to pokerlife.ru
+
+Resource → Settings → Domain: `pokerlife.ru` + `www.pokerlife.ru` on web, `api.pokerlife.ru` on api; DNS as the
+dialog says. Then update `FRONTEND_URL`, `NEXTAUTH_URL`, `NEXT_PUBLIC_API_URL` (granite and the GitHub Environment),
+`NEXT_PUBLIC_SITE_HOSTS` (GitHub Environment), the Google OAuth redirect URI, and run the build for web.
+
+## What nginx did that granite does not
+
+Security headers moved into the apps (web `next.config.ts`, api helmet with HSTS). Not carried over: per-IP rate
+limits (the api has no limiter of its own), the `/agent/` IP allow-list (`nginx/agent-allow.conf`, empty anyway —
+`AGENT_SECRET` still guards it), JSON bodies for nginx 413/429 (express's own `1mb` JSON cap still applies).
