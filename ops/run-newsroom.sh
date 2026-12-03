@@ -1,10 +1,33 @@
 #!/bin/zsh
 # Runs one newsroom pass in a fresh Claude Code session. Called by launchd 4×/day (ops/launchd/ru.pokerlife.newsroom.plist).
-# By hand: ./ops/run-newsroom.sh --force   (without --force a run far from its slot is skipped, see below)
+# By hand: ./ops/run-newsroom.sh --force [--target prod|local]   (without --force a run far from its slot is skipped)
+# --target (default prod): which api + Notion database every `parser/bin/nr` call of the run talks to.
+#   prod  — parser/.env.prod.local (granite api, Notion «Редакция»); the scheduled runs.
+#   local — parser/.env (localhost api, Notion «Редакция — ТЕСТ»); test runs before shipping a fix.
 set -u
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 cd /Users/aleks/Documents/PokerLife || exit 1
 mkdir -p ops/logs
+
+FORCE=0
+TARGET=prod
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --force) FORCE=1 ;;
+    --target) shift; TARGET="${1:-}" ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+case "$TARGET" in
+  prod)  ENV_FILE=.env.prod.local ;;
+  local) ENV_FILE=.env ;;
+  *) echo "--target must be prod or local" >&2; exit 2 ;;
+esac
+[ -f "parser/$ENV_FILE" ] || { echo "$(date '+%F %T') parser/$ENV_FILE is missing (target $TARGET)" >&2; exit 2; }
+# bin/nr runs in parser/, so the path is relative to it; dotenv/config reads DOTENV_CONFIG_PATH. Exported here, it
+# reaches every nr call: the heartbeat below and all agents of the claude session.
+export DOTENV_CONFIG_PATH=$ENV_FILE
 
 LIMIT_SEC=7200
 SLOTS=(8 13 18 23)       # keep in sync with StartCalendarInterval in the plist
@@ -12,7 +35,7 @@ MAX_LATE_MIN=75
 
 # launchd runs a missed slot once when the Mac wakes up. A catch-up hours later lands while the owner works:
 # skip it (exit 0, no fail ping) — the next slot runs normally.
-if [ "${1:-}" != "--force" ]; then
+if [ $FORCE -eq 0 ]; then
   now=$(( 10#$(date +%H) * 60 + 10#$(date +%M) ))
   late=-1
   for h in $SLOTS; do
@@ -34,7 +57,8 @@ if [ -d $LOCK ] && [ -n "$(find $LOCK -maxdepth 0 -mmin +180)" ]; then
 fi
 mkdir $LOCK 2>/dev/null || { echo "$(date '+%F %T') already running"; exit 0; }
 
-LOG=ops/logs/newsroom-$(date +%Y%m%d-%H%M).log
+LOG=ops/logs/newsroom-$TARGET-$(date +%Y%m%d-%H%M).log
+echo "$(date '+%F %T') target: $TARGET (parser/$ENV_FILE)" >>"$LOG"
 PGID=""
 WATCHDOG=""
 # the watchdog subshell and its `sleep` (killed together, so the sleep does not linger for 2 h)
