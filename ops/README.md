@@ -3,7 +3,9 @@
 The newsroom runs 4 times a day (08:00, 13:00, 18:00, 23:00 local time) on this Mac via launchd.
 Each run is a fresh headless Claude Code session:
 `ops/run-newsroom.sh` → `claude -p "/newsroom" --chrome --setting-sources project --settings ops/newsroom-settings.json --permission-mode dontAsk --output-format text`.
-Logs: `ops/logs/newsroom-YYYYMMDD-HHMM.log` (kept 14 days) and `ops/logs/launchd.log` (skips, lock messages);
+Target: `--target prod` (default, the scheduled runs: granite api + Notion «Редакция», `parser/.env.prod.local`) or
+`--target local` (test runs: localhost api + Notion «Редакция — ТЕСТ», `parser/.env`) — fix and test locally, then ship.
+Logs: `ops/logs/newsroom-<target>-YYYYMMDD-HHMM.log` (kept 14 days) and `ops/logs/launchd.log` (skips, lock messages);
 `ops/logs/` is git-ignored.
 
 ## Install

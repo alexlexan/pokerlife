@@ -19,11 +19,13 @@ Environment `production` → variables `NEXT_PUBLIC_API_URL` (api public URL), `
 
 | Resource | Type | Image | Port |
 |---|---|---|---|
-| `pokerlife-api` | Web app, Large | `pokerlife/api:production-latest` (entrypoint runs `prisma migrate deploy`) | 4000 |
-| `pokerlife-web` | Web app, Large | `pokerlife/web:production-latest` | 3000 |
-| `pokerlife-parser` | Worker, Large | `pokerlife/parser:production-latest` | — |
+| `api` | Web app, Large | `pokerlife/api:production-latest` (entrypoint runs `prisma migrate deploy`) | 4000 |
+| `web` | Web app, Large | `pokerlife/web:production-latest` | 3000 |
+| `parser` | Worker, Large | `pokerlife/parser:production-latest` | — |
 
-No build/start command overrides: the Dockerfiles' own CMD/ENTRYPOINT run.
+No build/start command overrides: the Dockerfiles' own CMD/ENTRYPOINT run. Source «Granite Registry», namespace
+`pokerlife`, credentials — the pull key granite creates with the resource. A resource's source type cannot be
+changed afterwards (GitHub ↔ registry): switching means a new resource, and with it a new `*.novps.app` address.
 
 Database: PostgreSQL 16 `ultimate-twila` (1 node), database `novpsdb`, user `admin`,
 private `ultimate-twila.azoqwk.svc.novps.internal:16050`, max 22 connections. No PgBouncer: `DIRECT_DATABASE_URL`
@@ -33,8 +35,8 @@ Temporary addresses until the pokerlife.ru domains are attached:
 
 | | public | private (between resources) |
 |---|---|---|
-| api | `https://prime-monique-dyumj.novps.app` | `prime-monique-dyumj.faesqewnpcyx.svc.novps.internal` |
-| web | `https://prime-monique-mcnit.novps.app` | `prime-monique-mcnit.faesqewnpcyx.svc.novps.internal` |
+| api | `https://prime-monique-ipqtk.novps.app` | `prime-monique-ipqtk.faesqewnpcyx.svc.novps.internal` |
+| web | `https://prime-monique-oudnu.novps.app` | `prime-monique-oudnu.faesqewnpcyx.svc.novps.internal` |
 
 ## Environment (granite → app / resource → Environment)
 
@@ -71,3 +73,11 @@ dialog says. Then update `FRONTEND_URL`, `NEXTAUTH_URL`, `NEXT_PUBLIC_API_URL` (
 Security headers moved into the apps (web `next.config.ts`, api helmet with HSTS). Not carried over: per-IP rate
 limits (the api has no limiter of its own), the `/agent/` IP allow-list (`nginx/agent-allow.conf`, empty anyway —
 `AGENT_SECRET` still guards it), JSON bodies for nginx 413/429 (express's own `1mb` JSON cap still applies).
+
+## Newsroom CLI against prod
+
+The prod parser is the main one (since 2026-12-03); it owns the TG session (stored in the prod DB) and writes TG
+cards into the Notion database. `parser/bin/nr` / `nr-admin` read `parser/.env` (local api) by default; with
+`DOTENV_CONFIG_PATH=.env.prod.local` (git-ignored copy of `parser/.env` with prod `API_URL`, `AGENT_SECRET`,
+`SYNC_SECRET`) the same commands go to prod. A new TG channel without a read position fetches its last 50 messages:
+set `tg position <channel> --set <id>` first to choose where it starts.

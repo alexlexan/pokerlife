@@ -45,7 +45,9 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   images: {
-    formats: ["image/avif", "image/webp"],
+    // WebP only: AVIF encodes ~5× slower. On granite (2 vCPU) a page's ~20 uncached images took 11 s as AVIF
+    // vs 2 s as WebP (measured 2026-12-03); the optimizer cache lives in the container and is empty after a deploy.
+    formats: ["image/webp"],
     minimumCacheTTL: 86400,
     // One list for next.config and the Avatar's unoptimized fallback (src/lib/image-hosts.ts).
     remotePatterns: IMAGE_HOSTS.map((hostname) => ({ protocol: "https" as const, hostname })),
