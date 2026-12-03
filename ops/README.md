@@ -5,6 +5,9 @@ Each run is a fresh headless Claude Code session:
 `ops/run-newsroom.sh` → `claude -p "/newsroom" --chrome --setting-sources project --settings ops/newsroom-settings.json --permission-mode dontAsk --output-format text`.
 Target: `--target prod` (default, the scheduled runs: granite api + Notion «Редакция», `parser/.env.prod.local`) or
 `--target local` (test runs: localhost api + Notion «Редакция — ТЕСТ», `parser/.env`) — fix and test locally, then ship.
+One operator task the same way (agents only — data-desk, photo-editor, translator; they cannot set env vars):
+`ops/run-agent.sh --target prod|local "/player refresh <slug>"` → `ops/logs/agent-<target>-….log`. `nr-admin` steps are
+refused there (dontAsk cannot ask the owner): run them by hand with `DOTENV_CONFIG_PATH=.env.prod.local` for prod.
 Logs: `ops/logs/newsroom-<target>-YYYYMMDD-HHMM.log` (kept 14 days) and `ops/logs/launchd.log` (skips, lock messages);
 `ops/logs/` is git-ignored.
 

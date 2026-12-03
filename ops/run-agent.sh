@@ -1,0 +1,59 @@
+#!/bin/zsh
+# One operator task (a /command or a plain prompt) in a fresh headless Claude Code session, against prod or local —
+# for work done by the newsroom agents (data-desk, photo-editor, translator…), which cannot set env vars themselves.
+#
+#   ./ops/run-agent.sh --target prod  "/player refresh dmitriy-kukhtarev"
+#   ./ops/run-agent.sh --target local "/series add EPT Prague 2027"
+#
+# --target (required): prod — parser/.env.prod.local (granite api, Notion «Редакция»);
+#                      local — parser/.env (localhost api, Notion «Редакция — ТЕСТ»).
+# Same session flags and run-only settings as ops/run-newsroom.sh. nr-admin (operator: parser/bin/nr-admin) is not
+# allowed here — dontAsk cannot ask the owner — so a task that needs it reports the step instead; run those by hand
+# (`DOTENV_CONFIG_PATH=.env.prod.local parser/bin/nr-admin …` for prod). No heartbeat, no lock: this is not a run.
+set -u
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+cd /Users/aleks/Documents/PokerLife || exit 1
+mkdir -p ops/logs
+
+TARGET=""
+TASK=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --target) shift; TARGET="${1:-}" ;;
+    -*) echo "unknown option: $1" >&2; exit 2 ;;
+    *) [ -n "$TASK" ] && { echo "pass the task as ONE quoted argument" >&2; exit 2; }; TASK="$1" ;;
+  esac
+  shift
+done
+case "$TARGET" in
+  prod)  ENV_FILE=.env.prod.local ;;
+  local) ENV_FILE=.env ;;
+  *) echo "usage: $0 --target prod|local \"<task>\"" >&2; exit 2 ;;
+esac
+[ -n "$TASK" ] || { echo "usage: $0 --target prod|local \"<task>\"" >&2; exit 2; }
+[ -f "parser/$ENV_FILE" ] || { echo "parser/$ENV_FILE is missing (target $TARGET)" >&2; exit 2; }
+
+# bin/nr runs in parser/, so the path is relative to it; inherited by every nr call of the session and its agents
+export DOTENV_CONFIG_PATH=$ENV_FILE
+unset NEWSROOM_ORCHESTRATOR NEWSROOM_RUN_START
+# foreground subagents only (see ops/run-newsroom.sh: a background agent ends a `claude -p` session early)
+export CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
+export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
+
+[ -d ops/logs/.lock ] && echo "note: a newsroom run is in progress — image-searching agents share its limit (operator.md)"
+
+LOG=ops/logs/agent-$TARGET-$(date +%Y%m%d-%H%M%S).log
+{
+  echo "$(date '+%F %T') target: $TARGET (parser/$ENV_FILE)"
+  echo "task: $TASK"
+} >>"$LOG"
+echo "log: $LOG"
+
+open -ga "Google Chrome"
+/usr/bin/caffeinate -i claude -p "$TASK" --chrome --setting-sources project --settings "$PWD/ops/newsroom-settings.json" \
+  --permission-mode dontAsk --output-format text >>"$LOG" 2>&1
+code=$?
+echo "$(date '+%F %T') exit $code" >>"$LOG"
+tail -n 40 "$LOG"
+find ops/logs -name 'agent-*.log' -mtime +14 -delete
+exit $code
