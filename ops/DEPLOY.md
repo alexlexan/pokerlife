@@ -19,11 +19,13 @@ Environment `production` → variables `NEXT_PUBLIC_API_URL` (api public URL), `
 
 | Resource | Type | Image | Port |
 |---|---|---|---|
-| `pokerlife-api` | Web app, Large | `pokerlife/api:production-latest` (entrypoint runs `prisma migrate deploy`) | 4000 |
-| `pokerlife-web` | Web app, Large | `pokerlife/web:production-latest` | 3000 |
-| `pokerlife-parser` | Worker, Large | `pokerlife/parser:production-latest` | — |
+| `api` | Web app, Large | `pokerlife/api:production-latest` (entrypoint runs `prisma migrate deploy`) | 4000 |
+| `web` | Web app, Large | `pokerlife/web:production-latest` | 3000 |
+| `parser` | Worker, Large | `pokerlife/parser:production-latest` | — |
 
-No build/start command overrides: the Dockerfiles' own CMD/ENTRYPOINT run.
+No build/start command overrides: the Dockerfiles' own CMD/ENTRYPOINT run. Source «Granite Registry», namespace
+`pokerlife`, credentials — the pull key granite creates with the resource. A resource's source type cannot be
+changed afterwards (GitHub ↔ registry): switching means a new resource, and with it a new `*.novps.app` address.
 
 Database: PostgreSQL 16 `ultimate-twila` (1 node), database `novpsdb`, user `admin`,
 private `ultimate-twila.azoqwk.svc.novps.internal:16050`, max 22 connections. No PgBouncer: `DIRECT_DATABASE_URL`
@@ -33,8 +35,8 @@ Temporary addresses until the pokerlife.ru domains are attached:
 
 | | public | private (between resources) |
 |---|---|---|
-| api | `https://prime-monique-dyumj.novps.app` | `prime-monique-dyumj.faesqewnpcyx.svc.novps.internal` |
-| web | `https://prime-monique-mcnit.novps.app` | `prime-monique-mcnit.faesqewnpcyx.svc.novps.internal` |
+| api | `https://prime-monique-ipqtk.novps.app` | `prime-monique-ipqtk.faesqewnpcyx.svc.novps.internal` |
+| web | `https://prime-monique-oudnu.novps.app` | `prime-monique-oudnu.faesqewnpcyx.svc.novps.internal` |
 
 ## Environment (granite → app / resource → Environment)
 
