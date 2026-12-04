@@ -45,6 +45,7 @@
 - Бай-ин в EN ставь перед названием турнира, а не через for после места: for $X после места читается как выигрыш. «15th in One Night for $2,000, 29th in the 7-Handed for $10,000» → «15th in the $2,000 One Night, 29th in the $10,000 7-Handed»
 - С островами в EN пиши on, а не in: on Jeju, on the island. «in March in Jeju» → «in March on Jeju»
 - Место по фишкам в EN: Nth in chips, а не калька in Nth place in chip count. «Kabrhel starts Day 2 in 15th place in chip count with a stack of 67 big blinds» → «Kabrhel heads into Day 2 sitting 15th in chips with 67 big blinds»
+- Багамы в EN — страна: in the Bahamas, а не on the Bahamas (on — только про отдельный остров). «at Baha Mar on the Bahamas» → «at Baha Mar in the Bahamas»
 
 ## Заголовки TG-постов
 
