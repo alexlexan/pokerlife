@@ -44,6 +44,7 @@
 - Турниры с браслетами WSOP = WSOP bracelet events, а не калька tournaments with WSOP bracelets. «20 tournaments with WSOP gold bracelets» → «20 WSOP gold bracelet events»
 - Разговорное ну ничего = oh well (смирение), а не nothing special. «Nothing special, actually, but pretty good. Had a blast» → «Oh well, I actually had a real blast»
 - Северный Кипр в EN — регион, а не отдельный остров: in North Cyprus, а не on North Cyprus. «back to the Merit Royal Diamond on North Cyprus» → «back to the Merit Royal Diamond in North Cyprus»
+- Сделал на заказ = custom-made, а не калька made it to order. «Jeweler Johnny Dang made it to order» → «Celebrity jeweler Johnny Dang custom-made it»
 
 ## Заголовки TG-постов
 
