@@ -5,9 +5,12 @@ Each run is a fresh headless Claude Code session:
 `ops/run-newsroom.sh` → `claude -p "/newsroom" --chrome --setting-sources project --settings ops/newsroom-settings.json --permission-mode dontAsk --output-format text`.
 Target: `--target prod` (default, the scheduled runs: granite api + Notion «Редакция», `parser/.env.prod.local`) or
 `--target local` (test runs: localhost api + Notion «Редакция — ТЕСТ», `parser/.env`) — fix and test locally, then ship.
-One operator task the same way (agents only — data-desk, photo-editor, translator; they cannot set env vars):
+One operator task the same way — any /command, or a prompt that names the agent to launch (agents cannot set env vars,
+so on prod they run only this way; rules: `newsroom/guides/operator.md` «Прод или локально»):
 `ops/run-agent.sh --target prod|local "/player refresh <slug>"` → `ops/logs/agent-<target>-….log`. `nr-admin` steps are
 refused there (dontAsk cannot ask the owner): run them by hand with `DOTENV_CONFIG_PATH=.env.prod.local` for prod.
+**Env file of a target:** prod — `parser/.env.prod.local`, local — `parser/.env`. Every `parser/.env…` setting below
+goes into the env file of the target it is for (the scheduled runs are prod).
 Logs: `ops/logs/newsroom-<target>-YYYYMMDD-HHMM.log` (kept 14 days) and `ops/logs/launchd.log` (skips, lock messages);
 `ops/logs/` is git-ignored.
 
@@ -146,7 +149,7 @@ healthchecks.io then sees a start without a success, and the next scheduled run 
 
 1. Create a free check on https://healthchecks.io — type **Cron**, schedule `0 8,13,18,23 * * *`,
    time zone = this Mac's time zone (System Settings → General → Date & Time), grace time **2 h 30 min**.
-2. Put its ping URL into `parser/.env` as `HEALTHCHECK_URL=https://hc-ping.com/<uuid>`.
+2. Put its ping URL into `parser/.env.prod.local` (the scheduled runs are prod) as `HEALTHCHECK_URL=https://hc-ping.com/<uuid>`.
 3. Enable Telegram or email notifications for the check there.
 
 A slot that does not end with a success ping within 2 h 30 min (run failed, timed out, skipped, or the Mac was asleep)
@@ -186,7 +189,7 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
 ## Уроки корректора и ветка git
 
 `lessons add` коммитит `newsroom/guides/lessons.md` только когда репозиторий на ожидаемой ветке —
-`NEWSROOM_LESSONS_BRANCH` в `parser/.env`, по умолчанию `main`. На другой ветке урок записывается в файл без коммита,
+`NEWSROOM_LESSONS_BRANCH` в env-файле цели (прод — `parser/.env.prod.local`), по умолчанию `main`. На другой ветке урок записывается в файл без коммита,
 ответ — `"committed": false` с причиной, в журнале сводки — `uncommitted (<ветка>)`; следующие уроки дописываются
 так же (CLI пропускает незакоммиченные строки, только если это строки уроков, прошедшие те же проверки; любая другая
 правка файла по-прежнему блокирует `lessons add`, пока владелец её не посмотрит). Закоммить их руками, когда удобно.
@@ -218,7 +221,7 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
 `GET/PUT /agent/state/` для ключей `scout:proofread`, `newsroom:lessons-log` и `newsroom:run-progress` (счётчик записей запуска);
 всё остальное — 403 `forbidden`.
 
-- Значение — в серверный `.env` (api) и в `parser/.env` на Mac. Пусто = роль выключена.
+- Значение — в Environment api на granite и в env-файл цели на Mac (прод — `parser/.env.prod.local`). Пусто = роль выключена.
 - CLI берёт его, когда вызван с флагом `--role editor` (`/Users/aleks/Documents/PokerLife/parser/bin/nr --role editor <команда>`;
   иначе `AGENT_SECRET`; без `AGENT_EDIT_SECRET` тоже `AGENT_SECRET`). Так делает корректор — это прописано в
   `.claude/agents/proofreader.md`. Флаг, а не переменная перед командой: команда по-прежнему начинается с
@@ -238,22 +241,15 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
   «Напрямую» на `/partners`; оба пустые = блока нет. После изменения — пересобрать web.
 - Лимиты: 5 сообщений и 10 скриншотов на IP за 10 минут (429), скрытое поле `website` отсекает ботов.
 
-## Перед первым деплоем
+## Прод: что проверить
 
-- [ ] Сменить секреты (новые случайные значения в серверном `.env`, например `openssl rand -hex 32`):
-      `SYNC_SECRET`, `NEXTAUTH_SECRET`, `AGENT_SECRET`; `TELEGRAM_API_HASH` — перевыпустить на my.telegram.org.
-- [ ] Серверный `.env`: `API_JWT_SECRET` — отдельный случайный секрет токена web → API (api и web берут одно
-      значение из `.env`). Без него API работает на `NEXTAUTH_SECRET` и пишет предупреждение в лог при старте.
+Прод — granite (`ops/DEPLOY.md`: переменные, деплой, CLI против прода). Переменные задаются в Environment ресурса
+на granite, не в `.env` на сервере. Не подтверждено, что сделано:
+
+- [ ] Секреты сменены после переезда: `SYNC_SECRET`, `NEXTAUTH_SECRET`, `AGENT_SECRET` (как генерировать — DEPLOY.md);
+      `TELEGRAM_API_HASH` перевыпущен на my.telegram.org. Новые `SYNC_SECRET`/`AGENT_SECRET` — и в `parser/.env.prod.local`.
+- [ ] `API_JWT_SECRET` у api и web (одно значение) — без него API работает на `NEXTAUTH_SECRET` и пишет предупреждение при старте.
 - [ ] (Необязательно) `AGENT_EDIT_SECRET` — узкий токен корректора, см. раздел выше.
-      Те же `SYNC_SECRET`/`AGENT_SECRET` прописать в `parser/.env` на Mac, с которого идут запуски редакции.
-- [ ] Серверный `.env`: S3 — европейский бакет и новые ключи (`S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`,
-      `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PUBLIC_URL`); `API_INTERNAL_URL=http://api:4000`; `AGENT_SECRET`.
-- [ ] `nginx/agent-allow.conf` — если у Mac статический IP, вписать `allow <IP>;` и `deny all;`
-      (пустой файл = `/agent/*` открыт всем, защищает только `AGENT_SECRET`).
-- [ ] `newsroom/config.json` → `"publish": false`, пока первый прод-запуск редакции не проверен вручную;
-      потом вернуть `true` (сейчас стоит `true`; там же `maxPostsPerRun: 7`).
-- [ ] Старый parser на сервере: перестать писать устаревшее свойство Notion `Text` (доска редакции
-      реорганизована).
-- [ ] Серверный `.env`: `NOTION_FEEDBACK_DB_ID` (+ `NOTION_TOKEN` для api), `NEXT_PUBLIC_PARTNERS_EMAIL` /
-      `NEXT_PUBLIC_PARTNERS_TELEGRAM` — см. «Обратная связь и заявки партнёров».
-- [ ] Бэкапы делает сервер (novps). Перед деплоем с миграцией — сделать снимок в панели novps.
+- [ ] `NOTION_FEEDBACK_DB_ID` (+ `NOTION_TOKEN` у api), `NEXT_PUBLIC_PARTNERS_EMAIL` / `NEXT_PUBLIC_PARTNERS_TELEGRAM` —
+      см. «Обратная связь и заявки партнёров».
+- [ ] Бэкапы делает сервер (novps). Перед деплоем с миграцией — снимок в панели novps.

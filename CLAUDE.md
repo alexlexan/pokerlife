@@ -2,7 +2,9 @@
 
 - `web/` — Next.js site (see `web/README.md`, `web/AGENTS.md`); `api/` — Express + Prisma API; `parser/` — TG parser,
   Hendon Mob scraper and the newsroom CLI. Deploy: granite.so (novps) runs images that `.github/workflows/build-image.yml` builds — see
-  `ops/DEPLOY.md`; `verify.yml` — checks; `nginx/`, `docker-compose*.yml` — the stack on one machine.
+  `ops/DEPLOY.md`; `verify.yml` — checks; `nginx/`, `docker-compose*.yml` — the old single-machine stack (local dev db; not prod).
+- Prod vs local: newsroom CLI and runs target prod with `DOTENV_CONFIG_PATH=.env.prod.local` / `--target prod` — see
+  `newsroom/guides/operator.md` «Прод или локально» and `ops/DEPLOY.md`.
 
 ## Newsroom (AI agents)
 - `newsroom/guides/*.md` — **the rules**, one rule in one place. If a prompt and a guide disagree, the guide wins.
