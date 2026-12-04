@@ -6,6 +6,7 @@ import * as os from "os";
 import { transcribeFile, isAudioVideo, transcriptionEnabled } from "../transcribe";
 import { uploadMedia } from "../lib/s3";
 import { groupAlbums } from "./group";
+import { withCards, cardOrAlt } from "./card-emoji";
 
 export interface TgMessage {
   id: string;
@@ -70,7 +71,7 @@ export async function fetchChannelMessages(
   for (const album of albums) {
     const albumMsgs = album.messages; // sorted by id ascending: the first one is the "main" one
     const main = albumMsgs[0];
-    const text = albumMsgs.map((m) => m.message).filter(Boolean).join("\n") || "";
+    const text = albumMsgs.map((m) => withCards(m.message, m.entities as any, `@${channelUsername}/${m.id}`)).filter(Boolean).join("\n") || "";
 
     console.log(`[tg] Processing album (${albumMsgs.length} photos) starting at #${main.id}`);
 
@@ -130,7 +131,7 @@ export async function fetchChannelMessages(
         id: String(msg.id),
         lastId: msg.id,
         channelId,
-        text: msg.message ?? "",
+        text: withCards(msg.message ?? "", msg.entities as any, `@${channelUsername}/${msg.id}`),
         mediaUrls: [],
         date: new Date(msg.date * 1000),
         isVideoNote: true,
@@ -141,7 +142,7 @@ export async function fetchChannelMessages(
     } else {
       const { mediaUrls, transcription, failed } = await downloadMedia(client, msg, channelUsername);
       let mediaFailed = failed;
-      let text = msg.message ?? "";
+      let text = withCards(msg.message ?? "", msg.entities as any, `@${channelUsername}/${msg.id}`);
 
       // Handle richMessage (Telegram Instant View posts)
       const richMessage = (msg as any).richMessage;
@@ -217,7 +218,7 @@ function extractRichText(node: any): string {
     return node.url ? `[${inner}](${node.url})` : inner;
   }
   if (cn === "TextConcat") return (node.texts ?? []).map(extractRichText).join("");
-  if (cn === "TextCustomEmoji") return node.alt ?? "";
+  if (cn === "TextCustomEmoji") return cardOrAlt(node.documentId, node.alt);
   if (cn === "TextEmpty") return "";
   // Fallback: try .text property
   if (typeof node.text === "string") return node.text;
