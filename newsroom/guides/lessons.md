@@ -47,6 +47,7 @@
 - Место по фишкам в EN: Nth in chips, а не калька in Nth place in chip count. «Kabrhel starts Day 2 in 15th place in chip count with a stack of 67 big blinds» → «Kabrhel heads into Day 2 sitting 15th in chips with 67 big blinds»
 - Багамы в EN — страна: in the Bahamas, а не on the Bahamas (on — только про отдельный остров). «at Baha Mar on the Bahamas» → «at Baha Mar in the Bahamas»
 - Не калькируй «на стадии N столов» и «на одном из сайтов»: with N tables left, a site. «Tertychnyi fell at two tables left» → «Tertychnyi busted with two tables left»
+- Русские идиомы переводи английским аналогом, а не буквально: обошёл из-за поворота = came from behind. «Martirosyan came from around the corner and overtook everyone» → «Martirosyan came from behind to overtake everyone»
 
 ## Заголовки TG-постов
 
