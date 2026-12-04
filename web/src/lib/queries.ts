@@ -104,6 +104,8 @@ export interface PostsFilters {
   category?: string;
   playerId?: string;
   favorites?: boolean;
+  /** players — posts from players' own TG channels; news — everything else (see GET /posts). */
+  from?: "players" | "news";
 }
 
 // 18 = full rows in the 2- and 3-column grids; small enough for a fast first HTML.
@@ -123,6 +125,7 @@ export const postsQuery = (filters: PostsFilters, locale: string, token: string 
       if (filters.category) params.set("category", filters.category);
       if (filters.playerId) params.set("playerId", filters.playerId);
       if (filters.favorites) params.set("favorites", "true");
+      if (filters.from) params.set("from", filters.from);
       if (pageParam) params.set("cursor", pageParam);
       const headers: Record<string, string> = {};
       if (token && filters.favorites) headers["Authorization"] = `Bearer ${token}`;

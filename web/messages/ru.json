@@ -241,7 +241,10 @@
     "slide": "Слайд {n} из {total}",
     "justNow": "только что",
     "photoCredit": "Фото: {source}",
-    "illustrationCredit": "Иллюстрация: {source}"
+    "illustrationCredit": "Иллюстрация: {source}",
+    "playersTitle": "Игроки пишут",
+    "playersMine": "Мои подписки",
+    "playersEmptyMine": "Ваши игроки пока ничего не писали"
   },
   "countdown": {
     "days": "дн",

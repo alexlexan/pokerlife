@@ -4,6 +4,7 @@ import { StoriesSection } from "@/components/stories/stories-section";
 import { HomeBento } from "@/components/home/home-bento";
 // import { HomeSidebar } from "@/components/home/home-sidebar"; // TODO(ads): вернуть вместе с рекламой и партнёрами
 import { PostsFeed } from "@/components/feed/posts-feed";
+import { PlayerPostsStrip } from "@/components/home/player-posts-strip";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { makeQueryClient } from "@/lib/query-client";
 import { festivalsQuery, monthPlayersQuery, postsQuery, storiesQuery, streamsQuery } from "@/lib/queries";
@@ -35,13 +36,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     qc.prefetchQuery(storiesQuery({}, revalidate(60, [TAG.stories, TAG.home]))),
     qc.prefetchQuery(streamsQuery(revalidate(60, [TAG.streams, TAG.home]))),
     qc.prefetchQuery(monthPlayersQuery(revalidate(300, [TAG.players, TAG.home]))),
-    // The feed as PostsFeed asks for it on first render (no category, not "following"; the key ignores the session).
-    qc.prefetchInfiniteQuery(postsQuery({ category: undefined, favorites: false }, locale, undefined, revalidate(60, [TAG.posts, TAG.home]))),
+    // The feed and the players' strip as they ask for them on first render (filters must match their query keys;
+    // the key ignores the session).
+    qc.prefetchInfiniteQuery(postsQuery({ category: undefined, favorites: false, from: "news" }, locale, undefined, revalidate(60, [TAG.posts, TAG.home]))),
+    qc.prefetchInfiniteQuery(postsQuery({ from: "players", favorites: false }, locale, undefined, revalidate(60, [TAG.posts, TAG.home]))),
   ]);
 
   return (
     <HydrationBoundary state={dehydrate(qc)}>
-      <div className={cn(PAGE, "pb-16")}>
+      <div className={PAGE}>
         <h1 className="sr-only">{t("siteTitle")}</h1>
         <ErrorBoundary>
           <StoriesSection />
@@ -49,6 +52,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <ErrorBoundary>
           <HomeBento festival={nextFestival} />
         </ErrorBoundary>
+      </div>
+      {/* edge to edge: the band spans the whole window, its content lines up with the page */}
+      <ErrorBoundary>
+        <PlayerPostsStrip className="mt-8" />
+      </ErrorBoundary>
+      <div className={cn(PAGE, "pb-16")}>
         <div id="feed" className="mt-8">
           <ErrorBoundary>
             <PostsFeed />
