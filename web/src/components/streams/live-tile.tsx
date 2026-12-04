@@ -42,7 +42,7 @@ export function LiveTile({
           src={stream.thumbnailUrl}
           alt={stream.title ?? name}
           fill
-          sizes={lg ? "(min-width: 1024px) 800px, 100vw" : "(min-width: 1024px) 400px, 50vw"}
+          sizes={lg ? "(min-width: 1024px) 800px, 100vw" : "(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"}
           // The large tile is the home hero (LCP): load it at once, not lazily.
           loading={lg ? "eager" : undefined}
           fetchPriority={lg ? "high" : undefined}
