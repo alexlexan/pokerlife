@@ -24,9 +24,11 @@ export function PostsFeed() {
   const [category, setCategory] = useState<string | undefined>();
   const [favorites, setFavorites] = useState(false);
 
+  // News only: players' own TG posts live in their strip above (PlayerPostsStrip).
   const { data, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = usePosts({
     category,
     favorites,
+    from: "news",
   });
   const posts = useMemo(() => data?.pages.flat() ?? [], [data]);
   const loadMore = useCallback(() => {

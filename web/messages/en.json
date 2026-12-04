@@ -241,7 +241,10 @@
     "slide": "Slide {n} of {total}",
     "justNow": "just now",
     "photoCredit": "Photo: {source}",
-    "illustrationCredit": "Illustration: {source}"
+    "illustrationCredit": "Illustration: {source}",
+    "playersTitle": "Players write",
+    "playersMine": "Following",
+    "playersEmptyMine": "The players you follow haven't posted yet"
   },
   "countdown": {
     "days": "days",

@@ -24,7 +24,7 @@ function cacheList(req: AuthRequest, res: Response) {
   else res.setHeader("Cache-Control", "private, no-store");
 }
 
-// GET /posts?category=LIFE&limit=20&cursor=...&favorites=true&lang=ru|en — summaries (excerpts, no viewer state;
+// GET /posts?category=LIFE&limit=20&cursor=...&favorites=true&from=players|news&lang=ru|en — summaries (excerpts, no viewer state;
 // `likedByMe` and live counters come from GET /posts/stats). Only `favorites` needs the token.
 router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
   cacheList(req, res);
@@ -37,6 +37,15 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
   const rawPlayerId = req.query.playerId;
   const playerId = typeof rawPlayerId === "string" ? rawPlayerId : Array.isArray(rawPlayerId) && typeof rawPlayerId[0] === "string" ? rawPlayerId[0] : undefined;
   const userId = req.userId;
+  // from=players — posts from players' own TG channels (the post's author is a player); from=news — everything else
+  // (our articles, media channels). The home page shows them apart: a players' strip above the news feed.
+  const from = req.query.from;
+  const fromFilter: Prisma.PostWhereInput =
+    from === "players"
+      ? { origin: "TG", playerId: { not: null } }
+      : from === "news"
+        ? { OR: [{ origin: { not: "TG" } }, { playerId: null }] }
+        : {};
 
   const take = Math.max(1, Math.min(parseInt(String(limit), 10) || 20, 50));
   const safeCategory = category && VALID_CATEGORIES.has(category as string)
@@ -74,6 +83,7 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
       AND: [
         // main person only: mentions do not count
         playerId ? { playerId } : {},
+        fromFilter,
         favoritesFilter,
       ],
     },
