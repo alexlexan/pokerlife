@@ -44,6 +44,7 @@
 - Не уточняй улицу, которой нет в RU и источнике: собрал флеш = made a flush, а не flopped a flush. «Then Suvarna flopped a flush with A♣J♣ against Eibinger's pocket queens» → «Then Suvarna made a flush with A♣J♣ to crack Eibinger»
 - Бай-ин в EN ставь перед названием турнира, а не через for после места: for $X после места читается как выигрыш. «15th in One Night for $2,000, 29th in the 7-Handed for $10,000» → «15th in the $2,000 One Night, 29th in the $10,000 7-Handed»
 - С островами в EN пиши on, а не in: on Jeju, on the island. «in March in Jeju» → «in March on Jeju»
+- Место по фишкам в EN: Nth in chips, а не калька in Nth place in chip count. «Kabrhel starts Day 2 in 15th place in chip count with a stack of 67 big blinds» → «Kabrhel heads into Day 2 sitting 15th in chips with 67 big blinds»
 
 ## Заголовки TG-постов
 
