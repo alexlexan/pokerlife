@@ -10,7 +10,7 @@ argument-hint: "<url | text> [player] | edit <slug> <what> | photo <slug> [what 
 2. Игрок указан, но его нет в `NR players index` (сверь nameEn, nameRu, aliases) → скажи владельцу и предложи сначала `/player add <имя>`; без него в `players` не передавай.
 3. Запиши `/tmp/nr-post-cmd.json` и `NR cards create --agent operator --note 'команда /post' --json-file /tmp/nr-post-cmd.json` с `{"title":"<рабочий заголовок>","flow":"web","status":"found","priority":1,"source":"<url>","sources":["<url>"],"ru":"<текст владельца или краткое содержание>","players":["<slug игрока, если указан и есть в NR players index>"]}` (`priority` 1 — самое важное, первым в очереди; шкала — coverage.md, «Приоритет»). Без игрока — не передавай `players`. Ответ `existed: true` → карточка с этим источником уже есть: используй её `id`.
    **Без URL (только текст):** `source` и `sources` не передавай (принимаются только http(s)-ссылки), в `ru` — текст владельца как есть, `--note 'команда /post: источник — текст владельца в секции RU, сайта нет'`.
-4. Запусти конвейер для неё: выполни инструкции `.claude/commands/newsroom.md` в режиме `card <id>` (карточка от владельца: editor не отклоняет её как вне охвата; без URL writer и publisher сверяют факты с RU-секцией, Chrome не нужен).
+4. Запусти конвейер для неё: выполни инструкции `.claude/commands/newsroom.md` в режиме `card <id>` (на проде — `ops/run-agent.sh --target prod "/newsroom card <id>"`, operator.md «Прод или локально») (карточка от владельца: editor не отклоняет её как вне охвата; без URL writer и publisher сверяют факты с RU-секцией, Chrome не нужен).
 5. Отчёт: ссылка на пост (`https://pokerlife.ru/ru/posts/<slug>`) или на каком этапе остановилось и почему.
 
 ## edit <slug> <что поправить>

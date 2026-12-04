@@ -18,4 +18,4 @@ npm test           # vitest
 npm run lint
 npm run build
 ```
-Local env: `web/.env.local` (see the root `.env.example`). Production: `../docker-compose.yml` (web behind nginx).
+Local env: `web/.env.local` (see the root `.env.example`). Production: granite.so, image built by GitHub Actions — see `../ops/DEPLOY.md` (`../docker-compose.yml` is the old single-machine stack).

@@ -78,6 +78,9 @@ limits (the api has no limiter of its own), the `/agent/` IP allow-list (`nginx/
 
 The prod parser is the main one (since 2026-12-03); it owns the TG session (stored in the prod DB) and writes TG
 cards into the Notion database. `parser/bin/nr` / `nr-admin` read `parser/.env` (local api) by default; with
-`DOTENV_CONFIG_PATH=.env.prod.local` (git-ignored copy of `parser/.env` with prod `API_URL`, `AGENT_SECRET`,
-`SYNC_SECRET`) the same commands go to prod. A new TG channel without a read position fetches its last 50 messages:
-set `tg position <channel> --set <id>` first to choose where it starts.
+`DOTENV_CONFIG_PATH=.env.prod.local` (git-ignored copy of `parser/.env` that differs in exactly these: prod `API_URL`,
+`AGENT_SECRET`, `SYNC_SECRET` and `NOTION_DATABASE_ID` = Notion «Редакция»; local points at «Редакция — ТЕСТ») the same
+commands go to prod. Never run `tg info` with the prod env from the Mac — it logs in with the prod parser's TG session
+(AUTH_KEY_DUPLICATED risk); `newsroom/guides/operator.md` «Сайты и Telegram» has the prod way. A new TG channel without
+a read position fetches its last 50 messages: set it first —
+`DOTENV_CONFIG_PATH=.env.prod.local parser/bin/nr-admin tg position <channel> --set <id>`.
