@@ -50,6 +50,7 @@
 - Не калькируй «на стадии N столов» и «на одном из сайтов»: with N tables left, a site. «Tertychnyi fell at two tables left» → «Tertychnyi busted with two tables left»
 - Русские идиомы переводи английским аналогом, а не буквально: обошёл из-за поворота = came from behind. «Martirosyan came from around the corner and overtook everyone» → «Martirosyan came from behind to overtake everyone»
 - Сокращения турниров румов (БХ, хантеры) раскрывай в EN полным названием: Bounty Hunters, а не BH или hunters. «two 54-525 BH tournaments» → «two Bounty Hunters tournaments, 54-525»
+- В ночь с понедельника на вторник = overnight Monday into Tuesday, а не калька on the night from Monday to Tuesday. «The first stream is on the night from Monday to Tuesday at 02:00» → «The first stream goes live overnight Monday into Tuesday at 02:00»
 
 ## Заголовки TG-постов
 
