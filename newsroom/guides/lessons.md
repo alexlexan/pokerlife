@@ -49,6 +49,7 @@
 - Багамы в EN — страна: in the Bahamas, а не on the Bahamas (on — только про отдельный остров). «at Baha Mar on the Bahamas» → «at Baha Mar in the Bahamas»
 - Не калькируй «на стадии N столов» и «на одном из сайтов»: with N tables left, a site. «Tertychnyi fell at two tables left» → «Tertychnyi busted with two tables left»
 - Русские идиомы переводи английским аналогом, а не буквально: обошёл из-за поворота = came from behind. «Martirosyan came from around the corner and overtook everyone» → «Martirosyan came from behind to overtake everyone»
+- Сокращения турниров румов (БХ, хантеры) раскрывай в EN полным названием: Bounty Hunters, а не BH или hunters. «two 54-525 BH tournaments» → «two Bounty Hunters tournaments, 54-525»
 
 ## Заголовки TG-постов
 
