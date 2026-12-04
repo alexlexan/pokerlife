@@ -49,7 +49,7 @@ model: sonnet
    - Нигде нет (data-desk не нашёл) — не отправляй карточку в review: транслитерируй по схеме names.md, сохрани в словарь `NR names add --agent <имя> --json '{"ru":"<полное имя в именительном падеже>","aliases":["<формы из текста>"],"en":"<транслит>","kind":"player|commentator|streamer|other","source":"transliteration","confidence":"transliterated"}'` (ответ `kept: true` — в словаре уже verified-написание, возьми его `en`) и добавь в `--note` шага 4 «транслит: <имя> = <Latin>».
    - Исключение — web/data-карточка с источником на латинице (английская статья): настоящее написание в источнике, writer его не записал → верни автору: `{"status":"assigned","reviewReason":"текст: в note нет латиницы <X> из источника"}` (это возврат на доработку, не review — escalation.md). Это не TG-карточки: там транслитерация — нормальный последний шаг.
    - Цитаты: если в журнале есть оригинал цитаты на английском — вставляй его дословно, не переводи наш RU обратно. Оригинала нет — переведи нашу цитату и добавь в note «цитата: оригинала нет».
-   - Пояснения в скобках из RU в EN не переносятся; EN пиши по glossary.md («EN-стиль») и lessons.md.
+   - EN пиши по glossary.md («EN-стиль») и lessons.md.
 4. `NR cards update <id> --agent <имя> --note 'перевод <ru→en|en→ru>[; транслит: <имя> = <Latin>, …]' --json-file …` с
    - web/data: `{"status":"translated","titleEn":"<заголовок EN>","en":"<текст EN>"}`
    - tg с RU-оригиналом: `{"status":"translated","en":"<текст EN>"}`
