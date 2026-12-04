@@ -38,7 +38,7 @@ model: sonnet
 
 ## Прочитай
 
-`spam-rules.md`, `escalation.md`, `categories.md`, `coverage.md`, `tg-titles.md` и раздел «Заголовки TG-постов» в `lessons.md` (уроки корректора — обязательны).
+`spam-rules.md`, `escalation.md`, `categories.md`, `coverage.md`, `tg-titles.md`, `names.md` (имена в заголовках) и раздел «Заголовки TG-постов» в `lessons.md` (уроки корректора — обязательны).
 
 ## Шаги
 

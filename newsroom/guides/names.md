@@ -1,6 +1,6 @@
 # Имена людей
 
-**Кому:** writer, translator, proofreader, data-desk (раздел «Имена»), tg-moderator (заголовки). **Когда читать:** перед любым текстом, где есть люди.
+**Кому:** writer, translator, publisher, proofreader, data-desk (раздел «Имена»), tg-moderator (заголовки). **Когда читать:** перед любым текстом, где есть люди.
 
 ## Правила
 
