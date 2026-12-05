@@ -55,6 +55,7 @@
 - Оффлайн/оффлайн-версия турнира в EN = live, а не калька offline. «the offline GGMillion$ $10K starts» → «the live $10K GGMillion$ starts»
 - Играть через чек = check (decided to check), а не калька play it through a check. «I decided to play it through a check» → «I decided to check (I think almost my whole range prefers checking here)»
 - Первое место в денежном рейтинге страны = first on the X all-time money list, а не the most in X all-time money list history. «the most in Czech all-time money list history» → «putting him first on the Czech all-time money list»
+- Кружки в Telegram = video messages, а не калька video circles. «record video circles» → «record video messages»
 
 ## Заголовки TG-постов
 
