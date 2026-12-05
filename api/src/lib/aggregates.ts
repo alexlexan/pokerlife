@@ -88,6 +88,23 @@ export function festivalTotals(
   return { prizePool: sum(usd), entries: sum(events.map((e) => e.entries)) };
 }
 
+/**
+ * A festival's guarantee in USD, for comparing series across currencies: its own guarantee, else the biggest
+ * event guarantee (in the event's currency). Null when none is known or the currency is not in the FX table.
+ */
+export function festivalGuaranteeUsd(f: {
+  guarantee: number | null;
+  guaranteeCurrency: string | null;
+  events: { guarantee: number | null; currency?: string | null }[];
+}): number | null {
+  if (f.guarantee != null && f.guarantee > 0) return toUsd(f.guarantee, f.guaranteeCurrency);
+  const usd = f.events
+    .filter((e) => e.guarantee != null && e.guarantee > 0)
+    .map((e) => toUsd(e.guarantee, e.currency))
+    .filter((v): v is number => v != null);
+  return usd.length ? Math.max(...usd) : null;
+}
+
 export type FieldKind = "string" | "number" | "int";
 export type PickedFields<S extends Record<string, FieldKind>> = {
   [K in keyof S]?: (S[K] extends "string" ? string : number) | null;
