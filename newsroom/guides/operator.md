@@ -6,7 +6,7 @@
 
 **CLI.**
 - `NR` = `/Users/aleks/Documents/PokerLife/parser/bin/nr `.
-- Операторские действия — через `NRA` = `/Users/aleks/Documents/PokerLife/parser/bin/nr-admin `. Это всё, что в справке (`NR` без аргументов) помечено `(operator: parser/bin/nr-admin)`: скрыть или переписать пост, слить игроков, очистить результаты, привязать или отвязать канал, `tg info`, позиция чтения TG (`--set`), медиа-источники, стримы, `media upload --allow-small`, `media generate`, `media backfill-dims`, `notion setup`, `notion cleanup --yes`. Владелец подтверждает их в окне разрешений — это нормально.
+- Операторские действия — через `NRA` = `/Users/aleks/Documents/PokerLife/parser/bin/nr-admin `. Это всё, что в справке (`NR` без аргументов) помечено `(operator: parser/bin/nr-admin)`: скрыть или переписать пост, слить игроков, очистить результаты, привязать или отвязать канал, `tg info`, позиция чтения TG (`--set`), медиа-источники, стримы, удалить серию (`festivals remove`), `media upload --allow-small`, `media generate`, `media backfill-dims`, `notion setup`, `notion cleanup --yes`. Владелец подтверждает их в окне разрешений — это нормально.
 - Одна команда на вызов Bash, полный путь первым словом (см. `_agent-preamble.md`). Единственное исключение — префикс прода `DOTENV_CONFIG_PATH=.env.prod.local` перед путём (см. «Прод или локально»).
 
 **Картинки.**
