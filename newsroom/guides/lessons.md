@@ -48,6 +48,7 @@
 - Это продолжение удачных недель = the latest in a string of big weeks, а не калька a continuation of. «it is a continuation of some big weeks» → «the latest in a string of big weeks»
 - Идёт баббл в турнире = the event is on the bubble, а не калька there is a bubble in. «There is also a bubble in the $25,000 mix of Omaha and Hold» → «is also on the bubble»
 - Предложение в EN не начинай с цифры: добавь A total of или перестрой фразу. «137 players made it to Day 2» → «A total of 137 players made it to Day 2»
+- Разговорное условие с пропущенным нет (Если планов катать без проданных долей) переводи по смыслу, не теряя отрицания: если не собираешься играть без проданных долей. «If you plan to play without selling shares, don't forget to unregister» → «If you don't plan to play unless your action sells, don't forget to unregister»
 
 ## Заголовки TG-постов
 
