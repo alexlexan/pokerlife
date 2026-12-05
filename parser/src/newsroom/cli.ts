@@ -58,6 +58,7 @@ names list [--unverified]   (the dictionary; --unverified: transliterated entrie
 festivals list [--live]
 festivals sync --json '{"festival":{slug,...},"events":[...]}'
 festivals update <slug> --json '{...}'
+festivals remove <slug>   (operator: parser/bin/nr-admin; a series added by mistake, with its schedule; refused once it has results or posts)
 channels add --json '{username, playerSlug | mediaSource:{slug,name?,avatarUrl?,description?,mode?}, movePosts?, tgChannelId? (required with movePosts; numeric TG channel id, see posts get)}'
 channels remove <username>   (operator: parser/bin/nr-admin; channels add too)
 media-sources list
@@ -296,6 +297,7 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "festivals list": return api().get(`/agent/festivals${flags.live ? "?liveCoverage=true" : ""}`);
     case "festivals sync": return api().post("/agent/festivals", readJsonInput(flags));
     case "festivals update": return api().patch(`/agent/festivals/${enc(pos())}`, readJsonInput(flags));
+    case "festivals remove": return api().del(`/agent/festivals/${enc(pos())}`);
 
     case "channels add": return api().post("/agent/channels", readJsonInput(flags));
     case "channels remove": return api().del(`/agent/channels/${enc(pos())}`);
