@@ -54,6 +54,7 @@
 - Достаётся и X (о критике) = X also gets criticized или he also has issues with X, а не калька X takes a hit. «The WSOP Player of the Year race takes a hit too» → «Hellmuth also has issues with the WSOP Player of the Year race»
 - Оффлайн/оффлайн-версия турнира в EN = live, а не калька offline. «the offline GGMillion$ $10K starts» → «the live $10K GGMillion$ starts»
 - Играть через чек = check (decided to check), а не калька play it through a check. «I decided to play it through a check» → «I decided to check (I think almost my whole range prefers checking here)»
+- Первое место в денежном рейтинге страны = first on the X all-time money list, а не the most in X all-time money list history. «the most in Czech all-time money list history» → «putting him first on the Czech all-time money list»
 
 ## Заголовки TG-постов
 
