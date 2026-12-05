@@ -47,6 +47,7 @@
 - Сделал на заказ = custom-made, а не калька made it to order. «Jeweler Johnny Dang made it to order» → «Celebrity jeweler Johnny Dang custom-made it»
 - Это продолжение удачных недель = the latest in a string of big weeks, а не калька a continuation of. «it is a continuation of some big weeks» → «the latest in a string of big weeks»
 - Идёт баббл в турнире = the event is on the bubble, а не калька there is a bubble in. «There is also a bubble in the $25,000 mix of Omaha and Hold» → «is also on the bubble»
+- Предложение в EN не начинай с цифры: добавь A total of или перестрой фразу. «137 players made it to Day 2» → «A total of 137 players made it to Day 2»
 
 ## Заголовки TG-постов
 
