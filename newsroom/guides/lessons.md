@@ -51,6 +51,7 @@
 - Предложение в EN не начинай с цифры: добавь A total of или перестрой фразу. «137 players made it to Day 2» → «A total of 137 players made it to Day 2»
 - Разговорное условие с пропущенным нет (Если планов катать без проданных долей) переводи по смыслу, не теряя отрицания: если не собираешься играть без проданных долей. «If you plan to play without selling shares, don't forget to unregister» → «If you don't plan to play unless your action sells, don't forget to unregister»
 - Достаётся и X (о критике) = X also gets criticized или he also has issues with X, а не калька X takes a hit. «The WSOP Player of the Year race takes a hit too» → «Hellmuth also has issues with the WSOP Player of the Year race»
+- Оффлайн/оффлайн-версия турнира в EN = live, а не калька offline. «the offline GGMillion$ $10K starts» → «the live $10K GGMillion$ starts»
 
 ## Заголовки TG-постов
 
