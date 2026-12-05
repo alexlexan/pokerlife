@@ -71,10 +71,11 @@ export async function FestivalView({ festival, locale }: { festival: FestivalDet
   ];
 
   const panels: Partial<Record<Tab, ReactNode>> = {
+    // minmax(0,…): a long tournament name is cut with «…» instead of widening the column past a phone's screen
     schedule: (
-      <div className="grid items-start gap-8 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Schedule events={festival.events} upcoming={festival.status === "UPCOMING"} mainIds={mainIds} currency={currency} locale={locale} tz={tz} t={t} format={format} />
-        <aside className="flex flex-col gap-4">
+        <aside className="flex min-w-0 flex-col gap-4">
           <MainEvents events={festival.events.filter((e) => allMain.has(e.id))} currency={currency} locale={locale} tz={tz} t={t} format={format} />
           <Tile className="p-5">
             <span className="eyebrow">{t("venue")}</span>
@@ -320,7 +321,7 @@ function Results({ festival, ...ctx }: Omit<Ctx, "currency"> & { festival: Festi
   const byId = new Map(festival.events.map((e) => [e.id, e]));
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
       {groups.map(({ eventId, items }) => (
         <ResultCard key={eventId} festivalSlug={festival.slug} event={byId.get(eventId)!} items={items} {...ctx} />
       ))}
