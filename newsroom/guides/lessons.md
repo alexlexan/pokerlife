@@ -46,6 +46,7 @@
 - Северный Кипр в EN — регион, а не отдельный остров: in North Cyprus, а не on North Cyprus. «back to the Merit Royal Diamond on North Cyprus» → «back to the Merit Royal Diamond in North Cyprus»
 - Сделал на заказ = custom-made, а не калька made it to order. «Jeweler Johnny Dang made it to order» → «Celebrity jeweler Johnny Dang custom-made it»
 - Это продолжение удачных недель = the latest in a string of big weeks, а не калька a continuation of. «it is a continuation of some big weeks» → «the latest in a string of big weeks»
+- Идёт баббл в турнире = the event is on the bubble, а не калька there is a bubble in. «There is also a bubble in the $25,000 mix of Omaha and Hold» → «is also on the bubble»
 
 ## Заголовки TG-постов
 
