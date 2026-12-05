@@ -142,21 +142,30 @@ function dayIndexIn(at: number, tz: string | null | undefined): number {
 const todayIn = (now: number, tz: string | null | undefined) =>
   Date.parse(dayKeyIn(new Date(now).toISOString(), venueZone(tz)) + "T00:00:00Z") / DAY;
 
+/** Days ahead an upcoming series still competes with running ones for the home tile. */
+const HOME_FESTIVAL_HORIZON_DAYS = 14;
+
+/** A series' size in USD for the home tile: the bigger of its guarantee and its prize pool so far. */
+const festivalWeightUsd = (f: Festival) => Math.max(f.guaranteeUsd ?? 0, f.prizePool ?? 0);
+
 /**
- * «Ближайшее событие» on the home page: among festivals not finished (API status) and not over by their dates,
- * the one whose start day is closest to today — a series that started yesterday beats one starting next week;
- * on a tie the one still to start wins.
+ * The home page's festival tile: among festivals not finished (API status) and not over by their dates, those
+ * running now or starting within HOME_FESTIVAL_HORIZON_DAYS, the biggest by guarantee / prize pool in USD; on equal
+ * size (or none known) the one whose start day is closest to today, and on a tie the one still to start. With no
+ * candidate in the horizon, the soonest one.
  */
 export function homeFestival(festivals: Festival[], now: number): Festival | null {
-  let best: { f: Festival; distance: number; upcoming: boolean } | null = null;
-  for (const f of festivals) {
-    if (f.status === "FINISHED" || !f.startDate) continue;
-    const phase = festivalPhase(f, now);
-    if (!phase) continue;
-    const today = todayIn(now, f.timezone);
-    const start = dayIndexIn(ts(f.startDate), f.timezone);
-    const c = { f, distance: Math.abs(start - today), upcoming: start >= today };
-    if (!best || c.distance < best.distance || (c.distance === best.distance && c.upcoming && !best.upcoming)) best = c;
+  const live = festivals.flatMap((f) => {
+    if (f.status === "FINISHED" || !f.startDate || !festivalPhase(f, now)) return [];
+    const start = dayIndexIn(ts(f.startDate), f.timezone) - todayIn(now, f.timezone);
+    return [{ f, distance: Math.abs(start), upcoming: start >= 0, soon: start <= HOME_FESTIVAL_HORIZON_DAYS, weight: festivalWeightUsd(f) }];
+  });
+  type C = (typeof live)[number];
+  const nearer = (a: C, b: C) => a.distance < b.distance || (a.distance === b.distance && a.upcoming && !b.upcoming);
+  const pool = live.some((c) => c.soon) ? live.filter((c) => c.soon) : live;
+  let best: C | null = null;
+  for (const c of pool) {
+    if (!best || c.weight > best.weight || (c.weight === best.weight && nearer(c, best))) best = c;
   }
   return best?.f ?? null;
 }

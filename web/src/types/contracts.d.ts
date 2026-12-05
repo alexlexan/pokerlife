@@ -268,6 +268,8 @@ export type Festival = {
   coverUrl: string | null;
   guarantee: number | null;
   guaranteeCurrency: string | null;
+  /** guarantee in USD, else the biggest event guarantee in USD; null when unknown */
+  guaranteeUsd: number | null;
   playersLeft: number | null;
   /** Official site of the series (the hero's «Сайт серии» link) */
   sourceUrl: string | null;
@@ -360,6 +362,8 @@ export type FestivalDetail = {
   coverUrl: string | null;
   guarantee: number | null;
   guaranteeCurrency: string | null;
+  /** guarantee in USD, else the biggest event guarantee in USD; null when unknown */
+  guaranteeUsd: number | null;
   playersLeft: number | null;
   /** Official site of the series (the hero's «Сайт серии» link) */
   sourceUrl: string | null;
