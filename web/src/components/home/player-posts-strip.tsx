@@ -73,12 +73,13 @@ export function PlayerPostsStrip({ className }: { className?: string }) {
       )}
     >
       <div className={cn(PAGE, "mb-4 flex items-center justify-between gap-3")}>
-        <h2 id="players-strip-title" className="min-w-0 truncate text-[17px] md:text-xl">
+        {/* the title never gets cut: on a narrow phone the tabs give way (they scroll) */}
+        <h2 id="players-strip-title" className="shrink-0 whitespace-nowrap text-[17px] md:text-xl">
           {t("playersTitle")}
         </h2>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <SegmentedTabs
-            className="rounded-full border border-line bg-surface p-0.5"
+            className="min-w-0 rounded-full border border-line bg-surface p-0.5"
             value={mine ? "mine" : "all"}
             onChange={(v) => {
               if (v === "mine" && !session) {
