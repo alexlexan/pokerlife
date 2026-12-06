@@ -60,6 +60,7 @@
 - Выиграл в N раундах (по очкам) = won over N rounds; won in N rounds читается как досрочная победа в N-м раунде. «Won in five rounds on three days notice» → «Won over five rounds on three days»
 - Человеческое время (трансляции, турнира) = at a decent hour, а не калька humane. «the broadcast time is actually humane, too» → «the broadcast is at a decent hour for once»
 - Сленговое по базе (по базе оффлайна) = by the book или by X logic, а не калька database. «by the live database that means nobody in his place would have held up» → «by live-poker logic that means nobody in his shoes would hold back anymore»
+- Условия розыгрыша = To enter:, а не калька Conditions:. «Conditions: be subscribed» → «To enter: be subscribed»
 
 ## Заголовки TG-постов
 
