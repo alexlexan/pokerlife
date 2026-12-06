@@ -239,6 +239,11 @@ export type PlayerFollowers = {
   followersCount: number;
 };
 
+export type PlayersCount = {
+  /** Players in all, not only the loaded page */
+  total: number;
+};
+
 export type TournamentEvent = {
   id: string;
   slug: string;

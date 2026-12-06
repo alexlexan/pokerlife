@@ -25,6 +25,7 @@ export type {
   PlayerPost,
   PlayerResult,
   PlayerStream,
+  PlayersCount,
   PostAuthor,
   PostCategory,
   PostStats,

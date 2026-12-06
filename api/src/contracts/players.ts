@@ -1,4 +1,4 @@
-/** Players: GET /players, /players/month, /players/:slug, /players/:slug/results (routes/players.ts). */
+/** Players: GET /players, /players/count, /players/month, /players/:slug, /players/:slug/results (routes/players.ts). */
 import { z } from "zod";
 import { int, isoDate, nullableDate, num, platformSchema, playerResultSchema, postCategorySchema, postOriginSchema, str, streamKindSchema } from "./common";
 
@@ -126,3 +126,6 @@ export const playerDetailSchema = z.object({
 
 /** GET /players/:slug/followers — the live followers count (the profile itself is cached). */
 export const playerFollowersSchema = z.object({ followersCount: z.int() });
+
+/** GET /players/count — players in the whole list (or matching `q`). */
+export const playersCountSchema = z.object({ total: z.int().describe("Players in all, not only the loaded page") });
