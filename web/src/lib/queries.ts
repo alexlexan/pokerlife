@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { apiFetch, apiFetchWithError } from "@/lib/api";
-import type { EventStatus, Festival, FestivalResult, MonthPlayer, Player, PlayerFollowers, PlayerResult, Post, PostStats, PostSummary, Story, Stream } from "@/types/api";
+import type { EventStatus, Festival, FestivalResult, MonthPlayer, Player, PlayerFollowers, PlayerResult, PlayersCount, Post, PostStats, PostSummary, Story, Stream } from "@/types/api";
 import { createStatsBatcher, followersKey, postStatsKey } from "@/lib/engagement";
 
 /**
@@ -15,6 +15,14 @@ export const playersQuery = (init?: RequestInit) =>
   queryOptions({
     queryKey: ["players"],
     queryFn: () => apiFetch<Player[]>("/players", init),
+    staleTime: 5 * 60 * 1000,
+  });
+
+/** How many players the list has in all (GET /players/count); `q` — the same name search as the list. */
+export const playersCountQuery = (q: string, init?: RequestInit) =>
+  queryOptions({
+    queryKey: ["players", "count", q],
+    queryFn: () => apiFetch<PlayersCount>(`/players/count${q ? `?q=${encodeURIComponent(q)}` : ""}`, init),
     staleTime: 5 * 60 * 1000,
   });
 

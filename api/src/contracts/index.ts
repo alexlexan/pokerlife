@@ -6,7 +6,7 @@
 import type { z } from "zod";
 import { eventStatusSchema, platformSchema, playerResultSchema, postCategorySchema, postOriginSchema, streamKindSchema } from "./common";
 import { likeToggleSchema, postAuthorSchema, postMediaSourceSchema, postSchema, postStatsSchema, postSummarySchema } from "./posts";
-import { monthPlayerSchema, playerDetailSchema, playerFollowersSchema, playerPostSchema, playerSchema, playerStreamSchema } from "./players";
+import { monthPlayerSchema, playerDetailSchema, playerFollowersSchema, playerPostSchema, playerSchema, playersCountSchema, playerStreamSchema } from "./players";
 import {
   festivalDetailSchema,
   festivalEventSchema,
@@ -49,6 +49,7 @@ export const contracts: Record<string, z.ZodType> = {
   PlayerStream: playerStreamSchema,
   PlayerDetail: playerDetailSchema,
   PlayerFollowers: playerFollowersSchema,
+  PlayersCount: playersCountSchema,
 
   TournamentEvent: tournamentEventSchema,
   Festival: festivalSchema,

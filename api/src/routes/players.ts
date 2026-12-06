@@ -26,15 +26,18 @@ const PLAYER_LIST_SELECT = {
   totalLive: true,
 } as const;
 
+/** `?q=` of the players list: a case-insensitive match in the EN or RU name; empty → every player. */
+function nameSearch(raw: unknown): Prisma.PlayerWhereInput | undefined {
+  const q = typeof raw === "string" ? raw.trim().slice(0, 100) : "";
+  return q ? { OR: [{ nameEn: { contains: q, mode: "insensitive" } }, { nameRu: { contains: q, mode: "insensitive" } }] } : undefined;
+}
+
 // GET /players?limit=60&cursor=<id>&q= — by live earnings, paged; `q` searches the names
 router.get("/", asyncHandler(async (req, res) => {
   const take = parseLimit(req.query.limit, 60, 200);
   const cursor = parseCursor(req.query.cursor);
-  const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
   const players = await prisma.player.findMany({
-    where: q
-      ? { OR: [{ nameEn: { contains: q, mode: "insensitive" } }, { nameRu: { contains: q, mode: "insensitive" } }] }
-      : undefined,
+    where: nameSearch(req.query.q),
     orderBy: [{ totalLive: { sort: "desc", nulls: "last" } }, { id: "asc" }],
     take,
     ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
@@ -50,6 +53,11 @@ router.get("/", asyncHandler(async (req, res) => {
     : [];
   const rankOf = new Map(ranks.map((r) => [r.id, r.rank]));
   res.json(players.map((p) => ({ ...p, rank: rankOf.get(p.id) ?? null })));
+}));
+
+// GET /players/count?q= — how many players the list has in all (the list itself comes page by page). Before /:slug.
+router.get("/count", asyncHandler(async (req, res) => {
+  res.json({ total: await prisma.player.count({ where: nameSearch(req.query.q) }) });
 }));
 
 /** Player fields of the home «Игрок месяца» tile. */
