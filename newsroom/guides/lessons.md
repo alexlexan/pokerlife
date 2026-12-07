@@ -63,6 +63,7 @@
 - Условия розыгрыша = To enter:, а не калька Conditions:. «Conditions: be subscribed» → «To enter: be subscribed»
 - Русский сленг рук (Адо, дд, ако) переводи покерной записью AQo, QQ, AKo, а не как имя или термин. «my 99 against Ado for 50bb missed» → «my 99 vs AQo for 50bb didn»
 - В духе (о блефах, приёмах) = like, а не калька in the spirit of. «came out with bluffs in the spirit of» → «pulled off bluffs like»
+- Ушли в топ 60 = busted in the top 60, а не just short of the top 60 (это значит не дошли до топ 60). «we busted just short of the top 60» → «we busted in the top 60»
 
 ## Заголовки TG-постов
 
