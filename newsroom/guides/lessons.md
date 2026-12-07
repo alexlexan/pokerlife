@@ -67,6 +67,7 @@
 - Ушли в топ 60 = busted in the top 60, а не just short of the top 60 (это значит не дошли до топ 60). «we busted just short of the top 60» → «we busted in the top 60»
 - Останавливался рядом с финальным столом = came close to the final table, а не калька stopped right next to. «Buldygin has stopped right next to the final table twice» → «Buldygin has come close to the final table twice»
 - Призовую зону не объявили = payouts have not been announced, а не the money bubble (баббл — это момент, а не таблица выплат). «The money bubble hasn't been announced yet» → «Payouts haven't been announced yet»
+- Суммы с центами в EN пиши с двумя знаками после точки: $52.50, а не $52.5. «an average buy-in of $52.5 and» → «an average buy-in of $52.50 and»
 
 ## Заголовки TG-постов
 
