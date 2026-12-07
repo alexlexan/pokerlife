@@ -71,6 +71,7 @@
 - Суммы с центами в EN пиши с двумя знаками после точки: $52.50, а не $52.5. «an average buy-in of $52.5 and» → «an average buy-in of $52.50 and»
 - Использовал N входов (ре-энтри) = fired N bullets, а не калька used N entries. «used three entries and busted» → «fired three bullets and busted»
 - Го болеть (призыв стримера) = come cheer me on, а не калька go root. «I m live, let s go root!)» → «I'm live, come cheer me on!)»
+- Названия румов в EN пиши как бренд, а не капсом из русского текста: ПОКЕРОК = PokerOK. «Watch on the POKEROK channels» → «Watch on the PokerOK channels»
 
 ## Заголовки TG-постов
 
