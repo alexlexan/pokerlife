@@ -61,6 +61,7 @@
 - Человеческое время (трансляции, турнира) = at a decent hour, а не калька humane. «the broadcast time is actually humane, too» → «the broadcast is at a decent hour for once»
 - Сленговое по базе (по базе оффлайна) = by the book или by X logic, а не калька database. «by the live database that means nobody in his place would have held up» → «by live-poker logic that means nobody in his shoes would hold back anymore»
 - Условия розыгрыша = To enter:, а не калька Conditions:. «Conditions: be subscribed» → «To enter: be subscribed»
+- Русский сленг рук (Адо, дд, ако) переводи покерной записью AQo, QQ, AKo, а не как имя или термин. «my 99 against Ado for 50bb missed» → «my 99 vs AQo for 50bb didn»
 
 ## Заголовки TG-постов
 
