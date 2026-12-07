@@ -62,6 +62,7 @@
 - Сленговое по базе (по базе оффлайна) = by the book или by X logic, а не калька database. «by the live database that means nobody in his place would have held up» → «by live-poker logic that means nobody in his shoes would hold back anymore»
 - Условия розыгрыша = To enter:, а не калька Conditions:. «Conditions: be subscribed» → «To enter: be subscribed»
 - Русский сленг рук (Адо, дд, ако) переводи покерной записью AQo, QQ, AKo, а не как имя или термин. «my 99 against Ado for 50bb missed» → «my 99 vs AQo for 50bb didn»
+- В духе (о блефах, приёмах) = like, а не калька in the spirit of. «came out with bluffs in the spirit of» → «pulled off bluffs like»
 
 ## Заголовки TG-постов
 
