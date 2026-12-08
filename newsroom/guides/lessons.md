@@ -73,6 +73,7 @@
 - Использовал N входов (ре-энтри) = fired N bullets, а не калька used N entries. «used three entries and busted» → «fired three bullets and busted»
 - Го болеть (призыв стримера) = come cheer me on, а не калька go root. «I m live, let s go root!)» → «I'm live, come cheer me on!)»
 - Названия румов в EN пиши как бренд, а не капсом из русского текста: ПОКЕРОК = PokerOK. «Watch on the POKEROK channels» → «Watch on the PokerOK channels»
+- Лидирует по фишкам в турнире = holds the chip lead in X, а не leads X ... in chips с хвостом в конце фразы. «Alex Foxen leads the $250,000 Pro-Am at WSOP Paradise in the Bahamas in chips» → «Alex Foxen holds the chip lead in the $250,000 Pro-Am at WSOP Paradise in the Bahamas»
 
 ## Заголовки TG-постов
 
