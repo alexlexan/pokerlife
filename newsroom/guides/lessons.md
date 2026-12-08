@@ -78,6 +78,7 @@
 - Раскрутиться (с короткого стека) = run it up, а не калька spin it up. «I will try to spin it up and go deep.» → «try to run it up and go deep.»
 - Запаковка (конец игрового дня) = chips were bagged, а не калька the bagging of chips took place. «The long-awaited bagging of chips in the $10k Million$ Championship took place in the Bahamas today.» → «Chips were finally bagged in the $10k ♋️ Million$ Championship in the Bahamas today.»
 - Известную цитату из англоязычного фильма или сериала, которую автор пишет по-русски, в EN давай каноническим оригиналом, а не обратным переводом. «what is dead cannot die» → «what is dead may never die»
+- Хэштеги автора на русском в EN переводи по смыслу латиницей, кириллицу в textEn не оставляй: #чтиво = #reading. «#чтиво» → «#reading»
 
 ## Заголовки TG-постов
 
