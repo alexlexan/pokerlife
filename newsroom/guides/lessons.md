@@ -74,6 +74,7 @@
 - Го болеть (призыв стримера) = come cheer me on, а не калька go root. «I m live, let s go root!)» → «I'm live, come cheer me on!)»
 - Названия румов в EN пиши как бренд, а не капсом из русского текста: ПОКЕРОК = PokerOK. «Watch on the POKEROK channels» → «Watch on the PokerOK channels»
 - Лидирует по фишкам в турнире = holds the chip lead in X, а не leads X ... in chips с хвостом в конце фразы. «Alex Foxen leads the $250,000 Pro-Am at WSOP Paradise in the Bahamas in chips» → «Alex Foxen holds the chip lead in the $250,000 Pro-Am at WSOP Paradise in the Bahamas»
+- Раскрутиться (с короткого стека) = run it up, а не калька spin it up. «I will try to spin it up and go deep.» → «try to run it up and go deep.»
 
 ## Заголовки TG-постов
 
