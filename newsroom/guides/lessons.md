@@ -82,6 +82,7 @@
 - Хэштеги автора на русском в EN переводи по смыслу латиницей, кириллицу в textEn не оставляй: #чтиво = #reading. «#чтиво» → «#reading»
 - Итмнуть (попасть в призы) = make the money или cash, а не калька ITM it. «try to ITM it» → «try to make the money»
 - Профессионал X в EN = poker pro X, а не калька Professional X. «Professional Tyler Brown wrote on X» → «Poker pro Tyler Brown wrote on X»
+- Хорошо посидели (о сессии или стриме) = it was a fun session, а не калька had a good sit. «Unlucky, but we had a good sit» → «Unlucky, but it was a fun session»
 
 ## Заголовки TG-постов
 
