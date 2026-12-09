@@ -86,6 +86,7 @@
 - Хорошо посидели (о сессии или стриме) = it was a fun session, а не калька had a good sit. «Unlucky, but we had a good sit» → «Unlucky, but it was a fun session»
 - Бабл боем = was the bubble boy, а спортивка (спортивный покер) = sports poker, а не the Sports tournament. «busted in 19th place on the bubble in the Sports tournament» → «was the bubble boy in 19th place in sports poker»
 - Сленговое АКс (с с на конце) = одномастные AKs: суффикс масти в EN не теряй. «aces never lose to AK» → «aces never lose to AKs»
+- Вступившие в силу решения суда = final court rulings, а не калька court rulings that have entered into force. «comply with Austrian court rulings in players' favor that have entered into force» → «comply with final Austrian court rulings in players' favor»
 
 ## Заголовки TG-постов
 
