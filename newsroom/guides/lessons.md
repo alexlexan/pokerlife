@@ -80,6 +80,7 @@
 - Известную цитату из англоязычного фильма или сериала, которую автор пишет по-русски, в EN давай каноническим оригиналом, а не обратным переводом. «what is dead cannot die» → «what is dead may never die»
 - Хэштеги автора на русском в EN переводи по смыслу латиницей, кириллицу в textEn не оставляй: #чтиво = #reading. «#чтиво» → «#reading»
 - Итмнуть (попасть в призы) = make the money или cash, а не калька ITM it. «try to ITM it» → «try to make the money»
+- Профессионал X в EN = poker pro X, а не калька Professional X. «Professional Tyler Brown wrote on X» → «Poker pro Tyler Brown wrote on X»
 
 ## Заголовки TG-постов
 
