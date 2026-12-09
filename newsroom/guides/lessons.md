@@ -89,6 +89,7 @@
 - Сленговое АКс (с с на конце) = одномастные AKs: суффикс масти в EN не теряй. «aces never lose to AK» → «aces never lose to AKs»
 - Вступившие в силу решения суда = final court rulings, а не калька court rulings that have entered into force. «comply with Austrian court rulings in players' favor that have entered into force» → «comply with final Austrian court rulings in players' favor»
 - Тянуть одеяло на себя = hog the spotlight, а не калька pull the blanket. «pulling the blanket over to myself» → «hogging the spotlight»
+- Выйти в чистый плюс на X = turn a net profit of X, а не калька finish X in net profit. «Palma has 12 months to finish $750,000 in net profit» → «Palma has 12 months to turn a net profit of $750,000»
 
 ## Заголовки TG-постов
 
