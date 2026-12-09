@@ -90,6 +90,7 @@
 - Вступившие в силу решения суда = final court rulings, а не калька court rulings that have entered into force. «comply with Austrian court rulings in players' favor that have entered into force» → «comply with final Austrian court rulings in players' favor»
 - Тянуть одеяло на себя = hog the spotlight, а не калька pull the blanket. «pulling the blanket over to myself» → «hogging the spotlight»
 - Выйти в чистый плюс на X = turn a net profit of X, а не калька finish X in net profit. «Palma has 12 months to finish $750,000 in net profit» → «Palma has 12 months to turn a net profit of $750,000»
+- Репост (просьба поддержать видео) = share, а не калька repost. «a like and a repost» → «a like and a share»
 
 ## Заголовки TG-постов
 
