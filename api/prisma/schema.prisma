@@ -604,9 +604,9 @@ model Stake {
   userId    String?
   user      User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
   marketId  String
-  market    Market        @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  market    Market        @relation(fields: [marketId], references: [id], onDelete: Restrict)
   outcomeId String
-  outcome   MarketOutcome @relation(fields: [outcomeId], references: [id], onDelete: Cascade)
+  outcome   MarketOutcome @relation(fields: [outcomeId], references: [id], onDelete: Restrict)
   amount    Int
   /// After settlement: points returned to the user (win or refund); 0 = lost.
   payout    Int?
@@ -614,7 +614,7 @@ model Stake {
   requestId String        @unique
   createdAt DateTime      @default(now())
 
-  @@index([marketId])
+  @@index([marketId, createdAt])
   @@index([userId, createdAt])
 }
 

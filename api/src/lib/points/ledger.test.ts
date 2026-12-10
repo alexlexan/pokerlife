@@ -31,14 +31,22 @@ describe("applyPoints", () => {
     expect(calls).toHaveLength(1);
   });
   it("going below zero → 409 not_enough_points", async () => {
-    const { tx } = db(1, 0);
+    const { tx, calls } = db(1, 0);
     const err = await applyPoints(tx, { userId: "u1", delta: -50, reason: "STAKE", key: "stake:r1" }).catch((e) => e);
     expect(err).toBeInstanceOf(HttpError);
     expect(err).toMatchObject({ status: 409, code: "not_enough_points" });
+    expect(calls).toHaveLength(3);
+    expect(calls[2].sql).toContain("DELETE FROM \"PointsEntry\"");
+    expect(calls[2].values).toContain("stake:r1");
   });
   it("delta 0 is refused", async () => {
     const { tx } = db(1, 1);
     await expect(applyPoints(tx, { userId: "u1", delta: 0, reason: "ADJUST", key: "x" })).rejects.toThrow(/delta/);
+  });
+  it("non-integer and huge deltas are refused", async () => {
+    const { tx } = db(1, 1);
+    await expect(applyPoints(tx, { userId: "u1", delta: 1.5, reason: "ADJUST", key: "x" })).rejects.toThrow(/delta/);
+    await expect(applyPoints(tx, { userId: "u1", delta: 2_000_000_000, reason: "ADJUST", key: "x" })).rejects.toThrow(/delta/);
   });
 });
 

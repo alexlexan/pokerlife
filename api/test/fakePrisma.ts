@@ -5,6 +5,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /** Relation fields of the models (everything else in a fixture row is a column). */
+// Names are global: a scalar column called like one of these would be dropped from projections.
 const RELATIONS = new Set([
   "player", "players", "mediaSource", "festival", "event", "events", "results", "streams", "posts", "user", "likes", "_count",
   "outcomes", "stakes", "outcome", "market",
