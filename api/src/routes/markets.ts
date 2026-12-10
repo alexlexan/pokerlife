@@ -34,7 +34,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
     where: { slug: req.params.slug as string, status: { not: "DRAFT" } },
     select: {
       ...MARKET_SELECT,
-      stakes: { orderBy: { createdAt: "desc" }, take: 20, select: { outcomeId: true, amount: true, createdAt: true, user: { select: { name: true, image: true } } } },
+      stakes: { where: { user: { bannedAt: null } }, orderBy: { createdAt: "desc" }, take: 20, select: { outcomeId: true, amount: true, createdAt: true, user: { select: { name: true, image: true } } } },
     },
   });
   if (!row) {

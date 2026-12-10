@@ -487,6 +487,7 @@
     "signIn": "Sign in to make predictions",
     "notEnough": "Not enough points",
     "marketClosed": "Predictions are closed",
+    "banned": "You can't make predictions",
     "error": "Something went wrong, try again",
     "recent": "Latest predictions",
     "rules": "How it settles",

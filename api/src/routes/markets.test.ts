@@ -69,6 +69,11 @@ describe("GET /markets/:slug", () => {
     expect(r.status).toBe(200);
     expect(marketDetailSchema.parse(r.body)).toEqual(r.body);
   });
+  it("recent stakes exclude banned users", async () => {
+    let select: any;
+    await call({ "market.findFirst": (a: { select: unknown }) => { select = a.select; return { ...marketRow, stakes: [] }; } }, "/markets/kto-vyigraet-main-event");
+    expect(select.stakes.where).toEqual({ user: { bannedAt: null } });
+  });
   it("missing → 404", async () => {
     expect((await call({ "market.findFirst": null }, "/markets/nope")).status).toBe(404);
   });

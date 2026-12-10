@@ -74,6 +74,7 @@ describe("/me", () => {
       "user.count": 0, "pointsEntry.findUnique": null, "stake.count": 3,
     }, "/me/points");
     expect(r.body.rank).toBeNull();
+    expect(r.body.checkinAvailable).toBe(false);
   });
   it("GET /me/points needs sign-in", async () => {
     expect((await call({}, "/me/points", "GET", false)).status).toBe(401);

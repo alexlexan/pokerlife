@@ -14,7 +14,7 @@ import { acceptsStakes, expectedPayout, newRequestId, outcomeLabel, quickAmounts
 import { cn } from "@/lib/utils";
 import type { MarketDetail } from "@/types/api";
 
-const ERRORS: Record<string, "notEnough" | "marketClosed"> = { not_enough_points: "notEnough", market_closed: "marketClosed" };
+const ERRORS: Record<string, "notEnough" | "marketClosed" | "banned"> = { not_enough_points: "notEnough", market_closed: "marketClosed", banned: "banned" };
 
 /** Placing a stake on the picked outcome: amount, quick adds, expected payout. Guests get a sign-in button. */
 export function StakePanel({ market, outcomeId, onPlaced }: { market: MarketDetail; outcomeId: string | null; onPlaced?: () => void }) {

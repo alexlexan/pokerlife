@@ -26,7 +26,7 @@ router.get("/points", asyncHandler(async (req: AuthRequest, res) => {
     prisma.pointsEntry.findUnique({ where: { key: checkinKey(userId, now) }, select: { id: true } }),
     prisma.stake.count({ where: { userId } }),
   ]);
-  res.json({ points, inStakes: open._sum.amount ?? 0, rank: points > 0 && mine > 0 && !req.userBanned ? above + 1 : null, checkinAvailable: !today });
+  res.json({ points, inStakes: open._sum.amount ?? 0, rank: points > 0 && mine > 0 && !req.userBanned ? above + 1 : null, checkinAvailable: !today && !req.userBanned });
 }));
 
 // POST /me/checkin — +10 once per UTC day

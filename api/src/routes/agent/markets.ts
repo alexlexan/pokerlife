@@ -76,7 +76,9 @@ router.post("/markets", asyncHandler(async (req, res) => {
   for (const o of outcomes) outcomePlayers.push(await link("player", o.player));
 
   const base = slugify(question).slice(0, 80) || "market";
-  const slug = (await prisma.market.findUnique({ where: { slug: base }, select: { id: true } })) ? `${base}-${randomUUID().slice(0, 6)}` : base;
+  // "leaderboard" is reserved: /predictions/leaderboard is a page, not a market
+  const taken = base === "leaderboard" || (await prisma.market.findUnique({ where: { slug: base }, select: { id: true } }));
+  const slug = taken ? `${base}-${randomUUID().slice(0, 6)}` : base;
   const created = await prisma.market.create({
     data: {
       slug, kind, question, questionEn: str(b.questionEn), rules: str(b.rules), rulesEn: str(b.rulesEn),

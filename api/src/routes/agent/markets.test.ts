@@ -56,6 +56,15 @@ describe("POST /agent/markets", () => {
       { label: "Нет", labelEn: "No", playerId: null, sort: 1 },
     ]);
   });
+  it("never takes the reserved slug \"leaderboard\"", async () => {
+    let data: Record<string, any> = {};
+    await call({
+      "festival.findUnique": { id: "f1" },
+      "market.findUnique": null,
+      "market.create": (a: { data: unknown }) => { data = a.data; return { slug: "x", status: "DRAFT" }; },
+    }, "/agent/markets", "POST", { ...create, question: "Leaderboard" });
+    expect(data.slug).toMatch(/^leaderboard-[0-9a-f]{6}$/);
+  });
   it.each([
     [{ ...create, outcomes: [{ label: "Да" }] }, /2 outcomes/],
     [{ ...create, outcomes: [{ label: "Да" }, { label: "да" }] }, /unique/],
