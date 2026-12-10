@@ -3,7 +3,8 @@
     "home": "Главная",
     "players": "Игроки",
     "events": "События",
-    "streams": "Стримы"
+    "streams": "Стримы",
+    "predictions": "Прогнозы"
   },
   "home": {
     "hero": {
@@ -151,7 +152,8 @@
     "entriesCount": "{count, plural, one {# вход} few {# входа} many {# входов} other {# входа}}",
     "noScheduleYet": "Расписание серии ещё не загружено.",
     "dayFlight": "День {flight}",
-    "finalDay": "Финальный день"
+    "finalDay": "Финальный день",
+    "tabPredictions": "Прогнозы"
   },
   "streams": {
     "title": "Стримы",
@@ -451,5 +453,45 @@
     "notFoundTitle": "Страница не найдена",
     "notFoundText": "Возможно, её удалили или ссылка с ошибкой.",
     "home": "На главную"
+  },
+  "predictions": {
+    "title": "Прогнозы",
+    "subtitle": "Ставьте бесплатные очки на исходы турниров. Победители делят весь пул.",
+    "tabOpen": "Открытые",
+    "tabClosed": "Ждут результата",
+    "tabResolved": "Рассчитанные",
+    "empty": "Здесь пока пусто",
+    "pool": "Пул {points}",
+    "predictionsCount": "{count, plural, one {# прогноз} few {# прогноза} many {# прогнозов} other {# прогноза}}",
+    "closesIn": "До закрытия {time}",
+    "closed": "Приём закрыт",
+    "resolved": "Рассчитан",
+    "void": "Аннулирован — очки возвращены",
+    "won": "Выиграл",
+    "yourStake": "Ваш прогноз: {points}",
+    "balance": "Баланс",
+    "inStakes": "В прогнозах",
+    "rank": "Место",
+    "checkin": "+10 чекин",
+    "checkinDone": "Чекин взят",
+    "myStakes": "Мои прогнозы",
+    "noStakes": "Вы ещё не делали прогнозов",
+    "leaders": "Лидеры",
+    "allLeaders": "Вся таблица",
+    "amount": "Сумма",
+    "all": "Все",
+    "payoutIfWin": "При выигрыше ≈ {points}",
+    "place": "Поставить {points}",
+    "noCancel": "Прогноз нельзя отменить",
+    "signIn": "Войдите, чтобы делать прогнозы",
+    "notEnough": "Не хватает очков",
+    "marketClosed": "Приём прогнозов закрыт",
+    "error": "Не получилось, попробуйте ещё раз",
+    "recent": "Последние прогнозы",
+    "rules": "Как рассчитается",
+    "pointsNote": "Очки бесплатные: их нельзя купить или вывести.",
+    "leaderboardTitle": "Таблица лидеров",
+    "you": "Вы",
+    "points": "{points} очк."
   }
 }
