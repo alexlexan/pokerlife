@@ -3,12 +3,13 @@ import { RemoteImage } from "@/components/ui/remote-image";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import type { FestivalDetail, FestivalEvent, FestivalResult } from "@/types/api";
+import type { FestivalDetail, FestivalEvent, FestivalResult, Market } from "@/types/api";
 import { pill } from "@/components/ui/pill";
 import { GlassPill } from "@/components/ui/glass-pill";
 import { Tile } from "@/components/ui/tile";
 import { TabPanels } from "@/components/ui/tab-panels";
 import { Countdown, FestivalDay } from "@/components/events/countdown";
+import { MarketCard } from "@/components/predictions/market-card";
 import {
   countdownTarget, eventBaseName, eventFlight, formatEventTime, groupEventsByDay, groupResultsByEvent, localName, mainEventIds, slugGradient, utcOffsetLabel,
 } from "@/lib/derive";
@@ -21,7 +22,7 @@ import { FestivalResultRow } from "./festival-result-row";
 import { ResultRowsMore } from "./festival-results";
 import { ScheduleFilter, type ScheduleDay } from "./festival-schedule";
 
-type Tab = "schedule" | "finished" | "results" | "news";
+type Tab = "schedule" | "finished" | "predictions" | "results" | "news";
 type T = Awaited<ReturnType<typeof getTranslations<"events">>>;
 
 /** Tournament name for display: without the day/flight tail that sources glue to it. */
@@ -32,7 +33,7 @@ const eventName = (e: FestivalEvent, locale: string) => eventBaseName(localName(
  * the HTML (every tab; the tab bar only toggles visibility). Client islands: tabs, schedule filters and
  * «Show all», «Show all results», the countdown, the post cards and their modal.
  */
-export async function FestivalView({ festival, locale }: { festival: FestivalDetail; locale: Locale }) {
+export async function FestivalView({ festival, markets, locale }: { festival: FestivalDetail; markets: Market[]; locale: Locale }) {
   const [t, format] = await Promise.all([getTranslations({ locale, namespace: "events" }), getFormatter({ locale })]);
   const tz = festival.timezone ?? "UTC";
   const hasResults = festival.results.length > 0;
@@ -73,6 +74,7 @@ export async function FestivalView({ festival, locale }: { festival: FestivalDet
   const tabs = [
     { value: "schedule" as const, label: t("tabSchedule"), count: scheduleEvents.length },
     ...(splitDone ? [{ value: "finished" as const, label: t("tabFinished"), count: doneEvents.length }] : []),
+    ...(markets.length ? [{ value: "predictions" as const, label: t("tabPredictions"), count: markets.length }] : []),
     ...(hasResults ? [{ value: "results" as const, label: t("tabResults"), count: new Set(festival.results.map((r) => r.eventId)).size }] : []),
     ...(hasNews ? [{ value: "news" as const, label: t("tabNews"), count: festival.posts.length }] : []),
   ];
@@ -106,6 +108,17 @@ export async function FestivalView({ festival, locale }: { festival: FestivalDet
           finished: (
             <div className="min-w-0 lg:max-w-[calc(100%-372px)]">
               <Schedule events={doneEvents} upcoming={false} newestFirst mainIds={mainIds} currency={currency} locale={locale} tz={tz} t={t} format={format} />
+            </div>
+          ),
+        }
+      : {}),
+    ...(markets.length
+      ? {
+          predictions: (
+            <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {markets.map((m) => (
+                <MarketCard key={m.slug} market={m} />
+              ))}
             </div>
           ),
         }

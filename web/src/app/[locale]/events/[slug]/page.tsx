@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import type { FestivalDetail } from "@/types/api";
+import type { FestivalDetail, MarketsPage } from "@/types/api";
 import { JsonLd } from "@/components/seo/json-ld";
 import { formatDateRange, formatMoney } from "@/lib/format";
 import { OG_LOCALE, SITE_NAME, absoluteUrl, alternates, metaDescription, type Locale } from "@/lib/seo";
-import { breadcrumbList, fetchDetail, localName } from "@/lib/server-data";
+import { apiFetch } from "@/lib/api";
+import { breadcrumbList, fetchDetail, localName, revalidate } from "@/lib/server-data";
 import { FestivalView } from "./festival-view";
 
 interface Params {
@@ -54,6 +55,10 @@ export default async function FestivalPage({ params }: Params) {
   const locale = l as Locale;
   const f = await getFestival(slug);
   if (!f) notFound();
+  // the series' prediction markets (every status) for the «Прогнозы» tab; none if the API fails
+  const markets = await apiFetch<MarketsPage>(`/markets?status=all&festival=${encodeURIComponent(f.slug)}`, revalidate(30))
+    .then((r) => r.markets)
+    .catch(() => []);
 
   const tNav = await getTranslations({ locale, namespace: "nav" });
   const d = describe(f, locale);
@@ -109,7 +114,7 @@ export default async function FestivalPage({ params }: Params) {
           ]),
         ]}
       />
-      <FestivalView festival={f} locale={locale} />
+      <FestivalView festival={f} markets={markets} locale={locale} />
     </>
   );
 }

@@ -6,6 +6,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { AuthButton } from "@/components/auth-button";
+import { PointsChip } from "@/components/predictions/points-chip";
 import { isNavActive } from "@/lib/derive";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,7 @@ export const NAV_ITEMS = [
   { key: "players", href: "/players" },
   { key: "events", href: "/events" },
   { key: "streams", href: "/streams" },
+  { key: "predictions", href: "/predictions" },
 ] as const;
 
 export function Header() {
@@ -49,6 +51,7 @@ export function Header() {
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
           <LocaleSwitcher />
+          <PointsChip className="mx-1 hidden sm:flex" />
           <AuthButton />
         </div>
       </div>

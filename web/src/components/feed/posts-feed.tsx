@@ -1,11 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useSession, signIn } from "next-auth/react";
 import { usePosts } from "@/hooks/use-posts";
 import { useFeedView } from "@/hooks/use-feed-view";
 import { useSubscriptions } from "@/hooks/use-subscription";
+import { marketsQuery } from "@/lib/queries";
+import { MarketCard } from "@/components/predictions/market-card";
 import { Chip } from "@/components/ui/chip";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Tile } from "@/components/ui/tile";
@@ -31,6 +34,9 @@ export function PostsFeed() {
     from: "news",
   });
   const posts = useMemo(() => data?.pages.flat() ?? [], [data]);
+  // the soonest-closing open market, as a card after the 3rd post (main feed only)
+  const { data: openMarkets } = useQuery(marketsQuery("open"));
+  const featuredMarket = !category && !favorites ? openMarkets?.markets[0] : undefined;
   const loadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
@@ -106,7 +112,10 @@ export function PostsFeed() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((post, i) => (
-              <PostCard key={post.id} post={post} eager={i === 0} onExpand={() => open(i)} />
+              <Fragment key={post.id}>
+                <PostCard post={post} eager={i === 0} onExpand={() => open(i)} />
+                {i === 2 && featuredMarket && <MarketCard market={featuredMarket} limit={2} />}
+              </Fragment>
             ))}
           </div>
         )
