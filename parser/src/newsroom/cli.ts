@@ -75,7 +75,7 @@ markets close <slug>   (OPEN → CLOSED early)
 markets resolve <slug> --winner <outcome id or label>   (operator: parser/bin/nr-admin; pays out, cannot be undone)
 markets void <slug>   (operator: parser/bin/nr-admin; refunds every stake)
 points adjust <user id or email> <delta> --note '<why>'   (operator: parser/bin/nr-admin)
-points check   (operator: users whose balance differs from the ledger)
+points check   (operator: parser/bin/nr-admin; users whose balance differs from the ledger)
 media find [--player SLUG] [--festival SLUG] [--tag T] [--kind photo|generated] [--min-width PX] [--unused] [--since YYYY-MM-DD] [--url URL] [--limit N]   (ranked: unused first, then larger width, then newer; each item has usedCount, width, height)
 media patch <id> --json '{width?, height?, tags?, credit?, sourceUrl?, playerSlug?, festivalSlug?}'   (fix a library row: size, tags (replace), credit, source, player/festival link)
 media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag cover|portrait|avatar|post] [--kind photo|generated] [--allow-small]   (rejects images too small for the tag's role: post/cover ≥750 wide, landscape 1.2–2.4, portrait ≥500, avatar ≥200; --allow-small: operator override, parser/bin/nr-admin; the same url uploaded again updates its library row and merges tags → existed:true)
@@ -325,7 +325,7 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "markets void": return api().post(`/agent/markets/${enc(pos())}/void`, {});
     case "points adjust": {
       const [user, delta] = positional;
-      if (!user || !delta || !/^-?\d+$/.test(delta)) throw new Error("usage: points adjust <user id or email> <delta> --note '<why>'");
+      if (!user || !delta || !/^[+-]?\d+$/.test(delta)) throw new Error("usage: points adjust <user id or email> <delta> --note '<why>'");
       return api().post("/agent/points/adjust", { user, delta: Number(delta), note: need(flags, "note") });
     }
     case "points check": return api().get("/agent/points/check");

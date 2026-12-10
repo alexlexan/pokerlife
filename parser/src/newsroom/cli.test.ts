@@ -531,3 +531,25 @@ describe("notion setup-feedback", () => {
     expect(Object.keys(body.properties["Создано"])).toEqual(["date"]);
   });
 });
+
+describe("cli prediction markets wire", () => {
+  it("points adjust sends user, numeric delta and note", async () => {
+    const calls = stubFetch();
+    await run(["points", "adjust", "a@b.c", "-10", "--note", "x"], { operator: true });
+    const c = calls.find((x) => x.url === "http://api/agent/points/adjust")!;
+    expect(c.method).toBe("POST");
+    expect(c.body).toEqual({ user: "a@b.c", delta: -10, note: "x" });
+  });
+  it("points adjust accepts +N", async () => {
+    const calls = stubFetch();
+    await run(["points", "adjust", "a@b.c", "+5", "--note", "x"], { operator: true });
+    expect(calls.find((x) => x.url === "http://api/agent/points/adjust")!.body).toEqual({ user: "a@b.c", delta: 5, note: "x" });
+  });
+  it("markets create adds createdBy from --agent", async () => {
+    const calls = stubFetch();
+    await run(["markets", "create", "--json", '{"kind":"WINNER","question":"Q","closesAt":"2027-01-01T00:00:00Z","outcomes":[{"label":"A"},{"label":"B"}]}', "--agent", "dev"], { operator: false });
+    const c = calls.find((x) => x.url === "http://api/agent/markets")!;
+    expect(c.method).toBe("POST");
+    expect(c.body).toMatchObject({ question: "Q", createdBy: "dev" });
+  });
+});
