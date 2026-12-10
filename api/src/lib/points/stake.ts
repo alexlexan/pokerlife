@@ -26,6 +26,11 @@ export async function placeStake(i: StakeInput): Promise<{ stakeId: string; bala
     }
     if (done) throw new HttpError(409, "duplicate_request", "requestId already used");
 
+    // Fail fast without a lock: a stake on a closed market must not queue behind a long settlement holding the row.
+    const peek = await tx.market.findUnique({ where: { slug: i.slug }, select: { id: true, status: true, closesAt: true } });
+    if (!peek || peek.status === "DRAFT") throw new HttpError(404, "not_found", "Market not found");
+    if (!acceptsStakes(peek, i.now)) throw new HttpError(409, "market_closed", "Market is closed");
+
     // Lock the market row and read its state in one statement. Serializes with settleMarket, which claims
     // the row (UPDATE) before reading stakes; under READ COMMITTED this sees the latest committed status.
     const rows = await tx.$queryRaw<{ id: string; status: MarketStatus; closesAt: Date }[]>`
@@ -38,8 +43,14 @@ export async function placeStake(i: StakeInput): Promise<{ stakeId: string; bala
 
     await grantSignupBonus(tx, i.userId);
     const debited = await applyPoints(tx, { userId: i.userId, delta: -i.amount, reason: "STAKE", key: `stake:${i.requestId}`, marketId: market.id });
-    // The key is taken: a concurrent request with the same requestId won the race.
-    if (!debited) throw new HttpError(409, "duplicate_request", "requestId already used");
+    if (!debited) {
+      // The key is taken: a concurrent request with the same requestId won. Its INSERT was awaited by ours,
+      // so the winner has committed and this fresh READ COMMITTED statement sees its stake.
+      const winner = await tx.stake.findUnique({ where: { requestId: i.requestId }, select: { id: true, userId: true } });
+      if (!winner || winner.userId !== i.userId) throw new HttpError(409, "duplicate_request", "requestId already used");
+      const cur = await tx.user.findUniqueOrThrow({ where: { id: i.userId }, select: { points: true } });
+      return { stakeId: winner.id, balance: cur.points };
+    }
     const stake = await tx.stake.create({
       data: { userId: i.userId, marketId: market.id, outcomeId: i.outcomeId, amount: i.amount, requestId: i.requestId },
       select: { id: true },
@@ -47,5 +58,5 @@ export async function placeStake(i: StakeInput): Promise<{ stakeId: string; bala
     await tx.marketOutcome.update({ where: { id: i.outcomeId }, data: { pool: { increment: i.amount } } });
     const u = await tx.user.findUniqueOrThrow({ where: { id: i.userId }, select: { points: true } });
     return { stakeId: stake.id, balance: u.points };
-  });
+  }, { timeout: 15_000 });
 }

@@ -79,14 +79,20 @@ router.post("/markets", asyncHandler(async (req, res) => {
   // "leaderboard" is reserved: /predictions/leaderboard is a page, not a market
   const taken = base === "leaderboard" || (await prisma.market.findUnique({ where: { slug: base }, select: { id: true } }));
   const slug = taken ? `${base}-${randomUUID().slice(0, 6)}` : base;
-  const created = await prisma.market.create({
-    data: {
-      slug, kind, question, questionEn: str(b.questionEn), rules: str(b.rules), rulesEn: str(b.rulesEn),
-      festivalId, eventId, playerId, closesAt, createdBy, status: "DRAFT",
-      outcomes: { create: outcomes.map((o, i) => ({ label: labels[i]!, labelEn: str(o.labelEn), playerId: outcomePlayers[i], sort: i })) },
-    },
-    select: { slug: true, status: true },
+  const data = (slug: string) => ({
+    slug, kind, question, questionEn: str(b.questionEn), rules: str(b.rules), rulesEn: str(b.rulesEn),
+    festivalId, eventId, playerId, closesAt, createdBy, status: "DRAFT" as const,
+    outcomes: { create: outcomes.map((o, i) => ({ label: labels[i]!, labelEn: str(o.labelEn), playerId: outcomePlayers[i], sort: i })) },
   });
+  const select = { slug: true, status: true } as const;
+  let created;
+  try {
+    created = await prisma.market.create({ data: data(slug), select });
+  } catch (e) {
+    // two creates with the same question raced past the findUnique above: retry once with a suffix
+    if ((e as { code?: string }).code !== "P2002") throw e;
+    created = await prisma.market.create({ data: data(`${base}-${randomUUID().slice(0, 6)}`), select });
+  }
   res.status(201).json(created);
 }));
 

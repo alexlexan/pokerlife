@@ -84,7 +84,8 @@ describe("POST /markets/:slug/stakes", () => {
   const ok: FakeSpec = {
     ...user,
     "stake.findUnique": null,
-    $queryRaw: [openMarket],
+    "market.findUnique": openMarket, // unlocked fail-fast read
+    $queryRaw: [openMarket], // locked authoritative read
     "marketOutcome.findMany": [{ id: "o1" }, { id: "o2" }],
     $executeRaw: 1,
     "stake.create": { id: "s1" },
@@ -106,11 +107,21 @@ describe("POST /markets/:slug/stakes", () => {
     expect(r.status).toBe(409);
     expect(r.body.error).toBe("duplicate_request");
   });
-  it("concurrent request with the same requestId won (debit key taken) → 409 duplicate_request", async () => {
-    const $executeRaw = (a: { sql: string; values: unknown[] }) => (a.sql.includes("INSERT") && a.values.includes("stake:req-12345678") ? 0 : 1);
-    const r = await call({ ...ok, $executeRaw }, "/markets/m/stakes", { method: "POST", body, auth: true });
-    expect(r.status).toBe(409);
-    expect(r.body.error).toBe("duplicate_request");
+  const keyTaken = (a: { sql: string; values: unknown[] }) => (a.sql.includes("INSERT") && a.values.includes("stake:req-12345678") ? 0 : 1);
+  it("racing request with the same requestId (same user) → replay of the winner's stake", async () => {
+    let reads = 0;
+    // first read (before the debit) finds nothing; after the winner committed, the re-read finds its stake
+    const r = await call({ ...ok, $executeRaw: keyTaken, "stake.findUnique": () => (++reads === 1 ? null : { id: "s-win", userId: "u1" }) }, "/markets/m/stakes", { method: "POST", body, auth: true });
+    expect(r.status).toBe(201);
+    expect(r.body).toEqual({ stakeId: "s-win", balance: 75 });
+  });
+  it("racing request, winner belongs to someone else (or is invisible) → 409 duplicate_request", async () => {
+    for (const winner of [{ id: "s-win", userId: "other" }, null]) {
+      let reads = 0;
+      const r = await call({ ...ok, $executeRaw: keyTaken, "stake.findUnique": () => (++reads === 1 ? null : winner) }, "/markets/m/stakes", { method: "POST", body, auth: true });
+      expect(r.status).toBe(409);
+      expect(r.body.error).toBe("duplicate_request");
+    }
   });
   it("needs sign-in", async () => {
     expect((await call(ok, "/markets/m/stakes", { method: "POST", body })).status).toBe(401);
@@ -135,6 +146,18 @@ describe("POST /markets/:slug/stakes", () => {
     const r = await call({ ...ok, $executeRaw }, "/markets/m/stakes", { method: "POST", body: { ...body, amount: 500 }, auth: true });
     expect(r.status).toBe(409);
     expect(r.body.error).toBe("not_enough_points");
+  });
+  it("unlocked read: missing or draft → 404, closed → 409, without taking the lock", async () => {
+    const noLock = (): never => { throw new Error("lock must not be reached"); };
+    const base = { ...ok, $queryRaw: noLock };
+    expect((await call({ ...base, "market.findUnique": null }, "/markets/m/stakes", { method: "POST", body, auth: true })).status).toBe(404);
+    expect((await call({ ...base, "market.findUnique": { ...openMarket, status: "DRAFT" } }, "/markets/m/stakes", { method: "POST", body, auth: true })).status).toBe(404);
+    const closed = await call({ ...base, "market.findUnique": { ...openMarket, closesAt: new Date(Date.now() - 1000) } }, "/markets/m/stakes", { method: "POST", body, auth: true });
+    expect(closed.body.error).toBe("market_closed");
+  });
+  it("closed after the lock (status changed while waiting) → 409 market_closed", async () => {
+    const r = await call({ ...ok, $queryRaw: [{ ...openMarket, status: "RESOLVED" }] }, "/markets/m/stakes", { method: "POST", body, auth: true });
+    expect(r.body.error).toBe("market_closed");
   });
   it("market missing → 404", async () => {
     const r = await call({ ...ok, $queryRaw: [] }, "/markets/m/stakes", { method: "POST", body, auth: true });

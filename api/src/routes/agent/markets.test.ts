@@ -65,6 +65,21 @@ describe("POST /agent/markets", () => {
     }, "/agent/markets", "POST", { ...create, question: "Leaderboard" });
     expect(data.slug).toMatch(/^leaderboard-[0-9a-f]{6}$/);
   });
+  it("retries once with a suffix when the slug unique constraint races (P2002)", async () => {
+    const slugs: string[] = [];
+    const r = await call({
+      "festival.findUnique": { id: "f1" },
+      "market.findUnique": null,
+      "market.create": (a: { data: { slug: string } }) => {
+        slugs.push(a.data.slug);
+        if (slugs.length === 1) throw Object.assign(new Error("unique"), { code: "P2002" });
+        return { slug: a.data.slug, status: "DRAFT" };
+      },
+    }, "/agent/markets", "POST", create);
+    expect(r.status).toBe(201);
+    expect(slugs[0]).toBe("rossiyanin-vyigraet-main-event");
+    expect(slugs[1]).toMatch(/^rossiyanin-vyigraet-main-event-[0-9a-f]{6}$/);
+  });
   it.each([
     [{ ...create, outcomes: [{ label: "Да" }] }, /2 outcomes/],
     [{ ...create, outcomes: [{ label: "Да" }, { label: "да" }] }, /unique/],
