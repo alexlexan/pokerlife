@@ -190,6 +190,8 @@ export const marketsQuery = (status: MarketsTab, festival?: string, init?: Reque
     queryFn: () =>
       apiFetch<MarketsPage>(`/markets?status=${status}${festival ? `&festival=${encodeURIComponent(festival)}` : ""}`, init),
     staleTime: 15 * 1000,
+    // The server snapshot (ISR, up to 30 s old) must not count as fresh: pools move with every stake.
+    refetchOnMount: "always",
   });
 
 export const marketQuery = (slug: string, init?: RequestInit) =>
@@ -197,6 +199,7 @@ export const marketQuery = (slug: string, init?: RequestInit) =>
     queryKey: ["market", slug],
     queryFn: () => apiFetchWithError<MarketDetail>(`/markets/${encodeURIComponent(slug)}`, undefined, init),
     staleTime: 15 * 1000,
+    refetchOnMount: "always",
   });
 
 export const leaderboardQuery = (init?: RequestInit) =>
