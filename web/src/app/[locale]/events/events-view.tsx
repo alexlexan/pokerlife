@@ -7,7 +7,7 @@ import { EventTile } from "@/components/events/event-tile";
 import { FeaturedFestival } from "@/components/events/featured-festival";
 import { PageHeading } from "@/components/ui/page-heading";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
-import { groupFestivalsByMonth } from "@/lib/derive";
+import { biggestFirst, groupFestivalsByMonth } from "@/lib/derive";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -24,10 +24,12 @@ export function EventsView() {
 
   const list = festivals ?? []; // the API lists past festivals newest first
   const groups = groupFestivalsByMonth(list, locale);
-  // The Upcoming tab also carries what is running now: the first live series as the featured block, the rest as
-  // their own section above the months (a series leaves UPCOMING the day it starts, so it must not vanish).
-  const featured = tab === "UPCOMING" ? ongoing?.[0] : undefined;
-  const moreLive = tab === "UPCOMING" ? (ongoing ?? []).slice(1) : [];
+  // The Upcoming tab also carries what is running now: the biggest live series (guarantee / prize pool in USD) as
+  // the featured block, the rest as their own section above the months (a series leaves UPCOMING the day it starts,
+  // so it must not vanish).
+  const live = tab === "UPCOMING" ? biggestFirst(ongoing ?? []) : [];
+  const featured = live[0];
+  const moreLive = live.slice(1);
 
   return (
     <div className={cn(PAGE, "pb-16")}>
