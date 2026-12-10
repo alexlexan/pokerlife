@@ -1,6 +1,6 @@
-import type { MarketRow } from "../src/lib/points/market";
 // api/test/contractFixtures.ts — full database rows (every column + the relations the routes read) for the
 // contract tests. Tests only; outside src, so never built.
+import type { MarketRow } from "../src/lib/points/market";
 
 const d = (iso: string) => new Date(iso);
 
@@ -242,7 +242,6 @@ export function commentRow(over: Record<string, unknown> = {}) {
     ...over,
   };
 }
-
 
 /** Far ahead so the market stays OPEN in any test run. */
 export const MARKET_CLOSES_AT = new Date("2099-01-01T00:00:00Z");
