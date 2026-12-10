@@ -15,6 +15,9 @@ import { commentsRouter, moderationRouter, postCommentsRouter } from "./routes/c
 import configRouter from "./routes/config";
 import feedbackRouter from "./routes/feedback";
 import statsRouter from "./routes/stats";
+import marketsRouter from "./routes/markets";
+import pointsRouter from "./routes/points";
+import meRouter from "./routes/me";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
 import { startStreamsCron, stopStreamsCron } from "./jobs/streams-cron";
@@ -74,6 +77,9 @@ app.use("/subscriptions", subscriptionsRouter);
 app.use("/config", configRouter);
 app.use("/feedback", feedbackRouter);
 app.use("/stats", statsRouter);
+app.use("/markets", marketsRouter);
+app.use("/points", pointsRouter);
+app.use("/me", meRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
