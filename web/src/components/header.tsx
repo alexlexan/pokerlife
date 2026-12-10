@@ -25,19 +25,21 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 pt-[env(safe-area-inset-top)] border-b border-ink/8 bg-ground/70 backdrop-blur-xl backdrop-saturate-150">
-      <div className={cn(PAGE, "flex h-14 items-center gap-8 md:h-[68px]")}>
+      <div className={cn(PAGE, "flex h-14 items-center gap-8 md:h-[68px] md:gap-4 xl:gap-8")}>
         <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-[-0.03em] md:text-xl">
           <Spade className="size-5 fill-brand text-brand drop-shadow-[0_0_10px_color-mix(in_srgb,var(--accent-brand)_55%,transparent)]" />
           PokerLife
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        {/* 768–1279px: tighter items and no «Главная» (the logo links home) so logo + nav + chip + auth fit */}
+        <nav className="no-scrollbar hidden min-w-0 items-center gap-0.5 overflow-x-auto md:flex xl:gap-1">
           {NAV_ITEMS.map(({ key, href }) => (
             <Link
               key={key}
               href={href}
               className={cn(
-                "rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
+                "shrink-0 rounded-full px-2.5 py-2 text-13 font-medium transition-colors lg:text-sm xl:px-3.5",
+                key === "home" && "hidden xl:block",
                 isNavActive(pathname, href)
                   ? "bg-surface-2 font-semibold text-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -51,7 +53,7 @@ export function Header() {
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
           <LocaleSwitcher />
-          <PointsChip className="mx-1 hidden sm:flex" />
+          <PointsChip className="mx-1 hidden lg:flex" />
           <AuthButton />
         </div>
       </div>

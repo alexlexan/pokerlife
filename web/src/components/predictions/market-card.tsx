@@ -37,7 +37,7 @@ export function MarketCard({ market, mine, limit = 3, className }: { market: Mar
               {meta.series}
             </span>
           )}
-          <span className={cn("ml-auto shrink-0", market.status === "CLOSED" ? "text-live" : market.status === "OPEN" ? "text-foreground" : "text-muted-foreground")}>
+          <span className={cn("ml-auto shrink-0", meta.closed ? "text-live" : meta.open ? "text-foreground" : "text-muted-foreground")}>
             {meta.status}
           </span>
         </div>

@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Coins } from "lucide-react";
 import { signIn, useSession } from "next-auth/react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { pill } from "@/components/ui/pill";
+import { useNow } from "@/hooks/use-now";
 import { useMyPoints, usePlaceStake } from "@/hooks/use-points";
 import { ApiError } from "@/lib/api";
 import { formatNumber } from "@/lib/format";
-import { expectedPayout, newRequestId, outcomeLabel, quickAmounts } from "@/lib/markets";
+import { acceptsStakes, expectedPayout, newRequestId, outcomeLabel, quickAmounts } from "@/lib/markets";
 import { cn } from "@/lib/utils";
 import type { MarketDetail } from "@/types/api";
 
@@ -20,13 +21,18 @@ export function StakePanel({ market, outcomeId, onPlaced }: { market: MarketDeta
   const t = useTranslations("predictions");
   const format = useFormatter();
   const locale = useLocale();
-  const { data: session } = useSession();
+  const now = useNow();
+  const { status } = useSession();
   const { data: me } = useMyPoints();
   const place = usePlaceStake(market.slug);
-  const [amount, setAmount] = useState(10);
+  const { reset } = place;
+  // null = the default amount, min(10, balance): it follows the balance until the user types or after a stake
+  const [typed, setTyped] = useState<number | null>(null);
+  useEffect(() => reset(), [outcomeId, reset]);
 
-  if (market.status !== "OPEN") return <p className="text-sm text-muted-foreground">{t("marketClosed")}</p>;
-  if (!session) {
+  if (!acceptsStakes(market, now)) return <p className="text-sm text-muted-foreground">{t("marketClosed")}</p>;
+  if (status === "loading") return <div className="h-64 animate-pulse rounded-2xl bg-surface-2" />;
+  if (status === "unauthenticated") {
     return (
       <button type="button" className={cn(pill({ tone: "solid", size: "md" }), "w-full")} onClick={() => signIn("google")}>
         {t("signIn")}
@@ -34,15 +40,29 @@ export function StakePanel({ market, outcomeId, onPlaced }: { market: MarketDeta
     );
   }
 
+  const loading = !me; // balance not loaded yet: no «not enough», button disabled
   const balance = me?.points ?? 0;
+  const amount = typed ?? Math.min(10, balance);
+  const setAmount = (v: number) => {
+    reset();
+    setTyped(v);
+  };
   const outcome = market.outcomes.find((o) => o.id === outcomeId) ?? null;
-  const valid = Number.isInteger(amount) && amount >= 1 && amount <= balance && outcome !== null;
+  const valid = !loading && Number.isInteger(amount) && amount >= 1 && amount <= balance && outcome !== null;
   const code = place.error instanceof ApiError ? place.error.code : null;
   const n = (v: number) => formatNumber(format, v);
 
   const submit = () => {
     if (!outcome) return;
-    place.mutate({ outcomeId: outcome.id, amount, requestId: newRequestId() }, { onSuccess: () => onPlaced?.() });
+    place.mutate(
+      { outcomeId: outcome.id, amount, requestId: newRequestId() },
+      {
+        onSuccess: () => {
+          setTyped(null); // back to min(10, new balance)
+          onPlaced?.();
+        },
+      },
+    );
   };
 
   return (
@@ -65,20 +85,21 @@ export function StakePanel({ market, outcomeId, onPlaced }: { market: MarketDeta
             inputMode="numeric"
             min={1}
             max={balance}
+            disabled={loading}
             value={Number.isFinite(amount) ? amount : ""}
             onChange={(e) => setAmount(Math.floor(Number(e.target.value)))}
             className="num w-full min-w-0 bg-transparent text-[26px] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
           />
-          <span className="shrink-0 text-xs font-normal text-muted-foreground">/ {n(balance)}</span>
+          {!loading && <span className="shrink-0 text-xs font-normal text-muted-foreground">/ {n(balance)}</span>}
         </span>
       </label>
       <div className="grid grid-cols-4 gap-1.5">
         {quickAmounts(balance).map((q) => (
-          <button key={q} type="button" className={pill({ tone: "ghost", size: "sm" })} onClick={() => setAmount((a) => Math.min(balance, (a || 0) + q))}>
+          <button key={q} type="button" className={pill({ tone: "ghost", size: "sm" })} onClick={() => setAmount(Math.min(balance, (amount || 0) + q))}>
             +{q}
           </button>
         ))}
-        <button type="button" className={cn(pill({ tone: "ghost", size: "sm" }), "col-start-4")} onClick={() => setAmount(balance)}>
+        <button type="button" disabled={loading} className={cn(pill({ tone: "ghost", size: "sm" }), "col-start-4")} onClick={() => setAmount(balance)}>
           {t("all")}
         </button>
       </div>
@@ -90,8 +111,9 @@ export function StakePanel({ market, outcomeId, onPlaced }: { market: MarketDeta
       <button type="button" disabled={!valid || place.isPending} onClick={submit} className={cn(pill({ tone: "solid", size: "md" }), "h-12 w-full")}>
         {t("place", { points: Number.isFinite(amount) && amount > 0 ? n(amount) : "" })}
       </button>
-      {amount > balance && <p className="text-xs text-destructive">{t("notEnough")}</p>}
+      {!loading && amount > balance && <p className="text-xs text-destructive">{t("notEnough")}</p>}
       {place.isError && <p className="text-xs text-destructive">{t(code && ERRORS[code] ? ERRORS[code] : "error")}</p>}
+      {place.isSuccess && <p className="text-13 font-semibold text-live">{t("placed")}</p>}
       <p className="text-xs leading-relaxed text-muted-foreground">
         {t("noCancel")}. {t("pointsNote")}
       </p>

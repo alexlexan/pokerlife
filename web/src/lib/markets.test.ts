@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { expectedPayout, quickAmounts, outcomeLabel, marketQuestion } from "./markets";
+import { acceptsStakes, expectedPayout, quickAmounts, outcomeLabel, marketQuestion } from "./markets";
 
 describe("expectedPayout", () => {
   it("stake × new pool / new outcome pool, rounded down", () => {
@@ -23,5 +23,16 @@ describe("labels", () => {
     expect(outcomeLabel({ label: "Да", labelEn: null }, "en")).toBe("Да");
     expect(outcomeLabel(o, "ru")).toBe("Да");
     expect(marketQuestion({ question: "Кто?", questionEn: null }, "en")).toBe("Кто?");
+  });
+});
+
+describe("acceptsStakes", () => {
+  const closesAt = "2026-12-10T18:00:00Z";
+  const at = Date.parse(closesAt);
+  it("OPEN until closesAt; trusts the server while the clock is unknown", () => {
+    expect(acceptsStakes({ status: "OPEN", closesAt }, at - 1)).toBe(true);
+    expect(acceptsStakes({ status: "OPEN", closesAt }, at)).toBe(false);
+    expect(acceptsStakes({ status: "OPEN", closesAt }, null)).toBe(true);
+    expect(acceptsStakes({ status: "CLOSED", closesAt }, null)).toBe(false);
   });
 });

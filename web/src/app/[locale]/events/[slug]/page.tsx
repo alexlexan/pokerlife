@@ -53,12 +53,14 @@ export default async function FestivalPage({ params }: Params) {
   const { locale: l, slug } = await params;
   setRequestLocale(l);
   const locale = l as Locale;
-  const f = await getFestival(slug);
+  // the series' prediction markets (every status) for the «Прогнозы» tab, fetched alongside the series; none if the API fails
+  const [f, markets] = await Promise.all([
+    getFestival(slug),
+    apiFetch<MarketsPage>(`/markets?status=all&festival=${encodeURIComponent(slug)}`, revalidate(60))
+      .then((r) => r.markets)
+      .catch(() => []),
+  ]);
   if (!f) notFound();
-  // the series' prediction markets (every status) for the «Прогнозы» tab; none if the API fails
-  const markets = await apiFetch<MarketsPage>(`/markets?status=all&festival=${encodeURIComponent(f.slug)}`, revalidate(30))
-    .then((r) => r.markets)
-    .catch(() => []);
 
   const tNav = await getTranslations({ locale, namespace: "nav" });
   const d = describe(f, locale);

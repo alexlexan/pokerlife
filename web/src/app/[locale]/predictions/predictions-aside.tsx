@@ -19,7 +19,7 @@ export function PredictionsAside() {
   const t = useTranslations("predictions");
   const format = useFormatter();
   const locale = useLocale();
-  const { data: session } = useSession();
+  const { status } = useSession();
   const { data: me } = useMyPoints();
   const { data: mine } = useMyStakes();
   const { data: board } = useQuery(leaderboardQuery());
@@ -28,7 +28,9 @@ export function PredictionsAside() {
 
   return (
     <aside className="flex min-w-0 flex-col gap-4">
-      {!session ? (
+      {status === "loading" ? (
+        <div className="h-56 animate-pulse rounded-tile bg-surface-2" />
+      ) : status === "unauthenticated" ? (
         <Tile className="flex flex-col gap-4 p-5">
           <p className="text-sm text-muted-foreground">{t("pointsNote")}</p>
           <button type="button" className={cn(pill({ tone: "solid", size: "md" }), "w-full")} onClick={() => signIn("google")}>

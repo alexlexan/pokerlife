@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, Coins } from "lucide-react";
+import { signIn, useSession } from "next-auth/react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { OutcomeRow, type OutcomeState } from "@/components/predictions/outcome-row";
@@ -31,19 +32,20 @@ export function MarketView({ slug }: { slug: string }) {
   const { data: m } = useQuery(marketQuery(slug));
   const { data: mine } = useMyStakes(slug);
   const desktop = useIsDesktop();
+  const { status: auth } = useSession();
   const [picked, setPicked] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
   const meta = useMarketMeta(m ?? { status: "OPEN", closesAt: new Date(0).toISOString(), festival: null });
   if (!m) return null;
 
-  const open = m.status === "OPEN";
+  const open = meta.open;
   const staked = new Map<string, number>();
   for (const s of mine?.stakes ?? []) staked.set(s.outcome.id, (staked.get(s.outcome.id) ?? 0) + s.amount);
   const stateOf = (id: string): OutcomeState =>
     m.status === "RESOLVED" ? (id === m.winnerId ? "won" : "lost") : id === picked ? "selected" : "default";
   const pick = (id: string) => {
     setPicked(id);
-    if (!desktop) setSheet(true);
+    if (!desktop && auth === "authenticated") setSheet(true);
   };
   const rules = marketRules(m, locale);
 
@@ -66,7 +68,7 @@ export function MarketView({ slug }: { slug: string }) {
           <span className="num text-base text-foreground">{t("pool", { points: formatNumber(format, m.pool) })}</span>
         </span>
         <span>{t("predictionsCount", { count: m.predictions })}</span>
-        <span className={cn(m.status === "CLOSED" && "text-live", open && "text-foreground")}>{meta.status}</span>
+        <span className={cn(meta.closed && "text-live", open && "text-foreground")}>{meta.status}</span>
       </div>
 
       <div className="mt-7 grid grid-cols-[minmax(0,1fr)] items-start gap-6 md:grid-cols-[minmax(0,1fr)_320px] lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -91,14 +93,14 @@ export function MarketView({ slug }: { slug: string }) {
         </aside>
       </div>
 
-      {open && (
+      {open && auth !== "loading" && (
         <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-40 px-4 pb-3 md:hidden">
-          <button type="button" className={cn(pill({ tone: "solid", size: "md" }), "h-12 w-full shadow-lg")} onClick={() => setSheet(true)}>
-            {t("place", { points: "" }).trim()}
+          <button type="button" className={cn(pill({ tone: "solid", size: "md" }), "h-12 w-full shadow-lg")} onClick={() => (auth === "authenticated" ? setSheet(true) : signIn("google"))}>
+            {auth === "authenticated" ? t("place", { points: "" }).trim() : t("signIn")}
           </button>
         </div>
       )}
-      {open && !desktop && (
+      {open && !desktop && auth === "authenticated" && (
         <Sheet open={sheet} onOpenChange={setSheet}>
           <SheetContent side="bottom" className="max-h-[90dvh] overflow-y-auto rounded-t-tile p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
             <SheetTitle className="sr-only">{marketQuestion(m, locale)}</SheetTitle>

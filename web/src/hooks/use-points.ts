@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { apiFetchWithError } from "@/lib/api";
+import { ApiError, apiFetchWithError } from "@/lib/api";
 import type { Checkin, MyPoints, MyStakes, StakePlaced } from "@/types/api";
 
 function useToken(): string | undefined {
@@ -59,6 +59,15 @@ export function usePlaceStake(slug: string) {
       void qc.invalidateQueries({ queryKey: ["me"] });
       void qc.invalidateQueries({ queryKey: ["market", slug] });
       void qc.invalidateQueries({ queryKey: ["markets"] });
+    },
+    onError: (e) => {
+      const code = e instanceof ApiError ? e.code : null;
+      // the page showed a stale state: refetch what the error says is out of date
+      if (code === "market_closed") {
+        void qc.invalidateQueries({ queryKey: ["market", slug] });
+        void qc.invalidateQueries({ queryKey: ["markets"] });
+      }
+      if (code === "not_enough_points") void qc.invalidateQueries({ queryKey: MY_POINTS_KEY });
     },
   });
 }

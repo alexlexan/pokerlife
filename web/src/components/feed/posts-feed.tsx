@@ -8,6 +8,7 @@ import { usePosts } from "@/hooks/use-posts";
 import { useFeedView } from "@/hooks/use-feed-view";
 import { useSubscriptions } from "@/hooks/use-subscription";
 import { marketsQuery } from "@/lib/queries";
+import type { Market } from "@/types/api";
 import { MarketCard } from "@/components/predictions/market-card";
 import { Chip } from "@/components/ui/chip";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
@@ -34,9 +35,12 @@ export function PostsFeed() {
     from: "news",
   });
   const posts = useMemo(() => data?.pages.flat() ?? [], [data]);
-  // the soonest-closing open market, as a card after the 3rd post (main feed only)
-  const { data: openMarkets } = useQuery(marketsQuery("open"));
-  const featuredMarket = !category && !favorites ? openMarkets?.markets[0] : undefined;
+  // the open market with the biggest pool, as a card after the 3rd post (unfiltered grid feed only)
+  const marketSlot = !category && !favorites && view === "grid";
+  const { data: openMarkets } = useQuery({ ...marketsQuery("open"), enabled: marketSlot });
+  const featuredMarket = marketSlot
+    ? openMarkets?.markets.reduce<Market | undefined>((best, m) => (!best || m.pool > best.pool ? m : best), undefined)
+    : undefined;
   const loadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);

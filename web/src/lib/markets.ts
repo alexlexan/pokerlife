@@ -27,3 +27,8 @@ export function marketRules(m: { rules: string | null; rulesEn: string | null },
 export function newRequestId(): string {
   return crypto.randomUUID();
 }
+
+/** Effective «open» on the client: the server says OPEN and closesAt has not passed (`now` null during SSR → trust the server). */
+export function acceptsStakes(m: { status: string; closesAt: string }, now: number | null): boolean {
+  return m.status === "OPEN" && (now === null || Date.parse(m.closesAt) > now);
+}
