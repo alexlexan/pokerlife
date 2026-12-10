@@ -1,3 +1,4 @@
+import type { MarketRow } from "../src/lib/points/market";
 // api/test/contractFixtures.ts — full database rows (every column + the relations the routes read) for the
 // contract tests. Tests only; outside src, so never built.
 
@@ -241,3 +242,27 @@ export function commentRow(over: Record<string, unknown> = {}) {
     ...over,
   };
 }
+
+
+/** Far ahead so the market stays OPEN in any test run. */
+export const MARKET_CLOSES_AT = new Date("2099-01-01T00:00:00Z");
+
+export const marketRow: MarketRow = {
+  slug: "kto-vyigraet-main-event",
+  kind: "WINNER",
+  question: "Кто выиграет Main Event?",
+  questionEn: "Who wins the Main Event?",
+  rules: null,
+  rulesEn: null,
+  closesAt: MARKET_CLOSES_AT,
+  status: "OPEN",
+  winnerId: null,
+  resolvedAt: null,
+  festival: { slug: "wsop-paradise-2026", series: "WSOP", nameEn: "WSOP Paradise", nameRu: null },
+  player: null,
+  outcomes: [
+    { id: "o1", label: "Да", labelEn: "Yes", pool: 30, player: null },
+    { id: "o2", label: "Нет", labelEn: "No", pool: 10, player: { slug: "p1", photoUrl: "https://cdn/p1.jpg" } },
+  ],
+  _count: { stakes: 4 },
+};

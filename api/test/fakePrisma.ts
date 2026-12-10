@@ -7,6 +7,7 @@
 /** Relation fields of the models (everything else in a fixture row is a column). */
 const RELATIONS = new Set([
   "player", "players", "mediaSource", "festival", "event", "events", "results", "streams", "posts", "user", "likes", "_count",
+  "outcomes", "stakes", "outcome", "market",
 ]);
 
 type Fixture = unknown | ((args: any) => unknown);
