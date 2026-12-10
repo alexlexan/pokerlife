@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { apiFetch, apiFetchWithError } from "@/lib/api";
-import type { EventStatus, Festival, FestivalResult, MonthPlayer, Player, PlayerFollowers, PlayerResult, PlayersCount, Post, PostStats, PostSummary, Story, Stream } from "@/types/api";
+import type { EventStatus, Festival, FestivalResult, Leaderboard, MarketDetail, MarketsPage, MonthPlayer, Player, PlayerFollowers, PlayerResult, PlayersCount, Post, PostStats, PostSummary, Story, Stream } from "@/types/api";
 import { createStatsBatcher, followersKey, postStatsKey } from "@/lib/engagement";
 
 /**
@@ -179,4 +179,32 @@ export const postDetailQuery = (slug: string, token: string | undefined) =>
     queryKey: ["post", slug, Boolean(token)],
     queryFn: () => apiFetchWithError<Post>(`/posts/${encodeURIComponent(slug)}`, token),
     staleTime: 30 * 1000,
+  });
+
+export type MarketsTab = "open" | "closed" | "resolved" | "all";
+
+/** Public market list (GET /markets). Not cached by tag: TTL only — pools move with every stake. */
+export const marketsQuery = (status: MarketsTab, festival?: string, init?: RequestInit) =>
+  queryOptions({
+    queryKey: ["markets", status, festival ?? null],
+    queryFn: () =>
+      apiFetch<MarketsPage>(`/markets?status=${status}${festival ? `&festival=${encodeURIComponent(festival)}` : ""}`, init),
+    staleTime: 15 * 1000,
+    // The server snapshot (ISR, up to 30 s old) must not count as fresh: pools move with every stake.
+    refetchOnMount: "always",
+  });
+
+export const marketQuery = (slug: string, init?: RequestInit) =>
+  queryOptions({
+    queryKey: ["market", slug],
+    queryFn: () => apiFetchWithError<MarketDetail>(`/markets/${encodeURIComponent(slug)}`, undefined, init),
+    staleTime: 15 * 1000,
+    refetchOnMount: "always",
+  });
+
+export const leaderboardQuery = (init?: RequestInit) =>
+  queryOptions({
+    queryKey: ["leaderboard"],
+    queryFn: () => apiFetch<Leaderboard>("/points/leaderboard", init),
+    staleTime: 60 * 1000,
   });

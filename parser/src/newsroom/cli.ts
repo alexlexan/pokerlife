@@ -67,6 +67,15 @@ streams list   (tracked Twitch/YouTube channels: kind, platform, live, last chec
 streams add --json '{url, kind:"TOURNAMENT"|"STREAMER"|"PLAYER", lang?, displayName?, avatarUrl? (our CDN), playerSlug?, festivalSlug?}'   (operator: parser/bin/nr-admin)
 streams update <slug> --json '{kind?, lang?, displayName?, avatarUrl?, playerSlug?, festivalSlug?, active?}'   (operator: parser/bin/nr-admin)
 streams remove <slug>   (operator: parser/bin/nr-admin; stops tracking, the row stays)
+markets list [--status DRAFT|OPEN|CLOSED|RESOLVED|VOID]   (prediction markets, drafts included)
+markets get <slug>
+markets create --json '{kind, question, questionEn?, rules?, rulesEn?, festival?, event?, player? (slugs), closesAt (ISO), outcomes:[{label, labelEn?, player?}]}' --agent <name>   (created as DRAFT)
+markets open <slug>   (DRAFT → OPEN: stakes accepted until closesAt)
+markets close <slug>   (OPEN → CLOSED early)
+markets resolve <slug> --winner <outcome id or label>   (operator: parser/bin/nr-admin; pays out, cannot be undone)
+markets void <slug>   (operator: parser/bin/nr-admin; refunds every stake)
+points adjust <user id or email> <delta> --note '<why>'   (operator: parser/bin/nr-admin)
+points check   (operator: parser/bin/nr-admin; users whose balance differs from the ledger)
 media find [--player SLUG] [--festival SLUG] [--tag T] [--kind photo|generated] [--min-width PX] [--unused] [--since YYYY-MM-DD] [--url URL] [--limit N]   (ranked: unused first, then larger width, then newer; each item has usedCount, width, height)
 media patch <id> --json '{width?, height?, tags?, credit?, sourceUrl?, playerSlug?, festivalSlug?}'   (fix a library row: size, tags (replace), credit, source, player/festival link)
 media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag cover|portrait|avatar|post] [--kind photo|generated] [--allow-small]   (rejects images too small for the tag's role: post/cover ≥750 wide, landscape 1.2–2.4, portrait ≥500, avatar ≥200; --allow-small: operator override, parser/bin/nr-admin; the same url uploaded again updates its library row and merges tags → existed:true)
@@ -307,6 +316,19 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "streams add": return api().post("/agent/streams", readJsonInput(flags));
     case "streams update": return api().patch(`/agent/streams/${enc(pos())}`, readJsonInput(flags));
     case "streams remove": return api().del(`/agent/streams/${enc(pos())}`);
+    case "markets list": return api().get(`/agent/markets${typeof flags.status === "string" ? `?status=${enc(flags.status)}` : ""}`);
+    case "markets get": return api().get(`/agent/markets/${enc(pos())}`);
+    case "markets create": return api().post("/agent/markets", { ...readJsonInput(flags), createdBy: need(flags, "agent") });
+    case "markets open": return api().post(`/agent/markets/${enc(pos())}/open`, {});
+    case "markets close": return api().post(`/agent/markets/${enc(pos())}/close`, {});
+    case "markets resolve": return api().post(`/agent/markets/${enc(pos())}/resolve`, { winner: need(flags, "winner") });
+    case "markets void": return api().post(`/agent/markets/${enc(pos())}/void`, {});
+    case "points adjust": {
+      const [user, delta] = positional;
+      if (!user || !delta || !/^[+-]?\d+$/.test(delta)) throw new Error("usage: points adjust <user id or email> <delta> --note '<why>'");
+      return api().post("/agent/points/adjust", { user, delta: Number(delta), note: need(flags, "note") });
+    }
+    case "points check": return api().get("/agent/points/check");
 
     case "media find": return api().get(`/agent/media?${mediaFindQuery(flags)}`);
     case "media patch": return api().patch(`/agent/media/${enc(pos())}`, readJsonInput(flags));

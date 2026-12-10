@@ -387,3 +387,36 @@ describe("/agent/names — the name dictionary", () => {
     expect(r.body.message).toMatch(/unknown player/);
   });
 });
+
+describe("predictions links", () => {
+  it("DELETE /agent/festivals/:slug refuses a series that has markets", async () => {
+    const r = await call({
+      "festival.findUnique": { id: "f1", _count: { posts: 0, events: 2, markets: 1 } },
+      "playerResult.count": 0,
+    }, "/agent/festivals/x", { method: "DELETE", headers: AGENT });
+    expect(r.status).toBe(409);
+    expect(r.body.message).toMatch(/1 markets/);
+  });
+
+  it("POST /agent/players/merge moves markets and market outcomes to the kept player", async () => {
+    const moved: string[] = [];
+    const mover = (name: string) => (a: { where: { playerId: string }; data: { playerId: string } }) => {
+      moved.push(`${name}:${a.where.playerId}->${a.data.playerId}`);
+      return { count: 1 };
+    };
+    const player = (id: string, slug: string) => ({ id, slug, nameEn: slug, aliases: [] });
+    const spec: FakeSpec = {
+      "player.findUnique": (a: { where: { slug: string } }) => (a.where.slug === "keep" ? player("k1", "keep") : player("r1", "gone")),
+      "post.updateMany": {}, "postPlayer.findMany": [], "postPlayer.deleteMany": {},
+      "playerResult.findMany": [], "playerResult.deleteMany": {}, "playerResult.updateMany": {},
+      "subscription.findMany": [], "subscription.deleteMany": {}, "subscription.updateMany": {},
+      "story.updateMany": {}, "stream.updateMany": {}, "mediaAsset.updateMany": {},
+      "market.updateMany": mover("market"), "marketOutcome.updateMany": mover("outcome"),
+      "user.findUnique": null, "player.delete": {}, "player.update": { ...player("k1", "keep"), twitchChannel: null, youtubeChannel: null },
+      "stream.findMany": [],
+    };
+    const r = await call(spec, "/agent/players/merge", { method: "POST", headers: AGENT, body: { keep: "keep", remove: "gone" } });
+    expect(r.status).toBe(200);
+    expect(moved).toEqual(["market:r1->k1", "outcome:r1->k1"]);
+  });
+});

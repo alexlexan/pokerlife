@@ -1,11 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useSession, signIn } from "next-auth/react";
 import { usePosts } from "@/hooks/use-posts";
 import { useFeedView } from "@/hooks/use-feed-view";
 import { useSubscriptions } from "@/hooks/use-subscription";
+import { marketsQuery } from "@/lib/queries";
+import type { Market } from "@/types/api";
+import { MarketCard } from "@/components/predictions/market-card";
 import { Chip } from "@/components/ui/chip";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Tile } from "@/components/ui/tile";
@@ -31,6 +35,12 @@ export function PostsFeed() {
     from: "news",
   });
   const posts = useMemo(() => data?.pages.flat() ?? [], [data]);
+  // the open market with the biggest pool, as a card after the 3rd post (unfiltered grid feed only)
+  const marketSlot = !category && !favorites && view === "grid";
+  const { data: openMarkets } = useQuery({ ...marketsQuery("open"), enabled: marketSlot });
+  const featuredMarket = marketSlot
+    ? openMarkets?.markets.reduce<Market | undefined>((best, m) => (!best || m.pool > best.pool ? m : best), undefined)
+    : undefined;
   const loadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
@@ -106,7 +116,10 @@ export function PostsFeed() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((post, i) => (
-              <PostCard key={post.id} post={post} eager={i === 0} onExpand={() => open(i)} />
+              <Fragment key={post.id}>
+                <PostCard post={post} eager={i === 0} onExpand={() => open(i)} />
+                {i === 2 && featuredMarket && <MarketCard market={featuredMarket} limit={2} />}
+              </Fragment>
             ))}
           </div>
         )

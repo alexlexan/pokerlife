@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, House, Radio, Users } from "lucide-react";
+import { CalendarDays, Coins, House, Radio, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { isNavActive } from "@/lib/derive";
@@ -11,6 +11,7 @@ const TABS = [
   { key: "players", href: "/players", icon: Users },
   { key: "streams", href: "/streams", icon: Radio },
   { key: "events", href: "/events", icon: CalendarDays },
+  { key: "predictions", href: "/predictions", icon: Coins },
 ] as const;
 
 export function MobileTabBar() {

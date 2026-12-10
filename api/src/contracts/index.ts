@@ -26,6 +26,10 @@ import {
   sitemapPostSchema,
   sitemapStreamSchema,
 } from "./sitemap";
+import {
+  checkinSchema, leaderboardSchema, leaderSchema, marketDetailSchema, marketOutcomeSchema, marketSchema, marketsPageSchema,
+  marketStakeSchema, marketStatusSchema, myPointsSchema, myStakeSchema, myStakesSchema, stakePlacedSchema,
+} from "./markets";
 import { feedbackCreatedSchema, feedbackScreenshotSchema, siteStatsSchema } from "./site";
 
 export const contracts: Record<string, z.ZodType> = {
@@ -81,4 +85,18 @@ export const contracts: Record<string, z.ZodType> = {
   SiteStats: siteStatsSchema,
   FeedbackCreated: feedbackCreatedSchema,
   FeedbackScreenshot: feedbackScreenshotSchema,
+
+  MarketStatus: marketStatusSchema,
+  MarketOutcome: marketOutcomeSchema,
+  Market: marketSchema,
+  MarketsPage: marketsPageSchema,
+  MarketStake: marketStakeSchema,
+  MarketDetail: marketDetailSchema,
+  StakePlaced: stakePlacedSchema,
+  MyPoints: myPointsSchema,
+  Checkin: checkinSchema,
+  MyStake: myStakeSchema,
+  MyStakes: myStakesSchema,
+  Leader: leaderSchema,
+  Leaderboard: leaderboardSchema,
 };
