@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { monthRangeUTC, joinMonthLeaders, sumPrizesByPlayer, festivalTotals, pickFields } from "./aggregates";
+import { monthRangeUTC, joinMonthLeaders, sumPrizesByPlayer, festivalTotals, festivalGuaranteeUsd, pickFields } from "./aggregates";
 
 describe("monthRangeUTC", () => {
   const iso = (r: { gte: Date; lt: Date; month: string }) => [r.gte.toISOString(), r.lt.toISOString(), r.month];
@@ -101,5 +101,22 @@ describe("pickFields", () => {
     expect(pickFields({ titles: 1.5 }, spec)).toEqual({ error: "titles must be a non-negative integer" });
     expect(pickFields({ titles: -1 }, spec)).toEqual({ error: "titles must be a non-negative integer" });
     expect(pickFields({ titles: 2 }, spec)).toEqual({ data: { titles: 2 } });
+  });
+});
+
+describe("festivalGuaranteeUsd", () => {
+  it("converts the festival guarantee", () => {
+    expect(festivalGuaranteeUsd({ guarantee: 20_000_000, guaranteeCurrency: "RUB", events: [] })).toBe(250_000);
+    expect(festivalGuaranteeUsd({ guarantee: 5_000_000, guaranteeCurrency: null, events: [] })).toBe(5_000_000);
+  });
+  it("falls back to the biggest event guarantee", () => {
+    expect(festivalGuaranteeUsd({
+      guarantee: null, guaranteeCurrency: null,
+      events: [{ guarantee: 1_000_000, currency: "USD" }, { guarantee: 2_150_000, currency: "EUR" }, { guarantee: null }],
+    })).toBe(2_500_000);
+  });
+  it("is null when nothing is known or the currency is unknown", () => {
+    expect(festivalGuaranteeUsd({ guarantee: null, guaranteeCurrency: null, events: [] })).toBeNull();
+    expect(festivalGuaranteeUsd({ guarantee: 100, guaranteeCurrency: "XXX", events: [] })).toBeNull();
   });
 });

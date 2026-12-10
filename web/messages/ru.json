@@ -25,7 +25,7 @@
       "life": "Жизнь",
       "analysis": "Разбор"
     },
-    "nextEvent": "Ближайшее событие",
+    "nextEvent": "Главное событие",
     "noLive": "Сейчас эфиров нет",
     "allStreams": "Все стримы →",
     "subscriptions": "Мои подписки",
@@ -123,6 +123,7 @@
     "playersLeft": "Осталось",
     "allSeries": "Все серии",
     "tabSchedule": "Расписание",
+    "tabFinished": "Завершённые",
     "tabResults": "Итоги",
     "tabNews": "Новости",
     "noSchedule": "Расписание пока не опубликовано. Загляните ближе к началу серии.",
@@ -243,7 +244,7 @@
     "photoCredit": "Фото: {source}",
     "illustrationCredit": "Иллюстрация: {source}",
     "playersTitle": "Игроки пишут",
-    "playersMine": "Мои подписки",
+    "playersMine": "Подписки",
     "playersEmptyMine": "Ваши игроки пока ничего не писали"
   },
   "countdown": {

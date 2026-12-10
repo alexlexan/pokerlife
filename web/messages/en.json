@@ -25,7 +25,7 @@
       "life": "Life",
       "analysis": "Analysis"
     },
-    "nextEvent": "Next event",
+    "nextEvent": "Featured series",
     "noLive": "No live streams right now",
     "allStreams": "All streams →",
     "subscriptions": "My subscriptions",
@@ -123,6 +123,7 @@
     "playersLeft": "Left",
     "allSeries": "All series",
     "tabSchedule": "Schedule",
+    "tabFinished": "Finished",
     "tabResults": "Results",
     "tabNews": "News",
     "noSchedule": "The schedule has not been published yet. Check back closer to the start.",

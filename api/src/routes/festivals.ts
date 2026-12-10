@@ -4,7 +4,7 @@ import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
 import { EventStatus, Prisma } from "../generated/prisma/client";
 import { postSummarySelect, toPostSummary } from "../lib/postDto";
-import { festivalTotals } from "../lib/aggregates";
+import { festivalGuaranteeUsd, festivalTotals } from "../lib/aggregates";
 import { parseFields } from "../lib/fields";
 import { oneOf, parseCursor, parseLimit } from "../lib/paging";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
@@ -109,6 +109,7 @@ router.get("/", asyncHandler(async (req, res) => {
         ...seriesDays({ ...f, status: p }, f.timezone, now),
         events: f.events.map((e) => withPhase(e, f.timezone, now)),
         ...festivalTotals(f.events),
+        guaranteeUsd: festivalGuaranteeUsd(f),
       }];
     }),
   );
@@ -185,6 +186,7 @@ router.get("/:slug", asyncHandler(async (req: Request, res: Response) => {
     status,
     ...seriesDays({ ...festival, status }, tz, now),
     ...festivalTotals(festival.events),
+    guaranteeUsd: festivalGuaranteeUsd(festival),
     events: festival.events.map((e) => ({ ...withPhase(e, tz, now), resultsTotal: totals.get(e.id) ?? 0 })),
     results: results.map(({ event, ...r }) => ({ ...r, eventSlug: event?.slug ?? null })),
     posts: posts.map((p) => toPostSummary(p)),

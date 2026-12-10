@@ -174,6 +174,31 @@ router.patch("/festivals/:slug", asyncHandler(async (req, res) => {
   res.json({ slug, ok: true });
 }));
 
+// DELETE /agent/festivals/:slug — operator only (`nr-admin festivals remove`): drops a series added by mistake, with its
+// schedule. Refused once the series has results or posts — those are history, not a mistake to undo.
+router.delete("/festivals/:slug", asyncHandler(async (req, res) => {
+  const slug = req.params.slug as string;
+  const f = await prisma.festival.findUnique({
+    where: { slug },
+    select: { id: true, _count: { select: { posts: true, events: true } } },
+  });
+  if (!f) {
+    sendError(res, 404, "not_found", "Festival not found");
+    return;
+  }
+  const results = await prisma.playerResult.count({ where: { event: { festivalId: f.id } } });
+  if (results > 0 || f._count.posts > 0) {
+    sendError(res, 409, "conflict", `festival has ${results} results and ${f._count.posts} posts: not removed`);
+    return;
+  }
+  await prisma.$transaction([
+    prisma.event.deleteMany({ where: { festivalId: f.id } }),
+    prisma.festival.delete({ where: { id: f.id } }),
+  ]);
+  void revalidateWeb(festivalPageTags(slug));
+  res.json({ slug, removed: true, events: f._count.events });
+}));
+
 // GET /agent/festivals?liveCoverage=true — for the orchestrator's live mode
 router.get("/festivals", asyncHandler(async (req, res) => {
   const live = req.query.liveCoverage === "true";

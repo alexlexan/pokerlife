@@ -21,6 +21,7 @@ const festivalBase = z.object({
   coverUrl: str,
   guarantee: num,
   guaranteeCurrency: str,
+  guaranteeUsd: num.describe("guarantee in USD, else the biggest event guarantee in USD; null when unknown"),
   playersLeft: int,
   sourceUrl: str.describe("Official site of the series (the hero's «Сайт серии» link)"),
   venue: str,

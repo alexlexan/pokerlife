@@ -2,7 +2,9 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { usePlayersPages } from "@/hooks/use-players";
+import { playersCountQuery } from "@/lib/queries";
 import { useStreams } from "@/hooks/use-streams";
 import { PlayerTile } from "@/components/players/player-tile";
 import { PageHeading } from "@/components/ui/page-heading";
@@ -24,8 +26,12 @@ export function PlayersView() {
   const serverQuery = useDeferredValue(search.trim());
   const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = usePlayersPages(serverQuery);
 
+  // the heading counts every player, not only the pages loaded so far
+  const { data: count } = useQuery({ ...playersCountQuery(serverQuery), placeholderData: keepPreviousData });
+
   const ranked = useMemo(() => rankByEarnings(data?.pages.flat() ?? []), [data]);
   const live = useMemo(() => livePlayerSlugs(streams ?? []), [streams]);
+  const total = Math.max(count?.total ?? 0, ranked.length);
   const query = search.trim().toLowerCase();
   const visible = ranked.filter((p) => {
     if (tab === "live" && !live.has(p.slug)) return false;
@@ -50,7 +56,7 @@ export function PlayersView() {
   return (
     <div className={cn(PAGE, "pb-16")}>
       <PageHeading
-        eyebrow={t("count", { count: ranked.length })}
+        eyebrow={t("count", { count: total })}
         title={t("title")}
         aside={<SearchField value={search} onChange={setSearch} placeholder={t("search")} className="md:w-[320px]" />}
       />
@@ -60,7 +66,7 @@ export function PlayersView() {
         value={tab}
         onChange={setTab}
         items={[
-          { value: "all", label: t("all"), count: ranked.length },
+          { value: "all", label: t("all"), count: total },
           { value: "live", label: t("live"), count: live.size },
         ]}
       />

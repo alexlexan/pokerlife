@@ -21,7 +21,7 @@ import { FestivalResultRow } from "./festival-result-row";
 import { ResultRowsMore } from "./festival-results";
 import { ScheduleFilter, type ScheduleDay } from "./festival-schedule";
 
-type Tab = "schedule" | "results" | "news";
+type Tab = "schedule" | "finished" | "results" | "news";
 type T = Awaited<ReturnType<typeof getTranslations<"events">>>;
 
 /** Tournament name for display: without the day/flight tail that sources glue to it. */
@@ -64,17 +64,25 @@ export async function FestivalView({ festival, locale }: { festival: FestivalDet
     ] as [string, string, boolean][]
   ).filter(([, value]) => value);
 
+  // While a series runs, played tournaments move to their own tab so the schedule opens on what is still ahead;
+  // a series with everything played (or nothing yet) keeps one schedule.
+  const doneEvents = festival.events.filter((e) => e.status === "FINISHED");
+  const splitDone = doneEvents.length > 0 && doneEvents.length < festival.events.length;
+  const scheduleEvents = splitDone ? festival.events.filter((e) => e.status !== "FINISHED") : festival.events;
+
   const tabs = [
-    { value: "schedule" as const, label: t("tabSchedule"), count: festival.events.length },
+    { value: "schedule" as const, label: t("tabSchedule"), count: scheduleEvents.length },
+    ...(splitDone ? [{ value: "finished" as const, label: t("tabFinished"), count: doneEvents.length }] : []),
     ...(hasResults ? [{ value: "results" as const, label: t("tabResults"), count: new Set(festival.results.map((r) => r.eventId)).size }] : []),
     ...(hasNews ? [{ value: "news" as const, label: t("tabNews"), count: festival.posts.length }] : []),
   ];
 
   const panels: Partial<Record<Tab, ReactNode>> = {
+    // minmax(0,…): a long tournament name is cut with «…» instead of widening the column past a phone's screen
     schedule: (
-      <div className="grid items-start gap-8 lg:grid-cols-[1fr_340px]">
-        <Schedule events={festival.events} upcoming={festival.status === "UPCOMING"} mainIds={mainIds} currency={currency} locale={locale} tz={tz} t={t} format={format} />
-        <aside className="flex flex-col gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <Schedule events={scheduleEvents} upcoming={festival.status === "UPCOMING"} mainIds={mainIds} currency={currency} locale={locale} tz={tz} t={t} format={format} />
+        <aside className="flex min-w-0 flex-col gap-4">
           <MainEvents events={festival.events.filter((e) => allMain.has(e.id))} currency={currency} locale={locale} tz={tz} t={t} format={format} />
           <Tile className="p-5">
             <span className="eyebrow">{t("venue")}</span>
@@ -93,6 +101,15 @@ export async function FestivalView({ festival, locale }: { festival: FestivalDet
         </aside>
       </div>
     ),
+    ...(splitDone
+      ? {
+          finished: (
+            <div className="min-w-0 lg:max-w-[calc(100%-372px)]">
+              <Schedule events={doneEvents} upcoming={false} newestFirst mainIds={mainIds} currency={currency} locale={locale} tz={tz} t={t} format={format} />
+            </div>
+          ),
+        }
+      : {}),
     ...(hasResults ? { results: <Results festival={festival} locale={locale} tz={tz} t={t} format={format} /> } : {}),
     ...(hasNews
       ? {
@@ -203,7 +220,7 @@ interface Ctx {
 }
 
 /** The whole schedule, grouped by venue-zone day; the client island filters and collapses it. */
-function Schedule({ events, upcoming, mainIds, ...ctx }: Ctx & { events: FestivalEvent[]; upcoming: boolean; mainIds: Set<string> }) {
+function Schedule({ events, upcoming, newestFirst = false, mainIds, ...ctx }: Ctx & { events: FestivalEvent[]; upcoming: boolean; newestFirst?: boolean; mainIds: Set<string> }) {
   const { t, format, tz } = ctx;
   if (events.length === 0) return <p className="py-16 text-center text-muted-foreground">{t(upcoming ? "noSchedule" : "noScheduleYet")}</p>;
 
@@ -212,6 +229,8 @@ function Schedule({ events, upcoming, mainIds, ...ctx }: Ctx & { events: Festiva
     label: day.key ? dayLabel(format, day.key) : t("dateTbd"),
     events: day.items.map((e) => ({ id: e.id, game: e.gameType, main: mainIds.has(e.id) })),
   }));
+  // played tournaments: the last day first
+  if (newestFirst) days.reverse().forEach((d) => d.events.reverse());
   const rows = Object.fromEntries(events.map((e) => [e.id, <TournamentRow key={e.id} event={e} main={mainIds.has(e.id)} {...ctx} />]));
   const games = [...new Set(events.map((e) => e.gameType).filter((g): g is string => !!g))];
 
@@ -320,7 +339,7 @@ function Results({ festival, ...ctx }: Omit<Ctx, "currency"> & { festival: Festi
   const byId = new Map(festival.events.map((e) => [e.id, e]));
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
       {groups.map(({ eventId, items }) => (
         <ResultCard key={eventId} festivalSlug={festival.slug} event={byId.get(eventId)!} items={items} {...ctx} />
       ))}

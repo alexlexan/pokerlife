@@ -18,7 +18,7 @@ const stream = (o: Partial<Stream>): Stream => ({
 });
 const festival = (o: Partial<Festival>): Festival => ({
   id: "f", slug: "f", nameEn: "F", nameRu: null, series: null, location: null, country: null,
-  startDate: null, endDate: null, status: "UPCOMING", coverUrl: null, guarantee: null, guaranteeCurrency: null,
+  startDate: null, endDate: null, status: "UPCOMING", coverUrl: null, guarantee: null, guaranteeCurrency: null, guaranteeUsd: null,
   playersLeft: null, sourceUrl: null, venue: null, timezone: null,
   createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z", prizePool: null, entries: null, dayNumber: null, totalDays: null, events: [], ...o,
 });
@@ -138,6 +138,23 @@ describe("homeFestival", () => {
       festival({ slug: "stale", status: "ONGOING", startDate: "2026-11-01T00:00:00Z", endDate: "2026-11-20T00:00:00Z" }),
     ];
     expect(homeFestival(list, now)).toBeNull();
+  });
+  it("picks the biggest series by guarantee or prize pool in USD", () => {
+    const list = [
+      festival({ slug: "small-near", status: "ONGOING", startDate: "2026-11-30T00:00:00Z", endDate: "2026-12-10T00:00:00Z", guaranteeUsd: 250_000 }),
+      festival({ slug: "big", status: "ONGOING", startDate: "2026-11-25T00:00:00Z", endDate: "2026-12-17T00:00:00Z", guaranteeUsd: 50_000_000 }),
+      festival({ slug: "pool", startDate: "2026-12-05T00:00:00Z", prizePool: 60_000_000 }),
+    ];
+    expect(homeFestival(list, now)?.slug).toBe("pool");
+    expect(homeFestival(list.slice(0, 2), now)?.slug).toBe("big");
+  });
+  it("leaves a big series starting beyond the horizon out while something runs now", () => {
+    const list = [
+      festival({ slug: "running", status: "ONGOING", startDate: "2026-11-29T00:00:00Z", endDate: "2026-12-10T00:00:00Z", guaranteeUsd: 1_000_000 }),
+      festival({ slug: "far", startDate: "2027-01-09T00:00:00Z", guaranteeUsd: 9_000_000 }),
+    ];
+    expect(homeFestival(list, now)?.slug).toBe("running");
+    expect(homeFestival(list.slice(1), now)?.slug).toBe("far");
   });
 });
 

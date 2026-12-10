@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { FOCUS_RING } from "@/lib/ui";
 
 /**
- * «Ближайшее событие» as a ticket: date stub on the left, the festival and its guarantee on the right.
+ * The home festival tile (homeFestival) as a ticket: date stub on the left, the festival and its guarantee on the right.
  * Rendered on the server too; only the phase caption ("через 3 дня", "идёт, день 2 из 12") waits for the
  * client clock (`now` is null during SSR and hydration), so the markup never mismatches.
  */

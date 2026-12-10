@@ -1,6 +1,6 @@
 ---
-description: Manage a series (festival) — add from PokerDiscover/name, update fields, live coverage on/off, wrap-up post.
-argument-hint: "add <PokerDiscover url | name> | update <series> <what> | live <series> [on|off] | wrap <series>"
+description: Manage a series (festival) — add from PokerDiscover/name, update fields, live coverage on/off, wrap-up post, remove one added by mistake.
+argument-hint: "add <PokerDiscover url | name> | update <series> <what> | live <series> [on|off] | wrap <series> | remove <series>"
 ---
 
 Аргументы: `$ARGUMENTS`. Прочитай `newsroom/guides/operator.md`. `<серия>` — slug или название: `NR festivals list` (по `slug`, `nameEn`, `sourceUrl`; несколько → спроси).
@@ -16,3 +16,6 @@ argument-hint: "add <PokerDiscover url | name> | update <series> <what> | live <
 
 ## wrap <серия>
 `data-desk`: «имя: data-desk-cmd; сделай только: итоговый повод по серии <slug>: собери итоги (официальный сайт серии / PokerDiscover / новости в Chrome, не Hendon Mob — hendonmob-db.md: победители главных турниров и их призовые, общий призовой; наши игроки — `NR players index` и их результаты этой серии в `NR players get <slug игрока>` по `seriesName`), затем `NR scout seen data-hooks --check <url итогов>` (нет в `unseen` — повод уже был, остановись) / `cards create --agent data-desk-cmd --note '/series wrap' --json-file …` с `{"title":"Итоги <серии>","flow":"data","status":"found","priority":1,"festival":"<slug>","source":"<sourceUrl серии>","sources":["<url итогов>"],"players":[<slug наших игроков>],"ru":"<факты>"}` (priority 1 — самое важное, шкала coverage.md «Приоритет») / `scout mark data-hooks --urls <url итогов>`». Затем предложи владельцу `/newsroom card <id>` (сразу провести до публикации) или дождаться очередного запуска.
+
+## remove <серия>
+Только для серии, попавшей в календарь по ошибке (не по охвату coverage.md). Покажи владельцу серию (`NR festivals list`: название, даты, площадка) и почему она лишняя, спроси подтверждение — удаление необратимо. `NRA festivals remove <slug>`: удаляет серию и её расписание; у серии с результатами или постами CLI откажет — тогда не удаляй, спроси владельца. Если ошибку сделал агент — найди правило, по которому он её взял, и предложи правку.
