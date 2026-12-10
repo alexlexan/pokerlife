@@ -691,3 +691,149 @@ export type FeedbackCreated = {
 export type FeedbackScreenshot = {
   url: string;
 };
+
+export type MarketStatus = "DRAFT" | "OPEN" | "CLOSED" | "RESOLVED" | "VOID";
+
+export type MarketOutcome = {
+  id: string;
+  label: string;
+  labelEn: string | null;
+  /** Points staked on this outcome */
+  pool: number;
+  /** Share of the market pool, 0–100 */
+  pct: number;
+  player: {
+    slug: string;
+    photoUrl: string | null;
+  } | null;
+};
+
+export type Market = {
+  slug: string;
+  /** Free label: WINNER | YES_NO | OVER_UNDER | … */
+  kind: string;
+  question: string;
+  questionEn: string | null;
+  rules: string | null;
+  rulesEn: string | null;
+  closesAt: string;
+  /** Effective: an OPEN market past closesAt is CLOSED */
+  status: "DRAFT" | "OPEN" | "CLOSED" | "RESOLVED" | "VOID";
+  winnerId: string | null;
+  resolvedAt: string | null;
+  festival: {
+    slug: string;
+    series: string | null;
+    nameEn: string;
+    nameRu: string | null;
+  } | null;
+  player: {
+    slug: string;
+    nameEn: string;
+    nameRu: string | null;
+    photoUrl: string | null;
+  } | null;
+  outcomes: MarketOutcome[];
+  pool: number;
+  /** Number of stakes */
+  predictions: number;
+};
+
+export type MarketsPage = {
+  markets: Market[];
+};
+
+export type MarketStake = {
+  outcomeId: string;
+  amount: number;
+  createdAt: string;
+  user: {
+    name: string | null;
+    image: string | null;
+  } | null;
+};
+
+export type MarketDetail = {
+  slug: string;
+  /** Free label: WINNER | YES_NO | OVER_UNDER | … */
+  kind: string;
+  question: string;
+  questionEn: string | null;
+  rules: string | null;
+  rulesEn: string | null;
+  closesAt: string;
+  /** Effective: an OPEN market past closesAt is CLOSED */
+  status: "DRAFT" | "OPEN" | "CLOSED" | "RESOLVED" | "VOID";
+  winnerId: string | null;
+  resolvedAt: string | null;
+  festival: {
+    slug: string;
+    series: string | null;
+    nameEn: string;
+    nameRu: string | null;
+  } | null;
+  player: {
+    slug: string;
+    nameEn: string;
+    nameRu: string | null;
+    photoUrl: string | null;
+  } | null;
+  outcomes: MarketOutcome[];
+  pool: number;
+  /** Number of stakes */
+  predictions: number;
+  recent: MarketStake[];
+};
+
+export type StakePlaced = {
+  stakeId: string;
+  balance: number;
+};
+
+export type MyPoints = {
+  points: number;
+  /** Points in unsettled stakes */
+  inStakes: number;
+  /** Place in the leaderboard; null with 0 points */
+  rank: number | null;
+  checkinAvailable: boolean;
+};
+
+export type Checkin = {
+  granted: boolean;
+  points: number;
+};
+
+export type MyStake = {
+  id: string;
+  amount: number;
+  payout: number | null;
+  createdAt: string;
+  outcome: {
+    id: string;
+    label: string;
+    labelEn: string | null;
+  };
+  market: {
+    slug: string;
+    question: string;
+    questionEn: string | null;
+    status: MarketStatus;
+    closesAt: string;
+  };
+};
+
+export type MyStakes = {
+  stakes: MyStake[];
+};
+
+export type Leader = {
+  rank: number;
+  name: string | null;
+  image: string | null;
+  points: number;
+};
+
+export type Leaderboard = {
+  leaders: Leader[];
+};
