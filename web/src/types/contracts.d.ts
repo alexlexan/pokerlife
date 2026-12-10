@@ -46,6 +46,14 @@ export type PostMediaSource = {
   avatarUrl: string | null;
 };
 
+export type PostFestival = {
+  slug: string;
+  /** Short tour name for the badge (WSOP, EPT, RPT…); null — use the festival name */
+  series: string | null;
+  nameEn: string;
+  nameRu: string | null;
+};
+
 export type PostSummary = {
   id: string;
   slug: string;
@@ -64,6 +72,8 @@ export type PostSummary = {
   commentsCount: number;
   player: PostAuthor | null;
   mediaSource: PostMediaSource | null;
+  /** The series the post is about; null = none */
+  festival: PostFestival | null;
   /** Plain-text start of the post (markdown stripped, line breaks kept, ≤ 600 chars). With `?lang` it is that language's. */
   excerpt: string | null;
   /** Only when the list was requested without `?lang` */

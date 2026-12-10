@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { usePostActions } from "./use-post-actions";
 import { CardMedia } from "./card-media";
 import { PostLink } from "./post-link";
+import { SeriesBadge } from "./series-badge";
 
 /**
  * Grid card: media on top, glass category, title + excerpt, likes.
@@ -116,7 +117,8 @@ export function PostCard({ post, onExpand, eager }: { post: PostSummary; onExpan
             <MessageCircle className="size-4" />
             {a.commentsCount}
           </span>
-          <span className="ml-auto font-semibold text-brand">
+          <SeriesBadge festival={post.festival} className="ml-auto" />
+          <span className={cn("font-semibold text-brand", !post.festival && "ml-auto")}>
             <PostLink slug={post.slug}>{a.t("read")}</PostLink>
           </span>
         </footer>

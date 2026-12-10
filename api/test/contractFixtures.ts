@@ -153,6 +153,8 @@ export function postRow(over: Record<string, unknown> = {}) {
     updatedAt: d("2026-11-30T10:00:00.000Z"),
     player: author,
     mediaSource: null,
+    // a post about a series: its badge on a feed card
+    festival: { slug: "merit-cyprus", series: "Merit", nameEn: "Merit Poker Cyprus", nameRu: null },
     players: [{ player: author }],
     likes: [],
     ...over,
