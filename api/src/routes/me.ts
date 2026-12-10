@@ -19,12 +19,14 @@ router.get("/points", asyncHandler(async (req: AuthRequest, res) => {
     await grantSignupBonus(tx, userId);
     return (await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { points: true } })).points;
   });
-  const [open, above, today] = await Promise.all([
+  const [open, above, today, mine] = await Promise.all([
     prisma.stake.aggregate({ where: { userId, payout: null }, _sum: { amount: true } }),
-    prisma.user.count({ where: { points: { gt: points }, bannedAt: null } }),
+    // same filter as /points/leaderboard: only people with a prediction are ranked
+    prisma.user.count({ where: { points: { gt: points }, bannedAt: null, stakes: { some: {} } } }),
     prisma.pointsEntry.findUnique({ where: { key: checkinKey(userId, now) }, select: { id: true } }),
+    prisma.stake.count({ where: { userId } }),
   ]);
-  res.json({ points, inStakes: open._sum.amount ?? 0, rank: points > 0 ? above + 1 : null, checkinAvailable: !today });
+  res.json({ points, inStakes: open._sum.amount ?? 0, rank: points > 0 && mine > 0 && !req.userBanned ? above + 1 : null, checkinAvailable: !today });
 }));
 
 // POST /me/checkin — +10 once per UTC day

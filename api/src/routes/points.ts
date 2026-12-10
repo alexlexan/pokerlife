@@ -7,7 +7,7 @@ const router = Router();
 
 router.get("/leaderboard", asyncHandler(async (_req, res) => {
   const users = await prisma.user.findMany({
-    where: { points: { gt: 0 }, bannedAt: null },
+    where: { points: { gt: 0 }, bannedAt: null, stakes: { some: {} } }, // only people who made a prediction
     orderBy: [{ points: "desc" }, { createdAt: "asc" }],
     take: 50,
     select: { name: true, image: true, points: true },

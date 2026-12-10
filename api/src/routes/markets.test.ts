@@ -48,7 +48,7 @@ async function call(spec: FakeSpec, path: string, init: { method?: string; body?
 }
 
 const user = { "user.upsert": { id: "u1", role: "USER", bannedAt: null } };
-const openMarket = { id: "m1", status: "OPEN", closesAt: new Date(Date.now() + 3_600_000), outcomes: [{ id: "o1" }, { id: "o2" }] };
+const openMarket = { id: "m1", status: "OPEN", closesAt: new Date(Date.now() + 3_600_000) };
 
 describe("GET /markets", () => {
   it("returns the list in contract shape", async () => {
@@ -79,8 +79,8 @@ describe("POST /markets/:slug/stakes", () => {
   const ok: FakeSpec = {
     ...user,
     "stake.findUnique": null,
-    $queryRaw: [{ id: "m1" }],
-    "market.findUnique": openMarket,
+    $queryRaw: [openMarket],
+    "marketOutcome.findMany": [{ id: "o1" }, { id: "o2" }],
     $executeRaw: 1,
     "stake.create": { id: "s1" },
     "marketOutcome.update": {},
@@ -90,6 +90,22 @@ describe("POST /markets/:slug/stakes", () => {
     const r = await call(ok, "/markets/m/stakes", { method: "POST", body, auth: true });
     expect(r.status).toBe(201);
     expect(stakePlacedSchema.parse(r.body)).toEqual({ stakeId: "s1", balance: 75 });
+  });
+  it("replay: same user and requestId → the stake already placed", async () => {
+    const r = await call({ ...ok, "stake.findUnique": { id: "s-old", userId: "u1" } }, "/markets/m/stakes", { method: "POST", body, auth: true });
+    expect(r.status).toBe(201);
+    expect(r.body).toEqual({ stakeId: "s-old", balance: 75 });
+  });
+  it("requestId used by another user → 409 duplicate_request", async () => {
+    const r = await call({ ...ok, "stake.findUnique": { id: "s-old", userId: "someone-else" } }, "/markets/m/stakes", { method: "POST", body, auth: true });
+    expect(r.status).toBe(409);
+    expect(r.body.error).toBe("duplicate_request");
+  });
+  it("concurrent request with the same requestId won (debit key taken) → 409 duplicate_request", async () => {
+    const $executeRaw = (a: { sql: string; values: unknown[] }) => (a.sql.includes("INSERT") && a.values.includes("stake:req-12345678") ? 0 : 1);
+    const r = await call({ ...ok, $executeRaw }, "/markets/m/stakes", { method: "POST", body, auth: true });
+    expect(r.status).toBe(409);
+    expect(r.body.error).toBe("duplicate_request");
   });
   it("needs sign-in", async () => {
     expect((await call(ok, "/markets/m/stakes", { method: "POST", body })).status).toBe(401);
@@ -121,7 +137,7 @@ describe("POST /markets/:slug/stakes", () => {
     expect(r.body.error).toBe("not_found");
   });
   it("closed market → 409 market_closed", async () => {
-    const r = await call({ ...ok, "market.findUnique": { ...openMarket, closesAt: new Date(Date.now() - 1000) } }, "/markets/m/stakes", { method: "POST", body, auth: true });
+    const r = await call({ ...ok, $queryRaw: [{ ...openMarket, closesAt: new Date(Date.now() - 1000) }] }, "/markets/m/stakes", { method: "POST", body, auth: true });
     expect(r.body.error).toBe("market_closed");
   });
   it("foreign outcome → 400 bad_outcome", async () => {
@@ -131,6 +147,11 @@ describe("POST /markets/:slug/stakes", () => {
 });
 
 describe("GET /points/leaderboard", () => {
+  it("lists only users with a prediction (filter in the query)", async () => {
+    let where: unknown;
+    await call({ "user.findMany": (a: { where: unknown }) => { where = a.where; return []; } }, "/points/leaderboard");
+    expect(where).toMatchObject({ points: { gt: 0 }, bannedAt: null, stakes: { some: {} } });
+  });
   it("ranks by balance", async () => {
     const r = await call({ "user.findMany": [{ name: "A", image: null, points: 300 }, { name: "B", image: "https://i", points: 120 }] }, "/points/leaderboard");
     expect(leaderboardSchema.parse(r.body)).toEqual(r.body);

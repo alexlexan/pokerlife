@@ -2,6 +2,7 @@
 import { prisma } from "../prisma";
 import { HttpError } from "../httpError";
 import { applyPoints, grantSignupBonus } from "./ledger";
+import type { MarketStatus } from "../../generated/prisma/client";
 import { acceptsStakes } from "./market";
 
 export const MAX_STAKE = 1_000_000;
@@ -25,20 +26,20 @@ export async function placeStake(i: StakeInput): Promise<{ stakeId: string; bala
     }
     if (done) throw new HttpError(409, "duplicate_request", "requestId already used");
 
-    // Serialize with settleMarket, which claims the market row (UPDATE) before reading stakes.
-    const locked = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "Market" WHERE "slug" = ${i.slug} FOR SHARE`;
-    if (locked.length === 0) throw new HttpError(404, "not_found", "Market not found");
-
-    const market = await tx.market.findUnique({
-      where: { slug: i.slug },
-      select: { id: true, status: true, closesAt: true, outcomes: { select: { id: true } } },
-    });
+    // Lock the market row and read its state in one statement. Serializes with settleMarket, which claims
+    // the row (UPDATE) before reading stakes; under READ COMMITTED this sees the latest committed status.
+    const rows = await tx.$queryRaw<{ id: string; status: MarketStatus; closesAt: Date }[]>`
+      SELECT "id", "status", "closesAt" FROM "Market" WHERE "slug" = ${i.slug} FOR SHARE`;
+    const market = rows[0];
     if (!market || market.status === "DRAFT") throw new HttpError(404, "not_found", "Market not found");
     if (!acceptsStakes(market, i.now)) throw new HttpError(409, "market_closed", "Market is closed");
-    if (!market.outcomes.some((o) => o.id === i.outcomeId)) throw new HttpError(400, "bad_outcome", "Outcome is not in this market");
+    const outcomes = await tx.marketOutcome.findMany({ where: { marketId: market.id }, select: { id: true } });
+    if (!outcomes.some((o) => o.id === i.outcomeId)) throw new HttpError(400, "bad_outcome", "Outcome is not in this market");
 
     await grantSignupBonus(tx, i.userId);
-    await applyPoints(tx, { userId: i.userId, delta: -i.amount, reason: "STAKE", key: `stake:${i.requestId}`, marketId: market.id });
+    const debited = await applyPoints(tx, { userId: i.userId, delta: -i.amount, reason: "STAKE", key: `stake:${i.requestId}`, marketId: market.id });
+    // The key is taken: a concurrent request with the same requestId won the race.
+    if (!debited) throw new HttpError(409, "duplicate_request", "requestId already used");
     const stake = await tx.stake.create({
       data: { userId: i.userId, marketId: market.id, outcomeId: i.outcomeId, amount: i.amount, requestId: i.requestId },
       select: { id: true },

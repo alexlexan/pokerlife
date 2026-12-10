@@ -48,9 +48,32 @@ describe("/me", () => {
       "stake.aggregate": { _sum: { amount: 30 } },
       "user.count": 2,
       "pointsEntry.findUnique": null,
+      "stake.count": 1,
     }, "/me/points");
     expect(r.status).toBe(200);
     expect(myPointsSchema.parse(r.body)).toEqual({ points: 140, inStakes: 30, rank: 3, checkinAvailable: true });
+  });
+  it("GET /me/points: no stakes → no rank; ranking counts only users with stakes", async () => {
+    let where: unknown;
+    const spec: FakeSpec = {
+      $executeRaw: 0,
+      "user.findUniqueOrThrow": { points: 140 },
+      "stake.aggregate": { _sum: { amount: null } },
+      "user.count": (a: { where: unknown }) => { where = a.where; return 2; },
+      "pointsEntry.findUnique": null,
+      "stake.count": 0,
+    };
+    const r = await call(spec, "/me/points");
+    expect(r.body.rank).toBeNull();
+    expect(where).toMatchObject({ points: { gt: 140 }, bannedAt: null, stakes: { some: {} } });
+  });
+  it("GET /me/points: banned → no rank", async () => {
+    const r = await call({
+      "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() },
+      $executeRaw: 0, "user.findUniqueOrThrow": { points: 140 }, "stake.aggregate": { _sum: { amount: 0 } },
+      "user.count": 0, "pointsEntry.findUnique": null, "stake.count": 3,
+    }, "/me/points");
+    expect(r.body.rank).toBeNull();
   });
   it("GET /me/points needs sign-in", async () => {
     expect((await call({}, "/me/points", "GET", false)).status).toBe(401);

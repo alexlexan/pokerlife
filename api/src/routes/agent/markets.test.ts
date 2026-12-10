@@ -75,13 +75,21 @@ describe("POST /agent/markets", () => {
 describe("status changes", () => {
   it("open: DRAFT → OPEN", async () => {
     const r = await call({
-      "market.findUnique": { id: "m1", status: "DRAFT", closesAt: new Date(future) },
-      "market.update": { slug: "m", status: "OPEN" },
+      "market.findUnique": { id: "m1", slug: "m", status: "DRAFT", closesAt: new Date(future) },
+      "market.updateMany": { count: 1 },
     }, "/agent/markets/m/open", "POST");
     expect(r.body).toEqual({ slug: "m", status: "OPEN" });
   });
+  it("close lost the race to a settlement (updateMany count 0) → 409", async () => {
+    const r = await call({
+      "market.findUnique": { id: "m1", slug: "m", status: "OPEN", closesAt: new Date(future) },
+      "market.updateMany": { count: 0 },
+    }, "/agent/markets/m/close", "POST");
+    expect(r.status).toBe(409);
+    expect(r.body.error).toBe("bad_status");
+  });
   it("open a non-draft → 409", async () => {
-    const r = await call({ "market.findUnique": { id: "m1", status: "OPEN", closesAt: new Date(future) } }, "/agent/markets/m/open", "POST");
+    const r = await call({ "market.findUnique": { id: "m1", slug: "m", status: "OPEN", closesAt: new Date(future) } }, "/agent/markets/m/open", "POST");
     expect(r.status).toBe(409);
   });
   it("resolve pays the winners", async () => {
@@ -94,7 +102,20 @@ describe("status changes", () => {
       "market.updateMany": { count: 1 },
     }, "/agent/markets/m/resolve", "POST", { winner: "Да" });
     expect(r.body).toEqual({ slug: "m", status: "RESOLVED", stakes: 2, paid: 40, burned: 0, refund: false });
-    expect(applied.some((v) => v.includes("payout:s1") && v.includes(40))).toBe(true);
+    expect(applied.some((v) => v.includes("settle:s1") && v.includes(40))).toBe(true);
+  });
+  it("payout of a deleted user is burned; an already-applied key is not counted as paid", async () => {
+    const market = { id: "m1", status: "OPEN", outcomes: [{ id: "o1", label: "Да", labelEn: null }, { id: "o2", label: "Нет", labelEn: null }] };
+    const stakes = [
+      { id: "s1", userId: null, outcomeId: "o1", amount: 10 },
+      { id: "s2", userId: "u2", outcomeId: "o1", amount: 10 },
+      { id: "s3", userId: "u3", outcomeId: "o2", amount: 20 },
+    ];
+    const r = await call({
+      "market.findUnique": market, "market.updateMany": { count: 1 }, "stake.findMany": stakes, "stake.update": {},
+      $executeRaw: 0, // every settle:<id> key was already applied
+    }, "/agent/markets/m/resolve", "POST", { winner: "Да" });
+    expect(r.body).toMatchObject({ paid: 0, burned: 20 });
   });
   it("resolve twice → 409", async () => {
     const r = await call({ "market.findUnique": { id: "m1", status: "RESOLVED", outcomes: [] } }, "/agent/markets/m/resolve", "POST", { winner: "Да" });
@@ -118,7 +139,27 @@ describe("status changes", () => {
   });
 });
 
+describe("validation", () => {
+  const base = { "festival.findUnique": { id: "f1" }, "market.findUnique": null };
+  it("unknown ?status= → 400", async () => {
+    expect((await call({}, "/agent/markets?status=bogus")).body.error).toBe("invalid_status");
+  });
+  it.each([
+    [{ ...create, question: "x".repeat(301) }, /question/],
+    [{ ...create, outcomes: Array.from({ length: 51 }, (_, i) => ({ label: `o${i}` })) }, /at most 50/],
+    [{ ...create, outcomes: [{ label: "x".repeat(121) }, { label: "b" }] }, /label/],
+  ])("limits %#", async (b, msg) => {
+    const r = await call(base, "/agent/markets", "POST", b);
+    expect(r.status).toBe(400);
+    expect(r.body.message).toMatch(msg);
+  });
+});
+
 describe("points", () => {
+  it("adjust is capped at 100000", async () => {
+    const r = await call({}, "/agent/points/adjust", "POST", { user: "a@b.c", delta: 100_001, note: "x" });
+    expect(r.status).toBe(400);
+  });
   it("adjust by email", async () => {
     const r = await call({ "user.findFirst": { id: "u1" }, $executeRaw: 1, "user.findUniqueOrThrow": { points: 90 } },
       "/agent/points/adjust", "POST", { user: "a@b.c", delta: -10, note: "ошибочный расчёт рынка m" });

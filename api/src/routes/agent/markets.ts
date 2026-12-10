@@ -4,7 +4,7 @@ import { Router } from "express";
 import { randomUUID } from "crypto";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
-import { sendError } from "../../lib/httpError";
+import { HttpError, sendError } from "../../lib/httpError";
 import { slugify } from "../../lib/slug";
 import { MARKET_SELECT, marketDto } from "../../lib/points/market";
 import { settleMarket } from "../../lib/points/settle";
@@ -12,11 +12,18 @@ import { applyPoints } from "../../lib/points/ledger";
 
 const router = Router();
 
+const MARKET_STATUSES: string[] = ["DRAFT", "OPEN", "CLOSED", "RESOLVED", "VOID"];
+const MAX_OUTCOMES = 50, MAX_QUESTION = 300, MAX_LABEL = 120, MAX_ADJUST = 100_000;
+
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
 
 // GET /agent/markets?status=DRAFT|OPEN|CLOSED|RESOLVED|VOID — raw status, drafts included
 router.get("/markets", asyncHandler(async (req, res) => {
   const status = str(req.query.status);
+  if (status && !MARKET_STATUSES.includes(status)) {
+    sendError(res, 400, "invalid_status", `status: ${MARKET_STATUSES.join(" | ")}`);
+    return;
+  }
   const rows = await prisma.market.findMany({
     where: status ? { status: status as never } : {},
     orderBy: { createdAt: "desc" },
@@ -45,31 +52,28 @@ router.post("/markets", asyncHandler(async (req, res) => {
   if (!question) return bad("question required");
   if (!createdBy) return bad("createdBy required (agent name)");
   const closesAt = typeof b.closesAt === "string" ? new Date(b.closesAt) : null;
+  if (question.length > MAX_QUESTION) return bad(`question: at most ${MAX_QUESTION} chars`);
   if (!closesAt || isNaN(closesAt.getTime()) || closesAt <= new Date()) return bad("closesAt: an ISO time in the future");
   const outcomes = Array.isArray(b.outcomes) ? (b.outcomes as Record<string, unknown>[]) : [];
   if (outcomes.length < 2) return bad("at least 2 outcomes");
   const labels = outcomes.map((o) => str(o?.label));
+  if (outcomes.length > MAX_OUTCOMES) return bad(`at most ${MAX_OUTCOMES} outcomes`);
   if (labels.some((l) => !l)) return bad("every outcome needs a label");
+  if (labels.some((l) => l!.length > MAX_LABEL)) return bad(`outcome label: at most ${MAX_LABEL} chars`);
   if (new Set(labels.map((l) => l!.toLowerCase())).size !== labels.length) return bad("outcome labels must be unique");
 
   const link = async (model: "festival" | "event" | "player", slug: unknown) => {
     const s = str(slug);
     if (!s) return null;
     const row = await (prisma[model] as { findUnique: (a: unknown) => Promise<{ id: string } | null> }).findUnique({ where: { slug: s }, select: { id: true } });
-    if (!row) throw Object.assign(new Error(`unknown ${model}: ${s}`), { bad: true });
+    if (!row) throw new HttpError(400, "invalid_body", `unknown ${model}: ${s}`);
     return row.id;
   };
-  let festivalId: string | null, eventId: string | null, playerId: string | null, outcomePlayers: (string | null)[];
-  try {
-    festivalId = await link("festival", b.festival);
-    eventId = await link("event", b.event);
-    playerId = await link("player", b.player);
-    outcomePlayers = [];
-    for (const o of outcomes) outcomePlayers.push(await link("player", o.player));
-  } catch (e) {
-    if ((e as { bad?: boolean }).bad) return bad((e as Error).message);
-    throw e;
-  }
+  const festivalId = await link("festival", b.festival);
+  const eventId = await link("event", b.event);
+  const playerId = await link("player", b.player);
+  const outcomePlayers: (string | null)[] = [];
+  for (const o of outcomes) outcomePlayers.push(await link("player", o.player));
 
   const base = slugify(question).slice(0, 80) || "market";
   const slug = (await prisma.market.findUnique({ where: { slug: base }, select: { id: true } })) ? `${base}-${randomUUID().slice(0, 6)}` : base;
@@ -86,12 +90,14 @@ router.post("/markets", asyncHandler(async (req, res) => {
 
 /** DRAFT → OPEN (closesAt still ahead), OPEN → CLOSED (early close). */
 async function move(slug: string, from: "DRAFT" | "OPEN", to: "OPEN" | "CLOSED") {
-  const m = await prisma.market.findUnique({ where: { slug }, select: { id: true, status: true, closesAt: true } });
+  const m = await prisma.market.findUnique({ where: { slug }, select: { id: true, slug: true, status: true, closesAt: true } });
   if (!m) return { status: 404, body: { error: "not_found", message: "Market not found" } };
   if (m.status !== from) return { status: 409, body: { error: "bad_status", message: `Market is ${m.status}, expected ${from}` } };
   if (to === "OPEN" && m.closesAt <= new Date()) return { status: 409, body: { error: "closes_in_past", message: "closesAt is in the past" } };
-  const r = await prisma.market.update({ where: { id: m.id }, data: { status: to }, select: { slug: true, status: true } });
-  return { status: 200, body: r };
+  // Guarded by the expected status: a concurrent settlement must not be overwritten.
+  const moved = await prisma.market.updateMany({ where: { id: m.id, status: from }, data: { status: to } });
+  if (moved.count === 0) return { status: 409, body: { error: "bad_status", message: "Market status changed concurrently" } };
+  return { status: 200, body: { slug: m.slug, status: to } };
 }
 
 router.post("/markets/:slug/open", asyncHandler(async (req, res) => {
@@ -123,8 +129,8 @@ router.post("/points/adjust", asyncHandler(async (req, res) => {
   const b = (req.body ?? {}) as Record<string, unknown>;
   const who = str(b.user), note = str(b.note);
   const delta = b.delta;
-  if (!who || !note || typeof delta !== "number" || !Number.isInteger(delta) || delta === 0) {
-    sendError(res, 400, "invalid_body", "user, note and a non-zero integer delta required");
+  if (!who || !note || typeof delta !== "number" || !Number.isInteger(delta) || delta === 0 || Math.abs(delta) > MAX_ADJUST) {
+    sendError(res, 400, "invalid_body", `user, note and a non-zero integer delta (|delta| ≤ ${MAX_ADJUST}) required`);
     return;
   }
   const u = await prisma.user.findFirst({ where: { OR: [{ id: who }, { email: who }] }, select: { id: true } });

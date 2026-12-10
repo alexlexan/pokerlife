@@ -40,19 +40,28 @@ export async function settleMarket(slug: string, winner: string | null): Promise
       });
       if (claimed.count === 0) throw new HttpError(409, "not_settleable", "Market was already settled");
 
-      const stakes = await tx.stake.findMany({ where: { marketId: m.id }, select: { id: true, userId: true, outcomeId: true, amount: true } });
+      const stakes = await tx.stake.findMany({
+        where: { marketId: m.id },
+        select: { id: true, userId: true, outcomeId: true, amount: true },
+        // Same lock order (by user) in concurrent settlements of different markets: no deadlocks on User rows.
+        orderBy: [{ userId: "asc" }, { id: "asc" }],
+      });
       const s = computePayouts(stakes, winnerId);
       let paid = 0;
+      let burned = s.burned;
       for (const st of stakes) {
         const p = s.payouts[st.id] ?? 0;
         await tx.stake.update({ where: { id: st.id }, data: { payout: st.userId ? p : 0 } });
-        if (p > 0 && st.userId) {
-          const reason = s.refund ? "REFUND" : "PAYOUT";
-          await applyPoints(tx, { userId: st.userId, delta: p, reason, key: `${reason.toLowerCase()}:${st.id}`, marketId: m.id });
-          paid += p;
+        if (p <= 0) continue;
+        if (!st.userId) {
+          burned += p; // the user was deleted: the payout is burned
+          continue;
         }
+        // One key per stake in any mode, so a stake can never be paid twice.
+        const applied = await applyPoints(tx, { userId: st.userId, delta: p, reason: s.refund ? "REFUND" : "PAYOUT", key: `settle:${st.id}`, marketId: m.id });
+        if (applied) paid += p;
       }
-      return { slug, status, stakes: stakes.length, paid, burned: s.burned, refund: s.refund };
+      return { slug, status, stakes: stakes.length, paid, burned, refund: s.refund };
     },
     { timeout: 60_000 },
   );
