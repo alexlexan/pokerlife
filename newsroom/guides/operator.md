@@ -57,3 +57,10 @@
 
 ## Ссылки
 photos.md, names.md, `.claude/skills/image-search/SKILL.md`, `newsroom/sources/README.md` (для `/source`).
+
+## Прогнозы (рынки на очки)
+
+Спека: `docs/superpowers/specs/2026-12-10-predictions-points-design.md`. Очки бесплатные: не покупаются, не выводятся, не передаются.
+- Агент или редакция: `NR markets create --json '…' --agent <имя>` (черновик) → проверить `NR markets get <slug>` → `NR markets open <slug>`.
+- Расчёт — только владелец: `NRA markets resolve <slug> --winner <исход>` (выплата сразу, отменить нельзя), `NRA markets void <slug>` (всем возврат).
+- Ошибочный расчёт: `NRA points adjust <email> <±N> --note '<почему>'`. Сверка баланса с журналом: `NRA points check` (ожидается `ok: true`).
