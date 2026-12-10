@@ -29,6 +29,7 @@ export type {
   PostAuthor,
   PostCategory,
   PostStats,
+  PostFestival,
   PostMediaSource,
   PostOrigin,
   SiteStats,

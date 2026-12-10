@@ -11,7 +11,7 @@ type PlayerRef = Pick<PlayerDetail, "id" | "slug" | "nameEn" | "nameRu" | "photo
 
 /** Player post → feed summary shape, so the post modal can show it at once (it fetches the full post itself). */
 function toPost(post: PlayerPost, player: PlayerRef): PostSummary {
-  return { ...post, player, mediaSource: null };
+  return { ...post, player, mediaSource: null, festival: null };
 }
 
 /** Instagram-style grid of the player's posts; a tile is a link to the post, opened in the modal (prev/next walks this grid). */

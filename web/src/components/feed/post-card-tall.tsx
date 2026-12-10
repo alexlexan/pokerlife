@@ -6,6 +6,7 @@ import { usePrefetchPost } from "@/hooks/use-post-detail";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { usePostActions } from "./use-post-actions";
+import { SeriesBadge } from "./series-badge";
 import { CardMedia } from "./card-media";
 import { PostLink } from "./post-link";
 
@@ -83,7 +84,7 @@ export function PostCardTall({
         </div>
       )}
 
-      <footer className="mt-3.5 flex gap-4 text-13 text-muted-foreground">
+      <footer className="mt-3.5 flex items-center gap-4 text-13 text-muted-foreground">
         <button
           type="button"
           onClick={a.toggleLike}
@@ -98,6 +99,7 @@ export function PostCardTall({
           <MessageCircle className="size-4" />
           {a.commentsCount}
         </span>
+        <SeriesBadge festival={post.festival} className="ml-auto" />
       </footer>
     </article>
   );

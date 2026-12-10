@@ -18,6 +18,14 @@ export const postMediaSourceSchema = z.object({
   avatarUrl: str,
 });
 
+/** The series a post is about (badge on a feed card, links to /events/:slug). */
+export const postFestivalSchema = z.object({
+  slug: z.string(),
+  series: str.describe("Short tour name for the badge (WSOP, EPT, RPT…); null — use the festival name"),
+  nameEn: z.string(),
+  nameRu: str,
+});
+
 /**
  * Post as listed (GET /posts, festival news, stream page): excerpts instead of the full text, no viewer state
  * (`likedByMe` and live counters come from GET /posts/stats).
@@ -37,6 +45,7 @@ export const postSummarySchema = z.object({
   commentsCount: z.int(),
   player: postAuthorSchema.nullable(),
   mediaSource: postMediaSourceSchema.nullable(),
+  festival: postFestivalSchema.nullable().describe("The series the post is about; null = none"),
   excerpt: str.describe("Plain-text start of the post (markdown stripped, line breaks kept, ≤ 600 chars). With `?lang` it is that language's."),
   excerptEn: str.optional().describe("Only when the list was requested without `?lang`"),
 });
