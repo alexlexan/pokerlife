@@ -32,3 +32,13 @@ export function newRequestId(): string {
 export function acceptsStakes(m: { status: string; closesAt: string }, now: number | null): boolean {
   return m.status === "OPEN" && (now === null || Date.parse(m.closesAt) > now);
 }
+
+/** «Прогноз дня» on the home page: the market still taking stakes with the biggest pool (first one wins a tie). */
+export function marketOfDay<M extends { pool: number; status: string; closesAt: string }>(
+  markets: readonly M[] | undefined,
+  now: number | null,
+): M | undefined {
+  let best: M | undefined;
+  for (const m of markets ?? []) if (acceptsStakes(m, now) && (!best || m.pool > best.pool)) best = m;
+  return best;
+}

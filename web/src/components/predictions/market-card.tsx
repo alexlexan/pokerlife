@@ -13,7 +13,7 @@ import { OutcomeRow, type OutcomeState } from "./outcome-row";
 import { useMarketMeta } from "./use-market-meta";
 
 /**
- * A market as a card (predictions list, series tab, home feed): series + status, the question, the biggest
+ * A market as a card (predictions list, series tab): series + status, the question, the biggest
  * `limit` outcomes, pool and prediction count. The whole card links to the market page.
  */
 export function MarketCard({ market, mine, limit = 3, className }: { market: Market; mine?: MyStake[]; limit?: number; className?: string }) {
