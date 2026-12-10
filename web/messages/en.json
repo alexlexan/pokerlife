@@ -494,6 +494,11 @@
     "pointsNote": "Points are free: they cannot be bought or cashed out.",
     "leaderboardTitle": "Leaderboard",
     "you": "You",
-    "points": "{points} pts"
+    "points": "{points} pts",
+    "ofDay": "Prediction of the day",
+    "ofDayPool": "pool {count, number} {count, plural, one {point} other {points}}",
+    "until": "until {date}",
+    "more": "{count} more",
+    "makePrediction": "Make a prediction"
   }
 }

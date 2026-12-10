@@ -25,7 +25,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 pt-[env(safe-area-inset-top)] border-b border-ink/8 bg-ground/70 backdrop-blur-xl backdrop-saturate-150">
-      <div className={cn(PAGE, "flex h-14 items-center gap-8 md:h-[68px] md:gap-4 xl:gap-8")}>
+      <div className={cn(PAGE, "flex h-14 items-center gap-3 md:h-[68px] md:gap-4 xl:gap-8")}>
         <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-[-0.03em] md:text-xl">
           <Spade className="size-5 fill-brand text-brand drop-shadow-[0_0_10px_color-mix(in_srgb,var(--accent-brand)_55%,transparent)]" />
           PokerLife
@@ -54,6 +54,8 @@ export function Header() {
           <ThemeToggle />
           <LocaleSwitcher />
           <PointsChip className="mx-1 hidden lg:flex" />
+          {/* below lg: just the daily +10 while it is open (must fit a 360px phone next to logo + auth) */}
+          <PointsChip compact className="lg:hidden" />
           <AuthButton />
         </div>
       </div>

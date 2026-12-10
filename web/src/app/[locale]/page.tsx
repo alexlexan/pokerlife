@@ -5,9 +5,10 @@ import { HomeBento } from "@/components/home/home-bento";
 // import { HomeSidebar } from "@/components/home/home-sidebar"; // TODO(ads): вернуть вместе с рекламой и партнёрами
 import { PostsFeed } from "@/components/feed/posts-feed";
 import { PlayerPostsStrip } from "@/components/home/player-posts-strip";
+import { MarketOfDay } from "@/components/home/market-of-day";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { makeQueryClient } from "@/lib/query-client";
-import { festivalsQuery, monthPlayersQuery, postsQuery, storiesQuery, streamsQuery } from "@/lib/queries";
+import { festivalsQuery, marketsQuery, monthPlayersQuery, postsQuery, storiesQuery, streamsQuery } from "@/lib/queries";
 import { revalidate } from "@/lib/server-data";
 import { TAG } from "@/lib/cache-tags";
 import { homeFestival } from "@/lib/derive";
@@ -36,6 +37,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     qc.prefetchQuery(storiesQuery({}, revalidate(60, [TAG.stories, TAG.home]))),
     qc.prefetchQuery(streamsQuery(revalidate(60, [TAG.streams, TAG.home]))),
     qc.prefetchQuery(monthPlayersQuery(revalidate(300, [TAG.players, TAG.home]))),
+    // «Прогноз дня» (same TTL as the predictions page); the client refetches on mount since pools move with every stake
+    qc.prefetchQuery(marketsQuery("open", undefined, revalidate(30))),
     // The feed and the players' strip as they ask for them on first render (filters must match their query keys;
     // the key ignores the session).
     qc.prefetchInfiniteQuery(postsQuery({ category: undefined, favorites: false, from: "news" }, locale, undefined, revalidate(60, [TAG.posts, TAG.home]))),
@@ -51,6 +54,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </ErrorBoundary>
         <ErrorBoundary>
           <HomeBento festival={nextFestival} />
+        </ErrorBoundary>
+        <ErrorBoundary>
+          <MarketOfDay className="mt-3 md:mt-4" />
         </ErrorBoundary>
       </div>
       {/* edge to edge: the band spans the whole window, its content lines up with the page */}

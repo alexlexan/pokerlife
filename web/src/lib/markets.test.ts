@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { acceptsStakes, expectedPayout, quickAmounts, outcomeLabel, marketQuestion } from "./markets";
+import { acceptsStakes, expectedPayout, quickAmounts, outcomeLabel, marketQuestion, marketOfDay } from "./markets";
 
 describe("expectedPayout", () => {
   it("stake × new pool / new outcome pool, rounded down", () => {
@@ -34,5 +34,27 @@ describe("acceptsStakes", () => {
     expect(acceptsStakes({ status: "OPEN", closesAt }, at)).toBe(false);
     expect(acceptsStakes({ status: "OPEN", closesAt }, null)).toBe(true);
     expect(acceptsStakes({ status: "CLOSED", closesAt }, null)).toBe(false);
+  });
+});
+
+describe("marketOfDay", () => {
+  const m = (slug: string, pool: number, status = "OPEN", closesAt = "2099-01-01T00:00:00Z") => ({ slug, pool, status, closesAt });
+  const now = Date.parse("2026-12-10T12:00:00Z");
+
+  it("picks the open market with the biggest pool", () => {
+    expect(marketOfDay([m("a", 100), m("b", 4820), m("c", 300)], now)?.slug).toBe("b");
+  });
+
+  it("skips markets that no longer take stakes", () => {
+    const markets = [m("big-closed", 9000, "CLOSED"), m("big-past", 8000, "OPEN", "2026-12-10T11:00:00Z"), m("small", 10)];
+    expect(marketOfDay(markets, now)?.slug).toBe("small");
+    // during SSR (now = null) an OPEN market is trusted as open
+    expect(marketOfDay(markets, null)?.slug).toBe("big-past");
+  });
+
+  it("nothing without open markets", () => {
+    expect(marketOfDay(undefined, now)).toBeUndefined();
+    expect(marketOfDay([], now)).toBeUndefined();
+    expect(marketOfDay([m("x", 50, "RESOLVED")], now)).toBeUndefined();
   });
 });

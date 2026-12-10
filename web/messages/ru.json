@@ -494,6 +494,11 @@
     "pointsNote": "Очки бесплатные: их нельзя купить или вывести.",
     "leaderboardTitle": "Таблица лидеров",
     "you": "Вы",
-    "points": "{points} очк."
+    "points": "{points} очк.",
+    "ofDay": "Прогноз дня",
+    "ofDayPool": "пул {count, number} {count, plural, one {очко} few {очка} many {очков} other {очка}}",
+    "until": "до {date}",
+    "more": "ещё {count}",
+    "makePrediction": "Сделать прогноз"
   }
 }
