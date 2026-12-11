@@ -7,7 +7,19 @@ import { specCode, specState } from "@/lib/learn/cards";
 import { cn } from "@/lib/utils";
 import { PlayingCard } from "./playing-card";
 
-export function PokerTable({ street, pot, board, seats }: { street?: string; pot?: string; board: CardSpec[]; seats: Seat[] }) {
+export function PokerTable({
+  street,
+  pot,
+  board,
+  board2,
+  seats,
+}: {
+  street?: string;
+  pot?: string;
+  board: CardSpec[];
+  board2?: CardSpec[];
+  seats: Seat[];
+}) {
   const t = useTranslations("learn.table");
   return (
     <div className="relative mt-[62px] mb-[70px] aspect-[1.15/1] w-full md:my-[70px] md:aspect-[2/1]">
@@ -29,6 +41,13 @@ export function PokerTable({ street, pot, board, seats }: { street?: string; pot
             <PlayingCard key={i} code={specCode(c)} state={specState(c)} size="sm" />
           ))}
         </div>
+        {board2 && board2.length > 0 && (
+          <div className="flex min-h-[46px] gap-[3px] [zoom:0.8] md:min-h-[58px] md:gap-1.5 md:[zoom:1]">
+            {board2.map((c, i) => (
+              <PlayingCard key={i} code={specCode(c)} state={specState(c)} size="sm" />
+            ))}
+          </div>
+        )}
         {pot && (
           <span className="rounded-full bg-black/35 px-2.5 py-1 text-xs-plus text-white/75 md:px-3 md:py-[5px] md:text-xs">
             {t("pot")} <b className="font-bold text-white">{pot}</b>
