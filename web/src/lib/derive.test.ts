@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   rankByEarnings, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, normalizeChannelUrl, playerChannelUrl, twitchParents, embedSrc, liveDuration,
-  homeFestival, countdownTarget, festivalPhase, festivalHeadline, shortSeriesName, countdownParts, earningsByYear, finalTables, bestResult,
+  homeFestival, biggestFirst, countdownTarget, festivalPhase, festivalHeadline, shortSeriesName, countdownParts, earningsByYear, finalTables, bestResult,
   groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
   postTitleAndExcerpt, postHeadline, postSeoTitle, postText, postSourceName, isNavActive, localName, parseCredit,
 } from "./derive";
@@ -107,6 +107,19 @@ describe("streams", () => {
     expect(liveDuration(start, Date.parse("2026-12-01T12:14:30Z"))).toEqual({ hours: 2, minutes: 14 });
     expect(liveDuration(start, Date.parse("2026-12-01T10:05:00Z"))).toEqual({ hours: 0, minutes: 5 });
     expect(liveDuration(null, 0)).toBeNull();
+  });
+});
+
+describe("biggestFirst", () => {
+  it("orders by the bigger of guarantee and prize pool in USD, keeping the order on a tie", () => {
+    const list = [
+      festival({ slug: "small", guaranteeUsd: 1_000_000 }),
+      festival({ slug: "unknown" }),
+      festival({ slug: "pool", prizePool: 30_000_000 }),
+      festival({ slug: "big", guaranteeUsd: 10_000_000 }),
+      festival({ slug: "unknown2" }),
+    ];
+    expect(biggestFirst(list).map((f) => f.slug)).toEqual(["pool", "big", "small", "unknown", "unknown2"]);
   });
 });
 

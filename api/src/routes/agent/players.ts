@@ -213,6 +213,8 @@ router.post("/players/merge", asyncHandler(async (req, res) => {
     await tx.story.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
     await tx.stream.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
     await tx.mediaAsset.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
+    await tx.market.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
+    await tx.marketOutcome.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
     const account = await tx.user.findUnique({ where: { playerId: r.id }, select: { id: true } });
     const keptAccount = await tx.user.findUnique({ where: { playerId: k.id }, select: { id: true } });
     if (account && !keptAccount) await tx.user.update({ where: { id: account.id }, data: { playerId: k.id } });

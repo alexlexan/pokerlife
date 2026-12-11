@@ -3,7 +3,8 @@
     "home": "Home",
     "players": "Players",
     "events": "Events",
-    "streams": "Streams"
+    "streams": "Streams",
+    "predictions": "Predictions"
   },
   "home": {
     "hero": {
@@ -151,7 +152,8 @@
     "entriesCount": "{count, plural, one {# entry} other {# entries}}",
     "noScheduleYet": "The series schedule has not been loaded yet.",
     "dayFlight": "Day {flight}",
-    "finalDay": "Final day"
+    "finalDay": "Final day",
+    "tabPredictions": "Predictions"
   },
   "streams": {
     "title": "Streams",
@@ -451,5 +453,52 @@
     "notFoundTitle": "Page not found",
     "notFoundText": "It may have been removed, or the link is wrong.",
     "home": "Home"
+  },
+  "predictions": {
+    "title": "Predictions",
+    "subtitle": "Stake free points on tournament outcomes. Winners share the whole pool.",
+    "tabOpen": "Open",
+    "tabClosed": "Awaiting result",
+    "tabResolved": "Resolved",
+    "empty": "Nothing here yet",
+    "pool": "Pool {points}",
+    "predictionsCount": "{count, plural, one {# prediction} other {# predictions}}",
+    "closesIn": "Closes {time}",
+    "closed": "Closed",
+    "resolved": "Resolved",
+    "void": "Voided — points returned",
+    "won": "Won",
+    "yourStake": "Your prediction: {points}",
+    "placed": "Prediction placed",
+    "balance": "Balance",
+    "inStakes": "In predictions",
+    "rank": "Rank",
+    "checkin": "Claim +10",
+    "checkinDone": "Today's bonus claimed",
+    "myStakes": "My predictions",
+    "noStakes": "No predictions yet",
+    "leaders": "Leaders",
+    "allLeaders": "Full table",
+    "amount": "Amount",
+    "all": "All",
+    "payoutIfWin": "If it wins ≈ {points}",
+    "place": "Stake {points}",
+    "noCancel": "A prediction cannot be cancelled",
+    "signIn": "Sign in to make predictions",
+    "notEnough": "Not enough points",
+    "marketClosed": "Predictions are closed",
+    "banned": "You can't make predictions",
+    "error": "Something went wrong, try again",
+    "recent": "Latest predictions",
+    "rules": "How it settles",
+    "pointsNote": "Points are free: they cannot be bought or cashed out.",
+    "leaderboardTitle": "Leaderboard",
+    "you": "You",
+    "points": "{points} pts",
+    "ofDay": "Prediction of the day",
+    "ofDayPool": "pool {count, number} {count, plural, one {point} other {points}}",
+    "until": "until {date}",
+    "more": "{count} more",
+    "makePrediction": "Make a prediction"
   }
 }

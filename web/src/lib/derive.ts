@@ -145,8 +145,13 @@ const todayIn = (now: number, tz: string | null | undefined) =>
 /** Days ahead an upcoming series still competes with running ones for the home tile. */
 const HOME_FESTIVAL_HORIZON_DAYS = 14;
 
-/** A series' size in USD for the home tile: the bigger of its guarantee and its prize pool so far. */
+/** A series' size in USD (home tile, featured series): the bigger of its guarantee and its prize pool so far. */
 const festivalWeightUsd = (f: Festival) => Math.max(f.guaranteeUsd ?? 0, f.prizePool ?? 0);
+
+/** Festivals biggest first by guarantee / prize pool in USD; equal or unknown size keeps the given order. */
+export function biggestFirst(festivals: Festival[]): Festival[] {
+  return [...festivals].sort((a, b) => festivalWeightUsd(b) - festivalWeightUsd(a));
+}
 
 /**
  * The home page's festival tile: among festivals not finished (API status) and not over by their dates, those

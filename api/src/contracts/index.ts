@@ -5,7 +5,7 @@
  */
 import type { z } from "zod";
 import { eventStatusSchema, platformSchema, playerResultSchema, postCategorySchema, postOriginSchema, streamKindSchema } from "./common";
-import { likeToggleSchema, postAuthorSchema, postMediaSourceSchema, postSchema, postStatsSchema, postSummarySchema } from "./posts";
+import { likeToggleSchema, postAuthorSchema, postFestivalSchema, postMediaSourceSchema, postSchema, postStatsSchema, postSummarySchema } from "./posts";
 import { monthPlayerSchema, playerDetailSchema, playerFollowersSchema, playerPostSchema, playerSchema, playersCountSchema, playerStreamSchema } from "./players";
 import {
   festivalDetailSchema,
@@ -26,6 +26,10 @@ import {
   sitemapPostSchema,
   sitemapStreamSchema,
 } from "./sitemap";
+import {
+  checkinSchema, leaderboardSchema, leaderSchema, marketDetailSchema, marketOutcomeSchema, marketSchema, marketsPageSchema,
+  marketStakeSchema, marketStatusSchema, myPointsSchema, myStakeSchema, myStakesSchema, stakePlacedSchema,
+} from "./markets";
 import { feedbackCreatedSchema, feedbackScreenshotSchema, siteStatsSchema } from "./site";
 
 export const contracts: Record<string, z.ZodType> = {
@@ -38,6 +42,7 @@ export const contracts: Record<string, z.ZodType> = {
 
   PostAuthor: postAuthorSchema,
   PostMediaSource: postMediaSourceSchema,
+  PostFestival: postFestivalSchema,
   PostSummary: postSummarySchema,
   Post: postSchema,
   PostStats: postStatsSchema,
@@ -80,4 +85,18 @@ export const contracts: Record<string, z.ZodType> = {
   SiteStats: siteStatsSchema,
   FeedbackCreated: feedbackCreatedSchema,
   FeedbackScreenshot: feedbackScreenshotSchema,
+
+  MarketStatus: marketStatusSchema,
+  MarketOutcome: marketOutcomeSchema,
+  Market: marketSchema,
+  MarketsPage: marketsPageSchema,
+  MarketStake: marketStakeSchema,
+  MarketDetail: marketDetailSchema,
+  StakePlaced: stakePlacedSchema,
+  MyPoints: myPointsSchema,
+  Checkin: checkinSchema,
+  MyStake: myStakeSchema,
+  MyStakes: myStakesSchema,
+  Leader: leaderSchema,
+  Leaderboard: leaderboardSchema,
 };

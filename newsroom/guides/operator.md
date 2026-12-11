@@ -6,7 +6,7 @@
 
 **CLI.**
 - `NR` = `/Users/aleks/Documents/PokerLife/parser/bin/nr `.
-- Операторские действия — через `NRA` = `/Users/aleks/Documents/PokerLife/parser/bin/nr-admin `. Это всё, что в справке (`NR` без аргументов) помечено `(operator: parser/bin/nr-admin)`: скрыть или переписать пост, слить игроков, очистить результаты, привязать или отвязать канал, `tg info`, позиция чтения TG (`--set`), медиа-источники, стримы, удалить серию (`festivals remove`), `media upload --allow-small`, `media generate`, `media backfill-dims`, `notion setup`, `notion cleanup --yes`. Владелец подтверждает их в окне разрешений — это нормально.
+- Операторские действия — через `NRA` = `/Users/aleks/Documents/PokerLife/parser/bin/nr-admin `. Это всё, что в справке (`NR` без аргументов) помечено `(operator: parser/bin/nr-admin)`: скрыть или переписать пост, слить игроков, очистить результаты, привязать или отвязать канал, `tg info`, позиция чтения TG (`--set`), медиа-источники, стримы, удалить серию (`festivals remove`), `media upload --allow-small`, `media generate`, `media backfill-dims`, расчёт прогнозов (`markets resolve`, `markets void`), очки (`points adjust`, `points check`), `notion setup`, `notion cleanup --yes`. Владелец подтверждает их в окне разрешений — это нормально.
 - Одна команда на вызов Bash, полный путь первым словом (см. `_agent-preamble.md`). Единственное исключение — префикс прода `DOTENV_CONFIG_PATH=.env.prod.local` перед путём (см. «Прод или локально»).
 
 **Картинки.**
@@ -54,6 +54,13 @@
 - что создано или изменено (ссылки `https://pokerlife.ru/ru/players/<slug>`, `/ru/events/<slug>`, `/ru/posts/<slug>`);
 - что найдено;
 - в чём не уверен и что предлагаешь проверить.
+
+## Прогнозы (рынки на очки)
+
+Спека: `docs/superpowers/specs/2026-12-10-predictions-points-design.md`. Очки бесплатные: не покупаются, не выводятся, не передаются.
+- Агент или редакция: `NR markets create --json '…' --agent <имя>` (черновик) → проверить `NR markets get <slug>` → `NR markets open <slug>`.
+- Расчёт — только владелец: `NRA markets resolve <slug> --winner <исход>` (выплата сразу, отменить нельзя), `NRA markets void <slug>` (всем возврат).
+- Ошибочный расчёт: `NRA points adjust <email> <±N> --note '<почему>'`. Сверка баланса с журналом: `NRA points check` (ожидается `ok: true`).
 
 ## Ссылки
 photos.md, names.md, `.claude/skills/image-search/SKILL.md`, `newsroom/sources/README.md` (для `/source`).

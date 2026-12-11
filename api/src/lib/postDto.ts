@@ -70,6 +70,8 @@ export const postSummarySelect = {
   likeCount: true,
   commentCount: true,
   ...postSourceSelect,
+  // the series badge on a feed card
+  festival: { select: { slug: true, series: true, nameEn: true, nameRu: true } },
 } as const;
 
 /** One markdown line as plain text (same rules as the web's `stripMarkdown`). */

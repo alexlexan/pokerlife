@@ -26,8 +26,14 @@ model User {
   comments      Comment[]
   reports       CommentReport[]
   feedback      Feedback[]
+  /// Cached balance = SUM(PointsEntry.delta); changed only by lib/points/ledger.ts.
+  points        Int            @default(0)
+  stakes        Stake[]
+  pointsEntries PointsEntry[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
+
+  @@index([points])
 }
 
 enum Role {
@@ -75,6 +81,8 @@ model Player {
   postLinks      PostPlayer[]
   media          MediaAsset[]
   personNames    PersonName[]
+  markets        Market[]
+  marketOutcomes MarketOutcome[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 }
@@ -134,6 +142,7 @@ model Festival {
   posts         Post[]
   media         MediaAsset[]
   streams       Stream[]
+  markets   Market[]
   events    Event[]
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
@@ -165,6 +174,7 @@ model Event {
   reEntry    Boolean?
   posts      Post[]
   results    PlayerResult[]
+  markets    Market[]
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
 
@@ -526,4 +536,109 @@ model Feedback {
   createdAt     DateTime       @default(now())
 
   @@index([createdAt])
+}
+
+// ─── Predictions & points ────────────────────────────────────────────────────
+// Spec: docs/superpowers/specs/2026-12-10-predictions-points-design.md. Points are free: never bought, withdrawn or
+// transferred. Every balance change is one PointsEntry row (lib/points/ledger.ts is the only writer).
+
+model Market {
+  id         String          @id @default(cuid())
+  slug       String          @unique
+  /// Free label (WINNER | YES_NO | OVER_UNDER | …): the UI picks a caption, the logic does not depend on it.
+  kind       String
+  question   String
+  questionEn String?
+  rules      String?
+  rulesEn    String?
+  festivalId String?
+  festival   Festival?       @relation(fields: [festivalId], references: [id], onDelete: SetNull)
+  eventId    String?
+  event      Event?          @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  playerId   String?
+  player     Player?         @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  /// Stakes are accepted while now < closesAt (and status OPEN).
+  closesAt   DateTime
+  status     MarketStatus    @default(DRAFT)
+  /// MarketOutcome.id once RESOLVED.
+  winnerId   String?
+  resolvedAt DateTime?
+  /// Agent name or "operator".
+  createdBy  String
+  outcomes   MarketOutcome[]
+  stakes     Stake[]
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@index([status, closesAt])
+  @@index([festivalId])
+}
+
+enum MarketStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  RESOLVED
+  VOID
+}
+
+model MarketOutcome {
+  id       String  @id @default(cuid())
+  marketId String
+  market   Market  @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  label    String
+  labelEn  String?
+  playerId String?
+  player   Player? @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  sort     Int     @default(0)
+  /// Sum of stakes on this outcome (kept in the stake transaction).
+  pool     Int     @default(0)
+  stakes   Stake[]
+
+  @@unique([marketId, label])
+}
+
+model Stake {
+  id        String        @id @default(cuid())
+  /// Null once the user is deleted: the stake stays in the pool, its payout burns.
+  userId    String?
+  user      User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  marketId  String
+  market    Market        @relation(fields: [marketId], references: [id], onDelete: Restrict)
+  outcomeId String
+  outcome   MarketOutcome @relation(fields: [outcomeId], references: [id], onDelete: Restrict)
+  amount    Int
+  /// After settlement: points returned to the user (win or refund); 0 = lost.
+  payout    Int?
+  /// Client-generated id: a repeated POST returns the same stake.
+  requestId String        @unique
+  createdAt DateTime      @default(now())
+
+  @@index([marketId, createdAt])
+  @@index([userId, createdAt])
+}
+
+model PointsEntry {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  delta     Int
+  reason    PointsReason
+  /// Idempotency: signup:<user> | checkin:<user>:<YYYY-MM-DD> | stake:<requestId> | settle:<stakeId> (PAYOUT or REFUND) | adjust:<uuid>
+  key       String       @unique
+  marketId  String?
+  note      String?
+  createdAt DateTime     @default(now())
+
+  @@index([userId, createdAt])
+}
+
+enum PointsReason {
+  SIGNUP
+  CHECKIN
+  STAKE
+  PAYOUT
+  REFUND
+  ADJUST
+  SPEND
 }
