@@ -7,6 +7,7 @@ import { sendError } from "../lib/httpError";
 import { z } from "zod";
 import { applyPoints, grantSignupBonus } from "../lib/points/ledger";
 import { verifyQuiz } from "../lib/learn/quiz";
+import { quizAnswerSchema } from "../contracts/learn";
 import { checkin, checkinKey } from "../lib/points/checkin";
 import { effectiveStatus } from "../lib/points/market";
 
@@ -42,10 +43,10 @@ router.post("/checkin", asyncHandler(async (req: AuthRequest, res) => {
 
 export const QUIZ_POINTS = 10;
 const quizBody = z.object({
-  answers: z.array(z.object({ id: z.string().max(20), answer: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal("split")]) })).max(20),
+  answers: z.array(z.object({ id: z.string().max(20), answer: quizAnswerSchema })).max(20),
 });
 
-// POST /me/quiz — re-checks a finished quiz; +10 once per user for the first 10/10
+// POST /me/quiz — rebuilds each deal from its id and grades the answers (verifyQuiz); +10 once per user for the first 10/10
 router.post("/quiz", asyncHandler(async (req: AuthRequest, res) => {
   if (req.userBanned) {
     sendError(res, 403, "banned", "Banned users cannot earn points");

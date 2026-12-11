@@ -73,3 +73,50 @@ export function bestHand(cards: Card[]): Hand {
     }
   return best!;
 }
+
+/** The label shown to players: an ace-high straight flush is a royal flush. */
+export type DisplayCategory = Category | "royal_flush";
+export const displayCategory = (h: Hand): DisplayCategory =>
+  h.category === "straight_flush" && h.ranks[0] === 14 ? "royal_flush" : h.category;
+
+/** Which part of two same-category hands decided it. */
+export type DecidingPart =
+  | "pair" | "top_pair" | "second_pair" | "trips" | "fh_trips" | "fh_pair" | "quads" | "top" | "card" | "kicker";
+
+/** Why one hand beat another (or why they tie) — a structured reason the web turns into a sentence. */
+export type WinReason =
+  | { kind: "category"; win: DisplayCategory; lose: DisplayCategory }
+  | { kind: "rank"; category: DisplayCategory; part: DecidingPart; win: string; lose: string; pos: number }
+  | { kind: "board"; category: DisplayCategory }
+  | { kind: "same"; category: DisplayCategory };
+
+/** Rank as players read it: A K Q J 10 9 … 2 (a wheel's low ace is "A" too). */
+export const rankLabel = (r: number) => (r === 14 || r === 1 ? "A" : r === 13 ? "K" : r === 12 ? "Q" : r === 11 ? "J" : String(r));
+
+function decidingPart(c: Category, i: number): DecidingPart {
+  switch (c) {
+    case "pair": return i === 0 ? "pair" : "kicker";
+    case "two_pair": return i === 0 ? "top_pair" : i === 1 ? "second_pair" : "kicker";
+    case "trips": return i === 0 ? "trips" : "kicker";
+    case "full_house": return i === 0 ? "fh_trips" : "fh_pair";
+    case "quads": return i === 0 ? "quads" : "kicker";
+    case "flush": return i === 0 ? "top" : "card";
+    case "high_card": return i === 0 ? "top" : "kicker";
+    default: return "top"; // straight, straight flush: only the top card differs
+  }
+}
+
+/** The reason `win` beats `lose` (win must be strictly better). */
+export function explainWin(win: Hand, lose: Hand): WinReason {
+  const wc = displayCategory(win), lc = displayCategory(lose);
+  if (wc !== lc) return { kind: "category", win: wc, lose: lc };
+  const i = win.ranks.findIndex((r, k) => r !== lose.ranks[k]);
+  if (i < 0) throw new Error("explainWin: equal hands");
+  return { kind: "rank", category: wc, part: decidingPart(win.category, i), win: rankLabel(win.ranks[i]), lose: rankLabel(lose.ranks[i]), pos: i + 1 };
+}
+
+/** The reason for a tie: the board itself is everyone's best hand, or the tied players hold the same five. */
+export function explainTie(tied: Hand, board: Card[]): WinReason {
+  const category = displayCategory(tied);
+  return compareHands(bestHand(board), tied) === 0 ? { kind: "board", category } : { kind: "same", category };
+}

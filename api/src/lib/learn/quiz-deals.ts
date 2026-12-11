@@ -1,6 +1,7 @@
 // api/src/lib/learn/quiz-deals.ts — «Кто выиграл?» pool. Cards: rank 2-9 T J Q K A + suit s h d c.
 // Each deal: 5 board cards, 3 players (seat 1..6 on the PokerTable, marker D/SB/BB or none), no card twice.
-// Answers are never stored: quiz.ts computes them with the evaluator (and quiz.test.ts checks the pool).
+// Answers are never stored: quiz.ts computes them with the evaluator; quiz.test.ts pins them in a hand-written table.
+// These are base deals: every request shuffles which hole cards sit where and remaps suits (quiz.ts, transformDeal).
 export interface QuizDealSource {
   id: string; // stable, e.g. "d01"
   board: [string, string, string, string, string];
@@ -19,7 +20,7 @@ const LAYOUTS: { seat: QuizPlayerSource["seat"]; marker?: "D" | "SB" | "BB" }[][
   [{ seat: 1, marker: "SB" }, { seat: 3, marker: "BB" }, { seat: 5, marker: "D" }],
   [{ seat: 2, marker: "D" }, { seat: 4, marker: "SB" }, { seat: 6, marker: "BB" }],
   [{ seat: 1, marker: "BB" }, { seat: 4, marker: "D" }, { seat: 6, marker: "SB" }],
-  [{ seat: 2 }, { seat: 3, marker: "D" }, { seat: 5, marker: "SB" }],
+  [{ seat: 2, marker: "BB" }, { seat: 3, marker: "D" }, { seat: 5, marker: "SB" }],
 ];
 const NAMES = [[ANNA, BORIS, VIKA], [BORIS, VIKA, ANNA], [VIKA, ANNA, BORIS]];
 

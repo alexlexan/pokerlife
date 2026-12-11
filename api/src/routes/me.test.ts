@@ -15,8 +15,7 @@ import { forgetUser } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { checkinSchema, myPointsSchema, myStakesSchema } from "../contracts/markets";
 import { quizResultSchema } from "../contracts/learn";
-import { QUIZ_DEALS } from "../lib/learn/quiz-deals";
-import { answerOf } from "../lib/learn/quiz";
+import { pickQuiz } from "../lib/learn/quiz";
 
 process.env.API_JWT_SECRET = "me-test-secret";
 const token = jwt.sign({ sub: "g-me", email: "a@b.c", name: "Ann" }, "me-test-secret", {
@@ -111,7 +110,8 @@ describe("/me", () => {
 });
 
 describe("POST /me/quiz", () => {
-  const right = QUIZ_DEALS.slice(0, 10).map((d) => ({ id: d.id, answer: answerOf(d) }));
+  // a real served run: ids carry the per-request transform, the server rebuilds and regrades them
+  const right = pickQuiz(() => 0.3).map((d) => ({ id: d.id, answer: d.answer }));
   it("400 on malformed body", async () => {
     const r = await call({}, "/me/quiz", "POST", true, { answers: "x" });
     expect(r.status).toBe(400);
