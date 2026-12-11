@@ -50,7 +50,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The table is set up as in hold'em: a [button](/learn/glossary/button), a **small blind** and a **big blind**. The button is the token of the nominal dealer: after every hand it passes to the next player clockwise and sets the order of action. The two players to the left of the button post [forced bets](/learn/glossary/forced-bet) before the deal: the small [blind](/learn/glossary/blinds) is half the small bet, the big blind is the whole small bet. That way there is already something in the pot to play for. Each player gets four cards face down. The player to the left of the big blind acts first.",
+          text: "The table is set up as in Hold'em: a [button](/learn/glossary/button), a **small blind** and a **big blind**. The button is the token of the nominal dealer: after every hand it passes to the next player clockwise and sets the order of action. The two players to the left of the button post [forced bets](/learn/glossary/forced-bet) before the deal: the small [blind](/learn/glossary/blinds) is half the small bet, the big blind is the whole small bet. That way there is already something in the pot to play for. Each player gets four cards face down. The player to the left of the big blind acts first.",
         },
         {
           t: "pokerTable",
@@ -455,7 +455,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**WSOP.** Badugi is part of the Dealer's Choice events of the World Series, where players take turns choosing the game. Since 2023 the schedule has also included a separate bracelet event in Badugi every year, with a $1,500 [buy-in](/learn/glossary/buy-in). Its champions are Michael Rodrigues of Portugal (2023), David Prochak of the USA (2024), Aloisio Dorado of Brazil (2025) and Michael Casella (2026).",
+          text: "**WSOP.** Badugi is part of the Dealer's Choice events of the World Series, where players take turns choosing the game. Since 2023 the schedule has also included a separate bracelet event in Badugi every year, with a $1,500 [buy-in](/learn/glossary/buy-in). Its champions are Michael Rodrigues of Portugal (2023), David Prochak of the USA (2024), Aloisio Dorado of Brazil (2025) and Michael Casella of the USA (2026).",
         },
         {
           t: "p",
@@ -463,7 +463,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Hybrids.** There are games where the pot is split between the best badugi hand and the best five-card low hand: **badeucy** (with a 2-7 hand) and **badacey** (with an [A-5](/learn/glossary/ace-to-five) hand). The badugi half follows the usual badugi rules.",
+          text: "**Hybrids.** There are games where the pot is split between the best badugi hand and the best five-card low hand: **Badeucy** (with a 2-7 hand) and **Badacey** (with an [A-5](/learn/glossary/ace-to-five) hand). The badugi half follows the usual badugi rules.",
         },
         {
           t: "p",

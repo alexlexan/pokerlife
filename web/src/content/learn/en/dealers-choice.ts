@@ -12,7 +12,7 @@ const page = {
   minutes: 13,
   updated: "2026-12-11",
   prereq: "It helps to know HORSE and 8-Game",
-  lead: "Dealer's Choice is the freest of the poker mixes. There is no preset order of games: the player on the [button](/learn/glossary/button) names what the table plays for the next orbit. Today it might be [pot-limit](/learn/glossary/nl-pl-fl) Omaha, on the next orbit razz, and one orbit after that Badeucy (a draw game where the pot is split between the best badugi hand and the best 2-7 low hand), which half the table knows only by hearsay.",
+  lead: "Dealer's Choice is the freest of the poker mixes. There is no preset order of games: the player on the [button](/learn/glossary/button) names what the table plays for the next orbit. Today it might be [pot-limit](/learn/glossary/nl-pl-fl) Omaha, on the next orbit Razz, and one orbit after that Badeucy (a draw game where the pot is split between the best badugi hand and the best 2-7 low hand), which half the table knows only by hearsay.",
   sections: [
     {
       id: "quick",
@@ -57,7 +57,7 @@ const page = {
             {
               value: "1",
               title: "The button names the game",
-              text: "Before the first hand of the orbit, the player on the button announces the game along with its structure: for example, \"pot-limit Omaha hi-lo\".",
+              text: "Before the first hand of the orbit, the player on the button announces the game along with its structure: for example, \"pot-limit Omaha Hi-Lo\".",
             },
             {
               value: "2",
@@ -87,7 +87,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "What if stud is picked?",
-          text: "In [Seven Card Stud](/learn/seven-card-stud), [razz](/learn/razz) and stud hi-lo the button isn't needed: the [upcards](/learn/glossary/upcard-downcard) set the order of action, and instead of [blinds](/learn/glossary/blinds) you pay an [ante](/learn/glossary/ante) and a [bring-in](/learn/glossary/bring-in). That is why stud is usually played for a fixed number of hands, one per player at the table, after which the right to choose passes to the next player. The exact rule for stud games is in the tournament rules.",
+          text: "In [Seven Card Stud](/learn/seven-card-stud), [Razz](/learn/razz) and Stud Hi-Lo the button isn't needed: the [upcards](/learn/glossary/upcard-downcard) set the order of action, and instead of [blinds](/learn/glossary/blinds) you pay an [ante](/learn/glossary/ante) and a [bring-in](/learn/glossary/bring-in). That is why stud is usually played for a fixed number of hands, one per player at the table, after which the right to choose passes to the next player. The exact rule for stud games is in the tournament rules.",
         },
       ],
     },
@@ -158,7 +158,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Two \"low\" rankings.",
-          text: "In A-5 (razz, A-5 triple draw, Badacey) the ace is the lowest card, and [straights](/learn/glossary/straight) and [flushes](/learn/glossary/flush) don't hurt: the best hand is 5-4-3-2-A. In 2-7 the ace is always high, and straights and flushes count against you: the best hand is 7-5-4-3-2 in mixed suits. A **qualifier** in hi-lo is the condition without which there is no low hand: \"eight or better\" means five different cards, eight or lower.",
+          text: "In A-5 (Razz, A-5 triple draw, Badacey) the ace is the lowest card, and [straights](/learn/glossary/straight) and [flushes](/learn/glossary/flush) don't hurt: the best hand is 5-4-3-2-A. In 2-7 the ace is always high, and straights and flushes count against you: the best hand is 7-5-4-3-2 in mixed suits. A **qualifier** in hi-lo is the condition without which there is no low hand: \"eight or better\" means five different cards, eight or lower.",
         },
       ],
     },
@@ -168,7 +168,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Nobody picks the structure separately: it is part of the game's name. Say \"pot-limit hold'em\" and the bet is no more than the pot; \"limit hold'em\" means fixed bets. That is why hold'em appears on the list three times and Omaha five times.",
+          text: "Nobody picks the structure separately: it is part of the game's name. Say \"pot-limit Hold'em\" and the bet is no more than the pot; \"limit Hold'em\" means fixed bets. That is why Hold'em appears on the list three times and Omaha five times.",
         },
         {
           t: "table",
@@ -177,15 +177,15 @@ const page = {
             [
               "Limit · 12 games",
               "Fixed bets: a small bet on the early [streets](/learn/glossary/street), twice as big on the later ones",
-              "Limit hold'em, both limit Omahas, all four stud games, 2-7 and A-5 triple draw, Badugi, Badeucy, Badacey",
+              "Limit Hold'em, both limit Omahas, all four stud games, 2-7 and A-5 triple draw, Badugi, Badeucy, Badacey",
             ],
-            ["Pot-limit · 5 games", "A bet of no more than the pot, counting your call", "Pot-limit hold'em, PLO, PLO hi-lo, Big O, pot-limit 2-7 triple draw"],
-            ["No-limit · 3 games", "A bet of up to your whole stack", "No-limit hold'em, Five Card Draw, 2-7 single draw"],
+            ["Pot-limit · 5 games", "A bet of no more than the pot, counting your call", "Pot-limit Hold'em, PLO, PLO hi-lo, Big O, pot-limit 2-7 Triple Draw"],
+            ["No-limit · 3 games", "A bet of up to your whole stack", "No-limit Hold'em, Five Card Draw, 2-7 Single Draw"],
           ],
         },
         {
           t: "p",
-          text: "In a tournament, each group of games has its own numbers in the level structure: blinds for hold'em, Omaha and draw games, the ante and bring-in (the forced bet of the lowest upcard) for stud games, the sizes of the small and big bet for limit games. All of them rise with the level.",
+          text: "In a tournament, each group of games has its own numbers in the level structure: blinds for Hold'em, Omaha and draw games, the ante and bring-in (the forced bet of the lowest upcard) for stud games, the sizes of the small and big bet for limit games. All of them rise with the level.",
         },
       ],
     },
@@ -195,7 +195,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Six players, blinds 100/200, everyone has 10,000. You are on the button, and it's your pick. You have noticed that the player in the big blind gets confused in low-hand games, and you name **no-limit 2-7 single draw**.",
+          text: "Six players, blinds 100/200, everyone has 10,000. You are on the button, and it's your pick. You have noticed that the player in the big blind gets confused in low-hand games, and you name **no-limit 2-7 Single Draw**.",
         },
         {
           t: "p",
@@ -258,7 +258,7 @@ const page = {
             {
               value: "2",
               title: "Name it in full",
-              text: "The game plus the structure: \"limit Omaha hi-lo\", not just \"Omaha\". That way nobody mixes up the rules.",
+              text: "The game plus the structure: \"limit Omaha Hi-Lo\", not just \"Omaha\". That way nobody mixes up the rules.",
             },
             { value: "3", title: "Only from the list", text: "At a tournament the game must be on the list. Keep your own variants for a home game." },
             { value: "4", title: "Don't change your mind", text: "Once the cards are out, the choice is final. If you made a mistake, wait for the next button." },
@@ -288,7 +288,7 @@ const page = {
             {
               value: "2",
               title: "Look for opponents' weak games",
-              text: "Some don't like stud, some get tangled in badugi. Pick the game in which the deepest-stacked opponent makes mistakes.",
+              text: "Some don't like stud, some get tangled in Badugi. Pick the game in which the deepest-stacked opponent makes mistakes.",
             },
             {
               value: "3",
@@ -371,7 +371,7 @@ const page = {
     },
     {
       q: "How is the betting structure chosen?",
-      a: "It is part of the game's name: no-limit hold'em, pot-limit hold'em and limit hold'em are three different games on the list. The blind, ante and limit figures come from the tournament's level table.",
+      a: "It is part of the game's name: no-limit Hold'em, pot-limit Hold'em and limit Hold'em are three different games on the list. The blind, ante and limit figures come from the tournament's level table.",
     },
     {
       q: "What if I don't know half the games?",

@@ -9,7 +9,7 @@ const page = {
   level: "advanced",
   minutes: 16,
   updated: "2026-12-11",
-  lead: "Before the poker boom of the 2000s, when hold'em took over everything, stud was one of the most popular games in American casinos and home games. There are no community cards here: everyone gets seven of their own, and four of them are dealt face up for the whole table to see. Today stud is an essential part of the mixed games HORSE and 8-Game and a legendary event on the WSOP schedule.",
+  lead: "Before the poker boom of the 2000s, when Hold'em took over everything, stud was one of the most popular games in American casinos and home games. There are no community cards here: everyone gets seven of their own, and four of them are dealt face up for the whole table to see. Today stud is an essential part of the mixed games HORSE and 8-Game and a legendary event on the WSOP schedule.",
   sections: [
     {
       id: "quick",
@@ -67,7 +67,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the deal every player posts an [ante](/learn/glossary/ante), a small forced contribution. After everyone has three cards, the player with **the lowest upcard** (the first upcard is called the [door card](/learn/glossary/door-card)) must make the first bet, the **bring-in**. It is smaller than a regular bet; instead, the player may bet the full small bet, which is called a [completion](/learn/glossary/complete).",
+          text: "Before the deal every player posts an [ante](/learn/glossary/ante), a small forced contribution. After everyone has three cards, the player with **the lowest upcard** (the first upcard is called the [door card](/learn/glossary/door-card)) must make the first bet, the **bring-in**. It is smaller than a regular bet; instead of posting it, the player may bet the full small bet, which is called a [completion](/learn/glossary/complete).",
         },
         {
           t: "p",
@@ -109,7 +109,7 @@ const page = {
             { pos: 5, name: "Vika", stack: "4,980", cards: ["xx", "xx", "8s"] },
           ],
           caption:
-            "Limit 100/200, ante 20. Boris has the lowest upcard, the 3♦, and posts the bring-in of 30. You have a pair of kings: your first two cards are down and the third is up — only you see the K♠, everyone sees the K♥.",
+            "Limit 100/200, ante 20. Boris has the lowest upcard, the 3♦, and posts the bring-in of 30. You have a pair of kings: your first two cards are down and the third is up: only you see the K♠, everyone sees the K♥.",
         },
       ],
     },
@@ -239,7 +239,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Attentive players remember folded upcards. If you are drawing to a heart flush and five hearts are already showing or folded in your opponents' hands, your chances drop sharply. Such cards are called **dead**. Remembering them is the key skill in stud.",
+          text: "Attentive players remember folded upcards. If you are drawing to a heart flush and five hearts are already showing on your opponents' boards or have been folded, your chances drop sharply. Such cards are called **dead**. Remembering them is the key skill in stud.",
         },
         {
           t: "callout",
@@ -255,7 +255,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Stud hi-lo (Stud 8 or Better)** splits the pot between the high hand and the low hand (five different cards of eight or lower). **Razz** is won by the low hand alone: the best is A-2-3-4-5, and straights and flushes don't count. **Five Card Stud** is the old variant with one hole card and four upcards. Stud, stud hi-lo and razz are three of the five games in the HORSE mix.",
+          text: "**Stud hi-lo (Stud 8 or Better)** splits the pot between the high hand and the low hand (five different cards of eight or lower). **Razz** is won by the low hand alone: the best is A-2-3-4-5, and straights and flushes don't count. **Five Card Stud** is the old variant with one hole card and four upcards. Stud, Stud Hi-Lo and Razz are three of the five games in the HORSE mix.",
         },
       ],
     },
@@ -311,7 +311,7 @@ const page = {
             },
           ],
           board: [],
-          caption: "Boris holds the 2♥ and posts the bring-in. You have three hearts, but four more are showing in opponents' hands, so six of the 13 are left. You'll make the flush by seventh street only about 8% of the time, versus about 22% if your suit were live. The right play is to fold.",
+          caption: "Boris holds the 2♥ and posts the bring-in. You have three hearts, but four more are showing on opponents' boards, so six of the 13 are left. You'll make the flush by seventh street only about 8% of the time, versus about 22% if your suit were live. The right play is to fold.",
         },
       ],
     },
@@ -343,7 +343,7 @@ const page = {
       a: "Of course. All seven cards are yours, and the best five can come from any of them, face up or face down.",
     },
     {
-      q: "How is stud different from hold'em for a spectator?",
+      q: "How is stud different from Hold'em for a spectator?",
       a: "Everyone's cards are their own and partly exposed, so on a broadcast you can see the hands change with every street. Pots are usually smaller: the betting is fixed-limit.",
     },
   ],

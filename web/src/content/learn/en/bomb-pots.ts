@@ -8,7 +8,7 @@ const page = {
   level: "beginner",
   minutes: 8,
   updated: "2026-12-11",
-  prereq: "You need to know the hold'em rules",
+  prereq: "You need to know the Hold'em rules",
   lead: "A bomb pot is a special hand in a cash game. Every player at the table puts the same amount into the pot in advance, there is no betting before the [flop](/learn/glossary/flop), and everyone sees the flop. The pot is big from the first card and many players are involved, which is why tables add them for **action**, players' word for big pots and lots of betting.",
   sections: [
     {
@@ -32,7 +32,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "It isn't a separate game but a format for a single hand. You can play a bomb pot in [hold'em](/learn/texas-holdem), but it is especially popular in [Pot-Limit Omaha](/learn/omaha) (PLO): everyone has four cards, strong hands come together more often, and pots grow even faster.",
+          text: "It isn't a separate game but a format for a single hand. You can play a bomb pot in [Hold'em](/learn/texas-holdem), but it is especially popular in [Pot-Limit Omaha](/learn/omaha) (PLO): everyone has four cards, strong hands come together more often, and pots grow even faster.",
         },
         {
           t: "p",
@@ -97,7 +97,7 @@ const page = {
       id: "flow-deal",
       title: "The deal",
       badge: "No betting",
-      blocks: [{ t: "p", text: "Everyone is dealt cards: two in hold'em, four in PLO. There is no betting round before the flop: the flop is turned over straight away." }],
+      blocks: [{ t: "p", text: "Everyone is dealt cards: two in Hold'em, four in PLO. There is no betting round before the flop: the flop is turned over straight away." }],
     },
     {
       id: "flow-flop",
@@ -206,7 +206,7 @@ const page = {
         },
         {
           t: "p",
-          text: "To check the math: 4,200 + 1,200 + 3 × 300 = 6,300, exactly what you won on top of your own investment. Notice that a hand you would often fold in an ordinary hand won a big pot: in a bomb pot any hand can turn out strong.",
+          text: "To check the math: 4,200 + 1,200 + 3 × 300 = 6,300, exactly what you won on top of your own investment. Notice that a hand you'd often fold in a normal pot won a big one: in a bomb pot any hand can turn out strong.",
         },
       ],
     },
@@ -229,7 +229,7 @@ const page = {
         },
         {
           t: "p",
-          text: "A **double-board bomb pot** is played in both hold'em and PLO. Betting is shared across both boards, but at the end the pot is split by board.",
+          text: "A **double-board bomb pot** is played in both Hold'em and PLO. Betting is shared across both boards, but at the end the pot is split by board.",
         },
       ],
     },

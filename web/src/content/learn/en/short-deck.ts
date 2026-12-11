@@ -4,13 +4,13 @@ import type { LearnPage } from "../types";
 const page = {
   slug: "short-deck",
   title: "Short Deck",
-  h1: "Short Deck: hold'em with a shorter deck",
+  h1: "Short Deck: Hold'em with a shorter deck",
   subtitle: "Short Deck · 6+ Hold'em",
   level: "intermediate",
   minutes: 10,
-  prereq: "You need to know the hold'em rules",
+  prereq: "You need to know the Hold'em rules",
   updated: "2026-12-11",
-  lead: "Short Deck, or 6+ hold'em, is hold'em without the twos, threes, fours and fives. With fewer cards, strong hands show up more often, pots grow faster, and the hand rankings change in one important place. The game grew out of high-stakes games in Asia, especially in Macau, and became famous through Triton, a series of high-roller tournaments and cash games with some of the highest buy-ins in poker: in 2018 the series ran the first broadcast Short Deck tournaments. Since 2019 Short Deck has also appeared on the WSOP schedule (the World Series of Poker, the biggest series in the world, held every summer in Las Vegas).",
+  lead: "Short Deck, or 6+ Hold'em, is Hold'em without the twos, threes, fours and fives. With fewer cards, strong hands show up more often, pots grow faster, and the hand rankings change in one important place. The game grew out of high-stakes games in Asia, especially in Macau, and became famous through Triton, a series of high-roller tournaments and cash games with some of the highest buy-ins in poker: in 2018 the series ran the first broadcast Short Deck tournaments. Since 2019 Short Deck has also appeared on the WSOP schedule (the World Series of Poker, the biggest series in the world, held every summer in Las Vegas).",
   sections: [
     {
       id: "quick",
@@ -20,7 +20,7 @@ const page = {
           t: "grid",
           items: [
             { value: "36", title: "Cards in the deck", text: "Every card from the two to the five is removed." },
-            { value: "2+5", title: "Like hold'em", text: "Two hole cards, five on the board, four betting rounds." },
+            { value: "2+5", title: "Like Hold'em", text: "Two hole cards, five on the board, four betting rounds." },
             { value: "♥", title: "A flush beats a full house", text: "A [flush](/learn/glossary/flush) is harder to make, so it ranks higher." },
             { value: "A", title: "Everyone antes", text: "Usually no small and big [blinds](/learn/glossary/blinds): everyone posts an [ante](/learn/glossary/ante) before the deal." },
           ],
@@ -33,7 +33,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Everything you know about hold'em works here: the [button](/learn/glossary/button), four betting rounds, the best five cards out of seven, and you can play one of your cards or play the board. Only the deck, the ranking of two hands and the [forced bets](/learn/glossary/forced-bet) change. Short Deck is most often played no-limit, usually six-handed, and sometimes with eight or nine players at the table.",
+          text: "Everything you know about Hold'em works here: the [button](/learn/glossary/button), four betting rounds, the best five cards out of seven, and you can play one of your cards or play the board. Only the deck, the ranking of two hands and the [forced bets](/learn/glossary/forced-bet) change. Short Deck is most often played no-limit, usually six-handed, and sometimes with eight or nine players at the table.",
         },
       ],
     },
@@ -97,7 +97,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Straight or trips?",
-          text: "In a Short Deck a straight comes about twice as often as three of a kind: out of seven cards, roughly 14% against 7%. Even so, in most games **a straight beats three of a kind**, as in regular hold'em. In some games trips rank higher, because they are rarer. Check the table rules before you play.",
+          text: "In a Short Deck a straight comes about twice as often as three of a kind: out of seven cards, roughly 14% against 7%. Even so, in most games **a straight beats three of a kind**, as in regular Hold'em. In some games trips rank higher, because they are rarer. Check the table rules before you play.",
         },
         { t: "h3", text: "An example with cards" },
         {
@@ -113,7 +113,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Anna wins.",
-          text: "In hold'em Boris's full house would take the pot, but in Short Deck a flush is higher.",
+          text: "In Hold'em Boris's full house would take the pot, but in Short Deck a flush is higher.",
         },
         {
           t: "versus",
@@ -128,7 +128,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Anna usually wins.",
-          text: "In most games a straight beats three of a kind, as in hold'em. But if the table rules rank trips above a straight, Boris takes the pot.",
+          text: "In most games a straight beats three of a kind, as in Hold'em. But if the table rules rank trips above a straight, Boris takes the pot.",
         },
       ],
     },
@@ -142,7 +142,7 @@ const page = {
         },
         {
           t: "p",
-          text: "There is also a version with regular blinds, as in hold'em, in which case betting works exactly as in hold'em.",
+          text: "There is also a version with regular blinds, as in Hold'em, in which case betting works exactly as in Hold'em.",
         },
         {
           t: "pokerTable",
@@ -167,7 +167,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "From here it is regular hold'em: two cards to each player, a betting round, the [flop](/learn/glossary/flop), a betting round, the [turn](/learn/glossary/turn), the [river](/learn/glossary/river) and the [showdown](/learn/glossary/showdown). The pot goes to the best five-card hand by the Short Deck rankings, or to the player whose bet nobody called.",
+          text: "From here it is regular Hold'em: two cards to each player, a betting round, the [flop](/learn/glossary/flop), a betting round, the [turn](/learn/glossary/turn), the [river](/learn/glossary/river) and the [showdown](/learn/glossary/showdown). The pot goes to the best five-card hand by the Short Deck rankings, or to the player whose bet nobody called.",
         },
       ],
     },
@@ -180,7 +180,7 @@ const page = {
           text: "There is a popular variation in which the river isn't dealt. Instead of a fifth community card, everyone gets **a third hole card**, and the last betting round is played with it. Four community cards stay on the board, and the hand is built as in Omaha: **exactly two** of your three hole cards and **exactly three** of the four board cards. Check which version is being played before you start.",
         },
         { t: "p", text: "**Board** {Ks} {Qd} {9c} {7h}" },
-        { t: "p", text: "**Anna** {Ah} {Jc} {Td} — a king-high straight" },
+        { t: "p", text: "**Anna** {Ah} {Jc} {Td}: a king-high straight" },
         {
           t: "callout",
           tone: "tip",
@@ -208,11 +208,11 @@ const page = {
         },
         {
           t: "p",
-          text: "The takeaway: an open-ended straight draw in Short Deck comes in by the river about 46% of the time, so against a made hand it is often close to a coin flip, around 50-50, while a flush draw is clearly weaker than hold'em experience suggests.",
+          text: "The takeaway: an open-ended straight draw in Short Deck comes in by the river about 46% of the time, so against a made hand it is often close to a coin flip, around 50-50, while a flush draw is clearly weaker than Hold'em experience suggests.",
         },
         {
           t: "p",
-          text: "Strong pocket pairs arrive more often too. Of the 630 starting hands, six are pocket aces, so AA comes up in about 0.95% of hands against 0.45% in hold'em, more than twice as often. But **top pair** (a pair with the highest board card) is worth less than in hold'em: your opponents make two pair and straights much more often.",
+          text: "Strong pocket pairs arrive more often too. Of the 630 starting hands, six are pocket aces, so AA comes up in about 0.95% of hands against 0.45% in Hold'em, more than twice as often. But **top pair** (a pair with the highest board card) is worth less than in Hold'em: your opponents make two pair and straights much more often.",
         },
       ],
     },
@@ -222,7 +222,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "High cards that make straights are valuable: **connected Broadway cards** like A-K, K-Q and Q-J, especially suited. Broadway cards are the ten and higher, and connected means neighbors in rank. Middle pairs lose value: your opponent makes a straight far more often than in hold'em.",
+          text: "High cards that make straights are valuable: **connected Broadway cards** like A-K, K-Q and Q-J, especially suited. Broadway cards are the ten and higher, and connected means neighbors in rank. Middle pairs lose value: your opponent makes a straight far more often than in Hold'em.",
         },
         {
           t: "grid",
@@ -251,15 +251,15 @@ const page = {
     },
     {
       q: "Does three of a kind rank above or below a straight?",
-      a: "Below in most games: a straight beats trips, as in regular hold'em. In some games trips rank higher, because they are rarer. Check the table rules.",
+      a: "Below in most games: a straight beats trips, as in regular Hold'em. In some games trips rank higher, because they are rarer. Check the table rules.",
     },
     {
       q: "How many people play at the table?",
       a: "Usually six: that's the norm, with more action and deep stacks. Sometimes eight or nine sit down, and there are still enough cards: nine players need 18 cards for hands, 5 for the board and 3 burned, 26 of the 36 in all.",
     },
     {
-      q: "Is Short Deck easier than hold'em?",
-      a: "The rules are almost the same, but the usual math stops working: straight draws are stronger, flush draws are weaker and pairs lose value. Experienced hold'em players have to relearn.",
+      q: "Is Short Deck easier than Hold'em?",
+      a: "The rules are almost the same, but the usual math stops working: straight draws are stronger, flush draws are weaker and pairs lose value. Experienced Hold'em players have to relearn.",
     },
     {
       q: "Where is Short Deck played?",

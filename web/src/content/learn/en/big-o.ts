@@ -5,12 +5,12 @@ const page = {
   slug: "big-o",
   title: "Big O",
   h1: "Big O: five cards and a pot split two ways",
-  subtitle: "5-Card Pot-Limit Omaha Hi-Lo 8 or Better · five-card Omaha hi-lo",
+  subtitle: "5-Card Pot-Limit Omaha Hi-Lo 8 or Better · five-card Omaha Hi-Lo",
   level: "advanced",
   minutes: 12,
   prereq: "Read the Omaha Hi-Lo rules first: Big O is built on them",
   updated: "2026-12-11",
-  lead: "Big O is Omaha hi-lo with five hole cards instead of four. The rule is the same (exactly two cards from your hand and three from the board), and the pot is split the same way between the best high hand and the best low hand. The fifth card turns it into one of the most action-packed games in poker: everyone has strong hands, the pots are big, and it is very easy to misread your hand at [showdown](/learn/glossary/showdown).",
+  lead: "Big O is Omaha Hi-Lo with five hole cards instead of four. The rule is the same (exactly two cards from your hand and three from the board), and the pot is split the same way between the best high hand and the best low hand. The fifth card turns it into one of the most action-packed games in poker: everyone has strong hands, the pots are big, and it is very easy to misread your hand at [showdown](/learn/glossary/showdown).",
   sections: [
     {
       id: "quick",
@@ -49,7 +49,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Big O is a variant of [Omaha](/learn/omaha) with community cards, a [button](/learn/glossary/button) and [blinds](/learn/glossary/blinds). Each player gets **five hole cards**, and the board comes as [flop](/learn/glossary/flop), turn and river. It is played [pot-limit](/learn/glossary/nl-pl-fl) (a bet can't be larger than the pot) and always **hi-lo**: half the pot goes to the best high hand and half to the best low hand, if there is one. How the low hand works and how the pot is split is covered in detail in the [Omaha hi-lo rules](/learn/omaha-hi-lo).",
+          text: "Big O is a variant of [Omaha](/learn/omaha) with community cards, a [button](/learn/glossary/button) and [blinds](/learn/glossary/blinds). Each player gets **five hole cards**, and the board comes as [flop](/learn/glossary/flop), turn and river. It is played [pot-limit](/learn/glossary/nl-pl-fl) (a bet can't be larger than the pot) and always **hi-lo**: half the pot goes to the best high hand and half to the best low hand, if there is one. How the low hand works and how the pot is split is covered in detail in the [Omaha Hi-Lo rules](/learn/omaha-hi-lo).",
         },
         {
           t: "p",
@@ -63,7 +63,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The full name of the game is **5-Card Pot-Limit Omaha Hi-Lo 8 or Better**: five-card pot-limit Omaha hi-lo with an eight-or-better [qualifier](/learn/glossary/qualifier). That's a mouthful at the table, so players shortened it to **Big O**: \"big\" because you hold more cards than in regular four-card Omaha.",
+          text: "The full name of the game is **5-Card Pot-Limit Omaha Hi-Lo 8 or Better**: five-card pot-limit Omaha Hi-Lo with an eight-or-better [qualifier](/learn/glossary/qualifier). That's a mouthful at the table, so players shortened it to **Big O**: \"big\" because you hold more cards than in regular four-card Omaha.",
         },
       ],
     },
@@ -103,7 +103,7 @@ const page = {
           t: "callout",
           tone: "warn",
           title: "Not a flush and not 6-4-3-2-A.",
-          text: "There are four spades on the board, but you hold only one spade, so there is no ace-high flush. For the low you would like to use A-2-6 from your hand and 3-4 from the board, but exactly two hole cards are allowed: the best low is A♠ 2♦ plus 8♠ 4♠ 3♠, which is 8-4-3-2-A. If you could use any five cards, as in hold'em, the same cards would make the nut flush and 6-4-3-2-A.",
+          text: "There are four spades on the board, but you hold only one spade, so there is no ace-high flush. For the low you would like to use A-2-6 from your hand and 3-4 from the board, but exactly two hole cards are allowed: the best low is A♠ 2♦ plus 8♠ 4♠ 3♠, which is 8-4-3-2-A. If you could use any five cards, as in Hold'em, the same cards would make the nut flush and 6-4-3-2-A.",
         },
       ],
     },
@@ -113,7 +113,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The order is as in hold'em and Omaha: the button, the small and big blinds, four betting rounds. [Preflop](/learn/glossary/preflop) the player to the left of the big blind acts first; from the flop on, the first active player to the left of the button acts first. After the [river](/learn/glossary/river) comes the showdown and the split.",
+          text: "The order is as in Hold'em and Omaha: the button, the small and big blinds, four betting rounds. [Preflop](/learn/glossary/preflop) the player to the left of the big blind acts first; from the flop on, the first active player to the left of the button acts first. After the [river](/learn/glossary/river) comes the showdown and the split.",
         },
         {
           t: "p",
@@ -358,11 +358,11 @@ const page = {
     },
     {
       id: "vs",
-      title: "Big O and Omaha hi-lo",
+      title: "Big O and Omaha Hi-Lo",
       blocks: [
         {
           t: "table",
-          head: ["", "Omaha hi-lo", "Big O"],
+          head: ["", "Omaha Hi-Lo", "Big O"],
           rows: [
             ["Cards in hand", "4", "5"],
             ["Two-card combos", "6", "10"],
@@ -392,7 +392,7 @@ const page = {
             ],
             [
               "2016",
-              "The Omaha Mix event: PLO hi-lo, limit Omaha hi-lo and Big O in rotation",
+              "The Omaha Mix event: PLO hi-lo, limit Omaha Hi-Lo and Big O in rotation",
             ],
             ["2017", "Big O joins the Big Bet Mix event"],
             [
@@ -415,7 +415,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Similar games: [Omaha](/learn/omaha), four cards, high hand only; [Omaha hi-lo](/learn/omaha-hi-lo), four cards and the same split; [stud hi-lo](/learn/stud-hi-lo), the split and the eight qualifier without community cards.",
+          text: "Similar games: [Omaha](/learn/omaha), four cards, high hand only; [Omaha Hi-Lo](/learn/omaha-hi-lo), four cards and the same split; [Stud Hi-Lo](/learn/stud-hi-lo), the split and the eight qualifier without community cards.",
         },
       ],
     },
@@ -427,7 +427,7 @@ const page = {
     },
     {
       q: "Is Big O always played hi-lo?",
-      a: "Yes, the name itself means five-card Omaha hi-lo. Five-card Omaha for the high hand only goes by another name: 5-Card PLO, or PLO5.",
+      a: "Yes, the name itself means five-card Omaha Hi-Lo. Five-card Omaha for the high hand only goes by another name: 5-Card PLO, or PLO5.",
     },
     {
       q: "What if nobody has a low?",
@@ -447,12 +447,12 @@ const page = {
     },
     {
       q: "Where should I start if I haven't played Omaha?",
-      a: "With regular Omaha and Omaha hi-lo: the 2 + 3 rule and the low hand are the same there, but with fewer cards mistakes are easier to spot and cheaper.",
+      a: "With regular Omaha and Omaha Hi-Lo: the 2 + 3 rule and the low hand are the same there, but with fewer cards mistakes are easier to spot and cheaper.",
     },
   ],
   related: ["omaha-hi-lo", "omaha", "big-bet-mix"],
   tile: {
-    text: "Omaha hi-lo with five hole cards: two from your hand, three from the board, the pot split in half.",
+    text: "Omaha Hi-Lo with five hole cards: two from your hand, three from the board, the pot split in half.",
     tone: "blue",
     cards: ["As", "2d", "3c"],
     abbr: "5O",

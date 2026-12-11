@@ -10,7 +10,7 @@ const page = {
   level: "beginner",
   minutes: 8,
   updated: "2026-12-11",
-  lead: "A poker hand is five cards (four only in Badugi). Below are all ten hands in order of strength, each with an example and how often it comes up in hold'em by the [river](/learn/glossary/river). Learn the order and you've got half the rules down.",
+  lead: "A poker hand is five cards (four only in Badugi). Below are all ten hands in order of strength, each with an example and how often it comes up in Hold'em by the [river](/learn/glossary/river). Learn the order and you've got half the rules down.",
   sections: [
     {
       id: "all",
@@ -22,7 +22,7 @@ const page = {
             {
               name: "Royal flush",
               cards: ["As", "Ks", "Qs", "Js", "Ts"],
-              text: "Ace, king, queen, jack and ten of the same suit. The strongest hand in poker — nothing beats it.",
+              text: "Ace, king, queen, jack and ten of the same suit. The strongest hand in poker: nothing beats it.",
               odds: `≈ 0.003% ${ODDS}`,
             },
             {
@@ -70,7 +70,7 @@ const page = {
             {
               name: "One pair",
               cards: ["Ah", "As", "Qc", "9d", "4h"],
-              text: "Two cards of one rank. The most common hand — this is where [kickers](/learn/glossary/kicker) decide everything.",
+              text: "Two cards of one rank. The most common hand, and this is where [kickers](/learn/glossary/kicker) decide everything.",
               odds: `≈ 44% ${ODDS}`,
             },
             {
@@ -97,7 +97,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Only five cards ever count. The sixth and seventh cards in hold'em play no part in the comparison, even if they are higher.",
+          text: "Only five cards ever count. The sixth and seventh cards in Hold'em play no part in the comparison, even if they are higher.",
         },
       ],
     },
@@ -200,7 +200,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "How often each hand comes up when you see all seven cards (as in hold'em by the river) and when you see only five (as in five-card poker). The ranking is based on how rare each hand is in five cards. With seven cards the frequencies differ: high card (17%) comes up less often than one pair or [two pair](/learn/glossary/two-pair), but it is still weaker than both.",
+          text: "How often each hand comes up when you see all seven cards (as in Hold'em by the river) and when you see only five (as in five-card poker). The ranking is based on how rare each hand is in five cards. With seven cards the frequencies differ: high card (17%) comes up less often than one pair or [two pair](/learn/glossary/two-pair), but it is still weaker than both.",
         },
         {
           t: "table",
@@ -230,11 +230,11 @@ const page = {
         },
         {
           t: "p",
-          text: "**Short Deck.** The twos through fives are removed from the deck, so a flush is harder to make than a full house — and it ranks higher. The lowest straight is A-6-7-8-9. In most games a straight beats three of a kind, as in regular hold'em; some put three of a kind higher — check the table rules.",
+          text: "**Short Deck.** The twos through fives are removed from the deck, so a flush is harder to make than a full house, so it ranks higher. The lowest straight is A-6-7-8-9. In most games a straight beats three of a kind, as in regular Hold'em; some put three of a kind higher, so check the table rules.",
         },
         {
           t: "p",
-          text: "**Lowball: Razz, 2-7, Badugi.** In [lowball](/learn/glossary/lowball) games the pot goes to the weakest (lowest) hand. In Razz the best hand is A-2-3-4-5, in 2-7 it is 2-3-4-5-7 in mixed suits; straights and flushes count against you in 2-7. In Badugi a hand is four cards: you need four different suits and four different ranks, and the best is A-2-3-4.",
+          text: "**Lowball: Razz, 2-7, Badugi.** In [lowball](/learn/glossary/lowball) games the pot goes to the weakest (lowest) hand. In Razz the best hand is A-2-3-4-5, in 2-7 it is 7-5-4-3-2 in mixed suits; straights and flushes count against you in 2-7. That same 7-5-4-3-2 is the worst possible hand in regular poker. In Badugi a hand is four cards: you need four different suits and four different ranks, and the best is A-2-3-4.",
         },
       ],
     },
@@ -256,7 +256,7 @@ const page = {
     },
     {
       q: "Can two players have the same hand?",
-      a: "Yes. If the best five cards match by rank, the pot is split evenly — suits don't count.",
+      a: "Yes. If the best five cards match by rank, the pot is split evenly: suits don't count.",
     },
     {
       q: "Is the ace high or low?",

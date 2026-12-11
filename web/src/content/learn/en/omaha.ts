@@ -4,13 +4,13 @@ import type { LearnPage } from "../types";
 const page = {
   slug: "omaha",
   title: "Omaha",
-  h1: "Omaha: the rules and the key difference from hold'em",
+  h1: "Omaha: the rules and the key difference from Hold'em",
   subtitle: "Omaha · Pot-Limit Omaha (PLO)",
   level: "intermediate",
   minutes: 14,
-  prereq: "Read Hold'em first — Omaha is built on it",
+  prereq: "Read Hold'em first: Omaha is built on it",
   updated: "2026-12-11",
-  lead: "The second most popular poker game in the world and a favorite of high rollers. The table, the [blinds](/learn/glossary/blinds) and the betting rounds are the same as in hold'em. The difference is in the cards: you hold four, and you must play exactly two of them. That one rule makes hands stronger, pots bigger and showdowns a common trap for newcomers.",
+  lead: "The second most popular poker game in the world and a favorite of high rollers. The table, the [blinds](/learn/glossary/blinds) and the betting rounds are the same as in Hold'em. The difference is in the cards: you hold four, and you must play exactly two of them. That one rule makes hands stronger, pots bigger and showdowns a common trap for newcomers.",
   sections: [
     {
       id: "quick",
@@ -20,14 +20,14 @@ const page = {
           t: "grid",
           items: [
             { value: "4", title: "Four hole cards", text: "Everyone gets four cards face down instead of two." },
-            { value: "5", title: "Five on the board", text: "[Flop](/learn/glossary/flop), turn and river, just like hold'em." },
+            { value: "5", title: "Five on the board", text: "[Flop](/learn/glossary/flop), turn and river, just like Hold'em." },
             { value: "2+3", title: "Exactly two and three", text: "Your hand is made of two hole cards and three board cards. No exceptions." },
             { value: "PL", title: "Pot-limit", text: "You can usually bet up to the size of the pot, not your whole stack at once." },
           ],
         },
         {
           t: "p",
-          text: "If you know hold'em, there is one rule to learn and one adjustment to make: a straight is no longer a monster here, and a flush often loses to a higher flush.",
+          text: "If you know Hold'em, there is one rule to learn and one adjustment to make: a straight is no longer a monster here, and a flush often loses to a higher flush.",
         },
       ],
     },
@@ -37,11 +37,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Omaha is a community-card poker game, like hold'em. Two to ten players sit at a table, most often six. It is usually played [pot-limit](/learn/glossary/nl-pl-fl), so the full name is Pot-Limit Omaha, or **PLO**. You'll find plenty of it in online cash games (non-tournament games where chips are real money and you can sit down and leave at any time), at the World Series of Poker (WSOP, the biggest series in the world, held every summer in Las Vegas), on the Triton high-roller series with some of the highest buy-ins in poker, and in mixed games, where several poker variants are played in turn.",
+          text: "Omaha is a community-card poker game, like Hold'em. Two to ten players sit at a table, most often six. It is usually played [pot-limit](/learn/glossary/nl-pl-fl), so the full name is Pot-Limit Omaha, or **PLO**. You'll find plenty of it in online cash games (non-tournament games where chips are real money and you can sit down and leave at any time), at the World Series of Poker (WSOP, the biggest series in the world, held every summer in Las Vegas), on the Triton high-roller series with some of the highest buy-ins in poker, and in mixed games, where several poker variants are played in turn.",
         },
         {
           t: "p",
-          text: "Four hole cards give you six possible two-card combinations, so you effectively hold six hold'em hands at once. That is the defining feature of the game: your opponents hold strong hands far more often, and betting big with a pair or two pair, which feels normal in hold'em, gets expensive here.",
+          text: "Four hole cards give you six possible two-card combinations, so you effectively hold six Hold'em hands at once. That is the defining feature of the game: your opponents hold strong hands far more often, and betting big with a pair or two pair, which feels normal in Hold'em, gets expensive here.",
         },
       ],
     },
@@ -51,7 +51,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Your hand is always made of **exactly two hole cards** and **exactly three board cards**. You can't use one hole card and four board cards, or three and two, and you can't \"play the board\" (make a hand from the five community cards alone). This rule trips up even players who have been playing hold'em for years, so here are three classic traps.",
+          text: "Your hand is always made of **exactly two hole cards** and **exactly three board cards**. You can't use one hole card and four board cards, or three and two, and you can't \"play the board\" (make a hand from the five community cards alone). This rule trips up even players who have been playing Hold'em for years, so here are three classic traps.",
         },
         { t: "p", text: "**Hand** {Ah} {Qs} {Jd} {Tc}" },
         { t: "p", text: "**Board** {Kh} {9h} {4h} {2h} {7s}" },
@@ -59,7 +59,7 @@ const page = {
           t: "callout",
           tone: "warn",
           title: "Not a flush.",
-          text: "There are four hearts on the board, but you must use two hole cards and you hold only one heart. In hold'em this would be an ace-high flush. There is no straight either: you don't have the right cards on the board for one. Your best hand is **high card**.",
+          text: "There are four hearts on the board, but you must use two hole cards and you hold only one heart. In Hold'em this would be an ace-high flush. There is no straight either: the board and your hole cards don't line up for one. Your best hand is **high card**.",
         },
         { t: "p", text: "**Hand** {Ks} {3d} {3c} {4h}" },
         { t: "p", text: "**Board** {9c} {Td} {Js} {Qh} {2d}" },
@@ -85,7 +85,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Apart from the number of cards, everything works as in hold'em: the [button](/learn/glossary/button), the small and big blinds to its left, four betting rounds. If you haven't read the hold'em rules yet, start there: it walks through every round on a table.",
+          text: "Apart from the number of cards, everything works as in Hold'em: the [button](/learn/glossary/button), the small and big blinds to its left, four betting rounds. If you haven't read the Hold'em rules yet, start there: it walks through every round on a table.",
         },
         { t: "h3", text: "Round 1. Preflop" },
         {
@@ -113,7 +113,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**A draw is often the favorite.** In hold'em a **set** (three of a kind made from a pocket pair and one matching board card) is almost always far ahead on the flop. In Omaha four hole cards can give your opponent several draws at once: a wraparound straight draw plus a flush draw. Against a [set](/learn/glossary/set), a hand like that wins more often than it loses.",
+          text: "**A draw is often the favorite.** In Hold'em a **set** (three of a kind made from a pocket pair and one matching board card) is almost always far ahead on the flop. In Omaha four hole cards can give your opponent several draws at once: a wraparound straight draw plus a flush draw. Against a [set](/learn/glossary/set), a hand like that wins more often than it loses.",
         },
         { t: "p", text: "**You** {Js} {Jc} {9h} {9c}" },
         { t: "p", text: "**Opponent** {Kh} {Qh} {Ts} {8s}" },
@@ -132,7 +132,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The maximum bet is **the size of the pot**. If someone has already bet, count it like this: first mentally call the bet, then raise by the whole resulting pot. The minimum bet is the big blind, and the minimum raise works as in hold'em.",
+          text: "The maximum bet is **the size of the pot**. If someone has already bet, count it like this: first mentally call the bet, then raise by the whole resulting pot. The minimum bet is the big blind, and the minimum raise works as in Hold'em.",
         },
         {
           t: "table",
@@ -157,7 +157,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If two or more players are left after the [river](/learn/glossary/river), the cards are shown. The order is the same as in hold'em: the last player to bet or raise on the river shows first. If everyone checked the river, the first active player to the left of the button shows first. Everyone makes the best five-card hand using the 2 + 3 rule, and the dealer checks that the hand was built correctly.",
+          text: "If two or more players are left after the [river](/learn/glossary/river), the cards are shown. The order is the same as in Hold'em: the last player to bet or raise on the river shows first. If everyone checked the river, the first active player to the left of the button shows first. Everyone makes the best five-card hand using the 2 + 3 rule, and the dealer checks that the hand was built correctly.",
         },
         {
           t: "pokerTable",
@@ -193,7 +193,7 @@ const page = {
     },
     {
       id: "vs-holdem",
-      title: "How Omaha differs from hold'em",
+      title: "How Omaha differs from Hold'em",
       blocks: [
         {
           t: "table",
@@ -273,7 +273,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Five-card Omaha (5-Card PLO)** gives you five hole cards, the same 2 + 3 rule, and even stronger hands. **Big O** is five-card Omaha played hi-lo. **Six-card Omaha** adds one more hole card and is popular online. Omaha hi-lo is part of the mixed games **HORSE** (five games in rotation: hold'em, Omaha hi-lo, razz, stud and stud hi-lo) and **8-Game** (eight games in rotation, including PLO and Omaha hi-lo), which have their own sections.",
+          text: "**Five-card Omaha (5-Card PLO)** gives you five hole cards, the same 2 + 3 rule, and even stronger hands. **Big O** is five-card Omaha played hi-lo. **Six-card Omaha** adds one more hole card and is popular online. Omaha Hi-Lo is part of the mixed games **HORSE** (five games in rotation: Hold'em, Omaha Hi-Lo, Razz, Stud and Stud Hi-Lo) and **8-Game** (eight games in rotation, including PLO and Omaha Hi-Lo), which have their own sections.",
         },
       ],
     },
@@ -283,15 +283,15 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "[Position](/learn/glossary/position) matters in Omaha even more than in hold'em. Bets are capped at the size of the pot, so the pot grows gradually and you have to make a decision on every [street](/learn/glossary/street). Almost every flop gives someone a draw, and the player who acts last sees what everyone else does before putting chips in. Hence a simple rule: play more hands from the button and late position, and only strong connected ones from early position.",
+          text: "[Position](/learn/glossary/position) matters in Omaha even more than in Hold'em. Bets are capped at the size of the pot, so the pot grows gradually and you have to make a decision on every [street](/learn/glossary/street). Almost every flop gives someone a draw, and the player who acts last sees what everyone else does before putting chips in. Hence a simple rule: play more hands from the button and late position, and only strong connected ones from early position.",
         },
         {
           t: "p",
-          text: "[The nuts](/learn/glossary/nuts) is the best possible hand on a given board. Each opponent holds six two-card combinations, so whatever the nuts is on a given board, someone has it far more often than in hold'em. A non-nut flush or a low-end straight in a three- or four-way pot is often already beaten. Before putting a lot of chips in, ask yourself: what is the best hand right now, and does it beat mine?",
+          text: "[The nuts](/learn/glossary/nuts) is the best possible hand on a given board. Each opponent holds six two-card combinations, so whatever the nuts is on a given board, someone has it far more often than in Hold'em. A non-nut flush or a low-end straight in a three- or four-way pot is often already beaten. Before putting a lot of chips in, ask yourself: what is the best hand right now, and does it beat mine?",
         },
         {
           t: "p",
-          text: "**Two pair is overrated.** In hold'em [two pair](/learn/glossary/two-pair) on the flop is a strong hand; in Omaha it often isn't: your opponents hold six two-card combinations each, so a set, a straight or a flush against you comes up all the time, and two pair can only improve to a full house. This is one of the main mistakes of players coming from hold'em: be careful with two pair against big bets.",
+          text: "**Two pair is overrated.** In Hold'em [two pair](/learn/glossary/two-pair) on the flop is a strong hand; in Omaha it often isn't: your opponents hold six two-card combinations each, so a set, a straight or a flush against you comes up all the time, and two pair can only improve to a full house. This is one of the main mistakes of players coming from Hold'em: be careful with two pair against big bets.",
         },
         {
           t: "p",
@@ -324,7 +324,7 @@ const page = {
       a: "No. Exactly two from your hand and exactly three from the board, always, even if the hand would be stronger with one card.",
     },
     {
-      q: "Can I \"play the board\" like in hold'em?",
+      q: "Can I \"play the board\" like in Hold'em?",
       a: "No. Even if there is a [royal flush](/learn/glossary/royal-flush) on the board, you still have to use two of your own cards and only three community cards.",
     },
     {
@@ -337,7 +337,7 @@ const page = {
     },
     {
       q: "Are the hand rankings different in Omaha?",
-      a: "No, the ranking is the same as in hold'em, from the royal flush down to high card. Only the cards you can build them from change.",
+      a: "No, the ranking is the same as in Hold'em, from the royal flush down to high card. Only the cards you can build them from change.",
     },
     {
       q: "How many players can sit at the table?",

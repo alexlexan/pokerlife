@@ -53,7 +53,7 @@ const page = {
         },
         {
           t: "p",
-          text: "2-7 OFC, or **Deuce Pineapple**, works like regular Pineapple, with the same dealing order and discard, but the middle row is built under [2-7 lowball](/learn/2-7-triple-draw) rules. There you need the weakest hand: five small different cards that make nothing. The ace in this row is a [high card](/learn/glossary/high-card), and straights and flushes count against you.",
+          text: "2-7 OFC, or **Deuce Pineapple**, works like regular Pineapple, with the same dealing order and discard, but the middle row is built under [2-7 lowball](/learn/2-7-triple-draw) rules. There you need the weakest hand: five small different cards that make nothing. The ace in this row is a high card, and straights and flushes count against you.",
         },
       ],
     },

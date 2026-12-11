@@ -49,11 +49,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "This is **2-7 lowball**: poker in reverse. The hands are the same as in hold'em, but the pot goes to the weakest hand. Pairs, [straights](/learn/glossary/straight) and [flushes](/learn/glossary/flush) count against you, and the ideal is five different small cards that make nothing. The ace counts only as a [high card](/learn/glossary/high-card).",
+          text: "This is **2-7 lowball**: poker in reverse. The hands are the same as in Hold'em, but the pot goes to the weakest hand. Pairs, [straights](/learn/glossary/straight) and [flushes](/learn/glossary/flush) count against you, and the ideal is five different small cards that make nothing. The ace counts only as a high card.",
         },
         {
           t: "p",
-          text: "It differs from [2-7 triple draw](/learn/2-7-triple-draw) in two ways: there is only one draw, and the betting is **no-limit**. It is also known as **Kansas City lowball**, and tournament schedules list it as No-Limit 2-7 Lowball Draw. Both games use the same hand rankings.",
+          text: "It differs from [2-7 Triple Draw](/learn/2-7-triple-draw) in two ways: there is only one draw, and the betting is **no-limit**. It is also known as **Kansas City lowball**, and tournament schedules list it as No-Limit 2-7 Lowball Draw. Both games use the same hand rankings.",
         },
         {
           t: "p",
@@ -67,7 +67,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The table mechanics are as in hold'em: the [button](/learn/glossary/button) (the dealer marker), and to its left the **small** and **big blind**, forced blind bets. In tournaments an [ante](/learn/glossary/ante) is added at every level: at the 2025 WSOP championship, for example, with blinds of 40,000/80,000 the ante was 120,000.",
+          text: "The table mechanics are as in Hold'em: the [button](/learn/glossary/button) (the dealer marker), and to its left the **small** and **big blind**, forced blind bets. In tournaments an [ante](/learn/glossary/ante) is added at every level: at the 2025 WSOP championship, for example, with blinds of 40,000/80,000 the ante was 120,000.",
         },
         {
           t: "p",
@@ -164,7 +164,7 @@ const page = {
           cards: ["7s", "5d", "3c", "2h", { c: "Kd", state: "dim" }],
           size: "sm",
           caption:
-            "Four cards to a seven. The king is the odd card out, so you throw it.",
+            "Four cards to a seven. The king is the odd card out, so you discard it.",
         },
         {
           t: "cards",
@@ -195,7 +195,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Betting in single draw is as in no-limit hold'em. The minimum bet is the big blind, a raise must be at least the size of the previous bet or raise, and the maximum is all your chips, an [all-in](/learn/glossary/all-in). There are only two rounds, so stacks often go in before the draw.",
+          text: "Betting in single draw is as in no-limit Hold'em. The minimum bet is the big blind, a raise must be at least the size of the previous bet or raise, and the maximum is all your chips, an [all-in](/learn/glossary/all-in). There are only two rounds, so stacks often go in before the draw.",
         },
         {
           t: "table",
@@ -224,7 +224,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "First you look at the **category** of the hand, and it is upside down compared to the [hand rankings](/learn/hand-rankings) of hold'em. Any hand without a pair is better than any pair, a pair is better than [two pair](/learn/glossary/two-pair), and so on. A straight and a flush stand at the very bottom.",
+          text: "First you look at the **category** of the hand, and it is upside down compared to the [hand rankings](/learn/hand-rankings) of Hold'em. Any hand without a pair is better than any pair, a pair is better than [two pair](/learn/glossary/two-pair), and so on. A straight and a flush stand at the very bottom.",
         },
         {
           t: "table",

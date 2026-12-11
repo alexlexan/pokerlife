@@ -17,7 +17,7 @@ const page = {
         {
           t: "steps",
           items: [
-            { title: "Two cards", text: "Everyone gets two cards face down — only you can see them." },
+            { title: "Two cards", text: "Everyone gets two cards face down: only you can see them." },
             { title: "Five on the board", text: "The dealer deals the community cards face up: three, then one, then one more." },
             { title: "Four betting rounds", text: "Before the [flop](/learn/glossary/flop), after the flop, after the [turn](/learn/glossary/turn) and after the [river](/learn/glossary/river)." },
             { title: "Best five", text: "You make the strongest hand from any five of your seven cards." },
@@ -25,7 +25,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The pot goes to the best hand at [showdown](/learn/glossary/showdown) — or to the last player left when everyone else has folded. That is why you can win in hold'em even with bad cards, as long as your opponents believe your bet.",
+          text: "The pot goes to the best hand at [showdown](/learn/glossary/showdown), or to the last player left when everyone else has folded. That is why you can win in Hold'em even with bad cards, as long as your opponents believe your bet.",
         },
       ],
     },
@@ -35,7 +35,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Texas Hold'em is a community-card poker game: some of the cards are shared by all players, and each player builds a hand from them. Two to ten people sit at the table, most often six or nine. The most popular form is **No-Limit Hold'em**: you can bet any amount up to all your chips — that is an [all-in](/learn/glossary/all-in).",
+          text: "Texas Hold'em is a community-card poker game: some of the cards are shared by all players, and each player builds a hand from them. Two to ten people sit at the table, most often six or nine. The most popular form is **No-Limit Hold'em**: you can bet any amount up to all your chips: that is an [all-in](/learn/glossary/all-in).",
         },
         {
           t: "p",
@@ -49,7 +49,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the hand, one player gets a white disc, **D — the button**. It marks the nominal dealer: cards are dealt starting with the player to the left of the [button](/learn/glossary/button), and the order of action is counted from it too. After each hand the button moves one seat clockwise, so everyone takes a turn in the best seat: acting last.",
+          text: "Before the hand, one player gets a white disc, **D, the button**. It marks the nominal dealer: cards are dealt starting with the player to the left of the [button](/learn/glossary/button), and the order of action is counted from it too. After each hand the button moves one seat clockwise, so everyone takes a turn in the best seat: acting last. In home games without a dealer, the player on the button usually deals the cards.",
         },
         {
           t: "p",
@@ -83,7 +83,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Everyone is dealt two cards face down — this is your **hand**. The player to the left of the big blind acts first, and the action moves clockwise. Preflop the blinds act last, because they have already put chips in.",
+          text: "Everyone is dealt two cards face down: this is your **hand**. The player to the left of the big blind acts first, and the action moves clockwise. Preflop the blinds act last, because they have already put chips in.",
         },
         {
           t: "grid",
@@ -95,7 +95,7 @@ const page = {
               title: "Check",
               text: "Pass the action when nobody has bet yet. Preflop only the big blind can, if nobody raised.",
             },
-            { title: "Bet", text: "Be the first to put chips in on this street. Preflop there is already a bet — the big blind." },
+            { title: "Bet", text: "Be the first to put chips in on this street. Preflop there is already a bet: the big blind." },
           ],
         },
         {
@@ -173,7 +173,7 @@ const page = {
             { pos: 5, name: "Player 5", stack: "8,700", marker: "BB", cards: ["xx", "xx"] },
           ],
           caption:
-            "Turn {2c}, river {7h} — you have the ace-high flush. Each player put in 300 on the turn and 600 on the river, 900 each over two streets: the pot is 2,650.",
+            "Turn {2c}, river {7h}: you have the ace-high flush. Each player put in 300 on the turn and 600 on the river, 900 each over two streets: the pot is 2,650.",
         },
       ],
     },
@@ -183,11 +183,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If two or more players are still in after the river, they turn their cards over — this is the **showdown**. The last player to bet or raise shows first; if everyone checked the river, the first player in turn shows first. A losing player may muck their cards without showing them.",
+          text: "If two or more players are still in after the river, they turn their cards over: this is the **showdown**. The last player to bet or raise shows first; if everyone checked the river, the first player in turn shows first. A losing player may muck their cards without showing them.",
         },
         {
           t: "p",
-          text: "Everyone makes the best five-card hand out of seven cards: their two and the five on the board. You can use both hole cards, one or none — then you \"play the board\": your hand is the five community cards. If the hands are equal, the pot is split evenly.",
+          text: "Everyone makes the best five-card hand out of seven cards: their two and the five on the board. You can use both hole cards, one or none; with none you \"play the board\": your hand is the five community cards. If the hands are equal, the pot is split evenly.",
         },
         {
           t: "pokerTable",
@@ -214,7 +214,7 @@ const page = {
             { pos: 5, name: "Player 5 · two pair", stack: "8,700", marker: "BB", cards: ["Kc", "9d"] },
           ],
           caption:
-            "A flush beats two pair — you take the 2,650 pot. You put in 1,300 of it yourself, so your net win is +1,350 and your stack grows to 11,350. The five cards that make the winning hand are highlighted.",
+            "A flush beats two pair, so you take the 2,650 pot. You put in 1,300 of it yourself, so your net win is +1,350 and your stack grows to 11,350. The five cards that make the winning hand are highlighted.",
         },
       ],
     },
@@ -249,7 +249,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If a player doesn't have enough chips to call a bet, they go **all-in** with whatever they have and stay in the hand until showdown. They can win only the part of the pot they contributed to — no more than their own stack from each opponent. The rest of the bets go into a [side pot](/learn/glossary/side-pot), which only the players with chips left compete for.",
+          text: "If a player doesn't have enough chips to call a bet, they go **all-in** with whatever they have and stay in the hand until showdown. They can win only the part of the pot they contributed to: no more than their own stack from each opponent. The rest of the bets go into a [side pot](/learn/glossary/side-pot), which only the players with chips left compete for.",
         },
         {
           t: "callout",
@@ -272,7 +272,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Example.",
-          text: "The pot is 300 and your opponent bets 100 — now it is 400. You need to call 100, and the final pot will be 500: the call pays off if you win at least 100 / 500 = 20% of the time. With a flush draw (four cards of one suit, one short of a flush) on the turn, your chance to hit the flush on the river is about 19%: the call is right on the edge. On the flop, if you're guaranteed to see both the turn and the river (say, your opponent is already all-in), the chance is about 35% — the call is profitable.",
+          text: "The pot is 300 and your opponent bets 100, so now it is 400. You need to call 100, and the final pot will be 500: the call pays off if you win at least 100 / 500 = 20% of the time. With a flush draw (four cards of one suit, one short of a flush) on the turn, your chance to hit the flush on the river is about 19%: the call is right on the edge. On the flop, if you're guaranteed to see both the turn and the river (say, your opponent is already all-in), the chance is about 35%, so the call is profitable.",
         },
       ],
     },
@@ -294,7 +294,7 @@ const page = {
             },
             {
               title: "Middle",
-              text: "MP (middle position) and HJ (the hijack, two seats to the right of the button) — you can add medium pairs and suited Broadway cards (two cards ten or higher).",
+              text: "MP (middle position) and HJ (the hijack, two seats to the right of the button), you can add medium pairs and suited Broadway cards (two cards ten or higher).",
             },
             {
               title: "Late",
@@ -315,14 +315,14 @@ const page = {
         {
           t: "grid",
           items: [
-            { title: "Premium", cards: ["As", "Ah"], text: "AA, KK, QQ, AK — raise with them from any position." },
+            { title: "Premium", cards: ["As", "Ah"], text: "AA, KK, QQ, AK: raise with them from any position." },
             { title: "Strong", cards: ["Jc", "Jd"], text: "JJ, TT, AQ, suited AJ, suited KQ." },
             {
               title: "Speculative",
               cards: ["7h", "6h"],
-              text: "Small pairs and suited connectors (consecutive cards like 7-6) — from late position.",
+              text: "Small pairs and suited connectors (consecutive cards like 7-6): from late position.",
             },
-            { title: "Fold", cards: ["9c", "3d"], text: "Offsuit \"junk\" with no pair and no connection — almost always a fold." },
+            { title: "Fold", cards: ["9c", "3d"], text: "Offsuit \"junk\" with no pair and no connection: almost always a fold." },
           ],
         },
       ],
@@ -355,7 +355,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Hand rankings are the same in almost every form of poker. From strongest to weakest: **royal flush, straight flush, four of a kind, full house, flush, straight, three of a kind (a set if you hold a pocket pair), two pair, one pair, high card**. Suits are all equal — a heart flush is no stronger than a spade flush.",
+          text: "Hand rankings are the same in almost every form of poker. From strongest to weakest: **royal flush, straight flush, four of a kind, full house, flush, straight, three of a kind (a set if you hold a pocket pair), two pair, one pair, high card**. Suits are all equal: a heart flush is no stronger than a spade flush.",
         },
         {
           t: "handRanks",
@@ -384,12 +384,12 @@ const page = {
   ],
   faq: [
     {
-      q: "How many players do you need for hold'em?",
+      q: "How many players do you need for Hold'em?",
       a: "Two to ten. A one-on-one game is called heads-up, a six-seat table is 6-max and a nine-seat table is full ring.",
     },
     {
       q: "Do I have to use both of my hole cards?",
-      a: "No. You take the best five of seven: both of yours, one or none. Omaha is different — there you must use exactly two of yours and three from the board.",
+      a: "No. You take the best five of seven: both of yours, one or none. Omaha is different: there you must use exactly two of yours and three from the board.",
     },
     {
       q: "What happens if I run out of chips in the middle of a hand?",
@@ -401,15 +401,15 @@ const page = {
     },
     {
       q: "What does \"burning a card\" mean?",
-      a: "Before the flop, the turn and the river, the dealer sets the top card aside face down. That way nobody can glimpse the next card through a marked back.",
+      a: "Before the flop, the turn and the river, the dealer sets the top card aside face down. That way nobody can glimpse the next card or read a marked back.",
     },
     {
       q: "Who wins if the hands are the same?",
-      a: "The pot is split evenly. A suit never decides whose hand is stronger. In Hold'em the odd chip in a split usually goes to the first player to the left of the button; in stud, suits decide only two things — who posts the bring-in and, in a split pot, who gets the odd chip.",
+      a: "The pot is split evenly. A suit never decides whose hand is stronger. In Hold'em the odd chip in a split usually goes to the first player to the left of the button; in stud, suits decide only two things: who posts the bring-in and, in a split pot, who gets the odd chip.",
     },
     {
       q: "Can I check and then raise?",
-      a: "Yes, that is a check-raise — a perfectly legal and common move. It is banned only in some home games by agreement.",
+      a: "Yes, that is a check-raise, a perfectly legal and common move. It is banned only in some home games by agreement.",
     },
     {
       q: "How often do you get pocket aces?",

@@ -68,7 +68,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The player with the **lowest upcard** makes a forced first bet, the [bring-in](/learn/glossary/bring-in). It is smaller than a normal bet. Instead, they may complete to the full small bet. Here the ace counts as a [high card](/learn/glossary/high-card), so the lowest card is the deuce. If several upcards tie for lowest, the player with the lowest suit pays the bring-in: clubs, then diamonds, hearts and spades.",
+          text: "The player with the **lowest upcard** makes a forced first bet, the [bring-in](/learn/glossary/bring-in). It is smaller than a normal bet; instead of posting it, they may complete to the full small bet. Here the ace counts as a high card, so the lowest card is the deuce. If several upcards tie for lowest, the player with the lowest suit pays the bring-in: clubs, then diamonds, hearts and spades.",
         },
         {
           t: "callout",
@@ -215,7 +215,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Usually one bet and up to three raises are allowed per round. When only two players are left, raising is often unlimited (except in tournaments). Many rule sets have an exception: if on third street a player's second upcard pairs their first, they may immediately make the big bet instead of the small one.",
+          text: "Usually one bet and up to three raises are allowed per round. When only two players are left, raising is often unlimited (except in tournaments). Many rule sets have an exception: if on third street a player's second upcard pairs their first, they may immediately make the big bet instead of the small one. Once someone does, the rest of that betting round is played at the big bet.",
         },
       ],
     },
@@ -263,7 +263,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Watch the upcards.** Your king will pair less often if the other two kings are already in your opponents' hands or in the muck. The visible cards are the main source of information in this game.",
+          text: "**Watch the upcards.** Your king will pair less often if the other two kings are already showing on your opponents' boards or in the muck. The visible cards are the main source of information in this game.",
         },
         {
           t: "p",
@@ -285,7 +285,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Later Five Card Stud gradually gave way to Seven Card Stud: in the second half of the 20th century Seven Card Stud was the main game of American casinos and home games. Hold'em, meanwhile, became the game of the WSOP Main Event (played as no-limit hold'em since 1971) and filled casino tables only in the 2000s, after the poker boom.",
+          text: "Later Five Card Stud gradually gave way to Seven Card Stud: in the second half of the 20th century Seven Card Stud was the main game of American casinos and home games. Hold'em, meanwhile, became the game of the WSOP Main Event (played as no-limit Hold'em since 1971) and filled casino tables only in the 2000s, after the poker boom.",
         },
         {
           t: "p",
@@ -294,7 +294,7 @@ const page = {
         { t: "h3", text: "Why almost nobody plays it today" },
         {
           t: "p",
-          text: "There is too much information. Four cards out of five are visible, and strong players quickly see who has the better hand. Weak hands are folded at once, pots are small, and hands are short and predictable. Hold'em and Seven Card Stud give more decisions, more bluffing and more action, so they pushed Five Card Stud out of casinos and tournaments. Today it lives on in home games, in dealer's choice (a format where each dealer picks the game for the hand they deal) and in old movies.",
+          text: "There is too much information. Four cards out of five are visible, and strong players quickly see who has the better hand. Weak hands are folded at once, pots are small, and hands are short and predictable. Hold'em and Seven Card Stud give more decisions, more bluffing and more action, so they pushed Five Card Stud out of casinos and tournaments. Today it lives on in home games, in dealer's choice (a format where players take turns picking the game for a hand or an orbit) and in old movies.",
         },
       ],
     },
@@ -323,7 +323,7 @@ const page = {
   faq: [
     {
       q: "How many people can play?",
-      a: "From two to ten, but a full table runs short of cards: ten players need 50 cards plus a burn card before each street, more than the 52-card deck holds. If the deck runs out, the last card is dealt face up in the middle of the table as a single community card that every remaining player uses as their fifth card.",
+      a: "From two to ten, but a full table runs short of cards: ten players need 50 cards plus four burn cards, one before each street: 54 in all, more than the 52-card deck holds. If the deck runs out, the last card is dealt face up in the middle of the table as a single community card that every remaining player uses as their fifth card.",
     },
     {
       q: "How is it different from Seven Card Stud?",
@@ -343,11 +343,11 @@ const page = {
     },
     {
       q: "Why is the final hand in The Cincinnati Kid so unlikely?",
-      a: "It is a movie: those two hands, aces full of tens against a straight flush, come up in a heads-up hand roughly once in 332 billion hands. But the scene shows well how a single hole card decides everything in Five Card Stud.",
+      a: "It is a movie: those two hands, aces full of tens against a straight flush, come up roughly once in 332 billion heads-up hands. But the scene shows well how a single hole card decides everything in Five Card Stud.",
     },
     {
       q: "Where should a beginner start: Five Card Stud or Seven Card Stud?",
-      a: "Five Card Stud is easier to understand: fewer cards and fewer streets. But at a real table you are more likely to play Seven Card Stud: it is part of HORSE (a mixed format that rotates hold'em, Omaha hi-lo, razz, Seven Card Stud and stud hi-lo) and is on the WSOP schedule.",
+      a: "Five Card Stud is easier to understand: fewer cards and fewer streets. But at a real table you are more likely to play Seven Card Stud: it is part of HORSE (a mixed format that rotates Hold'em, Omaha Hi-Lo, Razz, Seven Card Stud and Stud Hi-Lo) and is on the WSOP schedule.",
     },
     {
       q: "Why do other sources call the first round \"third street\"?",

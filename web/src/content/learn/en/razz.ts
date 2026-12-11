@@ -173,7 +173,7 @@ const page = {
             },
           ],
           caption:
-            "**K-Q-J-10-9 wins.** The worst hand without a pair still beats any hand with a pair. And the fact that in hold'em this would be a straight means nothing in Razz.",
+            "**K-Q-J-10-9 wins.** The worst hand without a pair still beats any hand with a pair. And the fact that in Hold'em this would be a straight means nothing in Razz.",
         },
         {
           t: "table",
@@ -208,7 +208,7 @@ const page = {
         { t: "p", text: "{Kc} clubs < {Kd} diamonds < {Kh} hearts < {Ks} spades: pays the bring-in" },
         {
           t: "p",
-          text: "The bring-in is smaller than a normal bet. Instead, the player may [complete](/learn/glossary/complete): bet the full small bet straight away.",
+          text: "The bring-in is smaller than a normal bet; instead of posting it, the player may [complete](/learn/glossary/complete): bet the full small bet straight away.",
         },
       ],
     },
@@ -294,7 +294,7 @@ const page = {
         },
         {
           t: "p",
-          text: "One bet and up to three raises per round; in many casinos, when two players are left, raising is unlimited (except in tournaments). In stud an [up pair](/learn/glossary/open-pair) on fourth street allows an immediate big bet, but not in Razz: a pair here makes a hand weaker, not stronger.",
+          text: "One bet and up to three raises per round; in many casinos, when two players are left, raising is unlimited (except in tournaments). In stud an [open pair](/learn/glossary/open-pair) on fourth street allows an immediate big bet, but not in Razz: a pair here makes a hand weaker, not stronger.",
         },
       ],
     },
@@ -384,7 +384,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Watch the upcards.** If your cards are already in your opponents' hands, you can't get them. Lots of high cards on your opponents' boards are good news for you: there are more low cards left in the deck.",
+          text: "**Watch the upcards.** If the cards you need are already showing on your opponents' boards, you can't get them. Lots of high cards on your opponents' boards are good news for you: there are more low cards left in the deck.",
         },
         {
           t: "p",
@@ -477,7 +477,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Mixed games.** Razz is the \"R\" in HORSE (hold'em, Omaha hi-lo, Razz, stud, stud hi-lo) and one of the games in 8-Game, a rotation of eight games where 2-7 triple draw, no-limit hold'em and pot-limit Omaha are added to HORSE. On its own it is less common: it is mostly played by stud fans. In home games Razz shows up in dealer's choice, a format where each dealer picks the game for the hand they deal.",
+          text: "**Mixed games.** Razz is the \"R\" in HORSE (Hold'em, Omaha Hi-Lo, Razz, Stud, Stud Hi-Lo) and one of the games in 8-Game, a rotation of eight games where 2-7 Triple Draw, no-limit Hold'em and pot-limit Omaha are added to HORSE. On its own it is less common: it is mostly played by stud fans. In home games Razz shows up in dealer's choice, a format where players take turns picking the game for a hand or an orbit.",
         },
         {
           t: "p",
@@ -523,8 +523,8 @@ const page = {
       a: "From two to eight. If all eight reach seventh street and there aren't enough cards, the last card is dealt as one community card, face up in the middle of the table.",
     },
     {
-      q: "How is Razz different from stud hi-lo?",
-      a: "In stud hi-lo the pot is split between the high and low hands, and the low must be an eight or better. In Razz only the low hand plays, with no qualifier, and it takes the whole pot.",
+      q: "How is Razz different from Stud Hi-Lo?",
+      a: "In Stud Hi-Lo the pot is split between the high and low hands, and the low must be an eight or better. In Razz only the low hand plays, with no qualifier, and it takes the whole pot.",
     },
   ],
   related: ["seven-card-stud", "stud-hi-lo", "2-7-triple-draw", "badugi"],

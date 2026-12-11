@@ -32,15 +32,15 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "This is [lowball](/learn/glossary/lowball), poker in reverse. The hands are the same as in hold'em, but the winner isn't the strongest hand but the weakest. A pair, a straight or a flush is bad here. The best thing to have is five different small cards that make nothing at all.",
+          text: "This is [lowball](/learn/glossary/lowball), poker in reverse. The hands are the same as in Hold'em, but the winner isn't the strongest hand but the weakest. A pair, a straight or a flush is bad here. The best thing to have is five different small cards that make nothing at all.",
         },
         {
           t: "p",
-          text: "The name \"deuce-to-seven\" comes from the best hand: it contains a deuce and a seven. The ace counts only as a [high card](/learn/glossary/high-card), so A-2-3-4-5 is neither a straight nor a good hand, just \"ace high\". It is usually played six-handed, seven at most.",
+          text: "The name \"deuce-to-seven\" comes from the best hand: it contains a deuce and a seven. The ace counts only as a high card, so A-2-3-4-5 is neither a straight nor a good hand, just \"ace high\". It is usually played six-handed, seven at most.",
         },
         {
           t: "p",
-          text: "It's called **triple draw** because you draw three times. There is also **2-7 single draw**: one draw, two betting rounds and usually no limit, covered below.",
+          text: "It's called **triple draw** because you draw three times. There is also **2-7 Single Draw**: one draw, two betting rounds and usually no limit, covered below.",
         },
       ],
     },
@@ -50,7 +50,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The table mechanics are as in hold'em: a [button](/learn/glossary/button), and to its left the **small** and **big blind**. The dealer deals one card at a time around the table until everyone has five, all face down. The player to the left of the big [blind](/learn/glossary/blinds) acts first, and the blinds act last.",
+          text: "The table mechanics are as in Hold'em: a [button](/learn/glossary/button), and to its left the **small** and **big blind**. The dealer deals one card at a time around the table until everyone has five, all face down. The player to the left of the big [blind](/learn/glossary/blinds) acts first, and the blinds act last.",
         },
         {
           t: "pokerTable",
@@ -360,7 +360,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Pat bluffs (snowing).** Sometimes a player draws no cards with a bad hand, pretending to hold a made seven. This is called a **snow**. This is an experienced player's trick; for a beginner it is more important to know it exists and not to fold every time an opponent stands pat.",
+          text: "**Pat bluffs (snowing).** Sometimes a player draws no cards with a bad hand, pretending to hold a made seven. This is called a **snow**, an experienced player's trick; for a beginner it is more important to know it exists and not to fold every time an opponent stands pat.",
         },
       ],
     },
@@ -404,7 +404,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Late positions** are the cutoff (the seat to the right of the button) and the button. Here you can play wider: add **two-card draws**: three cards eight or lower, always including a deuce, such as 7-3-2 or 8-4-2.",
+          text: "**Late positions** are the cutoff (the seat to the right of the button) and the button. Here you can play wider and add **two-card draws**: three cards eight or lower, always including a deuce, such as 7-3-2 or 8-4-2.",
         },
         {
           t: "p",
@@ -456,11 +456,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**WSOP.** The World Series schedule includes 2-7 Triple Draw events, among them a $10,000 world championship, and a championship in **2-7 single draw**, the no-limit version with one draw.",
+          text: "**WSOP.** The World Series schedule includes 2-7 Triple Draw events, among them a $10,000 world championship, and a championship in **2-7 Single Draw**, the no-limit version with one draw.",
         },
         {
           t: "p",
-          text: "**Mixed games.** Triple draw is one of the eight games of the **8-Game** mix, along with limit hold'em, Omaha hi-lo, Razz, stud, stud hi-lo, no-limit hold'em and pot-limit Omaha. It is also a frequent pick in dealer's choice.",
+          text: "**Mixed games.** Triple draw is one of the eight games of the **8-Game** mix, along with limit Hold'em, Omaha Hi-Lo, Razz, Stud, Stud Hi-Lo, no-limit Hold'em and pot-limit Omaha. It is also a frequent pick in dealer's choice.",
         },
         {
           t: "p",
@@ -468,7 +468,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**2-7 single draw** works differently: five cards, a betting round, one draw and a final round. The bets are almost always no-limit, so one lucky draw can decide a whole stack. The hand rankings are the same.",
+          text: "**2-7 Single Draw** works differently: five cards, a betting round, one draw and a final round. The bets are almost always no-limit, so one lucky draw can decide a whole stack. The hand rankings are the same.",
         },
       ],
     },
@@ -483,7 +483,7 @@ const page = {
   faq: [
     {
       q: "Why is the ace a high card here?",
-      a: "That is how 2-7 lowball works: the ace is always the highest card, as at the top of a straight in hold'em. So A-2-3-4-5 is neither a straight nor a good hand. In A-5 lowball and Razz the rule is the opposite: there the ace is low.",
+      a: "That is how 2-7 lowball works: the ace is always the highest card, as at the top of a straight in Hold'em. So A-2-3-4-5 is neither a straight nor a good hand. In A-5 lowball and Razz the rule is the opposite: there the ace is low.",
     },
     {
       q: "Do straights and flushes really count?",
@@ -504,7 +504,7 @@ const page = {
     },
     {
       q: "What does \"the number one\" mean?",
-      a: "It is the name of the best hand in the game, 7-5-4-3-2 of different suits. Nothing in 2-7 is better. Some players also call it a [wheel](/learn/glossary/wheel), though the word usually means A-2-3-4-5 in games where the ace is low.",
+      a: "It is the name of the best hand in the game, 7-5-4-3-2 of different suits. Nothing in 2-7 is better. Some players also call it a wheel, though a [wheel](/learn/glossary/wheel) usually means A-2-3-4-5 in games where the ace is low.",
     },
   ],
   related: ["2-7-single-draw", "badugi", "razz"],

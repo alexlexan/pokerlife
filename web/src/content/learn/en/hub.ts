@@ -5,7 +5,7 @@ const hub = {
   title: "How to play poker",
   lead: "Rules, hand rankings and your first decisions at the table, in plain language and with example hands. No poker-room sign-ups, no bonuses: just enough to follow what's happening on streams and at tournaments.",
   cta: [
-    { label: "Start with hold'em", href: "/learn/texas-holdem" },
+    { label: "Start with Hold'em", href: "/learn/texas-holdem" },
     { label: "Hand rankings", href: "/learn/hand-rankings" },
   ],
   stats: [
@@ -33,13 +33,13 @@ const hub = {
         href: "/learn/hand-rankings",
       },
       {
-        title: "Walk through a hold'em hand",
-        text: "Blinds, four betting rounds and the showdown — on one table, step by step.",
+        title: "Walk through a Hold'em hand",
+        text: "Blinds, four betting rounds and the showdown, on one table, step by step.",
         href: "/learn/texas-holdem",
       },
       {
         title: "Test yourself",
-        text: "The Who Won? quiz: look at the table and pick the winner. You get +10 points once — the first time you score 10 out of 10.",
+        text: "The Who Won? quiz: look at the table and pick the winner. You get +10 points once: the first time you score 10 out of 10.",
         href: "/learn/quiz",
       },
     ],
@@ -47,7 +47,7 @@ const hub = {
   games: { title: "Game rules" },
   rules: {
     title: "Rules common to every game",
-    note: "Hold'em, Omaha, stud and draw games work the same way — only the way the cards are dealt differs",
+    note: "Hold'em, Omaha, stud and draw games work the same way: only the way the cards are dealt differs",
     items: [
       {
         title: "The goal is to win the pot",
@@ -82,7 +82,7 @@ const hub = {
       },
       {
         title: "Betting rounds",
-        text: "Players act in turn, clockwise. A round ends when everyone still in has put in the same amount or everyone but one has folded. The number of rounds depends on the game: four in hold'em and Omaha, five in Seven Card Stud, two to four in draw games, between the draws.",
+        text: "Players act in turn, clockwise. A round ends when everyone still in has put in the same amount or everyone but one has folded. The number of rounds depends on the game: four in Hold'em and Omaha, five in Seven Card Stud, two to four in draw games, between the draws.",
       },
       {
         title: "Betting limits",
@@ -107,7 +107,7 @@ const hub = {
       },
       {
         title: "Table etiquette",
-        text: "Act in turn — acting out of turn may be binding. Announce your bet out loud or move your chips in one motion. Don't show your cards to just one opponent, and don't discuss a hand you aren't in: it gives away information to the players still in the hand.",
+        text: "Act in turn: acting out of turn may be binding. Announce your bet out loud or move your chips in one motion. Don't show your cards to just one opponent, and don't discuss a hand you aren't in: it gives away information to the players still in the hand.",
       },
     ],
   },
@@ -148,7 +148,7 @@ const hub = {
   },
   quiz: {
     title: "Quiz: Who Won?",
-    text: "10 hands. You get +10 points once — the first time you score 10 out of 10. They go to your PokerLife points balance (you can stake them on predictions).",
+    text: "10 hands. You get +10 points once: the first time you score 10 out of 10. They go to your PokerLife points balance (you can stake them on predictions).",
     cta: "Take the quiz",
     cards: [{ c: "Jc", state: "dim" }, { c: "Jd", state: "win" }, "xx"],
   },

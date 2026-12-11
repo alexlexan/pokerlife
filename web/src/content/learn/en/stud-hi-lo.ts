@@ -9,7 +9,7 @@ const page = {
   level: "advanced",
   minutes: 14,
   updated: "2026-12-11",
-  lead: "The cards are dealt as in regular Seven Card Stud: [antes](/learn/glossary/ante), a [bring-in](/learn/glossary/bring-in), three cards face down and four face up, five betting rounds. But the pot is split as in Omaha hi-lo: half goes to the best high hand, half to the best low hand, if anyone has one. Each player makes two hands out of their seven cards, and the same cards can work for both.",
+  lead: "The cards are dealt as in regular Seven Card Stud: [antes](/learn/glossary/ante), a [bring-in](/learn/glossary/bring-in), three cards face down and four face up, five betting rounds. But the pot is split as in Omaha Hi-Lo: half goes to the best high hand, half to the best low hand, if anyone has one. Each player makes two hands out of their seven cards, and the same cards can work for both.",
   sections: [
     {
       id: "quick",
@@ -48,11 +48,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The game goes by several names: **Seven Card Stud Hi-Lo**, **Stud 8 or Better**, or **Stud/8** for short. Eight-or-better is the key condition: a low hand counts only if it has no card higher than an eight. In the HORSE mix, stud hi-lo is the letter \"E\" (for eight-or-better).",
+          text: "The game goes by several names: **Seven Card Stud Hi-Lo**, **Stud 8 or Better**, or **Stud/8** for short. Eight-or-better is the key condition: a low hand counts only if it has no card higher than an eight. In the HORSE mix, Stud Hi-Lo is the letter \"E\" (for eight-or-better).",
         },
         {
           t: "p",
-          text: "There are no community cards, and no button or blinds either. Everything you need to know about dealing and exposed cards is in the [Seven Card Stud rules](/learn/seven-card-stud); everything about the low hand and the split is in the [Omaha hi-lo rules](/learn/omaha-hi-lo). Here is how these two parts work together and how stud hi-lo differs from both games.",
+          text: "There are no community cards, and no button or blinds either. Everything you need to know about dealing and exposed cards is in the [Seven Card Stud rules](/learn/seven-card-stud); everything about the low hand and the split is in the [Omaha Hi-Lo rules](/learn/omaha-hi-lo). Here is how these two parts work together and how Stud Hi-Lo differs from both games.",
         },
         {
           t: "p",
@@ -77,7 +77,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the deal everyone posts an **ante**, a small forced bet. Then each player gets two cards face down and one face up. The player with the **lowest upcard** must open the betting with the **bring-in**. The bring-in is a partial bet. Instead of posting it, that player may bet the full small bet, which is called **completing** (a [completion](/learn/glossary/complete)).",
+          text: "Before the deal everyone posts an **ante**, a small forced bet, usually about a fifth of the small bet. Then each player gets two cards face down and one face up. The player with the **lowest upcard** must open the betting with the **bring-in**. The bring-in is a partial bet. Instead of posting it, that player may bet the full small bet, which is called **completing** (a [completion](/learn/glossary/complete)).",
         },
         {
           t: "p",
@@ -246,7 +246,7 @@ const page = {
         },
         {
           t: "p",
-          text: "One bet and up to three raises per round. **Difference from regular stud:** in regular stud an [open pair](/learn/glossary/open-pair) on fourth street lets players bet the big bet; in stud hi-lo (under Robert's Rules of Poker) it doesn't. Some rooms still allow the big bet here, so check the house rules before you play.",
+          text: "One bet and up to three raises per round. **Difference from regular stud:** in regular stud an [open pair](/learn/glossary/open-pair) on fourth street lets players bet the big bet; in Stud Hi-Lo (under Robert's Rules of Poker) it doesn't. Some rooms still allow the big bet here, so check the house rules before you play.",
         },
         {
           t: "callout",
@@ -262,7 +262,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "At showdown each player makes **two hands** out of seven cards: the best high hand (\"hi\") by the usual hand rankings and the best low hand (\"lo\"). The two hands can use different cards or share some. Unlike Omaha, there is no \"two from your hand and three from the board\" rule: any five of your seven cards work, whether face up or face down.",
+          text: "At showdown each player makes **two hands** out of seven cards: the best high hand (\"hi\") by the usual hand rankings and the best low hand (\"lo\"). The two hands can use different cards or share some. Unlike Omaha, there is no \"two from your hand and three from the board\" rule: any five of your seven cards work, whether face up or face down. A player who wins neither half may throw their cards away without showing them; online, auto-muck does this for you.",
         },
         {
           t: "p",
@@ -303,7 +303,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Lows are compared **starting from the highest card**: the one whose highest card is lower wins, and if they are equal, the next cards are compared. For details and examples, see the [Omaha hi-lo rules](/learn/omaha-hi-lo).",
+          text: "Lows are compared **starting from the highest card**: the one whose highest card is lower wins, and if they are equal, the next cards are compared. For details and examples, see the [Omaha Hi-Lo rules](/learn/omaha-hi-lo).",
         },
         {
           t: "table",
@@ -533,15 +533,15 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**WSOP.** Every summer the schedule has stud hi-lo events, including the $10,000 Seven Card Stud Hi-Lo 8 or Better Championship. Matt Grapentin won it in 2026 from a record 190 entrants: his second bracelet, after the $10,000 Seven Card Stud Championship in 2014.",
+          text: "**WSOP.** Every summer the schedule has Stud Hi-Lo events, including the $10,000 Seven Card Stud Hi-Lo 8 or Better Championship. Matt Grapenthien won it in 2026 from a record 190 entrants: his second bracelet, after the $10,000 Seven Card Stud Championship in 2014.",
         },
         {
           t: "p",
-          text: "**Mixed games.** Stud hi-lo is part of both main mixes, where the games rotate every few hands. **HORSE** is five limit games: hold'em (H), Omaha hi-lo (O), razz (R), Seven Card Stud (S) and stud hi-lo (E, eight-or-better). **8-Game** is eight games: the same five plus 2-7 triple draw, no-limit hold'em and [pot-limit](/learn/glossary/nl-pl-fl) Omaha.",
+          text: "**Mixed games.** Stud hi-lo is part of both main mixes, where the games rotate every few hands. **HORSE** is five limit games: Hold'em (H), Omaha Hi-Lo (O), Razz (R), Seven Card Stud (S) and Stud Hi-Lo (E, eight-or-better). **8-Game** is eight games: the same five plus 2-7 Triple Draw, no-limit Hold'em and [pot-limit](/learn/glossary/nl-pl-fl) Omaha.",
         },
         {
           t: "p",
-          text: "Similar games: [Seven Card Stud](/learn/seven-card-stud), high hand only; [razz](/learn/razz), low hand only; [Omaha hi-lo](/learn/omaha-hi-lo), the same split and eight [qualifier](/learn/glossary/qualifier), but with community cards.",
+          text: "Similar games: [Seven Card Stud](/learn/seven-card-stud), high hand only; [Razz](/learn/razz), low hand only; [Omaha Hi-Lo](/learn/omaha-hi-lo), the same split and eight [qualifier](/learn/glossary/qualifier), but with community cards.",
         },
       ],
     },
@@ -572,7 +572,7 @@ const page = {
       a: "No. 5♣ 4♣ 3♣ 2♣ A♣ is the best low and at the same time a [straight flush](/learn/glossary/straight-flush) for the high. Only pairs and cards higher than an eight hurt.",
     },
     {
-      q: "How does stud hi-lo differ from Omaha hi-lo?",
+      q: "How does Stud Hi-Lo differ from Omaha Hi-Lo?",
       a: "The qualifier and the split are the same, but there are no community cards, and no \"two from your hand and three from the board\" rule either: any five of your seven cards work. On the other hand, some of your opponents' cards are face up.",
     },
   ],

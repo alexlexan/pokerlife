@@ -8,7 +8,7 @@ const page = {
   level: "advanced",
   minutes: 12,
   updated: "2026-12-11",
-  lead: "HORSE isn't a single game but a mix of five fixed-limit forms of poker. The players stay at one table while the game changes in rotation: hold'em, Omaha hi-lo, razz, stud and stud hi-lo. It rewards all-rounders, not specialists.",
+  lead: "HORSE isn't a single game but a mix of five fixed-limit forms of poker. The players stay at one table while the game changes in rotation: Hold'em, Omaha Hi-Lo, Razz, Stud and Stud Hi-Lo. It rewards all-rounders, not specialists.",
   sections: [
     {
       id: "quick",
@@ -35,11 +35,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The name is made up of the first letters of the five games. **H** is hold'em, **O** is Omaha hi-lo, **R** is razz, **S** is Seven Card Stud and **E** is stud hi-lo, from \"eight or better\" (meaning the low hand must be no higher than an eight). The games run in exactly that order, and after the last one the first begins again.",
+          text: "The name is made up of the first letters of the five games. **H** is Hold'em, **O** is Omaha Hi-Lo, **R** is Razz, **S** is Seven Card Stud and **E** is Stud Hi-Lo, from \"eight or better\" (meaning the low hand must be no higher than an eight). The games run in exactly that order, and after the last one the first begins again.",
         },
         {
           t: "p",
-          text: "Two of the games are flop games: the players hold hidden cards and the community cards lie on the table. Three are stud games: everyone has their own cards, some face up, and there are no community cards. Two of the games split the pot between the high hand and the low hand, and in razz only the lowest hand wins.",
+          text: "Two of the games are flop games: the players hold hidden cards and the community cards lie on the table. Three are stud games: everyone has their own cards, some face up, and there are no community cards. Two of the games split the pot between the high hand and the low hand, and in Razz only the lowest hand wins.",
         },
       ],
     },
@@ -73,7 +73,7 @@ const page = {
             },
             {
               value: "O",
-              title: "Omaha hi-lo · limit",
+              title: "Omaha Hi-Lo · limit",
               cards: ["As", "2d", "3c", "Kh"],
               text: "Four cards in your hand; you use exactly two of them plus three from the board. The high hand and the low hand split the pot. [Rules →](/learn/omaha-hi-lo)",
             },
@@ -101,7 +101,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "\"Eight or better\".",
-          text: "In Omaha hi-lo and stud hi-lo a hand qualifies for low only if it has five cards of different ranks from ace to eight. Straights and flushes don't hurt it. If nobody has such a hand, the high hand takes the whole pot.",
+          text: "In Omaha Hi-Lo and Stud Hi-Lo a hand qualifies for low only if it has five cards of different ranks from ace to eight. Straights and flushes don't hurt it. If nobody has such a hand, the high hand takes the whole pot.",
         },
         { t: "h3", text: "The best hand in each game" },
         {
@@ -109,7 +109,7 @@ const page = {
           head: ["Game", "High hand", "Low hand"],
           rows: [
             ["H · Hold'em", "Royal flush", "—"],
-            ["O · Omaha hi-lo", "Royal flush", "5-4-3-2-A"],
+            ["O · Omaha Hi-Lo", "Royal flush", "5-4-3-2-A"],
             ["R · Razz", "—", "5-4-3-2-A"],
             ["S · Stud", "Royal flush", "—"],
             ["E · Stud hi-lo", "Royal flush", "5-4-3-2-A"],
@@ -129,13 +129,13 @@ const page = {
           t: "grid",
           items: [
             { value: "H", title: "Hold'em", text: "a round of hands" },
-            { value: "O", title: "Omaha hi-lo", text: "a round of hands" },
+            { value: "O", title: "Omaha Hi-Lo", text: "a round of hands" },
             { value: "R", title: "Razz", text: "the same number of hands" },
             { value: "S", title: "Stud", text: "the same number of hands" },
             { value: "E", title: "Stud hi-lo", text: "the same number of hands" },
           ],
         },
-        { t: "p", text: "↻ After stud hi-lo it's back to hold'em, and so on until the game ends" },
+        { t: "p", text: "↻ After Stud Hi-Lo it's back to Hold'em, and so on until the game ends" },
         {
           t: "grid",
           items: [
@@ -168,7 +168,7 @@ const page = {
           head: ["Game", "Forced bets", "Small bet", "Big bet"],
           rows: [
             ["Hold'em", "Small and big blind", "Preflop, flop", "Turn, river"],
-            ["Omaha hi-lo", "Small and big blind", "Preflop, flop", "Turn, river"],
+            ["Omaha Hi-Lo", "Small and big blind", "Preflop, flop", "Turn, river"],
             ["Razz", "Ante and bring-in", "3rd and 4th street", "5th, 6th and 7th street"],
             ["Stud", "Ante and bring-in", "3rd and 4th street", "5th, 6th and 7th street"],
             ["Stud hi-lo", "Ante and bring-in", "3rd and 4th street", "5th, 6th and 7th street"],
@@ -176,11 +176,11 @@ const page = {
         },
         {
           t: "p",
-          text: "An [ante](/learn/glossary/ante) is a small forced contribution every player puts in before the hand. The [bring-in](/learn/glossary/bring-in) is a forced bet in the stud games. In stud and stud hi-lo it is made by the player with the lowest [upcard](/learn/glossary/upcard-downcard), in razz by the one with the highest.",
+          text: "An [ante](/learn/glossary/ante) is a small forced contribution every player puts in before the hand. The [bring-in](/learn/glossary/bring-in) is a forced bet in the stud games. In stud and Stud Hi-Lo it is made by the player with the lowest [upcard](/learn/glossary/upcard-downcard), in Razz by the one with the highest.",
         },
         {
           t: "p",
-          text: "There is one exception, only in stud (high): if someone shows a pair on 4th [street](/learn/glossary/street), players may bet the big bet right away. In razz and stud hi-lo this rule usually doesn't apply.",
+          text: "There is one exception, only in stud (high): if someone shows a pair on 4th [street](/learn/glossary/street), players may bet the big bet right away. In Razz and Stud Hi-Lo this rule usually doesn't apply.",
         },
       ],
     },
@@ -190,15 +190,15 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**The button.** In the flop games the button moves as usual. The stud games don't need it: the order of action is set by the upcards. When hold'em comes round again, the button carries on from where it stopped.",
+          text: "**The button.** In the flop games the button moves as usual. The stud games don't need it: the order of action is set by the upcards. When Hold'em comes round again, the button carries on from where it stopped.",
         },
         {
           t: "p",
-          text: "**Blinds and antes.** When the game moves to stud the blinds disappear and everyone posts an ante. When it returns to hold'em the blinds are paid again. Keep an eye on the switch: it is easy to get a forced bet wrong.",
+          text: "**Blinds and antes.** When the game moves to stud the blinds disappear and everyone posts an ante. When it returns to Hold'em the blinds are paid again. Keep an eye on the switch: it is easy to get a forced bet wrong.",
         },
         {
           t: "p",
-          text: "**Who acts first.** In the flop games, the player to the left of the big blind [preflop](/learn/glossary/preflop) and to the left of the button after that. In stud and stud hi-lo, from 4th street the strongest upcards act first; in razz, the best hand for that game, meaning the lowest upcards.",
+          text: "**Who acts first.** In the flop games, the player to the left of the big blind [preflop](/learn/glossary/preflop) and to the left of the button after that. In stud and Stud Hi-Lo, from 4th street the strongest upcards act first; in Razz, the best hand for that game, meaning the lowest upcards.",
         },
         {
           t: "p",
@@ -242,7 +242,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Similar mixes exist too. **HOSE** is HORSE without razz. **8-Game** adds 2-7 triple draw, no-limit hold'em and [pot-limit](/learn/glossary/nl-pl-fl) Omaha to the five games. In **dealer's choice** the players take turns choosing the game from a set list.",
+          text: "Similar mixes exist too. **HOSE** is HORSE without Razz. **8-Game** adds 2-7 Triple Draw, no-limit Hold'em and [pot-limit](/learn/glossary/nl-pl-fl) Omaha to the five games. In **dealer's choice** the players take turns choosing the game from a set list.",
         },
       ],
     },
@@ -259,18 +259,18 @@ const page = {
           items: [
             {
               value: "1",
-              title: "Limit hold'em",
+              title: "Limit Hold'em",
               text: "You already know the rules. Get used to fixed bets and to folding being cheap.",
             },
             {
               value: "2",
-              title: "Stud and razz",
+              title: "Stud and Razz",
               text: "Learn to remember the open cards. Razz is simpler: you want the lowest hand.",
             },
             {
               value: "3",
               title: "Hi-lo games",
-              text: "Omaha and stud hi-lo are the hardest. Look for hands that can take both halves of the pot.",
+              text: "Omaha and Stud Hi-Lo are the hardest. Look for hands that can take both halves of the pot.",
             },
           ],
         },
@@ -301,7 +301,7 @@ const page = {
             },
             {
               value: "O",
-              title: "Omaha hi-lo · limit",
+              title: "Omaha Hi-Lo · limit",
               text: "Look for hands that can win both halves of the pot. The best start is A-2 plus another low card, for example A-2-3-K. High-only hands such as K-Q-J-9 are often weaker than they look: even when they win, they frequently take only half the pot.",
             },
             {
@@ -312,16 +312,16 @@ const page = {
             {
               value: "S",
               title: "Seven Card Stud · limit",
-              text: "Your main strength at the start is big pairs. Check whether your cards are live: if you have a pair of queens and one of the two remaining queens is already showing in an opponent's hand, your chance of making a third is cut in half.",
+              text: "Your main strength at the start is big pairs. Check whether your cards are live: if you have a pair of queens and one of the two remaining queens is already showing on an opponent's board, your chance of making a third is cut in half.",
             },
             {
               value: "E",
               title: "Stud hi-lo · limit",
-              text: "As in Omaha hi-lo, the aim is to scoop the whole pot, not half. Three low cards with an ace, such as A-2-4, make an excellent start: both a low hand and a straight can grow from them.",
+              text: "As in Omaha Hi-Lo, the aim is to scoop the whole pot, not half. Three low cards with an ace, such as A-2-4, make an excellent start: both a low hand and a straight can grow from them.",
             },
           ],
         },
-        { t: "h3", text: "A walkthrough: how the pot is split in Omaha hi-lo" },
+        { t: "h3", text: "A walkthrough: how the pot is split in Omaha Hi-Lo" },
         {
           t: "p",
           text: "The pot is 1,200 and two players reach showdown. A reminder: in Omaha everyone uses exactly two cards from the hand and exactly three from the board.",
@@ -373,7 +373,7 @@ const page = {
   faq: [
     {
       q: "What do the letters H-O-R-S-E stand for?",
-      a: "Hold'em, Omaha hi-lo, razz, Seven Card Stud and stud hi-lo (eight or better). The order of the letters is also the order of the games at the table.",
+      a: "Hold'em, Omaha Hi-Lo, Razz, Seven Card Stud and Stud Hi-Lo (eight or better). The order of the letters is also the order of the games at the table.",
     },
     {
       q: "Do I need to know all five games well?",
@@ -393,7 +393,7 @@ const page = {
     },
     {
       q: "How is HORSE different from 8-Game?",
-      a: "8-Game adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha to the five HORSE games. So it also has no-limit games, where you can bet your whole stack.",
+      a: "8-Game adds 2-7 Triple Draw, no-limit Hold'em and pot-limit Omaha to the five HORSE games. So it also has no-limit games, where you can bet your whole stack.",
     },
     {
       q: "Can one player win the whole pot in a hi-lo game?",
@@ -402,7 +402,7 @@ const page = {
   ],
   related: ["8-game", "stud-hi-lo", "razz", "omaha-hi-lo"],
   tile: {
-    text: "Five fixed-limit games in rotation: hold'em, Omaha hi-lo, razz, stud and stud hi-lo.",
+    text: "Five fixed-limit games in rotation: Hold'em, Omaha Hi-Lo, Razz, Stud and Stud Hi-Lo.",
     tone: "brown",
     cards: ["5c", "4h", "3s"],
     abbr: "H",

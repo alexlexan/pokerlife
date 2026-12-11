@@ -3,12 +3,12 @@ import type { LearnPage } from "../types";
 
 const page = {
   slug: "omaha-hi-lo",
-  title: "Omaha hi-lo",
-  h1: "Omaha hi-lo: one pot for two hands",
+  title: "Omaha Hi-Lo",
+  h1: "Omaha Hi-Lo: one pot for two hands",
   subtitle: "Omaha Hi-Lo · Omaha 8 or Better",
   level: "advanced",
   minutes: 16,
-  prereq: "Read the Omaha rules first — this game adds to them",
+  prereq: "Read the Omaha rules first: this game adds to them",
   updated: "2026-12-11",
   lead: "The cards are the same as in Omaha, and the betting is more often fixed-limit. The main difference is who wins the pot: it is split in half between the best high hand and the best low hand (five different cards, eight or lower). So every hand is played for two prizes at once, and the best players try to win both.",
   sections: [
@@ -51,7 +51,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The order is the same as in Omaha and hold'em: the [button](/learn/glossary/button), the small and big [blinds](/learn/glossary/blinds), four betting rounds. The only difference is that when you judge your hand, you are always thinking about two halves of the pot.",
+          text: "The order is the same as in Omaha and Hold'em: the [button](/learn/glossary/button), the small and big [blinds](/learn/glossary/blinds), four betting rounds. The only difference is that when you judge your hand, you are always thinking about two halves of the pot.",
         },
         { t: "h3", text: "Round 1. Preflop" },
         { t: "p", text: "Everyone gets four cards face down. The player to the left of the big blind acts first." },
@@ -87,7 +87,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Omaha hi-lo is played in two formats. In mixed games and live poker it is usually **fixed-limit**. Online and in some World Series of Poker (WSOP, the biggest series in the world, held every summer in Las Vegas) events it is [pot-limit](/learn/glossary/nl-pl-fl), like regular Omaha. You'll occasionally see a no-limit version too.",
+          text: "Omaha Hi-Lo is played in two formats. In mixed games and live poker it is usually **fixed-limit**. Online and in some World Series of Poker (WSOP, the biggest series in the world, held every summer in Las Vegas) events it is [pot-limit](/learn/glossary/nl-pl-fl), like regular Omaha. You'll occasionally see a no-limit version too.",
         },
         {
           t: "table",
@@ -133,8 +133,8 @@ const page = {
         },
         { t: "p", text: "**Hand** {As} {2c} {Ks} {Qh}" },
         { t: "p", text: "**Board** {3s} {4s} {6d} {8s} {Jh}" },
-        { t: "p", text: "**High** {As} {Ks} {8s} {4s} {3s} — ace-high flush: A♠ K♠ from your hand" },
-        { t: "p", text: "**Low** {6d} {4s} {3s} {2c} {As} — 6-4-3-2-A: A♠ 2♣ from your hand" },
+        { t: "p", text: "**High** {As} {Ks} {8s} {4s} {3s}: ace-high flush, A♠ K♠ from your hand" },
+        { t: "p", text: "**Low** {6d} {4s} {3s} {2c} {As}: 6-4-3-2-A, A♠ 2♣ from your hand" },
         {
           t: "callout",
           tone: "tip",
@@ -290,8 +290,8 @@ const page = {
           ],
           caption: "The 1,200 pot is split in half: 600 each to Anna and Boris.",
         },
-        { t: "p", text: "**Anna, high** {Kc} {Kh} {Kd} {Qs} {7h} — three kings" },
-        { t: "p", text: "**Boris, low** {7h} {5c} {3s} {2d} {Ah} — 7-5-3-2-A" },
+        { t: "p", text: "**Anna, high** {Kc} {Kh} {Kd} {Qs} {7h}: three kings" },
+        { t: "p", text: "**Boris, low** {7h} {5c} {3s} {2d} {Ah}: 7-5-3-2-A" },
         {
           t: "p",
           text: "Anna doesn't have two cards of eight or lower, so she has no low. Boris could have used A-4 from his hand (7-5-4-2-A) or 3-4 (7-5-4-3-2), but the best is **A-3**: 7-5-3-2-A. He has no high hand better than three kings.",
@@ -317,8 +317,8 @@ const page = {
           text: "Low hands often tie: strong hi-lo hands are built around an ace with a deuce or a trey. Then the low half is split between the equal hands, and each gets **a quarter of the pot**. This is called getting [quartered](/learn/glossary/quartering). The high half is split the same way: if three players tie for the best high hand, each gets a sixth of the pot.",
         },
         { t: "p", text: "**Board** {2c} {3d} {8s} {Jh} {Kc}" },
-        { t: "p", text: "**Anna** {As} {4h} {Kd} {Ks} — high: three kings · low: 8-4-3-2-A" },
-        { t: "p", text: "**Boris** {Ad} {4c} {6h} {9s} — high: ace · low: 8-4-3-2-A" },
+        { t: "p", text: "**Anna** {As} {4h} {Kd} {Ks} · high: three kings · low: 8-4-3-2-A" },
+        { t: "p", text: "**Boris** {Ad} {4c} {6h} {9s} · high: ace · low: 8-4-3-2-A" },
         {
           t: "table",
           caption: "A 1,200 pot: who put in how much and got how much",
@@ -401,7 +401,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Counterfeiting.",
-          text: "You hold A♠ 2♥ 9♣ K♦ and the flop is 3♣ 6♦ 7♠, so you have the best low right now, 7-6-3-2-A. The turn brings the 2♦: a deuce on the board counterfeits yours. An opponent with A-4 now has 6-4-3-2-A, and you have nothing to improve with. With a third small card in your hand, say a 4, you would have made the same 6-4-3-2-A. That is why A-2-3 and A-2-4 are stronger than a bare A-2.",
+          text: "You hold A♠ 2♥ 9♣ K♦ and the flop is 3♣ 6♦ 7♠, so you have the best low right now, 7-6-3-2-A. The turn brings the 2♦: a deuce on the board counterfeits your deuce. An opponent with A-4 now has 6-4-3-2-A, and you have nothing to improve with. With a third small card in your hand, say a 4, you would have made the same 6-4-3-2-A. That is why A-2-3 and A-2-4 are stronger than a bare A-2.",
         },
         {
           t: "callout",
@@ -417,11 +417,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**WSOP.** Every summer the schedule includes Omaha hi-lo events in both limit and pot-limit, including two $10,000 championships: the limit one and the pot-limit one (PLO8).",
+          text: "**WSOP.** Every summer the schedule includes Omaha Hi-Lo events in both limit and pot-limit, including two $10,000 championships: the limit one and the pot-limit one (PLO8).",
         },
         {
           t: "p",
-          text: "**Mixed games.** **HORSE** is a mixed game of five poker variants in turn: hold'em, Omaha hi-lo, razz, stud and stud hi-lo; the O in it is limit Omaha hi-lo. It is also part of **8-Game**, a rotation of eight games, and of other mixes where the game changes every few hands.",
+          text: "**Mixed games.** **HORSE** is a mixed game of five poker variants in turn: Hold'em, Omaha Hi-Lo, Razz, Stud and Stud Hi-Lo; the O in it is limit Omaha Hi-Lo. It is also part of **8-Game**, a rotation of eight games, and of other mixes where the game changes every few hands.",
         },
         {
           t: "p",
@@ -429,7 +429,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Similar games: **stud hi-lo** has the same split pot and eight [qualifier](/learn/glossary/qualifier), but each player gets seven cards of their own and there are no community cards; **razz** is played for low only, with no high half.",
+          text: "Similar games: **Stud Hi-Lo** has the same split pot and eight [qualifier](/learn/glossary/qualifier), but each player gets seven cards of their own and there are no community cards; **Razz** is played for low only, with no high half.",
         },
       ],
     },
@@ -469,7 +469,7 @@ const page = {
       a: "If the pot doesn't divide into two equal halves, the odd chip goes to the high hand.",
     },
     {
-      q: "How is Omaha hi-lo different from stud hi-lo?",
+      q: "How is Omaha Hi-Lo different from Stud Hi-Lo?",
       a: "The qualifier and the split are the same, but stud has no community cards and no 2 + 3 rule: everyone builds five cards from their own seven, and any five for both the high and the low.",
     },
   ],

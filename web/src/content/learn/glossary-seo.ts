@@ -10,10 +10,10 @@ export const TERM_SEO: Record<string, { ru?: Meta; en?: Meta }> = {
     ru: {
       title: "Натс (nuts) — что это в покере",
       description:
-        "Натс — лучшая возможная рука на данном столе. Например, на борде с тремя червами натс — обычно флеш с тузом этой масти. Значение и связанные термины.",
+        "Натс — лучшая возможная рука на данном столе. Например, на столе с тремя червами натс — обычно флеш с тузом этой масти. Значение и связанные термины.",
     },
     en: {
-      title: "What are the nuts in poker?",
+      title: "The nuts in poker: what it means",
       description:
         "The nuts is the best possible hand on a given board. On a board with three hearts, it is usually the ace-high flush. Meaning and related terms.",
     },
@@ -34,7 +34,7 @@ export const TERM_SEO: Record<string, { ru?: Meta; en?: Meta }> = {
     ru: {
       title: "Гатшот (gutshot) — что это в покере",
       description:
-        "Гатшот — дро на стрит, которому не хватает карты в середине: всего 4 аута. Шансы собрать стрит, отличие от двустороннего дро и примеры с картами.",
+        "Гатшот — дро на стрит, которому не хватает карты в середине: всего 4 аута. Шансы собрать стрит, отличие от двустороннего стрит-дро и примеры с картами.",
     },
     en: {
       title: "Gutshot in poker: meaning, outs and odds",
@@ -51,7 +51,7 @@ export const TERM_SEO: Record<string, { ru?: Meta; en?: Meta }> = {
     en: {
       title: "What are outs in poker?",
       description:
-        "Outs are the cards that will probably make your hand the winner. A flush draw, for example, has nine outs. With a card example and related terms.",
+        "Outs are the unseen cards that improve your hand to the likely winner. A flush draw, for example, has nine outs. With a card example and related terms.",
     },
   },
   set: {
@@ -135,7 +135,7 @@ export const TERM_SEO: Record<string, { ru?: Meta; en?: Meta }> = {
     en: {
       title: "3-bet in poker: what it means",
       description:
-        "A 3-bet is the second raise in a betting round. Why any re-raise after a raise counts as a 3-bet preflop, and what a 4-bet is.",
+        "A 3-bet is the second raise in a betting round. Why the first re-raise preflop is already a 3-bet, and what a 4-bet is.",
     },
   },
   "check-raise": {
@@ -183,7 +183,7 @@ export const TERM_SEO: Record<string, { ru?: Meta; en?: Meta }> = {
     en: {
       title: "Limp in poker: what limping means",
       description:
-        "A limp is entering the pot preflop by just calling the big blind instead of raising. Why it is seen as a passive play, and what a limp-raise is.",
+        "A limp is entering the pot preflop by just calling the big blind instead of raising. Why it is seen as a passive play. Meaning and related terms.",
     },
   },
   tilt: {
@@ -243,18 +243,18 @@ export const TERM_SEO: Record<string, { ru?: Meta; en?: Meta }> = {
     en: {
       title: "Bad beat in poker: what it means",
       description:
-        "A bad beat is losing with a strong hand when the opponent hits on the last cards against long odds. An example, and how it differs from a cooler.",
+        "A bad beat is losing with a strong hand when the opponent hits on the last cards against long odds. With an example and related terms, like the cooler.",
     },
   },
   // template fixes: thin descriptions, a bad first Russian name
   barrel: {
     ru: {
       description:
-        "Баррель — каждая ставка подряд на следующих улицах: контбет на флопе — первый баррель, ставка на тёрне — второй, на ривере — третий.",
+        "Баррель — каждая очередная ставка на новой улице: контбет на флопе — первый баррель, ставка на тёрне — второй, на ривере — третий.",
     },
     en: {
       description:
-        "A barrel is each bet you keep firing on later streets: the flop c-bet is the first barrel, the turn bet the second and the river bet the third.",
+        "A barrel is each bet you keep firing street after street: the flop c-bet is the first barrel, the turn bet the second and the river bet the third.",
     },
   },
   image: {

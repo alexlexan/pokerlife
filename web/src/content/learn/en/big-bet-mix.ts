@@ -9,7 +9,7 @@ const page = {
   level: "advanced",
   minutes: 12,
   updated: "2026-12-11",
-  prereq: "You need to know hold'em and Omaha",
+  prereq: "You need to know Hold'em and Omaha",
   lead: "Big Bet Mix is a mix of poker games in which none is a limit game. Hold'em, Omaha and draw games rotate, but in each you can bet either your whole [stack](/learn/glossary/stack) (no-limit) or the size of the pot ([pot-limit](/learn/glossary/nl-pl-fl)). It is a mix for those who love big pots and aren't afraid of unfamiliar rules.",
   sections: [
     {
@@ -59,7 +59,7 @@ const page = {
           rows: [
             [
               "**Big O** · pot-limit",
-              "Omaha hi-lo (the pot is split between the high hand and the low hand) with five cards in hand. A hand is exactly two cards from your hand and three from the board. [Rules →](/learn/big-o)",
+              "Omaha Hi-Lo (the pot is split between the high hand and the low hand) with five cards in hand. A hand is exactly two cards from your hand and three from the board. [Rules →](/learn/big-o)",
               "{Ah} {2c} {3d} {Ks} {Qd}",
             ],
             [
@@ -98,7 +98,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "The lineup changes.",
-          text: "At the 2026 WSOP, no-limit [Five Card Draw](/learn/glossary/five-card-draw) was replaced by pot-limit five-card double draw (two draws). Poker Masters' Big Bet Mix has just three games: no-limit hold'em, PLO and no-limit 2-7 single draw. You'll also see pot-limit [Badugi](/learn/badugi) (a draw game for the lowest four-card hand of different suits) and Pineapple, hold'em where you are first dealt three cards and must discard one.",
+          text: "At the 2026 WSOP, no-limit [Five Card Draw](/learn/glossary/five-card-draw) was replaced by pot-limit five-card double draw (two draws). Poker Masters' Big Bet Mix has just three games: no-limit Hold'em, PLO and no-limit 2-7 Single Draw. You'll also see pot-limit [Badugi](/learn/badugi) (a draw game for the lowest four-card hand of different suits) and Pineapple, Hold'em where you are first dealt three cards and must discard one.",
         },
       ],
     },
@@ -131,7 +131,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "In all seven games the forced bets are blinds: a small and a big blind, as in hold'em. Only the cap on a bet and who gets the pot change.",
+          text: "In all seven games the forced bets are blinds: a small and a big blind, as in Hold'em. Only the cap on a bet and who gets the pot change.",
         },
         {
           t: "table",
@@ -232,16 +232,16 @@ const page = {
         {
           t: "grid",
           items: [
-            { value: "2", title: "Hold'em", text: "Two cards means no-limit hold'em. There are no other two-card games in the mix." },
+            { value: "2", title: "Hold'em", text: "Two cards means no-limit Hold'em. There are no other two-card games in the mix." },
             {
               value: "4",
               title: "Omaha",
-              text: "Four cards: PLO or Omaha hi-lo. Check the game marker on the table, the sign that shows which game is on: it tells you whether the pot is split.",
+              text: "Four cards: PLO or Omaha Hi-Lo. Check the game marker on the table, the sign that shows which game is on: it tells you whether the pot is split.",
             },
             {
               value: "5",
               title: "Big O or draw",
-              text: "Five cards: Big O, 2-7 single draw, triple draw or Five Card Draw. If a flop comes down on the table, it is Big O.",
+              text: "Five cards: Big O, 2-7 Single Draw, triple draw or Five Card Draw. If a flop comes down on the table, it is Big O.",
             },
           ],
         },
@@ -249,7 +249,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "The ace changes in value.",
-          text: "In Big O and Omaha hi-lo the ace is good for both the high and the low hand. In 2-7 the ace is always a high card, and the worst one for a low hand. Before every hand, remind yourself what you are playing for.",
+          text: "In Big O and Omaha Hi-Lo the ace is good for both the high and the low hand. In 2-7 the ace is always a high card, and the worst one for a low hand. Before every hand, remind yourself what you are playing for.",
         },
       ],
     },
@@ -284,7 +284,7 @@ const page = {
             {
               value: "6",
               title: "Hi-lo: don't be greedy",
-              text: "In Big O and Omaha hi-lo, winning half of a big pot is often worth less than it looks. Hands that play for both halves are worth more.",
+              text: "In Big O and Omaha Hi-Lo, winning half of a big pot is often worth less than it looks. Hands that play for both halves are worth more.",
             },
           ],
         },
@@ -318,11 +318,11 @@ const page = {
   faq: [
     {
       q: "Which games are in Big Bet Mix?",
-      a: "At the WSOP there are traditionally seven: Big O, no-limit hold'em, no-limit 2-7 single draw, pot-limit Omaha hi-lo, no-limit Five Card Draw, pot-limit Omaha and pot-limit 2-7 triple draw. The set can change from year to year and from venue to venue.",
+      a: "At the WSOP there are traditionally seven: Big O, no-limit Hold'em, no-limit 2-7 Single Draw, pot-limit Omaha Hi-Lo, no-limit Five Card Draw, pot-limit Omaha and pot-limit 2-7 Triple Draw. The set can change from year to year and from venue to venue.",
     },
     {
       q: "How does Big Bet Mix differ from 8-Game?",
-      a: "8-Game has six limit games and two big-bet ones. Big Bet Mix has not a single limit game, and no stud games either (games where some of each player's cards are face up).",
+      a: "8-Game has six limit games and two big-bet ones. Big Bet Mix has no limit games at all, and no stud games either (games where some of each player's cards are face up).",
     },
     {
       q: "How much can you bet in pot-limit?",
@@ -334,7 +334,7 @@ const page = {
     },
     {
       q: "What should I learn first?",
-      a: "If you play hold'em and PLO, start with 2-7: both versions, single and triple draw, share the same hand rankings. Then Omaha hi-lo and Big O: they are built on one rule, \"two cards from your hand, three from the board\".",
+      a: "If you play Hold'em and PLO, start with 2-7: both versions, single and triple draw, share the same hand rankings. Then Omaha Hi-Lo and Big O: they are built on one rule, \"two cards from your hand, three from the board\".",
     },
     {
       q: "Where can I play Big Bet Mix?",
@@ -343,7 +343,7 @@ const page = {
   ],
   related: ["8-game", "dealers-choice", "big-o", "2-7-single-draw"],
   tile: {
-    text: "A mix without a single limit game: hold'em, Omaha and draw games in rotation, and a bet is your whole stack or the size of the pot.",
+    text: "A mix without a single limit game: Hold'em, Omaha and draw games in rotation, and a bet is your whole stack or the size of the pot.",
     tone: "brown",
     cards: ["Ah", "Kh"],
     abbr: "BB",

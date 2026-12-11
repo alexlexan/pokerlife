@@ -6,10 +6,10 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
   {
     slug: "ace-to-five",
     en: "Ace-to-five",
-    ru: "от туза до пятёрки, A-5",
+    ru: "A-5, от туза до пятёрки",
     cat: "games",
     def: {
-      ru: "Шкала младших рук, где туз — самая младшая карта, а стриты и флеши не считаются. Лучшая рука — A-2-3-4-5, колесо. По этой шкале играют разз и младшую половину в играх хай-лоу.",
+      ru: "Шкала младших рук, где туз — самая младшая карта, а стриты и флеши не считаются. Лучшая рука — A-2-3-4-5, колесо. По этой шкале считают руки в раззе и младшую половину банка в играх хай-лоу.",
       en: "The low-hand scale where the ace is the lowest card and straights and flushes don't count. The best hand is A-2-3-4-5, the wheel. Razz and the low half of hi-lo games use it.",
     },
     also: ["A-5", "California lowball"],
@@ -232,7 +232,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "бланк, брик, пустая карта",
     cat: "hands",
     def: {
-      ru: "Карта на тёрне или ривере, которая ничего не меняет: не закрывает дро, не спаривает борд и не помогает ни одной руке. Если вы ждали аут, а пришёл бланк, говорят «брик».",
+      ru: "Карта на тёрне или ривере, которая ничего не меняет: не закрывает дро, не даёт пары на столе и не помогает ни одной руке. Если вы ждали аут, а пришёл бланк, говорят «брик».",
       en: "A turn or river card that changes nothing: it completes no draw, doesn't pair the board and helps no one. When you were waiting for an out and a blank comes, players say you bricked.",
     },
     also: ["Brick"],
@@ -342,7 +342,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "бомб-пот",
     cat: "table",
     def: {
-      ru: "Раздача, в которой все за столом заранее кладут в банк одинаковую сумму и сразу открывают флоп — торговли на префлопе нет. Часто её играют с двумя бордами.",
+      ru: "Раздача, в которой все за столом заранее кладут в банк одинаковую сумму и сразу открывают флоп — ставок на префлопе нет. Часто её играют с двумя досками общих карт.",
       en: "A hand in which everyone at the table puts the same amount into the pot in advance and the flop comes straight away, with no preflop betting. It is often played with two boards.",
     },
     see: ["ante", "straddle"],
@@ -354,7 +354,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "нижняя пара",
     cat: "hands",
     def: {
-      ru: "Пара с самой младшей картой борда. Обычно слабая рука: её бьёт почти любая другая пара.",
+      ru: "Пара с самой младшей картой стола. Обычно слабая рука: её бьёт почти любая другая пара.",
       en: "A pair with the lowest card on the board. Usually a weak hand: almost any other pair beats it.",
     },
     see: ["middle-pair", "top-pair"],
@@ -378,7 +378,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "table",
     def: {
       ru: "Обязательная ставка в стаде вместо блайндов. Её делает игрок с самой младшей открытой картой на третьей улице. Ставка меньше полной: он сам или следующий игрок может повысить её до полной — это комплит. В раззе — наоборот: бринг-ин платит игрок с самой старшей открытой картой.",
-      en: "The forced bet in stud instead of blinds. The player with the lowest upcard on third street makes it. It is smaller than a full bet: that player or the next one can raise it to a full bet, which is the complete. In razz it is the other way round: the highest upcard pays the bring-in.",
+      en: "The forced bet in stud instead of blinds. The player with the lowest upcard on third street makes it. It is smaller than a full bet: that player or the next one can raise it to a full bet, which is the complete. In Razz it is the other way round: the highest upcard pays the bring-in.",
     },
     also: ["Bring it in"],
     see: ["complete", "ante"],
@@ -420,8 +420,8 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "сжигаемая карта",
     cat: "table",
     def: {
-      ru: "Карта, которую дилер в закрытую убирает перед флопом, тёрном и ривером. Так никто не узнает следующую карту, даже если верхнюю случайно засветили.",
-      en: "The card the dealer removes face down before the flop, turn and river. That way nobody learns the next card, even if the top one was flashed by accident.",
+      ru: "Карта, которую дилер в закрытую убирает перед флопом, тёрном и ривером, а в дро-играх — перед каждым обменом. Так никто не узнает следующую карту, даже если верхнюю случайно засветили.",
+      en: "The card the dealer removes face down before the flop, turn and river, or before each draw in draw games. That way nobody learns the next card, even if the top one was flashed by accident.",
     },
     also: ["Burn"],
     see: ["flop", "misdeal"],
@@ -502,7 +502,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
   {
     slug: "cards-speak",
     en: "Cards speak",
-    ru: "карты говорят сами",
+    ru: "карты говорят сами за себя",
     cat: "table",
     def: {
       ru: "Правило вскрытия: руку оценивают по открытым картам, а не по тому, что объявил игрок. Даже если вы назвали руку неправильно, дилер присудит банк по реальной силе карт.",
@@ -698,7 +698,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "каунтерфит, обесценивание",
     cat: "hands",
     def: {
-      ru: "Карта, которая обесценивает вашу руку, хотя ничего не даёт сопернику напрямую. Например, борд спаривается выше вашей младшей пары: две пары становятся «парой стола плюс ваша пара», и теперь решает кикер. В лоу-играх бывает так же: в Омахе хай-лоу двойка на борде при ваших A-2 может лишить вас лучшего лоу — теперь его собирает и соперник с A-3.",
+      ru: "Карта, которая обесценивает вашу руку, хотя ничего не даёт сопернику напрямую. Например, на столе приходит пара выше вашей младшей пары: две пары становятся «парой стола плюс ваша пара», и теперь решает кикер. В лоу-играх бывает так же: в Омахе хай-лоу двойка на столе при ваших A-2 может лишить вас лучшего лоу — теперь его собирает и соперник с A-3.",
       en: "A card that devalues your hand even though it gives the opponent nothing directly. For example, the board pairs above your lower pair: your two pair becomes the board's pair plus your pair, and now the kicker decides. Low games have the same thing: in Omaha Hi-Lo a deuce on the board with your A-2 can take away your best low, because an opponent with A-3 now makes it too.",
     },
     see: ["two-pair", "kicker"],
@@ -729,7 +729,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "мёртвая рука, фол",
     cat: "table",
     def: {
-      ru: "Рука, которая больше не может выиграть банк по правилам: например, у неё не то число карт, она коснулась сброса, или ряды в OFC стоят не по силе. В OFC и тайваньском покере такую руку называют фолом.",
+      ru: "Рука, которая больше не может выиграть банк по правилам: например, у неё неверное число карт, её карты смешались со сбросом, или ряды в OFC стоят не по силе. В OFC и тайваньском покере такую руку называют фолом.",
       en: "A hand that can no longer win the pot under the rules: it has the wrong number of cards, it has touched the muck, or, in OFC, its rows are set in the wrong order. In OFC and Taiwanese poker this is called fouling.",
     },
     also: ["Foul", "Fouled hand"],
@@ -831,7 +831,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "table",
     def: {
       ru: "В стаде — первая открытая карта игрока, которую видят все за столом. В холдеме так иногда называют первую открытую карту флопа.",
-      en: "In stud, a player's first upcard, visible to everyone at the table. In hold'em the term is sometimes used for the first exposed card of the flop.",
+      en: "In stud, a player's first upcard, visible to everyone at the table. In Hold'em the term is sometimes used for the first exposed card of the flop.",
     },
     see: ["stud", "bring-in"],
     rules: ["seven-card-stud", "razz", "stud-hi-lo"],
@@ -842,7 +842,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "двойной гатшот",
     cat: "hands",
     def: {
-      ru: "Два внутренних стрит-дро сразу: подходит карта одного из двух достоинств. Это 8 аутов — как у двустороннего дро, хотя на вид рука скромнее.",
+      ru: "Два внутренних стрит-дро сразу: подходит карта одного из двух достоинств. Это 8 аутов — как у двустороннего стрит-дро, хотя на вид рука скромнее.",
       en: "Two inside straight draws at once: a card of either of two ranks completes it. That is 8 outs, the same as an open-ended draw, though the hand looks modest.",
     },
     also: ["Double gutshot"],
@@ -908,7 +908,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "дро-покер, игры с обменом",
     cat: "games",
     def: {
-      ru: "Игры без общих карт: у каждого своя закрытая рука, и между кругами ставок можно сбросить ненужные карты и получить взамен новые. Самая известная — Five-card Draw, а также 2-7 Triple Draw и бадуги.",
+      ru: "Игры без общих карт: у каждого своя закрытая рука, и между кругами ставок можно сбросить ненужные карты и получить взамен новые. Самая известная — пятикарточный дро, а также 2-7 тройной дро и бадуги.",
       en: "Games with no community cards: everyone has their own hidden hand, and between betting rounds you can discard unwanted cards and draw new ones. The best known is Five Card Draw, plus 2-7 Triple Draw and Badugi.",
     },
     see: ["five-card-draw", "stand-pat", "badugi"],
@@ -1011,10 +1011,10 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
   {
     slug: "family-pot",
     en: "Family pot",
-    ru: "семейный банк",
+    ru: "банк, где играют все",
     cat: "table",
     def: {
-      ru: "Банк, в который до флопа вошли все игроки за столом или почти все. Чем больше игроков, тем сильнее рука нужна, чтобы выиграть.",
+      ru: "Устоявшегося русского названия нет, говорят по-английски — family pot. Так называют банк, в который до флопа вошли все игроки за столом или почти все. Чем больше игроков, тем более сильная рука нужна, чтобы выиграть.",
       en: "A pot that everyone at the table, or nearly everyone, has entered before the flop. The more players there are, the stronger the hand you need to win.",
     },
     see: ["limp", "bomb-pot"],
@@ -1026,7 +1026,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "быстрый розыгрыш",
     cat: "actions",
     def: {
-      ru: "Разыгрывать сильную руку активно: ставить и повышать сразу, чтобы собрать банк побольше и не дать дро бесплатных карт. Противоположность слоуплея.",
+      ru: "Разыгрывать сильную руку активно: ставить и повышать сразу, чтобы собрать банк побольше и не давать соперникам с дро бесплатных карт. Противоположность слоуплея.",
       en: "Playing a strong hand aggressively, betting and raising right away to build the pot and deny drawing hands a free card. The opposite of slowplaying.",
     },
     see: ["slowplay", "value-bet"],
@@ -1072,7 +1072,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "games",
     def: {
       ru: "Самая известная игра с обменом: у каждого пять закрытых карт, после круга ставок их можно один раз поменять, затем ещё круг ставок и вскрытие. Комбинации обычные, как в холдеме.",
-      en: "The best-known draw game: everyone gets five hidden cards, after a betting round, players can discard and draw once, followed by another betting round and the showdown. Hand rankings are the usual ones, as in hold'em.",
+      en: "The best-known draw game: everyone gets five hidden cards; after a betting round, players can discard and draw once, then comes a second betting round and the showdown. Hand rankings are the usual ones, as in Hold'em.",
     },
     see: ["draw-poker", "stand-pat"],
     rules: ["big-bet-mix", "dealers-choice"],
@@ -1184,7 +1184,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "обязательная ставка",
     cat: "table",
     def: {
-      ru: "Ставка, которую делают по правилам, ещё до того как игрок решит, играть ли руку: блайнды, анте и бринг-ин. Без них не было бы за что бороться, и все ждали бы только сильных карт.",
+      ru: "Ставка, которую делают по правилам, ещё до того как игрок решит, играть ли руку: блайнды, анте и бринг-ин. Без них в банке не за что было бы бороться, и все ждали бы только сильных карт.",
       en: "A bet the rules require before a player decides whether to play the hand: blinds, antes and the bring-in. Without them there would be nothing in the pot and everyone would wait for premium hands.",
     },
     see: ["blinds", "ante", "bring-in"],
@@ -1378,7 +1378,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
         {
           id: "vs-open-ended",
           title: "Чем отличается от двустороннего стрит-дро",
-          toc: "Против двустороннего дро",
+          toc: "Против двустороннего стрит-дро",
           blocks: [
             {
               t: "p",
@@ -1394,7 +1394,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
             },
             {
               t: "p",
-              text: "В Омахе гатшот считают так же, только стрит собирается ровно из двух карт руки и трёх карт борда. У вас {Qs} {Jh} {6d} {2c}, на флопе {Kd} {9c} {3s}: стрит K-Q-J-10-9 закроет только десятка — те же 4 аута.",
+              text: "В Омахе гатшот считают так же, только стрит собирается ровно из двух карт руки и трёх карт стола. У вас {Qs} {Jh} {6d} {2c}, на флопе {Kd} {9c} {3s}: стрит K-Q-J-10-9 закроет только десятка — те же 4 аута.",
             },
             {
               t: "p",
@@ -1506,7 +1506,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
           },
           {
             q: "Что такое двойной гатшот?",
-            a: "Double belly buster — рука с двумя «дырами» сразу: стрит закрывают два достоинства, поэтому аутов восемь, как у двустороннего дро. Например, {9s}{7s} на {Jd}{8c}{5h}: подходит десятка (7-8-9-10-J) и шестёрка (5-6-7-8-9).",
+            a: "Double belly buster — рука с двумя «дырами» сразу: стрит закрывают два достоинства, поэтому аутов восемь, как у двустороннего стрит-дро. Например, {9s}{7s} на {Jd}{8c}{5h}: подходит десятка (7-8-9-10-J) и шестёрка (5-6-7-8-9).",
           },
           {
             q: "Стоит ли догонять гатшот?",
@@ -1535,7 +1535,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
             a: "Usually only when it's cheap. Direct pot odds are almost never enough: even calling a half-pot bet needs 25% equity, and a gutshot has 8.5% on the next card. A call is justified by implied odds (deep stacks and a chance to win big if the straight comes) or by extra outs such as [overcards](/learn/glossary/overcard) and a [backdoor flush](/learn/glossary/backdoor-draw).",
           },
           {
-            q: "How is a gutshot in Omaha different from hold'em?",
+            q: "How is a gutshot in Omaha different from Hold'em?",
             a: "With four cards in your hand there are more combinations: a gutshot often comes together with another straight draw, and together they make a wrap with up to 20 outs. A bare gutshot is worth even less in Omaha, because opponents more often make a higher straight than yours.",
           },
           {
@@ -1550,7 +1550,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
           slug: "texas-holdem",
           title: { ru: "Правила холдема", en: "Hold'em rules" },
           text: {
-            ru: "Как идут улицы торговли и почему флоп, тёрн и ривер решают судьбу дро.",
+            ru: "Как идут улицы и круги ставок и почему флоп, тёрн и ривер решают судьбу дро.",
             en: "How the betting streets go, and why the flop, turn and river decide the fate of a draw.",
           },
         },
@@ -1685,11 +1685,11 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
   {
     slug: "horse",
     en: "HORSE",
-    ru: "хорс",
+    ru: "HORSE, хорс",
     cat: "games",
     def: {
       ru: "Микс из пяти игр, которые сменяют друг друга по кругу: холдем, Омаха хай-лоу, разз, стад и стад хай-лоу. Название сложено из первых букв игр.",
-      en: "A mix of five games played in rotation: hold'em, Omaha Hi-Lo, razz, stud and stud hi-lo. The name is made of the games' first letters.",
+      en: "A mix of five games played in rotation: Hold'em, Omaha Hi-Lo, Razz, Stud and Stud Hi-Lo. The name is made of the games' first letters.",
     },
     see: ["8-game", "mixed-games"],
     rules: ["horse"],
@@ -1782,7 +1782,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "кикер",
     cat: "hands",
     def: {
-      ru: "Карта, которая не входит в комбинацию, но решает спор при равных комбинациях — если она играет: в руку идут пять лучших карт, и борд может перебить ваш кикер, тогда банк делят. Кикеров бывает несколько: при одной паре или старшей карте их сравнивают по очереди.",
+      ru: "Карта, которая не входит в комбинацию, но решает спор при равных комбинациях — если она играет: в руку идут пять лучших карт, и карты стола могут перебить ваш кикер, тогда банк делят. Кикеров бывает несколько: при одной паре или старшей карте их сравнивают по очереди.",
       en: "A card that is not part of your made hand but breaks ties between otherwise equal hands, if it plays: only the best five cards count, and the board can outrank your kicker, in which case the pot is split. There can be several kickers: with one pair or high card they are compared one by one.",
     },
     see: ["trips", "high-card", "split-pot"],

@@ -59,7 +59,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The hands are the usual ones, as in hold'em: from high card up to a [royal flush](/learn/glossary/royal-flush). The ace plays high, or low in the A-2-3-4-5 [straight](/learn/glossary/straight).",
+          text: "The hands are the usual ones, as in Hold'em: from high card up to a [royal flush](/learn/glossary/royal-flush). The ace plays high, or low in the A-2-3-4-5 [straight](/learn/glossary/straight).",
         },
       ],
     },
@@ -386,7 +386,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Count your outs**, the cards that complete the hand you need. All placed cards are open. Say you are playing heads-up, rounds 1–2 are behind you and three rounds of 3 cards remain; you have four hearts on the bottom and your opponent has five hearts already laid out. That leaves four live hearts. In the last three rounds you will see nine cards, and the chance of hitting a heart is about 70%, not 94% as it would be if all nine remaining cards could be hearts. Remember your own discards too: those cards won't come again either.",
+          text: "**Count your outs**, the cards that complete the hand you need. All placed cards are open. Say you are playing heads-up, rounds 1–2 are behind you and three rounds of 3 cards remain; you have four hearts on the bottom and your opponent has five hearts already laid out. That leaves four live hearts. In the last three rounds you will see nine cards, and the chance of hitting a heart is about 70%, not the 94% you'd have if all nine missing hearts were still live. Remember your own discards too: those cards won't come again either. And in Pineapple the discards are hidden: a card you're counting on may already be in your opponent's discard, and the card you throw away may be one they needed.",
         },
         {
           t: "p",
@@ -449,10 +449,10 @@ const page = {
     },
     {
       q: "Why is it called Pineapple?",
-      a: "The name comes from Pineapple hold'em, where a player also gets an extra card and discards one.",
+      a: "The name comes from Pineapple Hold'em, where a player also gets an extra card and discards one.",
     },
     {
-      q: "Do I need to know hold'em to play?",
+      q: "Do I need to know Hold'em to play?",
       a: "Knowing the hand rankings is enough. There are no bets, blinds or bluffs here, only setting the cards and counting.",
     },
   ],

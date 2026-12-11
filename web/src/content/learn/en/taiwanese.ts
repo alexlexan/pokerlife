@@ -8,8 +8,8 @@ const page = {
   level: "intermediate",
   minutes: 10,
   updated: "2026-12-11",
-  prereq: "You need to know hold'em and Omaha",
-  lead: "Taiwanese poker grew out of [open-face Chinese poker (OFC)](/learn/ofc): there are no betting rounds here either, and players arrange their cards in rows and then count points. The difference is that you get only seven cards, and a shared [board](/learn/glossary/board) sits on the table, as in hold'em. Each row is a separate game: the top row of one card and the middle row of two play like hold'em, and the bottom row of four plays by Omaha rules.",
+  prereq: "You need to know Hold'em and Omaha",
+  lead: "Taiwanese poker grew out of [open-face Chinese poker (OFC)](/learn/ofc): there are no betting rounds here either, and players arrange their cards in rows and then count points. The difference is that you get only seven cards, and a shared [board](/learn/glossary/board) sits on the table, as in Hold'em. Each row is a separate game: the top row of one card and the middle row of two play like Hold'em, and the bottom row of four plays by Omaha rules.",
   sections: [
     {
       id: "quick",
@@ -53,12 +53,12 @@ const page = {
           items: [
             {
               title: "Top · 1 card",
-              text: "**One-card hold'em.** The weakest hand. The best five cards from your one card and the five board cards.",
+              text: "**One-card Hold'em.** The weakest hand. The best five cards from your one card and the five board cards.",
               cards: ["Ac"],
             },
             {
               title: "Middle · 2 cards",
-              text: "**Regular hold'em.** The best five from your two cards and the five board cards, as in [hold'em](/learn/texas-holdem). It must be stronger than the top.",
+              text: "**Regular Hold'em.** The best five from your two cards and the five board cards, as in [Hold'em](/learn/texas-holdem). It must be stronger than the top.",
               cards: ["9s", "9d"],
             },
             {
@@ -113,7 +113,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The catch is that the board is revealed after you set. A strong card on top can end up outranking the middle if the board plays for it instead of for your two cards.",
+          text: "The catch is that the board is revealed after you set. A single high card on top can end up outranking the middle when the board pairs it or improves it more than it improves your two middle cards.",
         },
         {
           t: "cards",
@@ -229,7 +229,7 @@ const page = {
             ["Top", "Ace high", "Pair of jacks", "Boris +1"],
             ["Middle", "Three nines", "Pair of kings", "Anna +2, bonus for three of a kind +1"],
             ["Bottom", "Three kings", "King-high straight", "Boris +3, no bonus for a straight at the bottom"],
-            ["Points", "3", "4", "No scoop: the hands were split"],
+            ["Points", "3", "4", "No scoop: each player won some rows"],
             ["Total", "−1", "+1", "Anna pays Boris 1 point"],
           ],
         },
@@ -287,7 +287,7 @@ const page = {
     },
     {
       q: "How does the one-card top hand play?",
-      a: "Like one-card hold'em: the best five are taken from your card and the five board cards. Your card can pair with the board: an ace on top and an ace on the table is already a pair of aces.",
+      a: "Like one-card Hold'em: the best five are taken from your card and the five board cards. Your card can pair with the board: an ace on top and an ace on the table is already a pair of aces.",
     },
     {
       q: "Do I have to use exactly two cards from my hand at the bottom?",
