@@ -4,6 +4,19 @@ import type { GlossaryTerm } from "./types";
 
 export const GLOSSARY_A_K: GlossaryTerm[] = [
   {
+    slug: "ace-to-five",
+    en: "Ace-to-five",
+    ru: "от туза до пятёрки, A-5",
+    cat: "games",
+    def: {
+      ru: "Шкала младших рук, где туз — самая младшая карта, а стриты и флеши не считаются. Лучшая рука — A-2-3-4-5, колесо. По этой шкале играют разз и младшую половину в играх хай-лоу.",
+      en: "The low-hand scale where the ace is the lowest card and straights and flushes don't count. The best hand is A-2-3-4-5, the wheel. Razz and the low half of hi-lo games use it.",
+    },
+    also: ["A-5", "California lowball"],
+    see: ["deuce-to-seven", "lowball", "wheel"],
+    rules: ["razz", "omaha-hi-lo", "stud-hi-lo"],
+  },
+  {
     slug: "add-on",
     en: "Add-on",
     ru: "аддон",
@@ -123,6 +136,18 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     see: ["draw", "lowball"],
   },
   {
+    slug: "balanced",
+    en: "Balanced",
+    ru: "сбалансированная игра",
+    cat: "slang",
+    def: {
+      ru: "Стратегия, при которой одно и то же действие вы делаете и с сильными руками, и с блефами в правильной пропорции. Так соперник не может понять вашу руку по ставке. Противоположность — предсказуемая, несбалансированная игра.",
+      en: "A strategy where you take the same action with both strong hands and bluffs in the right proportion, so an opponent can't read your hand from your bet. The opposite is a predictable, unbalanced strategy.",
+    },
+    also: ["Balancing", "Balanced range"],
+    see: ["polarized", "range", "gto"],
+  },
+  {
     slug: "bankroll",
     en: "Bankroll",
     ru: "банкролл",
@@ -154,6 +179,32 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "The first wager in a betting round, when nobody has bet before you.",
     },
     see: ["c-bet", "donk-bet"],
+  },
+  {
+    slug: "bet-sizing",
+    en: "Bet sizing",
+    ru: "сайзинг, размер ставки",
+    cat: "actions",
+    def: {
+      ru: "Выбор размера ставки относительно банка: треть, половина, весь банк или овербет. От сайзинга зависит, какие руки соперника заплатят, а какие сбросят.",
+      en: "Choosing how much to bet relative to the pot: a third, half, pot or an overbet. The size decides which of your opponent's hands will call and which will fold.",
+    },
+    also: ["Sizing"],
+    see: ["bet", "overbet", "value-bet"],
+    rules: ["texas-holdem"],
+  },
+  {
+    slug: "big-blind-ante",
+    en: "Big blind ante",
+    ru: "анте большого блайнда, BBA",
+    cat: "tournaments",
+    def: {
+      ru: "Турнирный формат анте: вместо того чтобы анте ставил каждый, игрок на большом блайнде платит его за весь стол. Раздача идёт быстрее, а споров о забытом анте нет.",
+      en: "The tournament ante format in which the player in the big blind pays the ante for the whole table instead of everyone posting their own. Hands move faster and nobody argues about a missing ante.",
+    },
+    also: ["BBA"],
+    see: ["ante", "blinds"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "big-slick",
@@ -253,6 +304,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Открытые карты в центре стола, которые может использовать каждый игрок. В холдеме и омахе их пять: три на флопе, по одной на тёрне и ривере.",
       en: "The face-up cards in the middle of the table that every player can use. Hold'em and Omaha have five: three on the flop, one each on the turn and river.",
     },
+    also: ["Community cards"],
     see: ["hole-cards", "board-texture"],
   },
   {
@@ -310,6 +362,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Обязательная ставка в стаде вместо блайндов. Её делает игрок с самой младшей открытой картой на третьей улице. Ставка меньше полной: он сам или следующий игрок может повысить её до полной — это комплит. В раззе — наоборот: бринг-ин платит игрок с самой старшей открытой картой.",
       en: "The forced bet in stud instead of blinds. The player with the lowest upcard on third street makes it. It is smaller than a full bet: that player or the next one can raise it to a full bet, which is the complete. In razz it is the other way round: the highest upcard pays the bring-in.",
     },
+    also: ["Bring it in"],
     see: ["complete", "ante"],
   },
   {
@@ -406,7 +459,34 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Игрок, который почти всегда уравнивает и редко сбрасывает. Блефовать против него бесполезно, зато сильные руки стоит разыгрывать ставками — он заплатит.",
       en: "A player who calls almost every time and rarely folds. Bluffing them is pointless, but strong hands should be played with bets: they will pay.",
     },
+    also: ["Pay station"],
     see: ["fish", "aggressive-passive"],
+  },
+  {
+    slug: "cap",
+    en: "Cap",
+    ru: "кэп, предел рейзов",
+    cat: "actions",
+    def: {
+      ru: "Предел числа повышений за круг в лимитных играх: обычно ставка и три рейза. Последний разрешённый рейз «кэпит» банк — дальше можно только уравнять. Один на один в кэш-играх предела часто нет.",
+      en: "The limit on the number of raises per betting round in limit games, usually a bet and three raises. The last allowed raise caps the betting, and after that players can only call. Heads-up in cash games there is often no cap.",
+    },
+    also: ["Capped"],
+    see: ["raise", "nl-pl-fl"],
+    rules: ["seven-card-stud", "horse"],
+  },
+  {
+    slug: "cards-speak",
+    en: "Cards speak",
+    ru: "карты говорят сами",
+    cat: "table",
+    def: {
+      ru: "Правило вскрытия: руку оценивают по открытым картам, а не по тому, что объявил игрок. Даже если вы назвали руку неправильно, дилер присудит банк по реальной силе карт.",
+      en: "The showdown rule that a hand is judged by the cards on the table, not by what the player announces. Even if you call your hand wrong, the dealer awards the pot on what the cards actually make.",
+    },
+    also: ["Cards read"],
+    see: ["showdown", "muck"],
+    rules: ["texas-holdem", "omaha-hi-lo"],
   },
   {
     slug: "cash-game",
@@ -609,6 +689,19 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     see: ["hijack", "steal", "late-position"],
   },
   {
+    slug: "dead-hand",
+    en: "Dead hand",
+    ru: "мёртвая рука, фол",
+    cat: "table",
+    def: {
+      ru: "Рука, которая больше не может выиграть банк по правилам: например, у неё не то число карт, она коснулась сброса, или ряды в OFC стоят не по силе. В OFC и тайваньском покере такую руку называют фолом.",
+      en: "A hand that can no longer win the pot under the rules: it has the wrong number of cards, it touched the muck, or, in OFC, its rows are set in the wrong order. In OFC and Taiwanese poker this is called fouling.",
+    },
+    also: ["Foul", "Fouled hand"],
+    see: ["live-hand", "misdeal"],
+    rules: ["ofc", "2-7-ofc", "taiwanese"],
+  },
+  {
     slug: "dead-money",
     en: "Dead money",
     ru: "мёртвые деньги",
@@ -640,6 +733,19 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A tournament with a big starting stack relative to the blinds, for example 300 big blinds instead of the usual 100. Play lasts longer, mistakes cost less and skill matters more than luck.",
     },
     see: ["turbo", "effective-stack"],
+  },
+  {
+    slug: "deuce-to-seven",
+    en: "Deuce-to-seven",
+    ru: "от двойки до семёрки, 2-7",
+    cat: "games",
+    def: {
+      ru: "Шкала младших рук, где туз всегда старший, а стриты и флеши считаются и портят руку. Лучшая рука — 7-5-4-3-2 разных мастей, «номер один». По ней играют 2-7 тройной дро и 2-7 сингл-дро.",
+      en: "The low-hand scale where the ace is always high and straights and flushes count against you. The best hand is 7-5-4-3-2 of mixed suits, the number one. 2-7 Triple Draw and 2-7 Single Draw use it.",
+    },
+    also: ["2-7 lowball", "Kansas City lowball"],
+    see: ["ace-to-five", "lowball", "2-7-triple-draw"],
+    rules: ["2-7-triple-draw", "2-7-single-draw"],
   },
   {
     slug: "dominated-hand",
@@ -846,6 +952,39 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     see: ["gto", "calling-station"],
   },
   {
+    slug: "exposed-card",
+    en: "Exposed card",
+    ru: "открытая карта при сдаче",
+    cat: "table",
+    def: {
+      ru: "Карта, которую дилер по ошибке открыл при раздаче. Обычно её показывают всем и заменяют следующей картой из колоды; если открыто больше одной карты, раздачу переигрывают.",
+      en: "A card the dealer turns face up by mistake during the deal. Usually it is shown to everyone and replaced with the next card from the deck; if more than one card is exposed, the hand is redealt.",
+    },
+    see: ["misdeal", "burn-card"],
+  },
+  {
+    slug: "family-pot",
+    en: "Family pot",
+    ru: "семейный банк",
+    cat: "table",
+    def: {
+      ru: "Банк, в который до флопа вошли все игроки за столом или почти все. Чем больше игроков, тем сильнее рука нужна, чтобы выиграть.",
+      en: "A pot that everyone at the table, or nearly everyone, has entered before the flop. The more players there are, the stronger the hand you need to win.",
+    },
+    see: ["limp", "bomb-pot"],
+  },
+  {
+    slug: "fast-play",
+    en: "Fast play",
+    ru: "быстрый розыгрыш",
+    cat: "actions",
+    def: {
+      ru: "Разыгрывать сильную руку активно: ставить и повышать сразу, чтобы собрать банк побольше и не дать дро бесплатных карт. Противоположность слоуплея.",
+      en: "Playing a strong hand aggressively, betting and raising right away to build the pot and deny draws a free card. The opposite of slowplaying.",
+    },
+    see: ["slowplay", "value-bet"],
+  },
+  {
     slug: "final-day",
     en: "Final day",
     ru: "финальный день",
@@ -986,6 +1125,18 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     see: ["semi-bluff", "equity"],
   },
   {
+    slug: "forced-bet",
+    en: "Forced bet",
+    ru: "обязательная ставка",
+    cat: "table",
+    def: {
+      ru: "Ставка, которую делают по правилам, ещё до того как игрок решит, играть ли руку: блайнды, анте и бринг-ин. Без них не было бы за что бороться, и все ждали бы только сильных карт.",
+      en: "A bet the rules require before a player decides whether to play the hand: blinds, antes and the bring-in. Without them there would be nothing in the pot and everyone would wait for premium cards.",
+    },
+    see: ["blinds", "ante", "bring-in"],
+    rules: ["learn", "texas-holdem", "seven-card-stud"],
+  },
+  {
     slug: "free-card",
     en: "Free card",
     ru: "бесплатная карта",
@@ -1038,7 +1189,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Тройка плюс пара, например три дамы и две пятёрки. Два фулл-хауса сравнивают сначала по тройке, затем по паре.",
       en: "Three of a kind plus a pair, for example three queens and two fives. Two full houses are compared by the three of a kind first, then by the pair.",
     },
-    also: ["Boat"],
+    also: ["Boat", "Full boat"],
     see: ["set", "quads"],
   },
   {
@@ -1575,5 +1726,18 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       },
     },
     hot: true,
+  },
+  {
+    slug: "kill-pot",
+    en: "Kill pot",
+    ru: "килл-пот",
+    cat: "table",
+    def: {
+      ru: "Правило лимитных кэш-игр: игрок, который выиграл два банка подряд (или крупный банк), в следующей раздаче ставит «килл» — блайнд в полтора или два больших, и ставки этой раздачи растут в той же пропорции.",
+      en: "A limit cash-game rule: a player who wins two pots in a row (or one big pot) posts a kill blind in the next hand, one and a half or two times the big blind, and the betting limits for that hand go up by the same amount.",
+    },
+    also: ["Kill", "Kill button", "Kill blind", "Half kill"],
+    see: ["blinds", "nl-pl-fl"],
+    rules: ["omaha-hi-lo"],
   },
 ];

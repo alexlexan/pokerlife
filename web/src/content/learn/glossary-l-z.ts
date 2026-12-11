@@ -150,6 +150,30 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     see: ["button"],
   },
   {
+    slug: "missed-blind",
+    en: "Missed blind",
+    ru: "пропущенный блайнд",
+    cat: "table",
+    def: {
+      ru: "Блайнд, который игрок пропустил, пока отходил от стола. В кэш-игре, чтобы вернуться в раздачу, его доплачивают: большой — как живую ставку, малой — как мёртвую, она уходит в банк.",
+      en: "A blind a player skipped while away from the table. In a cash game it has to be made up to get back in: the big blind as a live bet, the small blind as dead money that goes into the pot.",
+    },
+    also: ["Post", "Dead blind"],
+    see: ["blinds", "live-blind"],
+  },
+  {
+    slug: "mississippi-straddle",
+    en: "Mississippi straddle",
+    ru: "миссисипи-стрэддл",
+    cat: "actions",
+    def: {
+      ru: "Стрэддл, который можно поставить не только с места UTG, а с любой позиции, чаще всего с баттона. Игрок на стрэддле говорит на префлопе последним, а торговля начинается слева от него.",
+      en: "A straddle that can be posted from any seat, not just under the gun, most often from the button. The straddler acts last preflop, and the action starts with the player to their left.",
+    },
+    also: ["Button straddle"],
+    see: ["straddle", "utg"],
+  },
+  {
     slug: "mixed-games",
     en: "Mixed games",
     ru: "миксы, смешанные игры",
@@ -180,6 +204,17 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Сбросить карты в закрытую, никому не показывая, — при фолде или на вскрытии, если ваша рука проиграла. Так же называют стопку сброшенных карт у дилера.", en: "To discard your cards face down without showing them, either when folding or at showdown if your hand lost. It also means the dealer's pile of discarded cards." },
     see: ["fold", "showdown"],
+  },
+  {
+    slug: "must-move",
+    en: "Must-move",
+    ru: "маст-мув, стол на перевод",
+    cat: "table",
+    def: {
+      ru: "Запасной стол для очереди в кэш-игре: если основной стол заполнен, вы садитесь за must-move и пересаживаетесь на основной, как только там освободится место.",
+      en: "A backup cash-game table for the waiting list: when the main game is full you play at the must-move table and move to the main game as soon as a seat opens.",
+    },
+    see: ["cash-game"],
   },
   {
     slug: "nit",
@@ -282,6 +317,19 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     example: { cards: ["9h", "8c", "7s", "6d", "2c"], caption: { ru: "Нужна десятка или пятёрка: {9h}{8c} на {7s}{6d}{2c}", en: "You need a ten or a five: {9h}{8c} on {7s}{6d}{2c}" } },
   },
   {
+    slug: "open-pair",
+    en: "Open pair",
+    ru: "открытая пара",
+    cat: "hands",
+    def: {
+      ru: "В стаде — пара среди открытых карт. В семикарточном стаде открытая пара на четвёртой улице разрешает сразу ставить большую ставку; в раззе и стаде хай-лоу обычно нет.",
+      en: "In stud, a pair among your upcards. In Seven Card Stud an open pair on fourth street lets players bet the big bet right away; in razz and stud hi-lo it usually doesn't.",
+    },
+    also: ["Up pair"],
+    see: ["upcard-downcard", "third-street"],
+    rules: ["seven-card-stud", "five-card-stud", "stud-hi-lo"],
+  },
+  {
     slug: "open-raise",
     en: "Open-raise",
     ru: "опен-рейз",
@@ -360,6 +408,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "карманная пара",
     cat: "hands",
     def: { ru: "Пара в закрытых картах: два туза, две семёрки. Приходит примерно раз в 17 раздач.", en: "A pair in your hole cards: two aces, two sevens. It comes about once in 17 hands." },
+    also: ["Wired pair"],
     see: ["set", "set-mining"],
   },
   {
@@ -368,6 +417,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "карманные ракеты, A-A",
     cat: "hands",
     def: { ru: "Пара тузов на руке — лучшая стартовая рука в холдеме. До флопа она фаворит против любой другой руки, но после флопа её тоже можно проиграть.", en: "A pair of aces in the hole, the best starting hand in hold'em. It's a favorite against any other hand before the flop, but it can lose after the flop too." },
+    also: ["Bullets"],
     see: ["pocket-pair", "premium-hands"],
   },
   {
@@ -427,6 +477,18 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     see: ["donk-bet", "c-bet"],
   },
   {
+    slug: "protect-your-hand",
+    en: "Protect your hand",
+    ru: "защитить руку",
+    cat: "table",
+    def: {
+      ru: "Накрыть свои карты фишкой или рукой, чтобы дилер не забрал их в сброс по ошибке. Если карты незащищены и попали в мак, вернуть их обычно нельзя.",
+      en: "Covering your cards with a chip or your hand so the dealer doesn't sweep them into the muck by mistake. If unprotected cards hit the muck, you usually can't get them back.",
+    },
+    also: ["Card protector"],
+    see: ["muck"],
+  },
+  {
     slug: "push-fold",
     en: "Push / fold",
     ru: "пуш/фолд",
@@ -441,6 +503,19 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Четыре карты одного достоинства. Старше каре только стрит-флеш.", en: "Four cards of the same rank. Only a straight flush beats quads." },
     see: ["full-house", "straight-flush"],
+  },
+  {
+    slug: "qualifier",
+    en: "Qualifier",
+    ru: "порог, квалификатор",
+    cat: "hands",
+    def: {
+      ru: "Условие, без которого рука не может претендовать на половину банка. В хай-лоу младшая рука должна быть из пяти разных карт не старше восьмёрки (eight-or-better); если её нет, весь банк забирает старшая.",
+      en: "The condition a hand must meet to win its share of the pot. In hi-lo games the low hand must be five different cards eight or lower (eight-or-better); if nobody has one, the high hand takes the whole pot.",
+    },
+    also: ["Eight or better", "8 or better"],
+    see: ["hi-lo", "scoop", "quartering"],
+    rules: ["omaha-hi-lo", "stud-hi-lo"],
   },
   {
     slug: "quartering",
@@ -465,6 +540,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "рейл, рейлберд",
     cat: "slang",
     def: { ru: "Ограждение вокруг игровой зоны, а заодно зрители и болельщики за ним; railbird — тот, кто болеет или просто смотрит. «Отправить на рейл» — выбить из турнира.", en: "The barrier around the playing area, and also the spectators and supporters behind it; a railbird is someone who cheers or simply watches. \"Sent to the rail\" means knocked out of a tournament." },
+    also: ["Railbird"],
     see: ["deep-run"],
   },
   {
@@ -507,6 +583,18 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "slang",
     def: { ru: "Все руки, которые игрок может иметь в данной ситуации. Сильные игроки думают не «у него тузы», а «в его рейндже пары, сильные тузы и одномастные бродвеи».", en: "All the hands a player can have in a given situation. Strong players don't think \"he has aces\" but \"his range includes pairs, strong aces and suited broadways\"." },
     see: ["gto", "blocker"],
+  },
+  {
+    slug: "ratholing",
+    en: "Ratholing",
+    ru: "рэтхолинг",
+    cat: "slang",
+    def: {
+      ru: "Убрать часть фишек со стола посреди кэш-игры, оставшись в ней. Это запрещено правилом table stakes: забрать фишки можно, только когда встаёте из-за стола.",
+      en: "Taking some of your chips off the table during a cash game while staying in it. Table stakes rules forbid it: you can only take chips away when you leave the game.",
+    },
+    also: ["Going south"],
+    see: ["table-stakes", "cash-out"],
   },
   {
     slug: "razz",
@@ -582,12 +670,36 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     see: ["turn", "runout"],
   },
   {
+    slug: "rock",
+    en: "Rock",
+    ru: "рок, камень",
+    cat: "slang",
+    def: {
+      ru: "Очень тайтовый игрок, который входит в банк почти только с премиум-руками. Ставка от него — почти всегда сильная рука.",
+      en: "A very tight player who plays almost nothing but premium hands. When a rock bets, they nearly always have it.",
+    },
+    see: ["nit", "tight", "tag-lag"],
+  },
+  {
     slug: "roi",
     en: "ROI",
     ru: "возврат на вложения",
     cat: "tournaments",
     def: { ru: "Средняя прибыль в турнирах в процентах от потраченных бай-инов: ROI 10% значит, что на каждые 100 долларов бай-инов игрок в среднем зарабатывает 10.", en: "Average profit in tournaments as a percentage of the buy-ins spent: an ROI of 10% means that for every 100 dollars in buy-ins the player earns 10 on average." },
     see: ["buy-in", "variance"],
+  },
+  {
+    slug: "rolled-up",
+    en: "Rolled up",
+    ru: "тройка с раздачи",
+    cat: "hands",
+    def: {
+      ru: "В семикарточном стаде — три карты одного достоинства в первых трёх картах. Приходит примерно раз в 425 раздач и почти всегда стоит того, чтобы её играть.",
+      en: "In Seven Card Stud, three of a kind in your first three cards. It comes about once every 425 hands and is almost always worth playing.",
+    },
+    also: ["Rolled-up trips"],
+    see: ["trips", "third-street"],
+    rules: ["seven-card-stud"],
   },
   {
     slug: "royal-flush",
@@ -683,6 +795,17 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     see: ["reg", "fish"],
   },
   {
+    slug: "shootout",
+    en: "Shootout",
+    ru: "шутаут",
+    cat: "tournaments",
+    def: {
+      ru: "Турнир, где столы не объединяют: каждый стол играет до одного победителя, и только победители проходят в следующий раунд.",
+      en: "A tournament where tables are never balanced: each table plays down to one winner, and only the winners advance to the next round.",
+    },
+    see: ["sit-and-go", "final-table"],
+  },
+  {
     slug: "short-deck",
     en: "Short Deck",
     ru: "шорт-дек, 6+ холдем",
@@ -773,6 +896,17 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     see: ["angle-shooting"],
   },
   {
+    slug: "small-ball",
+    en: "Small ball",
+    ru: "смолл-болл",
+    cat: "slang",
+    def: {
+      ru: "Турнирный стиль с маленькими ставками и рейзами: игрок входит во много банков, но рискует понемногу и избегает крупных решений без сильной руки.",
+      en: "A tournament style built on small bets and raises: the player gets involved in lots of pots but risks little in each and avoids big decisions without a strong hand.",
+    },
+    see: ["bet-sizing", "tag-lag"],
+  },
+  {
     slug: "smooth-call",
     en: "Smooth call",
     ru: "флэт-колл",
@@ -796,6 +930,17 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Блеф в играх с обменом: отказаться менять карты, как будто рука уже готова, хотя на самом деле она слабая.", en: "A bluff in draw games: standing pat as if your hand were already made, when in reality it's weak." },
     see: ["stand-pat", "bluff"],
+  },
+  {
+    slug: "soft-play",
+    en: "Soft play",
+    ru: "мягкая игра",
+    cat: "slang",
+    def: {
+      ru: "Нарочно играть слабее против друга или партнёра: не ставить и не повышать, когда это выгодно. В турнирах это считается сговором и наказывается.",
+      en: "Deliberately going easy on a friend or partner by not betting or raising when you should. In tournaments it counts as collusion and is penalized.",
+    },
+    see: ["collusion", "angle-shooting"],
   },
   {
     slug: "solver",
@@ -861,6 +1006,18 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Рейз из поздней позиции — с катоффа или баттона, — когда до вас все сбросили. Расчёт на то, что сбросят и блайнды, а блайнды и анте достанутся вам без борьбы. Рейз с малого блайнда против одного большого — тоже кража, но это отдельный случай: после флопа вы будете без позиции.", en: "A raise from late position, from the cutoff or the button, when everyone before you has folded. You're counting on the blinds folding too, so that the blinds and antes come to you without a fight. A raise from the small blind against one big blind is also a steal, but a separate case: after the flop you'll be out of position." },
     see: ["late-position", "squeeze"],
+  },
+  {
+    slug: "steel-wheel",
+    en: "Steel wheel",
+    ru: "стальное колесо",
+    cat: "hands",
+    def: {
+      ru: "Одномастный стрит A-2-3-4-5. В играх хай-лоу это и стрит-флеш на старшую руку, и лучшая младшая рука, поэтому он часто забирает весь банк.",
+      en: "A suited A-2-3-4-5 straight. In hi-lo games it is both a straight flush for high and the best possible low, so it often scoops the whole pot.",
+    },
+    see: ["wheel", "scoop", "straight-flush"],
+    rules: ["omaha-hi-lo", "stud-hi-lo"],
   },
   {
     slug: "straddle",
@@ -969,6 +1126,19 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     see: ["angle-shooting"],
   },
   {
+    slug: "third-street",
+    en: "Third street",
+    ru: "третья улица",
+    cat: "table",
+    def: {
+      ru: "Первый круг ставок в семикарточном стаде, когда у каждого по три карты. Дальше идут четвёртая, пятая, шестая и седьмая улицы — по числу карт у игрока.",
+      en: "The first betting round in Seven Card Stud, when everyone has three cards. Then come fourth, fifth, sixth and seventh street, named after the number of cards each player holds.",
+    },
+    also: ["Fourth street", "Fifth street", "Sixth street", "Seventh street"],
+    see: ["street", "bring-in", "upcard-downcard"],
+    rules: ["seven-card-stud", "razz", "stud-hi-lo"],
+  },
+  {
     slug: "tight",
     en: "Tight",
     ru: "тайт",
@@ -1068,6 +1238,19 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     example: { cards: ["5c", "5d", "Qs", "Jh", "8d"], caption: { ru: "Пятёрки на высоком флопе: {5c}{5d} на {Qs}{Jh}{8d}", en: "Fives on a high flop: {5c}{5d} on {Qs}{Jh}{8d}" } },
   },
   {
+    slug: "upcard-downcard",
+    en: "Upcard / Downcard",
+    ru: "открытая и закрытая карта",
+    cat: "table",
+    def: {
+      ru: "В стаде — карты, которые сдают лицом вверх (их видят все) и рубашкой вверх (их видите только вы). Первую открытую карту называют дор-кард.",
+      en: "In stud, the cards dealt face up for everyone to see and face down for you alone. The first upcard is the door card.",
+    },
+    also: ["Upcard", "Downcard", "Up card", "Down card"],
+    see: ["door-card", "hole-cards", "third-street"],
+    rules: ["seven-card-stud", "razz", "five-card-stud"],
+  },
+  {
     slug: "utg",
     en: "UTG",
     ru: "андер зе ган",
@@ -1091,6 +1274,18 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "slang",
     def: { ru: "Разброс результатов из-за везения. Даже сильный игрок может долго проигрывать на дистанции в тысячи раздач, поэтому ему нужен запас банкролла.", en: "The spread of results due to luck. Even a strong player can lose for a long time over thousands of hands, which is why they need a bankroll cushion." },
     see: ["bankroll", "ev"],
+  },
+  {
+    slug: "verbal-declaration",
+    en: "Verbal declaration",
+    ru: "устное объявление",
+    cat: "actions",
+    def: {
+      ru: "Действие, которое вы назвали вслух в свою очередь: «колл», «рейз 500». Оно обязательно к исполнению — передумать после слов нельзя.",
+      en: "An action you announce out loud on your turn, like \"call\" or \"raise to 500\". It is binding: once you've said it, you can't change your mind.",
+    },
+    also: ["Verbal bet", "Verbal is binding"],
+    see: ["string-bet", "one-chip-rule"],
   },
   {
     slug: "vpip",
@@ -1130,6 +1325,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "колесо, велосипед",
     cat: "hands",
     def: { ru: "Самый младший стрит — от туза до пятёрки, где туз играет как единица. В играх хай-лоу и лоуболле A-5 это лучшая младшая рука.", en: "The lowest straight, A-2-3-4-5, where the ace plays as a one. In hi-lo games and A-5 lowball it's the best low hand." },
+    also: ["Bicycle"],
     see: ["broadway", "lowball"],
     example: { cards: ["5c", "4h", "3s", "2d", "Ac"], caption: { ru: "{5c}{4h}{3s}{2d}{Ac}", en: "{5c}{4h}{3s}{2d}{Ac}" } },
   },
