@@ -28,14 +28,16 @@ export type Block =
   | { t: "pokerTable"; street?: string; pot?: string; board: CardSpec[]; /** A second board (double-board games), shown under the first. */ board2?: CardSpec[]; seats: Seat[]; caption?: Rich }
   | { t: "callout"; tone: "tip" | "warn" | "note"; title?: string; text: Rich }
   /** Cells; `value` is a big accent number, `cards` a row of CardChips between title and text (starting hands). */
-  | { t: "grid"; items: { title: string; text: Rich; value?: string; cards?: CardSpec[] }[] }
+  | { t: "grid"; items: { title?: string; text: Rich; value?: string; cards?: CardSpec[] }[] }
   | { t: "steps"; items: { title: string; text: Rich }[] }
   /** Hand rankings: full HandRankRows, or `compact` — a two-column cheat sheet with CardChips (hold'em page). */
   | { t: "handRanks"; compact?: boolean; rows: { name: string; cards: CardSpec[]; text: Rich; odds?: string }[] }
   /** Two hands side by side over one board (kicker, split): `sep` is "vs" or "=". */
   | { t: "versus"; sep: string; sides: [VersusSide, VersusSide]; board: CardSpec[]; caption?: Rich }
   /** The quiz banner; `text` replaces the default line. */
-  | { t: "quizBanner"; title?: string; text?: string };
+  | { t: "quizBanner"; title?: string; text?: string }
+  /** Quotes from streams (glossary term page): italic blockquotes with an accent bar. */
+  | { t: "quotes"; items: Rich[] };
 
 export interface VersusSide {
   cards: CardSpec[];
@@ -125,7 +127,22 @@ export interface GlossaryTerm {
   also?: string[]; // synonyms (searchable)
   see?: string[]; // term slugs
   rules?: string[]; // learn page slugs
+  /** `caption` is the whole example line; it may hold the cards inline ({Ks}{Qs} на {9s}…) — then the view shows
+   *  only the caption. `cards` lists every card of the example in order (duplicate check). */
   example?: { cards: CardSpec[]; caption: { ru: Rich; en: Rich } };
+  /** Highlighted card on the index (frame: Ante, Gutshot, Kicker). */
+  hot?: boolean;
   /** Rich term page (Gutshot): sections per locale; absent → generic term page. */
-  page?: { ru: Section[]; en: Section[]; faq: { ru: LearnPage["faq"]; en: LearnPage["faq"] } };
+  page?: {
+    /** Russian names under the h1 when longer than `ru` («гатшот, дро на стрит с дыркой»). */
+    names?: string;
+    lead: { ru: Rich; en: Rich };
+    ru: Section[];
+    en: Section[];
+    faq: { ru: LearnPage["faq"]; en: LearnPage["faq"] };
+    /** «Связанные термины» when it differs from `see`. */
+    see?: string[];
+    /** «Где почитать»: learn pages with a one-line pitch. */
+    reads?: { slug: string; title: { ru: string; en: string }; text: { ru: string; en: string } }[];
+  };
 }
