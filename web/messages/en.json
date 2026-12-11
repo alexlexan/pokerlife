@@ -524,7 +524,8 @@
     "faq": "FAQ",
     "related": "Read next",
     "table": {
-      "pot": "Pot"
+      "pot": "Pot",
+      "board": "Board:"
     },
     "quizBanner": {
       "title": "Quiz: Who Won?",
@@ -643,6 +644,7 @@
         "diamonds": "diamonds",
         "clubs": "clubs"
       }
-    }
+    },
+    "updated": "Updated {date}"
   }
 }

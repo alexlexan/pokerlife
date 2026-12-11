@@ -61,8 +61,8 @@ function Links({ items, active, onPick }: { items: TocItem[]; active?: string; o
   );
 }
 
-/** Sidebar (lg+): sticky list and the «Читать N мин» card. */
-export function PageTocAside({ items, minutes, level }: { items: TocItem[]; minutes: string; level: string }) {
+/** Sidebar (lg+): sticky list and the «Читать N мин» card (`note` under it: the update date or the level). */
+export function PageTocAside({ items, minutes, note }: { items: TocItem[]; minutes: string; note: string }) {
   const t = useTranslations("learn");
   const active = useActiveId(items);
   return (
@@ -74,7 +74,7 @@ export function PageTocAside({ items, minutes, level }: { items: TocItem[]; minu
       <div className="mt-7 rounded-[14px] border border-line bg-surface p-4">
         <span className="eyebrow">{t("read")}</span>
         <b className="mt-1.5 block font-display text-[22px]">{minutes}</b>
-        <span className="text-[12.5px] text-muted-foreground">{level}</span>
+        <span className="text-[12.5px] text-muted-foreground">{note}</span>
       </div>
     </div>
   );

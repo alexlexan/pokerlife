@@ -1,11 +1,12 @@
 // Learn content blocks → React. Styles follow the desktop frames (hbV_WtO62y hold'em, gjdEIEa7nM hand rankings);
 // below md grids drop to 1–2 columns and tables turn into stacked cards, as in the mobile frames.
 import { useTranslations } from "next-intl";
-import type { Block } from "@/content/learn/types";
+import type { Block, CardSpec, VersusSide } from "@/content/learn/types";
 import { Link } from "@/i18n/navigation";
 import { specCode, specState } from "@/lib/learn/cards";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
+import { CardChip } from "./card-chip";
 import { HandRankRow } from "./hand-rank-row";
 import { PlayingCard } from "./playing-card";
 import { PokerTable } from "./poker-table";
@@ -35,11 +36,22 @@ function Caption({ text }: { text: string }) {
   );
 }
 
-function Cell({ n, title, text }: { n?: string; title: string; text: string }) {
+function Chips({ cards, className }: { cards: CardSpec[]; className?: string }) {
+  return (
+    <span className={cn("flex flex-none gap-[3px]", className)}>
+      {cards.map((c, i) => (
+        <CardChip key={i} code={specCode(c)} />
+      ))}
+    </span>
+  );
+}
+
+function Cell({ n, title, text, cards }: { n?: string; title: string; text: string; cards?: CardSpec[] }) {
   return (
     <div className={cn(PANEL, "p-3.5 md:p-4")}>
       {n && <i className="font-display text-[22px] leading-none text-brand not-italic">{n}</i>}
       <b className={cn("block text-sm font-semibold", n && "mt-2")}>{title}</b>
+      {cards?.length ? <Chips cards={cards} className="mt-2" /> : null}
       <span className="mt-1 block text-[12.5px] leading-[1.45] text-muted-foreground">
         <RichText text={text} />
       </span>
@@ -47,19 +59,47 @@ function Cell({ n, title, text }: { n?: string; title: string; text: string }) {
   );
 }
 
-function QuizBanner() {
+/** «Квиз «Кто выиграл?»» banner: in a page (`text` overrides the default line) and, with cards and an h2, on the hub. */
+export function QuizBanner({
+  text,
+  title,
+  cta,
+  cards,
+  heading = false,
+  className,
+}: {
+  text?: string;
+  title?: string;
+  cta?: string;
+  cards?: CardSpec[];
+  heading?: boolean;
+  className?: string;
+}) {
   const t = useTranslations("learn.quizBanner");
+  const Title = heading ? "h2" : "b";
   return (
     <div
       className={cn(
         "mt-5 flex flex-col gap-3.5 rounded-lg border border-brand/40 p-[18px] md:flex-row md:items-center md:gap-6 md:p-6",
+        className,
         "bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent-brand)_22%,var(--surface)),var(--surface)_75%)]",
         "md:bg-[linear-gradient(100deg,color-mix(in_srgb,var(--accent-brand)_22%,var(--surface)),var(--surface)_70%)]",
       )}
     >
+      {cards?.length ? (
+        <div aria-hidden className="flex flex-none">
+          {cards.map((c, i) => (
+            <PlayingCard key={i} code={specCode(c)} state={specState(c)} size="sm" />
+          ))}
+        </div>
+      ) : null}
       <div className="flex-1">
-        <b className="block font-display text-lg md:text-xl">{t("title")}</b>
-        <p className="mt-1.5 text-sm leading-normal text-ink/82">{t("text")}</p>
+        <Title className={cn("block font-display", heading ? "text-[19px] md:text-[22px]" : "text-lg md:text-xl")}>
+          {title ?? t("title")}
+        </Title>
+        <p className={cn("mt-1.5 text-sm leading-normal", heading ? "text-muted-foreground" : "text-ink/82")}>
+          {text ?? t("text")}
+        </p>
       </div>
       <Link
         href="/learn/quiz"
@@ -68,9 +108,40 @@ function QuizBanner() {
           FOCUS_RING,
         )}
       >
-        {t("cta")}
+        {cta ?? t("cta")}
       </Link>
     </div>
+  );
+}
+
+function Side({ side }: { side: VersusSide }) {
+  return (
+    <div className="flex min-w-0 flex-col items-center gap-2 text-center md:gap-2.5">
+      <div className="flex gap-1">
+        {side.cards.map((c, i) => (
+          <PlayingCard key={i} code={specCode(c)} state={specState(c)} size="sm" />
+        ))}
+      </div>
+      <b className={cn("text-13 font-semibold md:text-sm", side.win && "text-brand")}>{side.title}</b>
+      <span className="text-xs text-muted-foreground md:text-[12.5px]">{side.note}</span>
+    </div>
+  );
+}
+
+function Versus({ sep, sides, board }: { sep: string; sides: [VersusSide, VersusSide]; board: CardSpec[] }) {
+  const t = useTranslations("learn.table");
+  return (
+    <figure className="mt-4">
+      <div className={cn(PANEL, "grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-lg p-4 md:gap-4 md:p-5")}>
+        <Side side={sides[0]} />
+        <i className="font-display text-sm text-muted-foreground not-italic">{sep}</i>
+        <Side side={sides[1]} />
+      </div>
+      <figcaption className="mt-2 flex flex-wrap items-center justify-center gap-1">
+        <span className="mr-1 text-xs text-muted-foreground">{t("board")}</span>
+        <Chips cards={board} className="flex-wrap" />
+      </figcaption>
+    </figure>
   );
 }
 
@@ -197,7 +268,7 @@ function BlockView({ b }: { b: Block }) {
       return (
         <div className={cn("mt-5 grid gap-2.5 md:gap-3", cols(b.items.length))}>
           {b.items.map((it, i) => (
-            <Cell key={i} n={it.value} title={it.title} text={it.text} />
+            <Cell key={i} n={it.value} title={it.title} text={it.text} cards={it.cards} />
           ))}
         </div>
       );
@@ -210,6 +281,23 @@ function BlockView({ b }: { b: Block }) {
         </div>
       );
     case "handRanks":
+      if (b.compact)
+        return (
+          <div className="mt-5 grid gap-2 md:grid-cols-2">
+            {b.rows.map((r, i) => (
+              <div key={i} className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5">
+                <em className="w-[22px] flex-none font-display text-sm text-brand not-italic">{i + 1}</em>
+                <div className="min-w-0 flex-1">
+                  <b className="block text-sm font-semibold">{r.name}</b>
+                  <span className="mt-0.5 block text-xs leading-[1.35] text-muted-foreground">
+                    <RichText text={r.text} />
+                  </span>
+                </div>
+                <Chips cards={r.cards} />
+              </div>
+            ))}
+          </div>
+        );
       return (
         <div className="mt-4 flex flex-col gap-2 md:mt-6 md:gap-2.5">
           {b.rows.map((r, i) => (
@@ -217,8 +305,10 @@ function BlockView({ b }: { b: Block }) {
           ))}
         </div>
       );
+    case "versus":
+      return <Versus sep={b.sep} sides={b.sides} board={b.board} />;
     case "quizBanner":
-      return <QuizBanner />;
+      return <QuizBanner text={b.text} />;
   }
 }
 

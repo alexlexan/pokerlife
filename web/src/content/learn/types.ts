@@ -27,12 +27,32 @@ export type Block =
   | { t: "table"; head: string[]; rows: Rich[][]; caption?: Rich }
   | { t: "pokerTable"; street?: string; pot?: string; board: CardSpec[]; seats: Seat[]; caption?: Rich }
   | { t: "callout"; tone: "tip" | "warn" | "note"; title?: string; text: Rich }
-  | { t: "grid"; items: { title: string; text: Rich; value?: string }[] }
+  /** Cells; `value` is a big accent number, `cards` a row of CardChips between title and text (starting hands). */
+  | { t: "grid"; items: { title: string; text: Rich; value?: string; cards?: CardSpec[] }[] }
   | { t: "steps"; items: { title: string; text: Rich }[] }
-  | { t: "handRanks"; rows: { name: string; cards: CardSpec[]; text: Rich; odds?: string }[] }
-  | { t: "quizBanner" };
+  /** Hand rankings: full HandRankRows, or `compact` — a two-column cheat sheet with CardChips (hold'em page). */
+  | { t: "handRanks"; compact?: boolean; rows: { name: string; cards: CardSpec[]; text: Rich; odds?: string }[] }
+  /** Two hands side by side over one board (kicker, split): `sep` is "vs" or "=". */
+  | { t: "versus"; sep: string; sides: [VersusSide, VersusSide]; board: CardSpec[] }
+  /** The quiz banner; `text` replaces the default line. */
+  | { t: "quizBanner"; text?: string };
 
-export interface Section { id: string; title: string; blocks: Block[] }
+export interface VersusSide {
+  cards: CardSpec[];
+  title: string;
+  note: string;
+  win?: boolean;
+}
+
+export interface Section {
+  id: string;
+  title: string;
+  /** Shorter label in «На странице» when the h2 is long. */
+  toc?: string;
+  /** A pill before the title («Круг 1»): the section heading renders as a street h3 (hold'em streets). */
+  badge?: string;
+  blocks: Block[];
+}
 
 /** Felt colour of a GameTile (same values as the component's GameTileTone). */
 export type TileTone = "green" | "blue" | "red" | "violet";
@@ -44,11 +64,16 @@ export interface PageTile {
   text: string;
   tone: TileTone;
   cards: CardSpec[];
+  /** Short code on the coloured square of the mobile hub list («NL», «PLO»). */
+  abbr?: string;
 }
 
 export interface LearnPage {
   slug: string;
+  /** Short name: breadcrumb, tiles. */
   title: string;
+  /** The h1 when it is longer than `title` («Техасский холдем: правила для новичков»). */
+  h1?: string;
   /** Second-language name under the h1 (RU page: English name). */
   subtitle?: string;
   level: Level;
@@ -58,6 +83,8 @@ export interface LearnPage {
   sections: Section[];
   faq: { q: string; a: Rich }[];
   related: string[]; // learn slugs
+  /** ISO date shown in the sidebar read card («Обновлено 11 дек 2026»); without it the card shows the level. */
+  updated?: string;
   tile?: PageTile;
   seo: { title: string; description: string };
 }

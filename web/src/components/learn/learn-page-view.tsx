@@ -1,6 +1,6 @@
 // A learn page (game rules, hand rankings): breadcrumb, eyebrow, h1 + subtitle, lead, hero cards, TOC,
 // sections, FAQ and related pages. Layout of the desktop frames: 240px sticky TOC + a 760px article from lg.
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import type { CardSpec, LearnPage, Level } from "@/content/learn/types";
 import { Link } from "@/i18n/navigation";
 import { specCode, specState } from "@/lib/learn/cards";
@@ -37,10 +37,14 @@ export function LearnPageView({
   kind?: "rules" | "guide";
 }) {
   const t = useTranslations("learn");
+  const format = useFormatter();
   const level = t(`level.${page.level}`);
   const minutes = t("minutes", { n: page.minutes });
+  const readNote = page.updated
+    ? t("updated", { date: format.dateTime(new Date(page.updated), { day: "numeric", month: "short", year: "numeric" }) })
+    : level;
   const toc: TocItem[] = [
-    ...page.sections.map((s) => ({ id: s.id, title: s.title })),
+    ...page.sections.map((s) => ({ id: s.id, title: s.toc ?? s.title })),
     ...(page.faq.length ? [{ id: FAQ_ID, title: t("faq") }] : []),
   ];
 
@@ -64,14 +68,14 @@ export function LearnPageView({
 
       <div className="mt-4 lg:mt-7 lg:grid lg:grid-cols-[240px_minmax(0,760px)] lg:gap-16">
         <aside className="hidden lg:block">
-          <PageTocAside items={toc} minutes={minutes} level={level} />
+          <PageTocAside items={toc} minutes={minutes} note={readNote} />
         </aside>
 
         <article className="min-w-0">
           <span className="eyebrow">
             {kind === "rules" ? t("eyebrow") : t("title")} · {level} · {minutes}
           </span>
-          <h1 className="mt-2 text-[28px] leading-[1.1] md:mt-3 md:text-[46px] md:leading-[1.06]">{page.title}</h1>
+          <h1 className="mt-2 text-[28px] leading-[1.1] md:mt-3 md:text-[46px] md:leading-[1.06]">{page.h1 ?? page.title}</h1>
           {page.subtitle && <p className="mt-1.5 text-13 text-muted-foreground md:mt-2 md:text-sm">{page.subtitle}</p>}
           <p className={cn("mt-3.5", PROSE, "md:text-lg")}>
             <RichText text={page.lead} />
@@ -90,7 +94,16 @@ export function LearnPageView({
 
           {page.sections.map((s) => (
             <section key={s.id} id={s.id} className="scroll-mt-24">
-              <h2 className="mt-9 text-[21px] leading-[1.2] md:mt-14 md:text-[28px]">{s.title}</h2>
+              {s.badge ? (
+                <div className="mt-8 flex items-center gap-2.5 md:mt-9">
+                  <em className="inline-flex h-[26px] items-center rounded-full bg-brand/16 px-2.5 text-xs-plus font-bold tracking-[0.08em] text-brand uppercase not-italic">
+                    {s.badge}
+                  </em>
+                  <h3 className="text-lg md:text-xl">{s.title}</h3>
+                </div>
+              ) : (
+                <h2 className="mt-9 text-[21px] leading-[1.2] md:mt-14 md:text-[28px]">{s.title}</h2>
+              )}
               <Blocks blocks={s.blocks} />
             </section>
           ))}
