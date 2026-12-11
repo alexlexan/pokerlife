@@ -31,6 +31,14 @@ describe("glossary", () => {
         expect([...PAGE_SLUGS, "learn"] as string[], `${t.slug} → rules ${r}`).toContain(r);
     }
   });
+  it("no term page is a dead end: 2+ related terms or a «Где почитать» rules link, and other terms link to it", () => {
+    const incoming = new Map<string, number>();
+    for (const t of GLOSSARY) for (const s of t.see ?? []) incoming.set(s, (incoming.get(s) ?? 0) + 1);
+    for (const t of GLOSSARY) {
+      expect((t.see?.length ?? 0) >= 2 || (t.rules?.length ?? 0) > 0, t.slug).toBe(true);
+      if (!t.rules?.length) expect(incoming.get(t.slug) ?? 0, `${t.slug}: no term links to it`).toBeGreaterThan(0);
+    }
+  });
   it("every term has both definitions; examples have no duplicate cards and match their captions", () => {
     for (const t of GLOSSARY) {
       expect(t.def.ru && t.def.en, t.slug).toBeTruthy();

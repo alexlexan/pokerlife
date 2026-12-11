@@ -27,7 +27,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "лик, дыра в игре",
     cat: "slang",
     def: { ru: "Постоянная ошибка, на которой игрок теряет деньги: лишние коллы, тилт, игра на лимитах выше банкролла.", en: "A recurring mistake that costs a player money: too many calls, tilt, playing stakes above your bankroll." },
-    see: ["tilt", "bankroll"],
+    see: ["tilt", "bankroll", "exploitative-play"],
   },
   {
     slug: "limp",
@@ -80,7 +80,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "лайв-ван",
     cat: "slang",
     def: { ru: "Слабый игрок, который входит во много раздач и щедро платит. За столом такому соседу всегда рады.", en: "A weak player who enters many pots and pays off generously. Everyone is happy to have one at their table." },
-    see: ["fish"],
+    see: ["fish", "whale", "donkey"],
   },
   {
     slug: "loose",
@@ -88,7 +88,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "луз",
     cat: "slang",
     def: { ru: "Стиль, при котором игрок входит во много раздач и играет широкий диапазон рук. Противоположность тайта.", en: "A style in which a player enters many pots and plays a wide range of hands. The opposite of tight." },
-    see: ["tight", "aggressive-passive"],
+    see: ["tight", "aggressive-passive", "maniac"],
     rules: ["texas-holdem"],
   },
   {
@@ -213,7 +213,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "M-фактор",
     cat: "tournaments",
     def: { ru: "Сколько кругов игрок продержится, если будет только платить блайнды и анте: стек делят на сумму малого, большого блайнда и всех анте. При M меньше 10 пора играть агрессивнее, при M около 5 и ниже — почти только олл-ин или фолд.", en: "How many rounds a player can last paying only the blinds and antes: the stack divided by the sum of the small blind, big blind and all antes. Below an M of 10 it's time to play more aggressively; around 5 or lower it's almost only all-in or fold." },
-    see: ["stack", "push-fold"],
+    see: ["stack", "push-fold", "short-stack", "effective-stack"],
   },
   {
     slug: "muck",
@@ -233,7 +233,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
       ru: "Устоявшегося русского названия нет, в залах говорят по-английски — must-move. Это запасной стол для очереди в кэш-игре: если основной стол заполнен, вы садитесь за must-move и обязаны пересесть за основной, как только там освободится место.",
       en: "A backup cash-game table for the waiting list: when the main game is full you play at the must-move table and move to the main game as soon as a seat opens.",
     },
-    see: ["cash-game", "rabbit-hunting", "table-stakes"],
+    see: ["cash-game", "table-stakes", "hit-and-run"],
     rules: ["learn"],
   },
   {
@@ -242,7 +242,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "нит",
     cat: "slang",
     def: { ru: "Сверхосторожный игрок, который вступает в игру только с лучшими руками. Если нит поставил много — у него почти наверняка монстр.", en: "An ultra-cautious player who gets involved only with the best hands. If a nit bets a lot, they almost certainly have a monster." },
-    see: ["tight", "reg"],
+    see: ["tight", "rock", "reg"],
   },
   {
     slug: "nl-pl-fl",
@@ -418,7 +418,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "оверлей",
     cat: "tournaments",
     def: { ru: "Разница, которую организатор доплачивает из своего кармана, если взносов не хватило на гарантию. Для игроков — подарок: в призовом фонде больше, чем они внесли.", en: "The difference the organizer pays out of their own pocket when the entries didn't cover the guarantee. For players it's a gift: the prize pool is bigger than what they paid in." },
-    see: ["guarantee"],
+    see: ["guarantee", "payouts", "buy-in"],
   },
   {
     slug: "overpair",
@@ -464,7 +464,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "поляризованный диапазон",
     cat: "slang",
     def: { ru: "Диапазон из очень сильных рук и блефов без средних рук. Так часто выглядят крупные ставки и овербеты на ривере: либо натс, либо ничего.", en: "A range of very strong hands and bluffs with no medium-strength hands. Big bets and overbets on the river often look like this: either the nuts or nothing." },
-    see: ["range", "bluff-catcher"],
+    see: ["range", "bluff-catcher", "overbet"],
   },
   {
     slug: "position",
@@ -481,7 +481,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "привязан к банку",
     cat: "slang",
     def: { ru: "Вы уже вложили в банк так много от стека, что сбрасывать почти всегда невыгодно: оставшаяся ставка мала по сравнению с банком.", en: "You've already put so much of your stack into the pot that folding is almost never profitable: the remaining bet is small compared with the pot." },
-    see: ["spr", "pot-odds"],
+    see: ["spr", "pot-odds", "stack-off"],
   },
   {
     slug: "pot-odds",
@@ -578,7 +578,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "рэббит-хантинг",
     cat: "slang",
     def: { ru: "Посмотреть после раздачи, какие карты пришли бы дальше, если бы её доиграли. На результат это не влияет — чистое любопытство.", en: "Looking at the cards that would have come if a finished hand had been played out. It doesn't affect the result; it's pure curiosity." },
-    see: ["runout", "fold"],
+    see: ["runout", "fold", "run-it-twice"],
   },
   {
     slug: "rail",
@@ -587,7 +587,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "slang",
     def: { ru: "Ограждение вокруг игровой зоны, а заодно зрители и болельщики за ним; railbird — тот, кто болеет или просто смотрит. «Отправить на рейл» — выбить из турнира.", en: "The barrier around the playing area, and also the spectators and supporters behind it; a railbird is someone who cheers or simply watches. \"Sent to the rail\" means knocked out of a tournament." },
     also: ["Railbird"],
-    see: ["deep-run"],
+    see: ["deep-run", "final-table", "bust-bust-out"],
   },
   {
     slug: "rainbow",
@@ -663,7 +663,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "рид, прочтение",
     cat: "slang",
     def: { ru: "Вывод о руке соперника по его ставкам, манере и поведению. «Был рид, что он блефует» — игрок уверен, что разгадал соперника.", en: "A conclusion about an opponent's hand from their betting, manner and behavior. \"I had a read that he was bluffing\" means the player was sure they'd figured the opponent out." },
-    see: ["tell", "range"],
+    see: ["tell", "range", "betting-pattern"],
   },
   {
     slug: "rebuy",
@@ -689,7 +689,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "рег, регуляр",
     cat: "slang",
     def: { ru: "Постоянный игрок, который играет много и обычно в плюс. Столы, где одни реги, считаются тяжёлыми.", en: "A regular: a player who plays a lot and usually wins. Tables full of regs are considered tough." },
-    see: ["fish", "nit"],
+    see: ["fish", "nit", "grinder", "shark"],
   },
   {
     slug: "represent",
@@ -744,7 +744,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "возврат на вложения",
     cat: "tournaments",
     def: { ru: "Средняя прибыль в турнирах в процентах от потраченных бай-инов: ROI 10% значит, что на каждые 100 долларов бай-инов игрок в среднем зарабатывает 10.", en: "Average profit in tournaments as a percentage of the buy-ins spent: an ROI of 10% means that for every 100 dollars in buy-ins the player earns 10 on average." },
-    see: ["buy-in", "variance"],
+    see: ["buy-in", "variance", "ev"],
   },
   {
     slug: "rolled-up",
@@ -794,7 +794,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "ран-аут",
     cat: "table",
     def: { ru: "Карты, которые выходят на тёрне и ривере — особенно когда все уже в олл-ине и их просто открывают. «Плохой ран-аут» — пришли карты, которые помогли сопернику.", en: "The cards that come on the turn and river, especially when everyone is already all-in and they're simply dealt out. A \"bad runout\" means the cards that came helped your opponent." },
-    see: ["run-it-twice", "bad-beat"],
+    see: ["run-it-twice", "bad-beat", "rabbit-hunting"],
     rules: ["texas-holdem"],
   },
   {
@@ -803,7 +803,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "сателлит",
     cat: "tournaments",
     def: { ru: "Турнир, где вместо денег разыгрывают путёвки в более дорогой турнир.", en: "A tournament where, instead of cash, the prizes are seats in a more expensive tournament." },
-    see: ["buy-in", "freeroll"],
+    see: ["buy-in", "freeroll", "bubble"],
   },
   {
     slug: "scare-card",
@@ -859,7 +859,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "акула",
     cat: "slang",
     def: { ru: "Сильный опытный игрок, который зарабатывает на ошибках слабых соперников.", en: "A strong, experienced player who earns money from the mistakes of weaker opponents." },
-    see: ["reg", "fish"],
+    see: ["reg", "fish", "grinder"],
   },
   {
     slug: "shootout",
@@ -870,7 +870,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
       ru: "Турнир, где столы не объединяют: каждый стол играет до одного победителя, и только победители проходят в следующий раунд.",
       en: "A tournament where tables are never balanced: each table plays down to one winner, and only the winners advance to the next round.",
     },
-    see: ["sit-and-go", "final-table"],
+    see: ["sit-and-go", "final-table", "heads-up"],
   },
   {
     slug: "short-deck",
@@ -905,7 +905,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "шот-клок",
     cat: "tournaments",
     def: { ru: "Лимит времени на ход, обычно 30 секунд. Не успели и не взяли тайм-банк: если ставки перед вами нет, ход обычно засчитывают как чек, если есть — рука сбрасывается.", en: "A time limit per decision, usually 30 seconds. If you run out and don't use a time bank, the action is usually counted as a check when there's no bet in front of you, and the hand is folded when there is." },
-    see: ["time-bank", "tank"],
+    see: ["time-bank", "tank", "hand-for-hand"],
   },
   {
     slug: "shove",
@@ -950,7 +950,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "сит-энд-гоу, SNG",
     cat: "tournaments",
     def: { ru: "Турнир без расписания: стартует, как только наберётся нужное число игроков — часто на один стол. Популярен в онлайне.", en: "A tournament with no schedule: it starts as soon as the required number of players has registered, often just for a single table. Popular online." },
-    see: ["satellite", "turbo"],
+    see: ["satellite", "turbo", "shootout"],
   },
   {
     slug: "slowplay",
@@ -967,7 +967,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "слоуролл",
     cat: "slang",
     def: { ru: "Нарочно тянуть с показом заведомо выигрышной руки, давая сопернику поверить в победу. Одно из самых грубых нарушений покерного этикета.", en: "To deliberately delay showing a clearly winning hand, letting the opponent believe they've won. One of the rudest breaches of poker etiquette." },
-    see: ["angle-shooting"],
+    see: ["angle-shooting", "showdown", "snap-call"],
   },
   {
     slug: "small-ball",
@@ -978,7 +978,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
       ru: "Турнирный стиль с маленькими ставками и рейзами: игрок входит во много банков, но рискует понемногу и избегает крупных решений без сильной руки.",
       en: "A tournament style built on small bets and raises: you play lots of pots but risk little in each, and avoid big decisions without a strong hand.",
     },
-    see: ["bet-sizing", "tag-lag"],
+    see: ["bet-sizing", "tag-lag", "change-gears"],
   },
   {
     slug: "smooth-call",
@@ -1017,7 +1017,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
       ru: "Нарочно играть слабее против друга или партнёра: не ставить и не повышать, когда это выгодно. В турнирах это считается сговором и наказывается.",
       en: "Deliberately going easy on a friend or partner by not betting or raising when you should. In tournaments it counts as collusion and is penalized.",
     },
-    see: ["collusion", "angle-shooting"],
+    see: ["collusion", "angle-shooting", "coffeehousing"],
   },
   {
     slug: "solver",
@@ -1025,7 +1025,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "солвер",
     cat: "slang",
     def: { ru: "Программа, которая рассчитывает стратегию, близкую к GTO, для заданной раздачи. Солверами учатся вне игры — пользоваться ими за столом запрещено.", en: "A program that computes a near-GTO strategy for a given hand. Solvers are used to study away from the table; using them at the table is forbidden." },
-    see: ["gto", "range"],
+    see: ["gto", "range", "balanced"],
   },
   {
     slug: "split-pot",
@@ -1042,7 +1042,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "стек к банку",
     cat: "slang",
     def: { ru: "Stack-to-pot ratio — отношение эффективного стека к банку на флопе. Стек 600 при банке 200 — SPR 3. Чем SPR меньше, тем проще отправить все фишки с топ-парой; при большом SPR нужна рука посильнее.", en: "Stack-to-pot ratio: the ratio of the effective stack to the pot on the flop. A stack of 600 with a pot of 200 is an SPR of 3. The lower the SPR, the easier it is to put all your chips in with top pair; at a high SPR you need a stronger hand." },
-    see: ["effective-stack", "stack-off"],
+    see: ["effective-stack", "stack-off", "pot-committed"],
   },
   {
     slug: "squeeze",
@@ -1087,7 +1087,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "стил, кража блайндов",
     cat: "actions",
     def: { ru: "Рейз из поздней позиции — с катоффа или баттона, — когда до вас все сбросили. Расчёт на то, что сбросят и блайнды, а блайнды и анте достанутся вам без борьбы. Рейз с малого блайнда против одного большого — тоже кража, но это отдельный случай: после флопа вы будете без позиции.", en: "A raise from late position, from the cutoff or the button, when everyone before you has folded. You're counting on the blinds folding too, so that the blinds and antes come to you without a fight. A raise from the small blind against one big blind is also a steal, but a separate case: after the flop you'll be out of position." },
-    see: ["late-position", "squeeze"],
+    see: ["late-position", "squeeze", "dead-money"],
     rules: ["texas-holdem"],
   },
   {
@@ -1164,7 +1164,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "сакаут, доезд",
     cat: "slang",
     def: { ru: "Выиграть раздачу, в которой вы были позади, благодаря карте на тёрне или ривере. Для соперника это бэд-бит.", en: "To win a hand in which you were behind thanks to a card on the turn or river. For your opponent it's a bad beat." },
-    see: ["bad-beat", "runner-runner"],
+    see: ["bad-beat", "runner-runner", "outs"],
   },
   {
     slug: "suited",
@@ -1208,7 +1208,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "танк, долгое раздумье",
     cat: "slang",
     def: { ru: "Долго думать над решением — «ушёл в танк». Чтобы игра не затягивалась, в турнирах вводят шот-клок — лимит времени на ход, а тайм-банк даёт запас на трудные решения.", en: "To think a long time over a decision: \"he went into the tank\". To keep the game from dragging, many tournaments use a shot clock, a time limit per decision, while a time bank gives extra time for hard decisions." },
-    see: ["snap-call", "hand-for-hand"],
+    see: ["snap-call", "time-bank", "shot-clock"],
   },
   {
     slug: "tell",
@@ -1216,7 +1216,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "телл",
     cat: "slang",
     def: { ru: "Невольный сигнал, который выдаёт силу или слабость руки: дрожащие руки, долгая пауза, внезапная разговорчивость. Онлайн теллом может быть время на решение.", en: "An involuntary signal that gives away the strength or weakness of a hand: trembling hands, a long pause, sudden talkativeness. Online, a tell can be the time taken to decide." },
-    see: ["angle-shooting"],
+    see: ["read", "betting-pattern", "coffeehousing"],
   },
   {
     slug: "third-street",
@@ -1246,7 +1246,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "тилт",
     cat: "slang",
     def: { ru: "Состояние, когда игрок после неудачи злится и начинает играть хуже: ставит лишнее и не сбрасывает слабые руки.", en: "The state in which a player, after a setback, gets angry and starts playing worse: betting too much and not folding weak hands." },
-    see: ["bad-beat", "bankroll"],
+    see: ["bad-beat", "bankroll", "downswing", "leak"],
   },
   {
     slug: "time-bank",
@@ -1254,7 +1254,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "тайм-банк",
     cat: "tournaments",
     def: { ru: "Запас дополнительного времени на сложные решения сверх обычного лимита на ход. В живых турнирах его выдают фишками продления, в онлайне — секундами.", en: "A reserve of extra time for tough decisions beyond the normal per-action limit. In live tournaments it's given as extension chips, online as seconds." },
-    see: ["shot-clock", "tank"],
+    see: ["shot-clock", "tank", "hand-for-hand"],
   },
   {
     slug: "top-pair",
@@ -1300,7 +1300,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "турбо, гипер-турбо",
     cat: "tournaments",
     def: { ru: "Турнир с короткими уровнями блайндов: они растут быстро, и игра заканчивается за несколько часов. В гипер-турбо уровни ещё короче, а стартовые стеки обычно меньше.", en: "A tournament with short blind levels: they rise quickly and the game ends within a few hours. In hyper-turbo the levels are even shorter and the starting stacks are usually smaller." },
-    see: ["deepstack", "push-fold"],
+    see: ["deepstack", "push-fold", "sit-and-go"],
   },
   {
     slug: "turn",
@@ -1326,7 +1326,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "андердог, аутсайдер",
     cat: "slang",
     def: { ru: "Тот, у кого меньше шансов выиграть: в раздаче — рука с меньшим эквити, в матче — более слабый игрок. У K-K против A-A до флопа около 18% — серьёзный андердог.", en: "The one with the lower chance of winning: in a hand, the hand with less equity; in a match, the weaker player. K-K against A-A before the flop is about 18%, a serious underdog." },
-    see: ["equity", "coin-flip"],
+    see: ["equity", "coin-flip", "outs"],
   },
   {
     slug: "underpair",
@@ -1376,7 +1376,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "дисперсия",
     cat: "slang",
     def: { ru: "Разброс результатов из-за везения. Даже сильный игрок может долго проигрывать на дистанции в тысячи раздач, поэтому ему нужен запас банкролла.", en: "The spread of results due to luck. Even a strong player can lose for a long time over thousands of hands, which is why they need a bankroll cushion." },
-    see: ["bankroll", "ev"],
+    see: ["bankroll", "ev", "downswing"],
   },
   {
     slug: "verbal-declaration",
@@ -1397,7 +1397,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "добровольный вход в банк",
     cat: "slang",
     def: { ru: "Статистика: в каком проценте раздач игрок сам кладёт деньги в банк до флопа — коллом или рейзом. Обязательные блайнды не в счёт. Низкий VPIP — тайтовый игрок, высокий — лузовый.", en: "A statistic: the percentage of hands in which a player voluntarily puts money in the pot before the flop, by calling or raising. Forced blinds don't count. A low VPIP means a tight player, a high one a loose player." },
-    see: ["hud", "tight"],
+    see: ["hud", "tight", "loose"],
   },
   {
     slug: "walk",
@@ -1423,7 +1423,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "кит",
     cat: "slang",
     def: { ru: "Слабый игрок с большими деньгами: играет широко, азартно и проигрывает крупно. Ради него за стол охотно садятся регуляры.", en: "A weak player with a lot of money: plays wide, gambles and loses big. Regulars will gladly join a table just to play with them." },
-    see: ["fish", "live-one"],
+    see: ["fish", "live-one", "donkey"],
   },
   {
     slug: "wheel",
@@ -1453,7 +1453,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "Мировая серия покера",
     cat: "tournaments",
     def: { ru: "World Series of Poker — главная серия турниров в мире, каждое лето в Лас-Вегасе. Победители получают золотые браслеты, а главный турнир — Main Event с бай-ином $10 000.", en: "World Series of Poker, the biggest series of tournaments in the world, held every summer in Las Vegas. Winners receive gold bracelets, and the flagship event is the $10,000 Main Event." },
-    see: ["final-table", "high-roller"],
+    see: ["final-table", "high-roller", "mixed-games"],
   },
   {
     slug: "2-7-triple-draw",

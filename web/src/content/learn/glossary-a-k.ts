@@ -61,7 +61,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Поставить все свои фишки. Игрок в олл-ине остаётся в раздаче до вскрытия, но претендует только на ту часть банка, которую уравнял.",
       en: "Putting all your chips in. A player who is all-in stays in the hand until showdown but can only win the part of the pot they matched.",
     },
-    see: ["shove", "side-pot"],
+    see: ["shove", "side-pot", "double-up"],
     rules: ["learn", "texas-holdem"],
   },
   {
@@ -73,7 +73,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Нечестные уловки на грани правил: изобразить колл, чтобы посмотреть на реакцию соперника, спрятать крупные фишки, нарочно неясно объявить ставку. Формально не всегда запрещено, но за столом это презирают, а судьи могут наказать.",
       en: "Shady tricks on the edge of the rules: faking a call to read an opponent's reaction, hiding big chips, announcing a bet unclearly on purpose. Not always against the rules on paper, but players despise it and floor staff can penalize it.",
     },
-    see: ["tell"],
+    see: ["collusion", "slow-roll", "string-bet", "soft-play"],
   },
   {
     slug: "ante",
@@ -116,7 +116,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Тот, кто оплачивает чужие бай-ины в обмен на долю выигрыша. Если игрок проигрывает, потери ложатся на бэкера.",
       en: "Someone who pays another player's buy-ins in exchange for a share of the winnings. If the player loses, the backer takes the loss.",
     },
-    see: ["buy-in", "bankroll"],
+    see: ["buy-in", "bankroll", "roi"],
   },
   {
     slug: "bad-beat",
@@ -127,7 +127,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Проигрыш с сильной рукой, когда соперник «доехал» на последних картах, имея мало шансов. Например, тузы против семёрок, а на ривере пришла третья семёрка.",
       en: "Losing with a strong hand when the opponent hits on the last cards against long odds. For example, aces lose to sevens when a third seven comes on the river.",
     },
-    see: ["cooler", "tilt"],
+    see: ["cooler", "suck-out", "tilt", "bad-beat-jackpot"],
   },
   {
     slug: "badugi",
@@ -162,7 +162,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Деньги, отложенные только на покер. Чтобы серия проигрышей не выбила из игры, бай-ин должен быть малой частью банкролла: для кэша часто советуют запас в 20–30 бай-инов, для турниров — сотню и больше.",
       en: "Money set aside for poker only. To survive losing streaks, keep each buy-in a small fraction of it: 20–30 buy-ins is common advice for cash games, a hundred or more for tournaments.",
     },
-    see: ["buy-in", "tilt"],
+    see: ["buy-in", "variance", "downswing", "tilt"],
   },
   {
     slug: "barrel",
@@ -198,7 +198,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Choosing how much to bet relative to the pot: a third, half, pot or an overbet. The size decides which of your opponent's hands will call and which will fold.",
     },
     also: ["Sizing"],
-    see: ["bet", "overbet", "value-bet"],
+    see: ["bet", "overbet", "value-bet", "small-ball"],
     rules: ["texas-holdem"],
   },
   {
@@ -308,7 +308,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Рука, которая обыгрывает только блефы соперника и проигрывает всем его ставкам на вэлью. Колл с ней оправдан, если блефов в диапазоне соперника достаточно.",
       en: "A hand that beats only the opponent's bluffs and loses to all of their value bets. Calling with it is right when the opponent's range has enough bluffs.",
     },
-    see: ["hero-call", "polarized"],
+    see: ["hero-call", "polarized", "showdown-value"],
   },
   {
     slug: "board",
@@ -369,7 +369,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Награда за выбивание соперника. В нокаут-турнире (KO) за каждого выбитого платят фиксированную сумму. В прогрессивном нокауте (PKO) половину баунти вы получаете деньгами, а вторая половина добавляется к награде за вашу голову.",
       en: "A reward for knocking out an opponent. In a knockout tournament (KO) each elimination pays a fixed amount. In a progressive knockout (PKO) you get half the bounty in cash, and the other half is added to the bounty on your own head.",
     },
-    see: ["buy-in", "payouts"],
+    see: ["buy-in", "payouts", "re-entry"],
   },
   {
     slug: "bring-in",
@@ -412,7 +412,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Момент в турнире, когда до призовых остаётся одно место. Вылетевший на бабле уходит без денег — самый обидный результат.",
       en: "The point in a tournament when one more elimination puts everyone left in the money. The player who busts on the bubble leaves with nothing, the most painful finish.",
     },
-    see: ["itm", "icm"],
+    see: ["itm", "icm", "hand-for-hand", "payouts"],
   },
   {
     slug: "burn-card",
@@ -436,7 +436,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Проиграть все фишки и выбыть из игры. В турнире это конец пути, если нет ри-энтри; в кэш-игре можно докупиться и играть дальше.",
       en: "To lose all your chips and leave the game. In a tournament that is the end unless there is a re-entry; in a cash game you can buy more chips and keep playing.",
     },
-    see: ["re-entry", "bubble"],
+    see: ["re-entry", "bubble", "all-in", "bounty"],
   },
   {
     slug: "button",
@@ -484,7 +484,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A player who calls almost every time and rarely folds. Bluffing them is pointless, but strong hands should be played with bets: they will pay.",
     },
     also: ["Pay station"],
-    see: ["fish", "aggressive-passive"],
+    see: ["fish", "aggressive-passive", "value-bet"],
   },
   {
     slug: "cap",
@@ -584,7 +584,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "The player with the biggest stack in the tournament or at the final table.",
     },
     also: ["Leader"],
-    see: ["stack", "final-table"],
+    see: ["stack", "final-table", "icm"],
   },
   {
     slug: "chop",
@@ -595,7 +595,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Договорённость оставшихся игроков поделить призовые, не доигрывая турнир, — поровну или по размеру стеков и ICM. Часто часть денег и трофей всё же разыгрывают.",
       en: "An agreement among the remaining players to split the prize money without playing the tournament out: equally, or by stack size and ICM. Often some money and the trophy are still played for.",
     },
-    see: ["icm", "final-table"],
+    see: ["icm", "final-table", "payouts"],
   },
   {
     slug: "coin-flip",
@@ -606,7 +606,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Олл-ин, где у соперников почти равные шансы, обычно пара против двух старших карт: дамы против туза с королём — примерно 55 на 45. Как подбросить монетку.",
       en: "An all-in where both sides have nearly equal chances, usually a pair against two overcards: queens against ace-king are about 55 to 45. Like tossing a coin.",
     },
-    see: ["equity", "overcard"],
+    see: ["equity", "overcard", "even-money", "pocket-pair"],
   },
   {
     slug: "cold-call",
@@ -629,7 +629,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Нечестная игра вдвоём или компанией против остальных: подсказывают друг другу карты, не ставят друг против друга, давят соперника ставками с двух сторон. Запрещено правилами, за сговор дисквалифицируют.",
       en: "Cheating as a pair or a group against the others: signaling cards to each other, not betting against each other, squeezing a third player with bets from both sides. It is against the rules and gets players disqualified.",
     },
-    see: ["angle-shooting"],
+    see: ["angle-shooting", "soft-play", "floorman"],
   },
   {
     slug: "combo-draw",
@@ -690,7 +690,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Раздача, где у обоих очень сильные руки и проигрыш неизбежен: короли против тузов, фулл-хаус против каре. В отличие от бэд-бита, ошибки здесь нет.",
       en: "A hand where both players hold very strong cards and the loss can't be avoided: kings against aces, a full house against quads. Unlike a bad beat, nobody made a mistake.",
     },
-    see: ["bad-beat"],
+    see: ["bad-beat", "set", "variance"],
   },
   {
     slug: "counterfeit",
@@ -745,7 +745,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Фишки в банке от игроков, которые уже сбросили: забрать их обратно они не могут, а защищать некому. Из-за них иногда выгоден колл или блеф, который без них был бы в минус.",
       en: "Chips in the pot from players who have already folded: they can't take them back and nobody is defending them. Because of it, a call or a bluff that would otherwise lose money is sometimes profitable.",
     },
-    see: ["steal", "squeeze"],
+    see: ["steal", "squeeze", "blinds"],
   },
   {
     slug: "deep-run",
@@ -756,7 +756,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Глубокое прохождение в турнире — до последних столов или финала.",
       en: "A long run in a tournament, reaching the last few tables or the final table.",
     },
-    see: ["final-table", "itm"],
+    see: ["final-table", "itm", "final-day", "rail"],
   },
   {
     slug: "deepstack",
@@ -767,7 +767,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Турнир с большим стартовым стеком относительно блайндов — например, 300 больших блайндов вместо обычных 100. Игра идёт дольше, ошибки стоят меньше, мастерство важнее везения.",
       en: "A tournament with a big starting stack relative to the blinds, for example 300 big blinds instead of the usual 100. Play lasts longer, mistakes cost less and skill matters more than luck.",
     },
-    see: ["turbo", "effective-stack"],
+    see: ["turbo", "effective-stack", "m-ratio"],
   },
   {
     slug: "deuce-to-seven",
@@ -822,7 +822,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Пренебрежительное прозвище слабого игрока, который делает грубые ошибки. Близко к «фишу», но звучит обиднее.",
       en: 'A dismissive nickname for a weak player who makes blatant mistakes. Close to "fish" but ruder.',
     },
-    see: ["fish", "whale"],
+    see: ["fish", "whale", "live-one"],
   },
   {
     slug: "door-card",
@@ -865,7 +865,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Выиграть олл-ин против соперника, у которого фишек не меньше, и удвоить стек. Для шорт-стека дабл-ап — главный способ вернуться в игру.",
       en: "To win an all-in against an opponent who covers you and double your stack. For a short stack, doubling up is the main way back into the game.",
     },
-    see: ["all-in", "short-stack"],
+    see: ["all-in", "short-stack", "coin-flip"],
   },
   {
     slug: "downswing",
@@ -959,7 +959,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Ваша доля банка по шансам на победу, если бы карты раздали до конца. У флеш-дро на флопе против топ-пары эквити около 35%.",
       en: "Your share of the pot according to your chances of winning if all the cards were dealt out. A flush draw on the flop against top pair has about 35% equity.",
     },
-    see: ["ev", "fold-equity", "outs"],
+    see: ["ev", "fold-equity", "outs", "underdog"],
     rules: ["texas-holdem"],
   },
   {
@@ -972,7 +972,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: 'How much a decision earns on average if you repeat it many times. "+EV" is a profitable play in the long run even if this particular hand is lost; "−EV" is a losing one.',
     },
     also: ["Expected Value"],
-    see: ["equity", "pot-odds"],
+    see: ["equity", "pot-odds", "implied-odds"],
   },
   {
     slug: "even-money",
@@ -983,7 +983,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Пари, где выигрыш равен ставке: рискуете 100, чтобы выиграть 100. Флип — почти ставка один к одному.",
       en: "A bet where the win equals the stake: you risk 100 to win 100. A coin flip is almost an even-money bet.",
     },
-    see: ["coin-flip", "odds"],
+    see: ["coin-flip", "odds", "insurance"],
   },
   {
     slug: "exploitative-play",
@@ -994,7 +994,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Игра против ошибок конкретного соперника вместо сбалансированной стратегии: чаще блефовать против того, кто много сбрасывает, и чаще ставить на вэлью против того, кто много коллирует.",
       en: "Playing against a specific opponent's mistakes instead of a balanced strategy: bluffing more against someone who folds a lot, value betting more against someone who calls a lot.",
     },
-    see: ["gto", "calling-station"],
+    see: ["gto", "calling-station", "leak"],
   },
   {
     slug: "exposed-card",
@@ -1041,7 +1041,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Последний игровой день турнира, когда разыгрывают финальный стол и главный приз. В больших сериях на него часто переносят и трансляцию.",
       en: "The last playing day of a tournament, when the final table and the top prize are decided. At big series, the live stream often covers that day.",
     },
-    see: ["final-table", "flight"],
+    see: ["final-table", "flight", "deep-run"],
   },
   {
     slug: "final-table",
@@ -1052,7 +1052,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Последний стол турнира, обычно 6–10 игроков. Здесь самые большие призы и почти всегда трансляция.",
       en: "The last table of a tournament, usually 6–10 players. The biggest prizes are here, and there is almost always a stream.",
     },
-    see: ["final-day", "chop"],
+    see: ["final-day", "chop", "chip-leader", "payouts"],
   },
   {
     slug: "fish",
@@ -1063,7 +1063,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Слабый игрок-любитель, который делает много ошибок и обычно проигрывает. Регуляры охотно садятся за его стол.",
       en: "A weak recreational player who makes lots of mistakes and usually loses. Regulars are happy to sit at their table.",
     },
-    see: ["reg", "calling-station"],
+    see: ["reg", "calling-station", "donkey", "whale"],
   },
   {
     slug: "five-card-draw",
@@ -1098,7 +1098,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Один из стартовых дней большого турнира: Day 1A, 1B, 1C. Каждый флайт играет отдельно, а выжившие из всех флайтов вместе продолжают во втором дне.",
       en: "One of the starting days of a big tournament: Day 1A, 1B, 1C. Each flight plays separately, and the survivors of all flights continue together on Day 2.",
     },
-    see: ["re-entry", "final-day"],
+    see: ["re-entry", "final-day", "freezeout"],
   },
   {
     slug: "float",
@@ -1176,7 +1176,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Дополнительная выгода ставки от того, что соперник может сбросить. Поэтому олл-ин с дро часто лучше колла: банк можно забрать сразу, а если уравняют — ещё есть шанс собрать руку.",
       en: "The extra value of a bet that comes from the chance the opponent folds. That is why moving all-in with a draw is often better than calling: you can win the pot right away, and if called you still have a chance to make your hand.",
     },
-    see: ["semi-bluff", "equity"],
+    see: ["semi-bluff", "equity", "shove"],
   },
   {
     slug: "forced-bet",
@@ -1211,7 +1211,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Турнир без бай-ина с реальными призами — его оплачивает организатор.",
       en: "A tournament with no buy-in and real prizes, paid for by the organizer.",
     },
-    see: ["freerolling", "satellite"],
+    see: ["satellite", "buy-in", "freerolling"],
   },
   {
     slug: "freerolling",
@@ -1259,7 +1259,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Игрок, который зарабатывает объёмом: много часов и столов, небольшой, но стабильный плюс. «Гриндить» — играть много и методично.",
       en: 'A player who earns through volume: many hours and tables, a small but steady profit. "Grinding" means playing a lot, methodically.',
     },
-    see: ["reg", "rakeback"],
+    see: ["reg", "rakeback", "bankroll"],
   },
   {
     slug: "gto",
@@ -1270,7 +1270,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Game theory optimal — стратегия, построенная по теории игр так, что соперник не может её «эксплуатировать». Такие стратегии считают программы-солверы; живые игроки используют их как ориентир.",
       en: "Game theory optimal: a strategy built on game theory so that the opponent can't exploit it. Such strategies are computed by solver programs; live players use them as a guide.",
     },
-    see: ["range", "ev"],
+    see: ["range", "ev", "solver", "balanced"],
   },
   {
     slug: "guarantee",
@@ -1281,7 +1281,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Минимальный призовой фонд, который организатор обещает при любом числе участников. «$1M GTD» — разыграют не меньше миллиона.",
       en: 'The minimum prize pool the organizer promises whatever the number of entries. "$1M GTD" means at least a million will be paid out.',
     },
-    see: ["overlay", "payouts"],
+    see: ["overlay", "payouts", "buy-in"],
   },
   {
     slug: "gutshot",
@@ -1574,7 +1574,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Режим игры на бабле: все столы раздают по одной руке и ждут, пока закончат остальные. Так никто не может затягивать игру, чтобы досидеть до призовых.",
       en: "A way of playing on the bubble: every table plays one hand at a time and waits for the others to finish. That way nobody can stall to sneak into the money.",
     },
-    see: ["bubble", "itm"],
+    see: ["bubble", "itm", "icm"],
   },
   {
     slug: "heads-up",
@@ -1597,7 +1597,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Колл слабой рукой против крупной ставки в расчёте, что соперник блефует. Удачный хиро-колл — один из самых ярких моментов на стримах.",
       en: "Calling a big bet with a weak hand, betting that the opponent is bluffing. A successful hero call is one of the highlights on streams.",
     },
-    see: ["bluff-catcher", "bluff"],
+    see: ["bluff-catcher", "bluff", "hero-villain"],
     rules: ["texas-holdem"],
   },
   {
@@ -1609,7 +1609,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Так в разборах раздач называют рассказчика («герой») и его соперника («злодей»). Никакой оценки — просто кто есть кто.",
       en: "In hand reviews, the storyteller is called the hero and their opponent the villain. No judgment involved, it just says who is who.",
     },
-    see: ["range"],
+    see: ["range", "read", "hero-call"],
   },
   {
     slug: "high-card",
@@ -1632,7 +1632,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Турнир с очень большим бай-ином — от $10 000 до $1 000 000 — или игрок, который в них играет. Пример — серия Triton.",
       en: "A tournament with a very large buy-in, from $10,000 to $1,000,000, or a player who plays them. The Triton series is one example.",
     },
-    see: ["buy-in"],
+    see: ["buy-in", "wsop", "backer"],
   },
   {
     slug: "hijack",
@@ -1704,7 +1704,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Software for online poker that shows opponents' stats right on top of the table: VPIP, raise frequency and more. Some poker sites ban HUDs.",
     },
     also: ["Heads-up display"],
-    see: ["vpip", "reg"],
+    see: ["vpip", "reg", "tag-lag"],
   },
   {
     slug: "icm",
@@ -1715,7 +1715,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Independent Chip Model — модель, которая переводит турнирные фишки в реальные деньги с учётом призовой сетки. Из-за ICM у бабла и за финальным столом вылет стоит дороже, чем выигрыш тех же фишек, — поэтому играют осторожнее.",
       en: "Independent Chip Model: a model that converts tournament chips into real money based on the payout structure. Because of ICM, near the bubble and at the final table losing your chips costs more than winning the same number of chips gains you, so players get more careful.",
     },
-    see: ["bubble", "chop"],
+    see: ["bubble", "chop", "push-fold", "final-table"],
   },
   {
     slug: "image",
@@ -1726,7 +1726,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Каким вас видят соперники. Кто долго сбрасывает, получает тайтовый имидж — его ставкам больше верят; кто играет много рук, слывёт лузовым, и ему чаще платят.",
       en: "How opponents see you. A player who has been folding for a long time gets a tight image and their bets are believed more; one who plays lots of hands is seen as loose and gets paid off more often.",
     },
-    see: ["tight", "loose"],
+    see: ["tight", "loose", "advertise", "change-gears"],
   },
   {
     slug: "implied-odds",
