@@ -867,12 +867,14 @@ export type QuizDeal = {
     win: string;
     lose: string;
     pos: number;
+    shared: number;
   } | {
     kind: "board";
     category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
   } | {
     kind: "same";
     category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
+    shared: number;
   };
 };
 

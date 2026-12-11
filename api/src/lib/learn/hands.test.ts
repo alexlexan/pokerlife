@@ -1,6 +1,6 @@
 // api/src/lib/learn/hands.test.ts
 import { describe, it, expect } from "vitest";
-import { parseCard, bestHand, compareHands, displayCategory, explainTie, explainWin } from "./hands";
+import { parseCard, bestHand, cardKey, compareHands, displayCategory, explainTie, explainWin, readingOrder } from "./hands";
 
 const c = (s: string) => s.split(" ").map(parseCard);
 
@@ -75,13 +75,21 @@ describe("reasons", () => {
   it("explainWin: kicker rank, 10 as «10»", () => {
     const board = "Ks 9h 7d 4c 2s";
     expect(explainWin(bestHand(c(`Kh Tc ${board}`)), bestHand(c(`Kd 8d ${board}`)))).toEqual({
-      kind: "rank", category: "pair", part: "kicker", win: "10", lose: "9", pos: 2, // K-10-9 vs K-9-8
+      kind: "rank", category: "pair", part: "kicker", win: "10", lose: "9", pos: 2, shared: 2, // K-10-9 vs K-9-8
     });
   });
   it("explainTie: board vs same five", () => {
     const board = c("As Ks Qs Js Ts");
     expect(explainTie(bestHand([...c("2h 3h"), ...board]), board)).toEqual({ kind: "board", category: "royal_flush" });
     const b2 = c("Kh 9d 6c 4s 3h");
-    expect(explainTie(bestHand([...c("Ac Qd"), ...b2]), b2)).toEqual({ kind: "same", category: "high_card" });
+    expect(explainTie(bestHand([...c("Ac Qd"), ...b2]), b2)).toEqual({ kind: "same", category: "high_card", shared: 2 });
   });
+});
+
+describe("readingOrder", () => {
+  const read = (cards: string) => readingOrder(bestHand(c(cards))).map(cardKey).join(" ");
+  it("pair first, then kickers high to low", () => expect(read("8c Kd 9d 8h Js 3c 2d")).toBe("8c 8h Kd Js 9d"));
+  it("full house: the three, then the pair", () => expect(read("Kd 8s 8h 4d 4c Kc 8d")).toBe("8s 8h 8d Kd Kc"));
+  it("two pair: top pair, second pair, kicker", () => expect(read("Ac 4c Ks Qh 7d 7c Kd")).toBe("Ks Kd 7d 7c Ac"));
+  it("a wheel reads 5 4 3 2 A", () => expect(read("Ad 2c 5s 4h 3d Kc Kh").split(" ").map((x) => x[0]).join("")).toBe("5432A"));
 });

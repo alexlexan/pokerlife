@@ -15,7 +15,8 @@ import { forgetUser } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { checkinSchema, myPointsSchema, myStakesSchema } from "../contracts/markets";
 import { quizResultSchema } from "../contracts/learn";
-import { pickQuiz } from "../lib/learn/quiz";
+import { answerOf, pickQuiz } from "../lib/learn/quiz";
+import { QUIZ_DEALS } from "../lib/learn/quiz-deals";
 
 process.env.API_JWT_SECRET = "me-test-secret";
 const token = jwt.sign({ sub: "g-me", email: "a@b.c", name: "Ann" }, "me-test-secret", {
@@ -140,6 +141,17 @@ describe("POST /me/quiz", () => {
     expect(quiz).toBeTruthy();
     expect(quiz!.values).toContain(10);
     expect(quiz!.values).toContain("QUIZ");
+  });
+  it("bare base ids (not issued by GET /learn/quiz) are not a 10/10", async () => {
+    const bare = QUIZ_DEALS.slice(0, 10).map((d) => ({ id: d.id, answer: answerOf(d) }));
+    const r = await call({ $executeRaw: 0, "user.findUniqueOrThrow": { points: 120 } }, "/me/quiz", "POST", true, { answers: bare });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ perfect: false, awarded: false, points: 120 });
+  });
+  it("one base deal twice in a run is not a 10/10", async () => {
+    const twice = [...right.slice(0, 9), right[0]];
+    const r = await call({ $executeRaw: 0, "user.findUniqueOrThrow": { points: 120 } }, "/me/quiz", "POST", true, { answers: twice });
+    expect(r.body).toEqual({ perfect: false, awarded: false, points: 120 });
   });
   it("a repeated 10/10 is not awarded again", async () => {
     const r = await call({

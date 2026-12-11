@@ -7,9 +7,11 @@ const part = z.enum(["pair", "top_pair", "second_pair", "trips", "fh_trips", "fh
 /** Why the pot went where it did (lib/learn/hands.ts explainWin/explainTie); the web words it through messages. */
 export const quizReasonSchema = z.union([
   z.object({ kind: z.literal("category"), win: category, lose: category }),
-  z.object({ kind: z.literal("rank"), category, part, win: z.string(), lose: z.string(), pos: z.int() }),
+  /** shared: how many players hold the winner's category (2 → «у обоих», 3 → «у всех троих»). */
+  z.object({ kind: z.literal("rank"), category, part, win: z.string(), lose: z.string(), pos: z.int(), shared: z.int() }),
   z.object({ kind: z.literal("board"), category }),
-  z.object({ kind: z.literal("same"), category }),
+  /** shared: how many players split the pot with equal fives. */
+  z.object({ kind: z.literal("same"), category, shared: z.int() }),
 ]);
 export const quizAnswerSchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal("split")]);
 export const quizDealSchema = z.object({

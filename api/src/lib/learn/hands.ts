@@ -86,9 +86,9 @@ export type DecidingPart =
 /** Why one hand beat another (or why they tie) — a structured reason the web turns into a sentence. */
 export type WinReason =
   | { kind: "category"; win: DisplayCategory; lose: DisplayCategory }
-  | { kind: "rank"; category: DisplayCategory; part: DecidingPart; win: string; lose: string; pos: number }
+  | { kind: "rank"; category: DisplayCategory; part: DecidingPart; win: string; lose: string; pos: number; shared: number }
   | { kind: "board"; category: DisplayCategory }
-  | { kind: "same"; category: DisplayCategory };
+  | { kind: "same"; category: DisplayCategory; shared: number };
 
 /** Rank as players read it: A K Q J 10 9 … 2 (a wheel's low ace is "A" too). */
 export const rankLabel = (r: number) => (r === 14 || r === 1 ? "A" : r === 13 ? "K" : r === 12 ? "Q" : r === 11 ? "J" : String(r));
@@ -106,17 +106,34 @@ function decidingPart(c: Category, i: number): DecidingPart {
   }
 }
 
-/** The reason `win` beats `lose` (win must be strictly better). */
-export function explainWin(win: Hand, lose: Hand): WinReason {
+/**
+ * The reason `win` beats `lose` (win must be strictly better). `shared`: how many players hold the winner's category
+ * (2 or 3 at a three-way showdown), so the sentence can say «у обоих» or «у всех троих».
+ */
+export function explainWin(win: Hand, lose: Hand, shared = 2): WinReason {
   const wc = displayCategory(win), lc = displayCategory(lose);
   if (wc !== lc) return { kind: "category", win: wc, lose: lc };
   const i = win.ranks.findIndex((r, k) => r !== lose.ranks[k]);
   if (i < 0) throw new Error("explainWin: equal hands");
-  return { kind: "rank", category: wc, part: decidingPart(win.category, i), win: rankLabel(win.ranks[i]), lose: rankLabel(lose.ranks[i]), pos: i + 1 };
+  return { kind: "rank", category: wc, part: decidingPart(win.category, i), win: rankLabel(win.ranks[i]), lose: rankLabel(lose.ranks[i]), pos: i + 1, shared };
 }
 
-/** The reason for a tie: the board itself is everyone's best hand, or the tied players hold the same five. */
-export function explainTie(tied: Hand, board: Card[]): WinReason {
+/** The reason for a tie: the board itself is everyone's best hand, or the `shared` tied players hold equal fives. */
+export function explainTie(tied: Hand, board: Card[], shared = 2): WinReason {
   const category = displayCategory(tied);
-  return compareHands(bestHand(board), tied) === 0 ? { kind: "board", category } : { kind: "same", category };
+  return compareHands(bestHand(board), tied) === 0 ? { kind: "board", category } : { kind: "same", category, shared };
+}
+
+/**
+ * The five cards in the order players read them: by rank group (the pair or set first, then the kickers), so a pair
+ * of eights is 8 8 K J 9 and a full house 8 8 8 K K; a straight follows its ranks, so a wheel reads 5 4 3 2 A.
+ */
+export function readingOrder(h: Hand): Card[] {
+  const left = [...h.cards];
+  return h.ranks.flatMap((r) => {
+    const rank = r === 1 ? 14 : r;
+    const out: Card[] = [];
+    for (let i = left.length - 1; i >= 0; i--) if (left[i].rank === rank) out.unshift(...left.splice(i, 1));
+    return out;
+  });
 }
