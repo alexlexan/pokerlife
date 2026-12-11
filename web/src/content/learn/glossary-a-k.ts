@@ -182,11 +182,20 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "бет, ставка",
     cat: "actions",
     def: {
-      ru: "Первая ставка на улице, когда до вас никто не ставил.",
-      en: "The first wager in a betting round, when nobody has bet before you.",
+      ru: "Первая ставка в круге, когда до вас никто не ставил. После неё остальным остаётся уравнять, повысить или сбросить.",
+      en: "The first wager in a betting round, when nobody has bet before you. After it, the others must call, raise or fold.",
     },
     see: ["c-bet", "donk-bet"],
     rules: ["learn", "texas-holdem"],
+    page: {
+      lead: {
+        ru: "Бет — первая ставка на улице, когда до вас никто не ставил. После неё чекнуть уже нельзя: каждый следующий игрок должен уравнять, [повысить](/learn/glossary/raise) или сбросить карты. Ставят по двум причинам: за вэлью, чтобы получить колл от руки слабее, или блефом, чтобы выбить руку сильнее. Размер ставки задаёт [лимит](/learn/glossary/nl-pl-fl): в безлимите — любая сумма до всего стека, в пот-лимите — не больше банка, в лимите — фиксированная ставка.",
+        en: "A bet is the first wager on a street, when nobody has bet before you. After it, checking is no longer an option: every player after you must call, [raise](/learn/glossary/raise) or fold. There are two reasons to bet: for value, to get called by a worse hand, or as a bluff, to fold out a better one. The size depends on the [betting structure](/learn/glossary/nl-pl-fl): any amount up to your whole stack in no-limit, no more than the pot in pot-limit, a fixed amount in limit.",
+      },
+      ru: [],
+      en: [],
+      faq: { ru: [], en: [] },
+    },
   },
   {
     slug: "bet-sizing",
@@ -468,11 +477,20 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "колл",
     cat: "actions",
     def: {
-      ru: "Уравнять ставку соперника, ничего не добавляя сверху.",
-      en: "To match the opponent's bet without adding anything on top.",
+      ru: "Уравнять ставку или повышение соперника, ничего не добавляя сверху, и так остаться в раздаче.",
+      en: "To match an opponent's bet or raise without adding anything on top, and so stay in the hand.",
     },
     see: ["calling-station", "pot-odds"],
     rules: ["learn", "texas-holdem"],
+    page: {
+      lead: {
+        ru: "Колл — уравнять ставку соперника: положить в банк столько же, сколько он, и ничего сверху. Если на вас поставили 100, колл — это ваши 100; если фишек меньше, можно уравнять [олл-ином](/learn/glossary/all-in) на всё, что есть. Стоит ли коллировать, решают [шансы банка](/learn/glossary/pot-odds): сколько нужно доплатить по сравнению с размером банка и вашим шансом выиграть. Игрока, который уравнивает почти всё, называют колл-станцией.",
+        en: "To call is to match an opponent's bet: put in the same amount and nothing more. If someone bets 100 at you, a call is your 100; if you have fewer chips, you can call [all-in](/learn/glossary/all-in) for what you have. Whether a call is worth it comes down to [pot odds](/learn/glossary/pot-odds): what you must put in compared with the size of the pot and your chance to win. A player who calls almost everything is known as a calling station.",
+      },
+      ru: [],
+      en: [],
+      faq: { ru: [], en: [] },
+    },
   },
   {
     slug: "calling-station",
@@ -556,11 +574,20 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "чек",
     cat: "actions",
     def: {
-      ru: "Пропустить ход без ставки. Можно, только если в этом круге ещё никто не ставил.",
-      en: "To pass the action without betting. Allowed only if nobody has bet in this round yet.",
+      ru: "Пропустить ход без ставки. Можно, только если в этом круге ещё никто не ставил; если чекнули все, улица закончена.",
+      en: "To pass the action without betting. Allowed only if nobody has bet in this round yet; if everyone checks, the street ends.",
     },
     see: ["check-raise"],
     rules: ["learn", "texas-holdem"],
+    page: {
+      lead: {
+        ru: "Чек — пропустить ход без ставки и остаться в раздаче. Так можно, только пока в круге никто не поставил: после ставки остаются колл, рейз или фолд. Если чекнули все, открывают следующую карту, а на ривере начинается вскрытие. На префлопе чекнуть может только большой блайнд, если до него все лишь уравняли. Чек бывает и ловушкой: игрок с сильной рукой чекает, чтобы после ставки соперника сделать [чек-рейз](/learn/glossary/check-raise).",
+        en: "To check is to pass the action without betting and stay in the hand. You can only do it while nobody has bet in the round: after a bet, the options are call, raise or fold. If everyone checks, the next card comes, or on the river the hand goes to showdown. Preflop only the big blind can check, and only if everyone before just called. A check can also be a trap: a player with a strong hand checks so they can [check-raise](/learn/glossary/check-raise) after the opponent bets.",
+      },
+      ru: [],
+      en: [],
+      faq: { ru: [], en: [] },
+    },
   },
   {
     slug: "check-raise",
@@ -1118,11 +1145,20 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "флоп",
     cat: "table",
     def: {
-      ru: "Первые три общие карты, которые открывают одновременно, и второй круг ставок.",
-      en: "The first three community cards, turned at the same time, and the second betting round.",
+      ru: "Первые три общие карты, которые дилер открывает одновременно, и второй круг ставок после них.",
+      en: "The first three community cards, which the dealer turns over at once, and the second betting round after them.",
     },
     see: ["turn", "river"],
     rules: ["texas-holdem"],
+    page: {
+      lead: {
+        ru: "Флоп — первые три общие карты. Когда круг ставок на [префлопе](/learn/glossary/preflop) закончен, дилер сжигает одну карту и открывает три сразу. Затем идёт второй круг ставок; первым ходит ближайший к баттону слева игрок, который ещё в раздаче. На флопе видны пять из семи карт, которые будут у игрока к риверу, поэтому силу руки и дро здесь впервые можно оценить по-настоящему. С флопа начинается игра после флопа: [контбеты](/learn/glossary/c-bet), полублефы, чек-рейзы.",
+        en: "The flop is the first three community cards. Once the [preflop](/learn/glossary/preflop) betting is done, the dealer burns a card and turns three over at once. The second betting round follows, starting with the first player still in the hand to the left of the button. The flop shows five of the seven cards a player will have by the river, so this is the first real look at hand strength and draws. Postflop play starts here: [c-bets](/learn/glossary/c-bet), semi-bluffs, check-raises.",
+      },
+      ru: [],
+      en: [],
+      faq: { ru: [], en: [] },
+    },
   },
   {
     slug: "flush",
@@ -1208,10 +1244,19 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "фриролл",
     cat: "tournaments",
     def: {
-      ru: "Турнир без бай-ина с реальными призами — его оплачивает организатор.",
-      en: "A tournament with no buy-in and real prizes, paid for by the organizer.",
+      ru: "Турнир без бай-ина с реальными призами: их оплачивает организатор — покерный рум, клуб или спонсор.",
+      en: "A tournament with no buy-in and real prizes, paid for by the organizer: a poker site, a club or a sponsor.",
     },
     see: ["satellite", "buy-in", "freerolling"],
+    page: {
+      lead: {
+        ru: "Фриролл — турнир, за участие в котором не нужно платить, а призы настоящие: деньги, билеты в другие турниры или пакеты на фестивали. Их проводят покерные румы и клубы, чтобы привлечь игроков; иногда пускают только тех, кто внёс депозит или набрал очки. Участников во фрироллах много, а играют там свободно, поэтому призы на человека скромные, а [дисперсия](/learn/glossary/variance) большая. Не путайте с [фрироллингом](/learn/glossary/freerolling) — ситуацией внутри раздачи.",
+        en: "A freeroll is a tournament that costs nothing to enter but pays real prizes: cash, tickets to other tournaments or festival packages. Poker sites and clubs run them to bring in players; some are open only to players who have deposited or earned points. Fields are big and play is loose, so the prizes per player are small and the [variance](/learn/glossary/variance) is high. Don't confuse it with [freerolling](/learn/glossary/freerolling), a situation inside a hand.",
+      },
+      ru: [],
+      en: [],
+      faq: { ru: [], en: [] },
+    },
   },
   {
     slug: "freerolling",

@@ -497,9 +497,21 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Preflop",
     ru: "префлоп",
     cat: "table",
-    def: { ru: "Первый круг ставок — после раздачи закрытых карт, до открытия флопа.", en: "The first betting round, after the hole cards are dealt and before the flop is revealed." },
+    def: {
+      ru: "Первый круг ставок: закрытые карты уже розданы, а флоп ещё не открыт. Начинает игрок слева от большого блайнда.",
+      en: "The first betting round: the hole cards are dealt and the flop isn't out yet. The player left of the big blind starts.",
+    },
     see: ["flop"],
     rules: ["texas-holdem"],
+    page: {
+      lead: {
+        ru: "Префлоп — первый круг ставок, после раздачи закрытых карт и до флопа. [Блайнды](/learn/glossary/blinds) уже в банке, поэтому первым ходит игрок слева от большого блайнда, а последним — сам большой блайнд. На префлопе вы знаете только свои две карты и свою [позицию](/learn/glossary/position), поэтому решения строят на стартовых руках: что открывать рейзом, а что сбрасывать. Один на один порядок другой: баттон ставит малый блайнд и на префлопе ходит первым.",
+        en: "Preflop is the first betting round, after the hole cards are dealt and before the flop. The [blinds](/learn/glossary/blinds) are already in, so the player to the left of the big blind acts first and the big blind acts last. All you know preflop is your two cards and your [position](/learn/glossary/position), so decisions come down to starting hands: which to open with a raise and which to fold. Heads-up the order changes: the button posts the small blind and acts first preflop.",
+      },
+      ru: [],
+      en: [],
+      faq: { ru: [], en: [] },
+    },
   },
   {
     slug: "premium-hands",
@@ -545,9 +557,21 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Quads",
     ru: "каре",
     cat: "hands",
-    def: { ru: "Четыре карты одного достоинства. Старше каре только стрит-флеш.", en: "Four cards of the same rank. Only a straight flush beats quads." },
+    def: {
+      ru: "Четыре карты одного достоинства и любая пятая карта. Старше каре только стрит-флеш, включая роял-флеш.",
+      en: "Four cards of the same rank plus any fifth card. Only a straight flush, the royal flush included, beats quads.",
+    },
     see: ["full-house", "straight-flush"],
     rules: ["hand-rankings"],
+    page: {
+      lead: {
+        ru: "Каре — четыре карты одного достоинства, например четыре девятки, и любая пятая карта. Это вторая по силе комбинация: старше только [стрит-флеш](/learn/glossary/straight-flush). Из пяти карт каре приходит примерно раз в 4 165 раздач, а из семи, как в холдеме к риверу, — примерно в 0,17% случаев. Если все четыре карты лежат на столе, каре у всех одно и то же, и банк решает пятая карта — [кикер](/learn/glossary/kicker).",
+        en: "Quads is four cards of the same rank, say four nines, plus any fifth card. It is the second-best hand: only a [straight flush](/learn/glossary/straight-flush) ranks higher. In five cards it comes about once in 4,165 hands; with seven cards, as in Hold'em by the river, about 0.17% of the time. If all four are on the board, everyone has the same quads, and the fifth card, the [kicker](/learn/glossary/kicker), decides the pot.",
+      },
+      ru: [],
+      en: [],
+      faq: { ru: [], en: [] },
+    },
   },
   {
     slug: "qualifier",
@@ -723,9 +747,21 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "River",
     ru: "ривер",
     cat: "table",
-    def: { ru: "Пятая, последняя общая карта и последний круг ставок.", en: "The fifth and last community card, and the last betting round." },
+    def: {
+      ru: "Пятая и последняя общая карта; после неё идёт последний круг ставок, а за ним — вскрытие карт.",
+      en: "The fifth and last community card; the last betting round follows it, and then the showdown.",
+    },
     see: ["turn", "runout"],
     rules: ["texas-holdem"],
+    page: {
+      lead: {
+        ru: "Ривер — пятая и последняя общая карта. Больше карт не будет: после ривера идёт последний круг ставок, и если в игре остались двое или больше, наступает [вскрытие](/learn/glossary/showdown). К этому моменту дро либо собралось, либо превратилось в пустую руку, поэтому решают уже не шансы, а сила готовой руки. Ставка на ривере — это почти всегда либо [вэлью-бет](/learn/glossary/value-bet), либо блеф. Ривер ещё называют «пятой улицей».",
+        en: "The river is the fifth and last community card. No more cards are coming: the last betting round follows, and if two or more players are still in, the hand goes to [showdown](/learn/glossary/showdown). By now every draw has either come in or missed, so what matters is no longer the odds but the strength of the finished hand. A river bet is almost always either a [value bet](/learn/glossary/value-bet) or a bluff. The river is also called fifth street.",
+      },
+      ru: [],
+      en: [],
+      faq: { ru: [], en: [] },
+    },
   },
   {
     slug: "rock",
@@ -802,8 +838,20 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Satellite",
     ru: "сателлит",
     cat: "tournaments",
-    def: { ru: "Турнир, где вместо денег разыгрывают путёвки в более дорогой турнир.", en: "A tournament where, instead of cash, the prizes are seats in a more expensive tournament." },
+    def: {
+      ru: "Турнир, где вместо денег разыгрывают путёвки в более дорогой турнир. Так в крупное событие можно попасть за долю бай-ина.",
+      en: "A tournament where the prizes are seats in a more expensive tournament instead of cash, so you can get into a big event for less.",
+    },
     see: ["buy-in", "freeroll", "bubble"],
+    page: {
+      lead: {
+        ru: "Сателлит — турнир, в котором разыгрывают не деньги, а путёвки в более дорогой турнир. Число путёвок зависит от призового фонда: например, если сто игроков заплатили по $100, фонд в $10 000 даст десять мест в турнир с [бай-ином](/learn/glossary/buy-in) $1 000. Все, кто дошёл до призовых мест, получают одинаковую путёвку, поэтому у [пузыря](/learn/glossary/bubble) играют очень осторожно: лишние фишки ничего не дают, а вылет стоит всего. Через онлайн-сателлит в 2003 году попал в Главное событие WSOP Крис Манимейкер — и выиграл его.",
+        en: "A satellite is a tournament that awards seats in a more expensive tournament instead of cash. The number of seats depends on the prize pool: say a hundred players pay $100 each, and the $10,000 pool buys ten seats in an event with a $1,000 [buy-in](/learn/glossary/buy-in). Everyone who reaches the paid places gets the same seat, so play near the [bubble](/learn/glossary/bubble) gets very careful: extra chips are worth nothing, while busting costs everything. In 2003 Chris Moneymaker reached the WSOP Main Event through an online satellite, and won it.",
+      },
+      ru: [],
+      en: [],
+      faq: { ru: [], en: [] },
+    },
   },
   {
     slug: "scare-card",
@@ -1307,9 +1355,21 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Turn",
     ru: "тёрн",
     cat: "table",
-    def: { ru: "Четвёртая общая карта и третий круг ставок.", en: "The fourth community card and the third betting round." },
+    def: {
+      ru: "Четвёртая общая карта, которую открывают после флопа, и третий круг ставок, который идёт за ней.",
+      en: "The fourth community card, dealt after the flop, and the third betting round that follows it.",
+    },
     see: ["flop", "river"],
     rules: ["texas-holdem"],
+    page: {
+      lead: {
+        ru: "Тёрн — четвёртая общая карта. Когда круг ставок на [флопе](/learn/glossary/flop) закончен, дилер сжигает одну карту и открывает следующую, а за ней идёт третий круг ставок. В лимитных играх ставка на тёрне удваивается: отсюда начинается «большая ставка». У [дро](/learn/glossary/draw) остаётся всего одна карта, чтобы собраться, поэтому шансы примерно вдвое ниже, чем на флопе, когда впереди было две. Тёрн ещё называют «четвёртой улицей».",
+        en: "The turn is the fourth community card. Once the betting on the [flop](/learn/glossary/flop) is done, the dealer burns a card and turns over the next one, and the third betting round follows. In limit games the bet size doubles on the turn: this is where the big bet starts. A [draw](/learn/glossary/draw) now has only one card left to come in, so its chances are roughly half what they were on the flop with two cards to come. The turn is also called fourth street.",
+      },
+      ru: [],
+      en: [],
+      faq: { ru: [], en: [] },
+    },
   },
   {
     slug: "two-pair",
