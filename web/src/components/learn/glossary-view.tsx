@@ -110,7 +110,7 @@ function TermCard({ item }: { item: GlossaryItem }) {
           {item.en}
         </Link>
         {item.ru && <small className="text-xs text-muted-foreground">{item.ru}</small>}
-        <em className="ml-auto text-[10px] font-semibold tracking-[0.06em] text-live uppercase not-italic md:text-xs-plus">
+        <em className="ml-auto text-[10px] font-semibold tracking-[0.06em] text-live-text uppercase not-italic md:text-xs-plus">
           {t(`short.${item.cat}`)}
         </em>
       </div>
@@ -136,7 +136,7 @@ function TermCard({ item }: { item: GlossaryItem }) {
               {item.rules.map((r, i) => (
                 <span key={r.href}>
                   {i > 0 && " · "}
-                  <Link href={r.href} className="font-semibold text-brand hover:underline">
+                  <Link href={r.href} className="font-semibold text-brand-text hover:underline">
                     {r.label}
                   </Link>
                 </span>
@@ -150,7 +150,7 @@ function TermCard({ item }: { item: GlossaryItem }) {
               {item.see.map((s, i) => (
                 <span key={s.slug}>
                   {i > 0 && " · "}
-                  <Link href={`/learn/glossary/${s.slug}`} className="font-semibold text-brand hover:underline">
+                  <Link href={`/learn/glossary/${s.slug}`} className="font-semibold text-brand-text hover:underline">
                     {s.en}
                   </Link>
                 </span>
@@ -270,7 +270,7 @@ export function GlossaryView({
             >
               <h2
                 className={cn(
-                  "mt-[22px] mb-2 font-display leading-none text-brand md:mt-0 md:mb-0",
+                  "mt-[22px] mb-2 font-display leading-none text-brand-text md:mt-0 md:mb-0",
                   g.letter === "0–9" ? "text-[28px] md:text-xl md:whitespace-nowrap" : "text-[28px] md:text-[40px]",
                 )}
               >

@@ -14,7 +14,7 @@ export function RichText({ text }: { text: string }) {
             {p.v}
           </strong>
         ) : p.k === "link" ? (
-          <Link key={i} href={p.href} className="text-brand underline-offset-2 hover:underline">
+          <Link key={i} href={p.href} className="text-brand-text underline-offset-2 hover:underline">
             {p.v}
           </Link>
         ) : (

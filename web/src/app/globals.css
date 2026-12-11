@@ -31,6 +31,8 @@
   --color-brand-foreground: var(--accent-brand-ink);
   --color-live: var(--live);
   --color-live-foreground: var(--live-ink);
+  --color-live-text: var(--live-text);
+  --color-brand-text: var(--brand-text);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -82,6 +84,9 @@
   --accent-brand-ink: #ffffff;
   --live: #f2a20c;
   --live-ink: #1a1206;
+  /* text-safe variants (>= 4.5:1 on white/surface-2 in light theme; same as base in dark) */
+  --live-text: #915a00;
+  --brand-text: #c81d68;
   --aura-brand: 16%;
   --aura-live: 9%;
   --grain-opacity: 0.05;
@@ -133,6 +138,8 @@
   --accent-brand-ink: #0a0910;
   --live: #ffb547;
   --live-ink: #0a0910;
+  --live-text: #ffb547;
+  --brand-text: #ff3d8b;
   --aura-brand: 22%;
   --aura-live: 13%;
   --grain-opacity: 0.07;

@@ -55,7 +55,7 @@ function Chips({ cards, className }: { cards: CardSpec[]; className?: string }) 
 function Cell({ n, title, text, cards }: { n?: string; title?: string; text: string; cards?: CardSpec[] }) {
   return (
     <div className={cn(PANEL, "p-3.5 md:p-4")}>
-      {n && <i className="font-display text-[22px] leading-none text-brand not-italic">{n}</i>}
+      {n && <i className="font-display text-[22px] leading-none text-brand-text not-italic">{n}</i>}
       {title && <b className={cn("block text-sm font-semibold", n && "mt-2")}>{title}</b>}
       {cards?.length ? <Chips cards={cards} className="mt-2" /> : null}
       <span className="mt-1 block text-[12.5px] leading-[1.45] text-muted-foreground">
@@ -128,7 +128,7 @@ function Side({ side }: { side: VersusSide }) {
           <PlayingCard key={i} code={specCode(c)} state={specState(c)} size="sm" />
         ))}
       </div>
-      <b className={cn("text-13 font-semibold md:text-sm", side.win && "text-brand")}>{side.title}</b>
+      <b className={cn("text-13 font-semibold md:text-sm", side.win && "text-brand-text")}>{side.title}</b>
       <span className="text-xs text-muted-foreground md:text-[12.5px]">{side.note}</span>
     </div>
   );
@@ -279,7 +279,7 @@ function BlockView({ b }: { b: Block }) {
             <b
               className={cn(
                 "font-semibold",
-                b.tone === "tip" && "text-live",
+                b.tone === "tip" && "text-live-text",
                 b.tone === "warn" && "text-destructive",
               )}
             >
@@ -311,7 +311,7 @@ function BlockView({ b }: { b: Block }) {
           <div className="mt-5 grid gap-2 md:grid-cols-2">
             {b.rows.map((r, i) => (
               <div key={i} className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5">
-                <em className="w-[22px] flex-none font-display text-sm text-brand not-italic">{i + 1}</em>
+                <em className="w-[22px] flex-none font-display text-sm text-brand-text not-italic">{i + 1}</em>
                 <div className="min-w-0 flex-1">
                   <b className="block text-sm font-semibold">{r.name}</b>
                   <span className="mt-0.5 block text-xs leading-[1.35] text-muted-foreground">

@@ -10,5 +10,12 @@ describe("sortKey", () => {
 describe("matches", () => {
   const t = { en: "Gutshot", ru: "Гатшот", also: ["Belly buster", "Inside straight draw"] };
   it.each(["gut", "ГАТ", "inside", "belly"])("%s", (q) => expect(matches(t, q)).toBe(true));
+  it("ignores ё, spaces and hyphens", () => {
+    expect(matches({ en: "Turn", ru: "Тёрн" }, "терн")).toBe(true);
+    expect(matches({ en: "All-in", ru: "Олл-ин" }, "олл ин")).toBe(true);
+    expect(matches({ en: "All-in", ru: "Олл-ин" }, "all in")).toBe(true);
+    expect(matches({ en: "3-bet", ru: "3-бет" }, "3бет")).toBe(true);
+    expect(matches({ en: "3-bet", ru: "3-бет" }, "3-бет")).toBe(true);
+  });
   it("misses", () => expect(matches(t, "flush")).toBe(false));
 });

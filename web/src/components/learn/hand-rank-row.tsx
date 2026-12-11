@@ -26,13 +26,13 @@ export function HandRankRow({
         place === 1 ? "border-brand/45 md:border-line" : "border-line",
       )}
     >
-      <span className="grid size-8 flex-none place-items-center rounded-full bg-brand/16 font-display text-sm font-bold text-brand md:size-10 md:text-base">
+      <span className="grid size-8 flex-none place-items-center rounded-full bg-brand/16 font-display text-sm font-bold text-brand-text md:size-10 md:text-base">
         {place}
       </span>
       <div className="min-w-0 flex-1">
         <b className="block font-display text-base tracking-[-0.03em] md:text-[19px]">{name}</b>
         <p className="mt-1.5 text-13 leading-normal text-muted-foreground md:text-sm">{text}</p>
-        {odds && <span className="mt-2 inline-block text-xs font-semibold text-live">{odds}</span>}
+        {odds && <span className="mt-2 inline-block text-xs font-semibold text-live-text">{odds}</span>}
       </div>
       <div className="flex w-full flex-none gap-1 pl-11 md:w-auto md:gap-1.5 md:pl-0">
         {cards.map((c, i) => (

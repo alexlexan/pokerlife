@@ -1,9 +1,11 @@
 // web/src/lib/learn/glossary-sort.ts — glossary order (letter by letter, ignoring spaces/hyphens/slashes) and search.
 export const sortKey = (s: string) => s.toLowerCase().replace(/[\s\-/]+/g, "");
+/** Search form: lowercase, ё→е, no spaces/hyphens/dashes/slashes («олл ин» = «олл-ин», «3бет» = «3-бет»). */
+export const searchKey = (s: string) => s.toLowerCase().replace(/ё/g, "е").replace(/[\s\-–—/]+/g, "");
 export function matches(t: { en: string; ru: string; also?: string[] }, q: string): boolean {
-  const n = q.trim().toLowerCase();
+  const n = searchKey(q);
   if (!n) return true;
-  return [t.en, t.ru, ...(t.also ?? [])].some((x) => x.toLowerCase().includes(n));
+  return [t.en, t.ru, ...(t.also ?? [])].some((x) => searchKey(x).includes(n));
 }
 
 /** The A–Z rail: «0–9» for digit headwords, then the letters. */
