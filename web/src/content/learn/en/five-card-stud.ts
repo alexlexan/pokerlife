@@ -214,7 +214,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Usually one bet and up to three raises are allowed per round. When only two players are left, raising is often unlimited. Many rule sets have an exception: if on third street a player's second upcard pairs their first, they may immediately make the big bet instead of the small one.",
+          text: "Usually one bet and up to three raises are allowed per round. When only two players are left, raising is often unlimited (except in tournaments). Many rule sets have an exception: if on third street a player's second upcard pairs their first, they may immediately make the big bet instead of the small one.",
         },
       ],
     },

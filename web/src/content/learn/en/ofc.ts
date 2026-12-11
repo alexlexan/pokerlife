@@ -404,7 +404,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Classic OFC**: after the first five cards the players get one card at a time and place it at once, with no discard. Up to four can play. **Pineapple** is the version with three cards and one discard; because of the discard no more than three can play: 17 cards each is 51 of the 52.",
+          text: "**Classic OFC**: after the first five cards the players get one card at a time and place it at once, with no discard. Up to four can play. **Pineapple** is the version with three cards and one discard; because of the discard no more than three can play: 17 cards each is 51 of the 52. **Criss-cross**, borrowed from regular Chinese poker, is a heads-up version where each player sets two hands and each hand plays against both of the opponent's.",
         },
         {
           t: "p",

@@ -266,7 +266,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before calling, compare two things: how much you have to put in and how big the pot will be if you win. These are your **pot odds**. A call pays off in the long run (that is, on average, if you repeat it many times) when your chance of winning the hand (your **equity**) is at least your call's share of the final pot. If it is lower, folding is better, even when you're \"almost there\".",
+          text: "Before calling, compare two things: how much you have to put in and how big the pot will be if you win. These are your **pot odds**. A call pays off in the long run (that is, on average, if you repeat it many times) when your chance of winning the hand (your **equity**) is at least your call's share of the final pot. If it is lower, folding is better, even when you're \"almost there\". Sometimes a call is still justified by the money you expect to win on later streets if you hit: those are your [implied odds](/learn/glossary/implied-odds).",
         },
         {
           t: "callout",

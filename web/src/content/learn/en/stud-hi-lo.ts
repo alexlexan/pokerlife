@@ -81,7 +81,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**For the bring-in the ace is a high card.** In hi-lo the ace is almost always valuable for the low, but when choosing the bring-in it counts as higher than the king. If several upcards of the same low rank tie, the suit decides:",
+          text: "**For the bring-in the ace is a high card.** In hi-lo the ace is almost always valuable for the low, but when choosing the bring-in it counts as higher than the king. If several upcards of the same low rank tie, the suit decides (some rooms use seat order instead: the player closest to the dealer's left pays):",
         },
         {
           t: "p",
@@ -246,7 +246,7 @@ const page = {
         },
         {
           t: "p",
-          text: "One bet and up to three raises per round. **Difference from regular stud:** there an open pair on fourth street allows betting the big bet right away, but in hi-lo under the classic rules (Robert's Rules of Poker) it doesn't affect the limit.",
+          text: "One bet and up to three raises per round. **Difference from regular stud:** there an open pair on fourth street allows betting the big bet right away, but in hi-lo under the classic rules (Robert's Rules of Poker) it doesn't affect the limit. Some rooms still allow the big bet here, so check the house rules before you play.",
         },
         {
           t: "callout",

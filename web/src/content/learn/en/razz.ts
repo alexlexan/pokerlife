@@ -198,7 +198,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the deal everyone posts an **ante**. When each player has three cards, the player with the **highest upcard** must make the first bet, the **bring-in**. It is the mirror image of stud: there the lowest card pays, here the highest. The king is the highest card and the ace the lowest, so a player showing an ace almost never pays the bring-in, only when every player shows an ace.",
+          text: "Before the deal everyone posts an **ante**. When each player has three cards, the player with the **highest upcard** (the first upcard is called the **door card**) must make the first bet, the **bring-in**. It is the mirror image of stud: there the lowest card pays, here the highest. The king is the highest card and the ace the lowest, so a player showing an ace almost never pays the bring-in, only when every player shows an ace.",
         },
         {
           t: "p",
@@ -293,7 +293,7 @@ const page = {
         },
         {
           t: "p",
-          text: "One bet and up to three raises per round; in many casinos, when two players are left, raising is unlimited. In stud an up pair on fourth street allows an immediate big bet, but not in Razz: a pair here makes a hand weaker, not stronger.",
+          text: "One bet and up to three raises per round; in many casinos, when two players are left, raising is unlimited (except in tournaments). In stud an up pair on fourth street allows an immediate big bet, but not in Razz: a pair here makes a hand weaker, not stronger.",
         },
       ],
     },

@@ -87,7 +87,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Omaha hi-lo is played in two formats. In mixed games and live poker it is usually **fixed-limit**. Online and in some World Series of Poker (WSOP, the biggest series in the world, held every summer in Las Vegas) events it is **pot-limit**, like regular Omaha.",
+          text: "Omaha hi-lo is played in two formats. In mixed games and live poker it is usually **fixed-limit**. Online and in some World Series of Poker (WSOP, the biggest series in the world, held every summer in Las Vegas) events it is **pot-limit**, like regular Omaha. You'll occasionally see a no-limit version too.",
         },
         {
           t: "table",
@@ -314,7 +314,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Low hands often tie: strong hi-lo hands are built around an ace with a deuce or a trey. Then the low half is split between the equal hands, and each gets **a quarter of the pot**. This is called getting **quartered**.",
+          text: "Low hands often tie: strong hi-lo hands are built around an ace with a deuce or a trey. Then the low half is split between the equal hands, and each gets **a quarter of the pot**. This is called getting **quartered**. The high half is split the same way: if three players tie for the best high hand, each gets a sixth of the pot.",
         },
         { t: "p", text: "**Board** {2c} {3d} {8s} {Jh} {Kc}" },
         { t: "p", text: "**Anna** {As} {4h} {Kd} {Ks} — high: three kings · low: 8-4-3-2-A" },

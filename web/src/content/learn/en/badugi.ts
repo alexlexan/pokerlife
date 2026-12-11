@@ -497,7 +497,7 @@ const page = {
     },
     {
       q: "How many players can sit at the table?",
-      a: "Usually from two to six. If the deck runs out of cards at a draw, the dealer shuffles the cards discarded earlier and deals from them, except those the drawing player has just discarded.",
+      a: "Usually from two to six. If the deck runs out of cards at a draw, in most rooms the dealer shuffles the cards discarded earlier and deals from them, except those the drawing player has just discarded.",
     },
     {
       q: "Do you have to draw?",

@@ -67,7 +67,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the deal every player posts an **ante**, a small forced contribution. After everyone has three cards, the player with **the lowest upcard** must make the first bet, the **bring-in**. It is smaller than a regular bet; instead, the player may bet the full small bet, which is called a **completion**.",
+          text: "Before the deal every player posts an **ante**, a small forced contribution. After everyone has three cards, the player with **the lowest upcard** (the first upcard is called the **door card**) must make the first bet, the **bring-in**. It is smaller than a regular bet; instead, the player may bet the full small bet, which is called a **completion**.",
         },
         {
           t: "p",
@@ -225,7 +225,7 @@ const page = {
         },
         {
           t: "p",
-          text: "A round allows no more than one bet and three raises; once only two players are left, raising is unlimited. Many rule sets make one exception: if someone shows a pair on fourth street, the big bet may be used right away.",
+          text: "A round allows no more than one bet and three raises; once only two players are left, raising is unlimited (except in tournaments). Many rule sets make one exception: if someone shows a pair on fourth street, the big bet may be used right away.",
         },
         {
           t: "p",
