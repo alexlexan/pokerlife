@@ -3,6 +3,8 @@ import type { Block, CardSpec } from "@/content/learn/types";
 
 export type SuitName = "spades" | "hearts" | "diamonds" | "clubs";
 const SUITS: Record<string, SuitName> = { s: "spades", h: "hearts", d: "diamonds", c: "clubs" };
+export const SUIT_GLYPH: Record<SuitName, string> = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
+export const isRed = (suit: SuitName) => suit === "hearts" || suit === "diamonds";
 
 export function parseCardCode(code: string): { rank: string; suit: SuitName; down: boolean } {
   if (code === "xx") return { rank: "", suit: "spades", down: true };
@@ -28,6 +30,17 @@ export function splitRich(s: string): RichPart[] {
   }
   if (last < s.length) out.push({ k: "text", v: s.slice(last) });
   return out;
+}
+
+/** Rich text as plain text (JSON-LD, meta): markup dropped, {Ah} → "A♥". */
+export function richToPlain(s: string): string {
+  return splitRich(s)
+    .map((p) => {
+      if (p.k !== "card") return p.v;
+      const c = parseCardCode(p.v);
+      return c.rank + SUIT_GLYPH[c.suit];
+    })
+    .join("");
 }
 
 /** Face-up cards a block shows (for the no-duplicate check). Inline {Ah} in text is not counted. */

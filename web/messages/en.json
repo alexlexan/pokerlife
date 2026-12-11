@@ -500,5 +500,35 @@
     "until": "until {date}",
     "more": "{count} more",
     "makePrediction": "Make a prediction"
+  },
+  "learn": {
+    "table": {
+      "pot": "Pot"
+    },
+    "cards": {
+      "label": "{rank} of {suit}",
+      "down": "face-down card",
+      "ranks": {
+        "A": "ace",
+        "K": "king",
+        "Q": "queen",
+        "J": "jack",
+        "T": "ten",
+        "9": "nine",
+        "8": "eight",
+        "7": "seven",
+        "6": "six",
+        "5": "five",
+        "4": "four",
+        "3": "three",
+        "2": "two"
+      },
+      "suits": {
+        "spades": "spades",
+        "hearts": "hearts",
+        "diamonds": "diamonds",
+        "clubs": "clubs"
+      }
+    }
   }
 }

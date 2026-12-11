@@ -140,6 +140,32 @@
   --destructive: oklch(0.704 0.191 22.216);
 }
 
+/* «Обучение»: the deck, the felt and the game-tile felts (Doop PlayingCard / PokerTable / GameTile).
+   Physical objects, so the same in both themes; the UI around them uses the theme tokens. */
+:root {
+  --card-face: #fbf8f2;
+  --card-ink: #16141c;
+  --card-red: #d6264f;
+  --card-dim: #a9a4b0;
+  --card-dim-ink: #3a3642;
+  --card-dim-red: #7a3046;
+  --card-back-a: #2b2140;
+  --card-back-b: #221a33;
+  --felt-hi: #1e8a54;
+  --felt: #126339;
+  --felt-lo: #0b4126;
+  --rail: #2a1b12;
+  --rail-edge: #4a3221;
+  --tile-green: #1f7a4a;
+  --tile-green-lo: #0e3b25;
+  --tile-blue: #2459a8;
+  --tile-blue-lo: #11264d;
+  --tile-red: #a8283f;
+  --tile-red-lo: #4a0f1c;
+  --tile-violet: #6a3bc2;
+  --tile-violet-lo: #271450;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

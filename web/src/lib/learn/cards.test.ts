@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseCardCode, splitRich, cardCodesOf } from "./cards";
+import { parseCardCode, splitRich, cardCodesOf, richToPlain } from "./cards";
 
 describe("parseCardCode", () => {
   it("rank and suit", () => expect(parseCardCode("Td")).toEqual({ rank: "10", suit: "diamonds", down: false }));
@@ -17,5 +17,10 @@ describe("splitRich", () => {
 describe("cardCodesOf", () => {
   it("collects every card of a block", () => {
     expect(cardCodesOf({ t: "pokerTable", board: ["Ks", { c: "9h", state: "win" }], seats: [{ pos: 1, name: "A", cards: ["Ah", "xx"] }] })).toEqual(["Ks", "9h", "Ah"]);
+  });
+});
+describe("richToPlain", () => {
+  it("drops markup and spells cards", () => {
+    expect(richToPlain("флеш {Ah}{Td}, **натс**, см. [Омаха](/learn/omaha)")).toBe("флеш A♥10♦, натс, см. Омаха");
   });
 });
