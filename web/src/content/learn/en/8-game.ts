@@ -1,0 +1,474 @@
+// Frame VYSLGMXU6u (desktop) / JNsQHu0VxH (mobile). Keep the structure identical to ru/8-game.ts.
+import type { LearnPage } from "../types";
+
+const page = {
+  slug: "8-game",
+  title: "8-Game",
+  h1: "8-Game: eight games in one session",
+  level: "advanced",
+  minutes: 14,
+  updated: "2026-12-11",
+  lead: "8-game is the fullest of the popular mixes. To the five HORSE games it adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha. The games rotate, and the betting structure changes with them: from careful fixed limit to an all-in for your whole stack.",
+  sections: [
+    {
+      id: "quick",
+      title: "The game in a minute",
+      blocks: [
+        {
+          t: "grid",
+          items: [
+            { value: "8", title: "Games in turn", text: "Flop games, stud games and one draw game." },
+            {
+              value: "6+2",
+              title: "Limit and no-limit games",
+              text: "Six fixed-limit games, plus NL (no-limit) and PL (pot-limit).",
+            },
+            { value: "↻", title: "The game changes", text: "After a round of hands or with a new level." },
+            { value: "$50K", title: "Players Championship", text: "The main mixed-games event at the WSOP since 2010." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "what",
+      title: "What 8-game is",
+      blocks: [
+        {
+          t: "p",
+          text: "It is a mix of eight forms of poker at one table. It includes all the HORSE games, one draw game and two games without a fixed limit (NL and PL), where you can bet a lot at once. The games most often run in this order: **2-7 triple draw, limit hold'em, Omaha hi-lo, razz, stud, stud hi-lo, no-limit hold'em, pot-limit Omaha**. That is how the WSOP deals them; elsewhere the order may differ a little. The WSOP's main mixed-games event, the Poker Players Championship, has been played in nine games since 2021: no-limit 2-7 single draw has been added to the eight — the same lowball game, but with one draw instead of three.",
+        },
+        {
+          t: "p",
+          text: "The mix has all the main families of poker. In the **flop** games the community cards lie on the table. In the **stud** games everyone has their own cards, some face up. In the **draw** game all the cards are hidden and can be exchanged. There are games for the high hand, for the low hand and with a split pot.",
+        },
+      ],
+    },
+    {
+      id: "why",
+      title: "Why mixed games exist",
+      blocks: [
+        {
+          t: "p",
+          text: "In a single game it is easy to become a narrow specialist. A mix tests the whole set of skills: reading opponents, counting outs, playing for low, managing your stack. And switching between limit and no-limit adds one more skill — quickly changing tempo and the size of your risk.",
+        },
+        {
+          t: "p",
+          text: "That is why high-stakes pros — players of the biggest games — love 8-game. Winning it is regarded as the mark of a truly versatile player.",
+        },
+      ],
+    },
+    {
+      id: "games",
+      title: "The eight games",
+      blocks: [
+        {
+          t: "p",
+          text: "Below is each game in a line, with a link to the full rules. The games are listed in the usual order of rotation.",
+        },
+        {
+          t: "grid",
+          items: [
+            {
+              value: "2-7",
+              title: "2-7 triple draw · limit",
+              cards: ["7c", "5d", "4s", "3h", "2c"],
+              text: "Five hidden cards and three draws. The weakest hand wins. The ace is always high, and straights and flushes hurt you. [Rules →](/learn/2-7-triple-draw)",
+            },
+            {
+              value: "H",
+              title: "Limit hold'em · limit",
+              cards: ["As", "Kh"],
+              text: "The familiar hold'em, but with fixed bets. [Rules →](/learn/texas-holdem)",
+            },
+            {
+              value: "O8",
+              title: "Omaha hi-lo · limit",
+              cards: ["As", "2d", "3c", "Kh"],
+              text: "Four cards in your hand, exactly two of them in play. The high hand and the low hand split the pot. [Rules →](/learn/omaha-hi-lo)",
+            },
+            {
+              value: "R",
+              title: "Razz · limit",
+              cards: ["5c", "4h", "3s", "2d", "Ac"],
+              text: "Stud for the lowest hand. The best hand is 5-4-3-2-A. [Rules →](/learn/razz)",
+            },
+            {
+              value: "S",
+              title: "Seven-card stud · limit",
+              cards: ["Kc", "Kd", "7s"],
+              text: "Seven cards each, four face up. No community cards and no blinds. [Rules →](/learn/seven-card-stud)",
+            },
+            {
+              value: "S8",
+              title: "Stud hi-lo · limit",
+              cards: ["Ah", "2c", "3d"],
+              text: "Stud with a split pot. A low hand is five different cards, eight or lower. [Rules →](/learn/stud-hi-lo)",
+            },
+            {
+              value: "NL",
+              title: "No-limit hold'em · no-limit",
+              cards: ["Qs", "Qh"],
+              text: "The best-known poker. You can bet any amount — up to your whole stack. [Rules →](/learn/texas-holdem)",
+            },
+            {
+              value: "PL",
+              title: "Pot-limit Omaha · pot-limit",
+              cards: ["As", "Ah", "Ks", "Jh"],
+              text: "Four cards, exactly two in play. A bet can't exceed the pot. It is played for the high hand only. [Rules →](/learn/omaha)",
+            },
+          ],
+        },
+        {
+          t: "callout",
+          tone: "tip",
+          title: "Two different kinds of «low» hand.",
+          text: "In razz and the hi-lo games the ace is a low card, and straights and flushes don't count. In 2-7 it is the other way round: the ace is always high, and a straight or flush ruins your hand. That is why the best hand there is 7-5-4-3-2 of mixed suits.",
+        },
+        { t: "h3", text: "How a hand of 2-7 triple draw plays" },
+        {
+          t: "p",
+          text: "This is the only draw game in the mix, so here is a short run-through of a hand. Two players post the small and big blinds, and everyone gets **five hidden cards**. There are no community cards.",
+        },
+        {
+          t: "p",
+          text: "A hand has **four betting rounds and three draws**. The first round comes right after the deal, started by the player to the left of the big blind. Then comes a draw: everyone still in the hand discards **from 0 to 5 cards** and receives the same number of new ones from the deck. After each of the three draws there is a new betting round, started by the first remaining player to the left of the button (usually the small blind). The button draws last and sees how many cards the others took. The first two rounds use the small bet, the last two the big bet.",
+        },
+      ],
+    },
+    {
+      id: "rotation",
+      title: "How the game changes",
+      blocks: [
+        {
+          t: "p",
+          text: "The games run in rotation, always in the same order, and each lasts the same length. The dashed ones are the games without a fixed limit (NL and PL).",
+        },
+        {
+          t: "grid",
+          items: [
+            { value: "2-7", title: "Triple draw", text: "limit" },
+            { value: "H", title: "Hold'em", text: "limit" },
+            { value: "O8", title: "Omaha hi-lo", text: "limit" },
+            { value: "R", title: "Razz", text: "limit" },
+            { value: "S", title: "Stud", text: "limit" },
+            { value: "S8", title: "Stud hi-lo", text: "limit" },
+            { value: "NL", title: "Hold'em", text: "no-limit" },
+            { value: "PL", title: "Omaha", text: "pot-limit" },
+          ],
+        },
+        { t: "p", text: "↻ After pot-limit Omaha it is 2-7 triple draw again — and so on until the game ends" },
+        {
+          t: "grid",
+          items: [
+            {
+              title: "Live cash",
+              text: "The game usually changes after a full orbit of the button. In the stud games you play as many hands as there are players at the table.",
+            },
+            {
+              title: "Online cash",
+              text: "The game changes after a fixed number of hands, usually equal to the number of seats at the table. The number of hands left before the switch is shown in the table window.",
+            },
+            {
+              title: "Tournaments",
+              text: "Most often the game changes with the level. The exact rule is in the tournament's rules.",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "betting",
+      title: "Betting structure",
+      blocks: [
+        {
+          t: "p",
+          text: "Six of the eight games are fixed-limit: a small bet on the early streets and a big bet — twice as large — on the later ones. No-limit hold'em and pot-limit Omaha are played with blinds, and there the size of a bet is capped only by your stack or the pot.",
+        },
+        {
+          t: "table",
+          head: ["Game", "Structure", "Forced bets", "Pot"],
+          rows: [
+            [
+              "2-7 triple draw",
+              "Limit: the small bet in the first two rounds, the big bet in the last two",
+              "Blinds",
+              "Low hand",
+            ],
+            ["Limit hold'em", "Limit", "Blinds", "High hand"],
+            ["Omaha hi-lo", "Limit", "Blinds", "Split in half"],
+            ["Razz", "Limit", "Ante and bring-in", "Low hand"],
+            ["Stud", "Limit", "Ante and bring-in", "High hand"],
+            ["Stud hi-lo", "Limit", "Ante and bring-in", "Split in half"],
+            ["No-limit hold'em", "No-limit", "Blinds", "High hand"],
+            ["Pot-limit Omaha", "Pot-limit", "Blinds", "High hand"],
+          ],
+        },
+        {
+          t: "p",
+          text: "**Pot-limit** means a bet can be as large as the pot. When you raise, work it out like this: first you call your opponent's bet, then you can add as much as is then in the pot.",
+        },
+        {
+          t: "p",
+          text: "**Example.** The pot is 100 and your opponent bets 50. You call 50 — the pot becomes 200 — and add another 200. The maximum raise is **to 250**: 50 to call plus 200 on top.",
+        },
+      ],
+    },
+    {
+      id: "practice",
+      title: "At the table",
+      blocks: [
+        {
+          t: "p",
+          text: "**The button.** The flop games and 2-7 triple draw use it. The stud games don't need one: the order of action is set by the upcards. When the stud games end, the button carries on from where it stopped.",
+        },
+        {
+          t: "p",
+          text: "**Blinds and antes.** Five of the games use blinds; the three stud games use an ante and a bring-in. In a tournament's level schedule each group of games has its own figures: limits, blinds for NL and PL, antes for the stud games.",
+        },
+        {
+          t: "p",
+          text: "**A change of pace.** After six fixed-limit games your stack drains slowly. In no-limit hold'em and pot-limit Omaha you can lose your whole stack in a single hand. Don't carry the limit habit of «call, it's cheap» into those rounds.",
+        },
+        {
+          t: "callout",
+          tone: "tip",
+          title: "Watch the sign.",
+          text: "The dealer puts a sign with the current game on the table, and online its name is shown in the corner of the table. Before each hand check what you are playing and what the limit is.",
+        },
+      ],
+    },
+    {
+      id: "where",
+      title: "Where it's played",
+      blocks: [
+        {
+          t: "p",
+          text: "8-game is offered in cash games and tournaments at big online rooms, and live in Las Vegas casinos and at major festivals. The main event is the **$50,000 Poker Players Championship** at the World Series of Poker.",
+        },
+        {
+          t: "table",
+          head: ["Year", "Event"],
+          rows: [
+            ["2006", "The WSOP introduced a $50,000 HORSE tournament. Chip Reese was the first champion."],
+            [
+              "2010",
+              "The event was renamed the Poker Players Championship and switched to a mix of eight games. Michael Mizrachi won, and Russia's Vladimir Shchemelev finished second.",
+            ],
+            [
+              "2011",
+              "Brian Rast beat Phil Hellmuth heads-up (one on one). Rast later won the title twice more, in 2016 and 2023.",
+            ],
+            ["2012, 2018", "Mizrachi won twice more and became a three-time champion."],
+            [
+              "2015",
+              "The only year the mix was expanded to ten games. Mike Gorodinsky won, and a year later the event went back to eight games.",
+            ],
+            ["2021, 2022", "Dan Cates won twice in a row — nobody had done that before him."],
+            ["2024", "Daniel Negreanu became champion."],
+            ["2025", "Mizrachi won for the fourth time — nobody has more titles."],
+            [
+              "2026",
+              "Benny Glaser beat Josh Arieh heads-up and took his ninth career bracelet (a bracelet is the prize for winning a WSOP event).",
+            ],
+            [
+              "Today",
+              "The winner receives a bracelet and the Chip Reese trophy. Since 2021 the mix has had nine games: no-limit 2-7 single draw has been added to the eight (one draw instead of three). Classic 8-game remains the core of the event.",
+            ],
+          ],
+        },
+        {
+          t: "p",
+          text: "Besides the main event, the WSOP schedule has mixed-game tournaments with lower buy-ins. It is a good way to try the mix in a live game.",
+        },
+      ],
+    },
+    {
+      id: "others",
+      title: "Other mixes",
+      blocks: [
+        {
+          t: "grid",
+          items: [
+            {
+              value: "5",
+              title: "HORSE",
+              text: "Five fixed-limit games: hold'em, Omaha hi-lo, razz, stud, stud hi-lo.",
+            },
+            { value: "4", title: "HOSE", text: "The same as HORSE, only without razz." },
+            { value: "?", title: "Dealer's choice", text: "The players take turns choosing the game from a set list." },
+          ],
+        },
+        {
+          t: "p",
+          text: "There are also mixes of nine or ten games: to the eight they add, for example, badugi (a lowball draw game with four cards of different suits) or other draw games. The make-up of such mixes depends on the organizer.",
+        },
+      ],
+    },
+    {
+      id: "start",
+      title: "Where to start",
+      blocks: [
+        { t: "p", text: "Move from the familiar to the new. Each step builds on the one before." },
+        {
+          t: "grid",
+          items: [
+            {
+              value: "1",
+              title: "Hold'em and PLO",
+              text: "You already know no-limit hold'em. Limit hold'em and PLO (pot-limit Omaha) are easier to learn than the rest, but they have their own subtleties too.",
+            },
+            {
+              value: "2",
+              title: "Stud, razz, hi-lo",
+              text: "Stud is the foundation. Then razz, then Omaha and stud hi-lo with their split pots.",
+            },
+            {
+              value: "3",
+              title: "2-7 triple draw",
+              text: "The most unfamiliar game in the mix. First learn which hands are strong in it.",
+            },
+          ],
+        },
+        {
+          t: "callout",
+          tone: "tip",
+          title: "Tip.",
+          text: "If you already play HORSE, you only have 2-7 triple draw and pot-limit Omaha left to learn. Many opponents in mixes are clearly weaker in one or two games — look for them in your strong rounds.",
+        },
+      ],
+    },
+    {
+      id: "strategy",
+      title: "Beginner strategy",
+      blocks: [
+        {
+          t: "p",
+          text: "Knowing the rules of eight games is only the start. Here is what helps you avoid losing money in a mix from your first sessions.",
+        },
+        { t: "h3", text: "Mix strategy" },
+        {
+          t: "grid",
+          items: [
+            {
+              value: "1",
+              title: "Find your weak game",
+              text: "Be honest about which game is your worst and study it first. Until you've caught up, play few hands in it and avoid risky calls.",
+            },
+            {
+              value: "2",
+              title: "Shift gears",
+              text: "After six fixed-limit games come no-limit and pot-limit. Here, watch stack sizes: one mistake now costs not a bet but a whole stack.",
+            },
+            {
+              value: "3",
+              title: "Recalibrate hand strength",
+              text: "The ace is the best card in hold'em and the worst in 2-7, and in razz it is the best low card. Before each hand, recall which hands are strong right now.",
+            },
+            {
+              value: "4",
+              title: "Note who is weak where",
+              text: "Mark which game an opponent gets confused in: overpays in hi-lo, folds too much in razz. In those rounds play more actively against him.",
+            },
+            {
+              value: "5",
+              title: "No tricks in your strong game",
+              text: "In your best game don't get fancy. With a strong hand just bet and raise — weak opponents will pay on their own.",
+            },
+            {
+              value: "6",
+              title: "A roomy bankroll",
+              text: "In a mix results swing a lot: eight games, split pots, rounds for a whole stack. Choose limits where one session is a small part of your bankroll.",
+            },
+          ],
+        },
+        {
+          t: "p",
+          text: "**Avoid the strong players.** Don't get into hands against the best players at the table without need — it is more profitable to play against those who make more mistakes. **Remember how you look to others.** Opponents remember your play: after a long quiet spell your bet looks strong, and after a run of aggressive hands you will get paid more readily.",
+        },
+        { t: "h3", text: "A walkthrough: which hand is better in 2-7" },
+        { t: "p", text: "In 2-7 triple draw two hands are shown down after three draws. Neither has a pair, a straight or a flush." },
+        {
+          t: "cards",
+          cards: ["8s", "6d", "4c", "3h", "2s"],
+          size: "sm",
+          caption: "**Hand A — wins.** 8-6-4-3-2",
+        },
+        { t: "cards", cards: ["8h", "7c", "4s", "3s", "2c"], size: "sm", caption: "**Hand B.** 8-7-4-3-2" },
+        {
+          t: "p",
+          text: "Hands are compared from the highest card down. Both have an eight, so it's a tie and we look further. The second card: a six against a seven. The six is lower, so hand A takes the pot.",
+        },
+        {
+          t: "table",
+          head: ["Trap", "Hand", "Why it's bad"],
+          rows: [
+            [
+              "Straight",
+              "{7s} {6c} {5h} {4h} {3c}",
+              "The cards are small, but it is a straight. It loses to both hand A and hand B.",
+            ],
+            [
+              "Flush",
+              "{7d} {5d} {4d} {3d} {2d}",
+              "The best ranks in the game, but all of one suit — that's a flush. It loses to both as well.",
+            ],
+            [
+              "Ace",
+              "{Ac} {8d} {6s} {5s} {2h}",
+              "The ace here is a high card, not a low one. This is an «ace-high» hand, and it is worse even than 8-7-4-3-2.",
+            ],
+          ],
+        },
+      ],
+    },
+    {
+      id: "quiz",
+      title: "Test yourself",
+      blocks: [{ t: "quizBanner", text: "One or two hands in each of the eight games: high, low and 2-7." }],
+    },
+  ],
+  faq: [
+    {
+      q: "Which games are in 8-game?",
+      a: "2-7 triple draw, limit hold'em, Omaha hi-lo, razz, seven-card stud, stud hi-lo, no-limit hold'em and pot-limit Omaha.",
+    },
+    {
+      q: "How is 8-game different from HORSE?",
+      a: "HORSE has five games, all fixed-limit. 8-game adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha — so here you can face bets for a whole stack.",
+    },
+    {
+      q: "Is the order of the games always the same?",
+      a: "No. The order in this article is the most common one, the way the WSOP plays it. A given table's order is stated in its description or rules.",
+    },
+    {
+      q: "How often does the game change?",
+      a: "In live cash games, usually after an orbit of the button; online, after a set number of hands; in tournaments, most often with every level.",
+    },
+    {
+      q: "Which game is hardest for a beginner?",
+      a: "Usually 2-7 triple draw: its table of hands is unfamiliar. Second come the hi-lo games, where you have to think about two halves of the pot at once.",
+    },
+    {
+      q: "Why is 7-5-4-3-2 the best hand in 2-7?",
+      a: "In this game the ace is always high, and a straight or flush counts as a made hand and ruins yours. The lowest five cards that don't form a straight are seven, five, four, three and deuce of mixed suits.",
+    },
+    {
+      q: "Where can I play 8-game?",
+      a: "The big online rooms have cash tables and tournaments, especially during online series. Live, it is in Las Vegas casinos and at the WSOP.",
+    },
+  ],
+  related: [],
+  tile: {
+    text: "Eight games in rotation: from careful fixed limit to an all-in for your whole stack.",
+    tone: "red",
+    cards: ["7c", "5d", "4s", "3h", "2c"],
+    abbr: "8",
+  },
+  seo: {
+    title: "8-Game: how the eight-game mix works",
+    description:
+      "8-game rules: the eight games in the mix and their rotation, limit, no-limit and pot-limit betting, 2-7 triple draw, Poker Players Championship history and beginner strategy.",
+  },
+} satisfies LearnPage;
+
+export default page;
