@@ -45,6 +45,7 @@ model: opus
 1. Один раз: `NR config show`, `NR recent --hours 168` (окно дублей — spam-rules.md), `NR players index`, `NR festivals list`. Карточку в `ready` при `publish: false` не трогай (в hold она уже проверена).
 2. Для каждой карточки: `claim`, `NR cards get <id>` и чеклист (у TG-карточек (flow tg) — облегчённый, см. ниже):
    - [ ] Есть RU и EN; для web/data ещё title и titleEn.
+   - [ ] `NR cards check-translation <id>` — механическая сверка RU и EN: числа и суммы, имена игроков по базе, кириллица в EN, кавычки. Каждое `issue` проверь глазами: настоящее расхождение → вернуть на перевод (`"reviewReason":"перевод: <issue>"`, см. шаг 3); ложное (в note переводчика «проверка: … — норма» или очевидно, например «шестое» / "sixth") — пропусти.
    - [ ] Картинка (web/data): открой `image` в своей вкладке, посмотри (`computer` → screenshot) и сверь с photos.md («Что такое хорошая картинка»). Не проходит → `{"status":"written","reviewReason":"фото: <что не так, например «на снимке не <имя>»>"}`. Подпись в `media` есть.
    - [ ] Есть хотя бы один игрок из базы или серия; если нет — это громкое событие из coverage.md (п. 3). Иначе — вне охвата.
    - [ ] Все slug в players есть в players index, festival — в festivals list. `mainPlayer` (web/data) — тот, о ком история, или null, если героя нет; упомянутый мимоходом игрок героем не бывает. Неверно — исправь сам тем же update.
@@ -58,6 +59,7 @@ model: opus
 
    **TG-карточки (flow tg)** — текст дословно из канала игрока, источник в Chrome не открывай и факты не сверяй. Проверь только:
    - RU+EN есть и EN передаёт смысл без потерь (glossary.md);
+   - `NR cards check-translation <id>` — как в чеклисте выше;
    - players/festival по индексу;
    - охват по coverage.md «TG» (канал медиа, пост не о покере → `rejected` «вне охвата: …»);
    - реклама/промокоды (spam-rules.md);

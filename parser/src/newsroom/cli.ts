@@ -21,6 +21,7 @@ import { uploadBuffer } from "../lib/s3";
 import { STATUSES, FLOWS } from "./card";
 import { assertAgentCommand } from "./guard";
 import { addLesson } from "./lessons";
+import { checkTranslation, type PlayerName } from "./translationCheck";
 import { channelKey } from "../lib/tgState";
 
 const HELP = `newsroom <command> — the agents' only way to Notion and the PokerLife API. Output: JSON on stdout.
@@ -35,7 +36,9 @@ cards update <id> --agent NAME --note TEXT --json '{status?,...,ru?,en?,sources?
    (headline — TG cards only, the moderator's decision: {"headline":"title","title":"<≤70 chars>"} (EN post: "titleEn") or {"headline":"none"};
     unset = not decided. A TG titleEn is written only when headline is "title". Rules: newsroom/guides/tg-titles.md)
 cards publish <id> --agent NAME
+cards check-translation <id> [--json-file PATH]   (with the draft you are about to pass to cards update — its title/titleEn/ru/en replace the saved ones. RU↔EN parity: numbers/amounts in one language only, players named not as in players index, Cyrillic in EN, wrong quote marks; {ok, issues}. Read-only)
 posts get <slug>
+posts check-translation <slug>   (the same check for a published post)
 posts list --missing-en [--limit N]   (published posts without EN text, oldest first)
 posts hide <slug>   (operator: parser/bin/nr-admin)
 posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn?,imageCredit?,mainPlayerSlug?,playerSlugs?,mediaUrls?,posterUrl?}'   (TG posts: title null = no headline, clears titleEn too; mediaUrls: WEB/DATA posts and TG posts without channel media (none, or an image we added); posterUrl: a cover for a TG post whose media is video only; our-CDN urls from media upload/find — a new image, with imageCredit)
@@ -192,6 +195,12 @@ export async function run(argv: string[], opts: { operator: boolean }) {
   return out;
 }
 
+function translationReport(ru: { title: string | null; text: string | null }, en: { title: string | null; text: string | null }, index: PlayerName[], slugs: string[]) {
+  if (!ru.text?.trim() || !en.text?.trim()) return { ok: false, issues: [{ kind: "missing", message: `no ${!ru.text?.trim() ? "RU" : "EN"} text` }] };
+  const issues = checkTranslation(ru, en, index.filter((p) => slugs.includes(p.slug)));
+  return { ok: issues.length === 0, issues };
+}
+
 async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>, opts: { operator: boolean }) {
   if (!opts.operator) assertAgentCommand(cmd, flags, positional);
   // `--role editor` (the proofreader): the CLI sends the narrow AGENT_EDIT_SECRET when it is configured.
@@ -221,6 +230,26 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "cards update": return repo().update(pos(), readJsonInput(flags), need(flags, "agent"), need(flags, "note"));
     case "cards publish": return publishCard(repo(), api(), pos(), need(flags, "agent"), { publish: loadConfig().publish });
 
+    case "cards check-translation": {
+      // --json/--json-file: the same draft the next `cards update` will save — checked before it is written
+      const draft = flags.json !== undefined || flags["json-file"] !== undefined ? readJsonInput(flags) : {};
+      const pick = (k: string, saved: string | null) => (typeof draft[k] === "string" ? draft[k] : saved);
+      const [{ card, sections }, index] = await Promise.all([repo().get(pos()), api().get<PlayerName[]>("/agent/players")]);
+      // a TG card without a chosen headline has only an auto excerpt as title: compare texts only
+      const titled = card.flow !== "tg" || (draft.headline ?? card.headline) === "title";
+      const slugs = [...new Set([...card.players, ...(card.mainPlayer ? [card.mainPlayer] : [])])];
+      return translationReport(
+        { title: titled ? pick("title", card.title) : null, text: pick("ru", sections.ru) },
+        { title: titled ? pick("titleEn", card.titleEn) : null, text: pick("en", sections.en) }, index, slugs);
+    }
+    case "posts check-translation": {
+      const [post, index] = await Promise.all([
+        api().get<{ title: string | null; titleEn: string | null; text: string | null; textEn: string | null; playerSlugs?: string[]; mainPlayerSlug?: string | null }>(`/agent/posts/${enc(pos())}`),
+        api().get<PlayerName[]>("/agent/players"),
+      ]);
+      const slugs = [...new Set([...(post.playerSlugs ?? []), ...(post.mainPlayerSlug ? [post.mainPlayerSlug] : [])])];
+      return translationReport({ title: post.title, text: post.text }, { title: post.titleEn, text: post.textEn }, index, slugs);
+    }
     case "posts get": return api().get(`/agent/posts/${enc(pos())}`);
     case "posts list": {
       if (flags["missing-en"] !== true) throw new Error("posts list needs --missing-en");
