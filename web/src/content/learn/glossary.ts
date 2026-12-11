@@ -11,3 +11,12 @@ export const GLOSSARY: readonly GlossaryTerm[] = [...GLOSSARY_A_K, ...GLOSSARY_L
 
 const BY_SLUG = new Map(GLOSSARY.map((t) => [t.slug, t]));
 export const glossaryTerm = (slug: string) => BY_SLUG.get(slug);
+
+/** «Чаще всего ищут» on the index (fixed list from the frame). */
+export const GLOSSARY_POPULAR = ["nuts", "bubble", "kicker", "3-bet", "re-entry"] as const;
+
+/** «Термин дня»: one term per UTC day, the same for everyone. */
+export function termOfDay(date: Date): GlossaryTerm {
+  const day = Math.floor(date.getTime() / 86_400_000);
+  return GLOSSARY[day % GLOSSARY.length];
+}

@@ -140,6 +140,7 @@ describe("learnEntries", () => {
   });
   it("pagesEntries lists the registered learn pages by default", () => {
     expect(pagesEntries([], []).map((e) => e.url)).toContain(absoluteUrl("/learn/texas-holdem", "ru"));
+    expect(pagesEntries([], []).map((e) => e.url)).toContain(absoluteUrl("/learn/glossary/gutshot", "en"));
   });
 });
 

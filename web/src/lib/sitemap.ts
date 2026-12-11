@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { GLOSSARY } from "@/content/learn/glossary";
 import { PAGE_SLUGS } from "@/content/learn/registry";
 import { apiBase } from "@/lib/api-url";
 import { routing } from "@/i18n/routing";
@@ -162,7 +163,10 @@ export function pagesEntries(
   players: SitemapPlayer[],
   festivals: SitemapFestival[],
   streams: SitemapStream[] = [],
-  learn: MetadataRoute.Sitemap = learnEntries(PAGE_SLUGS),
+  learn: MetadataRoute.Sitemap = learnEntries(
+    PAGE_SLUGS,
+    GLOSSARY.map((t) => t.slug),
+  ),
 ): MetadataRoute.Sitemap {
   return [
     ...localizedEntries("/", undefined, { changeFrequency: "hourly", priority: 1 }),
