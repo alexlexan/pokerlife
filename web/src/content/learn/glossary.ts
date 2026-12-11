@@ -1,4 +1,4 @@
-// web/src/content/learn/glossary.ts — the whole glossary (284 terms; the first 255 from frame OPK4V8rqib) in sort order: letter by letter,
+// web/src/content/learn/glossary.ts — the whole glossary (299 terms; the first 255 from frame OPK4V8rqib) in sort order: letter by letter,
 // ignoring spaces, hyphens and slashes (digit headwords first). The data lives in the two halves.
 import { sortKey } from "@/lib/learn/glossary-sort";
 import { GLOSSARY_A_K } from "./glossary-a-k";

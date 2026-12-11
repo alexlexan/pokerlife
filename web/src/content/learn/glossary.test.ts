@@ -10,9 +10,9 @@ import { PAGE_SLUGS, loadHub } from "./registry";
 const tokens = (s: string) => [...s.matchAll(/\{([2-9TJQKA][shdc])\}/g)].map((m) => m[1]);
 
 describe("glossary", () => {
-  it("284 terms, unique slugs", () => {
-    expect(GLOSSARY_A_K.length + GLOSSARY_L_Z.length).toBe(284);
-    expect(GLOSSARY.length).toBe(284);
+  it("299 terms, unique slugs", () => {
+    expect(GLOSSARY_A_K.length + GLOSSARY_L_Z.length).toBe(299);
+    expect(GLOSSARY.length).toBe(299);
     expect(new Set(GLOSSARY.map((t) => t.slug)).size).toBe(GLOSSARY.length);
   });
   it("sorted by sortKey", () => {
@@ -21,7 +21,7 @@ describe("glossary", () => {
   });
   it("category counts match the design", () => {
     const n = (c: string) => GLOSSARY.filter((t) => t.cat === c).length;
-    expect([n("actions"), n("table"), n("hands"), n("games"), n("tournaments"), n("slang")]).toEqual([50, 53, 61, 20, 37, 63]);
+    expect([n("actions"), n("table"), n("hands"), n("games"), n("tournaments"), n("slang")]).toEqual([50, 58, 63, 23, 37, 68]);
   });
   it("links resolve", () => {
     const slugs = new Set(GLOSSARY.map((t) => t.slug));
