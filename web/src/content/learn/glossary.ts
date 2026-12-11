@@ -21,6 +21,9 @@ export function findTerm(name: string): GlossaryTerm | undefined {
   return GLOSSARY.find((t) => names(t).includes(n)) ?? GLOSSARY.find((t) => names(t).some((x) => x.startsWith(`${n} `)));
 }
 
+/** Last edit of the glossary content: the sitemap's lastmod for the index and every term. Bump it with the content. */
+export const GLOSSARY_UPDATED = "2026-12-11";
+
 /** «Чаще всего ищут» on the index (fixed list from the frame). */
 export const GLOSSARY_POPULAR = ["nuts", "bubble", "kicker", "3-bet", "re-entry"] as const;
 

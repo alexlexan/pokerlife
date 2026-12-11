@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import {
   SITEMAP_CHUNK,
   chunkIndex,
+  learnSitemap,
   pagesEntries,
   parsePostsId,
   postEntries,
@@ -14,7 +15,7 @@ import {
   type SitemapStream,
 } from "@/lib/sitemap";
 
-// /sitemaps/sitemap/<id>.xml — `pages` and a fixed range `posts-0` … `posts-19` (ids are fixed at build
+// /sitemaps/sitemap/<id>.xml — `pages`, `learn` (static content, no API) and a fixed range `posts-0` … `posts-19` (ids are fixed at build
 // time; a chunk beyond the data is an empty urlset). Listed by /sitemap.xml.
 // Rendered per request (never prerendered at build, when the API may be unreachable); the API responses are
 // data-cached for an hour, so this costs the API at most one call per sitemap per hour.
@@ -27,6 +28,7 @@ export async function generateSitemaps() {
 export default async function sitemap(props: { id: Promise<string> }): Promise<MetadataRoute.Sitemap> {
   await connection();
   const id = await props.id;
+  if (id === "learn") return learnSitemap();
   if (id === "pages") {
     const [players, festivals, streams] = await Promise.all([
       sitemapFetchOrThrow<SitemapPlayer[]>("/players/sitemap", revalidate),

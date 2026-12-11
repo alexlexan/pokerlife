@@ -3,6 +3,7 @@ import {
   NEWS_MAX_URLS,
   POST_SITEMAPS,
   learnEntries,
+  learnSitemap,
   localizedEntries,
   newsSitemapXml,
   pagesEntries,
@@ -32,11 +33,11 @@ describe("xmlEscape", () => {
 });
 
 describe("sitemapIds / parsePostsId", () => {
-  it("a fixed range: pages, posts-0 … posts-19", () => {
+  it("a fixed range: pages, learn, posts-0 … posts-19", () => {
     const ids = sitemapIds();
-    expect(ids).toHaveLength(POST_SITEMAPS + 1);
-    expect(ids[0]).toBe("pages");
-    expect(ids[1]).toBe("posts-0");
+    expect(ids).toHaveLength(POST_SITEMAPS + 2);
+    expect(ids.slice(0, 2)).toEqual(["pages", "learn"]);
+    expect(ids[2]).toBe("posts-0");
     expect(ids.at(-1)).toBe(`posts-${POST_SITEMAPS - 1}`);
   });
   it("parses posts-k within the range only", () => {
@@ -44,25 +45,29 @@ describe("sitemapIds / parsePostsId", () => {
     expect(parsePostsId("posts-19")).toBe(19);
     expect(parsePostsId(`posts-${POST_SITEMAPS}`)).toBeNull();
     expect(parsePostsId("pages")).toBeNull();
+    expect(parsePostsId("learn")).toBeNull();
     expect(parsePostsId("posts-1.xml")).toBeNull();
     expect(parsePostsId("posts--1")).toBeNull();
   });
 });
 
 describe("sitemapIndexEntries", () => {
-  it("lists the pages sitemap and only non-empty post chunks, with each chunk's lastmod", () => {
-    expect(sitemapIndexEntries(null).map((e) => e.url)).toEqual([expect.stringMatching(/\/sitemaps\/sitemap\/pages\.xml$/)]);
+  it("lists the pages and learn sitemaps and only non-empty post chunks, with each chunk's lastmod", () => {
+    expect(sitemapIndexEntries(null).map((e) => e.url)).toEqual([
+      expect.stringMatching(/\/sitemaps\/sitemap\/pages\.xml$/),
+      expect.stringMatching(/\/sitemaps\/sitemap\/learn\.xml$/),
+    ]);
     const two = sitemapIndexEntries([{ cursor: null, lastModified: "x" }, { cursor: "c", lastModified: "y" }]);
-    expect(two).toHaveLength(3);
-    expect(two[1]).toEqual({ url: expect.stringMatching(/\/sitemaps\/sitemap\/posts-0\.xml$/), lastModified: "x" });
-    expect(two[2]).toEqual({ url: expect.stringMatching(/\/sitemaps\/sitemap\/posts-1\.xml$/), lastModified: "y" });
+    expect(two).toHaveLength(4);
+    expect(two[2]).toEqual({ url: expect.stringMatching(/\/sitemaps\/sitemap\/posts-0\.xml$/), lastModified: "x" });
+    expect(two[3]).toEqual({ url: expect.stringMatching(/\/sitemaps\/sitemap\/posts-1\.xml$/), lastModified: "y" });
   });
   it("never lists more post chunks than there are sitemap ids", () => {
     const many = Array.from({ length: POST_SITEMAPS + 3 }, () => ({ cursor: "c", lastModified: "x" }));
     const err = console.error;
     console.error = () => {};
     try {
-      expect(sitemapIndexEntries(many)).toHaveLength(POST_SITEMAPS + 1);
+      expect(sitemapIndexEntries(many)).toHaveLength(POST_SITEMAPS + 2);
     } finally {
       console.error = err;
     }
@@ -107,9 +112,8 @@ describe("pagesEntries", () => {
       [{ slug: "ivey", updatedAt: "2026-11-01", photoUrl: "https://cdn/p.jpg" }],
       [{ slug: "wsop", updatedAt: "2026-10-01", coverUrl: null }],
       [],
-      [],
     );
-    // home, players, events, streams, partners, 1 festival, 1 player — each in 2 languages (learn passed empty)
+    // home, players, events, streams, partners, 1 festival, 1 player — each in 2 languages (learn has its own sitemap)
     expect(entries).toHaveLength(14);
     const player = entries.find((e) => e.url.endsWith("/players/ivey"))!;
     expect(player).toMatchObject({ lastModified: "2026-11-01", images: ["https://cdn/p.jpg"] });
@@ -138,9 +142,22 @@ describe("learnEntries", () => {
     }
     expect(urls).toHaveLength(12);
   });
-  it("pagesEntries lists the registered learn pages by default", () => {
-    expect(pagesEntries([], []).map((e) => e.url)).toContain(absoluteUrl("/learn/texas-holdem", "ru"));
-    expect(pagesEntries([], []).map((e) => e.url)).toContain(absoluteUrl("/learn/glossary/gutshot", "en"));
+  it("lastmod: each page's own date, the latest one on the hub, one fixed date for the glossary; none on the quiz", () => {
+    const e = learnEntries(["omaha", "razz"], ["gutshot"], { omaha: "2026-12-01", razz: "2026-12-11" }, "2026-11-30");
+    const at = (path: string) => e.find((x) => x.url === absoluteUrl(path, "en"))!.lastModified;
+    expect(at("/learn/omaha")).toBe("2026-12-01");
+    expect(at("/learn")).toBe("2026-12-11");
+    expect(at("/learn/glossary")).toBe("2026-11-30");
+    expect(at("/learn/glossary/gutshot")).toBe("2026-11-30");
+    expect(at("/learn/quiz")).toBeUndefined();
+  });
+  it("learnSitemap lists the registered pages and terms with lastmod and never touches the API", async () => {
+    const e = await learnSitemap();
+    const urls = e.map((x) => x.url);
+    expect(urls).toContain(absoluteUrl("/learn/texas-holdem", "ru"));
+    expect(urls).toContain(absoluteUrl("/learn/glossary/gutshot", "en"));
+    expect(e.find((x) => x.url === absoluteUrl("/learn/badugi", "ru"))!.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(pagesEntries([], []).some((x) => x.url.includes("/learn"))).toBe(false);
   });
 });
 
