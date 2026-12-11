@@ -3,7 +3,7 @@
 // «Где почитать», prev/next in sort order; aside with the A–Z rail and «Термин дня» (below the article on phones).
 import { useTranslations } from "next-intl";
 import { JsonLd } from "@/components/seo/json-ld";
-import type { GlossaryTerm, Rich } from "@/content/learn/types";
+import type { GlossaryTerm } from "@/content/learn/types";
 import { Link } from "@/i18n/navigation";
 import { richToPlain, specCode } from "@/lib/learn/cards";
 import { glossarySetId, learnBreadcrumb } from "@/lib/learn/json-ld";
@@ -14,8 +14,9 @@ import { Blocks } from "./blocks";
 import { CardChip } from "./card-chip";
 import { Faq } from "./faq";
 import { letterOf } from "@/lib/learn/glossary-sort";
-import { LetterRail, TermOfDay } from "./glossary-view";
+import { LetterRail } from "./glossary-view";
 import { RichText } from "./rich-text";
+import { TermOfDay } from "./term-of-day";
 
 export interface TermLink {
   slug: string;
@@ -44,7 +45,6 @@ export function TermView({
   reads,
   prev,
   next,
-  termOfDay,
   letters,
   total,
   home,
@@ -55,7 +55,6 @@ export function TermView({
   reads: TermRead[];
   prev?: TermLink;
   next?: TermLink;
-  termOfDay: { slug: string; en: string; ru: string; def: Rich };
   letters: string[];
   total: number;
   /** «Главная»: the first breadcrumb in JSON-LD. */
@@ -189,12 +188,12 @@ export function TermView({
             />
             <p className="mt-2 text-13 leading-[1.55] text-muted-foreground">
               {t("glossary.count", { count: total })} ·{" "}
-              <Link href="/learn/glossary" className="font-semibold text-brand hover:underline">
+              <Link href="/learn/glossary" className="font-semibold text-brand-text hover:underline">
                 {t("glossary.wholeGlossary")}
               </Link>
             </p>
           </div>
-          <TermOfDay term={termOfDay} className={BOX} />
+          <TermOfDay className={BOX} />
         </aside>
       </div>
 

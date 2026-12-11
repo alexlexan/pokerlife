@@ -1,10 +1,11 @@
 // /learn/glossary/<term> — one glossary term (frame kTcuI6mcBJ desktop, jrCt5rxsRT mobile), prerendered for every
-// term; any other slug is a 404. Rebuilt hourly so «Термин дня» in the aside follows the date.
+// term; any other slug is a 404. Fully static; «Термин дня» in the aside is
+// picked in the browser (TermOfDay).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { TermView, type TermLink, type TermRead } from "@/components/learn/term-view";
-import { GLOSSARY, glossaryTerm, termOfDay } from "@/content/learn/glossary";
+import { GLOSSARY, glossaryTerm } from "@/content/learn/glossary";
 import { routing } from "@/i18n/routing";
 import { letterOf } from "@/lib/learn/glossary-sort";
 import { ruleLinks, shownRu, termLink } from "@/lib/learn/glossary-links";
@@ -13,9 +14,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 import type { Locale } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; term: string }> };
-
 export const dynamicParams = false;
-export const revalidate = 86400;
 export function generateStaticParams() {
   return GLOSSARY.map((t) => ({ term: t.slug }));
 }
@@ -50,7 +49,6 @@ export default async function TermPage({ params }: Props) {
         text: r.text[locale],
       }))
     : (await ruleLinks(locale, term.rules ?? [], t("commonRules"))).map((r) => ({ href: r.href, title: r.label, text: r.text }));
-  const day = termOfDay(new Date());
 
   return (
     <TermView
@@ -60,7 +58,6 @@ export default async function TermPage({ params }: Props) {
       reads={reads}
       prev={link(GLOSSARY[i - 1])}
       next={link(GLOSSARY[i + 1])}
-      termOfDay={{ slug: day.slug, en: day.en, ru: shownRu(day, locale), def: day.def[locale] }}
       letters={[...new Set(GLOSSARY.map((x) => letterOf(x.en)))]}
       total={GLOSSARY.length}
       home={tNav("home")}

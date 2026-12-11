@@ -13,6 +13,7 @@ import { Chip } from "@/components/ui/chip";
 import { SearchField } from "@/components/ui/search-field";
 import { CardChip } from "./card-chip";
 import { RichText } from "./rich-text";
+import { TermOfDay } from "./term-of-day";
 import { specCode } from "@/lib/learn/cards";
 
 /** A term localized on the server: only what the index card shows. */
@@ -105,7 +106,7 @@ function TermCard({ item }: { item: GlossaryItem }) {
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 md:gap-x-2.5">
         <Link
           href={`/learn/glossary/${item.slug}`}
-          className={cn("text-[15px] font-semibold hover:text-brand md:text-base", FOCUS_RING)}
+          className={cn("text-[15px] font-semibold hover:text-brand-text md:text-base", FOCUS_RING)}
         >
           {item.en}
         </Link>
@@ -163,33 +164,11 @@ function TermCard({ item }: { item: GlossaryItem }) {
   );
 }
 
-/** «Термин дня» box (index bottom row, term page aside). */
-export function TermOfDay({ term, className }: { term: { slug: string; en: string; ru: string; def: Rich }; className?: string }) {
-  const t = useTranslations("learn.glossary");
-  return (
-    <div className={className}>
-      <span className="eyebrow">{t("termOfDay")}</span>
-      <Link
-        href={`/learn/glossary/${term.slug}`}
-        className={cn("mt-1.5 block font-display text-[19px] hover:text-brand md:mt-2 md:text-[22px]", FOCUS_RING)}
-      >
-        {term.en}
-      </Link>
-      {term.ru && <span className="mt-0.5 block text-xs text-muted-foreground">{term.ru}</span>}
-      <p className="mt-1.5 text-13 leading-[1.55] text-muted-foreground md:mt-2">
-        <RichText text={term.def} />
-      </p>
-    </div>
-  );
-}
-
 export function GlossaryView({
   items,
-  termOfDay,
   popular,
 }: {
   items: GlossaryItem[];
-  termOfDay: { slug: string; en: string; ru: string; def: Rich };
   popular: { slug: string; en: string; ru: string }[];
 }) {
   const t = useTranslations("learn");
@@ -287,13 +266,13 @@ export function GlossaryView({
 
         {/* «Термин дня» and «Чаще всего ищут»: under the list below lg, a sticky column beside it from lg */}
         <aside className="mt-9 grid gap-3 border-t border-line pt-7 md:grid-cols-2 lg:sticky lg:top-[92px] lg:mt-[18px] lg:grid-cols-1 lg:gap-7 lg:self-start lg:pt-4">
-          <TermOfDay term={termOfDay} className="rounded-xl border border-line bg-surface p-4 md:border-0 md:bg-transparent md:p-0" />
+          <TermOfDay pool={items} className="rounded-xl border border-line bg-surface p-4 md:border-0 md:bg-transparent md:p-0" />
           <div className="rounded-xl border border-line bg-surface p-4 md:border-0 md:bg-transparent md:p-0">
             <span className="eyebrow">{t("glossary.popular")}</span>
             <ol className="mt-2.5 list-decimal pl-[18px] text-[13.5px] leading-[1.9]">
               {popular.map((p) => (
                 <li key={p.slug}>
-                  <Link href={`/learn/glossary/${p.slug}`} className="hover:text-brand">
+                  <Link href={`/learn/glossary/${p.slug}`} className="hover:text-brand-text">
                     {p.en}
                   </Link>{" "}
                   {p.ru && <small className="text-xs text-muted-foreground">{p.ru}</small>}
