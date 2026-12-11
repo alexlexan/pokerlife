@@ -33,7 +33,7 @@ export type GameSlug = (typeof GAME_SLUGS)[number];
 
 /** Guide pages with their own route folder (app/[locale]/learn/<slug>); uncomment when the content lands. */
 export const GUIDE_SLUGS = [
-  // "hand-rankings",
+  "hand-rankings",
 ] as const;
 
 /** Every page loadPage serves: the games, then the guides. */
