@@ -1,5 +1,5 @@
 ---
-description: Manage a player — add, update anything (tg, hendonmob, twitch, youtube, names, alias, photo, bio), refresh stats/results, merge duplicates, set photo.
+description: Manage a player — add, update anything (tg, x, hendonmob, twitch, youtube, names, alias, photo, bio), refresh stats/results, merge duplicates, set photo.
 argument-hint: "add <name|HM url> | update <player> <what> | refresh <player> | alias <player> <nick> | merge <keep> <remove> | photo <player> [url]"
 ---
 
@@ -17,6 +17,7 @@ argument-hint: "add <name|HM url> | update <player> <what> | refresh <player> | 
 | `hm <ссылка>` (не было) | `NR players update <slug> --json '{"hendonmobId":"<n из ссылки player.php?a=r&n=…>","hendonmobUrl":"<ссылка>"}'`, затем `data-desk`: «имя: data-desk-cmd; сделай только: игрок <slug> — загрузи статистику и ранги с Hendon Mob (`players update`) и полную историю результатов за все годы, live и online (`players results-add` с externalId; ручные результаты сопоставятся сами, без дублей)». |
 | `hm <ссылка>` (была другая) | Покажи текущую ссылку (`https://pokerdb.thehendonmob.com/player.php?a=r&n=<hendonmobId>`, `hendonmobId` — в `NR players index`) и результаты (`NR players get <slug>`: `resultsTotal` + `onlineResultsTotal` — всего; в `results` за 2 года — сколько с `source: HENDONMOB`), предупреди, что удалятся **все** результаты с Hendon Mob (ручные `MANUAL` останутся), спроси подтверждение → `NRA players results-clear <slug> --source HENDONMOB`, `players update` с новыми `hendonmobId`/`hendonmobUrl`, `data-desk` как выше. |
 | `twitch <ник>`, `youtube <ссылка>` | `NR players update <slug> --json '{"twitchChannel":"<логин Twitch, без URL>"}'` / `{"youtubeChannel":"<полный URL канала>"}`. |
+| `x <хендл или ссылка>` | `NR players update <slug> --json '{"xHandle":"<хендл или ссылка x.com/…>"}'` — API сам приводит к нижнему регистру без `@`; `null` — убрать. |
 | `ru "…"`, `en "…"`, страна, город | `players update` с `nameRu` / `nameEn` / `country` (+ `flagEmoji`, `region`: CIS или OTHER) / `city`. |
 | `alias "…"` | как `/player alias`. |
 | `bio` | поля: `bioRu` — русский, `bio` — английский. Если владелец дал текст — запиши (второй язык переведи сам и покажи). Если «напиши сам» — составь 2–3 предложения по данным профиля и результатам (`NR players get <slug>`), покажи владельцу оба языка, запиши после «да». |

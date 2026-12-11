@@ -57,6 +57,8 @@ model Player {
   tgChannel      String?        @unique
   twitchChannel  String?
   youtubeChannel String?
+  /// X (Twitter) handle: lowercase, without "@" (lib/xHandle.ts)
+  xHandle        String?        @unique
   hendonmobId    String?        @unique
   hendonmobUrl   String?
   totalLive      Float?
@@ -194,6 +196,8 @@ model MediaSource {
   slug          String         @unique
   name          String
   tgChannel     String?        @unique
+  /// X (Twitter) handle: lowercase, without "@" (lib/xHandle.ts)
+  xHandle       String?        @unique
   avatarUrl     String?
   description   String?
   active        Boolean        @default(true)
