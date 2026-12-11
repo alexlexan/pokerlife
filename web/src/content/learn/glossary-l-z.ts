@@ -351,7 +351,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: {
       ru: "В стаде — пара среди открытых карт. В семикарточном стаде открытая пара на четвёртой улице разрешает сразу ставить большую ставку; в раззе и стаде хай-лоу обычно нет.",
-      en: "In stud, a pair among your upcards. In Seven Card Stud an open pair on fourth street lets players bet the big bet right away; in razz and stud hi-lo it usually doesn't.",
+      en: "In stud, a pair among your upcards. In Seven Card Stud an open pair on fourth street lets a player make the big bet right away; in razz and stud hi-lo it usually doesn't.",
     },
     also: ["Up pair"],
     see: ["upcard-downcard", "third-street"],
@@ -753,7 +753,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: {
       ru: "В семикарточном стаде — три карты одного достоинства в первых трёх картах. Приходит примерно раз в 425 раздач и почти всегда стоит того, чтобы её играть.",
-      en: "In Seven Card Stud, three of a kind in your first three cards. It comes about once every 425 hands and is almost always worth playing.",
+      en: "In Seven Card Stud, three of a kind in your first three cards. It comes once in about 425 hands and is almost always worth playing.",
     },
     also: ["Rolled-up trips"],
     see: ["trips", "third-street"],
@@ -976,7 +976,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "slang",
     def: {
       ru: "Турнирный стиль с маленькими ставками и рейзами: игрок входит во много банков, но рискует понемногу и избегает крупных решений без сильной руки.",
-      en: "A tournament style built on small bets and raises: the player gets involved in lots of pots but risks little in each and avoids big decisions without a strong hand.",
+      en: "A tournament style built on small bets and raises: you play lots of pots but risk little in each, and avoid big decisions without a strong hand.",
     },
     see: ["bet-sizing", "tag-lag"],
   },
@@ -1097,7 +1097,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: {
       ru: "Одномастный стрит A-2-3-4-5. В играх хай-лоу это и стрит-флеш на старшую руку, и лучшая младшая рука, поэтому он часто забирает весь банк.",
-      en: "A suited A-2-3-4-5 straight. In hi-lo games it is both a straight flush for high and the best possible low, so it often scoops the whole pot.",
+      en: "A-2-3-4-5 all of one suit. In hi-lo games it is both a straight flush for high and the best possible low, so it often scoops the whole pot.",
     },
     see: ["wheel", "scoop", "straight-flush"],
     rules: ["omaha-hi-lo", "stud-hi-lo"],

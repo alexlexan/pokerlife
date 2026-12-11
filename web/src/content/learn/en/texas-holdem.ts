@@ -12,7 +12,7 @@ const page = {
   sections: [
     {
       id: "quick",
-      title: "The game in a minute",
+      title: "The short version",
       blocks: [
         {
           t: "steps",

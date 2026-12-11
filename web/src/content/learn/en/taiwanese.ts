@@ -197,14 +197,14 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Anya and Boris each set seven cards, then the dealer revealed the board. Both hands are live: for each, the bottom is stronger than the middle, and the middle is stronger than the top.",
+          text: "Anna and Boris each set seven cards, then the dealer revealed the board. Both hands are live: for each, the bottom is stronger than the middle, and the middle is stronger than the top.",
         },
         {
           t: "cards",
           cards: ["Ks", "9h", "6h", "2c", "Jd"],
           caption: "**The board.** Flop K♠ 9♥ 6♥, turn 2♣, river J♦.",
         },
-        { t: "h3", text: "Anya" },
+        { t: "h3", text: "Anna" },
         { t: "p", text: "A♣ · 9♠ 9♦ · K♦ K♣ 6♠ 5♣" },
         { t: "cards", cards: ["Ac"], caption: "Top · ace high" },
         { t: "cards", cards: [{ c: "9s", state: "win" }, { c: "9d", state: "win" }], caption: "Middle · three nines **+1**" },
@@ -224,18 +224,18 @@ const page = {
         },
         {
           t: "table",
-          head: ["Hand", "Anya", "Boris", "Result"],
+          head: ["Hand", "Anna", "Boris", "Result"],
           rows: [
             ["Top", "Ace high", "Pair of jacks", "Boris +1"],
-            ["Middle", "Three nines", "Pair of kings", "Anya +2, bonus for three of a kind +1"],
+            ["Middle", "Three nines", "Pair of kings", "Anna +2, bonus for three of a kind +1"],
             ["Bottom", "Three kings", "King-high straight", "Boris +3, no bonus for a straight at the bottom"],
             ["Points", "3", "4", "No scoop: the hands were split"],
-            ["Total", "−1", "+1", "Anya pays Boris 1 point"],
+            ["Total", "−1", "+1", "Anna pays Boris 1 point"],
           ],
         },
         {
           t: "p",
-          text: "Anya won only the middle, Boris won the top and the bottom. The bonus for three of a kind almost evened the score: 3 points against 4. Notice that the bottom hand is worth as much as the top and middle together: losing it hurts the most. Had Anya won all three hands without bonuses, Boris would have paid her 1 + 2 + 3, plus 3 for the scoop: **9 points**.",
+          text: "Anna won only the middle, Boris won the top and the bottom. The bonus for three of a kind almost evened the score: 3 points against 4. Notice that the bottom hand is worth as much as the top and middle together: losing it hurts the most. Had Anna won all three hands without bonuses, Boris would have paid her 1 + 2 + 3, plus 3 for the scoop: **9 points**.",
         },
       ],
     },

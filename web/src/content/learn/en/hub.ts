@@ -11,7 +11,7 @@ const hub = {
   stats: [
     { value: "20", label: "games" },
     { value: "10", label: "hands" },
-    { value: "250+", label: "terms" },
+    { value: "280+", label: "terms" },
   ],
   table: {
     // the frame's instance sets neither, so the component's defaults show: «Флоп», «Банк 1 200»
@@ -148,14 +148,14 @@ const hub = {
   },
   quiz: {
     title: "Quiz: Who Won?",
-    text: "10 hands, 15 seconds each. You get +10 points once — the first time you score 10 out of 10. They go to your PokerLife points balance (you can stake them on predictions).",
+    text: "10 hands. You get +10 points once — the first time you score 10 out of 10. They go to your PokerLife points balance (you can stake them on predictions).",
     cta: "Take the quiz",
     cards: [{ c: "Jc", state: "dim" }, { c: "Jd", state: "win" }, "xx"],
   },
   seo: {
     title: "Poker rules for beginners: how to play",
     description:
-      "How to play poker: rules of Hold'em, Omaha, Stud and 17 more games, hand rankings in order, a 280-term glossary and a quiz, all in plain language.",
+      "How to play poker: rules of Hold'em, Omaha, Stud and 17 more games, hand rankings in order, a glossary of 280+ terms and a quiz, all in plain language.",
   },
 } satisfies LearnHub;
 

@@ -14,7 +14,7 @@ const page = {
   sections: [
     {
       id: "quick",
-      title: "The quick version",
+      title: "The short version",
       blocks: [
         {
           t: "grid",

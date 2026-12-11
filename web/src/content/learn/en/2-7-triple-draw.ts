@@ -13,7 +13,7 @@ const page = {
   sections: [
     {
       id: "quick",
-      title: "The game in a minute",
+      title: "The short version",
       blocks: [
         {
           t: "grid",
@@ -495,7 +495,7 @@ const page = {
     },
     {
       q: "What if the deck runs out of cards?",
-      a: "For six players, 52 cards may not be enough for three draws. Then the dealer shuffles the cards discarded earlier and deals from them. The cards thrown away by the player who is drawing right now don't go into that pile, so they won't get their own cards back. The dealer [burns a card](/learn/glossary/burn-card) before each draw, and in most rooms the burn cards stay out of the reshuffle too.",
+      a: "For six players, 52 cards may not be enough for three draws. Then the dealer shuffles the cards discarded earlier and deals from them. The cards just thrown away by the player who is drawing don't go into that pile, so nobody gets their own discards back. The dealer [burns a card](/learn/glossary/burn-card) before each draw, and in most rooms the burn cards stay out of the reshuffle too.",
     },
     { q: "How many players can sit at the table?", a: "Usually up to six, seven at most." },
     {
@@ -504,7 +504,7 @@ const page = {
     },
     {
       q: "What does \"the number one\" mean?",
-      a: "It is the name of the best hand in the game, 7-5-4-3-2 of different suits. Nothing in 2-7 is better. Some players call it a [wheel](/learn/glossary/wheel) too, but a wheel usually means A-2-3-4-5 in games where the ace is low.",
+      a: "It is the name of the best hand in the game, 7-5-4-3-2 of different suits. Nothing in 2-7 is better. Some players also call it a [wheel](/learn/glossary/wheel), though the word usually means A-2-3-4-5 in games where the ace is low.",
     },
   ],
   related: ["2-7-single-draw", "badugi", "razz"],

@@ -12,7 +12,7 @@ const page = {
   sections: [
     {
       id: "quick",
-      title: "The game in a minute",
+      title: "The short version",
       blocks: [
         {
           t: "grid",
@@ -261,7 +261,7 @@ const page = {
             ["2012, 2018", "Mizrachi won twice more and became a three-time champion."],
             [
               "2015",
-              "The only year the mix was expanded to ten games, adding badugi and no-limit 2-7 single draw. Mike Gorodinsky won, and a year later the event went back to eight games.",
+              "The only year the mix grew to ten games, with badugi and no-limit 2-7 single draw added. Mike Gorodinsky won, and a year later the event went back to eight games.",
             ],
             ["2021, 2022", "Dan Cates won twice in a row, which nobody had done before him."],
             ["2024", "Daniel Negreanu became champion."],

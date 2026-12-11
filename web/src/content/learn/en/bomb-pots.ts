@@ -248,16 +248,16 @@ const page = {
           board: ["Qs", "Ts", "4h", "4c", "9d"],
           board2: ["Ad", "7h", "3c", "Kc", "2d"],
           seats: [
-            { pos: 2, name: "Anya · straight on top", stack: "10,600", state: "winner", cards: [{ c: "Jc", state: "win" }, { c: "8c", state: "win" }] },
+            { pos: 2, name: "Anna · straight on top", stack: "10,600", state: "winner", cards: [{ c: "Jc", state: "win" }, { c: "8c", state: "win" }] },
             { pos: 6, name: "Boris · two pair on the bottom", stack: "10,600", state: "winner", cards: [{ c: "Ac", state: "win" }, { c: "Kh", state: "win" }] },
           ],
           caption: "Hold'em on two boards, two players reached the showdown. Top board: Q♠ 10♠ 4♥ 4♣ 9♦. Bottom board: A♦ 7♥ 3♣ K♣ 2♦.",
         },
         {
           t: "table",
-          head: ["Board", "Anya · J♣ 8♣", "Boris · A♣ K♥", "Who gets the half"],
+          head: ["Board", "Anna · J♣ 8♣", "Boris · A♣ K♥", "Who gets the half"],
           rows: [
-            ["Top", "Queen-high straight: Q-J-10-9-8", "Pair of fours", "Anya: 3,000"],
+            ["Top", "Queen-high straight: Q-J-10-9-8", "Pair of fours", "Anna: 3,000"],
             ["Bottom", "Ace high", "Two pair: aces and kings", "Boris: 3,000"],
           ],
         },

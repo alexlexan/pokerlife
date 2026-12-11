@@ -11,7 +11,7 @@ const hub = {
   stats: [
     { value: "20", label: "игр" },
     { value: "10", label: "комбинаций" },
-    { value: "250+", label: "терминов" },
+    { value: "280+", label: "терминов" },
   ],
   table: {
     // the frame's instance sets neither, so the component's defaults show: «Флоп», «Банк 1 200»

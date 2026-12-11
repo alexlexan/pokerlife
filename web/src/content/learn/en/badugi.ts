@@ -13,7 +13,7 @@ const page = {
   sections: [
     {
       id: "quick",
-      title: "The game in a minute",
+      title: "The short version",
       blocks: [
         {
           t: "grid",
@@ -498,7 +498,7 @@ const page = {
     },
     {
       q: "How many players can sit at the table?",
-      a: "Usually from two to six. If the deck runs out of cards at a draw, in most rooms the dealer shuffles the cards discarded earlier and deals from them, except those the drawing player has just discarded.",
+      a: "Usually from two to six. If the deck runs out during a draw, in most rooms the dealer shuffles the earlier discards and deals from them, except the cards the drawing player has just thrown away.",
     },
     {
       q: "Do you have to draw?",

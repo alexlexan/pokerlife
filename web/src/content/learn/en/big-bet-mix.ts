@@ -236,7 +236,7 @@ const page = {
             {
               value: "4",
               title: "Omaha",
-              text: "Four cards: PLO or Omaha hi-lo. Check the game plaque on the table, which shows the current game: it tells you whether the pot is split.",
+              text: "Four cards: PLO or Omaha hi-lo. Check the game marker on the table, the sign that shows which game is on: it tells you whether the pot is split.",
             },
             {
               value: "5",
@@ -265,7 +265,7 @@ const page = {
           t: "grid",
           items: [
             { value: "1", title: "Know all seven games", text: "One game you don't know costs more here than in a limit mix: a mistake can cost your whole stack." },
-            { value: "2", title: "Watch the plaque", text: "Before every hand, check which game is on and what its betting cap is." },
+            { value: "2", title: "Watch the game marker", text: "Before every hand, check which game is on and what its betting cap is." },
             {
               value: "3",
               title: "Find an opponent's weak game",

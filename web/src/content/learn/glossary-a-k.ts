@@ -148,7 +148,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "slang",
     def: {
       ru: "Стратегия, при которой одно и то же действие вы делаете и с сильными руками, и с блефами в правильной пропорции. Так соперник не может понять вашу руку по ставке. Противоположность — предсказуемая, несбалансированная игра.",
-      en: "A strategy where you take the same action with both strong hands and bluffs in the right proportion, so an opponent can't read your hand from your bet. The opposite is a predictable, unbalanced strategy.",
+      en: "A strategy in which the same action, a bet or a raise, holds both strong hands and bluffs in the right proportion, so opponents can't read your hand from your bet. The opposite is a predictable, unbalanced strategy.",
     },
     also: ["Balancing", "Balanced range"],
     see: ["polarized", "range", "gto"],
@@ -506,7 +506,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "table",
     def: {
       ru: "Правило вскрытия: руку оценивают по открытым картам, а не по тому, что объявил игрок. Даже если вы назвали руку неправильно, дилер присудит банк по реальной силе карт.",
-      en: "The showdown rule that a hand is judged by the cards on the table, not by what the player announces. Even if you call your hand wrong, the dealer awards the pot on what the cards actually make.",
+      en: "The showdown rule that a hand is judged by the cards on the table, not by what the player announces. Even if you call your hand wrong, the dealer awards the pot based on what the cards actually make.",
     },
     also: ["Cards read"],
     see: ["showdown", "muck"],
@@ -730,7 +730,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "table",
     def: {
       ru: "Рука, которая больше не может выиграть банк по правилам: например, у неё не то число карт, она коснулась сброса, или ряды в OFC стоят не по силе. В OFC и тайваньском покере такую руку называют фолом.",
-      en: "A hand that can no longer win the pot under the rules: it has the wrong number of cards, it touched the muck, or, in OFC, its rows are set in the wrong order. In OFC and Taiwanese poker this is called fouling.",
+      en: "A hand that can no longer win the pot under the rules: it has the wrong number of cards, it has touched the muck, or, in OFC, its rows are set in the wrong order. In OFC and Taiwanese poker this is called fouling.",
     },
     also: ["Foul", "Fouled hand"],
     see: ["live-hand", "misdeal"],
@@ -776,7 +776,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "games",
     def: {
       ru: "Шкала младших рук, где туз всегда старший, а стриты и флеши считаются и портят руку. Лучшая рука — 7-5-4-3-2 разных мастей, «номер один». По ней играют 2-7 тройной дро и 2-7 сингл-дро.",
-      en: "The low-hand scale where the ace is always high and straights and flushes count against you. The best hand is 7-5-4-3-2 of mixed suits, the number one. 2-7 Triple Draw and 2-7 Single Draw use it.",
+      en: "The low-hand scale where the ace is always high and straights and flushes count against you. The best hand is 7-5-4-3-2 of mixed suits, known as the number one. 2-7 Triple Draw and 2-7 Single Draw use it.",
     },
     also: ["2-7 lowball", "Kansas City lowball"],
     see: ["ace-to-five", "lowball", "2-7-triple-draw"],
@@ -1027,7 +1027,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "actions",
     def: {
       ru: "Разыгрывать сильную руку активно: ставить и повышать сразу, чтобы собрать банк побольше и не дать дро бесплатных карт. Противоположность слоуплея.",
-      en: "Playing a strong hand aggressively, betting and raising right away to build the pot and deny draws a free card. The opposite of slowplaying.",
+      en: "Playing a strong hand aggressively, betting and raising right away to build the pot and deny drawing hands a free card. The opposite of slowplaying.",
     },
     see: ["slowplay", "value-bet"],
     rules: ["texas-holdem"],
@@ -1185,7 +1185,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "table",
     def: {
       ru: "Ставка, которую делают по правилам, ещё до того как игрок решит, играть ли руку: блайнды, анте и бринг-ин. Без них не было бы за что бороться, и все ждали бы только сильных карт.",
-      en: "A bet the rules require before a player decides whether to play the hand: blinds, antes and the bring-in. Without them there would be nothing in the pot and everyone would wait for premium cards.",
+      en: "A bet the rules require before a player decides whether to play the hand: blinds, antes and the bring-in. Without them there would be nothing in the pot and everyone would wait for premium hands.",
     },
     see: ["blinds", "ante", "bring-in"],
     rules: ["learn", "texas-holdem", "seven-card-stud"],
@@ -1803,7 +1803,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "table",
     def: {
       ru: "Правило лимитных кэш-игр: игрок, который выиграл два банка подряд (или крупный банк), в следующей раздаче ставит «килл» — блайнд в полтора или два больших, и ставки этой раздачи растут в той же пропорции.",
-      en: "A limit cash-game rule: a player who wins two pots in a row (or one big pot) posts a kill blind in the next hand, one and a half or two times the big blind, and the betting limits for that hand go up by the same amount.",
+      en: "A limit cash-game rule: a player who wins two pots in a row (or one big pot) posts a kill blind in the next hand, one and a half or two times the big blind, and the betting limits for that hand go up in the same proportion.",
     },
     also: ["Kill", "Kill button", "Kill blind", "Half kill"],
     see: ["blinds", "nl-pl-fl"],
