@@ -72,6 +72,7 @@ export const postSchema = z.object({
   players: z.array(postAuthorSchema).describe("Every player the post is about (besides the TG author in `player`)"),
   commentsCount: z.int(),
   likedByMe: z.boolean(),
+  xUrl: str.describe("Posts taken from X: the original post on x.com (show a link to it); null for every other post"),
 });
 
 /** GET /posts/stats?ids= — live counters (lists and pages are cached, these never are) + the viewer's like. */

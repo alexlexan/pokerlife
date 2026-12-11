@@ -6,13 +6,17 @@ import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { localName, parseCredit } from "@/lib/derive";
 
-/** Mentioned players and photo credit under a post body (source links stay in the DB, not shown). Renders nothing for plain TG posts. */
+/**
+ * Mentioned players, photo credit and, for posts taken from X, the link to the original under a post body (other source
+ * links stay in the DB, not shown). Renders nothing for plain TG posts.
+ */
 export function PostExtras({ post }: { post: Post }) {
   const t = useTranslations("feed");
   const locale = useLocale();
   const players = (post.players ?? []).filter((p) => p.id !== post.player?.id);
   const credit = parseCredit(post.imageCredit);
-  if (!players.length && !credit) return null;
+  const xUrl = post.xUrl ?? null;
+  if (!players.length && !credit && !xUrl) return null;
 
   return (
     <div className="mt-4 flex flex-col gap-3 text-13">
@@ -30,6 +34,11 @@ export function PostExtras({ post }: { post: Post }) {
             </Link>
           ))}
         </div>
+      )}
+      {xUrl && (
+        <a href={xUrl} target="_blank" rel="noopener noreferrer nofollow" className="w-fit text-xs font-semibold text-muted-foreground transition-colors hover:text-brand">
+          {t("openOnX")} ↗
+        </a>
       )}
       {credit && (
         <p className="text-xs text-muted-foreground">

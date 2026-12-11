@@ -50,6 +50,9 @@ export const postDetailSelect = {
   commentCount: true,
   createdAt: true,
   updatedAt: true,
+  // read only to build `xUrl` (toPostDetail); never sent as is
+  tgChannelId: true,
+  tgMessageId: true,
   ...postAuthorsSelect,
 } as const;
 
@@ -137,8 +140,23 @@ export function toPostSummary<T extends PostRow>(p: T, lang?: Lang) {
   return { ...base, excerpt: excerpt(text), excerptEn: excerpt(textEn) };
 }
 
-/** Single post (`postDetailSelect` row): full text, counters, mentioned players, the viewer's like. */
-export function toPostDetail<T extends PostRow>(p: T, likedByMe: boolean) {
-  const { commentCount, players, ...rest } = p;
-  return { ...rest, players: (players ?? []).map((x) => x.player), commentsCount: commentCount, likedByMe };
+/**
+ * Posts taken from X (the parser's parser/src/x/) are author posts like TG ones and travel the same way: origin TG,
+ * channel id "x", message id = the post's id on X (slug tg-x-<id>). Their link back to the original.
+ */
+export const X_CHANNEL_ID = "x";
+export function xPostUrl(tgChannelId: string | null | undefined, tgMessageId: string | null | undefined): string | null {
+  return tgChannelId === X_CHANNEL_ID && tgMessageId && /^\d+$/.test(tgMessageId) ? `https://x.com/i/status/${tgMessageId}` : null;
+}
+
+/** Single post (`postDetailSelect` row): full text, counters, mentioned players, the viewer's like, the X link. */
+export function toPostDetail<T extends PostRow & { tgChannelId?: string | null; tgMessageId?: string | null }>(p: T, likedByMe: boolean) {
+  const { commentCount, players, tgChannelId, tgMessageId, ...rest } = p;
+  return {
+    ...rest,
+    players: (players ?? []).map((x) => x.player),
+    commentsCount: commentCount,
+    likedByMe,
+    xUrl: xPostUrl(tgChannelId, tgMessageId),
+  };
 }

@@ -104,6 +104,8 @@ export type Post = {
   players: PostAuthor[];
   commentsCount: number;
   likedByMe: boolean;
+  /** Posts taken from X: the original post on x.com (show a link to it); null for every other post */
+  xUrl: string | null;
 };
 
 export type PostStats = {

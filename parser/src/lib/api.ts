@@ -44,3 +44,16 @@ export async function getMediaChannels(): Promise<MediaChannel[]> {
   if (!res.ok) throw new Error(`getMediaChannels failed: ${res.status}`);
   return res.json() as Promise<MediaChannel[]>;
 }
+
+export interface XAccountEntry {
+  handle: string;
+  playerSlug?: string;
+  mediaSourceSlug?: string;
+}
+
+/** Players with an X handle first, then active media sources with one (GET /players/x-accounts). */
+export async function getXAccounts(): Promise<XAccountEntry[]> {
+  const res = await fetch(`${API_URL}/players/x-accounts`, { headers });
+  if (!res.ok) throw new Error(`getXAccounts failed: ${res.status}`);
+  return res.json() as Promise<XAccountEntry[]>;
+}
