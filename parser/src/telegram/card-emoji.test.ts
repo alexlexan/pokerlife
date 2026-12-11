@@ -42,6 +42,27 @@ describe("withCards", () => {
   });
 });
 
+describe("withCards: hidden links", () => {
+  const tu = (offset: number, length: number, url: string) => ({ className: "MessageEntityTextUrl", offset, length, url });
+
+  it("keeps a text link as markdown (the «button» of a post)", () => {
+    const text = "📱 СМОТРЕТЬ НОВЫЙ ВЫПУСК\n\nдальше";
+    expect(withCards(text, [tu(3, 21, "https://youtu.be/x")])).toBe("📱 [СМОТРЕТЬ НОВЫЙ ВЫПУСК](https://youtu.be/x)\n\nдальше");
+  });
+
+  it("links and card emoji together, a card inside a link, back-to-back links", () => {
+    const text = "Ривер ♠️ видео тут";
+    expect(withCards(text, [ce(6, 2, "5314486334709054244"), tu(9, 5, "https://a.b/1")])).toBe("Ривер 2♠️ [видео](https://a.b/1) тут");
+    expect(withCards("♠️ рука", [tu(0, 7, "https://a.b/2"), ce(0, 2, "5314486334709054244")])).toBe("[2♠️ рука](https://a.b/2)");
+    expect(withCards("ab", [tu(1, 1, "https://y"), tu(0, 1, "https://x")])).toBe("[a](https://x)[b](https://y)");
+  });
+
+  it("leaves a link alone when the text is blank or the url is missing", () => {
+    expect(withCards("a   b", [tu(1, 3, "https://x")])).toBe("a   b");
+    expect(withCards("ab", [{ className: "MessageEntityTextUrl", offset: 0, length: 2 } as any])).toBe("ab");
+  });
+});
+
 describe("cardOrAlt", () => {
   it("rich-message custom emoji", () => {
     expect(cardOrAlt(BigInt("5314640193322499190"), "♥️")).toBe("7♥️");

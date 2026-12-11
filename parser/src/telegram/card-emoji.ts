@@ -69,25 +69,38 @@ export const CARD_EMOJI: ReadonlyMap<string, string> = new Map(
 /** A fallback that looks like a card suit: such an emoji not in CARD_EMOJI is probably an unmapped card pack. */
 const SUIT_FALLBACK = /^[♠♥♦♣✖]️?$/;
 
-type EmojiEntity = { className?: string; offset: number; length: number; documentId?: { toString(): string } | string | bigint };
+type EmojiEntity = {
+  className?: string; offset: number; length: number; documentId?: { toString(): string } | string | bigint; url?: string;
+};
+
+/** One edit of the message text at a UTF-16 position: `del` code units removed there, `ins` put in their place. */
+type Edit = { at: number; del: number; ins: string; rank: number };
 
 /**
- * The message text with card custom emoji replaced by the card ("♥️" → "K♥️").
- * Entity offsets/lengths are UTF-16 code units — the same units as JS string indices.
+ * The message text with card custom emoji replaced by the card ("♥️" → "K♥️") and hidden links (text with a URL behind
+ * it — the «СМОТРЕТЬ ВЫПУСК» buttons of posts) kept as markdown `[text](url)`, which the site renders; without it the
+ * URL was lost. Entity offsets/lengths are UTF-16 code units — the same units as JS string indices.
  */
 export function withCards(text: string, entities: readonly EmojiEntity[] | null | undefined, where = ""): string {
   if (!text || !entities?.length) return text;
-  const emoji = entities
-    .filter((e) => e.className === "MessageEntityCustomEmoji" && e.documentId != null)
-    .sort((a, b) => b.offset - a.offset); // from the end, so earlier offsets stay valid
-  let out = text;
-  for (const e of emoji) {
-    const id = String(e.documentId);
-    const card = CARD_EMOJI.get(id);
-    const alt = out.slice(e.offset, e.offset + e.length);
-    if (card) out = out.slice(0, e.offset) + card + out.slice(e.offset + e.length);
-    else if (SUIT_FALLBACK.test(alt)) console.warn(`[tg] unknown card emoji ${id} (${alt})${where ? ` in ${where}` : ""}`);
+  const edits: Edit[] = [];
+  for (const e of entities) {
+    if (e.className === "MessageEntityCustomEmoji" && e.documentId != null) {
+      const id = String(e.documentId);
+      const card = CARD_EMOJI.get(id);
+      const alt = text.slice(e.offset, e.offset + e.length);
+      if (card) edits.push({ at: e.offset, del: e.length, ins: card, rank: 0 });
+      else if (SUIT_FALLBACK.test(alt)) console.warn(`[tg] unknown card emoji ${id} (${alt})${where ? ` in ${where}` : ""}`);
+    } else if (e.className === "MessageEntityTextUrl" && e.url && text.slice(e.offset, e.offset + e.length).trim()) {
+      edits.push({ at: e.offset, del: 0, ins: "[", rank: 1 });
+      edits.push({ at: e.offset + e.length, del: 0, ins: `](${e.url})`, rank: 2 });
+    }
   }
+  // from the end, so earlier offsets stay valid; at one position: a replacement, then «[», then «](url)» — each one
+  // lands in front of the previous, so the result reads «](a)[» + card
+  edits.sort((a, b) => b.at - a.at || a.rank - b.rank);
+  let out = text;
+  for (const ed of edits) out = out.slice(0, ed.at) + ed.ins + out.slice(ed.at + ed.del);
   return out;
 }
 
