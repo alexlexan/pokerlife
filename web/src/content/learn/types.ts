@@ -34,6 +34,18 @@ export type Block =
 
 export interface Section { id: string; title: string; blocks: Block[] }
 
+/** Felt colour of a GameTile (same values as the component's GameTileTone). */
+export type TileTone = "green" | "blue" | "red" | "violet";
+
+/** How a page shows as a GameTile on the hub and under «Читайте также». */
+export interface PageTile {
+  /** Tile name when it differs from the h1 (e.g. «OFC (ананас)»); defaults to `title`. */
+  name?: string;
+  text: string;
+  tone: TileTone;
+  cards: CardSpec[];
+}
+
 export interface LearnPage {
   slug: string;
   title: string;
@@ -46,6 +58,14 @@ export interface LearnPage {
   sections: Section[];
   faq: { q: string; a: Rich }[];
   related: string[]; // learn slugs
+  tile?: PageTile;
+  seo: { title: string; description: string };
+}
+
+/** Texts of the hub (/learn). Task 10 fills it from frame XrvYXOgsJD; game tiles come from the pages (registry). */
+export interface LearnHub {
+  title: string;
+  lead: Rich;
   seo: { title: string; description: string };
 }
 

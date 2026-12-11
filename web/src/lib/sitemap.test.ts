@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   NEWS_MAX_URLS,
   POST_SITEMAPS,
+  learnEntries,
   localizedEntries,
   newsSitemapXml,
   pagesEntries,
@@ -105,8 +106,10 @@ describe("pagesEntries", () => {
     const entries = pagesEntries(
       [{ slug: "ivey", updatedAt: "2026-11-01", photoUrl: "https://cdn/p.jpg" }],
       [{ slug: "wsop", updatedAt: "2026-10-01", coverUrl: null }],
+      [],
+      [],
     );
-    // home, players, events, streams, partners, 1 festival, 1 player — each in 2 languages
+    // home, players, events, streams, partners, 1 festival, 1 player — each in 2 languages (learn passed empty)
     expect(entries).toHaveLength(14);
     const player = entries.find((e) => e.url.endsWith("/players/ivey"))!;
     expect(player).toMatchObject({ lastModified: "2026-11-01", images: ["https://cdn/p.jpg"] });
@@ -123,6 +126,20 @@ describe("pagesEntries", () => {
       expect(e.lastModified).toBeUndefined();
       expect(Object.keys(e.alternates!.languages!).sort()).toEqual(["en", "ru"]);
     }
+  });
+});
+
+describe("learnEntries", () => {
+  it("hub, quiz, glossary, every page and every term in both languages", () => {
+    const urls = learnEntries(["omaha", "hand-rankings"], ["gutshot"]).map((e) => e.url);
+    for (const path of ["/learn", "/learn/quiz", "/learn/glossary", "/learn/omaha", "/learn/hand-rankings", "/learn/glossary/gutshot"]) {
+      expect(urls).toContain(absoluteUrl(path, "ru"));
+      expect(urls).toContain(absoluteUrl(path, "en"));
+    }
+    expect(urls).toHaveLength(12);
+  });
+  it("pagesEntries lists the registered learn pages by default", () => {
+    expect(pagesEntries([], []).map((e) => e.url)).toContain(absoluteUrl("/learn/texas-holdem", "ru"));
   });
 });
 

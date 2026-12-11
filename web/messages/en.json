@@ -4,7 +4,8 @@
     "players": "Players",
     "events": "Events",
     "streams": "Streams",
-    "predictions": "Predictions"
+    "predictions": "Predictions",
+    "learn": "Learn"
   },
   "home": {
     "hero": {
@@ -503,6 +504,7 @@
   },
   "learn": {
     "title": "Learn",
+    "subtitle": "Game rules, hand rankings, a quiz and a poker glossary, in plain language.",
     "eyebrow": "Game rules",
     "level": {
       "beginner": "Beginner",
@@ -521,6 +523,79 @@
       "title": "Quiz: Who Won?",
       "text": "10 hands: look at the table and pick the winner.",
       "cta": "Take the quiz"
+    },
+    "quiz": {
+      "title": "Quiz: Who Won?",
+      "exit": "Leave the quiz",
+      "progress": "Hand {n} of {total}",
+      "seconds": "{n}s",
+      "question": "Who takes the pot?",
+      "questionHint": "The river is out and all three are at showdown. Pick the winner.",
+      "split": "Split pot",
+      "correct": "Right: {name} takes the pot",
+      "correctSplit": "Right: the pot is split",
+      "wrong": "Not quite: {name} takes the pot",
+      "wrongSplit": "Not quite: the pot is split",
+      "timeout": "Time's up: {name} takes the pot",
+      "timeoutSplit": "Time's up: the pot is split",
+      "revealHint": "The five cards of the winning hand are highlighted.",
+      "why": "Why",
+      "next": "Next hand",
+      "finish": "See results",
+      "done": "Quiz: Who Won? · completed",
+      "score": "{n} of {total}",
+      "scorePerfect": "10 of 10, perfect!",
+      "scoreAlmost": "{n} of 10, almost perfect. One hand away from the bonus.",
+      "scoreTry": "{n} of 10. Review the hand rankings and try again.",
+      "bonus": "+10 points",
+      "bonusWaiting": "waiting for a 10 of 10",
+      "bonusAwarded": "added to your balance",
+      "bonusAlready": "bonus already received",
+      "bonusNote": "+10 points are awarded once, the first time you score 10 of 10.",
+      "signIn": "Sign in to get +10 points for a 10 of 10",
+      "signInCta": "Sign in",
+      "mistakes": "Where you went wrong",
+      "dealN": "Hand {n}",
+      "review": "Review →",
+      "again": "Play again",
+      "repeatHands": "Review hand rankings",
+      "loadError": "Couldn't load the hands. Please try again."
+    },
+    "hand": {
+      "high_card": "High card",
+      "pair": "Pair",
+      "two_pair": "Two pair",
+      "trips": "Three of a kind",
+      "straight": "Straight",
+      "flush": "Flush",
+      "full_house": "Full house",
+      "quads": "Four of a kind",
+      "straight_flush": "Straight flush"
+    },
+    "glossary": {
+      "title": "Poker glossary",
+      "lead": "What the words from streams and our news mean.",
+      "search": "Find a term",
+      "all": "All",
+      "categories": {
+        "actions": "Actions",
+        "table": "Table and positions",
+        "hands": "Hands and cards",
+        "games": "Games",
+        "tournaments": "Tournaments",
+        "slang": "Slang"
+      },
+      "count": "{count, plural, one {# term} other {# terms}}",
+      "also": "Also:",
+      "see": "See also:",
+      "rules": "Rules:",
+      "example": "Example",
+      "popular": "Most searched",
+      "termOfDay": "Term of the day",
+      "empty": "Nothing found",
+      "prev": "Previous term",
+      "next": "Next term",
+      "allTerms": "All terms"
     },
     "cards": {
       "label": "{rank} of {suit}",

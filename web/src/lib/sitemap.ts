@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { PAGE_SLUGS } from "@/content/learn/registry";
 import { apiBase } from "@/lib/api-url";
 import { routing } from "@/i18n/routing";
 import { SITE_NAME, SITE_URL, absoluteUrl, type Locale } from "@/lib/seo";
@@ -142,11 +143,26 @@ export const postEntries = (p: SitemapPost): MetadataRoute.Sitemap =>
     ...(p.image ? { images: [p.image] } : {}),
   });
 
-/** The non-post sitemap: home, sections, every festival, player and indexable stream page. */
+/**
+ * «Обучение»: the hub, quiz, glossary, every learn page (`/learn/<slug>`, games and guides) and every glossary
+ * term (`/learn/glossary/<term>`). Static content, so no lastmod.
+ */
+export function learnEntries(pages: readonly string[], terms: readonly string[] = []): MetadataRoute.Sitemap {
+  return [
+    ...localizedEntries("/learn", undefined, { changeFrequency: "monthly", priority: 0.7 }),
+    ...localizedEntries("/learn/quiz", undefined, { changeFrequency: "monthly", priority: 0.5 }),
+    ...localizedEntries("/learn/glossary", undefined, { changeFrequency: "monthly", priority: 0.6 }),
+    ...pages.flatMap((s) => localizedEntries(`/learn/${s}`, undefined, { changeFrequency: "monthly", priority: 0.6 })),
+    ...terms.flatMap((s) => localizedEntries(`/learn/glossary/${s}`, undefined, { changeFrequency: "yearly", priority: 0.4 })),
+  ];
+}
+
+/** The non-post sitemap: home, sections, every festival, player and indexable stream page, and the learn pages. */
 export function pagesEntries(
   players: SitemapPlayer[],
   festivals: SitemapFestival[],
   streams: SitemapStream[] = [],
+  learn: MetadataRoute.Sitemap = learnEntries(PAGE_SLUGS),
 ): MetadataRoute.Sitemap {
   return [
     ...localizedEntries("/", undefined, { changeFrequency: "hourly", priority: 1 }),
@@ -172,6 +188,7 @@ export function pagesEntries(
         ...(p.photoUrl ? { images: [p.photoUrl] } : {}),
       }),
     ),
+    ...learn,
   ];
 }
 
