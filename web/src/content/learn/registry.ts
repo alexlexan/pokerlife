@@ -9,7 +9,7 @@ import type { CardSpec, LearnHub, LearnPage, Level, TileTone } from "./types";
 /** Game-rules pages (/learn/<slug>) in hub order; commented slugs have no content yet. */
 export const GAME_SLUGS = [
   "texas-holdem",
-  // "omaha",
+  "omaha",
   // "omaha-hi-lo",
   // "short-deck",
   // "seven-card-stud",
