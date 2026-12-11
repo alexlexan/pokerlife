@@ -12,7 +12,7 @@ import { PointsChip } from "@/components/predictions/points-chip";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { pill } from "@/components/ui/pill";
 import { useMyPoints } from "@/hooks/use-points";
-import { useIsDesktop } from "@/hooks/use-is-desktop";
+import { useIsDesktop } from "@/shared/lib";
 import { isNavActive } from "@/lib/derive";
 import { formatNumber } from "@/lib/format";
 import { FOCUS_RING, FOCUS_RING_INSET } from "@/lib/ui";

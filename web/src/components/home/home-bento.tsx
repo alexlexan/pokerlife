@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useStreams } from "@/hooks/use-streams";
 import { useMonthPlayers } from "@/hooks/use-players";
-import { useNow } from "@/hooks/use-now";
+import { useNow } from "@/shared/lib";
 import { LiveTile } from "@/components/streams/live-tile";
 import { Tile } from "@/components/ui/tile";
 import { MonthPlayerTile } from "./month-player-tile";

@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
-import { useNow } from "@/hooks/use-now";
+import { useNow } from "@/shared/lib";
 import { formatDate } from "@/lib/format";
 import { marketOfDay, marketQuestion, outcomeLabel } from "@/lib/markets";
 import { marketsQuery } from "@/lib/queries";

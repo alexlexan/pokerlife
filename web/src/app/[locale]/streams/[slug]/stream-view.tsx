@@ -9,13 +9,13 @@ import { Avatar } from "@/components/ui/avatar";
 import { GlassPill } from "@/components/ui/glass-pill";
 import { pill } from "@/components/ui/pill";
 import { Tile } from "@/components/ui/tile";
-import { PostCard } from "@/components/feed/post-card";
-import { useOpenPost } from "@/components/feed/use-open-post";
+import { PostCard } from "@/widgets/posts-feed";
+import { useOpenPost } from "@/features/open-post";
 import { PlayerRow } from "@/components/players/player-row";
-import { SubscribeButton } from "@/components/players/subscribe-button";
+import { SubscribePlayerButton } from "@/features/subscribe";
 import { LiveRow } from "@/components/streams/live-row";
 import { StreamEmbed } from "@/components/streams/stream-embed";
-import { useNow } from "@/hooks/use-now";
+import { useNow } from "@/shared/lib";
 import { PLATFORM_NAME, liveDuration, localName, platformLabel, platformUrl, slugGradient } from "@/lib/derive";
 import { formatDateRange, formatMoney } from "@/lib/format";
 import { FOCUS_RING, PAGE } from "@/lib/ui";
@@ -209,7 +209,7 @@ function PlayerCard({ related, locale }: { related: PlayerRelated; locale: strin
         </div>
       </Link>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <SubscribeButton playerId={p.id} />
+        <SubscribePlayerButton playerId={p.id} />
         <Link href={`/players/${p.slug}`} className={pill({ tone: "ghost", size: "sm" })}>
           {t("playerLink")}
         </Link>

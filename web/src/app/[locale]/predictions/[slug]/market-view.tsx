@@ -12,7 +12,7 @@ import { useMarketMeta } from "@/components/predictions/use-market-meta";
 import { pill } from "@/components/ui/pill";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Tile } from "@/components/ui/tile";
-import { useIsDesktop } from "@/hooks/use-is-desktop";
+import { useIsDesktop } from "@/shared/lib";
 import { useMyStakes } from "@/hooks/use-points";
 import { formatNumber } from "@/lib/format";
 import { marketQuestion, marketRules } from "@/lib/markets";

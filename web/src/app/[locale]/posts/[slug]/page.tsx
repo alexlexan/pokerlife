@@ -6,7 +6,7 @@ import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PostPageView } from "./post-page-view";
-import { isVideoUrl, postSourceName, postText, postHeadline, postSeoTitle } from "@/lib/derive";
+import { isVideoUrl, postSourceName, postText, postHeadline, postSeoTitle } from "@/entities/post";
 import { OG_LOCALE, SITE_NAME, SITE_URL, absoluteUrl, alternates, metaDescription, type Locale } from "@/lib/seo";
 import { fetchDetail } from "@/lib/server-data";
 import { PAGE } from "@/lib/ui";

@@ -1,15 +1,11 @@
 "use client";
 
-import { CardMedia, type CardAuthor } from "@/components/feed/card-media";
 import { useLocale } from "next-intl";
 import { Copy, Heart, Play } from "lucide-react";
 import type { PlayerPost } from "@/types/api";
-import { postHeadline, slugGradient } from "@/lib/derive";
-import { isVideoUrl } from "@/components/feed/use-post-actions";
-import { usePrefetchPost } from "@/hooks/use-post-detail";
-import { usePostStats } from "@/hooks/use-post-stats";
+import { slugGradient } from "@/lib/derive";
+import { CardMedia, isVideoUrl, postHeadline, postHref, usePostStats, usePrefetchPost, type CardAuthor } from "@/entities/post";
 import { Link } from "@/i18n/navigation";
-import { postHref } from "@/components/feed/use-open-post";
 import { FOCUS_RING_INSET } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 

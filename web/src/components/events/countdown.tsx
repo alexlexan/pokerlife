@@ -2,7 +2,7 @@
 
 import { Fragment } from "react";
 import { useTranslations } from "next-intl";
-import { useNow } from "@/hooks/use-now";
+import { useNow } from "@/shared/lib";
 import { countdownParts, festivalPhase } from "@/lib/derive";
 import { cn } from "@/lib/utils";
 

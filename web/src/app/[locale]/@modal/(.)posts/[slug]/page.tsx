@@ -1,4 +1,4 @@
-import { PostModal } from "@/components/feed/post-modal";
+import { PostModal } from "@/widgets/post-modal";
 
 /**
  * /posts/<slug> opened by a client navigation: the post as a modal over the current page.

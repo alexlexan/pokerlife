@@ -5,7 +5,7 @@ import { useLocale } from "next-intl";
 import type { PlayerDetail, PlayerPost, PostSummary } from "@/types/api";
 import { localName } from "@/lib/derive";
 import { PostGridTile } from "@/components/players/post-grid-tile";
-import { useRememberPostList } from "@/components/feed/use-open-post";
+import { useRememberPostList } from "@/features/open-post";
 
 type PlayerRef = Pick<PlayerDetail, "id" | "slug" | "nameEn" | "nameRu" | "photoUrl">;
 

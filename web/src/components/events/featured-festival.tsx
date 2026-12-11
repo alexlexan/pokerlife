@@ -4,7 +4,7 @@ import { pill } from "@/components/ui/pill";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { useNow } from "@/hooks/use-now";
+import { useNow } from "@/shared/lib";
 import { cn } from "@/lib/utils";
 import type { Festival } from "@/types/api";
 import { Tile } from "@/components/ui/tile";

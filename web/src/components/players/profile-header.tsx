@@ -10,7 +10,7 @@ import { segmentedRing } from "@/components/stories/story-group-bubble";
 import { localName, playerChannelUrl, slugGradient, streamUrl } from "@/lib/derive";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { playerFollowersQuery } from "@/lib/queries";
-import { SubscribeButton } from "./subscribe-button";
+import { SubscribePlayerButton } from "@/features/subscribe";
 import { pill } from "@/components/ui/pill";
 
 const LINK_CLASS = pill({ tone: "ghost", size: "md" });
@@ -97,7 +97,7 @@ export function ProfileHeader({
         <Stats stats={stats} className="my-5 hidden gap-8 md:flex" />
         {bio && <p className="mt-2 max-w-[520px] text-sm leading-relaxed md:mt-0 md:text-15">{bio}</p>}
         <div className="mt-4 flex flex-wrap items-center gap-2.5 md:mt-5">
-          <SubscribeButton playerId={player.id} variant="solid" />
+          <SubscribePlayerButton playerId={player.id} variant="solid" />
           {live && (
             <Link href={streamUrl(live)} className={LINK_CLASS}>
               {t("watchLive")}

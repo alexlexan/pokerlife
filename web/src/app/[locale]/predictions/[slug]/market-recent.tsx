@@ -3,7 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { Tile } from "@/components/ui/tile";
-import { useNow } from "@/hooks/use-now";
+import { useNow } from "@/shared/lib";
 import { formatNumber, formatRelative } from "@/lib/format";
 import { outcomeLabel } from "@/lib/markets";
 import type { MarketDetail } from "@/types/api";

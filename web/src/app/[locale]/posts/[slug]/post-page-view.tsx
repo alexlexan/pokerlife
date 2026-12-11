@@ -2,13 +2,12 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
-import { ServerMarkdownText } from "@/components/feed/markdown-server";
-import { PostMedia } from "@/components/feed/post-media";
-import { PostExtras } from "@/components/feed/post-extras";
-import { postHeadline, postSeoTitle, postSourceAvatar, postSourceName } from "@/lib/derive";
+import { ServerMarkdownText } from "@/shared/ui/markdown/server";
+import { PostExtras, PostMedia, postHeadline, postSeoTitle, postSourceAvatar, postSourceName } from "@/entities/post";
+import { SubscribeLink } from "@/features/subscribe";
 import { formatDate } from "@/lib/format";
 import type { Locale } from "@/lib/seo";
-import { PostEngagement, PostSubscribe } from "./post-page-actions";
+import { PostEngagement } from "./post-page-actions";
 
 /**
  * Full-page post (the SSR landing for /posts/<slug>): same visual language as PostModal, single column.
@@ -42,7 +41,7 @@ export async function PostPageView({ post, locale }: { post: Post; locale: Local
         ) : (
           <div className="flex min-w-0 flex-1 items-center gap-3">{source}</div>
         )}
-        <PostSubscribe post={post} />
+        <SubscribeLink post={post} />
       </header>
 
       {post.mediaUrls.length > 0 && (

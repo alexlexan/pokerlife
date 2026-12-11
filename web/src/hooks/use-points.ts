@@ -7,7 +7,7 @@ import type { Checkin, MyPoints, MyStakes, StakePlaced } from "@/types/api";
 
 function useToken(): string | undefined {
   const { data: session } = useSession();
-  return (session as { accessToken?: string } | null)?.accessToken;
+  return session?.accessToken;
 }
 
 export const MY_POINTS_KEY = ["me", "points"] as const;

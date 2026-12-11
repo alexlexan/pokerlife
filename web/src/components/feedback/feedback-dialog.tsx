@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 import { Chip } from "@/components/ui/chip";
 import { FormField, Honeypot, INPUT_BOX, TEXTAREA_BOX } from "@/components/ui/form-field";
 import { pill } from "@/components/ui/pill";
-import { useIsDesktop } from "@/hooks/use-is-desktop";
+import { useIsDesktop } from "@/shared/lib";
 import {
   CONTACT_MAX,
   PROBLEM_KINDS,
@@ -68,7 +68,7 @@ type State = { step: "edit" | "sending" | "done"; error: string | null };
 function FeedbackForm({ desktop, onDone }: { desktop: boolean; onDone: () => void }) {
   const t = useTranslations("feedback");
   const { data: session } = useSession();
-  const token = (session as { accessToken?: string } | null)?.accessToken;
+  const token = session?.accessToken;
   const signedInAs = session?.user ? session.user.name || session.user.email : null;
   // what gets attached; the form mounts only in the browser, when the dialog opens
   const [ctx] = useState(() => (typeof window === "undefined" ? null : clientContext()));

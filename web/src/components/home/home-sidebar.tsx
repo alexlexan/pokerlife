@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { useSubscriptions } from "@/hooks/use-subscription";
+import { useSubscriptions } from "@/features/subscribe";
 import { useFestivals } from "@/hooks/use-festivals";
 import { useStreams } from "@/hooks/use-streams";
 import { Tile } from "@/components/ui/tile";

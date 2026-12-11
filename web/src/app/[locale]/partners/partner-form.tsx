@@ -22,7 +22,7 @@ export function PartnerForm() {
   const t = useTranslations("partners.form");
   const tf = useTranslations("feedback");
   const { data: session } = useSession();
-  const token = (session as { accessToken?: string } | null)?.accessToken;
+  const token = session?.accessToken;
   const ids = useId();
 
   const [name, setName] = useState("");
