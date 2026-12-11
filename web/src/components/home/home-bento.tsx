@@ -3,11 +3,10 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useStreams } from "@/hooks/use-streams";
-import { useMonthPlayers } from "@/hooks/use-players";
+import { MonthPlayerTile, useMonthPlayers } from "@/entities/player";
 import { useNow } from "@/shared/lib";
 import { LiveTile } from "@/components/streams/live-tile";
 import { Tile } from "@/components/ui/tile";
-import { MonthPlayerTile } from "./month-player-tile";
 import { NextEventTile } from "./next-event-tile";
 import { slugGradient, topLiveStream } from "@/lib/derive";
 import type { Festival } from "@/types/api";

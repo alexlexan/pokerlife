@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authApiFetch } from "@/lib/api";
-import { followersKey } from "@/lib/queries";
+import { followersKey } from "@/entities/player";
 import type { PostsFilters } from "@/entities/post";
 import type { Subscription } from "@/types/api";
 import { useAccessToken } from "@/shared/api";

@@ -5,11 +5,12 @@ import { HomeBento } from "@/components/home/home-bento";
 // import { HomeSidebar } from "@/components/home/home-sidebar"; // TODO(ads): вернуть вместе с рекламой и партнёрами
 import { PostsFeed } from "@/widgets/posts-feed";
 import { postsQuery } from "@/entities/post";
-import { PlayerPostsStrip } from "@/components/home/player-posts-strip";
+import { monthPlayersQuery } from "@/entities/player";
+import { PlayerPostsStrip } from "@/widgets/player-posts-strip";
 import { MarketOfDay } from "@/components/home/market-of-day";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { makeQueryClient } from "@/lib/query-client";
-import { festivalsQuery, marketsQuery, monthPlayersQuery, storiesQuery, streamsQuery } from "@/lib/queries";
+import { festivalsQuery, marketsQuery, storiesQuery, streamsQuery } from "@/lib/queries";
 import { revalidate } from "@/lib/server-data";
 import { TAG } from "@/lib/cache-tags";
 import { homeFestival } from "@/lib/derive";

@@ -6,7 +6,7 @@ import { useSubscriptions } from "@/features/subscribe";
 import { useFestivals } from "@/hooks/use-festivals";
 import { useStreams } from "@/hooks/use-streams";
 import { Tile } from "@/components/ui/tile";
-import { PlayerRow } from "@/components/players/player-row";
+import { PlayerRow } from "@/entities/player";
 import { EventRow } from "@/components/events/event-row";
 import { livePlayerSlugs, localName } from "@/lib/derive";
 

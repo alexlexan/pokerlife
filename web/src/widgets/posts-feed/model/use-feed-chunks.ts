@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useMediaQuery } from "@/shared/lib";
+import { useCallback, useState } from "react";
+import { useMediaQuery, useSentinel } from "@/shared/lib";
 
 /** Cards per chunk: 3 rows of the 3-column grid (lg+), else 6 cards (3 rows of 2 columns / 6 on a phone). SSR: 9. */
 const useChunkSize = () => (useMediaQuery("(min-width: 1024px)", true) ? 9 : 6);
@@ -10,7 +10,7 @@ type FeedChunks = {
   /** How many of the loaded posts the grid shows. */
   limit: number;
   /** Callback ref for the sentinel under the grid: reaching it shows the next chunk. */
-  sentinelRef: (node: HTMLDivElement | null) => void;
+  sentinelRef: (node: HTMLElement | null) => void;
 };
 
 /**
@@ -29,16 +29,7 @@ export const useFeedChunks = (feedKey: string, loaded: number, loadMore: () => v
     if (limit + step >= loaded) loadMore();
   }, [limit, step, loaded, feedKey, loadMore]);
 
-  // Callback ref: the sentinel remounts (grid ⇄ carousel, loading ⇄ list), so the observer follows the node.
-  // It is re-created whenever the list grows: a new observer reports at once, so a sentinel that is still on
-  // screen after a chunk (tall screen, short cards) keeps loading instead of waiting for a scroll that never comes.
-  const [sentinel, setSentinel] = useState<HTMLDivElement | null>(null);
-  useEffect(() => {
-    if (!sentinel) return;
-    const io = new IntersectionObserver(([entry]) => entry.isIntersecting && showMore(), { rootMargin: "400px 0px" });
-    io.observe(sentinel);
-    return () => io.disconnect();
-  }, [sentinel, showMore]);
+  const sentinelRef = useSentinel(showMore);
 
-  return { limit, sentinelRef: setSentinel };
+  return { limit, sentinelRef };
 };

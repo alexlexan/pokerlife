@@ -11,7 +11,7 @@ import { pill } from "@/components/ui/pill";
 import { Tile } from "@/components/ui/tile";
 import { PostCard } from "@/widgets/posts-feed";
 import { useOpenPost } from "@/features/open-post";
-import { PlayerRow } from "@/components/players/player-row";
+import { PlayerRow } from "@/entities/player";
 import { SubscribePlayerButton } from "@/features/subscribe";
 import { LiveRow } from "@/components/streams/live-row";
 import { StreamEmbed } from "@/components/streams/stream-embed";

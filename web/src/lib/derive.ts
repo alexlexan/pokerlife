@@ -1,4 +1,4 @@
-import type { Festival, Player, PlayerResult, Stream } from "@/types/api";
+import type { Festival, Stream } from "@/types/api";
 import { TIME_ZONE } from "@/i18n/routing";
 import { intlLocale } from "@/lib/format";
 
@@ -11,11 +11,6 @@ const ts = (d: string | null) => (d ? Date.parse(d) : NaN);
 /** Name in the page language: Russian when there is one, else English. */
 export function localName(p: { nameEn: string; nameRu?: string | null }, locale: string): string {
   return (locale === "ru" && p.nameRu) || p.nameEn;
-}
-
-// ── players ──────────────────────────────────────────────
-export function rankByEarnings(players: Player[]): Player[] {
-  return [...players].sort((a, b) => (b.totalLive ?? -1) - (a.totalLive ?? -1));
 }
 
 // ── streams ──────────────────────────────────────────────
@@ -395,29 +390,6 @@ export function slugGradient(slug: string): string {
     `radial-gradient(120% 90% at ${x}% 0%, color-mix(in srgb, var(--live) 45%, transparent), transparent 60%), ` +
     `linear-gradient(${angle}deg, color-mix(in srgb, var(--accent-brand) 70%, #0A0910), #0A0910)`
   );
-}
-
-// ── results ──────────────────────────────────────────────
-/** Prize in USD for sums and comparisons (the API's prizeUsd; a prize in an unknown currency counts as 0). */
-const prizeInUsd = (r: PlayerResult): number => r.prizeUsd ?? 0;
-
-/** Yearly live earnings, in USD. */
-export function earningsByYear(results: PlayerResult[]): { year: number; total: number }[] {
-  const byYear = new Map<number, number>();
-  for (const r of results) {
-    if (!r.date || r.online) continue;
-    const year = new Date(r.date).getUTCFullYear();
-    byYear.set(year, (byYear.get(year) ?? 0) + prizeInUsd(r));
-  }
-  return [...byYear.entries()].sort(([a], [b]) => a - b).map(([year, total]) => ({ year, total }));
-}
-
-export function finalTables(results: PlayerResult[]): number {
-  return results.filter((r) => !r.online && r.position != null && r.position >= 1 && r.position <= 9).length;
-}
-
-export function bestResult(results: PlayerResult[]): PlayerResult | null {
-  return results.reduce<PlayerResult | null>((best, r) => (!r.online && prizeInUsd(r) > (best ? prizeInUsd(best) : 0) ? r : best), null);
 }
 
 // ── navigation ───────────────────────────────────────────

@@ -4,13 +4,13 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/seo/json-ld";
 import { makeQueryClient } from "@/lib/query-client";
 import { pageMetadata } from "@/lib/page-metadata";
-import { playersCountQuery, playersQuery, streamsQuery } from "@/lib/queries";
+import { streamsQuery } from "@/lib/queries";
+import { playersCountQuery, playersQuery, rankByEarnings } from "@/entities/player";
 import { breadcrumbList, localName, revalidate } from "@/lib/server-data";
 import { TAG } from "@/lib/cache-tags";
-import { rankByEarnings } from "@/lib/derive";
 import { absoluteUrl, type Locale } from "@/lib/seo";
 import type { Player } from "@/types/api";
-import { PlayersView } from "./players-view";
+import { PlayersList } from "@/widgets/players-list";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -56,7 +56,7 @@ export default async function PlayersPage({ params }: Props) {
         ]}
       />
       <HydrationBoundary state={dehydrate(qc)}>
-        <PlayersView />
+        <PlayersList />
       </HydrationBoundary>
     </>
   );
