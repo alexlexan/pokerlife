@@ -20,7 +20,7 @@ const page = {
             { value: "5", title: "Cards face down", text: "No community cards, and nobody sees your hand." },
             { value: "3", title: "Draws", text: "Three times you can discard as many cards as you like and take new ones." },
             { value: "7-5", title: "The best hand", text: "7-5-4-3-2 of different suits, known as \"the number one\"." },
-            { value: "A", title: "The ace is always high", text: "And straights and flushes count, and spoil your hand." },
+            { value: "A", title: "The ace is always high", text: "Straights and flushes count against you." },
           ],
         },
       ],
@@ -35,11 +35,11 @@ const page = {
         },
         {
           t: "p",
-          text: "The name \"deuce-to-seven\" comes from the best hand: it contains a deuce and a seven. The ace counts only as a high card, so A-2-3-4-5 is neither a straight nor a good hand, just \"ace high\". There are usually up to six players, seven at most, and most often a six-seat table.",
+          text: "The name \"deuce-to-seven\" comes from the best hand: it contains a deuce and a seven. The ace counts only as a high card, so A-2-3-4-5 is neither a straight nor a good hand, just \"ace high\". It is usually played six-handed, seven at most.",
         },
         {
           t: "p",
-          text: "**Triple draw** because you can draw three times. There is also **2-7 single draw**: one draw, two betting rounds and usually no limit, covered below.",
+          text: "It's called **triple draw** because you draw three times. There is also **2-7 single draw**: one draw, two betting rounds and usually no limit, covered below.",
         },
       ],
     },
@@ -75,7 +75,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "A hand is four betting rounds with three draws between them. At a draw each player in turn says how many cards he is changing, from zero to five, puts them face down and gets the same number of new ones. Keeping all five cards is called **\"standing pat\"**. Before each draw the dealer \"burns\" the top card of the deck, setting it aside face down without showing it, so that nobody knows in advance which card comes next.",
+          text: "A hand is four betting rounds with three draws between them. At a draw each player in turn says how many cards they want to draw, from zero to five, discards that many face down and gets the same number of new ones. Keeping all five cards is called **standing pat**. Before each draw the dealer burns the top card of the deck, setting it aside face down without showing it, so that nobody knows in advance which card comes next.",
         },
       ],
     },
@@ -97,7 +97,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Everyone still in draws, starting with the player closest to the left of the button, usually the small blind. The button draws last and sees how many cards the opponents took. Then comes a round of small bets, and from now on the player to the left of the button always acts first.",
+          text: "Everyone still in draws, starting with the first player to the left of the button, usually the small blind. The button draws last and sees how many cards the opponents took. Then comes a round of small bets, and from now on the player to the left of the button always acts first.",
         },
         {
           t: "cards",
@@ -108,7 +108,7 @@ const page = {
           t: "cards",
           cards: [{ c: "8d", state: "win" }, "7s", { c: "5h", state: "win" }, "3d", "2c"],
           caption:
-            "You get the 8♦ and the 5♥. The made hand is 8-7-5-3-2, \"an eight\". You took two cards. New cards are highlighted, dimmed ones are discarded.",
+            "You get the 8♦ and the 5♥. The made hand is 8-7-5-3-2, an eight. You took two cards. New cards are highlighted, dimmed ones are discarded.",
         },
       ],
     },
@@ -130,7 +130,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The last chance to improve your hand. After it comes a final round of big bets and the showdown. If everyone but one player folded earlier, he takes the pot without showing.",
+          text: "The last chance to improve your hand. After it comes a final round of big bets and the showdown. If everyone but one player folded earlier, that player takes the pot without showing.",
         },
       ],
     },
@@ -175,13 +175,13 @@ const page = {
             ["3", "Two pair", "3-3-2-2-7"],
             ["4", "Three of a kind", "2-2-2-4-5"],
             ["5", "Straight", "2-3-4-5-6, even the smallest one"],
-            ["6", "Flush", "Five cards of one suit"],
+            ["6", "Flush", "Five cards of the same suit"],
             ["7–9", "Full house, four of a kind, straight flush", "The worst hands in the game"],
           ],
         },
         {
           t: "p",
-          text: "Almost every deal is decided in the first row. The best hands without a pair in order are **7-5-4-3-2**, then 7-6-4-3-2, 7-6-5-3-2 and 7-6-5-4-2. The hand 7-6-5-4-3 is already a straight. Next come the \"eights\", the best of which is 8-5-4-3-2.",
+          text: "Almost every hand is decided in the first row of the table. The best hands without a pair in order are **7-5-4-3-2**, then 7-6-4-3-2, 7-6-5-3-2 and 7-6-5-4-2. The hand 7-6-5-4-3 is already a straight. Next come the eights, the best of which is 8-5-4-3-2.",
         },
         {
           t: "p",
@@ -240,7 +240,7 @@ const page = {
             },
           ],
           caption:
-            "Anna has the best ranks in the game, but all five cards are hearts. A flush loses to any hand without a pair, straight or flush, so even K-Q-J-9-8 beats it.",
+            "Anna has the perfect ranks, but all five cards are hearts. A flush loses to any hand without a pair, straight or flush, so even K-Q-J-9-8 beats it.",
         },
         { t: "p", text: "**Example 3. The ace is a high card**" },
         {
@@ -309,7 +309,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Don't look at the made hand but at **how many cards you will have to change**. Four good cards means one card to draw and three tries to catch it. The key is the deuce and cards no higher than an eight.",
+          text: "Judge a hand by **how many cards you need to draw**, not by what it makes right now. Four good cards means one card to draw and three tries to catch it. The key is the deuce and cards no higher than an eight.",
         },
         {
           t: "grid",
@@ -351,7 +351,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Break a made hand on the last draw only for a reason.** To \"break\" a hand is to throw a card out of it and draw to a better one. Do it only if your hand has most likely already lost: for example you have a rough nine (the second card almost equal to the top one, as in 9-8-6-4-2; a \"smooth\" hand has a small second card, as in 9-5-4-3-2), and your opponent stands pat before the last draw and bets confidently. If the opponent is still drawing himself, it is usually better to keep the made hand.",
+          text: "**Break a made hand on the last draw only for a reason.** To \"break\" a hand is to throw a card out of it and draw to a better one. Do it only if your hand has most likely already lost: for example you have a rough nine (the second card close to the top card, as in 9-8-6-4-2; a \"smooth\" hand has a small second card, as in 9-5-4-3-2), and your opponent stands pat before the last draw and bets confidently. If the opponent is still drawing too, it is usually better to keep the made hand.",
         },
         {
           t: "p",
@@ -359,7 +359,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Bluffing by standing pat.** Sometimes a player draws no cards with a bad hand, pretending to hold a made seven. This is an experienced player's trick; for a beginner it is more important to know it exists and not to fold every time an opponent stands pat.",
+          text: "**Pat bluffs (snowing).** Sometimes a player draws no cards with a bad hand, pretending to hold a made seven. This is called a **snow**. This is an experienced player's trick; for a beginner it is more important to know it exists and not to fold every time an opponent stands pat.",
         },
       ],
     },
@@ -389,7 +389,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Smooth and rough.** If the second card is small (8-5, 8-6), the hand is \"smooth\"; if the second card is almost equal to the top one (8-7, 7-6-5-4), it is \"rough\". A rough eight loses to any smooth one, so standing pat with 8-7 is more dangerous than with 8-5.",
+          text: "**Smooth and rough.** If the second card is small (8-5, 8-6), the hand is \"smooth\"; if the second card is close to the top card (8-7, 7-6-5-4), it is \"rough\". A rough eight loses to any smooth one, so standing pat with 8-7 is more dangerous than with 8-5.",
         },
       ],
     },
@@ -399,11 +399,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Early positions** are the first seats to the left of the big blind. Many opponents still act after you, and you will draw before them. Open only made hands (an eight or better) and **one-card draws**, four good cards when you draw one, to a seven or an eight, for example 7-4-3-2 or 8-5-3-2.",
+          text: "**Early positions** are the first seats to the left of the big blind. Many opponents still act after you, and you will draw before them. Open only made hands (an eight or better) and **one-card draws** (four good cards to a seven or an eight, such as 7-4-3-2 or 8-5-3-2).",
         },
         {
           t: "p",
-          text: "**Late positions** are the cutoff (the seat to the right of the button) and the button. Here you can play wider: add **two-card draws**, when you draw two, three cards no higher than an eight, always with a deuce, for example 7-3-2 or 8-4-2.",
+          text: "**Late positions** are the cutoff (the seat to the right of the button) and the button. Here you can play wider: add **two-card draws**: three cards eight or lower, always including a deuce, such as 7-3-2 or 8-4-2.",
         },
         {
           t: "p",
@@ -431,7 +431,7 @@ const page = {
             },
           ],
           caption:
-            "8-5-3-2 is four cards to a smooth eight, and you change the K♦: raise from any seat. 7-4-2 is a two-card draw to a seven with a deuce: fold from early position, but from the button, when everyone before you has folded, raise. Calling with such a hand is the worst: the blinds will pay extra and join the hand.",
+            "8-5-3-2 is four cards to a smooth eight, and you draw one, discarding the K♦: raise from any seat. 7-4-2 is a two-card draw to a seven with a deuce: fold from early position, but from the button, when everyone before you has folded, raise. Just calling is the worst option: it lets the blinds in cheaply.",
         },
       ],
     },
@@ -441,11 +441,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Professionals have long known 2-7 lowball from **single draw**: the no-limit version with one draw is also called **Kansas City lowball**. A tournament in it has been held at the WSOP almost every year since 1973. The name itself refers to single draw, not to triple draw.",
+          text: "Professionals have long known 2-7 lowball from **single draw**: the no-limit version with one draw is also called **Kansas City lowball**. An event in it has been held at the WSOP almost every year since 1973. \"Kansas City lowball\" refers only to single draw, not to triple draw.",
         },
         {
           t: "p",
-          text: "A bracelet in limit **2-7 Triple Draw** was already awarded at the WSOP in 2004: the $1,000 event was won by Farzad Bonyadi. Today the series schedule has a $1,500 event and a $10,000 championship, held since 2014, won by Phil Ivey (2024), Alex Wilkinson (2025) and Koji Fujimoto (2026).",
+          text: "The WSOP first awarded a limit **2-7 Triple Draw** bracelet in 2004: the $1,000 event was won by Farzad Bonyadi. Today the series schedule has a $1,500 event and a $10,000 championship, held since 2014, won by Phil Ivey (2024), Alex Wilkinson (2025) and Koji Fujimoto (2026).",
         },
       ],
     },
@@ -459,7 +459,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Mixed games.** Triple draw is one of the eight games of the **8-Game** mix, along with limit hold'em, Omaha hi-lo, Razz, stud, stud hi-lo, no-limit hold'em and pot-limit Omaha. It is also often chosen in Dealer's Choice.",
+          text: "**Mixed games.** Triple draw is one of the eight games of the **8-Game** mix, along with limit hold'em, Omaha hi-lo, Razz, stud, stud hi-lo, no-limit hold'em and pot-limit Omaha. It is also a frequent pick in dealer's choice.",
         },
         {
           t: "p",
@@ -486,15 +486,15 @@ const page = {
     },
     {
       q: "Do straights and flushes really count?",
-      a: "Yes. 2-3-4-5-6 is a straight and five cards of one suit are a flush, and both hands lose to any hand without a pair, straight or flush. Check the suits before the showdown.",
+      a: "Yes. 2-3-4-5-6 is a straight and five cards of the same suit are a flush, and both hands lose to any hand without a pair, straight or flush. Check the suits before the showdown.",
     },
     {
-      q: "Do you have to change cards?",
+      q: "Do you have to draw?",
       a: "No. You can stand pat and keep all five cards. You decide again at every draw.",
     },
     {
       q: "What if the deck runs out of cards?",
-      a: "For six players, 52 cards may not be enough for three draws. Then the dealer shuffles the cards discarded earlier and deals from them. The cards thrown away by the player who is drawing right now don't go into that pile, so he won't get his own cards back.",
+      a: "For six players, 52 cards may not be enough for three draws. Then the dealer shuffles the cards discarded earlier and deals from them. The cards thrown away by the player who is drawing right now don't go into that pile, so they won't get their own cards back.",
     },
     { q: "How many players can sit at the table?", a: "Usually up to six, seven at most." },
     {

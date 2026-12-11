@@ -18,7 +18,7 @@ const page = {
           t: "grid",
           items: [
             { value: "4", title: "Cards in hand", text: "All face down, no community cards." },
-            { value: "3", title: "Draws", text: "Three times you can change any of your cards." },
+            { value: "3", title: "Draws", text: "Three times you can replace any of your cards." },
             { value: "A-4", title: "The best hand", text: "A-2-3-4 of four different suits." },
             { value: "A", title: "The ace is low", text: "There are no straights, and the ace is the smallest card." },
           ],
@@ -35,7 +35,7 @@ const page = {
         },
         {
           t: "p",
-          text: "If two cards share a suit or a rank, one of them \"doesn't play\", and the hand becomes a three-card hand or less, which loses to any badugi. There are no straights or flushes in Badugi at all: the sequence A-2-3-4 isn't penalised in any way.",
+          text: "If two cards share a suit or a rank, one of them \"doesn't play\", and the hand becomes a three-card hand or less, which loses to any badugi. There are no straights or flushes in Badugi at all: the sequence A-2-3-4 isn't penalized in any way.",
         },
         {
           t: "p",
@@ -49,7 +49,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The table is set up as in hold'em: a **button**, a **small blind** and a **big blind**. The button is the token of the nominal dealer: after every hand it passes to the next player clockwise and sets the order of action. The two players to the left of the button post forced bets before the deal: the small blind is half the small bet, the big blind is the whole small bet. That way there is already something in the pot to fight for. Each player gets four cards face down. The player to the left of the big blind acts first.",
+          text: "The table is set up as in hold'em: a **button**, a **small blind** and a **big blind**. The button is the token of the nominal dealer: after every hand it passes to the next player clockwise and sets the order of action. The two players to the left of the button post forced bets before the deal: the small blind is half the small bet, the big blind is the whole small bet. That way there is already something in the pot to play for. Each player gets four cards face down. The player to the left of the big blind acts first.",
         },
         {
           t: "pokerTable",
@@ -75,7 +75,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Four betting rounds with three draws between them. At a draw a player discards from zero to four cards face down and receives the same number of new ones. Changing nothing is called **\"standing pat\"**.",
+          text: "Four betting rounds with three draws between them. At a draw a player discards from zero to four cards face down and receives the same number of new ones. Drawing no cards is called **standing pat**.",
         },
       ],
     },
@@ -168,24 +168,24 @@ const page = {
           head: ["Rank", "Hand", "What it is", "The best one"],
           rows: [
             ["1", "Badugi", "Four cards: all suits and all ranks different", "A-2-3-4"],
-            ["2", "Three-card hand", "Three cards play, one is extra", "A-2-3"],
+            ["2", "Three-card hand", "Three cards play, one is dead", "A-2-3"],
             ["3", "Two-card hand", "Two cards play", "A-2"],
             ["4", "One-card hand", "All four of one suit or one rank (quads)", "A"],
           ],
         },
         {
           t: "p",
-          text: "**Remember.** The weakest badugi, K-Q-J-10 of different suits, still beats the best three-card hand, A-2-3. The number of cards matters more than their size.",
+          text: "**Remember.** The weakest badugi, K-Q-J-10 of different suits, still beats the best three-card hand, A-2-3. The number of cards matters more than their rank.",
         },
       ],
     },
     {
       id: "remove",
-      title: "How to remove the extra cards",
+      title: "Which cards don't play",
       blocks: [
         {
           t: "p",
-          text: "If two cards share a suit or a rank, one of them doesn't play. You remove the one without which the hand is better, usually the higher one. Here are four typical cases.",
+          text: "If two cards share a suit or a rank, one of them doesn't play. Drop whichever card leaves the better hand, usually the higher one. Here are four typical cases.",
         },
         {
           t: "cards",
@@ -241,7 +241,7 @@ const page = {
             },
           ],
           caption:
-            "Anna has two diamonds, so the five doesn't play. Three cards against four: you are better, even though all your cards are higher.",
+            "Anna has two diamonds, so the five doesn't play. Four cards beat three: your hand wins, even though all your cards are higher.",
         },
         { t: "p", text: "**Example 2. Badugi against badugi**" },
         {
@@ -334,7 +334,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "A made badugi right after the deal is rare. More often you evaluate **three good cards of different suits** and how small they are. The lower the three cards, the better the badugi you will make after the draw.",
+          text: "A made badugi right after the deal is rare. Usually you are judging **three good cards of different suits** and how low they are. The lower the three cards, the better the badugi you will make after the draw.",
         },
         {
           t: "grid",
@@ -342,12 +342,12 @@ const page = {
             {
               title: "Strong",
               cards: ["Ac", "2d", "3h"],
-              text: "Three low cards of three suits: you draw one. Or a made badugi up to an eight.",
+              text: "Three low cards of three suits: you draw one. Or a made badugi, eight-high or better.",
             },
             {
               title: "Playable",
               cards: ["9s", "6h", "4d", "2c"],
-              text: "A made badugi, nine or ten high, or three cards up to a six, especially on the button.",
+              text: "A made badugi, nine or ten high, or three cards six-high or better, especially on the button.",
             },
             {
               title: "Careful",
@@ -376,11 +376,11 @@ const page = {
         },
         {
           t: "p",
-          text: "**Don't chase a badugi at any price.** A high badugi like K-Q-J-10 beats three-card hands but loses to any lower badugi. If an opponent stands pat after two draws, he most likely has a made hand.",
+          text: "**Don't chase a badugi at any price.** A high badugi like K-Q-J-10 beats three-card hands but loses to any lower badugi. If an opponent stands pat after two draws, they most likely have a made hand.",
         },
         {
           t: "p",
-          text: "**Bluffing by standing pat.** It is also called a **snow**: a player with a bad hand draws no cards and then bets every round, pretending to hold a made badugi. The trick works best heads-up against someone drawing two or three cards, and with small cards in your hand: your opponent needs them, so he finds them harder to get. A beginner only needs to recognise a snow, and more often believe opponents who stand pat.",
+          text: "**Bluffing by standing pat.** It is also called a **snow**: a player with a bad hand draws no cards and then bets every round, pretending to hold a made badugi. The trick works best heads-up against someone drawing two or three cards, and with small cards in your hand: your opponent needs them, so they are harder for them to get. A beginner only needs to recognize a snow, and to give opponents who stand pat more credit.",
         },
       ],
     },
@@ -396,12 +396,12 @@ const page = {
           t: "table",
           head: ["Rank", "Hand", "Why it is here"],
           rows: [
-            ["1", "A-2-3-4", "The best hand in the game, known in English as the Wheel"],
-            ["2", "A-2-3-5", "The highest card is a five; known as Five Perfect"],
+            ["1", "A-2-3-4", "The best hand in the game, often called a wheel"],
+            ["2", "A-2-3-5", "The highest card is a five; known as a five perfect"],
             ["3", "A-2-4-5", "Also five-high, the second card is a four"],
             ["4", "A-3-4-5", "The second card is a four, the third a three"],
             ["5", "2-3-4-5", "The last five-high hand, no ace"],
-            ["6", "A-2-3-6", "The best six-high hand; known as Six Perfect"],
+            ["6", "A-2-3-6", "The best six-high hand; known as a six perfect"],
             ["7", "A-2-4-6", "Six-high, the second card is a four"],
             ["8", "A-3-4-6", "The second card is a four, the third a three"],
             ["9", "2-3-4-6", "The same without an ace: a deuce is higher than an ace"],
@@ -410,7 +410,7 @@ const page = {
         },
         {
           t: "p",
-          text: "At the other end are high badugis like K-Q-J-10. They are called **rough badugis**: against one opponent such a hand can still win, but in a multiway pot it almost always loses.",
+          text: "At the other end are high badugis like K-Q-J-10. They are called **high badugis**: against one opponent such a hand can still win, but in a multiway pot it almost always loses.",
         },
       ],
     },
@@ -420,7 +420,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**From any position**: three-card hands with a low top card, A-2-3, A-2-4, A-3-4 or 2-3-4 of three different suits. You are one card of the fourth suit short, and there are three draws ahead. Made badugis up to an eight belong here too.",
+          text: "**From any position**: three-card hands with a low top card, A-2-3, A-2-4, A-3-4 or 2-3-4 of three different suits. You need just one card of the fourth suit, and there are three draws ahead. Made badugis, eight-high or better, belong here too.",
         },
         {
           t: "p",
@@ -444,7 +444,7 @@ const page = {
             },
           ],
           caption:
-            "A♠ 2♥ 4♦ K♦: two diamonds, the king doesn't play, so it is the three-card 4-2-A and you change the K♦. Open such a hand from any seat. A♣ 2♦ 9♦ Q♣: two clubs and two diamonds, only the A♣ and 2♦ play, so it is the two-card 2-A and you must draw two cards. From the button or a blind you can play it; from early position, fold.",
+            "A♠ 2♥ 4♦ K♦: two diamonds, the king doesn't play, so it is the three-card 4-2-A and you draw one, discarding the K♦. Open such a hand from any seat. A♣ 2♦ 9♦ Q♣: two clubs and two diamonds, only the A♣ and 2♦ play, so it is the two-card 2-A and you must draw two cards. From the button or a blind you can play it; from early position, fold.",
         },
       ],
     },
@@ -454,15 +454,15 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**WSOP.** Badugi is part of the Dealer's Choice events of the World Series, where the player at the table picks the poker game. Since 2023 the schedule has also included a separate bracelet event in Badugi every year, with a $1,500 buy-in. Its champions are Michael Rodrigues of Portugal (2023), David Prochak of the USA (2024), Aloisio Dorado of Brazil (2025) and Michael Casella (2026).",
+          text: "**WSOP.** Badugi is part of the Dealer's Choice events of the World Series, where players take turns choosing the game. Since 2023 the schedule has also included a separate bracelet event in Badugi every year, with a $1,500 buy-in. Its champions are Michael Rodrigues of Portugal (2023), David Prochak of the USA (2024), Aloisio Dorado of Brazil (2025) and Michael Casella (2026).",
         },
         {
           t: "p",
-          text: "**Mixed games.** Badugi isn't part of the classic 8-Game mix, but it is often added to custom mixes and to Dealer's Choice in high-stakes cash games.",
+          text: "**Mixed games.** Badugi isn't part of the classic 8-Game mix, but it is often added to custom mixes and to dealer's choice in high-stakes cash games.",
         },
         {
           t: "p",
-          text: "**Hybrids.** There are games where the pot is split between the best badugi hand and the best five-card low hand: **badeucy** (with a 2-7 hand) and **badacy** (with an A-5 hand). The Badugi rules in them are the same.",
+          text: "**Hybrids.** There are games where the pot is split between the best badugi hand and the best five-card low hand: **badeucy** (with a 2-7 hand) and **badacey** (with an A-5 hand). The badugi half follows the usual badugi rules.",
         },
         {
           t: "p",
@@ -489,7 +489,7 @@ const page = {
     },
     {
       q: "What do you do with a pair in your hand?",
-      a: "One card of the pair doesn't play, and the hand becomes a three-card hand. Usually you change the extra card of the pair at the draw.",
+      a: "One card of the pair doesn't play, and the hand becomes a three-card hand. At the draw you usually discard the paired card.",
     },
     {
       q: "Can a three-card hand beat a badugi?",
@@ -500,7 +500,7 @@ const page = {
       a: "Usually from two to six. If the deck runs out of cards at a draw, the dealer shuffles the cards discarded earlier and deals from them, except those the drawing player has just discarded.",
     },
     {
-      q: "Do you have to change cards?",
+      q: "Do you have to draw?",
       a: "No. You can stand pat at any draw, for example if you already have a badugi.",
     },
     {
@@ -518,7 +518,7 @@ const page = {
   seo: {
     title: "Badugi: rules for beginners",
     description:
-      "How to play Badugi: four cards of four suits, three draws, what hands there are, how to remove extra cards and compare hands, starting hands and strategy.",
+      "How to play Badugi: four cards of four suits, three draws, hand rankings, which cards don't play, how to compare hands, starting hands and strategy.",
   },
 } satisfies LearnPage;
 

@@ -8,7 +8,7 @@ const page = {
   level: "advanced",
   minutes: 14,
   updated: "2026-12-11",
-  lead: "8-Game is the fullest of the popular mixes. To the five HORSE games it adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha. The games rotate, and the betting structure changes with them: from careful fixed limit to an all-in for your whole stack.",
+  lead: "8-Game is the fullest of the popular mixes. To the five HORSE games it adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha. The games rotate, and the betting structure changes with them: from careful fixed limit to stacking off in one hand.",
   sections: [
     {
       id: "quick",
@@ -23,7 +23,7 @@ const page = {
               title: "Limit and no-limit games",
               text: "Six fixed-limit games, plus NL (no-limit) and PL (pot-limit).",
             },
-            { value: "↻", title: "The game changes", text: "After a round of hands or with a new level." },
+            { value: "↻", title: "The game changes", text: "After each orbit or each new level." },
             { value: "$50K", title: "Players Championship", text: "The main mixed-games event at the WSOP since 2010." },
           ],
         },
@@ -35,11 +35,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "It is a mix of eight forms of poker at one table. It includes all the HORSE games, one draw game and two games without a fixed limit (NL and PL), where you can bet a lot at once. The games most often run in this order: **2-7 triple draw, limit hold'em, Omaha hi-lo, razz, stud, stud hi-lo, no-limit hold'em, pot-limit Omaha**. That is how the WSOP deals them; elsewhere the order may differ a little. The WSOP's main mixed-games event, the Poker Players Championship, has been played in nine games since 2021: no-limit 2-7 single draw has been added to the eight — the same lowball game, but with one draw instead of three.",
+          text: "It is a mix of eight forms of poker at one table. It includes all the HORSE games, one draw game and two games without a fixed limit (NL and PL), where you can bet a lot at once. The games most often run in this order: **2-7 triple draw, limit hold'em, Omaha hi-lo, razz, stud, stud hi-lo, no-limit hold'em, pot-limit Omaha**. That is how the WSOP deals them; elsewhere the order may differ a little. The WSOP's main mixed-games event, the Poker Players Championship, has been played in nine games since 2021: no-limit 2-7 single draw has been added to the eight: the same lowball game, but with one draw instead of three.",
         },
         {
           t: "p",
-          text: "The mix has all the main families of poker. In the **flop** games the community cards lie on the table. In the **stud** games everyone has their own cards, some face up. In the **draw** game all the cards are hidden and can be exchanged. There are games for the high hand, for the low hand and with a split pot.",
+          text: "The mix has all the main families of poker. In the **flop** games the community cards lie on the table. In the **stud** games everyone has their own cards, some face up. In the **draw** game all the cards are hidden and you can draw new ones. There are games for the high hand, for the low hand and with a split pot.",
         },
       ],
     },
@@ -49,11 +49,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "In a single game it is easy to become a narrow specialist. A mix tests the whole set of skills: reading opponents, counting outs, playing for low, managing your stack. And switching between limit and no-limit adds one more skill — quickly changing tempo and the size of your risk.",
+          text: "A player can get by on one game; a mix tests the whole set of skills: reading opponents, counting outs, playing for low, managing your stack. And switching between limit and no-limit adds one more skill: shifting gears and adjusting how much you risk.",
         },
         {
           t: "p",
-          text: "That is why high-stakes pros — players of the biggest games — love 8-Game. Winning it is regarded as the mark of a truly versatile player.",
+          text: "That is why high-stakes pros love 8-Game. Winning it is regarded as the mark of a truly versatile player.",
         },
       ],
     },
@@ -108,7 +108,7 @@ const page = {
               value: "NL",
               title: "No-limit hold'em · no-limit",
               cards: ["Qs", "Qh"],
-              text: "The best-known poker. You can bet any amount — up to your whole stack. [Rules →](/learn/texas-holdem)",
+              text: "The best-known form of poker. You can bet any amount, up to your whole stack. [Rules →](/learn/texas-holdem)",
             },
             {
               value: "PL",
@@ -121,7 +121,7 @@ const page = {
         {
           t: "callout",
           tone: "tip",
-          title: "Two different kinds of \"low\" hand.",
+          title: "Two different kinds of low hand.",
           text: "In razz and the hi-lo games the ace is a low card, and straights and flushes don't count. In 2-7 it is the other way round: the ace is always high, and a straight or flush ruins your hand. That is why the best hand there is 7-5-4-3-2 of mixed suits.",
         },
         { t: "h3", text: "How a hand of 2-7 triple draw plays" },
@@ -156,7 +156,7 @@ const page = {
             { value: "PL", title: "Omaha", text: "pot-limit" },
           ],
         },
-        { t: "p", text: "↻ After pot-limit Omaha it is 2-7 triple draw again — and so on until the game ends" },
+        { t: "p", text: "↻ After pot-limit Omaha it's back to 2-7 triple draw, and so on until the game ends" },
         {
           t: "grid",
           items: [
@@ -170,7 +170,7 @@ const page = {
             },
             {
               title: "Tournaments",
-              text: "Most often the game changes with the level. The exact rule is in the tournament's rules.",
+              text: "Most often the game changes with the level. The exact rule is in the tournament structure sheet.",
             },
           ],
         },
@@ -182,7 +182,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Six of the eight games are fixed-limit: a small bet on the early streets and a big bet — twice as large — on the later ones. No-limit hold'em and pot-limit Omaha are played with blinds, and there the size of a bet is capped only by your stack or the pot.",
+          text: "Six of the eight games are fixed-limit: a small bet on the early streets and a big bet, twice as large, on the later ones. No-limit hold'em and pot-limit Omaha are played with blinds, and there the size of a bet is capped only by your stack or the pot.",
         },
         {
           t: "table",
@@ -209,7 +209,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Example.** The pot is 100 and your opponent bets 50. You call 50 — the pot becomes 200 — and add another 200. The maximum raise is **to 250**: 50 to call plus 200 on top.",
+          text: "**Example.** The pot is 100 and your opponent bets 50. You call 50, the pot becomes 200, and you add another 200. The maximum raise is **to 250**: 50 to call plus 200 on top.",
         },
       ],
     },
@@ -256,16 +256,16 @@ const page = {
             ],
             [
               "2011",
-              "Brian Rast beat Phil Hellmuth heads-up (one on one). Rast later won the title twice more, in 2016 and 2023.",
+              "Brian Rast beat Phil Hellmuth heads-up. Rast later won the title twice more, in 2016 and 2023.",
             ],
             ["2012, 2018", "Mizrachi won twice more and became a three-time champion."],
             [
               "2015",
               "The only year the mix was expanded to ten games. Mike Gorodinsky won, and a year later the event went back to eight games.",
             ],
-            ["2021, 2022", "Dan Cates won twice in a row — nobody had done that before him."],
+            ["2021, 2022", "Dan Cates won twice in a row, which nobody had done before him."],
             ["2024", "Daniel Negreanu became champion."],
-            ["2025", "Mizrachi won for the fourth time — nobody has more titles."],
+            ["2025", "Mizrachi won for the fourth time; nobody has more titles."],
             [
               "2026",
               "Benny Glaser beat Josh Arieh heads-up and took his ninth career bracelet (a bracelet is the prize for winning a WSOP event).",
@@ -333,7 +333,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Tip.",
-          text: "If you already play HORSE, you only have 2-7 triple draw and pot-limit Omaha left to learn. Many opponents in mixes are clearly weaker in one or two games — look for them in your strong rounds.",
+          text: "If you already play HORSE, you only have 2-7 triple draw and pot-limit Omaha left to learn. Many opponents in mixes are clearly weaker in one or two games: look for them in your strong rounds.",
         },
       ],
     },
@@ -357,7 +357,7 @@ const page = {
             {
               value: "2",
               title: "Shift gears",
-              text: "After six fixed-limit games come no-limit and pot-limit. Here, watch stack sizes: one mistake now costs not a bet but a whole stack.",
+              text: "After six fixed-limit games come no-limit and pot-limit. Here, watch stack sizes: one mistake can now cost you a whole stack, not just a bet.",
             },
             {
               value: "3",
@@ -367,23 +367,23 @@ const page = {
             {
               value: "4",
               title: "Note who is weak where",
-              text: "Mark which game an opponent gets confused in: overpays in hi-lo, folds too much in razz. In those rounds play more actively against him.",
+              text: "Note who struggles in which game: who pays off too much in hi-lo, who folds too often in razz. In those rounds play more actively against them.",
             },
             {
               value: "5",
               title: "No tricks in your strong game",
-              text: "In your best game don't get fancy. With a strong hand just bet and raise — weak opponents will pay on their own.",
+              text: "In your best game don't get fancy. With a strong hand just bet and raise: weak opponents will pay you off anyway.",
             },
             {
               value: "6",
-              title: "A roomy bankroll",
-              text: "In a mix results swing a lot: eight games, split pots, rounds for a whole stack. Choose limits where one session is a small part of your bankroll.",
+              title: "Keep a bankroll cushion",
+              text: "In a mix results swing a lot: eight games, split pots, big-bet rounds where your whole stack is at stake. Choose limits where one session is a small part of your bankroll.",
             },
           ],
         },
         {
           t: "p",
-          text: "**Avoid the strong players.** Don't get into hands against the best players at the table without need — it is more profitable to play against those who make more mistakes. **Remember how you look to others.** Opponents remember your play: after a long quiet spell your bet looks strong, and after a run of aggressive hands you will get paid more readily.",
+          text: "**Avoid the strong players.** Don't tangle with the best players at the table unnecessarily: it is more profitable to play against those who make more mistakes. **Mind your table image.** Opponents remember your play: after a long quiet spell your bet looks strong, and after a run of aggressive hands you will get paid more readily.",
         },
         { t: "h3", text: "A walkthrough: which hand is better in 2-7" },
         { t: "p", text: "In 2-7 triple draw two hands are shown down after three draws. Neither has a pair, a straight or a flush." },
@@ -391,7 +391,7 @@ const page = {
           t: "cards",
           cards: ["8s", "6d", "4c", "3h", "2s"],
           size: "sm",
-          caption: "**Hand A — wins.** 8-6-4-3-2",
+          caption: "**Hand A wins.** 8-6-4-3-2",
         },
         { t: "cards", cards: ["8h", "7c", "4s", "3s", "2c"], size: "sm", caption: "**Hand B.** 8-7-4-3-2" },
         {
@@ -410,12 +410,12 @@ const page = {
             [
               "Flush",
               "{7d} {5d} {4d} {3d} {2d}",
-              "The best ranks in the game, but all of one suit — that's a flush. It loses to both as well.",
+              "The best ranks in the game, but all the same suit: that's a flush. It loses to both as well.",
             ],
             [
               "Ace",
               "{Ac} {8d} {6s} {5s} {2h}",
-              "The ace here is a high card, not a low one. This is an \"ace-high\" hand, and it is worse even than 8-7-4-3-2.",
+              "The ace here is a high card, not a low one. This is an ace-high hand, and it is worse even than 8-7-4-3-2.",
             ],
           ],
         },
@@ -434,7 +434,7 @@ const page = {
     },
     {
       q: "How is 8-Game different from HORSE?",
-      a: "HORSE has five games, all fixed-limit. 8-Game adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha — so here you can face bets for a whole stack.",
+      a: "HORSE has five games, all fixed-limit. 8-Game adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha, so here you can face bets for your whole stack.",
     },
     {
       q: "Is the order of the games always the same?",
@@ -446,7 +446,7 @@ const page = {
     },
     {
       q: "Which game is hardest for a beginner?",
-      a: "Usually 2-7 triple draw: its table of hands is unfamiliar. Second come the hi-lo games, where you have to think about two halves of the pot at once.",
+      a: "Usually 2-7 triple draw: its hand rankings are unfamiliar. Second come the hi-lo games, where you have to think about two halves of the pot at once.",
     },
     {
       q: "Why is 7-5-4-3-2 the best hand in 2-7?",
@@ -459,7 +459,7 @@ const page = {
   ],
   related: [],
   tile: {
-    text: "Eight games in rotation: from careful fixed limit to an all-in for your whole stack.",
+    text: "Eight games in rotation: from careful fixed limit to all-in pots.",
     tone: "brown",
     cards: ["7c", "5d", "4s", "3h", "2c"],
     abbr: "8",

@@ -39,7 +39,7 @@ const page = {
         },
         {
           t: "p",
-          text: "From two to ten people can play: each one needs only five cards. Four of your five cards are visible to everyone, so you almost always know how strong an opponent's hand is. Only one of his cards is unknown: the hole card.",
+          text: "From two to ten people can play: each one needs only five cards. Four of your five cards are visible to everyone, so you almost always know how strong an opponent's hand is. Only one of their cards is unknown: the hole card.",
         },
         {
           t: "grid",
@@ -53,7 +53,7 @@ const page = {
         },
         {
           t: "p",
-          text: "This is what each player's hand looks like at the end of the deal: opponents see four cards out of five.",
+          text: "This is what each player's hand looks like at the end of the hand: opponents see four cards out of five.",
         },
       ],
     },
@@ -63,11 +63,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the deal everyone posts an **ante**, a small forced contribution so that there is something to fight for. Then each player gets one card face down and one card face up.",
+          text: "Before the deal everyone posts an **ante**, a small forced contribution so that there is something in the pot to play for. Then each player gets one card face down and one card face up.",
         },
         {
           t: "p",
-          text: "The player with the **lowest upcard** makes a forced first bet, the **bring-in**. It is smaller than a normal bet. Instead of it he may open with the full small bet. Here the ace counts as a high card, so the lowest card is the deuce. If several upcards tie for lowest, the player with the lowest suit pays the bring-in: clubs, then diamonds, hearts and spades.",
+          text: "The player with the **lowest upcard** makes a forced first bet, the **bring-in**. It is smaller than a normal bet. Instead, they may complete to the full small bet. Here the ace counts as a high card, so the lowest card is the deuce. If several upcards tie for lowest, the player with the lowest suit pays the bring-in: clubs, then diamonds, hearts and spades.",
         },
         {
           t: "callout",
@@ -102,7 +102,7 @@ const page = {
         },
         {
           t: "p",
-          text: "After Boris, Vika acts next: she sits to his left. Vika simply calls the bring-in of 10. You complete to 40 (bring the bet up to the full small bet): a pair of kings on two cards is a very strong start. Anna calls 40, Boris folds, and Vika adds another 30. The pot is 150: antes of 20, Boris's bring-in of 10 and 40 each from you, Anna and Vika.",
+          text: "After Boris, Vika acts next: she sits to his left. Vika simply calls the bring-in of 10. You complete to 40: a pair of kings on two cards is a very strong start. Anna calls 40, Boris folds, and Vika adds another 30. The pot is 150: antes of 20, Boris's bring-in of 10 and 40 each from you, Anna and Vika.",
         },
       ],
     },
@@ -113,7 +113,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Everyone gets one more face-upcard. From this street to the end, **the player with the best upcards acts first**: a pair beats any high card, and ties are broken by the next cards. There is no bring-in any more, so the first player may check.",
+          text: "Everyone gets one more face-up card. From this street to the end, **the player with the best upcards acts first**: a pair beats any high card, and ties are broken by the next cards. There is no bring-in anymore, so the first player may check.",
         },
         {
           t: "pokerTable",
@@ -139,7 +139,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "One more face-upcard each, with a betting round after every one. On these streets the bets are **big**, twice the small ones. The upcards again decide who acts first, so the first player can change from street to street. The fifth card also comes face up, unlike Seven Card Stud, where the last card is dealt face down.",
+          text: "One more face-up card each, with a betting round after every one. On these streets the bets are **big**, twice the small ones. The upcards again decide who acts first, so the first player can change from street to street. The fifth card also comes face up, unlike Seven Card Stud, where the last card is dealt face down.",
         },
       ],
     },
@@ -149,7 +149,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If more than one player is left after the last round, they turn over their hole cards. The player who made the last bet or raise shows first. The best hand takes the pot, and a tie splits it equally. If the pot can't be divided evenly, the odd chip goes to the winner sitting closest to the left of the dealer.",
+          text: "If more than one player is left after the last round, they turn over their hole cards. The player who made the last bet or raise shows first. The best hand takes the pot, and a tie splits it equally. If the pot can't be divided evenly, the odd chip goes to the winner sitting closest to the dealer's left.",
         },
         {
           t: "versus",
@@ -189,7 +189,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Note that Anna showed only an ace on the board, and her single hole card made the pair. In Five Card Stud the whole mystery is one card of your opponent.",
+          text: "Note that Anna showed only an ace on the board, and her single hole card made the pair. In Five Card Stud the whole mystery is your opponent's one hidden card.",
         },
       ],
     },
@@ -214,7 +214,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Usually one bet and up to three raises are allowed per round. When only two players are left, raising is often unlimited. Many rule sets have an exception: if on third street a player's second upcard pairs his first, he may immediately make the big bet instead of the small one.",
+          text: "Usually one bet and up to three raises are allowed per round. When only two players are left, raising is often unlimited. Many rule sets have an exception: if on third street a player's second upcard pairs their first, they may immediately make the big bet instead of the small one.",
         },
       ],
     },
@@ -224,11 +224,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "You can't pick the best five out of seven here: you have exactly five cards. That is why strong hands are rare, and a deal is often won by a single pair or even a high card.",
+          text: "You can't pick the best five out of seven here: you have exactly five cards. That is why strong hands are rare, and a hand is often won by a single pair or even a high card.",
         },
         {
           t: "table",
-          head: ["Hand", "Chance to be dealt with five cards"],
+          head: ["Hand", "Chance in a five-card hand"],
           rows: [
             ["Royal flush", "≈ 0.00015%, about 1 in 650,000"],
             ["Straight flush", "≈ 0.0014%"],
@@ -244,7 +244,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Half of all hands are just a high card. A pair on five cards is already a good hand, and two pair is often the best hand at the table.",
+          text: "Half of all hands are just a high card. In five-card hands a pair is already good, and two pair is often the best hand at the table.",
         },
       ],
     },
@@ -258,7 +258,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Compare with the board.** The old rule: if your hand together with your hole card doesn't beat what your opponent shows, fold. Chasing is expensive in Five Card Stud, and there are few cards left to improve.",
+          text: "**Compare with the board.** The old rule: if your whole hand, hole card included, can't beat your opponent's board, fold. Chasing is expensive in Five Card Stud, and there are few cards left to improve.",
         },
         {
           t: "p",
@@ -266,7 +266,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Don't trust shown strength blindly.** An opponent with an ace up may have hidden a second ace, or a deuce. Watch how he bets: confident raises on every street more often mean a pair.",
+          text: "**Don't take a strong board at face value.** An opponent with an ace up may have a second ace in the hole, or a deuce. Watch how they bet: confident raises on every street more often mean a pair.",
         },
       ],
     },
@@ -280,11 +280,11 @@ const page = {
         },
         {
           t: "p",
-          text: "The most famous deal in the movies is the finale of **The Cincinnati Kid** (1965). The young player, played by Steve McQueen, makes a full house, aces full of tens, and loses to a straight flush held by the old master Lancey Howard. The deal is incredible, but it is Five Card Stud.",
+          text: "The most famous hand in movie history is the finale of **The Cincinnati Kid** (1965). The young hotshot (Steve McQueen) makes a full house, aces full of tens, and loses to a straight flush held by the old master Lancey Howard. The hand is wildly improbable, but it is Five Card Stud.",
         },
         {
           t: "p",
-          text: "Later Five Card Stud gradually gave way to Seven Card Stud: in the second half of the 20th century Seven Card Stud was the main game of American casinos and home games. Hold'em, meanwhile, became the game of the WSOP's main event (the Main Event has been played as no-limit hold'em since 1971) and filled casino tables only in the 2000s, after the poker boom.",
+          text: "Later Five Card Stud gradually gave way to Seven Card Stud: in the second half of the 20th century Seven Card Stud was the main game of American casinos and home games. Hold'em, meanwhile, became the game of the WSOP Main Event (played as no-limit hold'em since 1971) and filled casino tables only in the 2000s, after the poker boom.",
         },
         {
           t: "p",
@@ -293,7 +293,7 @@ const page = {
         { t: "h3", text: "Why almost nobody plays it today" },
         {
           t: "p",
-          text: "There is too much information. Four cards out of five are visible, and strong players quickly see who has the better hand. Weak hands are folded at once, pots are small, and deals are short and predictable. Hold'em and Seven Card Stud give more decisions, more bluffing and more action, so they pushed Five Card Stud out of casinos and tournaments. Today it lives on in home games, in dealer's choice (a format where each dealer picks the game for his own deal) and in old movies.",
+          text: "There is too much information. Four cards out of five are visible, and strong players quickly see who has the better hand. Weak hands are folded at once, pots are small, and hands are short and predictable. Hold'em and Seven Card Stud give more decisions, more bluffing and more action, so they pushed Five Card Stud out of casinos and tournaments. Today it lives on in home games, in dealer's choice (a format where each dealer picks the game for the hand they deal) and in old movies.",
         },
       ],
     },
@@ -303,7 +303,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Mexican stud**: all cards are dealt face down and the player chooses which one to turn up, so the single hole card changes every time. **Five Card Stud hi-lo**: the pot is split between the high and the low hands. **Lowball stud**: the lowest hand wins. Home games sometimes add wild cards, so that the hole card becomes \"wild\".",
+          text: "**Mexican stud**: all cards are dealt face down and the player chooses which one to turn up, so the single hole card changes every time. **Five Card Stud hi-lo**: the pot is split between the high and the low hands. **Lowball stud**: the lowest hand wins. Home games sometimes add wild cards, for example making the hole card wild.",
         },
         {
           t: "p",
@@ -322,7 +322,7 @@ const page = {
   faq: [
     {
       q: "How many people can play?",
-      a: "From two to ten. Each player uses five cards, so the deck is enough even for a full table.",
+      a: "From two to ten, but a full table runs short of cards: ten players need 50 cards plus a burn card before each street, more than the 52-card deck holds. If the deck runs out, the last card is dealt face up in the middle of the table as a single community card that every remaining player uses as their fifth card.",
     },
     {
       q: "How is it different from Seven Card Stud?",
@@ -330,10 +330,10 @@ const page = {
     },
     {
       q: "Who acts first if the upcards are equal?",
-      a: "Usually the player sitting closest to the dealer, clockwise. Suits are compared only for the bring-in.",
+      a: "Usually the player closest to the dealer's left. Suits are compared only for the bring-in.",
     },
     {
-      q: "Can you exchange cards, as in draw poker?",
+      q: "Can you draw new cards, as in draw poker?",
       a: "No. There is no draw in stud: you play to the end with the cards you were dealt.",
     },
     {
@@ -341,11 +341,11 @@ const page = {
       a: "No. Caribbean Stud is a casino game against the dealer, not against other players. Five Card Stud only gave it its name.",
     },
     {
-      q: "Why is the deal in The Cincinnati Kid so incredible?",
-      a: "It is a movie: those two hands, aces full of tens against a straight flush, meet in a two-player deal roughly once in 332 billion deals. But the scene shows well how a single hole card decides everything in Five Card Stud.",
+      q: "Why is the final hand in The Cincinnati Kid so unlikely?",
+      a: "It is a movie: those two hands, aces full of tens against a straight flush, come up in a heads-up hand roughly once in 332 billion hands. But the scene shows well how a single hole card decides everything in Five Card Stud.",
     },
     {
-      q: "Where should a beginner start: with this stud game or with Seven Card Stud?",
+      q: "Where should a beginner start: Five Card Stud or Seven Card Stud?",
       a: "Five Card Stud is easier to understand: fewer cards and fewer streets. But at a real table you are more likely to play Seven Card Stud: it is part of HORSE (a mixed format that rotates hold'em, Omaha hi-lo, razz, Seven Card Stud and stud hi-lo) and is on the WSOP schedule.",
     },
     {
@@ -363,7 +363,7 @@ const page = {
   seo: {
     title: "Five Card Stud: rules for beginners",
     description:
-      "How to play Five Card Stud: ante and bring-in, four betting rounds, who acts first, showdown, limits, hand odds and a beginner strategy.",
+      "How to play Five Card Stud: ante and bring-in, four betting rounds, who acts first, showdown, limits, hand odds and beginner strategy.",
   },
 } satisfies LearnPage;
 

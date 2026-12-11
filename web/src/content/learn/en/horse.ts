@@ -8,7 +8,7 @@ const page = {
   level: "advanced",
   minutes: 12,
   updated: "2026-12-11",
-  lead: "HORSE isn't a single game but a mix of five fixed-limit forms of poker. The players stay at one table while the game changes in rotation: hold'em, Omaha hi-lo, razz, stud and stud hi-lo. The winner isn't a narrow specialist but whoever plays everything with confidence.",
+  lead: "HORSE isn't a single game but a mix of five fixed-limit forms of poker. The players stay at one table while the game changes in rotation: hold'em, Omaha hi-lo, razz, stud and stud hi-lo. It rewards all-rounders, not specialists.",
   sections: [
     {
       id: "quick",
@@ -19,7 +19,7 @@ const page = {
           items: [
             { value: "5", title: "Games in turn", text: "Each letter of the name is one game." },
             { value: "FL", title: "Fixed limit only", text: "All five games have fixed bet sizes." },
-            { value: "↻", title: "The game changes", text: "After a round of hands or with a new level." },
+            { value: "↻", title: "The game changes", text: "After each orbit or each new level." },
             {
               value: "$50K",
               title: "WSOP, 2006–2009",
@@ -35,11 +35,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The name is the first letters of five games. **H** is hold'em, **O** is Omaha hi-lo, **R** is razz, **S** is Seven Card Stud and **E** is stud hi-lo, from \"Eight or better\" (meaning the low hand must be no higher than an eight). The games run in exactly that order, and after the last one the first begins again.",
+          text: "The name is made up of the first letters of the five games. **H** is hold'em, **O** is Omaha hi-lo, **R** is razz, **S** is Seven Card Stud and **E** is stud hi-lo, from \"eight or better\" (meaning the low hand must be no higher than an eight). The games run in exactly that order, and after the last one the first begins again.",
         },
         {
           t: "p",
-          text: "Two of the games are \"flop\" games: the players hold hidden cards and the community cards lie on the table. Three are stud games: everyone has their own cards, some face up, and there are no community cards. Two of the games split the pot between the high hand and the low hand, and in razz only the lowest hand wins.",
+          text: "Two of the games are flop games: the players hold hidden cards and the community cards lie on the table. Three are stud games: everyone has their own cards, some face up, and there are no community cards. Two of the games split the pot between the high hand and the low hand, and in razz only the lowest hand wins.",
         },
       ],
     },
@@ -49,11 +49,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "In a single game a strong player eventually finds a narrow niche. A mix tests everything at once: reading opponents, counting outs, discipline and the ability to adapt quickly. That is why high-stakes pros have long loved mixed games: the famous \"Big Game\" in Las Vegas ran mixes.",
+          text: "A player can get by on one game; a mix tests everything at once: reading opponents, counting outs, discipline and the ability to adapt quickly. That is why high-stakes pros have long loved mixed games: the famous Big Game in Las Vegas ran mixes.",
         },
         {
           t: "p",
-          text: "Fixed limits make a mix fairer. You rarely lose a whole stack in one hand — bets are capped, so the result depends on hundreds of small decisions rather than one risky all-in.",
+          text: "Fixed limits make a mix fairer. You rarely lose a whole stack in one hand: bets are capped, so the result depends on hundreds of small decisions rather than one risky all-in.",
         },
       ],
     },
@@ -61,7 +61,7 @@ const page = {
       id: "games",
       title: "The five games",
       blocks: [
-        { t: "p", text: "Each game is worth knowing separately — below is the gist of each and a link to the full rules." },
+        { t: "p", text: "Each game is worth knowing separately. Below is the gist of each and a link to the full rules." },
         {
           t: "grid",
           items: [
@@ -135,7 +135,7 @@ const page = {
             { value: "E", title: "Stud hi-lo", text: "the same number of hands" },
           ],
         },
-        { t: "p", text: "↻ After stud hi-lo it is hold'em again — and so on until the game ends" },
+        { t: "p", text: "↻ After stud hi-lo it's back to hold'em, and so on until the game ends" },
         {
           t: "grid",
           items: [
@@ -149,7 +149,7 @@ const page = {
             },
             {
               title: "Tournaments",
-              text: "Most often the game changes with the blind level. The exact rule is always in the tournament's rules.",
+              text: "Most often the game changes with the blind level. The exact rule is in the tournament structure sheet.",
             },
           ],
         },
@@ -161,7 +161,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "In all five games the bets are fixed. There is a **small bet** for the early streets and a **big bet** — twice as large — for the later ones. In 20/40 limit you bet and raise exactly 20, and later exactly 40. Usually a bet and three or four raises are allowed per round, depending on the casino.",
+          text: "In all five games the bets are fixed. There is a **small bet** for the early streets and a **big bet**, twice as large, for the later ones. At 20/40 you bet and raise in increments of exactly 20, and later exactly 40. Usually a bet and three or four raises are allowed per round, depending on the casino.",
         },
         {
           t: "table",
@@ -194,7 +194,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Blinds and antes.** When the game moves to stud the blinds disappear and everyone posts an ante. When it returns to hold'em the blinds are paid again. Keep an eye on the switch — it is easy to get a forced bet wrong.",
+          text: "**Blinds and antes.** When the game moves to stud the blinds disappear and everyone posts an ante. When it returns to hold'em the blinds are paid again. Keep an eye on the switch: it is easy to get a forced bet wrong.",
         },
         {
           t: "p",
@@ -208,7 +208,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "The sign on the table.",
-          text: "In live games the dealer puts a sign with the name of the current game on the table. Glance at it before every hand: betting \"out of habit\" from the previous game is a common beginner mistake.",
+          text: "In live games the dealer puts a sign with the name of the current game on the table. Glance at it before every hand: betting out of habit from the previous game is a common beginner mistake.",
         },
       ],
     },
@@ -226,17 +226,17 @@ const page = {
           rows: [
             [
               "2006",
-              "The WSOP held its first $50,000 HORSE tournament. Chip Reese won, beating Andy Bloch in a long heads-up match (one on one).",
+              "The WSOP held its first $50,000 HORSE tournament. Chip Reese won, beating Andy Bloch in a long heads-up match.",
             ],
             ["2007–2009", "The champions were Freddy Deeb, Scotty Nguyen and David Bach."],
             ["2008", "The winner's trophy was named after Chip Reese, who died at the end of 2007."],
             [
               "2010",
-              "The $50,000 event became the Poker Players Championship — a mix of eight games. In 2015 there were ten games, and since 2021 there have been nine.",
+              "The $50,000 event became the Poker Players Championship, a mix of eight games. In 2015 there were ten games, and since 2021 there have been nine.",
             ],
             [
               "Today",
-              "The WSOP schedule has separate HORSE tournaments: from $1,500 and a $10,000 championship up to a $25,000 high roller. In 2025 the high roller was won by Chad Eveslage — his fourth WSOP bracelet.",
+              "The WSOP schedule has separate HORSE tournaments: from $1,500 and a $10,000 championship up to a $25,000 high roller. In 2025 the high roller was won by Chad Eveslage, his fourth WSOP bracelet.",
             ],
           ],
         },
@@ -278,7 +278,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Tip.",
-          text: "Start with low buy-in tournaments (the entry fee) or micro-limit cash games, the tables with the smallest bets. In mixes weak players often sit out the games they don't know — your edge is that you know all five.",
+          text: "Start with low buy-in tournaments or micro-limit cash games, the tables with the smallest bets. In mixes weak players often sit out the games they don't know; your edge is that you know all five.",
         },
       ],
     },
@@ -297,7 +297,7 @@ const page = {
             {
               value: "H",
               title: "Hold'em · limit",
-              text: "Play fewer hands than in no-limit, and with a strong hand bet and raise yourself: a fixed bet costs your opponent little, and he often pays it all the way to showdown — so a strong hand earns more. It is hard to push a player out with a bluff in limit. With a draw (a hand that needs one more card to make a combination) don't go to the river if the pot odds — the size of the pot compared with the price of a call — don't justify it.",
+              text: "Play fewer hands than in no-limit, and with a strong hand bet and raise yourself: a fixed bet costs your opponent little, and they often pay it all the way to showdown, so a strong hand earns more. It is hard to push a player out with a bluff in limit. With a draw (a hand that needs one more card to be made) don't go to the river if the pot odds (the size of the pot compared with the price of a call) don't justify it.",
             },
             {
               value: "O",
@@ -312,7 +312,7 @@ const page = {
             {
               value: "S",
               title: "Seven Card Stud · limit",
-              text: "Your main strength at the start is big pairs. Check whether your cards are \"live\": if you have a pair of queens and one of the two remaining queens is already showing in an opponent's hand, your chance of making a third is cut in half.",
+              text: "Your main strength at the start is big pairs. Check whether your cards are live: if you have a pair of queens and one of the two remaining queens is already showing in an opponent's hand, your chance of making a third is cut in half.",
             },
             {
               value: "E",
@@ -336,7 +336,7 @@ const page = {
           t: "cards",
           cards: ["Kd", "Kc", "Qh", "Qs"],
           size: "sm",
-          caption: "**Player B.** A pair of kings and a pair of queens — a high-only hand.",
+          caption: "**Player B.** A pair of kings and a pair of queens: a high-only hand.",
         },
         {
           t: "table",
@@ -344,7 +344,7 @@ const page = {
           rows: [
             [
               "{Ks} {7d} {5c} {3h} {9s}",
-              "B: set of kings — three of a kind from the pair in the hand and a card from the board (K-K + K)",
+              "B: set of kings, three of a kind from the pair in the hand and a card from the board (K-K + K)",
               "A: 7-5-3-2-A (A-2 from the hand + 7-5-3 from the board)",
               "600 to player B, 600 to player A",
             ],
@@ -373,7 +373,7 @@ const page = {
   faq: [
     {
       q: "What do the letters H-O-R-S-E stand for?",
-      a: "Hold'em, Omaha hi-lo, razz, Seven Card Stud and stud hi-lo (\"Eight or better\"). The order of the letters is also the order of the games at the table.",
+      a: "Hold'em, Omaha hi-lo, razz, Seven Card Stud and stud hi-lo (eight or better). The order of the letters is also the order of the games at the table.",
     },
     {
       q: "Do I need to know all five games well?",
@@ -381,11 +381,11 @@ const page = {
     },
     {
       q: "Why is there no no-limit in HORSE?",
-      a: "Limit levels the games and lowers the risk. You rarely lose a whole stack in a single hand — bets are capped — and skill shows over the long run.",
+      a: "Limit levels the games and lowers the risk. You rarely lose a whole stack in a single hand, since bets are capped, and skill shows over the long run.",
     },
     {
       q: "How often does the game change?",
-      a: "In live cash games, usually after an orbit of the button; online, after a set number of hands; in tournaments, most often with every level. The rule for a given table is written in its description.",
+      a: "In live cash games, usually after an orbit of the button; online, after a set number of hands; in tournaments, most often with every level. Each table shows its rule in the table info.",
     },
     {
       q: "What does \"eight or better\" mean?",
@@ -397,7 +397,7 @@ const page = {
     },
     {
       q: "Can one player win the whole pot in a hi-lo game?",
-      a: "Yes. If he has the best high hand and the best low hand — or nobody has a low. This is called a \"scoop\", and it is the reason to play hands that are strong both ways.",
+      a: "Yes. If they have the best high hand and the best low hand, or nobody has a low. This is called a scoop, and it is the reason to play hands that are strong both ways.",
     },
   ],
   related: [],

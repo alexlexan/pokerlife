@@ -31,7 +31,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The deal is the same as in Seven Card Stud: antes, three cards to start, then an upcard on each street and the last card face down. There are five betting rounds in all. From his seven cards each player picks his **five lowest**, and that hand fights for the whole pot: there is no split as in hi-lo.",
+          text: "The deal is the same as in Seven Card Stud: antes, three cards to start, then an upcard on each street and the last card face down. There are five betting rounds in all. From their seven cards each player picks their **five lowest**, and that hand plays for the whole pot: there is no split as in hi-lo.",
         },
         {
           t: "p",
@@ -45,7 +45,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "To rate a hand in Razz, throw away everything extra and keep **five different cards** of the lowest ranks. A pair gets in the way: of two cards of the same rank only one goes into the hand.",
+          text: "To rate a hand in Razz, ignore the rest and keep the **five lowest cards of different ranks**. Pairs don't help: of two cards of the same rank only one goes into the hand.",
         },
         {
           t: "cards",
@@ -59,7 +59,7 @@ const page = {
             { c: "7s", state: "win" },
           ],
           caption:
-            "Seven cards. **The hand is 7-6-3-2-A.** The second three isn't needed: it would make a pair. The nine is extra: there are five lower cards.",
+            "Seven cards. **The hand is 7-6-3-2-A.** The second three isn't needed: it would make a pair. The nine doesn't play: you already have five lower cards.",
         },
         {
           t: "table",
@@ -198,16 +198,16 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the deal everyone posts an **ante**. When each player has three cards, the player with the **highest upcard** must make the first bet, the **bring-in**. It is the mirror image of stud: there the lowest card pays, here the highest. The king is the highest card and the ace the lowest, so a player showing an ace almost never pays the bring-in, only if everyone shows an ace.",
+          text: "Before the deal everyone posts an **ante**. When each player has three cards, the player with the **highest upcard** must make the first bet, the **bring-in**. It is the mirror image of stud: there the lowest card pays, here the highest. The king is the highest card and the ace the lowest, so a player showing an ace almost never pays the bring-in, only when every player shows an ace.",
         },
         {
           t: "p",
-          text: "If two high cards tie, the suit decides: the player with the **higher suit** pays. The suit order is the same as in stud, from clubs up to spades:",
+          text: "If the highest upcards are tied, suit decides: the player with the **higher suit** pays. The suit order is the same as in stud, from clubs up to spades:",
         },
         { t: "p", text: "{Kc} clubs < {Kd} diamonds < {Kh} hearts < {Ks} spades: pays the bring-in" },
         {
           t: "p",
-          text: "The bring-in is smaller than a normal bet. Instead of it the player may immediately make the full small bet, a \"completion\" (bringing it up to the full small bet).",
+          text: "The bring-in is smaller than a normal bet. Instead, the player may complete: bet the full small bet straight away.",
         },
       ],
     },
@@ -243,7 +243,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Everyone gets one more upcard. Now the player with the **lowest up hand** acts first, compared by the same rules as at showdown. A pair showing is bad: it is worse than any two different cards. If the up hands are equal, the player sitting closest to the left of the dealer acts first. There is no bring-in any more, so checking is allowed.",
+          text: "Everyone gets one more upcard. Now the player with the **lowest showing hand** acts first, compared by the same rules as at showdown. A pair showing is bad: it is worse than any two different cards. If the showing hands are equal, the player closest to the dealer's left acts first. There is no bring-in anymore, so checking is allowed.",
         },
         {
           t: "pokerTable",
@@ -269,7 +269,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "On fifth and sixth streets one more upcard arrives each time, and the bet doubles: it is now the **big bet**. The upcards decide the order each time: the lowest up hand speaks first. The seventh card comes **face down**, so in the last round the same player acts first as on sixth street.",
+          text: "On fifth and sixth streets one more upcard arrives each time, and the bet doubles: it is now the **big bet**. The upcards decide the order each time: the lowest showing hand speaks first. The seventh card comes **face down**, so whoever acted first on sixth street also acts first on seventh.",
         },
       ],
     },
@@ -303,7 +303,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "After the last round the remaining players turn up all seven cards. The player who made the last bet or raise shows first. Each player picks his five lowest different cards; the best low hand takes the whole pot, and equal hands split it.",
+          text: "After the last round the remaining players turn up all seven cards. The player who made the last bet or raise shows first. Each player picks their five lowest different cards; the best low hand takes the whole pot, and equal hands split it.",
         },
         {
           t: "versus",
@@ -357,12 +357,12 @@ const page = {
             {
               title: "The best",
               cards: ["Ac", "2d", "3s"],
-              text: "Three different cards up to a five, especially with an ace: half a wheel is already in your hand.",
+              text: "Three different cards five or lower, especially with an ace: you are already well on the way to a wheel.",
             },
             {
               title: "Good",
               cards: ["Ah", "4s", "7d"],
-              text: "Three different cards up to a seven. With an eight on top, play more carefully.",
+              text: "Three different cards seven or lower. With an eight on top, play more carefully.",
             },
             {
               title: "Fold these",
@@ -379,11 +379,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Be strict at the start.** Most hands should be folded at once. Three low different cards are a reason to play; anything else usually isn't.",
+          text: "**Be strict at the start.** Most hands should be folded at once. Three different low cards are a reason to play; anything else usually isn't.",
         },
         {
           t: "p",
-          text: "**Watch the upcards.** If your cards are already in your opponents' hands, you can't get them. Many high cards showing for others is good for you: there are more low cards left in the deck.",
+          text: "**Watch the upcards.** If your cards are already in your opponents' hands, you can't get them. Lots of high cards on your opponents' boards are good news for you: there are more low cards left in the deck.",
         },
         {
           t: "p",
@@ -422,7 +422,7 @@ const page = {
         },
         {
           t: "p",
-          text: "A **lock** is when your hand is already better than anything your opponent can make, whatever his hole cards are. You can check it from his upcards. A player has only three hole cards, so his five-card hand must include at least two upcards, his two lowest different ones. The best he can hope for is those two cards plus an ace, a deuce and a three in the hole.",
+          text: "A **lock** is when your hand is already better than anything your opponent can make, whatever their hole cards are. You can check it from their upcards. A player has only three hole cards, so their five-card hand must include at least two upcards, their two lowest different ones. The best they can hope for is those two cards plus an ace, a deuce and a three in the hole.",
         },
         {
           t: "versus",
@@ -448,7 +448,7 @@ const page = {
             },
           ],
           caption:
-            "**Sixth street, and you have the lock.** The opponent's kings are no use for a low hand, so it will certainly contain the eight and the six. Even if both hole cards and the last card turn out to be an ace, a deuce and a three, his 8-6-3-2-A loses to your seven. Raise on every street: you can no longer lose this hand.",
+            "**Sixth street, and you have the lock.** The opponent's kings are no use for a low hand, so it will certainly contain the eight and the six. Even if both hole cards and the last card turn out to be an ace, a deuce and a three, their 8-6-3-2-A loses to your seven. Raise on every street: you can no longer lose this hand.",
         },
       ],
     },
@@ -462,7 +462,7 @@ const page = {
         },
         {
           t: "p",
-          text: "In the 1990s and early 2000s Razz lost popularity, but mixed games brought it back: it became the \"R\" in HORSE. After ESPN aired a WSOP Razz event in 2004, large online rooms added the game. In 2014 the WSOP held its first $10,000 buy-in Razz event, the most expensive tournament in this game at the time. Today it is an annual Razz championship.",
+          text: "In the 1990s and early 2000s Razz lost popularity, but mixed games brought it back: it became the \"R\" in HORSE. After ESPN aired a WSOP Razz event in 2004, large online rooms added the game. In 2014 the WSOP held its first $10,000 buy-in Razz event, the most expensive tournament in this game at the time. It is now held every year as the Razz Championship.",
         },
       ],
     },
@@ -472,15 +472,15 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**WSOP.** Razz is on the schedule every year, including the $10,000 Razz Championship. It is also part of the mix of the main tournament for mixed-game professionals, the $50,000 Poker Players Championship.",
+          text: "**WSOP.** Razz is on the schedule every year, including the $10,000 Razz Championship. It is also one of the games in the $50,000 Poker Players Championship, the WSOP's flagship mixed-game event.",
         },
         {
           t: "p",
-          text: "**Mixed games.** Razz is the \"R\" in HORSE (hold'em, Omaha hi-lo, Razz, stud, stud hi-lo) and one of the games in 8-Game, a rotation of eight games where 2-7 triple draw, no-limit hold'em and pot-limit Omaha are added to HORSE. On its own it is less common: it is a game for those who love stud. In home games Razz shows up in dealer's choice, a format where each dealer picks the game for his own deal.",
+          text: "**Mixed games.** Razz is the \"R\" in HORSE (hold'em, Omaha hi-lo, Razz, stud, stud hi-lo) and one of the games in 8-Game, a rotation of eight games where 2-7 triple draw, no-limit hold'em and pot-limit Omaha are added to HORSE. On its own it is less common: it is mostly played by stud fans. In home games Razz shows up in dealer's choice, a format where each dealer picks the game for the hand they deal.",
         },
         {
           t: "p",
-          text: "**Similar games.** **Stud hi-lo**: the pot is split between the high and low hands, and the low must be an eight or better. **2-7 lowball** counts differently: the ace is a high card, and straights and flushes spoil a hand, so the best hand there is 7-5-4-3-2.",
+          text: "**Similar games.** **Stud hi-lo**: the pot is split between the high and low hands, and the low must be an eight or better. **2-7 lowball** counts differently: the ace is a high card, and straights and flushes count against you, so the best hand there is 7-5-4-3-2.",
         },
       ],
     },
@@ -495,7 +495,7 @@ const page = {
   faq: [
     {
       q: "Do straights and flushes count in Razz?",
-      a: "No. 5-4-3-2-A is the best hand even if all the cards are of one suit. Only the ranks of the cards and the absence of pairs matter.",
+      a: "No. 5-4-3-2-A is the best hand even if all the cards are the same suit. Only the ranks of the cards and the absence of pairs matter.",
     },
     {
       q: "Is the ace always the lowest card?",
@@ -511,11 +511,11 @@ const page = {
     },
     {
       q: "What if you can't avoid a pair?",
-      a: "Then the hand is made with one pair: such a hand loses to any hand without a pair. Of two hands with a pair, the one with the lower pair wins, and one pair is better than two pair.",
+      a: "Then your hand includes a pair: such a hand loses to any hand without a pair. Of two hands with a pair, the one with the lower pair wins, and one pair is better than two pair.",
     },
     {
-      q: "Who acts first if the up hands are equal?",
-      a: "The player sitting closest to the left of the dealer. Suits are compared only for the bring-in.",
+      q: "Who acts first if the showing hands are equal?",
+      a: "The player closest to the dealer's left. Suits are compared only for the bring-in.",
     },
     {
       q: "How many people can play?",

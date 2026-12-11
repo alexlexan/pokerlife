@@ -8,7 +8,7 @@ const page = {
   level: "intermediate",
   minutes: 15,
   updated: "2026-12-11",
-  lead: "Pineapple is the most popular version of Open-Face Chinese poker (OFC). There are no betting rounds and no bluffing. Each player sets 13 cards into three rows, then the rows are compared against every opponent and points are counted. The one thing to avoid is breaking the row order, because then your hand \"dies\".",
+  lead: "Pineapple is the most popular version of Open-Face Chinese poker (OFC). There are no betting rounds and no bluffing. Each player arranges 13 cards in three rows, then the rows are compared against every opponent and points are counted. The one thing to avoid is breaking the row order, because that fouls your hand (it becomes a dead hand).",
   sections: [
     {
       id: "quick",
@@ -59,7 +59,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The hands are the usual ones, as in hold'em: from high card up to a royal flush. The ace can be high or low — in the A-2-3-4-5 straight.",
+          text: "The hands are the usual ones, as in hold'em: from high card up to a royal flush. The ace plays high, or low in the A-2-3-4-5 straight.",
         },
       ],
     },
@@ -69,7 +69,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "A button — the dealer marker — is placed in front of one player and moves around the table. The player to the left of the button always acts first and the button acts last: it sees the most open cards.",
+          text: "A dealer button is placed in front of one player and moves around the table. The player to the left of the button always acts first and the button acts last, so the button sees the most cards before acting.",
         },
       ],
     },
@@ -97,7 +97,7 @@ const page = {
           t: "cards",
           cards: ["Kh", "Kc", "Ah", "Jh", "8h"],
           size: "sm",
-          caption: "**Round 1 · five cards dealt.** Anna puts the pair of kings in the middle row and the other three hearts — the ace, jack and eight — on the bottom, where a flush can come together.",
+          caption: "**Round 1 · five cards dealt.** Anna puts the pair of kings in the middle row and the other three hearts (the ace, jack and eight) on the bottom, where a flush can come together.",
         },
         {
           t: "cards",
@@ -121,16 +121,16 @@ const page = {
     },
     {
       id: "foul",
-      title: "A dead hand",
+      title: "A fouled hand",
       blocks: [
         {
           t: "p",
-          text: "If the rows aren't in order of strength — say, the middle is weaker than the top — the hand is **dead** (a foul). A dead hand loses all three rows to every opponent with a live hand, pays them the scoop bonus (3 points) — 6 points in all — and gets none of its own royalties. If both hands are dead, no points change hands between those two players.",
+          text: "If the rows aren't in order of strength (say, the middle is weaker than the top), the hand is **fouled**, also called a dead hand. A fouled hand loses all three rows to every opponent with a live hand, pays them the scoop bonus (3 points), 6 points in all, and gets none of its own royalties. If both hands foul, no points change hands between those two players.",
         },
-        { t: "h3", text: "Vika · dead hand" },
+        { t: "h3", text: "Vika · fouled hand" },
         { t: "p", text: "She chased kings on top." },
         { t: "cards", cards: ["Ks", "Kd", "5c"], size: "sm", caption: "**Top** · pair of kings" },
-        { t: "cards", cards: ["Qh", "Qc", "9c", "7c", "3s"], size: "sm", caption: "**Middle** · pair of queens — weaker than the top" },
+        { t: "cards", cards: ["Qh", "Qc", "9c", "7c", "3s"], size: "sm", caption: "**Middle** · pair of queens, weaker than the top" },
         { t: "cards", cards: ["As", "Ad", "Tc", "Th", "2c"], size: "sm", caption: "**Bottom** · two pair" },
         { t: "h3", text: "What happened" },
         { t: "p", text: "The bottom row is fine; the middle row is broken." },
@@ -140,7 +140,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The result: the hand is dead. Vika loses all three rows and the scoop: 3 points for the rows + 3 bonus = 6 points to every opponent with a live hand, plus that opponent's royalties. Her own 8 points for the kings are gone.",
+          text: "The result: the hand is fouled. Vika loses all three rows and pays the scoop bonus: 3 points for the rows + 3 bonus = 6 points to every opponent with a live hand, plus that opponent's royalties. Her own 8 points for the kings are gone.",
         },
         {
           t: "p",
@@ -150,7 +150,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "The main rule for beginners.",
-          text: "A live hand first, bonuses second. One dead hand costs more than several careful hands without royalties.",
+          text: "A live hand first, bonuses second. One foul costs more than several careful hands without royalties.",
         },
       ],
     },
@@ -167,18 +167,18 @@ const page = {
           head: ["For", "Points", "How it works"],
           rows: [
             ["A row won", "+1", "The stronger hand takes the point. If a row is tied, nobody scores it."],
-            ["Scoop", "+3", "Win all three rows and you get 3 more points on top, 6 in all."],
+            ["Scoop", "+3", "Win all three rows and you get an extra 3 points, 6 in all."],
             [
               "Royalties",
               "per the table",
               "A bonus for a strong hand in a row. It is paid even if the row is lost, as long as the hand is live.",
             ],
-            ["Dead hand", "−6 and the opponent's royalties", "Counts as losing all three rows."],
+            ["Fouled hand", "−6 and the opponent's royalties", "Counts as losing all three rows."],
           ],
         },
         {
           t: "p",
-          text: "This is the most common scheme, \"1-6\". There are others — for example \"2-4\", where the player who wins two rows out of three also gets an extra point and a scoop is worth 4 points. You agree on the scheme before the first hand.",
+          text: "This is the most common scoring system, 1-6. There are others, for example the 2-4 system, where the player who wins two rows out of three also gets an extra point and a scoop is worth 4 points. You agree on the system before the first hand.",
         },
       ],
     },
@@ -333,7 +333,7 @@ const page = {
         },
         { t: "cards", cards: [{ c: "5c", state: "dim" }], size: "sm", caption: "**Discard** · the 14th card" },
         { t: "h3", text: "How to stay in Fantasyland" },
-        { t: "p", text: "You need to meet at least one condition. To be dealt 14 cards again in the next hand, your live hand must have one of three things:" },
+        { t: "p", text: "To stay in Fantasyland for the next hand, your live hand needs at least one of the following:" },
         {
           t: "list",
           items: [
@@ -368,7 +368,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**The Fantasyland setup is made blind.** The player in Fantasyland sets their cards face down on their turn and doesn't touch them again. If they meet the condition again and stay in Fantasyland, it is customary to announce it aloud. The details depend on the house rules, so ask before you play.",
+          text: "**Fantasyland hands are set face down.** The player in Fantasyland sets their cards face down on their turn and doesn't touch them again. If they meet the condition again and stay in Fantasyland, it is customary to announce it aloud. The details depend on the house rules, so ask before you play.",
         },
       ],
     },
@@ -378,7 +378,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Build from the bottom.** Put strong cards and starts to a flush or straight on the bottom row. It has to be the strongest, and the bonuses there are easier to make.",
+          text: "**Build from the bottom.** Put strong cards and flush or straight draws on the bottom. It has to be the strongest, and the bonuses there are easier to make.",
         },
         {
           t: "p",
@@ -386,15 +386,15 @@ const page = {
         },
         {
           t: "p",
-          text: "**Count your outs** — the cards that complete the hand you need. All placed cards are open. Say you are playing heads-up, rounds 1–2 are behind you and three rounds of 3 cards remain; you have four hearts on the bottom and your opponent has five hearts already laid out. That leaves four live hearts. In the last three rounds you will see nine cards, and the chance of hitting a heart is about 70%, not 94% as it would be if all nine remaining cards could be hearts. Remember your own discards too: those cards won't come again either.",
+          text: "**Count your outs**, the cards that complete the hand you need. All placed cards are open. Say you are playing heads-up, rounds 1–2 are behind you and three rounds of 3 cards remain; you have four hearts on the bottom and your opponent has five hearts already laid out. That leaves four live hearts. In the last three rounds you will see nine cards, and the chance of hitting a heart is about 70%, not 94% as it would be if all nine remaining cards could be hearts. Remember your own discards too: those cards won't come again either.",
         },
         {
           t: "p",
-          text: "**Fantasyland is worth the risk, but not any risk.** A queen on top early in the hand is a fair move if the middle row is already solid. Chasing it with an empty middle is a straight road to a dead hand.",
+          text: "**Fantasyland is worth some risk, but not at any cost.** A queen on top early in the hand is a fair move if the middle row is already solid. Chasing it with an empty middle is a fast track to fouling.",
         },
         {
           t: "p",
-          text: "**Watch your opponent.** If their hand is almost sure to die, take fewer risks: a live hand will bring you 6 points by itself.",
+          text: "**Watch your opponent.** If their hand is likely to foul, take fewer risks: a live hand will bring you 6 points by itself.",
         },
       ],
     },
@@ -404,7 +404,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Classic OFC** — after the first five cards the players get one card at a time and place it at once, with no discard. Up to four can play. **Pineapple** is the version with three cards and one discard; because of the discard no more than three can play: 17 cards each is 51 of the 52.",
+          text: "**Classic OFC**: after the first five cards the players get one card at a time and place it at once, with no discard. Up to four can play. **Pineapple** is the version with three cards and one discard; because of the discard no more than three can play: 17 cards each is 51 of the 52.",
         },
         {
           t: "p",
@@ -425,7 +425,7 @@ const page = {
   faq: [
     {
       q: "How many people play pineapple?",
-      a: "Two or three. Each player uses 17 cards — 13 in the setup and 4 in the discard — so a fourth player wouldn't have enough deck.",
+      a: "Two or three. Each player uses 17 cards (13 in the setup and 4 in the discard), so there aren't enough cards for a fourth player.",
     },
     {
       q: "Can I move a card once it's placed?",
@@ -448,18 +448,18 @@ const page = {
       a: "No, the discard lies face down. But you remember your own discards, and you know those cards won't come again.",
     },
     {
-      q: "Why is it called \"pineapple\"?",
-      a: "The name comes from Pineapple hold'em, where a player also gets an extra card and discards one. That is where the nickname for Open-Face Chinese with a discard comes from.",
+      q: "Why is it called Pineapple?",
+      a: "The name comes from Pineapple hold'em, where a player also gets an extra card and discards one.",
     },
     {
       q: "Do I need to know hold'em to play?",
-      a: "Knowing the hand rankings is enough. There are no bets, blinds or bluffs here — only setting the cards and counting.",
+      a: "Knowing the hand rankings is enough. There are no bets, blinds or bluffs here, only setting the cards and counting.",
     },
   ],
   related: [],
   tile: {
     name: "OFC (Pineapple)",
-    text: "Thirteen cards in three rows, with no betting and no bluffing. The trick isn't to \"die\".",
+    text: "Thirteen cards in three rows, with no betting and no bluffing. The trick is not to foul.",
     tone: "green",
     cards: ["Qs", "Qd", "4c"],
     abbr: "OFC",
