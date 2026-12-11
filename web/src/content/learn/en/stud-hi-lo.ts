@@ -44,7 +44,7 @@ const page = {
     },
     {
       id: "what",
-      title: "What is stud hi-lo?",
+      title: "What is Stud Hi-Lo?",
       blocks: [
         {
           t: "p",

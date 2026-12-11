@@ -45,7 +45,7 @@ const page = {
     },
     {
       id: "what",
-      title: "What is single draw?",
+      title: "What is 2-7 Single Draw?",
       blocks: [
         {
           t: "p",

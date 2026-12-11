@@ -27,7 +27,7 @@ const page = {
     },
     {
       id: "what",
-      title: "What is 2-7?",
+      title: "What is 2-7 Triple Draw?",
       blocks: [
         {
           t: "p",
