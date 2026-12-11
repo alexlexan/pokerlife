@@ -837,3 +837,32 @@ export type Leader = {
 export type Leaderboard = {
   leaders: Leader[];
 };
+
+export type QuizDeal = {
+  id: string;
+  board: string[];
+  players: {
+    name: {
+      ru: string;
+      en: string;
+    };
+    seat: number;
+    marker: "D" | "SB" | "BB" | null;
+    cards: string[];
+    best: {
+      category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush";
+      cards: string[];
+    };
+  }[];
+  answer: 0 | 1 | 2 | "split";
+};
+
+export type Quiz = {
+  deals: QuizDeal[];
+};
+
+export type QuizResult = {
+  perfect: boolean;
+  awarded: boolean;
+  points: number;
+};

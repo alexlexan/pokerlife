@@ -19,6 +19,7 @@ import eventsRouter from "../routes/events";
 import festivalsRouter from "../routes/festivals";
 import streamsRouter from "../routes/streams";
 import { commentsRouter, postCommentsRouter } from "../routes/comments";
+import learnRouter from "../routes/learn";
 import { errorHandler } from "../middleware/errorHandler";
 import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
@@ -38,6 +39,7 @@ import { monthRangeUTC } from "../lib/aggregates";
 import { likeToggleSchema, postSchema, postStatsSchema, postSummarySchema } from "./posts";
 import { monthPlayerSchema, playerDetailSchema, playerFollowersSchema, playerSchema } from "./players";
 import { playerResultSchema } from "./common";
+import { quizSchema } from "./learn";
 import { festivalDetailSchema, festivalResultSchema, festivalSchema } from "./festivals";
 import { eventDetailSchema, eventSchema } from "./events";
 import { streamDetailSchema, streamSchema } from "./streams";
@@ -72,6 +74,7 @@ beforeAll(async () => {
   app.use("/events", eventsRouter);
   app.use("/festivals", festivalsRouter);
   app.use("/streams", streamsRouter);
+  app.use("/learn", learnRouter);
   app.use(errorHandler);
   server = app.listen(0);
   await new Promise((r) => server.once("listening", r));
@@ -391,6 +394,14 @@ describe("comments", () => {
         { method: "POST", auth: true },
       ),
     );
+  });
+});
+
+describe("learn", () => {
+  it("GET /learn/quiz: 10 deals, never cached", async () => {
+    const body = await call({}, "/learn/quiz");
+    expectContract(quizSchema, body);
+    expect(body.deals).toHaveLength(10);
   });
 });
 

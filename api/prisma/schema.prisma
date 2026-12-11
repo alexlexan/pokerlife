@@ -624,7 +624,7 @@ model PointsEntry {
   user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   delta     Int
   reason    PointsReason
-  /// Idempotency: signup:<user> | checkin:<user>:<YYYY-MM-DD> | stake:<requestId> | settle:<stakeId> (PAYOUT or REFUND) | adjust:<uuid>
+  /// Idempotency: signup:<user> | checkin:<user>:<YYYY-MM-DD> | stake:<requestId> | settle:<stakeId> (PAYOUT or REFUND) | adjust:<uuid> | quiz:<user>
   key       String       @unique
   marketId  String?
   note      String?
@@ -641,4 +641,5 @@ enum PointsReason {
   REFUND
   ADJUST
   SPEND
+  QUIZ
 }
