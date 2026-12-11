@@ -14,7 +14,7 @@ export const GAME_SLUGS = [
   // "short-deck",
   // "seven-card-stud",
   "five-card-stud",
-  // "razz",
+  "razz",
   // "2-7-triple-draw",
   // "badugi",
   "ofc",

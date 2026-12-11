@@ -46,11 +46,11 @@ function Chips({ cards, className }: { cards: CardSpec[]; className?: string }) 
   );
 }
 
-function Cell({ n, title, text, cards }: { n?: string; title: string; text: string; cards?: CardSpec[] }) {
+function Cell({ n, title, text, cards }: { n?: string; title?: string; text: string; cards?: CardSpec[] }) {
   return (
     <div className={cn(PANEL, "p-3.5 md:p-4")}>
       {n && <i className="font-display text-[22px] leading-none text-brand not-italic">{n}</i>}
-      <b className={cn("block text-sm font-semibold", n && "mt-2")}>{title}</b>
+      {title && <b className={cn("block text-sm font-semibold", n && "mt-2")}>{title}</b>}
       {cards?.length ? <Chips cards={cards} className="mt-2" /> : null}
       <span className="mt-1 block text-[12.5px] leading-[1.45] text-muted-foreground">
         <RichText text={text} />
@@ -117,7 +117,7 @@ export function QuizBanner({
 function Side({ side }: { side: VersusSide }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-2 text-center md:gap-2.5">
-      <div className="flex gap-1">
+      <div className="flex flex-wrap justify-center gap-1">
         {side.cards.map((c, i) => (
           <PlayingCard key={i} code={specCode(c)} state={specState(c)} size="sm" />
         ))}
@@ -324,6 +324,19 @@ function BlockView({ b }: { b: Block }) {
       );
     case "versus":
       return <Versus sep={b.sep} sides={b.sides} board={b.board} caption={b.caption} />;
+    case "quotes":
+      return (
+        <div className="mt-3 grid gap-2 md:mt-3.5 md:gap-2.5">
+          {b.items.map((q, i) => (
+            <blockquote
+              key={i}
+              className="rounded-r-[10px] border-l-[3px] border-brand bg-surface px-3.5 py-3 text-sm leading-[1.55] text-ink/88 italic md:rounded-r-xl md:px-[18px] md:py-3.5 md:text-[15.5px] md:leading-[1.6] [&_a]:font-semibold [&_a]:not-italic"
+            >
+              <RichText text={q} />
+            </blockquote>
+          ))}
+        </div>
+      );
     case "quizBanner":
       return <QuizBanner title={b.title} text={b.text} />;
   }
