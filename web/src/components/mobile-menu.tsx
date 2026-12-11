@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentType } from "react";
+import { useId, useState, type ComponentType } from "react";
 import { BookOpen, Briefcase, ChevronRight, Coins, LogOut, Menu, TrendingUp, TriangleAlert, X } from "lucide-react";
 import { useSession, signIn, signOut } from "next-auth/react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
@@ -31,6 +31,13 @@ export function MobileMenu() {
   const desktop = useIsDesktop();
   const [openedAt, setOpenedAt] = useState<string | null>(null);
   const [bugOpen, setBugOpen] = useState(false);
+  const menuId = useId();
+  // a path change closes the menu for good: back/forward to the path it was opened on must not reopen it
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setOpenedAt(null);
+  }
   const open = openedAt === pathname && !desktop;
   const close = () => setOpenedAt(null);
 
@@ -40,6 +47,7 @@ export function MobileMenu() {
         type="button"
         aria-label={t("menu")}
         aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
         onClick={() => setOpenedAt(pathname)}
         className={cn(
           "grid size-10 shrink-0 cursor-pointer place-items-center rounded-[10px] text-foreground transition-colors hover:bg-surface md:hidden",
@@ -51,6 +59,7 @@ export function MobileMenu() {
 
       <Sheet open={open} onOpenChange={(next) => (next ? setOpenedAt(pathname) : close())}>
         <SheetContent
+          id={menuId}
           side="right"
           showCloseButton={false}
           className="gap-0 overflow-y-auto border-line bg-surface px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.875rem,env(safe-area-inset-bottom))] data-[side=right]:w-[328px] data-[side=right]:max-w-[calc(100vw-2.5rem)]"

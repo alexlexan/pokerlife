@@ -80,6 +80,7 @@ function QuizRun({ deals, again, loadingAgain }: { deals: QuizDeal[]; again: () 
           signedIn={signedIn}
           result={submit.data}
           sending={submit.isPending}
+          failed={submit.isError}
         />
       </div>
     );
@@ -141,11 +142,11 @@ function QuizTopBar() {
   return (
     <>
       <div className="flex items-center justify-between text-13 text-muted-foreground max-md:hidden">
-        <nav aria-label="breadcrumb">
+        <nav aria-label={t("breadcrumb")}>
           <Link href="/learn" className={link}>
             {t("title")}
           </Link>
-          <span className="mx-1.5 opacity-50">/</span>
+          <span aria-hidden className="mx-1.5 opacity-50">/</span>
           <span aria-current="page" className="text-ink">
             {t("quiz.title")}
           </span>
@@ -334,6 +335,7 @@ function QuizDone({
   signedIn,
   result,
   sending,
+  failed,
 }: {
   deals: QuizDeal[];
   results: boolean[];
@@ -344,6 +346,8 @@ function QuizDone({
   signedIn: boolean;
   result?: { perfect: boolean; awarded: boolean };
   sending: boolean;
+  /** POST /me/quiz failed (network, 403…): the bonus was not credited. */
+  failed: boolean;
 }) {
   const t = useTranslations("learn.quiz");
   const locale = useLocale() as "ru" | "en";
@@ -367,17 +371,25 @@ function QuizDone({
     const got = result?.awarded;
     const note = got
       ? t("bonusAwarded")
-      : perfect && result && !result.awarded
-        ? t("bonusAlready")
-        : perfect && sending
+      : !perfect
+        ? t("bonusWaiting")
+        : sending
           ? "…"
-          : t("bonusWaiting");
+          : failed
+            ? t("bonusError")
+            : result?.perfect
+              ? t("bonusAlready")
+              : result
+                ? t("bonusRejected")
+                : t("bonusWaiting");
+    const bad = perfect && !sending && (failed || (result && !result.perfect));
     bonus = (
       <div
         className={cn(
           "mt-6 inline-flex items-center gap-3 rounded-full border px-4 py-2.5 md:px-[22px] md:py-3.5",
-          got ? "border-live bg-live/12" : "border-dashed border-live/55",
+          got ? "border-live bg-live/12" : bad ? "border-dashed border-destructive/55" : "border-dashed border-live/55",
         )}
+        role={bad ? "alert" : undefined}
       >
         <span aria-hidden className={cn("size-5 rounded-full border-2 border-live", got ? "bg-live" : "opacity-60")} />
         <b className="font-display text-base text-live md:text-lg">{t("bonus")}</b>

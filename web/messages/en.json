@@ -560,6 +560,8 @@
       "bonusWaiting": "waiting for a 10 of 10",
       "bonusAwarded": "added to your balance",
       "bonusAlready": "bonus already received",
+      "bonusError": "not credited: the result could not be sent",
+      "bonusRejected": "not credited: the server didn't count a 10/10",
       "bonusNote": "+10 points are awarded once, the first time you score 10 of 10.",
       "signIn": "Sign in to get +10 points for a 10 of 10",
       "signInCta": "Sign in",
