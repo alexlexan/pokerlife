@@ -5,15 +5,14 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { GlossaryView, type GlossaryItem } from "@/components/learn/glossary-view";
 import { JsonLd } from "@/components/seo/json-ld";
-import { GLOSSARY, GLOSSARY_POPULAR } from "@/content/learn/glossary";
+import { GLOSSARY, GLOSSARY_POPULAR, glossaryTerm } from "@/content/learn/glossary";
 import { routing } from "@/i18n/routing";
-import { ruleLinks, shownRu, termLink } from "@/lib/learn/glossary-links";
-import { glossaryTermSet, learnBreadcrumb } from "@/lib/learn/json-ld";
+import { ruleLinks, shownRu } from "@/lib/learn/glossary-links";
+import { learnBreadcrumb } from "@/lib/learn/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
 import type { Locale } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
-
 
 const isLocale = (l: string): l is Locale => (routing.locales as readonly string[]).includes(l);
 
@@ -35,39 +34,42 @@ export default async function GlossaryPage({ params }: Props) {
   ]);
   const common = t("commonRules");
 
+  const ruleLabels: Record<string, string> = {};
   const items: GlossaryItem[] = await Promise.all(
-    GLOSSARY.map(async (term) => ({
-      slug: term.slug,
-      en: term.en,
-      ru: shownRu(term, loc),
-      ruSearch: term.ru,
-      cat: term.cat,
-      def: term.def[loc],
-      ...(term.also ? { also: term.also } : {}),
-      ...(term.hot ? { hot: true } : {}),
-      ...(term.example ? { example: { cards: term.example.cards, caption: term.example.caption[loc] } } : {}),
-      see: (term.see ?? []).flatMap((s) => {
-        const l = termLink(s, loc);
-        return l ? [{ slug: l.slug, en: l.en }] : [];
-      }),
-      rules: (await ruleLinks(loc, term.rules ?? [], common)).map(({ href, label }) => ({ href, label })),
-    })),
+    GLOSSARY.map(async (term) => {
+      const rules = await ruleLinks(loc, term.rules ?? [], common);
+      for (const r of rules) ruleLabels[r.href] = r.label;
+      const see = (term.see ?? []).filter((s) => glossaryTerm(s));
+      return {
+        slug: term.slug,
+        en: term.en,
+        ru: shownRu(term, loc),
+        ...(loc === "ru" ? {} : { ruSearch: term.ru }),
+        cat: term.cat,
+        def: term.def[loc],
+        ...(term.also ? { also: term.also } : {}),
+        ...(term.hot ? { hot: true } : {}),
+        ...(term.example ? { example: { cards: term.example.cards, caption: term.example.caption[loc] } } : {}),
+        ...(see.length ? { see } : {}),
+        ...(rules.length ? { rules: rules.map((r) => r.href) } : {}),
+      };
+    }),
   );
 
   return (
     <>
       <JsonLd
-        data={[
-          glossaryTermSet(loc, t("title"), t("seoDescription"), GLOSSARY),
-          learnBreadcrumb(loc, tNav("home"), [
-            [tLearn("title"), "/learn"],
-            [t("crumb"), "/learn/glossary"],
-          ]),
-        ]}
+        data={learnBreadcrumb(loc, tNav("home"), [
+          [tLearn("title"), "/learn"],
+          [t("crumb"), "/learn/glossary"],
+        ])}
       />
+      {/* the DefinedTermSet JSON-LD is rendered by GlossaryView from `items` */}
       <GlossaryView
         items={items}
-        popular={GLOSSARY_POPULAR.flatMap((s) => termLink(s, loc) ?? [])}
+        popular={GLOSSARY_POPULAR.filter((s) => glossaryTerm(s))}
+        ruleLabels={ruleLabels}
+        seo={{ name: t("title"), description: t("seoDescription") }}
       />
     </>
   );

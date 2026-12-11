@@ -1,18 +1,28 @@
 // web/src/lib/learn/json-ld.ts — schema.org data of the learn routes: breadcrumbs, the rules article, the hub's
-// game list and the glossary's DefinedTermSet (its @id is what every term page's DefinedTerm points at).
+// game list; the glossary's DefinedTermSet lives in glossary-json-ld.ts (client-safe) and is re-exported here.
 import type { LearnPage } from "@/content/learn/types";
 import { breadcrumbList } from "@/lib/server-data";
-import { SITE_URL, absoluteUrl, type Locale } from "@/lib/seo";
+import { SITE_NAME, SITE_URL, absoluteUrl, type Locale } from "@/lib/seo";
 
 /** Home → Обучение → … → the page, from [name, path] pairs (paths are locale-free, "/learn/omaha"). */
 export function learnBreadcrumb(locale: Locale, home: string, items: [name: string, path: string][]) {
   return breadcrumbList([[home, absoluteUrl("/", locale)], ...items.map(([n, p]): [string, string] => [n, absoluteUrl(p, locale)])]);
 }
 
-/** `@id` of the glossary as a DefinedTermSet (the index declares it, term pages reference it). */
-export const glossarySetId = (locale: Locale) => `${absoluteUrl("/learn/glossary", locale)}#terms`;
+export { glossarySetId, glossaryTermSet } from "./glossary-json-ld";
 
-/** A rules or guide page as an Article that is also a LearningResource; `dateModified` from `page.updated`. */
+/** First publication of the learn section: `datePublished` of every page (pages carry only `updated`). */
+export const LEARN_PUBLISHED = "2026-12-11";
+
+/** PokerLife as author and publisher: name and url inline (Google reads them without resolving the `@id`). */
+const ORGANIZATION = { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL };
+
+const RESOURCE_TYPE: Record<Locale, string> = { ru: "Правила игры", en: "Game rules" };
+
+/**
+ * A rules or guide page as an Article that is also a LearningResource; `dateModified` from `page.updated`,
+ * `datePublished` the section's launch (never after the modification).
+ */
 export function learnArticle(page: LearnPage, locale: Locale, path: string, level: string) {
   const url = absoluteUrl(path, locale);
   return {
@@ -22,15 +32,16 @@ export function learnArticle(page: LearnPage, locale: Locale, path: string, leve
     name: page.title,
     description: page.seo.description,
     inLanguage: locale,
+    datePublished: page.updated && page.updated < LEARN_PUBLISHED ? page.updated : LEARN_PUBLISHED,
     ...(page.updated ? { dateModified: page.updated } : {}),
     image: `${SITE_URL}/og/${locale}.png`,
-    author: { "@id": `${SITE_URL}/#organization` },
-    publisher: { "@id": `${SITE_URL}/#organization` },
+    author: ORGANIZATION,
+    publisher: ORGANIZATION,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     url,
     about: { "@type": "Thing", name: page.title },
     educationalLevel: level,
-    learningResourceType: "Game rules",
+    learningResourceType: RESOURCE_TYPE[locale],
     timeRequired: `PT${page.minutes}M`,
     isAccessibleForFree: true,
   };
@@ -48,24 +59,6 @@ export function learnItemList(locale: Locale, name: string, items: { name: strin
       position: i + 1,
       name: it.name,
       url: absoluteUrl(it.path, locale),
-    })),
-  };
-}
-
-/** The glossary index: the set with every term (name and url only, to keep the page light). */
-export function glossaryTermSet(locale: Locale, name: string, description: string, terms: readonly { en: string; slug: string }[]) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "DefinedTermSet",
-    "@id": glossarySetId(locale),
-    name,
-    description,
-    url: absoluteUrl("/learn/glossary", locale),
-    inLanguage: locale,
-    hasDefinedTerm: terms.map((t) => ({
-      "@type": "DefinedTerm",
-      name: t.en,
-      url: absoluteUrl(`/learn/glossary/${t.slug}`, locale),
     })),
   };
 }
