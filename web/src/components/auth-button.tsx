@@ -20,13 +20,13 @@ export function AuthButton() {
             alt={session.user.name ?? ""}
             width={28}
             height={28}
-            className="hidden rounded-full sm:block"
+            className="hidden rounded-full xl:block"
           />
         )}
-        {/* phones: an icon instead of the avatar + word, so the header (with the daily +10) fits 360px */}
-        <button type="button" className={cn(pill({ tone: "ghost", size: "sm" }), "max-sm:w-[34px] max-sm:px-0")} onClick={() => signOut()}>
-          <LogOut aria-hidden className="size-4 sm:hidden" />
-          <span className="max-sm:sr-only">{t("signOut")}</span>
+        {/* below xl: no avatar and an icon instead of the word, so the header nav fits 768–1279px */}
+        <button type="button" className={cn(pill({ tone: "ghost", size: "sm" }), "max-xl:w-[34px] max-xl:px-0")} onClick={() => signOut()}>
+          <LogOut aria-hidden className="size-4 xl:hidden" />
+          <span className="max-xl:sr-only">{t("signOut")}</span>
         </button>
       </div>
     );

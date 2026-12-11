@@ -2,7 +2,7 @@
 // Agents use `parser/bin/nr`; these live behind `parser/bin/nr-admin`, which is not in the agents' allow-list.
 export const OPERATOR_COMMANDS = [
   "posts hide", "posts update", "players merge", "players results-clear",
-  "channels add", "channels remove", "media-sources update", "notion setup", "notion setup-feedback",
+  "channels add", "channels remove", "media-sources update", "media-sources upsert", "notion setup", "notion setup-feedback",
   "streams add", "streams update", "streams remove", "festivals remove", "tg info", "media backfill-dims", "media generate",
   "markets resolve", "markets void", "points adjust", "points check",
 ] as const;

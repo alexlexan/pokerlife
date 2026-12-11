@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { GLOSSARY, GLOSSARY_UPDATED } from "@/content/learn/glossary";
+import { PAGE_SLUGS, loadPage } from "@/content/learn/registry";
 import { apiBase } from "@/lib/api-url";
 import { routing } from "@/i18n/routing";
 import { SITE_NAME, SITE_URL, absoluteUrl, type Locale } from "@/lib/seo";
@@ -91,8 +93,8 @@ export function newsSitemapXml(posts: NewsSitemapPost[]): string {
  */
 export const POST_SITEMAPS = 20;
 
-/** The `generateSitemaps` ids: `pages`, then `posts-0` … `posts-19`. */
-export const sitemapIds = (): string[] => ["pages", ...Array.from({ length: POST_SITEMAPS }, (_, k) => `posts-${k}`)];
+/** The `generateSitemaps` ids: `pages`, `learn` (static, no API), then `posts-0` … `posts-19`. */
+export const sitemapIds = (): string[] => ["pages", "learn", ...Array.from({ length: POST_SITEMAPS }, (_, k) => `posts-${k}`)];
 
 /** `posts-k` → k (within POST_SITEMAPS); null for anything else. */
 export function parsePostsId(id: string): number | null {
@@ -104,27 +106,36 @@ export function parsePostsId(id: string): number | null {
 /** Absolute URL of sitemap `id` as Next serves it (`/sitemaps/sitemap/<id>.xml`). */
 export const sitemapUrl = (id: string) => `${SITE_URL}/sitemaps/sitemap/${id}.xml`;
 
-/** The index: the pages sitemap, then one entry per non-empty post chunk (within the fixed range). */
-export function sitemapIndexEntries(chunks: SitemapChunk[] | null): { url: string; lastModified?: string }[] {
+/**
+ * The index: the pages and learn sitemaps (always, even with the API down: `chunks` null), then one entry per
+ * non-empty post chunk (within the fixed range). `learnModified` is the learn sitemap's lastmod.
+ */
+export function sitemapIndexEntries(chunks: SitemapChunk[] | null, learnModified?: string): { url: string; lastModified?: string }[] {
   const posts = (chunks ?? []).slice(0, POST_SITEMAPS);
   if ((chunks?.length ?? 0) > POST_SITEMAPS) {
     console.error(`sitemap: ${chunks!.length} post chunks but only ${POST_SITEMAPS} sitemap ids — raise POST_SITEMAPS or SITEMAP_CHUNK`);
   }
-  return [{ url: sitemapUrl("pages") }, ...posts.map((c, k) => ({ url: sitemapUrl(`posts-${k}`), lastModified: c.lastModified }))];
+  return [
+    { url: sitemapUrl("pages") },
+    { url: sitemapUrl("learn"), ...(learnModified ? { lastModified: learnModified } : {}) },
+    ...posts.map((c, k) => ({ url: sitemapUrl(`posts-${k}`), lastModified: c.lastModified })),
+  ];
 }
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
 /**
- * One entry per language version, each listing all of them (hreflang). Next writes these values into
- * the XML verbatim, so URLs and images are escaped here.
+ * One entry per language version, each listing all of them plus x-default (the default locale), the same set as the
+ * page's HTML hreflang (lib/seo.ts `alternates`). Next writes these values into the XML verbatim, so URLs and images
+ * are escaped here.
  */
 export function localizedEntries(
   path: string,
   locales: readonly Locale[] = routing.locales,
   extra: Omit<SitemapEntry, "url" | "alternates"> = {},
 ): MetadataRoute.Sitemap {
-  const languages = Object.fromEntries(locales.map((l) => [l, xmlEscape(absoluteUrl(path, l))]));
+  const languages: Record<string, string> = Object.fromEntries(locales.map((l) => [l, xmlEscape(absoluteUrl(path, l))]));
+  languages["x-default"] = languages[locales.includes(routing.defaultLocale) ? routing.defaultLocale : locales[0]];
   return locales.map((locale) => ({
     url: xmlEscape(absoluteUrl(path, locale)),
     ...(locales.length > 1 ? { alternates: { languages } } : {}),
@@ -142,12 +153,59 @@ export const postEntries = (p: SitemapPost): MetadataRoute.Sitemap =>
     ...(p.image ? { images: [p.image] } : {}),
   });
 
-/** The non-post sitemap: home, sections, every festival, player and indexable stream page. */
-export function pagesEntries(
-  players: SitemapPlayer[],
-  festivals: SitemapFestival[],
-  streams: SitemapStream[] = [],
+/**
+ * «Обучение»: the hub, quiz, glossary, every learn page (`/learn/<slug>`, games and guides) and every glossary
+ * term (`/learn/glossary/<term>`). `updated` maps a page slug to its ISO date (lastmod); the hub takes the latest
+ * of them, the glossary and its terms one fixed date (GLOSSARY_UPDATED, never the daily «Термин дня»), the quiz its own.
+ */
+export function learnEntries(
+  pages: readonly string[],
+  terms: readonly string[] = [],
+  updated: Record<string, string | undefined> = {},
+  glossaryUpdated?: string,
+  quizUpdated?: string,
 ): MetadataRoute.Sitemap {
+  const dates = Object.values(updated).filter((d): d is string => !!d);
+  const latest = dates.length ? dates.reduce((a, b) => (a > b ? a : b)) : undefined;
+  const lastmod = (d: string | undefined) => (d ? { lastModified: d } : {});
+  return [
+    ...localizedEntries("/learn", undefined, { ...lastmod(latest), changeFrequency: "monthly", priority: 0.7 }),
+    ...localizedEntries("/learn/quiz", undefined, { ...lastmod(quizUpdated), changeFrequency: "monthly", priority: 0.5 }),
+    ...localizedEntries("/learn/glossary", undefined, { ...lastmod(glossaryUpdated), changeFrequency: "monthly", priority: 0.6 }),
+    ...pages.flatMap((s) => localizedEntries(`/learn/${s}`, undefined, { ...lastmod(updated[s]), changeFrequency: "monthly", priority: 0.6 })),
+    ...terms.flatMap((s) =>
+      localizedEntries(`/learn/glossary/${s}`, undefined, { ...lastmod(glossaryUpdated), changeFrequency: "yearly", priority: 0.4 }),
+    ),
+  ];
+}
+
+/** Last change of the quiz page's text (its deals come from the API and are not part of the page). */
+export const QUIZ_UPDATED = "2026-12-11";
+
+const learnUpdated = async () => {
+  const pages = await Promise.all(PAGE_SLUGS.map((s) => loadPage("ru", s)));
+  return Object.fromEntries(PAGE_SLUGS.map((s, i) => [s, pages[i]?.updated]));
+};
+
+/** The learn sitemap from the registry and the glossary: static content, so it never calls the API. */
+export async function learnSitemap(): Promise<MetadataRoute.Sitemap> {
+  return learnEntries(
+    PAGE_SLUGS,
+    GLOSSARY.map((t) => t.slug),
+    await learnUpdated(),
+    GLOSSARY_UPDATED,
+    QUIZ_UPDATED,
+  );
+}
+
+/** lastmod of the learn sitemap in the index: the latest page, glossary or quiz date. */
+export async function learnLastModified(): Promise<string | undefined> {
+  const dates = [...Object.values(await learnUpdated()), GLOSSARY_UPDATED, QUIZ_UPDATED].filter((d): d is string => !!d);
+  return dates.length ? dates.reduce((a, b) => (a > b ? a : b)) : undefined;
+}
+
+/** The API-backed sitemap: home, sections, every festival, player and indexable stream page (learn has its own). */
+export function pagesEntries(players: SitemapPlayer[], festivals: SitemapFestival[], streams: SitemapStream[] = []): MetadataRoute.Sitemap {
   return [
     ...localizedEntries("/", undefined, { changeFrequency: "hourly", priority: 1 }),
     ...localizedEntries("/players", undefined, { changeFrequency: "daily", priority: 0.8 }),

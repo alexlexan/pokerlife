@@ -17,6 +17,7 @@ import feedbackRouter from "./routes/feedback";
 import statsRouter from "./routes/stats";
 import marketsRouter from "./routes/markets";
 import pointsRouter from "./routes/points";
+import learnRouter from "./routes/learn";
 import meRouter from "./routes/me";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
@@ -79,6 +80,7 @@ app.use("/feedback", feedbackRouter);
 app.use("/stats", statsRouter);
 app.use("/markets", marketsRouter);
 app.use("/points", pointsRouter);
+app.use("/learn", learnRouter);
 app.use("/me", meRouter);
 
 app.use(notFoundHandler);

@@ -14,6 +14,9 @@ import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
 import { forgetUser } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { checkinSchema, myPointsSchema, myStakesSchema } from "../contracts/markets";
+import { quizResultSchema } from "../contracts/learn";
+import { answerOf, pickQuiz } from "../lib/learn/quiz";
+import { QUIZ_DEALS } from "../lib/learn/quiz-deals";
 
 process.env.API_JWT_SECRET = "me-test-secret";
 const token = jwt.sign({ sub: "g-me", email: "a@b.c", name: "Ann" }, "me-test-secret", {
@@ -33,10 +36,10 @@ beforeAll(async () => {
 });
 afterAll(() => new Promise<void>((r) => server.close(() => r())));
 
-async function call(spec: FakeSpec, path: string, method = "GET", auth = true) {
+async function call(spec: FakeSpec, path: string, method = "GET", auth = true, body?: unknown) {
   forgetUser("g-me"); // resolveUser caches the user for a minute; each call scripts its own
   h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt: null }, ...spec });
-  const res = await fetch(base + path, { method, headers: auth ? { authorization: `Bearer ${token}` } : {} });
+  const res = await fetch(base + path, { method, headers: { ...(auth ? { authorization: `Bearer ${token}` } : {}), ...(body === undefined ? {} : { "content-type": "application/json" }) }, body: body === undefined ? undefined : JSON.stringify(body) });
   return { status: res.status, body: await res.json() };
 }
 
@@ -104,5 +107,65 @@ describe("/me", () => {
       }],
     }, "/me/stakes");
     expect(myStakesSchema.parse(r.body)).toEqual(r.body);
+  });
+});
+
+describe("POST /me/quiz", () => {
+  // a real served run: ids carry the per-request transform, the server rebuilds and regrades them
+  const right = pickQuiz(() => 0.3).map((d) => ({ id: d.id, answer: d.answer }));
+  it("400 on malformed body", async () => {
+    const r = await call({}, "/me/quiz", "POST", true, { answers: "x" });
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe("invalid_body");
+  });
+  it("returns {awarded:false} for a wrong set and does not touch points", async () => {
+    const wrong = right.map((a, i) => (i === 0 ? { ...a, answer: a.answer === 0 ? (1 as const) : (0 as const) } : a));
+    const sqls: string[] = [];
+    const r = await call({
+      $executeRaw: (a: { sql: string }) => { sqls.push(a.sql); return 0; }, // signup bonus already granted
+      "user.findUniqueOrThrow": { points: 120 },
+    }, "/me/quiz", "POST", true, { answers: wrong });
+    expect(r.status).toBe(200);
+    expect(quizResultSchema.parse(r.body)).toEqual({ perfect: false, awarded: false, points: 120 });
+    expect(sqls).toHaveLength(1); // only the signup-bonus attempt
+  });
+  it("grants +10 once for a correct 10/10 (key quiz:<user>)", async () => {
+    const calls: { sql: string; values: unknown[] }[] = [];
+    const r = await call({
+      $executeRaw: (a: { sql: string; values: unknown[] }) => { calls.push(a); return 1; },
+      "user.findUniqueOrThrow": { points: 120 },
+    }, "/me/quiz", "POST", true, { answers: right });
+    expect(r.status).toBe(200);
+    expect(quizResultSchema.parse(r.body)).toEqual({ perfect: true, awarded: true, points: 120 });
+    const quiz = calls.find((c) => c.values.includes("quiz:u1"));
+    expect(quiz).toBeTruthy();
+    expect(quiz!.values).toContain(10);
+    expect(quiz!.values).toContain("QUIZ");
+  });
+  it("bare base ids (not issued by GET /learn/quiz) are not a 10/10", async () => {
+    const bare = QUIZ_DEALS.slice(0, 10).map((d) => ({ id: d.id, answer: answerOf(d) }));
+    const r = await call({ $executeRaw: 0, "user.findUniqueOrThrow": { points: 120 } }, "/me/quiz", "POST", true, { answers: bare });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ perfect: false, awarded: false, points: 120 });
+  });
+  it("one base deal twice in a run is not a 10/10", async () => {
+    const twice = [...right.slice(0, 9), right[0]];
+    const r = await call({ $executeRaw: 0, "user.findUniqueOrThrow": { points: 120 } }, "/me/quiz", "POST", true, { answers: twice });
+    expect(r.body).toEqual({ perfect: false, awarded: false, points: 120 });
+  });
+  it("a repeated 10/10 is not awarded again", async () => {
+    const r = await call({
+      $executeRaw: 0, // every insert hits the existing key
+      "user.findUniqueOrThrow": { points: 130 },
+    }, "/me/quiz", "POST", true, { answers: right });
+    expect(r.body).toEqual({ perfect: true, awarded: false, points: 130 });
+  });
+  it("403 for banned users", async () => {
+    const r = await call({ "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() } }, "/me/quiz", "POST", true, { answers: right });
+    expect(r.status).toBe(403);
+    expect(r.body.error).toBe("banned");
+  });
+  it("needs sign-in", async () => {
+    expect((await call({}, "/me/quiz", "POST", false, { answers: right })).status).toBe(401);
   });
 });

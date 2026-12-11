@@ -18,6 +18,11 @@ describe("parsePlayerBody", () => {
   it("normalizes tgChannel (lowercase, no @)", () => {
     expect(parsePlayerBody({ tgChannel: " @Inner_Poker" }, "update")).toEqual({ data: { tgChannel: "inner_poker" } });
   });
+  it("normalizes xHandle (link or @ → lowercase handle) and rejects junk", () => {
+    expect(parsePlayerBody({ xHandle: "https://x.com/RealKidPoker" }, "update")).toEqual({ data: { xHandle: "realkidpoker" } });
+    expect(parsePlayerBody({ xHandle: null }, "update")).toEqual({ data: { xHandle: null } });
+    expect(parsePlayerBody({ xHandle: "not a handle" }, "update")).toHaveProperty("error");
+  });
   it("rejects a bad region", () => {
     expect(parsePlayerBody({ region: "EU" }, "update")).toEqual({ error: "region must be one of CIS, OTHER" });
   });

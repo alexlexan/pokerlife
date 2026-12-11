@@ -2,6 +2,7 @@
 import { parseFields, oneOf } from "./fields";
 import { checkChannelFields } from "./channelUrl";
 import { normalizeTgChannelField } from "./tgChannel";
+import { normalizeXHandleField } from "./xHandle";
 import { toUsd } from "./fx";
 
 export const PLAYER_FIELDS = {
@@ -29,6 +30,7 @@ export const PLAYER_FIELDS = {
   tgChannel: "string",
   twitchChannel: "string",
   youtubeChannel: "string",
+  xHandle: "string",
 } as const;
 
 export function parsePlayerBody(body: Record<string, unknown>, mode: "create" | "update") {
@@ -37,7 +39,9 @@ export function parsePlayerBody(body: Record<string, unknown>, mode: "create" | 
   if (mode === "create" && !r.data.nameEn) return { error: "nameEn is required" };
   const channelError = checkChannelFields(r.data as Record<string, unknown>);
   if (channelError) return { error: channelError };
-  return { data: normalizeTgChannelField(r.data) };
+  const x = normalizeXHandleField(r.data as Record<string, unknown>);
+  if ("error" in x) return { error: x.error };
+  return { data: normalizeTgChannelField(x.data as typeof r.data) };
 }
 
 /**
@@ -207,7 +211,7 @@ export function canReuseBySlug(existingHmId: string | null, incomingHmId: string
 export const MERGE_SCALARS = [
   "nameRu", "country", "flagEmoji", "city", "bio", "bioRu", "region", "lastActiveAt", "totalLive",
   "totalOnline", "bestCash", "titles", "hmAllTimeRank", "hmCountryRank", "gpiRank", "hendonmobId",
-  "hendonmobUrl", "twitchChannel", "youtubeChannel", "photoUrl", "tgChannel",
+  "hendonmobUrl", "twitchChannel", "youtubeChannel", "photoUrl", "tgChannel", "xHandle",
 ] as const;
 
 /** For each nullable scalar: keep's value, else removed's. */

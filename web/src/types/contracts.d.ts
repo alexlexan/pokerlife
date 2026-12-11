@@ -837,3 +837,53 @@ export type Leader = {
 export type Leaderboard = {
   leaders: Leader[];
 };
+
+export type QuizDeal = {
+  id: string;
+  board: string[];
+  players: {
+    name: {
+      ru: string;
+      en: string;
+    };
+    seat: number;
+    marker: "D" | "SB" | "BB" | null;
+    cards: string[];
+    best: {
+      category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
+      cards: string[];
+    };
+  }[];
+  answer: 0 | 1 | 2 | "split";
+  winners: number[];
+  reason: {
+    kind: "category";
+    win: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
+    lose: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
+  } | {
+    kind: "rank";
+    category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
+    part: "pair" | "top_pair" | "second_pair" | "trips" | "fh_trips" | "fh_pair" | "quads" | "top" | "card" | "kicker";
+    win: string;
+    lose: string;
+    pos: number;
+    shared: number;
+  } | {
+    kind: "board";
+    category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
+  } | {
+    kind: "same";
+    category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
+    shared: number;
+  };
+};
+
+export type Quiz = {
+  deals: QuizDeal[];
+};
+
+export type QuizResult = {
+  perfect: boolean;
+  awarded: boolean;
+  points: number;
+};

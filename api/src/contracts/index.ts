@@ -30,6 +30,7 @@ import {
   checkinSchema, leaderboardSchema, leaderSchema, marketDetailSchema, marketOutcomeSchema, marketSchema, marketsPageSchema,
   marketStakeSchema, marketStatusSchema, myPointsSchema, myStakeSchema, myStakesSchema, stakePlacedSchema,
 } from "./markets";
+import { quizDealSchema, quizResultSchema, quizSchema } from "./learn";
 import { feedbackCreatedSchema, feedbackScreenshotSchema, siteStatsSchema } from "./site";
 
 export const contracts: Record<string, z.ZodType> = {
@@ -99,4 +100,8 @@ export const contracts: Record<string, z.ZodType> = {
   MyStakes: myStakesSchema,
   Leader: leaderSchema,
   Leaderboard: leaderboardSchema,
+
+  QuizDeal: quizDealSchema,
+  Quiz: quizSchema,
+  QuizResult: quizResultSchema,
 };

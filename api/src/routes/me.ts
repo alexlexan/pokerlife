@@ -4,7 +4,10 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireAuth, type AuthRequest } from "../middleware/auth";
 import { sendError } from "../lib/httpError";
-import { grantSignupBonus } from "../lib/points/ledger";
+import { z } from "zod";
+import { applyPoints, grantSignupBonus } from "../lib/points/ledger";
+import { verifyQuiz } from "../lib/learn/quiz";
+import { quizAnswerSchema } from "../contracts/learn";
 import { checkin, checkinKey } from "../lib/points/checkin";
 import { effectiveStatus } from "../lib/points/market";
 
@@ -36,6 +39,35 @@ router.post("/checkin", asyncHandler(async (req: AuthRequest, res) => {
     return;
   }
   res.json(await checkin(req.userId!, new Date()));
+}));
+
+export const QUIZ_POINTS = 10;
+const quizBody = z.object({
+  answers: z.array(z.object({ id: z.string().max(20), answer: quizAnswerSchema })).max(20),
+});
+
+// POST /me/quiz — rebuilds each deal from its id and grades the answers (verifyQuiz); +10 once per user for the first 10/10
+router.post("/quiz", asyncHandler(async (req: AuthRequest, res) => {
+  if (req.userBanned) {
+    sendError(res, 403, "banned", "Banned users cannot earn points");
+    return;
+  }
+  const parsed = quizBody.safeParse(req.body);
+  if (!parsed.success) {
+    sendError(res, 400, "invalid_body", "answers: [{id, answer}]");
+    return;
+  }
+  const userId = req.userId!;
+  const perfect = verifyQuiz(parsed.data.answers);
+  const result = await prisma.$transaction(async (tx) => {
+    await grantSignupBonus(tx, userId);
+    const awarded = perfect
+      ? await applyPoints(tx, { userId, delta: QUIZ_POINTS, reason: "QUIZ", key: `quiz:${userId}` })
+      : false;
+    const u = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { points: true } });
+    return { perfect, awarded, points: u.points };
+  });
+  res.json(result);
 }));
 
 // GET /me/stakes?market=<slug> — own stakes, newest first (50)
