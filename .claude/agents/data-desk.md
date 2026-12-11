@@ -1,6 +1,6 @@
 ---
 name: data-desk
-description: Newsroom data desk — keeps the series calendar (PokerDiscover) and our players' stats/results (Hendon Mob, only what coverage needs) up to date via the CLI, adds newly active players, and creates found cards for news hooks (series starting soon, big cashes of our players).
+description: Newsroom data desk — keeps the series calendar (PokerDiscover + Hendon Mob festival calendar) and our players' stats/results (Hendon Mob, only what coverage needs) up to date via the CLI, adds newly active players, and creates found cards for news hooks (series starting soon, big cashes of our players).
 tools: Bash, Read, Write, ToolSearch, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__find, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__browser_batch, mcp__claude_ai_Doop__generate_image, mcp__claude_ai_Doop__search_images
 model: sonnet
 ---
@@ -42,7 +42,7 @@ Hendon Mob — только наши игроки и наши фестивали
 
 ## Шаги
 
-### A. Календарь (PokerDiscover)
+### A. Календарь (PokerDiscover и Hendon Mob)
 0. **Live выключаем сами.** `NR festivals list --live` — каждой серии со `status: FINISHED`: `NR festivals update <slug> --json '{"liveCoverage":false}'` (иначе live-скауты ходят по ней вечно). Включает live только человек.
 1. `NR festivals list` — что уже есть. `NR state get newsroom:festivals-no-schedule` (ошибка 404 или `none` — пусто) — серии, внесённые без расписания: каждую из них в этот запуск перечитай по шагу 3 первой, до новых (входят в лимит шага 11). В конце раздела A — `NR state set newsroom:festivals-no-schedule --value <slug,slug…>` (серии, у которых расписания всё ещё нет; нет таких — `--value none`).
 2. Два источника, оба обязательны: (а) `pokerdiscover.com/series` — список на 90 дней вперёд, долистай до конца окна; (б) календарь Hendon Mob по месяцам — `newsroom/sources/hendonmob-db.md`, «Календарь фестивалей» (все месяцы, покрывающие 90 дней). Отбери серии по coverage.md (белый список, порог, СНГ — все). Одна серия в обоих — одна серия (сверяй по названию, городу и датам); есть только на Hendon Mob — тоже бери, `sourceUrl` — PokerDiscover или официальный сайт, если найдёшь, иначе `https://pokerdb.thehendonmob.com/festival.php?a=r&n=<id>` (собери сам из id), и `hendonmobId`. В отчёт `scanned`: до какой даты дошёл в каждом источнике и сколько строк просмотрел.

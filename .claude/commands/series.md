@@ -1,11 +1,11 @@
 ---
-description: Manage a series (festival) — add from PokerDiscover/name, update fields, live coverage on/off, wrap-up post, remove one added by mistake.
-argument-hint: "add <PokerDiscover url | name> | update <series> <what> | live <series> [on|off] | wrap <series> | remove <series>"
+description: Manage a series (festival) — add from PokerDiscover/Hendon Mob/name, update fields, live coverage on/off, wrap-up post, remove one added by mistake.
+argument-hint: "add <PokerDiscover | Hendon Mob url | name> | update <series> <what> | live <series> [on|off] | wrap <series> | remove <series>"
 ---
 
 Аргументы: `$ARGUMENTS`. Прочитай `newsroom/guides/operator.md`. `<серия>` — slug или название: `NR festivals list` (по `slug`, `nameEn`, `sourceUrl`; несколько → спроси).
 
-## add <ссылка PokerDiscover | название>
+## add <ссылка PokerDiscover | Hendon Mob festival.php | название>
 Сначала `NR festivals list` — серия уже есть → скажи и предложи `update`. Нет — `data-desk` с заданием: «имя: data-desk-cmd; сделай только: серия <ссылка/название> — раздел A, шаг 3, только для этой серии (без проверки охвата и лимита в 10 серий): festivals sync с полным расписанием (время со смещением площадки, timezone), tier по coverage.md; затем обложка по разделу A2 (image-search, проверка глазами, `media upload --festival <slug> --tag cover` → `festivals update {coverUrl}`). Верни slug». Отчёт со ссылкой `https://pokerlife.ru/ru/events/<slug>`.
 
 ## update <серия> <что>
