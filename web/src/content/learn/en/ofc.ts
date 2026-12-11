@@ -8,7 +8,7 @@ const page = {
   level: "intermediate",
   minutes: 15,
   updated: "2026-12-11",
-  lead: "Pineapple is the most popular version of Open-Face Chinese poker (OFC). There are no betting rounds and no bluffing. Each player sets 13 cards into three rows, then the rows are compared against every opponent and points are counted. The one thing to avoid is breaking the row order, because then your hand «dies».",
+  lead: "Pineapple is the most popular version of Open-Face Chinese poker (OFC). There are no betting rounds and no bluffing. Each player sets 13 cards into three rows, then the rows are compared against every opponent and points are counted. The one thing to avoid is breaking the row order, because then your hand \"dies\".",
   sections: [
     {
       id: "quick",
@@ -125,9 +125,9 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If the rows are not in order of strength — say, the middle is weaker than the top — the hand is **dead** (a foul). A dead hand loses all three rows to every opponent with a live hand, pays them the scoop bonus (3 points) — 6 points in all — and gets none of its own royalties. If both hands are dead, no points change hands between those two players.",
+          text: "If the rows aren't in order of strength — say, the middle is weaker than the top — the hand is **dead** (a foul). A dead hand loses all three rows to every opponent with a live hand, pays them the scoop bonus (3 points) — 6 points in all — and gets none of its own royalties. If both hands are dead, no points change hands between those two players.",
         },
-        { t: "h3", text: "Vicky · dead hand" },
+        { t: "h3", text: "Vika · dead hand" },
         { t: "p", text: "She chased kings on top." },
         { t: "cards", cards: ["Ks", "Kd", "5c"], size: "sm", caption: "**Top** · pair of kings" },
         { t: "cards", cards: ["Qh", "Qc", "9c", "7c", "3s"], size: "sm", caption: "**Middle** · pair of queens — weaker than the top" },
@@ -140,11 +140,11 @@ const page = {
         },
         {
           t: "p",
-          text: "The result: the hand is dead. Vicky loses all three rows and the scoop: 3 points for the rows + 3 bonus = 6 points to every opponent with a live hand, plus that opponent's royalties. Her own 8 points for the kings are gone.",
+          text: "The result: the hand is dead. Vika loses all three rows and the scoop: 3 points for the rows + 3 bonus = 6 points to every opponent with a live hand, plus that opponent's royalties. Her own 8 points for the kings are gone.",
         },
         {
           t: "p",
-          text: "Against Boris from the example below, who has a full house on the bottom (+6), Vicky would have paid 6 + 6 = **12 points**.",
+          text: "Against Boris from the example below, who has a full house on the bottom (+6), Vika would have paid 6 + 6 = **12 points**.",
         },
         {
           t: "callout",
@@ -178,7 +178,7 @@ const page = {
         },
         {
           t: "p",
-          text: "This is the most common scheme, «1-6». There are others — for example «2-4», where the player who wins two rows out of three also gets an extra point and a scoop is worth 4 points. You agree on the scheme before the first hand.",
+          text: "This is the most common scheme, \"1-6\". There are others — for example \"2-4\", where the player who wins two rows out of three also gets an extra point and a scoop is worth 4 points. You agree on the scheme before the first hand.",
         },
       ],
     },
@@ -344,7 +344,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Anna has four eights on the bottom, so she stays in Fantasyland for another hand. A pair of kings on top alone is not enough: it gets you into Fantasyland, but doesn't keep you there.",
+          text: "Anna has four eights on the bottom, so she stays in Fantasyland for another hand. A pair of kings on top alone isn't enough: it gets you into Fantasyland, but doesn't keep you there.",
         },
         {
           t: "callout",
@@ -448,7 +448,7 @@ const page = {
       a: "No, the discard lies face down. But you remember your own discards, and you know those cards won't come again.",
     },
     {
-      q: "Why is it called «pineapple»?",
+      q: "Why is it called \"pineapple\"?",
       a: "The name comes from Pineapple hold'em, where a player also gets an extra card and discards one. That is where the nickname for Open-Face Chinese with a discard comes from.",
     },
     {
@@ -459,7 +459,7 @@ const page = {
   related: [],
   tile: {
     name: "OFC (Pineapple)",
-    text: "Thirteen cards in three rows, with no betting and no bluffing. The trick is not to «die».",
+    text: "Thirteen cards in three rows, with no betting and no bluffing. The trick isn't to \"die\".",
     tone: "green",
     cards: ["Qs", "Qd", "4c"],
     abbr: "OFC",

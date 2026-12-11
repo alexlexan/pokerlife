@@ -41,7 +41,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Four hole cards give you six possible pairs, so you effectively hold six «hold'em hands» at once. That is the defining feature of the game: your opponents hold strong hands far more often, and the bets for a pair or two pair that feel normal in hold'em get expensive here.",
+          text: "Four hole cards give you six possible pairs, so you effectively hold six \"hold'em hands\" at once. That is the defining feature of the game: your opponents hold strong hands far more often, and the bets for a pair or two pair that feel normal in hold'em get expensive here.",
         },
       ],
     },
@@ -51,7 +51,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Your hand is always made of **exactly two hole cards** and **exactly three board cards**. You cannot use one hole card and four board cards, or three and two, and you cannot «play the board» (make a hand from the five community cards alone). This rule trips up even players who have been playing hold'em for years, so here are three classic traps.",
+          text: "Your hand is always made of **exactly two hole cards** and **exactly three board cards**. You can't use one hole card and four board cards, or three and two, and you can't \"play the board\" (make a hand from the five community cards alone). This rule trips up even players who have been playing hold'em for years, so here are three classic traps.",
         },
         { t: "p", text: "**Hand** {Ah} {Qs} {Jd} {Tc}" },
         { t: "p", text: "**Board** {Kh} {9h} {4h} {2h} {7s}" },
@@ -59,7 +59,7 @@ const page = {
           t: "callout",
           tone: "warn",
           title: "Not a flush.",
-          text: "There are four hearts on the board, but you must use two hole cards and you hold only one heart. In hold'em this would be an ace-high flush. There is no straight either: you do not have the right cards on the board for one. Your best hand is **high card**.",
+          text: "There are four hearts on the board, but you must use two hole cards and you hold only one heart. In hold'em this would be an ace-high flush. There is no straight either: you don't have the right cards on the board for one. Your best hand is **high card**.",
         },
         { t: "p", text: "**Hand** {Ks} {3d} {3c} {4h}" },
         { t: "p", text: "**Board** {9c} {Td} {Js} {Qh} {2d}" },
@@ -67,7 +67,7 @@ const page = {
           t: "callout",
           tone: "warn",
           title: "Not a straight.",
-          text: "A straight 9-10-J-Q-K needs one king from your hand and four cards from the board, which is not allowed. You can take any two of your four cards: K-3, K-4, 3-3 or 3-4, but none of these pairs makes a straight with three board cards. Your best hand is **a pair of threes**.",
+          text: "A straight 9-10-J-Q-K needs one king from your hand and four cards from the board, which isn't allowed. You can take any two of your four cards: K-3, K-4, 3-3 or 3-4, but none of these pairs makes a straight with three board cards. Your best hand is **a pair of threes**.",
         },
         { t: "p", text: "**Hand** {8s} {8h} {8d} {Kc}" },
         { t: "p", text: "**Board** {8c} {5h} {Jd} {2s} {Ac}" },
@@ -85,7 +85,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Apart from the number of cards, everything repeats hold'em: the button, the small and big blinds to its left, four betting rounds. If you have not read the hold'em rules yet, start there, where each round is walked through at the table.",
+          text: "Apart from the number of cards, everything repeats hold'em: the button, the small and big blinds to its left, four betting rounds. If you haven't read the hold'em rules yet, start there, where each round is walked through at the table.",
         },
         { t: "h3", text: "Round 1. Preflop" },
         {
@@ -98,10 +98,10 @@ const page = {
           pot: "500",
           board: [],
           seats: [
-            { pos: 1, name: "You", stack: "9 650", bet: "350", state: "active", cards: ["As", "Ks", "Qh", "Jh"] },
-            { pos: 3, name: "Player 3", stack: "10 000", marker: "D", cards: [] },
-            { pos: 4, name: "Player 4", stack: "9 950", bet: "50", marker: "SB", cards: [] },
-            { pos: 5, name: "Player 5", stack: "9 900", bet: "100", marker: "BB", cards: ["xx", "xx", "xx", "xx"] },
+            { pos: 1, name: "You", stack: "9,650", bet: "350", state: "active", cards: ["As", "Ks", "Qh", "Jh"] },
+            { pos: 3, name: "Player 3", stack: "10,000", marker: "D", cards: [] },
+            { pos: 4, name: "Player 4", stack: "9,950", bet: "50", marker: "SB", cards: [] },
+            { pos: 5, name: "Player 5", stack: "9,900", bet: "100", marker: "BB", cards: ["xx", "xx", "xx", "xx"] },
           ],
           caption:
             "A♠ K♠ Q♥ J♥ is a strong hand: two suits and all the cards connected. You act first and raise the size of the pot, to 350. Next up are the button, then the small and big blinds.",
@@ -139,15 +139,15 @@ const page = {
           head: ["Situation", "How to count", "Maximum"],
           rows: [
             ["Preflop, blinds 50/100, you act first", "Call 100 → the pot is 250 → raise by 250", "Raise to 350"],
-            ["Flop, pot 1 000, no bets yet", "A bet the size of the pot", "Bet 1 000"],
-            ["Flop, pot 1 000, opponent bet 500", "Call 500 → the pot is 2 000 → raise by 2 000", "Raise to 2 500"],
+            ["Flop, pot 1,000, no bets yet", "A bet the size of the pot", "Bet 1,000"],
+            ["Flop, pot 1,000, opponent bet 500", "Call 500 → the pot is 2,000 → raise by 2,000", "Raise to 2,500"],
           ],
         },
         {
           t: "callout",
           tone: "tip",
           title: "The dealer does the math.",
-          text: "Say «pot» and the dealer will tell you the maximum amount. Online there is a «Pot» button for exactly this.",
+          text: "Say \"pot\" and the dealer will tell you the maximum amount. Online there is a \"Pot\" button for exactly this.",
         },
       ],
     },
@@ -162,7 +162,7 @@ const page = {
         {
           t: "pokerTable",
           street: "Showdown",
-          pot: "4 800",
+          pot: "4,800",
           board: [
             { c: "Kh", state: "win" },
             { c: "9h", state: "win" },
@@ -175,7 +175,7 @@ const page = {
             {
               pos: 5,
               name: "Boris · king-high flush",
-              stack: "12 400",
+              stack: "12,400",
               marker: "BB",
               state: "winner",
               cards: [
@@ -202,7 +202,7 @@ const page = {
             ["Hole cards", "2", "4"],
             ["Cards you must use", "0, 1 or 2", "Exactly 2"],
             ["Usual betting structure", "No-limit", "Pot-limit"],
-            ["Different starting hands", "1 326", "270 725"],
+            ["Different starting hands", "1,326", "270,725"],
             ["How strong hands are", "A pair often wins", "To win a big pot you often need a straight, a flush or better"],
             [
               "Gap between hands preflop",
@@ -219,7 +219,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "A good Omaha hand is **four cards that work together**: every pair of them can make something. Suited cards are valuable (best of all «double-suited»: two cards of each of two suits), as are cards that connect and high pairs.",
+          text: "A good Omaha hand is **four cards that work together**: every pair of them can make something. Suited cards are valuable (best of all \"double-suited\": two cards of each of two suits), as are cards that connect and high pairs.",
         },
         {
           t: "grid",
@@ -253,11 +253,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "In the **hi-lo** version (Omaha Hi-Lo, Omaha 8 or Better) the pot is split in half: one half goes to the best high hand, the other to the best **low** hand. A low hand is five different cards of eight or lower, with the ace counting as one; the best low is A-2-3-4-5. Straights and flushes do not hurt a low hand.",
+          text: "In the **hi-lo** version (Omaha Hi-Lo, Omaha 8 or Better) the pot is split in half: one half goes to the best high hand, the other to the best **low** hand. A low hand is five different cards of eight or lower, with the ace counting as one; the best low is A-2-3-4-5. Straights and flushes don't hurt a low hand.",
         },
         {
           t: "p",
-          text: "The 2 + 3 rule applies to each half separately: for the high hand and for the low hand you can use different pairs of hole cards. If there are not at least three different cards of eight or lower on the board, nobody has a low and the high hand takes the whole pot. Winning both halves, that is the whole pot (a scoop), is every hi-lo player's dream.",
+          text: "The 2 + 3 rule applies to each half separately: for the high hand and for the low hand you can use different pairs of hole cards. If there aren't at least three different cards of eight or lower on the board, nobody has a low and the high hand takes the whole pot. Winning both halves, that is the whole pot (a scoop), is every hi-lo player's dream.",
         },
         {
           t: "callout",
@@ -291,7 +291,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Two pair is overrated.** In hold'em two pair on the flop is a strong hand; in Omaha it often is not: your opponents hold six pairs of cards each, so a set, a straight or a flush against you comes up all the time, and two pair can only improve to a full house. This is one of the main mistakes of players coming from hold'em: be careful with two pair against big bets.",
+          text: "**Two pair is overrated.** In hold'em two pair on the flop is a strong hand; in Omaha it often isn't: your opponents hold six pairs of cards each, so a set, a straight or a flush against you comes up all the time, and two pair can only improve to a full house. This is one of the main mistakes of players coming from hold'em: be careful with two pair against big bets.",
         },
         {
           t: "p",
@@ -299,7 +299,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**A blocker** is a card in your hand that stops your opponent from making a certain hand. If there are three spades on the board and you hold the A♠, nobody has the ace-high flush: that card is no longer in the deck. A blocker helps you bluff (your opponent cannot have the nut flush) and decide whether to pay (they have fewer of the strongest hands). But a blocker is not a hand: a lone A♠ without a second spade gives you no flush.",
+          text: "**A blocker** is a card in your hand that stops your opponent from making a certain hand. If there are three spades on the board and you hold the A♠, nobody has the ace-high flush: that card is no longer in the deck. A blocker helps you bluff (your opponent can't have the nut flush) and decide whether to pay (they have fewer of the strongest hands). But a blocker isn't a hand: a lone A♠ without a second spade gives you no flush.",
         },
         { t: "p", text: "**You** {6s} {5h} {Qd} {3c}" },
         { t: "p", text: "**Opponent** {Jh} {Ts} {Ad} {4d}" },
@@ -324,7 +324,7 @@ const page = {
       a: "No. Exactly two from your hand and exactly three from the board, always, even if the hand would be stronger with one card.",
     },
     {
-      q: "Can I «play the board» like in hold'em?",
+      q: "Can I \"play the board\" like in hold'em?",
       a: "No. Even if there is a royal flush on the board, you still have to use two of your own cards and only three community cards.",
     },
     {

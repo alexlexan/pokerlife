@@ -19,7 +19,7 @@ const page = {
           items: [
             { value: "7", title: "Cards of your own", text: "Three face down and four face up, no community cards, as in stud." },
             { value: "A", title: "The ace is one", text: "The best hand is 5-4-3-2-A, called the wheel." },
-            { value: "K", title: "The high card brings it in", text: "The highest up card pays the first bet." },
+            { value: "K", title: "The high card brings it in", text: "The highest upcard pays the first bet." },
             { value: "FL", title: "Limit", text: "Fixed bets, from two to eight players at the table." },
           ],
         },
@@ -31,11 +31,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The deal is the same as in Seven Card Stud: antes, three cards to start, then an up card on each street and the last card face down. There are five betting rounds in all. From his seven cards each player picks his **five lowest**, and that hand fights for the whole pot: there is no split as in hi-lo.",
+          text: "The deal is the same as in Seven Card Stud: antes, three cards to start, then an upcard on each street and the last card face down. There are five betting rounds in all. From his seven cards each player picks his **five lowest**, and that hand fights for the whole pot: there is no split as in hi-lo.",
         },
         {
           t: "p",
-          text: "The ranking system is called **A-5 lowball**: the ace is always the lowest card, and straights and flushes do not count. There is no qualifier either: if everyone has a bad hand, the pot goes to the least bad one, even with a king on top.",
+          text: "The ranking system is called **A-5 lowball**: the ace is always the lowest card, and straights and flushes don't count. There is no qualifier either: if everyone has a bad hand, the pot goes to the least bad one, even with a king on top.",
         },
       ],
     },
@@ -59,7 +59,7 @@ const page = {
             { c: "7s", state: "win" },
           ],
           caption:
-            "Seven cards. **The hand is 7-6-3-2-A.** The second three is not needed: it would make a pair. The nine is extra: there are five lower cards.",
+            "Seven cards. **The hand is 7-6-3-2-A.** The second three isn't needed: it would make a pair. The nine is extra: there are five lower cards.",
         },
         {
           t: "table",
@@ -110,7 +110,7 @@ const page = {
             },
           ],
           caption:
-            "**7-6-5-4-3 wins.** A seven is lower than an eight, so there is no need to look further. The ace and deuce in the first hand do not help.",
+            "**7-6-5-4-3 wins.** A seven is lower than an eight, so there is no need to look further. The ace and deuce in the first hand don't help.",
         },
         {
           t: "versus",
@@ -198,7 +198,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the deal everyone posts an **ante**. When each player has three cards, the player with the **highest up card** must make the first bet, the **bring-in**. It is the mirror image of stud: there the lowest card pays, here the highest. The king is the highest card and the ace the lowest, so a player showing an ace almost never pays the bring-in, only if everyone shows an ace.",
+          text: "Before the deal everyone posts an **ante**. When each player has three cards, the player with the **highest upcard** must make the first bet, the **bring-in**. It is the mirror image of stud: there the lowest card pays, here the highest. The king is the highest card and the ace the lowest, so a player showing an ace almost never pays the bring-in, only if everyone shows an ace.",
         },
         {
           t: "p",
@@ -226,10 +226,10 @@ const page = {
           pot: "110",
           board: [],
           seats: [
-            { pos: 1, name: "You", stack: "4 980", state: "active", cards: ["As", "3h", "5c"] },
-            { pos: 3, name: "Anna", stack: "4 980", cards: ["xx", "xx", "Kd"] },
-            { pos: 4, name: "Boris · bring-in", stack: "4 950", bet: "30", cards: ["xx", "xx", "Ks"] },
-            { pos: 5, name: "Vika", stack: "4 980", cards: ["xx", "xx", "4h"] },
+            { pos: 1, name: "You", stack: "4,980", state: "active", cards: ["As", "3h", "5c"] },
+            { pos: 3, name: "Anna", stack: "4,980", cards: ["xx", "xx", "Kd"] },
+            { pos: 4, name: "Boris · bring-in", stack: "4,950", bet: "30", cards: ["xx", "xx", "Ks"] },
+            { pos: 5, name: "Vika", stack: "4,980", cards: ["xx", "xx", "4h"] },
           ],
           caption:
             "Antes 20, bring-in 30. Two kings are showing: the K♦ for Anna and the K♠ for Boris. Spades are higher than diamonds, so Boris pays the bring-in. You have A-3-5, an excellent start.",
@@ -243,7 +243,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Everyone gets one more up card. Now the player with the **lowest up hand** acts first, compared by the same rules as at showdown. A pair showing is bad: it is worse than any two different cards. If the up hands are equal, the player sitting closest to the left of the dealer acts first. There is no bring-in any more, so checking is allowed.",
+          text: "Everyone gets one more upcard. Now the player with the **lowest up hand** acts first, compared by the same rules as at showdown. A pair showing is bad: it is worse than any two different cards. If the up hands are equal, the player sitting closest to the left of the dealer acts first. There is no bring-in any more, so checking is allowed.",
         },
         {
           t: "pokerTable",
@@ -251,10 +251,10 @@ const page = {
           pot: "380",
           board: [],
           seats: [
-            { pos: 1, name: "You", stack: "4 880", cards: ["As", "3h", "5c", "8d"] },
-            { pos: 3, name: "Anna", stack: "4 980", state: "folded", cards: [] },
-            { pos: 4, name: "Boris", stack: "4 880", cards: ["xx", "xx", "Ks", "7c"] },
-            { pos: 5, name: "Vika · acts first", stack: "4 880", state: "active", cards: ["xx", "xx", "4h", "6s"] },
+            { pos: 1, name: "You", stack: "4,880", cards: ["As", "3h", "5c", "8d"] },
+            { pos: 3, name: "Anna", stack: "4,980", state: "folded", cards: [] },
+            { pos: 4, name: "Boris", stack: "4,880", cards: ["xx", "xx", "Ks", "7c"] },
+            { pos: 5, name: "Vika · acts first", stack: "4,880", state: "active", cards: ["xx", "xx", "4h", "6s"] },
           ],
           caption:
             "On third street Vika completed to 100, you and Boris called, and Anna folded: 80 in antes + 300 = 380. Showing: Vika 6-4, you 8-5, Boris K-7. The lowest is 6-4, so Vika speaks first.",
@@ -269,7 +269,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "On fifth and sixth streets one more up card arrives each time, and the bet doubles: it is now the **big bet**. The up cards decide the order each time: the lowest up hand speaks first. The seventh card comes **face down**, so in the last round the same player acts first as on sixth street.",
+          text: "On fifth and sixth streets one more upcard arrives each time, and the bet doubles: it is now the **big bet**. The upcards decide the order each time: the lowest up hand speaks first. The seventh card comes **face down**, so in the last round the same player acts first as on sixth street.",
         },
       ],
     },
@@ -339,7 +339,7 @@ const page = {
             },
           ],
           caption:
-            "Cards in order: two face down, four face up, the last one face down. Your seven beats Vika's eight. Vika does not use her second four or the nine.",
+            "Cards in order: two face down, four face up, the last one face down. Your seven beats Vika's eight. Vika doesn't use her second four or the nine.",
         },
       ],
     },
@@ -379,19 +379,19 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Be strict at the start.** Most hands should be folded at once. Three low different cards are a reason to play; anything else usually is not.",
+          text: "**Be strict at the start.** Most hands should be folded at once. Three low different cards are a reason to play; anything else usually isn't.",
         },
         {
           t: "p",
-          text: "**Watch the up cards.** If your cards are already in your opponents' hands, you cannot get them. Many high cards showing for others is good for you: there are more low cards left in the deck.",
+          text: "**Watch the upcards.** If your cards are already in your opponents' hands, you can't get them. Many high cards showing for others is good for you: there are more low cards left in the deck.",
         },
         {
           t: "p",
-          text: "**Attack the bring-in.** If everyone before you folded, your up card is low, and everyone who acts after you, including the bring-in, shows high cards, complete the bet even with a weaker hand: opponents often fold, and you take the antes and the bring-in.",
+          text: "**Attack the bring-in.** If everyone before you folded, your upcard is low, and everyone who acts after you, including the bring-in, shows high cards, complete the bet even with a weaker hand: opponents often fold, and you take the antes and the bring-in.",
         },
         {
           t: "p",
-          text: "**Compare the up cards.** On fourth and fifth streets look at whose up cards are better. If you catch a pair or a king while your opponent shows three low cards, folding is often right.",
+          text: "**Compare the upcards.** On fourth and fifth streets look at whose upcards are better. If you catch a pair or a king while your opponent shows three low cards, folding is often right.",
         },
         {
           t: "p",
@@ -405,24 +405,24 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "There are not many top hands in Razz, and they are worth knowing by heart. After the wheel come the sixes, and only then the sevens. The comparison is the same: from the highest card down.",
+          text: "There aren't many top hands in Razz, and they are worth knowing by heart. After the wheel come the sixes, and only then the sevens. The comparison is the same: from the highest card down.",
         },
         {
           t: "table",
           head: ["Hand", "Why it ranks here"],
           rows: [
-            ["5-4-3-2-A", "The wheel: it cannot be better"],
+            ["5-4-3-2-A", "The wheel: it can't be better"],
             ["6-4-3-2-A", "The best six: the smallest cards beneath it"],
             ["6-5-3-2-A", "The second card is a five, not a four"],
             ["6-5-4-2-A", "The first two match, the third decides: a four is higher than a three"],
             ["6-5-4-3-A", "Three cards match, the fourth decides: a three is higher than a two"],
-            ["6-5-4-3-2", "The worst six: a deuce is higher than an ace. That it is a straight does not matter"],
+            ["6-5-4-3-2", "The worst six: a deuce is higher than an ace. That it is a straight doesn't matter"],
             ["7-4-3-2-A", "The best seven, which loses to any six"],
           ],
         },
         {
           t: "p",
-          text: "A **lock** is when your hand is already better than anything your opponent can make, whatever his hole cards are. You can check it from his up cards. A player has only three hole cards, so his five-card hand must include at least two up cards, his two lowest different ones. The best he can hope for is those two cards plus an ace, a deuce and a three in the hole.",
+          text: "A **lock** is when your hand is already better than anything your opponent can make, whatever his hole cards are. You can check it from his upcards. A player has only three hole cards, so his five-card hand must include at least two upcards, his two lowest different ones. The best he can hope for is those two cards plus an ace, a deuce and a three in the hole.",
         },
         {
           t: "versus",
@@ -510,7 +510,7 @@ const page = {
       a: "The player with the higher suit: spades are higher than hearts, hearts higher than diamonds, diamonds higher than clubs. The king of spades pays before everyone.",
     },
     {
-      q: "What if you cannot avoid a pair?",
+      q: "What if you can't avoid a pair?",
       a: "Then the hand is made with one pair: such a hand loses to any hand without a pair. Of two hands with a pair, the one with the lower pair wins, and one pair is better than two pair.",
     },
     {
@@ -519,7 +519,7 @@ const page = {
     },
     {
       q: "How many people can play?",
-      a: "From two to eight. If all eight reach seventh street and there are not enough cards, the last card is dealt as one community card, face up in the middle of the table.",
+      a: "From two to eight. If all eight reach seventh street and there aren't enough cards, the last card is dealt as one community card, face up in the middle of the table.",
     },
     {
       q: "How is Razz different from stud hi-lo?",
@@ -528,7 +528,7 @@ const page = {
   ],
   related: [],
   tile: {
-    text: "Stud in reverse: the lowest hand takes the pot. The ace is the best card, and straights and flushes do not count.",
+    text: "Stud in reverse: the lowest hand takes the pot. The ace is the best card, and straights and flushes don't count.",
     tone: "red",
     cards: ["Ac", "2d", "3s"],
     abbr: "R",

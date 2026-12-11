@@ -7,7 +7,7 @@ const page = {
   h1: "Taiwanese Poker: seven cards, three hands",
   level: "intermediate",
   minutes: 10,
-  prereq: "You need to know Hold'em and Omaha",
+  prereq: "You need to know hold'em and Omaha",
   lead: "Taiwanese poker grew out of [Open-Face Chinese poker (OFC)](/learn/ofc): there are no betting rounds here either, and players set their cards in rows and then count points. The difference is that you get only seven cards, and a shared board sits on the table, as in hold'em. Each row is a separate game: the top row of one card and the middle row of two play like hold'em, and the bottom row of four plays by Omaha rules.",
   sections: [
     {
@@ -45,7 +45,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "After receiving seven cards, each player sets them face down into three hands. Every card goes into exactly one hand — you cannot use it twice.",
+          text: "After receiving seven cards, each player sets them face down into three hands. Every card goes into exactly one hand — you can't use it twice.",
         },
         {
           t: "grid",
@@ -75,7 +75,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "The Omaha rule at the bottom.",
-          text: "In the bottom hand you cannot play one of your own cards or three: only two from your hand plus three from the board. Four hearts in your hand are not a flush unless the board has at least three hearts.",
+          text: "In the bottom hand you can't play one of your own cards or three: only two from your hand plus three from the board. Four hearts in your hand aren't a flush unless the board has at least three hearts.",
         },
       ],
     },
@@ -88,7 +88,7 @@ const page = {
         { t: "h3", text: "Step 2. Setting" },
         {
           t: "p",
-          text: "Players split their cards into a top, a middle and a bottom hand. The setting cannot be changed once it is finished — you have to decide without knowing the board.",
+          text: "Players split their cards into a top, a middle and a bottom hand. The setting can't be changed once it is finished — you have to decide without knowing the board.",
         },
         { t: "h3", text: "Step 3. Flop, turn and river" },
         {
@@ -244,11 +244,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If two players have rows of equal strength, the points for that row are **split evenly**; if they don't divide evenly, the extra point goes to the player with the highest card (suits break a complete tie). The other rows are counted as usual. Equal rows happen, for example, when both \"play the board\": the best five cards lie entirely on the table, and your own cards are not part of the hand.",
+          text: "If two players have rows of equal strength, the points for that row are **split evenly**; if they don't divide evenly, the extra point goes to the player with the highest card (suits break a complete tie). The other rows are counted as usual. Equal rows happen, for example, when both \"play the board\": the best five cards lie entirely on the table, and your own cards aren't part of the hand.",
         },
         {
           t: "p",
-          text: "With the same combination, you look at the kicker first — the highest card that is not part of the combination itself. A pair of kings with an ace beats a pair of kings with a queen. A tie happens only if all five cards match.",
+          text: "With the same combination, you look at the kicker first — the highest card that isn't part of the combination itself. A pair of kings with an ace beats a pair of kings with a queen. A tie happens only if all five cards match.",
         },
       ],
     },
@@ -258,7 +258,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Keep the balance.** Do not stack everything strong into one hand. A monster at the bottom with an empty top and middle often earns less than three medium hands that win in turn.",
+          text: "**Keep the balance.** Don't stack everything strong into one hand. A monster at the bottom with an empty top and middle often earns less than three medium hands that win in turn.",
         },
         {
           t: "p",
@@ -290,7 +290,7 @@ const page = {
     },
     {
       q: "Do I have to use exactly two cards from my hand at the bottom?",
-      a: "Yes, exactly two from your hand and three from the board, as in Omaha. You cannot play one of your own cards or the whole board in the bottom hand.",
+      a: "Yes, exactly two from your hand and three from the board, as in Omaha. You can't play one of your own cards or the whole board in the bottom hand.",
     },
     {
       q: "What is a scoop?",

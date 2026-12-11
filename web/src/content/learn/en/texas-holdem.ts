@@ -8,7 +8,7 @@ const page = {
   level: "beginner",
   minutes: 12,
   updated: "2026-12-11",
-  lead: "Hold'em is the game of the WSOP Main Event (the flagship tournament of the World Series of Poker in Las Vegas), of Triton (a high-roller tour with the biggest buy-ins) and of every home game. The rules fit into a single hand: two hole cards for each player, five face-up cards on the board and four betting rounds. Below it all comes in order, on one example table.",
+  lead: "Hold'em is the game of the WSOP Main Event (the flagship tournament of the World Series of Poker in Las Vegas), of Triton (a high-roller tour with the biggest buy-ins) and of every home game. The rules fit into a single hand: two hole cards for each player, five face-upcards on the board and four betting rounds. Below it all comes in order, on one example table.",
   sections: [
     {
       id: "quick",
@@ -25,7 +25,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The pot goes to the best hand at showdown — or to the last player left when everyone else has folded. That is why you can win in Hold'em even with bad cards, as long as your opponents believe your bet.",
+          text: "The pot goes to the best hand at showdown — or to the last player left when everyone else has folded. That is why you can win in hold'em even with bad cards, as long as your opponents believe your bet.",
         },
       ],
     },
@@ -249,7 +249,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If a player does not have enough chips to call a bet, they go **all-in** with whatever they have and stay in the hand until showdown. They can win only the part of the pot they contributed to — no more than their own stack from each opponent. The rest of the bets go into a **side pot**, which only the players with chips left compete for.",
+          text: "If a player doesn't have enough chips to call a bet, they go **all-in** with whatever they have and stay in the hand until showdown. They can win only the part of the pot they contributed to — no more than their own stack from each opponent. The rest of the bets go into a **side pot**, which only the players with chips left compete for.",
         },
         {
           t: "callout",
@@ -341,11 +341,11 @@ const page = {
         },
         {
           t: "p",
-          text: "**Cards stay on the table** and are not shown to just one opponent. Show one player, and the dealer may ask you to show everyone.",
+          text: "**Cards stay on the table** and aren't shown to just one opponent. Show one player, and the dealer may ask you to show everyone.",
         },
         {
           t: "p",
-          text: "**Cards speak at showdown.** Even if you call your hand wrong, the dealer reads the cards you turned over. But a mucked hand cannot be brought back.",
+          text: "**Cards speak at showdown.** Even if you call your hand wrong, the dealer reads the cards you turned over. But a mucked hand can't be brought back.",
         },
       ],
     },
@@ -384,7 +384,7 @@ const page = {
   ],
   faq: [
     {
-      q: "How many players do you need for Hold'em?",
+      q: "How many players do you need for hold'em?",
       a: "Two to ten. A one-on-one game is called heads-up, a six-seat table is 6-max and a nine-seat table is full ring.",
     },
     {
@@ -397,7 +397,7 @@ const page = {
     },
     {
       q: "How is a tournament different from a cash game?",
-      a: "In a tournament chips are not money, the blinds go up, and the prizes go to the best finishers. In a cash game chips are money, the blinds stay the same and you can leave whenever you like.",
+      a: "In a tournament chips aren't money, the blinds go up, and the prizes go to the best finishers. In a cash game chips are money, the blinds stay the same and you can leave whenever you like.",
     },
     {
       q: "What does \"burning a card\" mean?",
@@ -405,7 +405,7 @@ const page = {
     },
     {
       q: "Who wins if the hands are the same?",
-      a: "The pot is split evenly. A suit never decides whose hand is stronger. In Hold'em the odd chip in a split usually goes to the first player to the left of the button; in Stud, suits decide only two things — who posts the bring-in and, in a split pot, who gets the odd chip.",
+      a: "The pot is split evenly. A suit never decides whose hand is stronger. In Hold'em the odd chip in a split usually goes to the first player to the left of the button; in stud, suits decide only two things — who posts the bring-in and, in a split pot, who gets the odd chip.",
     },
     {
       q: "Can I check and then raise?",

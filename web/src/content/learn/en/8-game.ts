@@ -2,13 +2,13 @@
 import type { LearnPage } from "../types";
 
 const page = {
-  slug: "8-game",
+  slug: "8-Game",
   title: "8-Game",
   h1: "8-Game: eight games in one session",
   level: "advanced",
   minutes: 14,
   updated: "2026-12-11",
-  lead: "8-game is the fullest of the popular mixes. To the five HORSE games it adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha. The games rotate, and the betting structure changes with them: from careful fixed limit to an all-in for your whole stack.",
+  lead: "8-Game is the fullest of the popular mixes. To the five HORSE games it adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha. The games rotate, and the betting structure changes with them: from careful fixed limit to an all-in for your whole stack.",
   sections: [
     {
       id: "quick",
@@ -31,7 +31,7 @@ const page = {
     },
     {
       id: "what",
-      title: "What 8-game is",
+      title: "What 8-Game is",
       blocks: [
         {
           t: "p",
@@ -53,7 +53,7 @@ const page = {
         },
         {
           t: "p",
-          text: "That is why high-stakes pros — players of the biggest games — love 8-game. Winning it is regarded as the mark of a truly versatile player.",
+          text: "That is why high-stakes pros — players of the biggest games — love 8-Game. Winning it is regarded as the mark of a truly versatile player.",
         },
       ],
     },
@@ -94,7 +94,7 @@ const page = {
             },
             {
               value: "S",
-              title: "Seven-card stud · limit",
+              title: "Seven Card Stud · limit",
               cards: ["Kc", "Kd", "7s"],
               text: "Seven cards each, four face up. No community cards and no blinds. [Rules →](/learn/seven-card-stud)",
             },
@@ -121,7 +121,7 @@ const page = {
         {
           t: "callout",
           tone: "tip",
-          title: "Two different kinds of «low» hand.",
+          title: "Two different kinds of \"low\" hand.",
           text: "In razz and the hi-lo games the ace is a low card, and straights and flushes don't count. In 2-7 it is the other way round: the ace is always high, and a straight or flush ruins your hand. That is why the best hand there is 7-5-4-3-2 of mixed suits.",
         },
         { t: "h3", text: "How a hand of 2-7 triple draw plays" },
@@ -227,7 +227,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**A change of pace.** After six fixed-limit games your stack drains slowly. In no-limit hold'em and pot-limit Omaha you can lose your whole stack in a single hand. Don't carry the limit habit of «call, it's cheap» into those rounds.",
+          text: "**A change of pace.** After six fixed-limit games your stack drains slowly. In no-limit hold'em and pot-limit Omaha you can lose your whole stack in a single hand. Don't carry the limit habit of \"call, it's cheap\" into those rounds.",
         },
         {
           t: "callout",
@@ -243,7 +243,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "8-game is offered in cash games and tournaments at big online rooms, and live in Las Vegas casinos and at major festivals. The main event is the **$50,000 Poker Players Championship** at the World Series of Poker.",
+          text: "8-Game is offered in cash games and tournaments at big online rooms, and live in Las Vegas casinos and at major festivals. The main event is the **$50,000 Poker Players Championship** at the World Series of Poker.",
         },
         {
           t: "table",
@@ -272,7 +272,7 @@ const page = {
             ],
             [
               "Today",
-              "The winner receives a bracelet and the Chip Reese trophy. Since 2021 the mix has had nine games: no-limit 2-7 single draw has been added to the eight (one draw instead of three). Classic 8-game remains the core of the event.",
+              "The winner receives a bracelet and the Chip Reese trophy. Since 2021 the mix has had nine games: no-limit 2-7 single draw has been added to the eight (one draw instead of three). Classic 8-Game remains the core of the event.",
             ],
           ],
         },
@@ -415,7 +415,7 @@ const page = {
             [
               "Ace",
               "{Ac} {8d} {6s} {5s} {2h}",
-              "The ace here is a high card, not a low one. This is an «ace-high» hand, and it is worse even than 8-7-4-3-2.",
+              "The ace here is a high card, not a low one. This is an \"ace-high\" hand, and it is worse even than 8-7-4-3-2.",
             ],
           ],
         },
@@ -429,12 +429,12 @@ const page = {
   ],
   faq: [
     {
-      q: "Which games are in 8-game?",
-      a: "2-7 triple draw, limit hold'em, Omaha hi-lo, razz, seven-card stud, stud hi-lo, no-limit hold'em and pot-limit Omaha.",
+      q: "Which games are in 8-Game?",
+      a: "2-7 triple draw, limit hold'em, Omaha hi-lo, razz, Seven Card Stud, stud hi-lo, no-limit hold'em and pot-limit Omaha.",
     },
     {
-      q: "How is 8-game different from HORSE?",
-      a: "HORSE has five games, all fixed-limit. 8-game adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha — so here you can face bets for a whole stack.",
+      q: "How is 8-Game different from HORSE?",
+      a: "HORSE has five games, all fixed-limit. 8-Game adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha — so here you can face bets for a whole stack.",
     },
     {
       q: "Is the order of the games always the same?",
@@ -453,7 +453,7 @@ const page = {
       a: "In this game the ace is always high, and a straight or flush counts as a made hand and ruins yours. The lowest five cards that don't form a straight are seven, five, four, three and deuce of mixed suits.",
     },
     {
-      q: "Where can I play 8-game?",
+      q: "Where can I play 8-Game?",
       a: "The big online rooms have cash tables and tournaments, especially during online series. Live, it is in Las Vegas casinos and at the WSOP.",
     },
   ],
@@ -467,7 +467,7 @@ const page = {
   seo: {
     title: "8-Game: how the eight-game mix works",
     description:
-      "8-game rules: the eight games in the mix and their rotation, limit, no-limit and pot-limit betting, 2-7 triple draw, Poker Players Championship history and beginner strategy.",
+      "8-Game rules: the eight games in the mix and their rotation, limit, no-limit and pot-limit betting, 2-7 triple draw, Poker Players Championship history and beginner strategy.",
   },
 } satisfies LearnPage;
 

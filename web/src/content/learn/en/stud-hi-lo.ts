@@ -9,7 +9,7 @@ const page = {
   level: "advanced",
   minutes: 14,
   updated: "2026-12-11",
-  lead: "The cards are dealt as in regular seven-card stud: antes, a bring-in, three cards face down and four face up, five betting rounds. But the pot is split as in Omaha hi-lo: half goes to the best high hand, half to the best low hand, if anyone has one. Each player makes two hands out of their seven cards, and the same cards can work for both.",
+  lead: "The cards are dealt as in regular Seven Card Stud: antes, a bring-in, three cards face down and four face up, five betting rounds. But the pot is split as in Omaha hi-lo: half goes to the best high hand, half to the best low hand, if anyone has one. Each player makes two hands out of their seven cards, and the same cards can work for both.",
   sections: [
     {
       id: "quick",
@@ -48,11 +48,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The game goes by several names: **Seven Card Stud Hi-Lo**, **Stud 8 or Better**, or **Stud/8** for short. «Eight or better» is the key condition: a low hand counts only if it has no card higher than an eight. In the HORSE mix, stud hi-lo is the letter «E» (for eight-or-better).",
+          text: "The game goes by several names: **Seven Card Stud Hi-Lo**, **Stud 8 or Better**, or **Stud/8** for short. \"Eight or better\" is the key condition: a low hand counts only if it has no card higher than an eight. In the HORSE mix, stud hi-lo is the letter \"E\" (for eight-or-better).",
         },
         {
           t: "p",
-          text: "There are no community cards, and no button or blinds either. Everything you need to know about dealing and exposed cards is in the [seven-card stud rules](/learn/seven-card-stud); everything about the low hand and the split is in the [Omaha hi-lo rules](/learn/omaha-hi-lo). Here is how these two parts work together and how stud hi-lo differs from both games.",
+          text: "There are no community cards, and no button or blinds either. Everything you need to know about dealing and exposed cards is in the [Seven Card Stud rules](/learn/seven-card-stud); everything about the low hand and the split is in the [Omaha hi-lo rules](/learn/omaha-hi-lo). Here is how these two parts work together and how stud hi-lo differs from both games.",
         },
         {
           t: "p",
@@ -145,7 +145,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "«Street» in stud means the next card and the betting round after it. A street is named after the number of cards a player holds: on third street everyone has three, on seventh street — seven.",
+          text: "\"Street\" in stud means the next card and the betting round after it. A street is named after the number of cards a player holds: on third street everyone has three, on seventh street — seven.",
         },
       ],
     },
@@ -262,7 +262,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "At showdown each player makes **two hands** out of seven cards: the best high hand («hi») by the usual hand rankings and the best low hand («lo»). For them you can use different five cards or partly the same ones. Unlike Omaha, there is no «two from your hand and three from the board» rule: any five of your seven cards work, face up and face down.",
+          text: "At showdown each player makes **two hands** out of seven cards: the best high hand (\"hi\") by the usual hand rankings and the best low hand (\"lo\"). For them you can use different five cards or partly the same ones. Unlike Omaha, there is no \"two from your hand and three from the board\" rule: any five of your seven cards work, face up and face down.",
         },
         {
           t: "p",
@@ -311,7 +311,7 @@ const page = {
           rows: [
             [
               "5-4-3-2-A",
-              "The «wheel» — the best low and at the same time a straight for the high hand",
+              "The \"wheel\" — the best low and at the same time a straight for the high hand",
             ],
             ["6-4-3-2-A", "The best six-low"],
             ["7-5-3-2-A", "Your hand from the example: a strong seven-low"],
@@ -403,7 +403,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Vika's mistake.",
-          text: "An open ace and a pair of eights looked like a hand «both ways», but no low came, and the pair is too weak for the high. In hi-lo the worst thing is to pay to the end with no chance at either half.",
+          text: "An open ace and a pair of eights looked like a hand \"both ways\", but no low came, and the pair is too weak for the high. In hi-lo the worst thing is to pay to the end with no chance at either half.",
         },
       ],
     },
@@ -449,7 +449,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If the low hands tie down to the last card, the low half is split between them, and each gets **a quarter of the pot**. Players call this «quartering». Suits decide nothing here.",
+          text: "If the low hands tie down to the last card, the low half is split between them, and each gets **a quarter of the pot**. Players call this \"quartering\". Suits decide nothing here.",
         },
         {
           t: "cards",
@@ -537,11 +537,11 @@ const page = {
         },
         {
           t: "p",
-          text: "**Mixed games.** Stud hi-lo is part of both main mixes, where the games rotate every few hands. **HORSE** is five limit games: hold'em (H), Omaha hi-lo (O), razz (R), seven-card stud (S) and stud hi-lo (E, eight-or-better). **8-Game** is eight games: the same five plus 2-7 triple draw, no-limit hold'em and pot-limit Omaha.",
+          text: "**Mixed games.** Stud hi-lo is part of both main mixes, where the games rotate every few hands. **HORSE** is five limit games: hold'em (H), Omaha hi-lo (O), razz (R), Seven Card Stud (S) and stud hi-lo (E, eight-or-better). **8-Game** is eight games: the same five plus 2-7 triple draw, no-limit hold'em and pot-limit Omaha.",
         },
         {
           t: "p",
-          text: "Similar games: [seven-card stud](/learn/seven-card-stud) — high hand only; [razz](/learn/razz) — low hand only; [Omaha hi-lo](/learn/omaha-hi-lo) — the same split and eight qualifier, but with community cards.",
+          text: "Similar games: [Seven Card Stud](/learn/seven-card-stud) — high hand only; [razz](/learn/razz) — low hand only; [Omaha hi-lo](/learn/omaha-hi-lo) — the same split and eight qualifier, but with community cards.",
         },
       ],
     },
@@ -573,7 +573,7 @@ const page = {
     },
     {
       q: "How does stud hi-lo differ from Omaha hi-lo?",
-      a: "The qualifier and the split are the same, but there are no community cards, and no «two from your hand and three from the board» rule either: any five of your seven cards work. On the other hand, some of your opponents' cards are face up.",
+      a: "The qualifier and the split are the same, but there are no community cards, and no \"two from your hand and three from the board\" rule either: any five of your seven cards work. On the other hand, some of your opponents' cards are face up.",
     },
   ],
   related: [],
@@ -584,7 +584,7 @@ const page = {
     abbr: "S8",
   },
   seo: {
-    title: "Stud hi-lo: seven-card stud 8 or Better rules",
+    title: "Stud hi-lo: Seven Card Stud 8 or Better rules",
     description:
       "Stud hi-lo (Stud 8 or Better) rules: antes and the bring-in, streets, betting, the high and low hand, splitting the pot, starting hands and a hand walkthrough.",
   },

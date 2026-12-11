@@ -3,8 +3,8 @@ import type { LearnPage } from "../types";
 
 const page = {
   slug: "seven-card-stud",
-  title: "Seven-card stud",
-  h1: "Seven-card stud: poker with no community cards",
+  title: "Seven Card Stud",
+  h1: "Seven Card Stud: poker with no community cards",
   subtitle: "Seven Card Stud",
   level: "advanced",
   minutes: 16,
@@ -91,11 +91,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Everyone gets two cards face down and one face up, hence the name «third street»: each player already holds three cards. The bring-in opens the betting, and then action moves clockwise: you can fold, call the bring-in, complete or raise.",
+          text: "Everyone gets two cards face down and one face up, hence the name \"third street\": each player already holds three cards. The bring-in opens the betting, and then action moves clockwise: you can fold, call the bring-in, complete or raise.",
         },
         {
           t: "p",
-          text: "**Burning cards.** Before dealing third, fourth, fifth and sixth street, the dealer «burns» the top card of the deck, setting it aside face down without showing it, so nobody sees or remembers the next card. Before seventh street a card is burned only if the deck has enough cards for everyone.",
+          text: "**Burning cards.** Before dealing third, fourth, fifth and sixth street, the dealer \"burns\" the top card of the deck, setting it aside face down without showing it, so nobody sees or remembers the next card. Before seventh street a card is burned only if the deck has enough cards for everyone.",
         },
         {
           t: "pokerTable",
@@ -103,10 +103,10 @@ const page = {
           pot: "110",
           board: [],
           seats: [
-            { pos: 1, name: "You", stack: "4 980", state: "active", cards: ["Ks", "9d", "Kh"] },
-            { pos: 3, name: "Anna", stack: "4 980", cards: ["xx", "xx", "Ac"] },
-            { pos: 4, name: "Boris", stack: "4 950", bet: "30", cards: ["xx", "xx", "3d"] },
-            { pos: 5, name: "Vika", stack: "4 980", cards: ["xx", "xx", "8s"] },
+            { pos: 1, name: "You", stack: "4,980", state: "active", cards: ["Ks", "9d", "Kh"] },
+            { pos: 3, name: "Anna", stack: "4,980", cards: ["xx", "xx", "Ac"] },
+            { pos: 4, name: "Boris", stack: "4,950", bet: "30", cards: ["xx", "xx", "3d"] },
+            { pos: 5, name: "Vika", stack: "4,980", cards: ["xx", "xx", "8s"] },
           ],
           caption:
             "Limit 100/200, ante 20. Boris has the lowest upcard, the 3♦, and posts the bring-in of 30. You have a pair of kings: your first two cards are down and the third is up — only you see the K♠, everyone sees the K♥.",
@@ -120,7 +120,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Each remaining player gets one more face-up card. From this round to the end of the hand, **the player with the strongest upcards acts first**: a pair beats a high card, two pair beats a pair. There is no bring-in any more, and the first player can check.",
+          text: "Each remaining player gets one more face-upcard. From this round to the end of the hand, **the player with the strongest upcards acts first**: a pair beats a high card, two pair beats a pair. There is no bring-in any more, and the first player can check.",
         },
         {
           t: "pokerTable",
@@ -128,10 +128,10 @@ const page = {
           pot: "410",
           board: [],
           seats: [
-            { pos: 1, name: "You", stack: "4 880", state: "active", cards: ["Ks", "9d", "Kh", "6c"] },
-            { pos: 3, name: "Anna", stack: "4 880", cards: ["xx", "xx", "Ac", "Qc"] },
-            { pos: 4, name: "Boris", stack: "4 950", state: "folded", cards: [] },
-            { pos: 5, name: "Vika · acts first", stack: "4 880", state: "active", cards: ["xx", "xx", "8s", "8h"] },
+            { pos: 1, name: "You", stack: "4,880", state: "active", cards: ["Ks", "9d", "Kh", "6c"] },
+            { pos: 3, name: "Anna", stack: "4,880", cards: ["xx", "xx", "Ac", "Qc"] },
+            { pos: 4, name: "Boris", stack: "4,950", state: "folded", cards: [] },
+            { pos: 5, name: "Vika · acts first", stack: "4,880", state: "active", cards: ["xx", "xx", "8s", "8h"] },
           ],
           caption: "Vika shows a pair of eights, which beats Anna's ace-queen, so Vika acts first. Boris folded on third street.",
         },
@@ -145,7 +145,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "One more face-up card on each street and a betting round after each. From fifth street the bets double: the **big bet** replaces the small one. The strongest upcards still act first, and the order can change from street to street.",
+          text: "One more face-upcard on each street and a betting round after each. From fifth street the bets double: the **big bet** replaces the small one. The strongest upcards still act first, and the order can change from street to street.",
         },
       ],
     },
@@ -255,7 +255,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Stud hi-lo (Stud 8 or Better)** splits the pot between the high hand and the low hand (five different cards of eight or lower). **Razz** is won by the low hand alone: the best is A-2-3-4-5, and straights and flushes do not count. **Five-card stud** is the old variant with one hole card and four upcards. Stud, stud hi-lo and razz are three of the five games in the HORSE mix.",
+          text: "**Stud hi-lo (Stud 8 or Better)** splits the pot between the high hand and the low hand (five different cards of eight or lower). **Razz** is won by the low hand alone: the best is A-2-3-4-5, and straights and flushes don't count. **Five Card Stud** is the old variant with one hole card and four upcards. Stud, stud hi-lo and razz are three of the five games in the HORSE mix.",
         },
       ],
     },
@@ -275,7 +275,7 @@ const page = {
             [
               "A pair of tens or higher",
               "{Qs} {Qd} {Ac}",
-              "Complete or raise. Best when the pair is higher than all your opponents' upcards and you have a high kicker, the third card that is not part of the pair but decides the hand when pairs are equal",
+              "Complete or raise. Best when the pair is higher than all your opponents' upcards and you have a high kicker, the third card that isn't part of the pair but decides the hand when pairs are equal",
             ],
             [
               "A pair of twos to nines",
@@ -332,11 +332,11 @@ const page = {
     },
     {
       q: "Who acts first if the showing hands are equal?",
-      a: "The player seated first to the left of the dealer's seat (stud has no button). Suits are not compared for this: they matter only for the bring-in.",
+      a: "The player seated first to the left of the dealer's seat (stud has no button). Suits aren't compared for this: they matter only for the bring-in.",
     },
     {
       q: "Do I have to post the bring-in?",
-      a: "Yes, if you have the lowest upcard. You cannot fold before this bet.",
+      a: "Yes, if you have the lowest upcard. You can't fold before this bet.",
     },
     {
       q: "Can I use my hole cards in my hand?",
@@ -355,9 +355,9 @@ const page = {
     abbr: "7",
   },
   seo: {
-    title: "Seven-card stud: the rules, the bring-in and the order of action",
+    title: "Seven Card Stud: the rules, the bring-in and the order of action",
     description:
-      "The rules of seven-card stud in plain language: antes and the bring-in, five streets, the order of action by upcards, betting limits, dead cards and starting hands.",
+      "The rules of Seven Card Stud in plain language: antes and the bring-in, five streets, the order of action by upcards, betting limits, dead cards and starting hands.",
   },
 } satisfies LearnPage;
 

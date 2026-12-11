@@ -9,7 +9,7 @@ const page = {
   h1: "Poker hand rankings: from strongest to weakest",
   level: "beginner",
   minutes: 8,
-  lead: "A poker hand is five cards (four only in Badugi). Below are all ten hands in order of strength, each with an example and how often it comes in Hold'em by the river. Learn the order, and half of the poker rules are already in your head.",
+  lead: "A poker hand is five cards (four only in Badugi). Below are all ten hands in order of strength, each with an example and how often it comes in hold'em by the river. Learn the order, and half of the poker rules are already in your head.",
   sections: [
     {
       id: "all",
@@ -88,7 +88,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "First the **hand type** is compared: any flush beats any straight, any pair beats any high card. If the type is the same, the cards that make it are compared, from the highest down. A suit never decides whose hand is stronger (in Stud it only decides who posts the bring-in and who gets the odd chip in a split pot): a spade flush is no stronger than a diamond flush, and two identical straights split the pot.",
+          text: "First the **hand type** is compared: any flush beats any straight, any pair beats any high card. If the type is the same, the cards that make it are compared, from the highest down. A suit never decides whose hand is stronger (in stud it only decides who posts the bring-in and who gets the odd chip in a split pot): a spade flush is no stronger than a diamond flush, and two identical straights split the pot.",
         },
         {
           t: "p",
@@ -96,7 +96,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Exactly five cards always count. The sixth and seventh cards in Hold'em play no part in the comparison, even if they are higher.",
+          text: "Exactly five cards always count. The sixth and seventh cards in hold'em play no part in the comparison, even if they are higher.",
         },
       ],
     },
@@ -106,7 +106,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The **kicker** is a card that is not part of the hand itself but settles the tie when the hands are equal. You need it most often with equal pairs: both players have a pair of aces, and the one with the higher second card wins.",
+          text: "The **kicker** is a card that isn't part of the hand itself but settles the tie when the hands are equal. You need it most often with equal pairs: both players have a pair of aces, and the one with the higher second card wins.",
         },
         {
           t: "versus",
@@ -164,7 +164,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Three pairs: the top two play.** If the board has two pairs and you hold a third, only the two highest pairs go into your hand, plus the best remaining card as the fifth. The lowest pair does not count.",
+          text: "**Three pairs: the top two play.** If the board has two pairs and you hold a third, only the two highest pairs go into your hand, plus the best remaining card as the fifth. The lowest pair doesn't count.",
         },
         {
           t: "versus",
@@ -199,7 +199,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "How often each hand comes when you see all seven cards (as in Hold'em by the river) and when you see only five (as in five-card poker). The ranking follows how rarely a hand comes from five cards. From seven cards the frequencies differ: high card (17%) comes less often than one pair or two pair, but it is still weaker than both.",
+          text: "How often each hand comes when you see all seven cards (as in hold'em by the river) and when you see only five (as in five-card poker). The ranking follows how rarely a hand comes from five cards. From seven cards the frequencies differ: high card (17%) comes less often than one pair or two pair, but it is still weaker than both.",
         },
         {
           t: "table",
@@ -225,11 +225,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Omaha.** The hands are the same, but you must use exactly two cards from your hand and exactly three from the board. Four hearts in your hand and one on the board is not a flush yet.",
+          text: "**Omaha.** The hands are the same, but you must use exactly two cards from your hand and exactly three from the board. Four hearts in your hand and one on the board isn't a flush yet.",
         },
         {
           t: "p",
-          text: "**Short Deck.** The twos through fives are removed from the deck, so a flush is harder to make than a full house — and it ranks higher. The lowest straight is A-6-7-8-9. In most games a straight beats three of a kind, as in regular Hold'em; some put three of a kind higher — check the table rules.",
+          text: "**Short Deck.** The twos through fives are removed from the deck, so a flush is harder to make than a full house — and it ranks higher. The lowest straight is A-6-7-8-9. In most games a straight beats three of a kind, as in regular hold'em; some put three of a kind higher — check the table rules.",
         },
         {
           t: "p",
@@ -255,11 +255,11 @@ const page = {
     },
     {
       q: "Can two players have the same hand?",
-      a: "Yes. If the best five cards match by rank, the pot is split evenly — suits do not count.",
+      a: "Yes. If the best five cards match by rank, the pot is split evenly — suits don't count.",
     },
     {
       q: "Is the ace high or low?",
-      a: "High, but in the A-2-3-4-5 straight it plays as a one. A wraparound straight like Q-K-A-2-3 does not count.",
+      a: "High, but in the A-2-3-4-5 straight it plays as a one. A wraparound straight like Q-K-A-2-3 doesn't count.",
     },
     {
       q: "How many cards make a hand?",

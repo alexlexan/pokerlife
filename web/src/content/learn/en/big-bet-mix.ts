@@ -8,8 +8,8 @@ const page = {
   subtitle: "Mixed Big Bet",
   level: "advanced",
   minutes: 12,
-  prereq: "You need to know Hold'em and Omaha",
-  lead: "Big Bet Mix is a mix of poker games in which none is a limit game. Hold'em, Omaha and draw games rotate in turn, but in each you can bet either your whole stack (no-limit) or the size of the pot (pot-limit). It is a mix for those who love big pots and are not afraid of unfamiliar rules.",
+  prereq: "You need to know hold'em and Omaha",
+  lead: "Big Bet Mix is a mix of poker games in which none is a limit game. Hold'em, Omaha and draw games rotate in turn, but in each you can bet either your whole stack (no-limit) or the size of the pot (pot-limit). It is a mix for those who love big pots and aren't afraid of unfamiliar rules.",
   sections: [
     {
       id: "quick",
@@ -77,7 +77,7 @@ const page = {
               "{Ad} {2s} {4h} {Kc}",
             ],
             [
-              "**No-Limit Five-Card Draw** · no-limit",
+              "**No-Limit Five Card Draw** · no-limit",
               "Classic draw poker for the high hand: five hidden cards, one draw, the usual hand rankings.",
               "{Kh} {Kc} {9d} {9s} {4c}",
             ],
@@ -97,7 +97,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "The lineup changes.",
-          text: "At the 2026 WSOP, no-limit five-card draw was replaced by pot-limit five-card double draw (two draws). Poker Masters' Big Bet Mix has just three games: no-limit hold'em, PLO and no-limit 2-7 single draw. You also see pot-limit [Badugi](/learn/badugi) (a draw game for the lowest four-card hand of different suits) and Pineapple — hold'em where you are first dealt three cards and must discard one.",
+          text: "At the 2026 WSOP, no-limit Five Card Draw was replaced by pot-limit five-card double draw (two draws). Poker Masters' Big Bet Mix has just three games: no-limit hold'em, PLO and no-limit 2-7 single draw. You also see pot-limit [Badugi](/learn/badugi) (a draw game for the lowest four-card hand of different suits) and Pineapple — hold'em where you are first dealt three cards and must discard one.",
         },
       ],
     },
@@ -116,7 +116,7 @@ const page = {
             { title: "Hold'em", text: "No-limit (NL)" },
             { title: "2-7 Single Draw", text: "No-limit (NL)" },
             { title: "Omaha Hi-Lo", text: "Pot-limit (PL)" },
-            { title: "Five-Card Draw", text: "No-limit (NL)" },
+            { title: "Five Card Draw", text: "No-limit (NL)" },
             { title: "Omaha", text: "Pot-limit (PL)" },
             { title: "2-7 Triple Draw", text: "Pot-limit (PL)" },
           ],
@@ -140,7 +140,7 @@ const page = {
             ["No-Limit Hold'em", "No-limit", "2", "High hand"],
             ["2-7 Single Draw", "No-limit", "5", "Low hand (2-7)"],
             ["Omaha Hi-Lo", "Pot-limit", "4", "Split: high and low hand"],
-            ["Five-Card Draw", "No-limit", "5", "High hand"],
+            ["Five Card Draw", "No-limit", "5", "High hand"],
             ["Pot-Limit Omaha", "Pot-limit", "4", "High hand"],
             ["2-7 Triple Draw", "Pot-limit", "5", "Low hand (2-7)"],
           ],
@@ -240,7 +240,7 @@ const page = {
             {
               value: "5",
               title: "Big O or draw",
-              text: "Five cards: Big O, 2-7 single draw, triple draw or five-card draw. If a flop comes down on the table, it is Big O.",
+              text: "Five cards: Big O, 2-7 single draw, triple draw or Five Card Draw. If a flop comes down on the table, it is Big O.",
             },
           ],
         },
@@ -258,7 +258,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "As in any mix, the winner is not the best player in one game but the one with fewer weak spots. Here is where to start.",
+          text: "As in any mix, the winner isn't the best player in one game but the one with fewer weak spots. Here is where to start.",
         },
         {
           t: "grid",
@@ -273,7 +273,7 @@ const page = {
             {
               value: "4",
               title: "Avoid the strong players",
-              text: "If someone clearly dominates in one or two games, do not get into marginal pots with him in exactly those games.",
+              text: "If someone clearly dominates in one or two games, don't get into marginal pots with him in exactly those games.",
             },
             {
               value: "5",
@@ -282,7 +282,7 @@ const page = {
             },
             {
               value: "6",
-              title: "Hi-lo: do not be greedy",
+              title: "Hi-lo: don't be greedy",
               text: "In Big O and Omaha hi-lo, half the pot with a big bet often brings less than it seems. Hands that play for both halves are worth more.",
             },
           ],
@@ -317,7 +317,7 @@ const page = {
   faq: [
     {
       q: "Which games are in Big Bet Mix?",
-      a: "At the WSOP there are classically seven: Big O, no-limit hold'em, no-limit 2-7 single draw, pot-limit Omaha hi-lo, no-limit five-card draw, pot-limit Omaha and pot-limit 2-7 triple draw. The set can change from year to year and from venue to venue.",
+      a: "At the WSOP there are classically seven: Big O, no-limit hold'em, no-limit 2-7 single draw, pot-limit Omaha hi-lo, no-limit Five Card Draw, pot-limit Omaha and pot-limit 2-7 triple draw. The set can change from year to year and from venue to venue.",
     },
     {
       q: "How does Big Bet Mix differ from 8-Game?",

@@ -68,7 +68,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Here is how six orbits in a row might go at a six-handed table. Everyone picks what they like and does not have to follow anyone else's line.",
+          text: "Here is how six orbits in a row might go at a six-handed table. Everyone picks what they like and doesn't have to follow anyone else's line.",
         },
         {
           t: "steps",
@@ -86,7 +86,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "What if stud is picked?",
-          text: "In [seven-card stud](/learn/seven-card-stud), [razz](/learn/razz) and stud hi-lo the button is not needed: the up cards set the order of action, and instead of blinds you pay an ante and a bring-in. That is why stud is usually played for a fixed number of hands — as many as there are players at the table — after which the right to choose passes to the next player. The exact rule for stud games is in the tournament rules.",
+          text: "In [Seven Card Stud](/learn/seven-card-stud), [razz](/learn/razz) and stud hi-lo the button isn't needed: the upcards set the order of action, and instead of blinds you pay an ante and a bring-in. That is why stud is usually played for a fixed number of hands — as many as there are players at the table — after which the right to choose passes to the next player. The exact rule for stud games is in the tournament rules.",
         },
       ],
     },
@@ -125,7 +125,7 @@ const page = {
           t: "table",
           head: HEAD,
           rows: [
-            ["Seven-Card Stud", "Limit", "High hand", RULES("seven-card-stud")],
+            ["Seven Card Stud", "Limit", "High hand", RULES("seven-card-stud")],
             ["Razz", "Limit", "Low hand (A-5)", RULES("razz")],
             ["Stud Hi-Lo (eight or better)", "Limit", "Split: low only from cards eight or lower", RULES("stud-hi-lo")],
             ["Stud Hi-Lo no qualifier", "Limit", "Split: any low hand", RULES("stud-hi-lo")],
@@ -136,7 +136,7 @@ const page = {
           t: "table",
           head: HEAD,
           rows: [
-            ["No-Limit Five-Card Draw", "NL", "High hand", ""],
+            ["No-Limit Five Card Draw", "NL", "High hand", ""],
             ["No-Limit 2-7 Single Draw", "NL", "Low hand (2-7)", RULES("2-7-single-draw")],
           ],
         },
@@ -157,7 +157,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Two \"low\" rankings.",
-          text: "In A-5 (razz, A-5 triple draw, Badacy) the ace is the lowest card, and straights and flushes do not hurt: the best hand is 5-4-3-2-A. In 2-7 the ace is always high, and straights and flushes ruin a hand: the best hand is 7-5-4-3-2 in mixed suits. A **qualifier** in hi-lo is the condition without which there is no low hand: \"eight or better\" means five different cards, eight or lower.",
+          text: "In A-5 (razz, A-5 triple draw, Badacy) the ace is the lowest card, and straights and flushes don't hurt: the best hand is 5-4-3-2-A. In 2-7 the ace is always high, and straights and flushes ruin a hand: the best hand is 7-5-4-3-2 in mixed suits. A **qualifier** in hi-lo is the condition without which there is no low hand: \"eight or better\" means five different cards, eight or lower.",
         },
       ],
     },
@@ -179,12 +179,12 @@ const page = {
               "Limit hold'em, both limit Omahas, all four stud games, 2-7 and A-5 triple draw, Badugi, Badeucy, Badacy",
             ],
             ["Pot-limit · 5 games", "A bet of no more than the pot, counting your call", "Pot-limit hold'em, PLO, PLO hi-lo, Big O, pot-limit 2-7 triple draw"],
-            ["No-limit · 3 games", "A bet of up to your whole stack", "No-limit hold'em, five-card draw, 2-7 single draw"],
+            ["No-limit · 3 games", "A bet of up to your whole stack", "No-limit hold'em, Five Card Draw, 2-7 single draw"],
           ],
         },
         {
           t: "p",
-          text: "In a tournament, each group of games has its own numbers in the level structure: blinds for hold'em, Omaha and draw games, the ante and bring-in (the forced bet of the lowest up card) for stud games, the sizes of the small and big bet for limit games. All of them rise with the level.",
+          text: "In a tournament, each group of games has its own numbers in the level structure: blinds for hold'em, Omaha and draw games, the ante and bring-in (the forced bet of the lowest upcard) for stud games, the sizes of the small and big bet for limit games. All of them rise with the level.",
         },
       ],
     },
@@ -260,11 +260,11 @@ const page = {
               text: "The game plus the structure: \"limit Omaha hi-lo\", not just \"Omaha\". That way nobody mixes up the rules.",
             },
             { value: "3", title: "Only from the list", text: "At a tournament the game must be on the list. Keep your own variants for a home game." },
-            { value: "4", title: "Do not change your mind", text: "Once the cards are out, the choice is final. If you made a mistake, wait for the next button." },
+            { value: "4", title: "Don't change your mind", text: "Once the cards are out, the choice is final. If you made a mistake, wait for the next button." },
             {
               value: "5",
               title: "No commentary",
-              text: "Do not argue with someone else's choice or explain to your neighbor that his game is \"boring\". It is his right.",
+              text: "Don't argue with someone else's choice or explain to your neighbor that his game is \"boring\". It is his right.",
             },
             { value: "6", title: "In doubt, ask", text: "Check the rules with the dealer before the deal, not in the middle of a pot." },
           ],
@@ -287,7 +287,7 @@ const page = {
             {
               value: "2",
               title: "Look for opponents' weak games",
-              text: "Some do not like stud, some get tangled in badugi. Pick the game in which the richest opponent makes mistakes.",
+              text: "Some don't like stud, some get tangled in badugi. Pick the game in which the richest opponent makes mistakes.",
             },
             {
               value: "3",
@@ -366,14 +366,14 @@ const page = {
     },
     {
       q: "How long does a chosen game last?",
-      a: "Usually one orbit of the button. In stud games, where the button is not needed, it is a fixed number of hands, as a rule as many as there are players. The exact rule is in the tournament rules.",
+      a: "Usually one orbit of the button. In stud games, where the button isn't needed, it is a fixed number of hands, as a rule as many as there are players. The exact rule is in the tournament rules.",
     },
     {
       q: "How is the betting structure chosen?",
       a: "It is part of the game's name: no-limit hold'em, pot-limit hold'em and limit hold'em are three different games on the list. The blind, ante and limit figures come from the tournament's level table.",
     },
     {
-      q: "What if I do not know half the games?",
+      q: "What if I don't know half the games?",
       a: "Before a tournament, learn at least the rules and hand rankings of every game on the list. At the table, in unfamiliar games play only strong hands, and on your own button pick what you know best.",
     },
     {

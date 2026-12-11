@@ -67,13 +67,13 @@ const page = {
         },
         {
           t: "p",
-          text: "The player with the **lowest up card** makes a forced first bet, the **bring-in**. It is smaller than a normal bet. Instead of it he may open with the full small bet. Here the ace counts as a high card, so the lowest card is the deuce. If several up cards tie for lowest, the player with the lowest suit pays the bring-in: clubs, then diamonds, hearts and spades.",
+          text: "The player with the **lowest upcard** makes a forced first bet, the **bring-in**. It is smaller than a normal bet. Instead of it he may open with the full small bet. Here the ace counts as a high card, so the lowest card is the deuce. If several upcards tie for lowest, the player with the lowest suit pays the bring-in: clubs, then diamonds, hearts and spades.",
         },
         {
           t: "callout",
           tone: "tip",
           title: "Rules vary.",
-          text: "In old home games there was no bring-in: the player with the highest up card bet first. Modern casinos almost always use a bring-in, as in Seven Card Stud.",
+          text: "In old home games there was no bring-in: the player with the highest upcard bet first. Modern casinos almost always use a bring-in, as in Seven Card Stud.",
         },
       ],
     },
@@ -92,13 +92,13 @@ const page = {
           pot: "30",
           board: [],
           seats: [
-            { pos: 1, name: "You", stack: "1 995", state: "active", cards: ["Ks", "Kd"] },
-            { pos: 3, name: "Anna", stack: "1 995", cards: ["xx", "Ac"] },
-            { pos: 4, name: "Boris", stack: "1 985", bet: "10", cards: ["xx", "3d"] },
-            { pos: 5, name: "Vika", stack: "1 995", cards: ["xx", "8s"] },
+            { pos: 1, name: "You", stack: "1,995", state: "active", cards: ["Ks", "Kd"] },
+            { pos: 3, name: "Anna", stack: "1,995", cards: ["xx", "Ac"] },
+            { pos: 4, name: "Boris", stack: "1,985", bet: "10", cards: ["xx", "3d"] },
+            { pos: 5, name: "Vika", stack: "1,995", cards: ["xx", "8s"] },
           ],
           caption:
-            "Limit 40/80, ante 5. Boris has the lowest up card, the 3♦, and posts the bring-in of 10. You have a king in the hole to go with your king up.",
+            "Limit 40/80, ante 5. Boris has the lowest upcard, the 3♦, and posts the bring-in of 10. You have a king in the hole to go with your king up.",
         },
         {
           t: "p",
@@ -113,7 +113,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Everyone gets one more face-up card. From this street to the end, **the player with the best up cards acts first**: a pair beats any high card, and ties are broken by the next cards. There is no bring-in any more, so the first player may check.",
+          text: "Everyone gets one more face-upcard. From this street to the end, **the player with the best upcards acts first**: a pair beats any high card, and ties are broken by the next cards. There is no bring-in any more, so the first player may check.",
         },
         {
           t: "pokerTable",
@@ -121,10 +121,10 @@ const page = {
           pot: "150",
           board: [],
           seats: [
-            { pos: 1, name: "You", stack: "1 955", state: "active", cards: ["Ks", "Kd", "7c"] },
-            { pos: 3, name: "Anna", stack: "1 955", cards: ["xx", "Ac", "Qh"] },
-            { pos: 4, name: "Boris", stack: "1 985", state: "folded", cards: [] },
-            { pos: 5, name: "Vika · acts first", stack: "1 955", state: "active", cards: ["xx", "8s", "8h"] },
+            { pos: 1, name: "You", stack: "1,955", state: "active", cards: ["Ks", "Kd", "7c"] },
+            { pos: 3, name: "Anna", stack: "1,955", cards: ["xx", "Ac", "Qh"] },
+            { pos: 4, name: "Boris", stack: "1,985", state: "folded", cards: [] },
+            { pos: 5, name: "Vika · acts first", stack: "1,955", state: "active", cards: ["xx", "8s", "8h"] },
           ],
           caption:
             "Vika shows a pair of eights, which beats Anna's ace-queen and your king-seven. Vika speaks first.",
@@ -139,7 +139,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "One more face-up card each, with a betting round after every one. On these streets the bets are **big**, twice the small ones. The up cards again decide who acts first, so the first player can change from street to street. The fifth card also comes face up, unlike Seven Card Stud, where the last card is dealt face down.",
+          text: "One more face-upcard each, with a betting round after every one. On these streets the bets are **big**, twice the small ones. The upcards again decide who acts first, so the first player can change from street to street. The fifth card also comes face up, unlike Seven Card Stud, where the last card is dealt face down.",
         },
       ],
     },
@@ -149,7 +149,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If more than one player is left after the last round, they turn over their hole cards. The player who made the last bet or raise shows first. The best hand takes the pot, and a tie splits it equally. If the pot cannot be divided evenly, the odd chip goes to the winner sitting closest to the left of the dealer.",
+          text: "If more than one player is left after the last round, they turn over their hole cards. The player who made the last bet or raise shows first. The best hand takes the pot, and a tie splits it equally. If the pot can't be divided evenly, the odd chip goes to the winner sitting closest to the left of the dealer.",
         },
         {
           t: "versus",
@@ -185,7 +185,7 @@ const page = {
         },
         {
           t: "p",
-          text: "How the hand got to showdown. On third street Vika bets 40, and you and Anna call: the pot is 270. On fourth street you get the 2♥, Anna the 8♦, Vika the 4♣. The pair of eights is still the best board, so Vika is first again and makes a big bet of 80, and you and Anna call: the pot is 510. On fifth street you get the 9♠, Anna the 5♠, Vika the J♥. Vika checks, you bet 80 with your pair of kings, Anna calls, and Vika folds her eights against two opponents who are not afraid of her pair. The pot is 670, and Anna takes it.",
+          text: "How the hand got to showdown. On third street Vika bets 40, and you and Anna call: the pot is 270. On fourth street you get the 2♥, Anna the 8♦, Vika the 4♣. The pair of eights is still the best board, so Vika is first again and makes a big bet of 80, and you and Anna call: the pot is 510. On fifth street you get the 9♠, Anna the 5♠, Vika the J♥. Vika checks, you bet 80 with your pair of kings, Anna calls, and Vika folds her eights against two opponents who aren't afraid of her pair. The pot is 670, and Anna takes it.",
         },
         {
           t: "p",
@@ -206,15 +206,15 @@ const page = {
           head: ["Street", "Cards per player", "Who acts first", "Bet at 40/80"],
           rows: [
             ["Ante", "—", "—", "5"],
-            ["2nd", "1 down + 1 up", "Lowest up card, bring-in", "10 or 40"],
-            ["3rd", "+1 up", "Best up cards", "40"],
-            ["4th", "+1 up", "Best up cards", "80"],
-            ["5th", "+1 up", "Best up cards", "80"],
+            ["2nd", "1 down + 1 up", "Lowest upcard, bring-in", "10 or 40"],
+            ["3rd", "+1 up", "Best upcards", "40"],
+            ["4th", "+1 up", "Best upcards", "80"],
+            ["5th", "+1 up", "Best upcards", "80"],
           ],
         },
         {
           t: "p",
-          text: "Usually one bet and up to three raises are allowed per round. When only two players are left, raising is often unlimited. Many rule sets have an exception: if on third street a player's second up card pairs his first, he may immediately make the big bet instead of the small one.",
+          text: "Usually one bet and up to three raises are allowed per round. When only two players are left, raising is often unlimited. Many rule sets have an exception: if on third street a player's second upcard pairs his first, he may immediately make the big bet instead of the small one.",
         },
       ],
     },
@@ -224,7 +224,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "You cannot pick the best five out of seven here: you have exactly five cards. That is why strong hands are rare, and a deal is often won by a single pair or even a high card.",
+          text: "You can't pick the best five out of seven here: you have exactly five cards. That is why strong hands are rare, and a deal is often won by a single pair or even a high card.",
         },
         {
           t: "table",
@@ -254,19 +254,19 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Play pairs and high cards.** A good start is a pair on two cards, or a hole card higher than every opponent's up cards. Fold two small cards at once instead of spending a bring-in and small bets.",
+          text: "**Play pairs and high cards.** A good start is a pair on two cards, or a hole card higher than every opponent's upcards. Fold two small cards at once instead of spending a bring-in and small bets.",
         },
         {
           t: "p",
-          text: "**Compare with the board.** The old rule: if your hand together with your hole card does not beat what your opponent shows, fold. Chasing is expensive in Five Card Stud, and there are few cards left to improve.",
+          text: "**Compare with the board.** The old rule: if your hand together with your hole card doesn't beat what your opponent shows, fold. Chasing is expensive in Five Card Stud, and there are few cards left to improve.",
         },
         {
           t: "p",
-          text: "**Watch the up cards.** Your king will pair less often if the other two kings are already in your opponents' hands or in the muck. The visible cards are the main source of information in this game.",
+          text: "**Watch the upcards.** Your king will pair less often if the other two kings are already in your opponents' hands or in the muck. The visible cards are the main source of information in this game.",
         },
         {
           t: "p",
-          text: "**Do not trust shown strength blindly.** An opponent with an ace up may have hidden a second ace, or a deuce. Watch how he bets: confident raises on every street more often mean a pair.",
+          text: "**Don't trust shown strength blindly.** An opponent with an ace up may have hidden a second ace, or a deuce. Watch how he bets: confident raises on every street more often mean a pair.",
         },
       ],
     },
@@ -288,7 +288,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Five Card Stud did not last long at the WSOP. From 1971 to 1974 there was a tournament in this game on the schedule, and every time it was won by **Bill Boyd**, which accounts for all four of his bracelets. In 1973 he was the only entrant in the $10,000 event. Boyd is considered one of the best Five Card Stud players in history and was inducted into the Poker Hall of Fame in 1981. Since 1975 the game has not been on the WSOP schedule.",
+          text: "Five Card Stud didn't last long at the WSOP. From 1971 to 1974 there was a tournament in this game on the schedule, and every time it was won by **Bill Boyd**, which accounts for all four of his bracelets. In 1973 he was the only entrant in the $10,000 event. Boyd is considered one of the best Five Card Stud players in history and was inducted into the Poker Hall of Fame in 1981. Since 1975 the game hasn't been on the WSOP schedule.",
         },
         { t: "h3", text: "Why almost nobody plays it today" },
         {
@@ -307,7 +307,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The closest living relative is **Seven Card Stud**: the same up cards and bring-in, but seven cards and five betting rounds.",
+          text: "The closest living relative is **Seven Card Stud**: the same upcards and bring-in, but seven cards and five betting rounds.",
         },
       ],
     },
@@ -326,10 +326,10 @@ const page = {
     },
     {
       q: "How is it different from Seven Card Stud?",
-      a: "There are five cards instead of seven, and only one is face down. There are four betting rounds instead of five. You do not need to build a hand from the best five cards: all five cards are your hand.",
+      a: "There are five cards instead of seven, and only one is face down. There are four betting rounds instead of five. You don't need to build a hand from the best five cards: all five cards are your hand.",
     },
     {
-      q: "Who acts first if the up cards are equal?",
+      q: "Who acts first if the upcards are equal?",
       a: "Usually the player sitting closest to the dealer, clockwise. Suits are compared only for the bring-in.",
     },
     {

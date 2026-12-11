@@ -63,7 +63,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The full name of the game is **5-Card Pot-Limit Omaha Hi-Lo 8 or Better**: five-card pot-limit Omaha hi-lo with an eight-or-better qualifier. That is hard to say at the table, so the game got shortened to **Big O** — «the big O». «Big» because you hold more cards than in regular four-card Omaha.",
+          text: "The full name of the game is **5-Card Pot-Limit Omaha Hi-Lo 8 or Better**: five-card pot-limit Omaha hi-lo with an eight-or-better qualifier. That is hard to say at the table, so the game got shortened to **Big O** — \"the big O\". \"Big\" because you hold more cards than in regular four-card Omaha.",
         },
       ],
     },
@@ -154,19 +154,19 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The high hand is made by the usual hand rankings. The low must pass the «8 or Better» qualifier:",
+          text: "The high hand is made by the usual hand rankings. The low must pass the \"8 or Better\" qualifier:",
         },
         {
           t: "list",
           items: [
             "five cards of **different ranks** — pairs don't count;",
             "the highest card is **an eight or lower**;",
-            "the ace counts as one, and straights and flushes don't hurt a low. The best low is 5-4-3-2-A, the «wheel».",
+            "the ace counts as one, and straights and flushes don't hurt a low. The best low is 5-4-3-2-A, the \"wheel\".",
           ],
         },
         {
           t: "p",
-          text: "Lows are compared starting from the highest card: 7-5-3-2-A beats 8-4-3-2-A. For a low you need **three different cards of eight or lower on the board** and two more such cards in your hand. If there are fewer than three different low cards on the board, nobody has a low and the whole pot goes to the high hand. When the pot doesn't split evenly, the odd chip goes to the high hand. If the lows are equal, the low half is split — and each player gets a quarter of the pot («quartering»).",
+          text: "Lows are compared starting from the highest card: 7-5-3-2-A beats 8-4-3-2-A. For a low you need **three different cards of eight or lower on the board** and two more such cards in your hand. If there are fewer than three different low cards on the board, nobody has a low and the whole pot goes to the high hand. When the pot doesn't split evenly, the odd chip goes to the high hand. If the lows are equal, the low half is split — and each player gets a quarter of the pot (\"quartering\").",
         },
       ],
     },
@@ -277,7 +277,7 @@ const page = {
       blocks: [
         {
           t: "h3",
-          text: "A «wheel» in your hand is not yet a hand",
+          text: "A \"wheel\" in your hand isn't yet a hand",
         },
         {
           t: "cards",
@@ -311,7 +311,7 @@ const page = {
         },
         {
           t: "p",
-          text: "If your low relies on a single pair of cards, say A-2, a deuce on the board «counterfeits» it: the deuce is now a community card, and an opponent with A-3 or A-4 overtakes you. In Big O the protection is easier than in regular Omaha: keep three or four different low cards in your hand (A-2-3, A-2-4-5) — then when you are counterfeited, you have a backup.",
+          text: "If your low relies on a single pair of cards, say A-2, a deuce on the board \"counterfeits\" it: the deuce is now a community card, and an opponent with A-3 or A-4 overtakes you. In Big O the protection is easier than in regular Omaha: keep three or four different low cards in your hand (A-2-3, A-2-4-5) — then when you are counterfeited, you have a backup.",
         },
         {
           t: "h3",
@@ -329,7 +329,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The best hands play **both ways**: an ace with one or two small cards for the low, and suits or high connected cards for the high. All five cards should work together — a fifth «dead» card only takes away strength.",
+          text: "The best hands play **both ways**: an ace with one or two small cards for the low, and suits or high connected cards for the high. All five cards should work together — a fifth \"dead\" card only takes away strength.",
         },
         {
           t: "grid",

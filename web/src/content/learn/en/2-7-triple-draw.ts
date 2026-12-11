@@ -31,7 +31,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "This is **lowball**, poker in reverse. The hands are the same as in hold'em, but the winner is not the strongest hand but the weakest. A pair, a straight or a flush is bad here. The best thing to have is five different small cards that make nothing at all.",
+          text: "This is **lowball**, poker in reverse. The hands are the same as in hold'em, but the winner isn't the strongest hand but the weakest. A pair, a straight or a flush is bad here. The best thing to have is five different small cards that make nothing at all.",
         },
         {
           t: "p",
@@ -57,12 +57,12 @@ const page = {
           pot: "450",
           board: [],
           seats: [
-            { pos: 1, name: "You", stack: "4 800", bet: "200", marker: "BB", state: "active", cards: ["Kh", "7s", "3d", "Kc", "2c"] },
-            { pos: 2, name: "Anna", stack: "5 000", state: "folded", cards: [] },
-            { pos: 3, name: "Vika", stack: "5 000", state: "folded", cards: [] },
-            { pos: 4, name: "Boris", stack: "4 800", bet: "200", cards: ["xx", "xx", "xx", "xx", "xx"] },
-            { pos: 5, name: "Gleb", stack: "5 000", marker: "D", state: "folded", cards: [] },
-            { pos: 6, name: "Dasha", stack: "4 950", bet: "50", marker: "SB", state: "folded", cards: [] },
+            { pos: 1, name: "You", stack: "4,800", bet: "200", marker: "BB", state: "active", cards: ["Kh", "7s", "3d", "Kc", "2c"] },
+            { pos: 2, name: "Anna", stack: "5,000", state: "folded", cards: [] },
+            { pos: 3, name: "Vika", stack: "5,000", state: "folded", cards: [] },
+            { pos: 4, name: "Boris", stack: "4,800", bet: "200", cards: ["xx", "xx", "xx", "xx", "xx"] },
+            { pos: 5, name: "Gleb", stack: "5,000", marker: "D", state: "folded", cards: [] },
+            { pos: 6, name: "Dasha", stack: "4,950", bet: "50", marker: "SB", state: "folded", cards: [] },
           ],
           caption:
             "Blinds 50/100. Anna and Vika folded, Boris raised to 200, Gleb on the button and Dasha in the small blind folded, and you called in the big blind. The pot is 450.",
@@ -263,7 +263,7 @@ const page = {
             },
           ],
           caption:
-            "In this game A-5-4-3-2 is not a straight but a hand with an ace on top. The ace is higher than a nine, so Dasha wins.",
+            "In this game A-5-4-3-2 isn't a straight but a hand with an ace on top. The ace is higher than a nine, so Dasha wins.",
         },
         { t: "p", text: "**Example 4. Pair against pair**" },
         {
@@ -309,7 +309,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Do not look at the made hand but at **how many cards you will have to change**. Four good cards means one card to draw and three tries to catch it. The key is the deuce and cards no higher than an eight.",
+          text: "Don't look at the made hand but at **how many cards you will have to change**. Four good cards means one card to draw and three tries to catch it. The key is the deuce and cards no higher than an eight.",
         },
         {
           t: "grid",
@@ -343,7 +343,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Do not cling to a bad made hand.** With 10-7-5-3-2 it is often better to throw away the ten and draw one card to a seven or an eight than to stand pat.",
+          text: "**Don't cling to a bad made hand.** With 10-7-5-3-2 it is often better to throw away the ten and draw one card to a seven or an eight than to stand pat.",
         },
         {
           t: "p",
@@ -355,7 +355,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Keep track of your own cards.** If you threw away two sixes, there are fewer sixes in the deck for you. Drawing to a hand whose needed cards have already been discarded is not profitable.",
+          text: "**Keep track of your own cards.** If you threw away two sixes, there are fewer sixes in the deck for you. Drawing to a hand whose needed cards have already been discarded isn't profitable.",
         },
         {
           t: "p",
@@ -411,7 +411,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Your cards are blockers.** Every small card you hold is a card your opponents do not have. Deuces, threes and sevens in your hand, even an extra pair of deuces that you will discard, make their sevens and smooth eights less likely: with 2-2 in your hand only two deuces are left for everyone else.",
+          text: "**Your cards are blockers.** Every small card you hold is a card your opponents don't have. Deuces, threes and sevens in your hand, even an extra pair of deuces that you will discard, make their sevens and smooth eights less likely: with 2-2 in your hand only two deuces are left for everyone else.",
         },
         { t: "p", text: "**Example. What to open and from where**" },
         {
@@ -494,7 +494,7 @@ const page = {
     },
     {
       q: "What if the deck runs out of cards?",
-      a: "For six players, 52 cards may not be enough for three draws. Then the dealer shuffles the cards discarded earlier and deals from them. The cards thrown away by the player who is drawing right now do not go into that pile, so he will not get his own cards back.",
+      a: "For six players, 52 cards may not be enough for three draws. Then the dealer shuffles the cards discarded earlier and deals from them. The cards thrown away by the player who is drawing right now don't go into that pile, so he won't get his own cards back.",
     },
     { q: "How many players can sit at the table?", a: "Usually up to six, seven at most." },
     {

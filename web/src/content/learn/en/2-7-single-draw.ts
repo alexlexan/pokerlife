@@ -36,7 +36,7 @@ const page = {
             },
             {
               title: "Best hand",
-              text: "7-5-4-3-2 of mixed suits — «the number one». The ace is always high.",
+              text: "7-5-4-3-2 of mixed suits — \"the number one\". The ace is always high.",
               value: "7-5",
             },
           ],
@@ -53,7 +53,7 @@ const page = {
         },
         {
           t: "p",
-          text: "From [2-7 triple draw](/learn/2-7-triple-draw) the game differs in two ways: there is only one draw, and the betting is **no-limit**. That is why it is also called **«Kansas City lowball»**, and in tournaments it is written shortly as No-Limit 2-7 Lowball Draw. The hand rankings in both games are the same.",
+          text: "From [2-7 triple draw](/learn/2-7-triple-draw) the game differs in two ways: there is only one draw, and the betting is **no-limit**. That is why it is also called **\"Kansas City lowball\"**, and in tournaments it is written shortly as No-Limit 2-7 Lowball Draw. The hand rankings in both games are the same.",
         },
         {
           t: "p",
@@ -157,7 +157,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Each player still in the hand says in turn how many cards he draws — from zero to five — discards them face down and gets the same number of new ones. The first player to the left of the button starts, and the button draws last and sees how many cards his opponents took. Drawing no cards is called **«standing pat»**.",
+          text: "Each player still in the hand says in turn how many cards he draws — from zero to five — discards them face down and gets the same number of new ones. The first player to the left of the button starts, and the button draws last and sees how many cards his opponents took. Drawing no cards is called **\"standing pat\"**.",
         },
         {
           t: "cards",
@@ -170,7 +170,7 @@ const page = {
           t: "cards",
           cards: [{ c: "8d", state: "win" }, "7s", "5d", "3c", "2h"],
           size: "sm",
-          caption: "The 8♦ arrives. A made hand 8-7-5-3-2 — «eight-seven».",
+          caption: "The 8♦ arrives. A made hand 8-7-5-3-2 — \"eight-seven\".",
         },
         {
           t: "p",
@@ -249,7 +249,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Almost all hands are decided in the first row. The best hands in order: **7-5-4-3-2** («the number one»), 7-6-4-3-2, 7-6-5-3-2, 7-6-5-4-2, then the eights — from 8-5-4-3-2 and up. The hand 7-6-5-4-3 is already a straight.",
+          text: "Almost all hands are decided in the first row. The best hands in order: **7-5-4-3-2** (\"the number one\"), 7-6-4-3-2, 7-6-5-3-2, 7-6-5-4-2, then the eights — from 8-5-4-3-2 and up. The hand 7-6-5-4-3 is already a straight.",
         },
         {
           t: "callout",
@@ -265,7 +265,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If neither hand has a pair, the **highest cards** are compared: the one whose card is lower wins. If the highest cards are equal, the second, then the third and so on to the last. A hand is named by its two highest cards: «seven-five», «eight-six».",
+          text: "If neither hand has a pair, the **highest cards** are compared: the one whose card is lower wins. If the highest cards are equal, the second, then the third and so on to the last. A hand is named by its two highest cards: \"seven-five\", \"eight-six\".",
         },
         {
           t: "h3",
@@ -361,7 +361,7 @@ const page = {
         },
         {
           t: "p",
-          text: "A-5-4-3-2 here is not a straight but an ace-high hand. The ace is higher than the nine — Dasha wins.",
+          text: "A-5-4-3-2 here isn't a straight but an ace-high hand. The ace is higher than the nine — Dasha wins.",
         },
       ],
     },
@@ -393,7 +393,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Boris draws first and **stands pat** — he shows a made hand. You discard the K♦ and get the 8♦: the hand 8-7-5-3-2, «eight-seven». Not the best eight, but made and of medium strength.",
+          text: "Boris draws first and **stands pat** — he shows a made hand. You discard the K♦ and get the 8♦: the hand 8-7-5-3-2, \"eight-seven\". Not the best eight, but made and of medium strength.",
         },
       ],
     },
@@ -436,7 +436,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The highest card decides everything: the eight is lower than the nine. A «rough» 8-7 beats a «smooth» 9-6 — the second card matters only when the highest cards are equal.",
+          text: "The highest card decides everything: the eight is lower than the nine. A \"rough\" 8-7 beats a \"smooth\" 9-6 — the second card matters only when the highest cards are equal.",
         },
         {
           t: "table",
@@ -493,15 +493,15 @@ const page = {
         },
         {
           t: "p",
-          text: "**Don't break a hand for one step.** «Breaking» means discarding a card from a made hand and drawing to a better one. With 10-9-8-7-2 there is no point in discarding the ten: even a successful draw gives a rough nine, and an unsuccessful one gives a pair. Breaking is worth it when the gain in strength is large, for example 9-7-4-3-2 drawing to a seven against an opponent who also draws.",
+          text: "**Don't break a hand for one step.** \"Breaking\" means discarding a card from a made hand and drawing to a better one. With 10-9-8-7-2 there is no point in discarding the ten: even a successful draw gives a rough nine, and an unsuccessful one gives a pair. Breaking is worth it when the gain in strength is large, for example 9-7-4-3-2 drawing to a seven against an opponent who also draws.",
         },
         {
           t: "p",
-          text: "**Standing pat is a move too.** A made hand without a draw says: «I already have a hand». An opponent drawing one card sees that and has to decide whether an improvement will be enough.",
+          text: "**Standing pat is a move too.** A made hand without a draw says: \"I already have a hand\". An opponent drawing one card sees that and has to decide whether an improvement will be enough.",
         },
         {
           t: "p",
-          text: "**Snowing** is a bluff by standing pat: not drawing with a bad hand and betting as if you had a made one. It is easiest to «snow» holding the cards your opponent needs: with a pair of deuces or sevens in your hand, his chances of making a strong hand are lower. This is a trick for experienced players — for a beginner it is more important to remember that «standing pat» doesn't always mean «having it».",
+          text: "**Snowing** is a bluff by standing pat: not drawing with a bad hand and betting as if you had a made one. It is easiest to \"snow\" holding the cards your opponent needs: with a pair of deuces or sevens in your hand, his chances of making a strong hand are lower. This is a trick for experienced players — for a beginner it is more important to remember that \"standing pat\" doesn't always mean \"having it\".",
         },
         {
           t: "p",
@@ -578,7 +578,7 @@ const page = {
     },
     {
       q: "How many cards can I draw?",
-      a: "From zero to five. Drawing none means «standing pat». The decision is made once, there is no second chance.",
+      a: "From zero to five. Drawing none means \"standing pat\". The decision is made once, there is no second chance.",
     },
     {
       q: "Do straights and flushes really count?",
@@ -586,14 +586,14 @@ const page = {
     },
     {
       q: "Is the ace a low card?",
-      a: "No, in 2-7 the ace is always high. A-5-4-3-2 is not a straight and not a good hand, but «ace-high», worse than any hand with a king on top.",
+      a: "No, in 2-7 the ace is always high. A-5-4-3-2 isn't a straight and not a good hand, but \"ace-high\", worse than any hand with a king on top.",
     },
     {
-      q: "What is «snowing»?",
+      q: "What is \"snowing\"?",
       a: "A bluff by standing pat: the player doesn't draw with a bad hand and bets as if he had a made one. It works better when the bluffer holds the cards his opponent needs — deuces or sevens.",
     },
     {
-      q: "Why «Kansas City»?",
+      q: "Why \"Kansas City\"?",
       a: "It is simply the second, historical name of the no-limit 2-7 lowball with one draw. In the WSOP schedule the event is called No-Limit 2-7 Lowball Draw.",
     },
     {

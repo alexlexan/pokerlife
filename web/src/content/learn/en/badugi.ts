@@ -35,7 +35,7 @@ const page = {
         },
         {
           t: "p",
-          text: "If two cards share a suit or a rank, one of them \"does not play\", and the hand becomes a three-card hand or less, which loses to any badugi. There are no straights or flushes in Badugi at all: the sequence A-2-3-4 is not penalised in any way.",
+          text: "If two cards share a suit or a rank, one of them \"doesn't play\", and the hand becomes a three-card hand or less, which loses to any badugi. There are no straights or flushes in Badugi at all: the sequence A-2-3-4 isn't penalised in any way.",
         },
         {
           t: "p",
@@ -57,12 +57,12 @@ const page = {
           pot: "450",
           board: [],
           seats: [
-            { pos: 1, name: "You", stack: "4 800", bet: "200", marker: "BB", state: "active", cards: ["Ac", "4h", "9h", "6d"] },
-            { pos: 2, name: "Anna", stack: "5 000", state: "folded", cards: [] },
-            { pos: 3, name: "Vika", stack: "5 000", state: "folded", cards: [] },
-            { pos: 4, name: "Boris", stack: "4 800", bet: "200", cards: ["xx", "xx", "xx", "xx"] },
-            { pos: 5, name: "Gleb", stack: "5 000", marker: "D", state: "folded", cards: [] },
-            { pos: 6, name: "Dasha", stack: "4 950", bet: "50", marker: "SB", state: "folded", cards: [] },
+            { pos: 1, name: "You", stack: "4,800", bet: "200", marker: "BB", state: "active", cards: ["Ac", "4h", "9h", "6d"] },
+            { pos: 2, name: "Anna", stack: "5,000", state: "folded", cards: [] },
+            { pos: 3, name: "Vika", stack: "5,000", state: "folded", cards: [] },
+            { pos: 4, name: "Boris", stack: "4,800", bet: "200", cards: ["xx", "xx", "xx", "xx"] },
+            { pos: 5, name: "Gleb", stack: "5,000", marker: "D", state: "folded", cards: [] },
+            { pos: 6, name: "Dasha", stack: "4,950", bet: "50", marker: "SB", state: "folded", cards: [] },
           ],
           caption:
             "Blinds 50/100. Anna and Vika folded, Boris raised to 200, Gleb on the button and Dasha in the small blind folded, and you called in the big blind. You have two hearts, so for now it is a three-card hand, 6-4-A.",
@@ -185,12 +185,12 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If two cards share a suit or a rank, one of them does not play. You remove the one without which the hand is better, usually the higher one. Here are four typical cases.",
+          text: "If two cards share a suit or a rank, one of them doesn't play. You remove the one without which the hand is better, usually the higher one. Here are four typical cases.",
         },
         {
           t: "cards",
           cards: [{ c: "As", state: "win" }, { c: "2h", state: "win" }, { c: "3h", state: "dim" }, { c: "8d", state: "win" }],
-          caption: "**Two cards of one suit.** Two hearts: the 3♥ does not play and the 2♥ stays, as it is lower. The hand is the three-card 8-2-A.",
+          caption: "**Two cards of one suit.** Two hearts: the 3♥ doesn't play and the 2♥ stays, as it is lower. The hand is the three-card 8-2-A.",
         },
         {
           t: "cards",
@@ -241,7 +241,7 @@ const page = {
             },
           ],
           caption:
-            "Anna has two diamonds, so the five does not play. Three cards against four: you are better, even though all your cards are higher.",
+            "Anna has two diamonds, so the five doesn't play. Three cards against four: you are better, even though all your cards are higher.",
         },
         { t: "p", text: "**Example 2. Badugi against badugi**" },
         {
@@ -376,7 +376,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Do not chase a badugi at any price.** A high badugi like K-Q-J-10 beats three-card hands but loses to any lower badugi. If an opponent stands pat after two draws, he most likely has a made hand.",
+          text: "**Don't chase a badugi at any price.** A high badugi like K-Q-J-10 beats three-card hands but loses to any lower badugi. If an opponent stands pat after two draws, he most likely has a made hand.",
         },
         {
           t: "p",
@@ -390,7 +390,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Badugis are compared with each other by rank: first the highest card, then the next. So 2-3-4-5 is better than A-2-3-6: a five is lower than a six, and the ace does not help here. All the suits in these hands are, of course, different.",
+          text: "Badugis are compared with each other by rank: first the highest card, then the next. So 2-3-4-5 is better than A-2-3-6: a five is lower than a six, and the ace doesn't help here. All the suits in these hands are, of course, different.",
         },
         {
           t: "table",
@@ -444,7 +444,7 @@ const page = {
             },
           ],
           caption:
-            "A♠ 2♥ 4♦ K♦: two diamonds, the king does not play, so it is the three-card 4-2-A and you change the K♦. Open such a hand from any seat. A♣ 2♦ 9♦ Q♣: two clubs and two diamonds, only the A♣ and 2♦ play, so it is the two-card 2-A and you must draw two cards. From the button or a blind you can play it; from early position, fold.",
+            "A♠ 2♥ 4♦ K♦: two diamonds, the king doesn't play, so it is the three-card 4-2-A and you change the K♦. Open such a hand from any seat. A♣ 2♦ 9♦ Q♣: two clubs and two diamonds, only the A♣ and 2♦ play, so it is the two-card 2-A and you must draw two cards. From the button or a blind you can play it; from early position, fold.",
         },
       ],
     },
@@ -458,7 +458,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Mixed games.** Badugi is not part of the classic 8-Game mix, but it is often added to custom mixes and to Dealer's Choice in high-stakes cash games.",
+          text: "**Mixed games.** Badugi isn't part of the classic 8-Game mix, but it is often added to custom mixes and to Dealer's Choice in high-stakes cash games.",
         },
         {
           t: "p",
@@ -489,7 +489,7 @@ const page = {
     },
     {
       q: "What do you do with a pair in your hand?",
-      a: "One card of the pair does not play, and the hand becomes a three-card hand. Usually you change the extra card of the pair at the draw.",
+      a: "One card of the pair doesn't play, and the hand becomes a three-card hand. Usually you change the extra card of the pair at the draw.",
     },
     {
       q: "Can a three-card hand beat a badugi?",

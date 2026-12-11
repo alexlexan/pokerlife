@@ -33,15 +33,15 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The game goes by many names: **Omaha Hi-Lo**, **Omaha 8 or Better**, **O8** for short, and **PLO8** in its pot-limit version. «Eight or better» is the key condition: a low hand counts only if it has no card higher than an eight.",
+          text: "The game goes by many names: **Omaha Hi-Lo**, **Omaha 8 or Better**, **O8** for short, and **PLO8** in its pot-limit version. \"Eight or better\" is the key condition: a low hand counts only if it has no card higher than an eight.",
         },
         {
           t: "p",
-          text: "The high hand is made by the usual ranking: from the royal flush down to high card. The low hand is the opposite: the lower the cards, the better. The ace plays as one in a low hand, and straights and flushes do not hurt it. You do not have to declare which half you are playing for: at showdown the cards speak for themselves.",
+          text: "The high hand is made by the usual ranking: from the royal flush down to high card. The low hand is the opposite: the lower the cards, the better. The ace plays as one in a low hand, and straights and flushes don't hurt it. You don't have to declare which half you are playing for: at showdown the cards speak for themselves.",
         },
         {
           t: "p",
-          text: "There are two to ten players at the table. If nobody has a qualifying low, the pot is not split and the high hand takes all of it.",
+          text: "There are two to ten players at the table. If nobody has a qualifying low, the pot isn't split and the high hand takes all of it.",
         },
       ],
     },
@@ -61,10 +61,10 @@ const page = {
           pot: "350",
           board: [],
           seats: [
-            { pos: 1, name: "You", stack: "9 800", bet: "200", state: "active", cards: ["As", "2s", "3h", "Kh"] },
-            { pos: 3, name: "Player 3", stack: "10 000", marker: "D", cards: ["xx", "xx", "xx", "xx"] },
-            { pos: 4, name: "Player 4", stack: "9 950", bet: "50", marker: "SB", cards: ["xx", "xx", "xx", "xx"] },
-            { pos: 5, name: "Player 5", stack: "9 900", bet: "100", marker: "BB", cards: ["xx", "xx", "xx", "xx"] },
+            { pos: 1, name: "You", stack: "9,800", bet: "200", state: "active", cards: ["As", "2s", "3h", "Kh"] },
+            { pos: 3, name: "Player 3", stack: "10,000", marker: "D", cards: ["xx", "xx", "xx", "xx"] },
+            { pos: 4, name: "Player 4", stack: "9,950", bet: "50", marker: "SB", cards: ["xx", "xx", "xx", "xx"] },
+            { pos: 5, name: "Player 5", stack: "9,900", bet: "100", marker: "BB", cards: ["xx", "xx", "xx", "xx"] },
           ],
           caption:
             "Blinds 50/100. You hold A♠ 2♠ 3♥ K♥, a great hand for both halves. You act first after the big blind and raise to 200: in limit, a raise is exactly one bet. The button and the blinds still have to decide.",
@@ -98,7 +98,7 @@ const page = {
               "Preflop and flop use the small bet, turn and river the big bet. One bet and up to three raises per round.",
               "Limit 100/200: bets of 100, then 200",
             ],
-            ["Pot-limit (PLO8)", "No more than the size of the pot. Counted the same way as in regular Omaha.", "With 1 000 in the pot, a bet of up to 1 000"],
+            ["Pot-limit (PLO8)", "No more than the size of the pot. Counted the same way as in regular Omaha.", "With 1,000 in the pot, a bet of up to 1,000"],
             [
               "Blinds",
               "In limit the small blind is half the small bet and the big blind is one full small bet.",
@@ -126,7 +126,7 @@ const page = {
         {
           t: "list",
           items: [
-            "all five cards are **different ranks**: a low hand cannot contain a pair;",
+            "all five cards are **different ranks**: a low hand can't contain a pair;",
             "the highest card is **an eight or lower**;",
             "the ace counts as one, and straights and flushes are ignored.",
           ],
@@ -157,7 +157,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Low hands are compared **starting from the highest card**. The one whose highest card is lower wins. If the highest cards are equal, you compare the next ones, and so on to the end. A hand is named by its top card: «seven low» is a low hand with a seven on top.",
+          text: "Low hands are compared **starting from the highest card**. The one whose highest card is lower wins. If the highest cards are equal, you compare the next ones, and so on to the end. A hand is named by its top card: \"seven low\" is a low hand with a seven on top.",
         },
         {
           t: "versus",
@@ -235,10 +235,10 @@ const page = {
           t: "table",
           head: ["Rank", "Low hand", "What to know"],
           rows: [
-            ["1", "**5-4-3-2-A**", "The «wheel», the best possible low. For the high hand it is also a straight."],
-            ["2", "6-4-3-2-A", "The best «six low»"],
+            ["1", "**5-4-3-2-A**", "The \"wheel\", the best possible low. For the high hand it is also a straight."],
+            ["2", "6-4-3-2-A", "The best \"six low\""],
             ["3", "6-5-3-2-A", "A five instead of a four is already a step worse"],
-            ["7", "7-4-3-2-A", "The best «seven low»"],
+            ["7", "7-4-3-2-A", "The best \"seven low\""],
             ["56", "8-7-6-5-4", "The weakest hand that still makes the qualifier"],
             ["—", "9-4-3-2-A", "Not a low: the nine is above the qualifier"],
           ],
@@ -288,23 +288,23 @@ const page = {
               ],
             },
           ],
-          caption: "The 1 200 pot is split in half: 600 each to Anna and Boris.",
+          caption: "The 1,200 pot is split in half: 600 each to Anna and Boris.",
         },
         { t: "p", text: "**Anna, high** {Kc} {Kh} {Kd} {Qs} {7h} — three kings" },
         { t: "p", text: "**Boris, low** {7h} {5c} {3s} {2d} {Ah} — 7-5-3-2-A" },
         {
           t: "p",
-          text: "Anna does not have two cards of eight or lower, so she has no low. Boris could have used A-4 from his hand (7-5-4-2-A) or 3-4 (7-5-4-3-2), but the best is **A-3**: 7-5-3-2-A. He has no high hand better than three kings.",
+          text: "Anna doesn't have two cards of eight or lower, so she has no low. Boris could have used A-4 from his hand (7-5-4-2-A) or 3-4 (7-5-4-3-2), but the best is **A-3**: 7-5-3-2-A. He has no high hand better than three kings.",
         },
         { t: "h3", text: "When there is no low" },
         {
           t: "p",
-          text: "When the board has fewer than three different cards of eight or lower, for example 9♠ 10♥ J♣ 3♦ K♦, nobody can make a low. The pot is not split: the best high hand takes all of it.",
+          text: "When the board has fewer than three different cards of eight or lower, for example 9♠ 10♥ J♣ 3♦ K♦, nobody can make a low. The pot isn't split: the best high hand takes all of it.",
         },
         { t: "h3", text: "The odd chip" },
         {
           t: "p",
-          text: "If the pot does not split evenly, the extra chip goes to **the high hand**. With a pot of 1 005 and a smallest chip of 5, the high half gets 505 and the low half 500.",
+          text: "If the pot doesn't split evenly, the extra chip goes to **the high hand**. With a pot of 1,005 and a smallest chip of 5, the high half gets 505 and the low half 500.",
         },
       ],
     },
@@ -314,14 +314,14 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Low hands often coincide: strong hi-lo hands are built around an ace with a deuce or a trey. Then the low half is split between the equal hands, and each gets **a quarter of the pot**. Players call this getting «quartered».",
+          text: "Low hands often coincide: strong hi-lo hands are built around an ace with a deuce or a trey. Then the low half is split between the equal hands, and each gets **a quarter of the pot**. Players call this getting \"quartered\".",
         },
         { t: "p", text: "**Board** {2c} {3d} {8s} {Jh} {Kc}" },
         { t: "p", text: "**Anna** {As} {4h} {Kd} {Ks} — high: three kings · low: 8-4-3-2-A" },
         { t: "p", text: "**Boris** {Ad} {4c} {6h} {9s} — high: ace · low: 8-4-3-2-A" },
         {
           t: "table",
-          caption: "A 1 200 pot: who put in how much and got how much",
+          caption: "A 1,200 pot: who put in how much and got how much",
           head: ["Player", "Put in", "High half", "Low half", "Result"],
           rows: [
             ["Anna", "600", "600", "300", "900 · **+300**"],
@@ -401,7 +401,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Counterfeiting.",
-          text: "You hold A♠ 2♥ 9♣ K♦ and the flop is 3♣ 6♦ 7♠, so you have the best low right now, 7-6-3-2-A. The turn brings the 2♦: a deuce on the board «counterfeits» yours. An opponent with A-4 now has 6-4-3-2-A, and you have nothing to improve with. With a third small card in your hand, say a 4, you would have made the same 6-4-3-2-A. That is why A-2-3 and A-2-4 are stronger than a bare A-2.",
+          text: "You hold A♠ 2♥ 9♣ K♦ and the flop is 3♣ 6♦ 7♠, so you have the best low right now, 7-6-3-2-A. The turn brings the 2♦: a deuce on the board \"counterfeits\" yours. An opponent with A-4 now has 6-4-3-2-A, and you have nothing to improve with. With a third small card in your hand, say a 4, you would have made the same 6-4-3-2-A. That is why A-2-3 and A-2-4 are stronger than a bare A-2.",
         },
         {
           t: "callout",
@@ -417,11 +417,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**WSOP.** Every summer the schedule includes Omaha hi-lo events in both limit and pot-limit, including two $10 000 championships: the limit one and the pot-limit one (PLO8).",
+          text: "**WSOP.** Every summer the schedule includes Omaha hi-lo events in both limit and pot-limit, including two $10,000 championships: the limit one and the pot-limit one (PLO8).",
         },
         {
           t: "p",
-          text: "**Mixed games.** **HORSE** is a mixed game of five poker variants in turn: hold'em, Omaha hi-lo, razz, stud and stud hi-lo; the «O» in it is limit Omaha hi-lo. It is also part of **8-Game**, a rotation of eight games, and of other mixes where the game changes every few hands.",
+          text: "**Mixed games.** **HORSE** is a mixed game of five poker variants in turn: hold'em, Omaha hi-lo, razz, stud and stud hi-lo; the \"O\" in it is limit Omaha hi-lo. It is also part of **8-Game**, a rotation of eight games, and of other mixes where the game changes every few hands.",
         },
         {
           t: "p",
@@ -454,7 +454,7 @@ const page = {
     },
     {
       q: "What if nobody has a low?",
-      a: "The pot is not split: the best high hand takes all of it. This happens when the board has fewer than three different cards of eight or lower, or nobody holds two suitable cards.",
+      a: "The pot isn't split: the best high hand takes all of it. This happens when the board has fewer than three different cards of eight or lower, or nobody holds two suitable cards.",
     },
     {
       q: "Is the ace high or low?",
@@ -466,7 +466,7 @@ const page = {
     },
     {
       q: "Who gets the odd chip?",
-      a: "If the pot does not divide into two equal halves, the odd chip goes to the high hand.",
+      a: "If the pot doesn't divide into two equal halves, the odd chip goes to the high hand.",
     },
     {
       q: "How is Omaha hi-lo different from stud hi-lo?",

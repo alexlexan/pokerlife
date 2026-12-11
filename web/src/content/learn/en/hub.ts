@@ -5,7 +5,7 @@ const hub = {
   title: "How to play poker",
   lead: "Rules, hand rankings and your first decisions at the table, in plain language and with example hands. No poker-room sign-ups and no bonuses: just make sense of what happens on streams and at tournaments.",
   cta: [
-    { label: "Start with Hold'em", href: "/learn/texas-holdem" },
+    { label: "Start with hold'em", href: "/learn/texas-holdem" },
     { label: "Hand rankings", href: "/learn/hand-rankings" },
   ],
   stats: [
@@ -33,7 +33,7 @@ const hub = {
         href: "/learn/hand-rankings",
       },
       {
-        title: "Walk through a Hold'em hand",
+        title: "Walk through a hold'em hand",
         text: "Blinds, four betting rounds and the showdown — on one table, step by step.",
         href: "/learn/texas-holdem",
       },
@@ -82,7 +82,7 @@ const hub = {
       },
       {
         title: "Betting rounds",
-        text: "Players act in turn, clockwise. A round ends when everyone still in has put in the same amount or everyone but one has folded. The number of rounds depends on the game: four in Hold'em and Omaha, five in Seven Card Stud, two to four in draw games, between the draws.",
+        text: "Players act in turn, clockwise. A round ends when everyone still in has put in the same amount or everyone but one has folded. The number of rounds depends on the game: four in hold'em and Omaha, five in Seven Card Stud, two to four in draw games, between the draws.",
       },
       {
         title: "Betting limits",
@@ -99,7 +99,7 @@ const hub = {
       },
       {
         title: "Showdown",
-        text: "If more than one player is left after the last round, the cards are turned over. The last player to bet or raise shows first; if everyone checked, the first player to the left of the button does (in games with a button; in Stud the upcards set the order). The others can show or quietly muck. Cards speak: the dealer reads the hand, even if you called it wrong.",
+        text: "If more than one player is left after the last round, the cards are turned over. The last player to bet or raise shows first; if everyone checked, the first player to the left of the button does (in games with a button; in stud the upcards set the order). The others can show or quietly muck. Cards speak: the dealer reads the hand, even if you called it wrong.",
       },
       {
         title: "Cash games and tournaments",
@@ -107,7 +107,7 @@ const hub = {
       },
       {
         title: "Table etiquette",
-        text: "Act in turn — acting out of turn may be binding. Announce your bet out loud or move your chips in one motion. Don't show your cards to just one opponent, and don't discuss a hand you are not in: that gives information to the players.",
+        text: "Act in turn — acting out of turn may be binding. Announce your bet out loud or move your chips in one motion. Don't show your cards to just one opponent, and don't discuss a hand you aren't in: that gives information to the players.",
       },
     ],
   },
@@ -154,7 +154,7 @@ const hub = {
   },
   seo: {
     title: "How to play poker: game rules, hand rankings, glossary",
-    description: "Rules of Hold'em, Omaha, Stud and other games, hand rankings, a quiz and a poker glossary.",
+    description: "Rules of hold'em, Omaha, stud and other games, hand rankings, a quiz and a poker glossary.",
   },
 } satisfies LearnHub;
 

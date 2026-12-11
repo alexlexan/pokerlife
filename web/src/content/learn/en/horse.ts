@@ -8,7 +8,7 @@ const page = {
   level: "advanced",
   minutes: 12,
   updated: "2026-12-11",
-  lead: "HORSE is not a single game but a mix of five fixed-limit forms of poker. The players stay at one table while the game changes in rotation: hold'em, Omaha hi-lo, razz, stud and stud hi-lo. The winner is not a narrow specialist but whoever plays everything with confidence.",
+  lead: "HORSE isn't a single game but a mix of five fixed-limit forms of poker. The players stay at one table while the game changes in rotation: hold'em, Omaha hi-lo, razz, stud and stud hi-lo. The winner isn't a narrow specialist but whoever plays everything with confidence.",
   sections: [
     {
       id: "quick",
@@ -35,11 +35,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The name is the first letters of five games. **H** is hold'em, **O** is Omaha hi-lo, **R** is razz, **S** is seven-card stud and **E** is stud hi-lo, from «Eight or better» (meaning the low hand must be no higher than an eight). The games run in exactly that order, and after the last one the first begins again.",
+          text: "The name is the first letters of five games. **H** is hold'em, **O** is Omaha hi-lo, **R** is razz, **S** is Seven Card Stud and **E** is stud hi-lo, from \"Eight or better\" (meaning the low hand must be no higher than an eight). The games run in exactly that order, and after the last one the first begins again.",
         },
         {
           t: "p",
-          text: "Two of the games are «flop» games: the players hold hidden cards and the community cards lie on the table. Three are stud games: everyone has their own cards, some face up, and there are no community cards. Two of the games split the pot between the high hand and the low hand, and in razz only the lowest hand wins.",
+          text: "Two of the games are \"flop\" games: the players hold hidden cards and the community cards lie on the table. Three are stud games: everyone has their own cards, some face up, and there are no community cards. Two of the games split the pot between the high hand and the low hand, and in razz only the lowest hand wins.",
         },
       ],
     },
@@ -49,7 +49,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "In a single game a strong player eventually finds a narrow niche. A mix tests everything at once: reading opponents, counting outs, discipline and the ability to adapt quickly. That is why high-stakes pros have long loved mixed games: the famous «Big Game» in Las Vegas ran mixes.",
+          text: "In a single game a strong player eventually finds a narrow niche. A mix tests everything at once: reading opponents, counting outs, discipline and the ability to adapt quickly. That is why high-stakes pros have long loved mixed games: the famous \"Big Game\" in Las Vegas ran mixes.",
         },
         {
           t: "p",
@@ -85,7 +85,7 @@ const page = {
             },
             {
               value: "S",
-              title: "Seven-card stud · limit",
+              title: "Seven Card Stud · limit",
               cards: ["Kc", "Kd", "7s"],
               text: "Seven cards each, four of them face up. There are no community cards and no blinds. [Rules →](/learn/seven-card-stud)",
             },
@@ -100,7 +100,7 @@ const page = {
         {
           t: "callout",
           tone: "tip",
-          title: "«Eight or better».",
+          title: "\"Eight or better\".",
           text: "In Omaha hi-lo and stud hi-lo a hand qualifies for low only if it has five cards of different ranks from ace to eight. Straights and flushes don't hurt it. If nobody has such a hand, the high hand takes the whole pot.",
         },
         { t: "h3", text: "The best hand in each game" },
@@ -208,7 +208,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "The sign on the table.",
-          text: "In live games the dealer puts a sign with the name of the current game on the table. Glance at it before every hand: betting «out of habit» from the previous game is a common beginner mistake.",
+          text: "In live games the dealer puts a sign with the name of the current game on the table. Glance at it before every hand: betting \"out of habit\" from the previous game is a common beginner mistake.",
         },
       ],
     },
@@ -242,7 +242,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Similar mixes exist too. **HOSE** is HORSE without razz. **8-game** adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha to the five games. In **dealer's choice** the players take turns choosing the game from a set list.",
+          text: "Similar mixes exist too. **HOSE** is HORSE without razz. **8-Game** adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha to the five games. In **dealer's choice** the players take turns choosing the game from a set list.",
         },
       ],
     },
@@ -311,8 +311,8 @@ const page = {
             },
             {
               value: "S",
-              title: "Seven-card stud · limit",
-              text: "Your main strength at the start is big pairs. Check whether your cards are «live»: if you have a pair of queens and one of the two remaining queens is already showing in an opponent's hand, your chance of making a third is cut in half.",
+              title: "Seven Card Stud · limit",
+              text: "Your main strength at the start is big pairs. Check whether your cards are \"live\": if you have a pair of queens and one of the two remaining queens is already showing in an opponent's hand, your chance of making a third is cut in half.",
             },
             {
               value: "E",
@@ -373,7 +373,7 @@ const page = {
   faq: [
     {
       q: "What do the letters H-O-R-S-E stand for?",
-      a: "Hold'em, Omaha hi-lo, razz, seven-card stud and stud hi-lo («Eight or better»). The order of the letters is also the order of the games at the table.",
+      a: "Hold'em, Omaha hi-lo, razz, Seven Card Stud and stud hi-lo (\"Eight or better\"). The order of the letters is also the order of the games at the table.",
     },
     {
       q: "Do I need to know all five games well?",
@@ -388,16 +388,16 @@ const page = {
       a: "In live cash games, usually after an orbit of the button; online, after a set number of hands; in tournaments, most often with every level. The rule for a given table is written in its description.",
     },
     {
-      q: "What does «eight or better» mean?",
-      a: "In the hi-lo games the low hand must be made of five different cards, eight or lower. For example, 8-6-4-2-A qualifies and 9-5-4-3-2 does not.",
+      q: "What does \"eight or better\" mean?",
+      a: "In the hi-lo games the low hand must be made of five different cards, eight or lower. For example, 8-6-4-2-A qualifies and 9-5-4-3-2 doesn't.",
     },
     {
-      q: "How is HORSE different from 8-game?",
-      a: "8-game adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha to the five HORSE games. So it also has no-limit games, where you can bet your whole stack.",
+      q: "How is HORSE different from 8-Game?",
+      a: "8-Game adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha to the five HORSE games. So it also has no-limit games, where you can bet your whole stack.",
     },
     {
       q: "Can one player win the whole pot in a hi-lo game?",
-      a: "Yes. If he has the best high hand and the best low hand — or nobody has a low. This is called a «scoop», and it is the reason to play hands that are strong both ways.",
+      a: "Yes. If he has the best high hand and the best low hand — or nobody has a low. This is called a \"scoop\", and it is the reason to play hands that are strong both ways.",
     },
   ],
   related: [],

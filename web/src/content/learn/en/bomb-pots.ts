@@ -7,7 +7,7 @@ const page = {
   h1: "Bomb Pot: a hand where everyone sees the flop",
   level: "beginner",
   minutes: 8,
-  prereq: "You need to know the Hold'em rules",
+  prereq: "You need to know the hold'em rules",
   lead: "A bomb pot is a special hand in a cash game. Every player at the table puts the same amount into the pot in advance, there is no betting before the flop, and everyone sees the flop. The pot is big from the first card and many players are involved — which is why bomb pots are added to a game for action: that is what players call the thrill of big pots.",
   sections: [
     {
@@ -31,11 +31,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "It is not a separate game but a format for a single hand. You can play a bomb pot in [hold'em](/learn/texas-holdem), but it is especially popular in [Pot-Limit Omaha](/learn/omaha) (PLO): everyone has four cards, strong hands come together more often, and pots grow even faster.",
+          text: "It isn't a separate game but a format for a single hand. You can play a bomb pot in [hold'em](/learn/texas-holdem), but it is especially popular in [Pot-Limit Omaha](/learn/omaha) (PLO): everyone has four cards, strong hands come together more often, and pots grow even faster.",
         },
         {
           t: "p",
-          text: "In an ordinary hand most players fold before the flop. In a bomb pot you cannot fold before the flop: there is no betting, so everyone who paid the ante sees the flop. The result is a multiway pot — five, six or even nine people fight for it at once.",
+          text: "In an ordinary hand most players fold before the flop. In a bomb pot you can't fold before the flop: there is no betting, so everyone who paid the ante sees the flop. The result is a multiway pot — five, six or even nine people fight for it at once.",
         },
         {
           t: "p",
@@ -276,7 +276,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "One winner for two boards.",
-          text: "There is another format: the pot is not split, and the best hand made from either of the two boards takes all of it. Which format is used at your table, settle before the deal.",
+          text: "There is another format: the pot isn't split, and the best hand made from either of the two boards takes all of it. Which format is used at your table, settle before the deal.",
         },
       ],
     },
@@ -294,7 +294,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Control the pot.** With a marginal hand — a medium one that may be ahead or behind your opponents — do not inflate the pot against four or five players. A check and a cheap showdown are often better than a bet.",
+          text: "**Control the pot.** With a marginal hand — a medium one that may be ahead or behind your opponents — don't inflate the pot against four or five players. A check and a cheap showdown are often better than a bet.",
         },
         {
           t: "p",

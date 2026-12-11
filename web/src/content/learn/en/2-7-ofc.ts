@@ -10,7 +10,7 @@ const page = {
   minutes: 12,
   prereq: "You need to know OFC and 2-7 lowball",
   updated: "2026-12-11",
-  lead: "2-7 OFC is «Pineapple» (Pineapple OFC is a variant of open-face Chinese poker where, after the first five cards, you take three each time and discard one) in which the middle row is played the other way round: the lowest hand wins there under 2-7 lowball rules. The top and bottom rows stay ordinary. Because of this everything changes: where to put the cards, what counts as a dead hand and how to reach Fantasyland.",
+  lead: "2-7 OFC is \"Pineapple\" (Pineapple OFC is a variant of open-face Chinese poker where, after the first five cards, you take three each time and discard one) in which the middle row is played the other way round: the lowest hand wins there under 2-7 lowball rules. The top and bottom rows stay ordinary. Because of this everything changes: where to put the cards, what counts as a dead hand and how to reach Fantasyland.",
   sections: [
     {
       id: "quick",
@@ -68,7 +68,7 @@ const page = {
             [
               "Top",
               "3",
-              "Ordinary, «for high»: high card, a pair or three of a kind. A three-card hand can't make a straight or a flush.",
+              "Ordinary, \"for high\": high card, a pair or three of a kind. A three-card hand can't make a straight or a flush.",
             ],
             [
               "Middle",
@@ -155,7 +155,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "A hand is valid (live) if two conditions are met: **the top row is not stronger than the bottom row** as ordinary poker hands, and **the middle row is a ten or lower**, that is, its highest card is no higher than a ten, and it has no pair, straight or flush. If at least one is broken, the hand is **dead** (a «foul») and automatically loses all three rows.",
+          text: "A hand is valid (live) if two conditions are met: **the top row isn't stronger than the bottom row** as ordinary poker hands, and **the middle row is a ten or lower**, that is, its highest card is no higher than a ten, and it has no pair, straight or flush. If at least one is broken, the hand is **dead** (a \"foul\") and automatically loses all three rows.",
         },
         {
           t: "h3",
@@ -255,7 +255,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The bottom and top rows pay as in regular Pineapple. The middle row got its own scale: the bonus starts from a nine, and the best hand 7-5-4-3-2 — «the number one» (called the wheel in English 2-7 OFC tables) — is worth 8 points.",
+          text: "The bottom and top rows pay as in regular Pineapple. The middle row got its own scale: the bonus starts from a nine, and the best hand 7-5-4-3-2 — \"the number one\" (called the wheel in English 2-7 OFC tables) — is worth 8 points.",
         },
         {
           t: "table",
@@ -321,7 +321,7 @@ const page = {
         },
         {
           t: "p",
-          text: "«Seven» in the table means any hand with a seven on top except 7-5-4-3-2: for example, 7-6-4-3-2. The result between two players is the points for the rows plus the difference of their royalties.",
+          text: "\"Seven\" in the table means any hand with a seven on top except 7-5-4-3-2: for example, 7-6-4-3-2. The result between two players is the points for the rows plus the difference of their royalties.",
         },
       ],
     },
@@ -508,11 +508,11 @@ const page = {
         },
         {
           t: "p",
-          text: "**The top is not dangerous for the middle.** In regular Pineapple a pair of kings on top demands an even stronger middle. Here it is enough for the bottom to be stronger than the top — so chasing kings and aces on top is easier: only the bottom row has to back them up.",
+          text: "**The top isn't dangerous for the middle.** In regular Pineapple a pair of kings on top demands an even stronger middle. Here it is enough for the bottom to be stronger than the top — so chasing kings and aces on top is easier: only the bottom row has to back them up.",
         },
         {
           t: "p",
-          text: "**«The number one» is not a goal from the first round.** 7-5-4-3-2 gives 8 points and Fantasyland, but you can't build it at the cost of a dead hand. If the middle is already a seven or an eight, take a safe bonus.",
+          text: "**\"The number one\" isn't a goal from the first round.** 7-5-4-3-2 gives 8 points and Fantasyland, but you can't build it at the cost of a dead hand. If the middle is already a seven or an eight, take a safe bonus.",
         },
         {
           t: "callout",
@@ -549,8 +549,8 @@ const page = {
       a: "Yes, if the hand is live. A flush at the bottom brings 4 points even if the opponent has a full house there.",
     },
     {
-      q: "Why «Deuce Pineapple»?",
-      a: "Deuce is the two, from the «deuce-to-seven» lowball in the middle. Pineapple is the OFC variant where you take three cards and discard one.",
+      q: "Why \"Deuce Pineapple\"?",
+      a: "Deuce is the two, from the \"deuce-to-seven\" lowball in the middle. Pineapple is the OFC variant where you take three cards and discard one.",
     },
   ],
   related: [],
