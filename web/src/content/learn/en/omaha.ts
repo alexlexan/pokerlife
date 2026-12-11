@@ -21,7 +21,7 @@ const page = {
           items: [
             { value: "4", title: "Four hole cards", text: "Everyone gets four cards face down instead of two." },
             { value: "5", title: "Five on the board", text: "Flop, turn and river, just like hold'em." },
-            { value: "2+3", title: "Exactly two and three", text: "Your hand is two cards from your hand and three from the board. No other way." },
+            { value: "2+3", title: "Exactly two and three", text: "Your hand is made of two hole cards and three board cards. No exceptions." },
             { value: "PL", title: "Pot-limit", text: "You can usually bet up to the size of the pot, not your whole stack at once." },
           ],
         },
@@ -33,15 +33,15 @@ const page = {
     },
     {
       id: "what",
-      title: "What is Omaha",
+      title: "What is Omaha?",
       blocks: [
         {
           t: "p",
-          text: "Omaha is a community-card poker game, like hold'em. Two to ten players sit at a table, most often six. It is usually played **pot-limit**, so the full name is Pot-Limit Omaha, or **PLO**. You will find plenty of it in online cash games (money games outside a tournament: chips are worth real money, and you can sit down and leave at any time), at the World Series of Poker (WSOP, the biggest series in the world, held every summer in Las Vegas), at the high roller series Triton with some of the highest buy-ins in poker, and in mixed games, where several poker variants are played in turn.",
+          text: "Omaha is a community-card poker game, like hold'em. Two to ten players sit at a table, most often six. It is usually played **pot-limit**, so the full name is Pot-Limit Omaha, or **PLO**. You'll find plenty of it in online cash games (non-tournament games where chips are real money and you can sit down and leave at any time), at the World Series of Poker (WSOP, the biggest series in the world, held every summer in Las Vegas), on the Triton high-roller series with some of the highest buy-ins in poker, and in mixed games, where several poker variants are played in turn.",
         },
         {
           t: "p",
-          text: "Four hole cards give you six possible pairs, so you effectively hold six \"hold'em hands\" at once. That is the defining feature of the game: your opponents hold strong hands far more often, and the bets for a pair or two pair that feel normal in hold'em get expensive here.",
+          text: "Four hole cards give you six possible two-card combinations, so you effectively hold six hold'em hands at once. That is the defining feature of the game: your opponents hold strong hands far more often, and betting big with a pair or two pair, which feels normal in hold'em, gets expensive here.",
         },
       ],
     },
@@ -85,7 +85,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Apart from the number of cards, everything repeats hold'em: the button, the small and big blinds to its left, four betting rounds. If you haven't read the hold'em rules yet, start there, where each round is walked through at the table.",
+          text: "Apart from the number of cards, everything works as in hold'em: the button, the small and big blinds to its left, four betting rounds. If you haven't read the hold'em rules yet, start there: it walks through every round on a table.",
         },
         { t: "h3", text: "Round 1. Preflop" },
         {
@@ -104,16 +104,16 @@ const page = {
             { pos: 5, name: "Player 5", stack: "9,900", bet: "100", marker: "BB", cards: ["xx", "xx", "xx", "xx"] },
           ],
           caption:
-            "A♠ K♠ Q♥ J♥ is a strong hand: two suits and all the cards connected. You act first and raise the size of the pot, to 350. Next up are the button, then the small and big blinds.",
+            "A♠ K♠ Q♥ J♥ is a strong hand: double-suited and fully connected. You act first and raise pot, to 350. Next up are the button, then the small and big blinds.",
         },
         { t: "h3", text: "Rounds 2–4. Flop, turn and river" },
         {
           t: "p",
-          text: "The dealer turns three community cards, then a fourth and a fifth, with a betting round after each. From the flop on, the first player still in the hand to the left of the button acts first. With this many cards, almost every flop gives someone a strong **draw**: an unfinished hand that needs one more card to make a straight or a flush.",
+          text: "The dealer turns over three community cards, then a fourth and a fifth, with a betting round after each. From the flop on, the first player still in the hand to the left of the button acts first. With this many cards, almost every flop gives someone a strong **draw**: an unfinished hand that needs one more card to make a straight or a flush.",
         },
         {
           t: "p",
-          text: "**A draw is often the favorite.** In hold'em a **set** (three of a kind made from a pocket pair and one matching board card) is almost always far ahead on the flop. In Omaha four hole cards can give your opponent several draws at once: a straight from several sides plus a flush. That kind of hand often wins against a set more often than it loses.",
+          text: "**A draw is often the favorite.** In hold'em a **set** (three of a kind made from a pocket pair and one matching board card) is almost always far ahead on the flop. In Omaha four hole cards can give your opponent several draws at once: a wraparound straight draw plus a flush draw. Against a set, a hand like that wins more often than it loses.",
         },
         { t: "p", text: "**You** {Js} {Jc} {9h} {9c}" },
         { t: "p", text: "**Opponent** {Kh} {Qh} {Ts} {8s}" },
@@ -122,7 +122,7 @@ const page = {
           t: "callout",
           tone: "warn",
           title: "The set is behind.",
-          text: "You have top set: three jacks (J♠ J♣ from your hand and J♥ from the board). Your opponent has nothing yet, but any king, queen, ten, eight or seven gives them a straight, and any heart gives them a flush. If all the chips go in on the flop, your opponent wins about 60% of the time and you win about 40%: the set is saved mostly by a full house or quads.",
+          text: "You have top set: three jacks (J♠ J♣ from your hand and J♥ from the board). Your opponent has nothing yet, but any king, queen, ten, eight or seven gives them a straight, and any heart gives them a flush. If all the chips go in on the flop, your opponent wins about 60% of the time and you win about 40%: the set mostly gets there by filling up to a full house or quads.",
         },
       ],
     },
@@ -147,7 +147,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "The dealer does the math.",
-          text: "Say \"pot\" and the dealer will tell you the maximum amount. Online there is a \"Pot\" button for exactly this.",
+          text: "Say \"pot\" and the dealer will tell you the maximum amount. Online there is a Pot button for exactly this.",
         },
       ],
     },
@@ -187,7 +187,7 @@ const page = {
             },
           ],
           caption:
-            "Anna holds the ace of hearts, but only one heart, so there is no flush. Boris uses Q♥ 8♥ from his hand and K♥ 9♥ 4♥ from the board and wins the 4 800 pot. He put in 2 400 of it himself, so his net win is +2 400 and his stack grows from 10 000 to 12 400.",
+            "Anna holds the ace of hearts, but only one heart, so there is no flush. Boris uses Q♥ 8♥ from his hand and K♥ 9♥ 4♥ from the board and wins the 4,800 pot. He put in 2,400 of it himself, so his net win is +2,400 and his stack grows from 10,000 to 12,400.",
         },
       ],
     },
@@ -219,7 +219,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "A good Omaha hand is **four cards that work together**: every pair of them can make something. Suited cards are valuable (best of all \"double-suited\": two cards of each of two suits), as are cards that connect and high pairs.",
+          text: "A good Omaha hand is **four cards that work together**: every pair of them can make something. Suited cards are valuable (best of all double-suited: two cards of each of two suits), as are cards that connect and high pairs.",
         },
         {
           t: "grid",
@@ -227,12 +227,12 @@ const page = {
             {
               title: "Best hand",
               cards: ["As", "Ah", "Ks", "Kh"],
-              text: "Two high pairs and two suits: it makes sets, ace-high flushes and straights.",
+              text: "Two high pairs, double-suited: it makes sets, ace-high flushes and straights.",
             },
             {
               title: "Rundown",
               cards: ["Jc", "Td", "9c", "8d"],
-              text: "Four cards in a row, for example J-10-9-8, better with two suits: lots of straights on any connected flop.",
+              text: "Four cards in a row, for example J-10-9-8, better double-suited: lots of straights on any connected flop.",
             },
             {
               title: "Fold",
@@ -243,13 +243,13 @@ const page = {
         },
         {
           t: "p",
-          text: "A common beginner mistake is to play **four aces** or **three cards of the same rank**: you can use only two cards from your hand, so the rest just get in the way. Another is a non-nut flush: if there are three cards of one suit on the board, someone often has a higher flush than yours.",
+          text: "A common beginner mistake is to play **four aces** or **three cards of the same rank**: you can use only two cards from your hand, so the rest just get in the way. Another is overvaluing a non-nut flush: if there are three cards of one suit on the board, someone often has a higher flush than yours.",
         },
       ],
     },
     {
       id: "hi-lo",
-      title: "Omaha hi-lo",
+      title: "Omaha Hi-Lo",
       blocks: [
         {
           t: "p",
@@ -257,7 +257,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The 2 + 3 rule applies to each half separately: for the high hand and for the low hand you can use different pairs of hole cards. If there aren't at least three different cards of eight or lower on the board, nobody has a low and the high hand takes the whole pot. Winning both halves, that is the whole pot (a scoop), is every hi-lo player's dream.",
+          text: "The 2 + 3 rule applies to each half separately: you can use different hole cards for the high hand and for the low hand. If there aren't at least three different cards of eight or lower on the board, nobody has a low and the high hand takes the whole pot. Winning both halves, the whole pot, is called a scoop, and it's what every hi-lo player is after.",
         },
         {
           t: "callout",
@@ -287,19 +287,19 @@ const page = {
         },
         {
           t: "p",
-          text: "**The nuts** is the best possible hand on a given board. Each opponent holds six pairs of cards, so when the nuts are possible on the board, someone holds them far more often than in hold'em. A non-nut flush or a low-end straight in a three- or four-way pot is often already beaten. Before putting a lot of chips in, ask yourself: what is the best hand right now, and does it beat mine?",
+          text: "**The nuts** is the best possible hand on a given board. Each opponent holds six two-card combinations, so whatever the nuts is on a given board, someone has it far more often than in hold'em. A non-nut flush or a low-end straight in a three- or four-way pot is often already beaten. Before putting a lot of chips in, ask yourself: what is the best hand right now, and does it beat mine?",
         },
         {
           t: "p",
-          text: "**Two pair is overrated.** In hold'em two pair on the flop is a strong hand; in Omaha it often isn't: your opponents hold six pairs of cards each, so a set, a straight or a flush against you comes up all the time, and two pair can only improve to a full house. This is one of the main mistakes of players coming from hold'em: be careful with two pair against big bets.",
+          text: "**Two pair is overrated.** In hold'em two pair on the flop is a strong hand; in Omaha it often isn't: your opponents hold six two-card combinations each, so a set, a straight or a flush against you comes up all the time, and two pair can only improve to a full house. This is one of the main mistakes of players coming from hold'em: be careful with two pair against big bets.",
         },
         {
           t: "p",
-          text: "**Semi-bluffing with a big draw.** A semi-bluff is a bet with a hand that is weak now but can become the best. As in the set example above, a big draw (a straight from several sides plus a flush) can be the favorite in Omaha even against a made hand. That is why experienced players bet and raise with such draws on the flop: your opponent may fold, and if they call you still have plenty of chances to make your hand.",
+          text: "**Semi-bluffing with a big draw.** A semi-bluff is a bet with a hand that is weak now but can become the best. As in the set example above, a big draw (a wraparound straight draw plus a flush draw) can be the favorite in Omaha even against a made hand. That is why experienced players bet and raise with such draws on the flop: your opponent may fold, and if they call you still have plenty of chances to make your hand.",
         },
         {
           t: "p",
-          text: "**A blocker** is a card in your hand that stops your opponent from making a certain hand. If there are three spades on the board and you hold the A♠, nobody has the ace-high flush: that card is no longer in the deck. A blocker helps you bluff (your opponent can't have the nut flush) and decide whether to pay (they have fewer of the strongest hands). But a blocker isn't a hand: a lone A♠ without a second spade gives you no flush.",
+          text: "**A blocker** is a card in your hand that stops your opponent from making a certain hand. If there are three spades on the board and you hold the A♠, nobody has the ace-high flush: that card is no longer in the deck. A blocker helps you bluff (your opponent can't have the nut flush) and decide whether to call (they have fewer of the strongest hands). But a blocker isn't a hand: a lone A♠ without a second spade gives you no flush.",
         },
         { t: "p", text: "**You** {6s} {5h} {Qd} {3c}" },
         { t: "p", text: "**Opponent** {Jh} {Ts} {Ad} {4d}" },
@@ -308,7 +308,7 @@ const page = {
           t: "callout",
           tone: "warn",
           title: "A straight loses to a straight.",
-          text: "You use 6♠ 5♥ from your hand and 9♣ 8♦ 7♥ from the board, a straight from five to nine. Your opponent uses J♥ 10♠ and the same 9-8-7, a straight from seven to jack. That is **the nuts**: there is no pair on the board and no three cards of one suit, so neither a full house nor a flush is possible here, and nothing beats a jack-high straight. If you face heavy betting on a board like this, the low end of a straight is often a fold.",
+          text: "You use 6♠ 5♥ from your hand and 9♣ 8♦ 7♥ from the board: a nine-high straight. Your opponent uses J♥ 10♠ and the same 9-8-7: a jack-high straight. That is **the nuts**: there is no pair on the board and no three cards of one suit, so neither a full house nor a flush is possible here, and nothing beats a jack-high straight. If you face heavy betting on a board like this, the low end of a straight is often a fold.",
         },
       ],
     },
@@ -333,7 +333,7 @@ const page = {
     },
     {
       q: "What is the best starting hand?",
-      a: "A♠ A♥ K♠ K♥: two top pairs and two suits. But even it wins only about 70% of the time against a random hand.",
+      a: "A♠ A♥ K♠ K♥: two top pairs, double-suited. But even this hand wins only about 70% of the time against a random hand.",
     },
     {
       q: "Are the hand rankings different in Omaha?",
@@ -345,12 +345,12 @@ const page = {
     },
     {
       q: "What are PLO4, PLO5 and PLO6?",
-      a: "Names based on the number of hole cards: four-card, five-card and six-card Omaha. With no number, four-card Omaha is meant.",
+      a: "Names based on the number of hole cards: four-card, five-card and six-card Omaha. Without a number, it means four-card Omaha.",
     },
   ],
   related: ["texas-holdem"],
   tile: {
-    text: "Four cards in your hand, and you play exactly two of them. More hands with strong holdings.",
+    text: "Four cards in your hand, and you play exactly two of them. Bigger hands, bigger pots.",
     tone: "blue",
     cards: ["Kd", "Qd", "Jc", "Ts"],
     abbr: "PLO",

@@ -10,7 +10,7 @@ const page = {
   minutes: 16,
   prereq: "Read the Omaha rules first — this game adds to them",
   updated: "2026-12-11",
-  lead: "The cards are the same as in Omaha, and the betting is more often fixed-limit. The main difference is who wins the pot: it is split in half between the best high hand and the best low hand (five different cards, eight or lower). So the same deal plays for two prizes at once, and the best players try to win both.",
+  lead: "The cards are the same as in Omaha, and the betting is more often fixed-limit. The main difference is who wins the pot: it is split in half between the best high hand and the best low hand (five different cards, eight or lower). So every hand is played for two prizes at once, and the best players try to win both.",
   sections: [
     {
       id: "quick",
@@ -29,7 +29,7 @@ const page = {
     },
     {
       id: "what",
-      title: "What is Omaha hi-lo",
+      title: "What is Omaha Hi-Lo?",
       blocks: [
         {
           t: "p",
@@ -77,7 +77,7 @@ const page = {
         { t: "h3", text: "Rounds 3–4. Turn and river" },
         {
           t: "p",
-          text: "The fourth and fifth community cards, with a betting round after each. In the limit version the bet doubles from the turn. After the river comes the showdown and the pot is split.",
+          text: "The fourth and fifth community cards, with a betting round after each. In the limit version the bet doubles on the turn. After the river comes the showdown and the pot is split.",
         },
       ],
     },
@@ -139,7 +139,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Both halves.",
-          text: "For the high hand you use A♠ K♠, for the low A♠ 2♣. On this board nobody can have a hand stronger than an ace-high flush (there is no pair on the board) or a better low than 6-4-3-2-A. You have **the nuts**, the best possible hand on this board, in both directions at once, so you will most likely take the whole pot. This is called a **scoop**. But if your opponent also holds A-2, you have to share the low half with them, and you get three quarters of the pot.",
+          text: "For the high hand you use A♠ K♠, for the low A♠ 2♣. On this board nobody can have a hand stronger than an ace-high flush (there is no pair on the board) or a better low than 6-4-3-2-A. You have **the nuts**, the best possible hand on this board, both ways, so you will most likely take the whole pot. This is called a **scoop**. But if your opponent also holds A-2, you have to share the low half with them, and you get three quarters of the pot.",
         },
         { t: "p", text: "**Hand** {Ah} {9d} {Qc} {Kd}" },
         { t: "p", text: "**Board** {3s} {5d} {7c} {Jh} {Ks}" },
@@ -157,7 +157,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Low hands are compared **starting from the highest card**. The one whose highest card is lower wins. If the highest cards are equal, you compare the next ones, and so on to the end. A hand is named by its top card: \"seven low\" is a low hand with a seven on top.",
+          text: "Low hands are compared **starting from the highest card**. The one whose highest card is lower wins. If the highest cards are equal, you compare the next ones, and so on to the end. A hand is named by its top card: a seven low is a low hand with a seven on top.",
         },
         {
           t: "versus",
@@ -235,7 +235,7 @@ const page = {
           t: "table",
           head: ["Rank", "Low hand", "What to know"],
           rows: [
-            ["1", "**5-4-3-2-A**", "The \"wheel\", the best possible low. For the high hand it is also a straight."],
+            ["1", "**5-4-3-2-A**", "The wheel, the best possible low. For the high hand it is also a straight."],
             ["2", "6-4-3-2-A", "The best \"six low\""],
             ["3", "6-5-3-2-A", "A five instead of a four is already a step worse"],
             ["7", "7-4-3-2-A", "The best \"seven low\""],
@@ -255,7 +255,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "After the river the players show their cards. The dealer finds the best high hand and the best low hand and splits the pot in half. If one player holds both halves, they take it all.",
+          text: "After the river the players show their cards. The dealer finds the best high hand and the best low hand and splits the pot in half. If one player wins both halves, they scoop the whole pot.",
         },
         {
           t: "pokerTable",
@@ -304,7 +304,7 @@ const page = {
         { t: "h3", text: "The odd chip" },
         {
           t: "p",
-          text: "If the pot doesn't split evenly, the extra chip goes to **the high hand**. With a pot of 1,005 and a smallest chip of 5, the high half gets 505 and the low half 500.",
+          text: "If the pot doesn't split evenly, the extra chip goes to **the high hand**. With a 1,005 pot and a smallest chip denomination of 5, the high half gets 505 and the low half 500.",
         },
       ],
     },
@@ -314,7 +314,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Low hands often coincide: strong hi-lo hands are built around an ace with a deuce or a trey. Then the low half is split between the equal hands, and each gets **a quarter of the pot**. Players call this getting \"quartered\".",
+          text: "Low hands often tie: strong hi-lo hands are built around an ace with a deuce or a trey. Then the low half is split between the equal hands, and each gets **a quarter of the pot**. This is called getting **quartered**.",
         },
         { t: "p", text: "**Board** {2c} {3d} {8s} {Jh} {Kc}" },
         { t: "p", text: "**Anna** {As} {4h} {Kd} {Ks} — high: three kings · low: 8-4-3-2-A" },
@@ -383,11 +383,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Play for the whole pot.** Half a pot often barely pays back what you put in, and when you are quartered you lose money. The best deals are the ones where you have a chance at both the high and the low.",
+          text: "**Play for the whole pot.** Half a pot often barely pays back what you put in, and when you are quartered you lose money. The best hands to play are the ones where you have a chance at both the high and the low.",
         },
         {
           t: "p",
-          text: "**Hold on to the nuts.** The second-best low is worth almost nothing here: with many players in the pot, someone will have better. Without an ace in your hand, your low is rarely the best.",
+          text: "**Play for the nuts.** The second-best low is worth almost nothing here: with many players in the pot, someone will have better. Without an ace in your hand, your low is rarely the best.",
         },
         {
           t: "p",
@@ -401,13 +401,13 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Counterfeiting.",
-          text: "You hold A♠ 2♥ 9♣ K♦ and the flop is 3♣ 6♦ 7♠, so you have the best low right now, 7-6-3-2-A. The turn brings the 2♦: a deuce on the board \"counterfeits\" yours. An opponent with A-4 now has 6-4-3-2-A, and you have nothing to improve with. With a third small card in your hand, say a 4, you would have made the same 6-4-3-2-A. That is why A-2-3 and A-2-4 are stronger than a bare A-2.",
+          text: "You hold A♠ 2♥ 9♣ K♦ and the flop is 3♣ 6♦ 7♠, so you have the best low right now, 7-6-3-2-A. The turn brings the 2♦: a deuce on the board counterfeits yours. An opponent with A-4 now has 6-4-3-2-A, and you have nothing to improve with. With a third small card in your hand, say a 4, you would have made the same 6-4-3-2-A. That is why A-2-3 and A-2-4 are stronger than a bare A-2.",
         },
         {
           t: "callout",
           tone: "tip",
           title: "How much to bet.",
-          text: "Estimate what share of the pot you will take. Heads up: you have the nuts both ways, and your opponent has the same nut low. You get the high half and a quarter of the pot, 75%. If each of you adds 100 to the pot, you get 150 back from the 200, a net +50: bet and raise. The opposite case: you have only the nut low and your opponent has the high. From the same 200 you get 100 back, which is zero, and if they also hold the same low, only a quarter, 50, which is −50. The nuts one way: bet less. The nuts both ways: bet more.",
+          text: "Estimate what share of the pot you will take. Heads up: you have the nuts both ways, and your opponent has the same nut low. You get the high half and a quarter of the pot, 75%. If each of you adds 100 to the pot, you get 150 back from the 200, a net +50: bet and raise. The opposite case: you have only the nut low and your opponent has the high. From the same 200 you get 100 back and break even, and if they also hold the same low, you get only a quarter (50), so you lose 50. The nuts one way: bet less. The nuts both ways: bet more.",
         },
       ],
     },
@@ -421,7 +421,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Mixed games.** **HORSE** is a mixed game of five poker variants in turn: hold'em, Omaha hi-lo, razz, stud and stud hi-lo; the \"O\" in it is limit Omaha hi-lo. It is also part of **8-Game**, a rotation of eight games, and of other mixes where the game changes every few hands.",
+          text: "**Mixed games.** **HORSE** is a mixed game of five poker variants in turn: hold'em, Omaha hi-lo, razz, stud and stud hi-lo; the O in it is limit Omaha hi-lo. It is also part of **8-Game**, a rotation of eight games, and of other mixes where the game changes every few hands.",
         },
         {
           t: "p",
@@ -429,7 +429,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Similar games: **stud hi-lo** has the same split pot and eight qualifier, but with seven personal cards and no community cards; **razz** is a low hand only, with no high half.",
+          text: "Similar games: **stud hi-lo** has the same split pot and eight qualifier, but each player gets seven cards of their own and there are no community cards; **razz** is played for low only, with no high half.",
         },
       ],
     },
@@ -449,7 +449,7 @@ const page = {
       a: "No. The cards speak for themselves: at showdown the dealer finds each player's best high and best low hand.",
     },
     {
-      q: "Can I use different two cards for the low hand?",
+      q: "Can I use two different cards for the low hand?",
       a: "Yes. The high and the low are built independently: each uses its own two hole cards and its own three board cards.",
     },
     {

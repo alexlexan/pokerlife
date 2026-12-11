@@ -32,11 +32,11 @@ const page = {
     },
     {
       id: "what",
-      title: "What is stud",
+      title: "What is Seven Card Stud?",
       blocks: [
         {
           t: "p",
-          text: "Stud has no button, no blinds and no board of community cards. Everyone makes a hand only from their own seven cards, the best five of them. The hand rankings are the usual ones, from the royal flush down to high card. Two to eight players can sit at the table: eight players take 56 cards while the deck has 52, so there is a special rule for that rare case, covered in the questions below.",
+          text: "Stud has no button, no blinds and no board of community cards. Everyone makes a hand only from their own seven cards, the best five of them. The hand rankings are the usual ones, from the royal flush down to high card. Two to eight players can sit at the table: eight players take 56 cards while the deck has 52, so there is a special rule for that rare case, covered in the FAQ below.",
         },
         {
           t: "p",
@@ -57,7 +57,7 @@ const page = {
         },
         {
           t: "p",
-          text: "This is what each player's hand looks like at the end of the deal: opponents see only the four middle cards.",
+          text: "This is what each player's hand looks like at the end of the hand: opponents see only the four middle cards.",
         },
       ],
     },
@@ -67,7 +67,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the deal every player posts an **ante**, a small forced contribution. After everyone has three cards, the player with **the lowest upcard** must make the first bet, the **bring-in**. It is smaller than a regular bet, but instead of it he may immediately bet the full small bet, which is called a **completion** (completing the bet to the full small bet).",
+          text: "Before the deal every player posts an **ante**, a small forced contribution. After everyone has three cards, the player with **the lowest upcard** must make the first bet, the **bring-in**. It is smaller than a regular bet; instead, the player may bet the full small bet, which is called a **completion**.",
         },
         {
           t: "p",
@@ -91,11 +91,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Everyone gets two cards face down and one face up, hence the name \"third street\": each player already holds three cards. The bring-in opens the betting, and then action moves clockwise: you can fold, call the bring-in, complete or raise.",
+          text: "Everyone gets two cards face down and one face up, hence the name third street: each player already holds three cards. The bring-in opens the betting, and then action moves clockwise: you can fold, call the bring-in, complete or raise.",
         },
         {
           t: "p",
-          text: "**Burning cards.** Before dealing third, fourth, fifth and sixth street, the dealer \"burns\" the top card of the deck, setting it aside face down without showing it, so nobody sees or remembers the next card. Before seventh street a card is burned only if the deck has enough cards for everyone.",
+          text: "**Burning cards.** Before dealing third, fourth, fifth and sixth street, the dealer burns the top card of the deck, setting it aside face down without showing it, so nobody can glimpse the next card. Before seventh street a card is burned only if the deck has enough cards for everyone.",
         },
         {
           t: "pokerTable",
@@ -120,7 +120,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Each remaining player gets one more face-upcard. From this round to the end of the hand, **the player with the strongest upcards acts first**: a pair beats a high card, two pair beats a pair. There is no bring-in any more, and the first player can check.",
+          text: "Each remaining player gets one more face-up card. From this round to the end of the hand, **the player with the strongest upcards acts first**: a pair beats a high card, two pair beats a pair. There is no bring-in anymore, and the first player can check.",
         },
         {
           t: "pokerTable",
@@ -145,7 +145,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "One more face-upcard on each street and a betting round after each. From fifth street the bets double: the **big bet** replaces the small one. The strongest upcards still act first, and the order can change from street to street.",
+          text: "One more face-up card on each street and a betting round after each. From fifth street on, the bets double: the **big bet** replaces the small one. The strongest upcards still act first, and the order can change from street to street.",
         },
       ],
     },
@@ -229,7 +229,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Pot odds on the late streets.** A bet in limit is fixed, while by fifth or sixth street the pot is made up of the antes, the bring-in and all the earlier rounds. So one big bet is usually only a small share of the pot, and a player with a **draw** (a hand one or two cards short of a straight or a flush) with live cards can often profitably pay to the end. A simple calculation: if the call is a tenth of the pot, you only need to win more often than about one time in eleven.",
+          text: "**Pot odds on the late streets.** A bet in limit is fixed, while by fifth or sixth street the pot is made up of the antes, the bring-in and all the earlier rounds. So one big bet is usually only a small share of the pot, and a player with a **draw** (a hand one or two cards short of a straight or a flush) with live cards can often profitably call down to the river. A simple calculation: if the call is a tenth of the pot, you only need to win more often than about one time in eleven.",
         },
       ],
     },
@@ -239,7 +239,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Folded upcards stay in the memory of attentive players. If you are drawing to a heart flush and five hearts are already showing or folded in your opponents' hands, your chances drop sharply. Such cards are called **dead**. Remembering them is the key skill in stud.",
+          text: "Attentive players remember folded upcards. If you are drawing to a heart flush and five hearts are already showing or folded in your opponents' hands, your chances drop sharply. Such cards are called **dead**. Remembering them is the key skill in stud.",
         },
         {
           t: "callout",
@@ -271,7 +271,7 @@ const page = {
           t: "table",
           head: ["Hand", "Example", "What to do"],
           rows: [
-            ["Rolled-up trips: three of a kind in your first three cards", "{7s} {7d} {7c}", "Always play. It comes about once in 425 deals"],
+            ["Rolled-up trips: three of a kind in your first three cards", "{7s} {7d} {7c}", "Always play. You'll get it about once in 425 hands"],
             [
               "A pair of tens or higher",
               "{Qs} {Qd} {Ac}",
@@ -280,10 +280,10 @@ const page = {
             [
               "A pair of twos to nines",
               "{5h} {5c} {As}",
-              "Play with a high card (ace, king) and if your cards are live. Without it, more often a fold",
+              "Play it with a high side card (ace or king) and live cards; otherwise it's usually a fold",
             ],
             ["Three to a flush", "{4d} {9d} {Jd}", "Play only if your opponents show no more than one or two cards of that suit"],
-            ["Three to a straight", "{8c} {9h} {Ts}", "Play if the cards you need (sixes, sevens, jacks, queens) are barely visible on the table"],
+            ["Three to a straight", "{8c} {9h} {Ts}", "Play if the cards you need (sixes, sevens, jacks, queens) are mostly still live (few of them are showing)"],
             ["Everything else", "—", "Fold. If the bring-in is yours, post it and give up when someone completes"],
           ],
         },
@@ -293,7 +293,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Complete, call or fold.** With a strong made hand, such as a big pair or trips, complete or raise: you cut down the number of opponents, and for those drawing to a flush or a straight the next card gets more expensive. With three to a flush or a straight you can simply call a cheap bet, since they like having many players in the pot. If someone completes with an upcard higher than your pair and you have no kicker, fold.",
+          text: "**Complete, call or fold.** With a strong made hand, such as a big pair or trips, complete or raise: you cut down the number of opponents, and for those drawing to a flush or a straight the next card gets more expensive. With three to a flush or a straight you can simply call a cheap bet, since these hands play well in multiway pots. If someone completes with an upcard higher than your pair and you have no kicker, fold.",
         },
         {
           t: "versus",
@@ -311,7 +311,7 @@ const page = {
             },
           ],
           board: [],
-          caption: "Boris holds the 2♥ and posts the bring-in. You have three hearts, but four more are showing in opponents' hands, so six of the 13 are left. Making a flush by seventh street comes in about 8% of cases, where with live suit cards it would be about 22%. The right play is to fold.",
+          caption: "Boris holds the 2♥ and posts the bring-in. You have three hearts, but four more are showing in opponents' hands, so six of the 13 are left. You'll make the flush by seventh street only about 8% of the time, versus about 22% if your suit were live. The right play is to fold.",
         },
       ],
     },
@@ -328,7 +328,7 @@ const page = {
     },
     {
       q: "What if the deck runs out of cards on seventh street?",
-      a: "It happens when all eight players make it to the end. Then the last card is dealt as one shared card, face up in the middle of the table, and it belongs to everyone.",
+      a: "It happens when all eight players make it to the end. Then the last card is dealt as a single community card, face up in the middle of the table, shared by all players.",
     },
     {
       q: "Who acts first if the showing hands are equal?",
@@ -339,7 +339,7 @@ const page = {
       a: "Yes, if you have the lowest upcard. You can't fold before this bet.",
     },
     {
-      q: "Can I use my hole cards in my hand?",
+      q: "Can my hand include my face-down cards?",
       a: "Of course. All seven cards are yours, and the best five can come from any of them, face up or face down.",
     },
     {

@@ -9,7 +9,7 @@ const page = {
   h1: "Poker hand rankings: from strongest to weakest",
   level: "beginner",
   minutes: 8,
-  lead: "A poker hand is five cards (four only in Badugi). Below are all ten hands in order of strength, each with an example and how often it comes in hold'em by the river. Learn the order, and half of the poker rules are already in your head.",
+  lead: "A poker hand is five cards (four only in Badugi). Below are all ten hands in order of strength, each with an example and how often it comes up in hold'em by the river. Learn the order and you've got half the rules down.",
   sections: [
     {
       id: "all",
@@ -21,7 +21,7 @@ const page = {
             {
               name: "Royal flush",
               cards: ["As", "Ks", "Qs", "Js", "Ts"],
-              text: "Ace, king, queen, jack and ten of one suit. The strongest hand in poker — nothing beats it.",
+              text: "Ace, king, queen, jack and ten of the same suit. The strongest hand in poker — nothing beats it.",
               odds: `≈ 0.003% ${ODDS}`,
             },
             {
@@ -51,7 +51,7 @@ const page = {
             {
               name: "Straight",
               cards: ["9c", "8h", "7s", "6d", "5c"],
-              text: "Five cards in a row of any suits. The ace can be high (10-J-Q-K-A) or low (A-2-3-4-5), but never in the middle.",
+              text: "Five cards in a row, mixed suits. The ace can be high (10-J-Q-K-A) or low (A-2-3-4-5), but never in the middle.",
               odds: `≈ 4.6% ${ODDS}`,
             },
             {
@@ -75,7 +75,7 @@ const page = {
             {
               name: "High card",
               cards: ["Ac", "Jd", "8h", "6s", "3c"],
-              text: "Nothing came together — the highest card is compared, then the next one, and so on down to the fifth.",
+              text: "No made hand: the highest card is compared, then the next one, and so on down to the fifth.",
               odds: `≈ 17% ${ODDS}`,
             },
           ],
@@ -96,7 +96,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Exactly five cards always count. The sixth and seventh cards in hold'em play no part in the comparison, even if they are higher.",
+          text: "Only five cards ever count. The sixth and seventh cards in hold'em play no part in the comparison, even if they are higher.",
         },
       ],
     },
@@ -106,7 +106,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The **kicker** is a card that isn't part of the hand itself but settles the tie when the hands are equal. You need it most often with equal pairs: both players have a pair of aces, and the one with the higher second card wins.",
+          text: "The **kicker** is a card that isn't part of the hand itself but breaks the tie between otherwise equal hands. You need it most often with equal pairs: both players have a pair of aces, and the one with the higher second card wins.",
         },
         {
           t: "versus",
@@ -144,7 +144,7 @@ const page = {
                 { c: "Qc", state: "dim" },
                 { c: "Jc", state: "dim" },
               ],
-              title: "10-to-ace straight on the board",
+              title: "Ace-high straight (Broadway) on the board",
               note: "Splits the pot",
             },
             {
@@ -185,7 +185,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Straight against straight.** The one with the higher top card wins: 6-7-8-9-10 beats 5-6-7-8-9. The A-2-3-4-5 wheel loses to any other straight.",
+          text: "**Straight against straight.** The one with the higher top card wins: a ten-high straight (6-7-8-9-10) beats a nine-high straight (5-6-7-8-9). The A-2-3-4-5 wheel loses to any other straight.",
         },
         {
           t: "p",
@@ -199,7 +199,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "How often each hand comes when you see all seven cards (as in hold'em by the river) and when you see only five (as in five-card poker). The ranking follows how rarely a hand comes from five cards. From seven cards the frequencies differ: high card (17%) comes less often than one pair or two pair, but it is still weaker than both.",
+          text: "How often each hand comes up when you see all seven cards (as in hold'em by the river) and when you see only five (as in five-card poker). The ranking is based on how rare each hand is in five cards. With seven cards the frequencies differ: high card (17%) comes up less often than one pair or two pair, but it is still weaker than both.",
         },
         {
           t: "table",
@@ -225,7 +225,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Omaha.** The hands are the same, but you must use exactly two cards from your hand and exactly three from the board. Four hearts in your hand and one on the board isn't a flush yet.",
+          text: "**Omaha.** The hands are the same, but you must use exactly two cards from your hand and exactly three from the board. Four hearts in your hand and one on the board isn't a flush.",
         },
         {
           t: "p",
@@ -233,7 +233,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Lowball: Razz, 2-7, Badugi.** Lowball games are those where the pot goes to the weakest (lowest) hand. In Razz the best hand is A-2-3-4-5, in 2-7 it is 2-3-4-5-7 not all of one suit; straights and flushes count against you in 2-7. In Badugi a hand is four cards: you need four different suits and four different ranks, and the best is A-2-3-4.",
+          text: "**Lowball: Razz, 2-7, Badugi.** In lowball games the pot goes to the weakest (lowest) hand. In Razz the best hand is A-2-3-4-5, in 2-7 it is 2-3-4-5-7 in mixed suits; straights and flushes count against you in 2-7. In Badugi a hand is four cards: you need four different suits and four different ranks, and the best is A-2-3-4.",
         },
       ],
     },
@@ -272,7 +272,7 @@ const page = {
   ],
   related: [],
   tile: {
-    text: "Ten hands from a royal flush down to high card. The rules make no sense without them.",
+    text: "Ten hands from a royal flush down to high card. Nothing else makes sense without them.",
     tone: "green",
     cards: ["As", "Ks", "Qs", "Js", "Ts"],
   },

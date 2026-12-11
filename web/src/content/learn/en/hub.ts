@@ -3,7 +3,7 @@ import type { LearnHub } from "../types";
 
 const hub = {
   title: "How to play poker",
-  lead: "Rules, hand rankings and your first decisions at the table, in plain language and with example hands. No poker-room sign-ups and no bonuses: just make sense of what happens on streams and at tournaments.",
+  lead: "Rules, hand rankings and your first decisions at the table, in plain language and with example hands. No poker-room sign-ups, no bonuses: just enough to follow what's happening on streams and at tournaments.",
   cta: [
     { label: "Start with hold'em", href: "/learn/texas-holdem" },
     { label: "Hand rankings", href: "/learn/hand-rankings" },
@@ -29,7 +29,7 @@ const hub = {
     items: [
       {
         title: "Learn the hand rankings",
-        text: "Ten hands from a royal flush down to high card. The rules make no sense without them.",
+        text: "Ten hands from a royal flush down to high card. Nothing else makes sense without them.",
         href: "/learn/hand-rankings",
       },
       {
@@ -47,7 +47,7 @@ const hub = {
   games: { title: "Game rules" },
   rules: {
     title: "Rules common to every game",
-    note: "Hold'em, Omaha, Stud and draw games work the same way — only the way the cards are dealt differs",
+    note: "Hold'em, Omaha, stud and draw games work the same way — only the way the cards are dealt differs",
     items: [
       {
         title: "The goal is to win the pot",
@@ -55,12 +55,12 @@ const hub = {
       },
       {
         title: "Hand rankings",
-        text: "Almost every game uses the same ranking, from a royal flush down to high card, and five cards count. The exceptions are **lowball** games (Razz, 2-7, Badugi), where the weakest hand wins (in Badugi suits matter too), and **Short Deck**, where a flush beats a full house.",
+        text: "Almost every game uses the same ranking, from a royal flush down to high card, and only five cards count. The exceptions are **lowball** games (Razz, 2-7, Badugi), where the weakest hand wins (in Badugi suits matter too), and **Short Deck**, where a flush beats a full house.",
         pills: [{ label: "10 hands", note: "→", href: "/learn/hand-rankings" }],
       },
       {
         title: "Forced bets",
-        text: "So that there is always something to fight for, some chips go in before the deal. The **blinds**, small and big, are posted by the two players to the left of the button. An **ante** is a small contribution from everyone. Tournaments most often use a **big blind ante**: the player in the big blind pays it for the whole table. Stud has a **bring-in** instead of blinds: the player with the lowest upcard pays it, and in Razz it is the other way round, the highest.",
+        text: "To make sure there's always something to play for, some chips go into the pot before the deal. The **blinds**, small and big, are posted by the two players to the left of the button. An **ante** is a small contribution from everyone. Tournaments most often use a **big blind ante**: the player in the big blind pays it for the whole table. Stud has a **bring-in** instead of blinds: the player with the lowest upcard pays it, and in Razz it is the other way round, the highest.",
         pills: [
           { label: "SB", note: "50" },
           { label: "BB", note: "100" },
@@ -70,7 +70,7 @@ const hub = {
       },
       {
         title: "Player actions",
-        text: "When the action gets to you, you choose what to do. If nobody has bet yet, you **check** (pass) or **bet**. If there is already a bet, you **call** (match it), **raise** (increase it) or **fold** (throw your cards away and leave the hand). Putting in all your chips is going **all-in**.",
+        text: "When the action gets to you, you choose what to do. If nobody has bet yet, you **check** (decline to bet) or **bet**. If there is already a bet, you **call** (match it), **raise** (increase it) or **fold** (throw your cards away and leave the hand). Putting in all your chips is going **all-in**.",
         pills: [
           { label: "Check" },
           { label: "Bet" },
@@ -95,7 +95,7 @@ const hub = {
       },
       {
         title: "Table stakes",
-        text: "Only the chips that were in front of you before the hand started play in it. You can't take money out of your pocket or rebuy in the middle of a hand. If you don't have enough to call, you go all-in with what you have, and your opponents' extra bets go into a **side pot** that you no longer play for.",
+        text: "Only the chips you had in front of you when the hand began are in play. You can't take money out of your pocket or rebuy in the middle of a hand. If you don't have enough to call, you go all-in with what you have, and your opponents' extra bets go into a **side pot** that you can't win.",
       },
       {
         title: "Showdown",
@@ -103,11 +103,11 @@ const hub = {
       },
       {
         title: "Cash games and tournaments",
-        text: "In a **cash game** chips are money, the blinds don't go up, and you can sit down or leave at any moment. In a **tournament** everyone pays the same buy-in and gets the same stack, the blinds go up by levels, and play goes on until one player has all the chips. Usually the top 10–15% get paid.",
+        text: "In a **cash game** chips are money, the blinds don't go up, and you can sit down or leave at any moment. In a **tournament** everyone pays the same buy-in and gets the same stack, the blinds go up in levels, and play goes on until one player has all the chips. Usually the top 10–15% get paid.",
       },
       {
         title: "Table etiquette",
-        text: "Act in turn — acting out of turn may be binding. Announce your bet out loud or move your chips in one motion. Don't show your cards to just one opponent, and don't discuss a hand you aren't in: that gives information to the players.",
+        text: "Act in turn — acting out of turn may be binding. Announce your bet out loud or move your chips in one motion. Don't show your cards to just one opponent, and don't discuss a hand you aren't in: it gives away information to the players still in the hand.",
       },
     ],
   },
@@ -115,7 +115,7 @@ const hub = {
     title: "Hand rankings",
     all: "All 10",
     rows: [
-      { name: "Royal flush", text: "Five of one suit from 10 to ace", cards: ["As", "Ks", "Qs", "Js", "Ts"] },
+      { name: "Royal flush", text: "The ace-high straight flush", cards: ["As", "Ks", "Qs", "Js", "Ts"] },
       { name: "Straight flush", text: "Five in a row of one suit", cards: ["9h", "8h", "7h", "6h", "5h"] },
       { name: "Four of a kind", text: "Four cards of one rank", cards: ["Qc", "Qh", "Qd", "Qs", "4d"] },
       { name: "Full house", text: "Three of a kind plus a pair", cards: ["Th", "Tc", "Td", "7s", "7h"] },
@@ -124,7 +124,7 @@ const hub = {
   glossary: {
     title: "Poker glossary",
     all: "All terms",
-    lead: "What the words from streams and our news mean.",
+    lead: "The words you hear on streams and read in our news, explained.",
     terms: [
       "Button",
       "Blinds",
@@ -143,7 +143,7 @@ const hub = {
     ],
     featured: {
       term: "Kicker",
-      text: "A card outside the hand that settles the tie when the hands are equal: {Ac} {Kh} beats {As} {Qd} on a board with an ace, unless the board plays.",
+      text: "A side card that breaks the tie between otherwise equal hands: {Ac} {Kh} beats {As} {Qd} on a board with an ace, unless the board plays.",
     },
   },
   quiz: {

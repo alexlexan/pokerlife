@@ -8,7 +8,7 @@ const page = {
   level: "beginner",
   minutes: 12,
   updated: "2026-12-11",
-  lead: "Hold'em is the game of the WSOP Main Event (the flagship tournament of the World Series of Poker in Las Vegas), of Triton (a high-roller tour with the biggest buy-ins) and of every home game. The rules fit into a single hand: two hole cards for each player, five face-upcards on the board and four betting rounds. Below it all comes in order, on one example table.",
+  lead: "Hold'em is the game you see in the WSOP Main Event (the flagship tournament of the World Series of Poker in Las Vegas), on Triton (a high-roller tour with the biggest buy-ins) and at every home game. The rules fit into a single hand: two hole cards for each player, five face-up cards on the board and four betting rounds. Below we go through it step by step on one example table.",
   sections: [
     {
       id: "quick",
@@ -18,7 +18,7 @@ const page = {
           t: "steps",
           items: [
             { title: "Two cards", text: "Everyone gets two cards face down — only you can see them." },
-            { title: "Five on the board", text: "The dealer turns the community cards: three, then one, then one more." },
+            { title: "Five on the board", text: "The dealer deals the community cards face up: three, then one, then one more." },
             { title: "Four betting rounds", text: "Before the flop, after the flop, after the turn and after the river." },
             { title: "Best five", text: "You make the strongest hand from any five of your seven cards." },
           ],
@@ -31,7 +31,7 @@ const page = {
     },
     {
       id: "what",
-      title: "What Hold'em is",
+      title: "What is Texas Hold'em?",
       blocks: [
         {
           t: "p",
@@ -39,7 +39,7 @@ const page = {
         },
         {
           t: "p",
-          text: "There are two ways to play for chips. In a **tournament** everyone pays the same entry fee and gets the same stack (the chips in front of a player), the blinds go up over time, and the prizes go to those who last the longest. In a **cash game** chips are money, the blinds stay the same and you can leave the table at any moment.",
+          text: "There are two ways to play for chips. In a **tournament** everyone pays the same entry fee and gets the same stack (the chips in front of a player), the blinds go up in levels, and the prizes go to those who last the longest. In a **cash game** chips are money, the blinds stay the same and you can leave the table at any moment.",
         },
       ],
     },
@@ -49,15 +49,15 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the hand, one player gets a white disc, **D — the button**. It marks the nominal dealer: cards are dealt starting with the player to the left of the button, and the order of action is counted from it too. After each hand the button moves one seat clockwise, so everyone gets their turn at the valuable right to act last.",
+          text: "Before the hand, one player gets a white disc, **D — the button**. It marks the nominal dealer: cards are dealt starting with the player to the left of the button, and the order of action is counted from it too. After each hand the button moves one seat clockwise, so everyone takes a turn in the best seat: acting last.",
         },
         {
           t: "p",
-          text: "The two players to the left of the button post forced bets before the cards are dealt: the **small blind (SB)**, usually half the minimum bet, and the **big blind (BB)**, the full one. Without blinds you could wait for aces and lose nothing; the blinds build a pot worth fighting for. Later in tournaments an **ante** is added, most often a big blind ante: the player in the big blind pays it for the whole table.",
+          text: "The two players to the left of the button post forced bets before the cards are dealt: the **small blind (SB)**, usually half the minimum bet, and the **big blind (BB)**, a full minimum bet. Without blinds you could wait for aces and lose nothing; the blinds build a pot worth fighting for. Later in a tournament an **ante** is added, most often a big blind ante: the player in the big blind pays it for the whole table.",
         },
         {
           t: "p",
-          text: "When only two players are left (heads-up), the button posts the small blind: it acts first preflop and last after the flop.",
+          text: "When only two players are left (heads-up), the button posts the small blind: that player acts first preflop and last after the flop.",
         },
         {
           t: "pokerTable",
@@ -90,7 +90,7 @@ const page = {
           items: [
             { title: "Fold", text: "Throw your cards away and leave the hand." },
             { title: "Call", text: "Match the current bet." },
-            { title: "Raise", text: "Increase it: at least by the size of the previous bet." },
+            { title: "Raise", text: "Increase the bet by at least the size of the previous bet or raise." },
             {
               title: "Check",
               text: "Pass the action when nobody has bet yet. Preflop only the big blind can, if nobody raised.",
@@ -127,7 +127,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The dealer turns three community cards — the **flop**. From now on the first player still in the hand to the left of the button acts first, and the button acts last. Acting last is the best spot: you see what every opponent has done.",
+          text: "The dealer turns over three community cards: the **flop**. From now on the first player still in the hand to the left of the button acts first, and the button acts last. Acting last is the best spot: you see what every opponent has done.",
         },
         {
           t: "pokerTable",
@@ -139,7 +139,7 @@ const page = {
             { pos: 5, name: "Player 5", stack: "9,600", bet: "100", marker: "BB", cards: ["xx", "xx"] },
           ],
           caption:
-            "You have a pair of kings with an ace kicker (the kicker is the highest card outside the hand; it decides between equal pairs) and four hearts to a flush. The big blind acts first and checks, you bet 100, he calls — the pot is 850.",
+            "You have a pair of kings with an ace kicker (the kicker is a side card that breaks ties between equal pairs) and four hearts to a flush. The big blind acts first and checks, you bet 100, and they call: the pot is 850.",
         },
       ],
     },
@@ -150,7 +150,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The fourth community card comes — the **turn**. Betting goes the same way as on the flop. In limit games the bets double on the turn and river; in No-Limit Hold'em you can still bet any amount.",
+          text: "The fourth community card is dealt: the **turn**. Betting works the same way as on the flop. In limit games the bets double on the turn and river; in No-Limit Hold'em you can still bet any amount.",
         },
       ],
     },
@@ -187,7 +187,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Everyone makes the best five cards out of seven: their two and the five on the board. You can use both hole cards, one or none — then you \"play the board\": your hand is the five community cards. If the hands are equal, the pot is split evenly.",
+          text: "Everyone makes the best five-card hand out of seven cards: their two and the five on the board. You can use both hole cards, one or none — then you \"play the board\": your hand is the five community cards. If the hands are equal, the pot is split evenly.",
         },
         {
           t: "pokerTable",
@@ -239,7 +239,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The minimum raise in No-Limit is the size of the previous bet or raise. If someone bets 100, you can raise to 200 at least; if someone raised from 100 to 300, the next raise is to 500 at least.",
+          text: "The minimum raise in No-Limit is the size of the previous bet or raise. If someone bets 100, you can raise to at least 200; if someone raised from 100 to 300, the next raise must be to at least 500.",
         },
       ],
     },
@@ -255,7 +255,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Example.",
-          text: "Anna has 1,000, Boris and you have 5,000 each. All three go all-in. The main pot is 3,000 and all three play for it. The side pot is 8,000, only for you and Boris. If Anna has the best hand, she takes 3,000, and the side pot goes to the better hand of yours and Boris's.",
+          text: "Anna has 1,000, Boris and you have 5,000 each. All three go all-in. The main pot is 3,000 and all three play for it. The side pot is 8,000, only for you and Boris. If Anna has the best hand, she takes 3,000, and the side pot goes to whichever of you and Boris has the better hand.",
         },
       ],
     },
@@ -266,13 +266,13 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before calling, compare two things: how much you have to put in and how big the pot you win will be. These are your **pot odds**. A call pays off in the long run (that is, on average, if you repeat it many times) when your chance of winning the hand (your **equity**) is at least your call's share of the final pot. If it is lower, folding is better, even when your hand has \"almost\" come in.",
+          text: "Before calling, compare two things: how much you have to put in and how big the pot will be if you win. These are your **pot odds**. A call pays off in the long run (that is, on average, if you repeat it many times) when your chance of winning the hand (your **equity**) is at least your call's share of the final pot. If it is lower, folding is better, even when you're \"almost there\".",
         },
         {
           t: "callout",
           tone: "tip",
           title: "Example.",
-          text: "The pot is 300 and your opponent bets 100 — now it is 400. You need to call 100, and the final pot will be 500: the call pays off if you win at least 100 / 500 = 20% of the time. With a flush draw (four cards of one suit, one short of a flush) on the turn, your chance to hit the flush on the river is about 19%: the call is right on the edge. On the flop, if both remaining cards are sure to be dealt (say, your opponent is already all-in), the chance is about 35% — the call is profitable.",
+          text: "The pot is 300 and your opponent bets 100 — now it is 400. You need to call 100, and the final pot will be 500: the call pays off if you win at least 100 / 500 = 20% of the time. With a flush draw (four cards of one suit, one short of a flush) on the turn, your chance to hit the flush on the river is about 19%: the call is right on the edge. On the flop, if you're guaranteed to see both the turn and the river (say, your opponent is already all-in), the chance is about 35% — the call is profitable.",
         },
       ],
     },
@@ -290,15 +290,15 @@ const page = {
           items: [
             {
               title: "Early",
-              text: "UTG (under the gun) and UTG+1, right to the left of the blinds. They act first preflop: you need strong hands here.",
+              text: "UTG (under the gun) and UTG+1, directly to the left of the blinds. They act first preflop: you need strong hands here.",
             },
             {
               title: "Middle",
-              text: "MP (middle position) and HJ (the hijack, two seats to the right of the button) — you can add medium pairs and suited Broadway cards (two cards from ten to ace).",
+              text: "MP (middle position) and HJ (the hijack, two seats to the right of the button) — you can add medium pairs and suited Broadway cards (two cards ten or higher).",
             },
             {
               title: "Late",
-              text: "CO (the cutoff, the seat right of the button) and the button (BTN). After the flop the button always acts last, the cutoff does if the button has folded.",
+              text: "CO (the cutoff, the seat directly to the right of the button) and the button (BTN). After the flop the button always acts last, the cutoff does if the button has folded.",
             },
           ],
         },
@@ -345,7 +345,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Cards speak at showdown.** Even if you call your hand wrong, the dealer reads the cards you turned over. But a mucked hand can't be brought back.",
+          text: "**Cards speak at showdown.** Even if you misdeclare your hand, the dealer reads the cards you turned over. But a mucked hand can't be brought back.",
         },
       ],
     },
@@ -366,11 +366,11 @@ const page = {
             { name: "Four of a kind", text: "Four cards of one rank", cards: ["Qc", "Qh", "Qd", "Qs", "4d"] },
             { name: "Full house", text: "Three of a kind plus a pair", cards: ["Th", "Tc", "Td", "7s", "7h"] },
             { name: "Flush", text: "Five cards of one suit, not in a row", cards: ["Ad", "Jd", "8d", "6d", "2d"] },
-            { name: "Straight", text: "Five in a row of any suits", cards: ["9c", "8h", "7s", "6d", "5c"] },
+            { name: "Straight", text: "Five in a row, mixed suits", cards: ["9c", "8h", "7s", "6d", "5c"] },
             { name: "Three of a kind", text: "Three cards of one rank", cards: ["8s", "8h", "8c", "Kd", "3s"] },
             { name: "Two pair", text: "Two different pairs", cards: ["Jh", "Jc", "5s", "5d", "Ac"] },
             { name: "One pair", text: "Two cards of one rank", cards: ["Ah", "As", "Qc", "9d", "4h"] },
-            { name: "High card", text: "Nothing came together", cards: ["Ac", "Jd", "8h", "6s", "3c"] },
+            { name: "High card", text: "No made hand", cards: ["Ac", "Jd", "8h", "6s", "3c"] },
           ],
         },
         { t: "p", text: "[More on hand rankings: kickers, split pots, tricky cases →](/learn/hand-rankings)" },
@@ -401,7 +401,7 @@ const page = {
     },
     {
       q: "What does \"burning a card\" mean?",
-      a: "Before the flop, the turn and the river, the dealer takes the top card of the deck away face down. That way nobody can spot the next card by a marked back.",
+      a: "Before the flop, the turn and the river, the dealer sets the top card aside face down. That way nobody can glimpse the next card through a marked back.",
     },
     {
       q: "Who wins if the hands are the same?",
@@ -409,11 +409,11 @@ const page = {
     },
     {
       q: "Can I check and then raise?",
-      a: "Yes, that is a check-raise — a fully legal and popular move. It is banned only in some home games by agreement.",
+      a: "Yes, that is a check-raise — a perfectly legal and common move. It is banned only in some home games by agreement.",
     },
     {
       q: "How often do you get pocket aces?",
-      a: "Once every 221 hands. Any pocket pair comes roughly once every 17 hands.",
+      a: "Once every 221 hands. You'll be dealt a pocket pair roughly once every 17 hands.",
     },
   ],
   related: [],
