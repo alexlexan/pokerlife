@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { authApiFetch } from "@/lib/api";
 import { addPendingSubscription, bumpFollowers, followersKey, removeSubscription } from "@/lib/engagement";
+import type { PostsFilters } from "@/lib/queries";
 import type { Subscription } from "@/types/api";
 
 export function useSubscriptions() {
@@ -30,6 +31,12 @@ export function useToggleSubscription() {
   const settle = (playerId: string | null | undefined) => {
     void queryClient.invalidateQueries({ queryKey: ["subscriptions"] });
     if (playerId) void queryClient.invalidateQueries({ queryKey: followersKey(playerId) });
+    // The "following" feed is built from the subscriptions on the server: drop its cached pages, or the tab keeps
+    // showing the old list until staleTime runs out.
+    void queryClient.invalidateQueries({
+      queryKey: ["posts"],
+      predicate: (q) => (q.queryKey[1] as PostsFilters | undefined)?.favorites === true,
+    });
   };
 
   const subscribe = useMutation({
