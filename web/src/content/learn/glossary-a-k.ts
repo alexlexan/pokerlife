@@ -26,6 +26,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A one-time chip purchase at the end of the rebuy period. Any player still in the tournament can take it, whatever the size of their stack.",
     },
     see: ["rebuy", "freezeout"],
+    rules: ["learn"],
   },
   {
     slug: "aggressive-passive",
@@ -37,6 +38,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Two playing styles. An aggressive player bets and raises more often; a passive one checks and calls more. Aggression pays better: a bet can win the pot without the best hand, a call never can.",
     },
     see: ["tight", "loose", "calling-station"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "air",
@@ -48,6 +50,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: 'A hand with no value at all: no pair, no draw. "He bet with air" means he was bluffing with nothing.',
     },
     see: ["bluff", "showdown-value"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "all-in",
@@ -59,6 +62,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Putting all your chips in. A player who is all-in stays in the hand until showdown but can only win the part of the pot they matched.",
     },
     see: ["shove", "side-pot"],
+    rules: ["learn", "texas-holdem"],
   },
   {
     slug: "angle-shooting",
@@ -81,7 +85,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A small forced bet every player puts in before the deal. In tournaments the big blind usually posts it for the whole table: the big blind ante.",
     },
     see: ["blinds"],
-    rules: ["learn"],
+    rules: ["learn", "texas-holdem", "seven-card-stud"],
     hot: true,
   },
   {
@@ -101,6 +105,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
         en: "Two spades in hand, one on the flop: {Ks}{Qs} on {9s}{5d}{2c}",
       },
     },
+    rules: ["texas-holdem"],
   },
   {
     slug: "backer",
@@ -134,6 +139,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A draw game where everyone holds four cards. The goal is the lowest hand of different suits and different ranks; the best is A-2-3-4 in four suits. Cards of the same suit or paired cards drop out of the hand.",
     },
     see: ["draw", "lowball"],
+    rules: ["badugi"],
   },
   {
     slug: "balanced",
@@ -168,6 +174,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "To keep betting on the next streets. A c-bet on the flop is the first barrel, a turn bet after it is the second (double barrel), a river bet the third (triple barrel).",
     },
     see: ["c-bet", "float"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "bet",
@@ -179,6 +186,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "The first wager in a betting round, when nobody has bet before you.",
     },
     see: ["c-bet", "donk-bet"],
+    rules: ["learn", "texas-holdem"],
   },
   {
     slug: "bet-sizing",
@@ -216,6 +224,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Ace-king in the hand, A-K. A strong starting hand but not a made one: if the flop brings no pair, it is just ace high.",
     },
     see: ["premium-hands", "coin-flip"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "blank",
@@ -228,6 +237,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     },
     also: ["Brick"],
     see: ["outs", "runout"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "blind-defense",
@@ -239,6 +249,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Calling or raising from the blinds against a raise, most often against a steal from late position. Part of your money is already in the pot, so you can defend wider than usual.",
     },
     see: ["steal", "blinds"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "blinds",
@@ -250,6 +261,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: 'Two forced bets before the deal: the small blind (SB) and the big blind (BB), posted by the two players to the left of the button. "Blinds 50/100" means a 50 small blind and a 100 big blind.',
     },
     see: ["ante", "straddle"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "blocker",
@@ -261,6 +273,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A card in your hand that reduces the number of strong combinations your opponent can have. If you hold the ace of hearts and three hearts are on board, the opponent can't have the nut flush, which makes it a good spot to bluff.",
     },
     see: ["nuts", "4-bet"],
+    rules: ["omaha"],
   },
   {
     slug: "blocking-bet",
@@ -272,6 +285,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A small bet out of position to stop the opponent from betting bigger and to see the next card or showdown more cheaply. An observant opponent may answer with a raise.",
     },
     see: ["value-bet", "position"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "bluff",
@@ -283,6 +297,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A bet with a weak hand to make the opponent fold a better one. It only works if your betting story looks believable.",
     },
     see: ["semi-bluff", "fold-equity"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "bluff-catcher",
@@ -306,6 +321,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     },
     also: ["Community cards"],
     see: ["hole-cards", "board-texture"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "board-texture",
@@ -318,6 +334,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     },
     also: ["Texture"],
     see: ["dry-board", "wet-board"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "bomb-pot",
@@ -341,6 +358,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A pair with the lowest card on the board. Usually a weak hand: almost any other pair beats it.",
     },
     see: ["middle-pair", "top-pair"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "bounty",
@@ -364,6 +382,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     },
     also: ["Bring it in"],
     see: ["complete", "ante"],
+    rules: ["seven-card-stud", "razz", "stud-hi-lo", "five-card-stud"],
   },
   {
     slug: "broadway",
@@ -382,6 +401,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
         en: "{Ts}{Jh}{Qc}{Kd}{As}",
       },
     },
+    rules: ["hand-rankings"],
   },
   {
     slug: "bubble",
@@ -405,6 +425,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     },
     also: ["Burn"],
     see: ["flop", "misdeal"],
+    rules: ["texas-holdem", "2-7-triple-draw"],
   },
   {
     slug: "bust-bust-out",
@@ -427,6 +448,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: 'The "D" puck that marks the nominal dealer. Blinds and the order of action are counted from it; after the flop the button acts last, which is the best position.',
     },
     see: ["cutoff", "late-position"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "buy-in",
@@ -438,6 +460,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: 'The cost of entering a tournament, or the amount you sit down with at a cash table. "A $10,000 buy-in tournament" costs $10,000 to enter.',
     },
     see: ["rebuy", "re-entry"],
+    rules: ["learn"],
   },
   {
     slug: "call",
@@ -449,6 +472,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "To match the opponent's bet without adding anything on top.",
     },
     see: ["calling-station", "pot-odds"],
+    rules: ["learn", "texas-holdem"],
   },
   {
     slug: "calling-station",
@@ -499,6 +523,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     },
     also: ["Ring game"],
     see: ["cash-out", "rake"],
+    rules: ["learn", "texas-holdem"],
   },
   {
     slug: "cash-out",
@@ -510,6 +535,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "To leave a cash table and exchange your chips for money, or withdraw money from a poker site account.",
     },
     see: ["cash-game", "bankroll"],
+    rules: ["learn"],
   },
   {
     slug: "c-bet",
@@ -522,6 +548,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     },
     also: ["Continuation bet"],
     see: ["donk-bet", "dry-board"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "check",
@@ -533,6 +560,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "To pass the action without betting. Allowed only if nobody has bet in this round yet.",
     },
     see: ["check-raise"],
+    rules: ["learn", "texas-holdem"],
   },
   {
     slug: "check-raise",
@@ -544,6 +572,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "To check first and then raise when the opponent bets. It shows strength or serves as a bluff.",
     },
     see: ["slowplay", "limp-raise"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "chip-leader",
@@ -589,6 +618,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "To call a raise without having put a single chip into the pot on this street before. For example, someone opens with a raise and you simply call on the button.",
     },
     see: ["call", "open-raise"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "collusion",
@@ -618,6 +648,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
         en: "15 outs: any heart, five or ten: {8h}{7h} on {9h}{6c}{2h}",
       },
     },
+    rules: ["texas-holdem"],
   },
   {
     slug: "complete",
@@ -629,6 +660,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "In stud, raising the forced bring-in to a full small bet. It is not counted as a raise, just bringing the bet up to normal size.",
     },
     see: ["bring-in"],
+    rules: ["seven-card-stud", "razz"],
   },
   {
     slug: "connectors",
@@ -647,6 +679,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
         en: "Suited connectors: {Jc}{Tc}",
       },
     },
+    rules: ["texas-holdem"],
   },
   {
     slug: "cooler",
@@ -676,6 +709,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
         en: "{6s}{5s} on {6d}{5c}{2h}{Jc}{Jd}: the opponent's A-6 wins",
       },
     },
+    rules: ["omaha-hi-lo", "big-o"],
   },
   {
     slug: "cutoff",
@@ -687,6 +721,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "The seat to the right of the button, the second-best position. Players often open wide from here to steal the blinds.",
     },
     see: ["hijack", "steal", "late-position"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "dead-hand",
@@ -745,7 +780,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     },
     also: ["2-7 lowball", "Kansas City lowball"],
     see: ["ace-to-five", "lowball", "2-7-triple-draw"],
-    rules: ["2-7-triple-draw", "2-7-single-draw"],
+    rules: ["2-7-triple-draw", "2-7-single-draw", "2-7-ofc"],
   },
   {
     slug: "dominated-hand",
@@ -764,6 +799,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
         en: "{As}{Jd} vs {Ac}{Kh}",
       },
     },
+    rules: ["texas-holdem"],
   },
   {
     slug: "donk-bet",
@@ -775,6 +811,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Betting into the player who was the aggressor on the previous street: you called their raise, then lead the flop before they can c-bet.",
     },
     see: ["c-bet", "bet"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "donkey",
@@ -797,6 +834,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "In stud, a player's first upcard, visible to everyone at the table. In hold'em the term is sometimes used for the first exposed card of the flop.",
     },
     see: ["stud", "bring-in"],
+    rules: ["seven-card-stud", "razz", "stud-hi-lo"],
   },
   {
     slug: "double-belly-buster",
@@ -816,6 +854,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
         en: "Needs a jack or a seven: {Ts}{8s} on {Qd}{9c}{6h}",
       },
     },
+    rules: ["texas-holdem"],
   },
   {
     slug: "double-up",
@@ -849,6 +888,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "An unfinished hand that needs one or two cards (backdoor) to make a straight, a flush or, in low games, a low hand. The cards that complete it are called outs.",
     },
     see: ["outs", "gutshot", "flush-draw"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "drawing-dead",
@@ -860,6 +900,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "No remaining card can make you the winner: even if your hand comes in, the opponent already has better. For example, you are drawing to a flush while the opponent already has a full house (unless you have a straight flush draw).",
     },
     see: ["outs", "draw"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "draw-poker",
@@ -871,7 +912,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Games with no community cards: everyone has their own hidden hand, and between betting rounds you can discard unwanted cards and draw new ones. The best known is Five Card Draw, plus 2-7 Triple Draw and Badugi.",
     },
     see: ["five-card-draw", "stand-pat", "badugi"],
-    rules: ["2-7-triple-draw", "badugi"],
+    rules: ["2-7-triple-draw", "badugi", "2-7-single-draw"],
   },
   {
     slug: "dry-board",
@@ -883,6 +924,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Community cards that offer almost no draws: different suits, no pairs and no adjacent ranks, for example K-7-2 in three suits. On such a board, whoever is ahead on the flop usually stays ahead.",
     },
     see: ["wet-board", "board-texture"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "early-position",
@@ -894,6 +936,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "The first seats after the blinds, starting with UTG. They act first preflop and before everyone but the blinds after the flop, so only strong hands are played from here.",
     },
     see: ["utg", "late-position", "position"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "effective-stack",
@@ -905,6 +948,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "The smaller of the two stacks in a hand: neither player can lose more than that to the other. You have 10,000, your opponent 4,000, so the effective stack is 4,000.",
     },
     see: ["stack", "spr"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "equity",
@@ -916,6 +960,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Your share of the pot according to your chances of winning if all the cards were dealt out. A flush draw on the flop against top pair has about 35% equity.",
     },
     see: ["ev", "fold-equity", "outs"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "ev",
@@ -961,6 +1006,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A card the dealer turns face up by mistake during the deal. Usually it is shown to everyone and replaced with the next card from the deck; if more than one card is exposed, the hand is redealt.",
     },
     see: ["misdeal", "burn-card"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "family-pot",
@@ -972,6 +1018,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A pot that everyone at the table, or nearly everyone, has entered before the flop. The more players there are, the stronger the hand you need to win.",
     },
     see: ["limp", "bomb-pot"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "fast-play",
@@ -983,6 +1030,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Playing a strong hand aggressively, betting and raising right away to build the pot and deny draws a free card. The opposite of slowplaying.",
     },
     see: ["slowplay", "value-bet"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "final-day",
@@ -1027,6 +1075,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "The best-known draw game: everyone gets five hidden cards, after a betting round, players can discard and draw once, followed by another betting round and the showdown. Hand rankings are the usual ones, as in hold'em.",
     },
     see: ["draw-poker", "stand-pat"],
+    rules: ["big-bet-mix", "dealers-choice"],
   },
   {
     slug: "five-card-stud",
@@ -1061,6 +1110,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "To call a bet (usually a c-bet) in position with a weak hand, planning to take the pot with a bet on the next street if the opponent shows weakness and checks.",
     },
     see: ["c-bet", "position"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "flop",
@@ -1072,6 +1122,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "The first three community cards, turned at the same time, and the second betting round.",
     },
     see: ["turn", "river"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "flush",
@@ -1083,6 +1134,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Five cards of one suit, not necessarily in sequence. It beats a straight but loses to a full house; two flushes are compared by the highest card, then the next one.",
     },
     see: ["flush-draw", "straight-flush"],
+    rules: ["hand-rankings"],
   },
   {
     slug: "flush-draw",
@@ -1101,6 +1153,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
         en: "Nine outs: {8h}{7h} on {Kh}{Qh}{2c}",
       },
     },
+    rules: ["texas-holdem"],
   },
   {
     slug: "fold",
@@ -1112,6 +1165,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "To throw away your cards and leave the hand. Chips you have already bet stay in the pot.",
     },
     see: ["muck", "fold-equity"],
+    rules: ["learn", "texas-holdem"],
   },
   {
     slug: "fold-equity",
@@ -1146,6 +1200,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A card you see without paying, because everyone checked the street. A flop raise in position is sometimes made for it: the opponent checks the turn, you check too and see the river for free.",
     },
     see: ["check", "draw"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "freeroll",
@@ -1168,6 +1223,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A spot in a hand where you can't lose but can win more. Both players have the same straight, but you also have a flush draw: at worst the pot is split, at best it's all yours.",
     },
     see: ["split-pot", "nuts"],
+    rules: ["omaha-hi-lo"],
   },
   {
     slug: "freezeout",
@@ -1179,6 +1235,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A tournament with no rebuys or re-entries: lose your stack and you are out for good.",
     },
     see: ["rebuy", "re-entry"],
+    rules: ["learn"],
   },
   {
     slug: "full-house",
@@ -1191,6 +1248,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     },
     also: ["Boat", "Full boat"],
     see: ["set", "quads"],
+    rules: ["hand-rankings"],
   },
   {
     slug: "grinder",
@@ -1528,6 +1586,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Playing one on one. A tournament almost always ends heads-up between the last two players.",
     },
     see: ["final-table"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "hero-call",
@@ -1539,6 +1598,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Calling a big bet with a weak hand, betting that the opponent is bluffing. A successful hero call is one of the highlights on streams.",
     },
     see: ["bluff-catcher", "bluff"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "hero-villain",
@@ -1561,6 +1621,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "The weakest hand: no pair or any other made hand. The winner is decided by the highest card, then the next one, and so on down to the fifth.",
     },
     see: ["kicker"],
+    rules: ["hand-rankings"],
   },
   {
     slug: "high-roller",
@@ -1583,6 +1644,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "The middle position before the cutoff (sometimes counted as late), i.e. the second seat to the right of the button. From here you can already open noticeably wider than from early positions.",
     },
     see: ["cutoff", "steal"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "hi-lo",
@@ -1594,6 +1656,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: 'Games where the pot is split in half: one half for the best high hand, the other for the best low. Usually the low must be five different cards no higher than an eight ("8 or better"); otherwise the high hand takes it all.',
     },
     see: ["scoop", "quartering", "wheel"],
+    rules: ["omaha-hi-lo", "stud-hi-lo", "big-o"],
   },
   {
     slug: "holdem",
@@ -1617,6 +1680,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "The cards dealt to you personally, face down. Hold'em has two, Omaha four; other players see them only at showdown.",
     },
     see: ["board", "pocket-pair"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "horse",
@@ -1674,6 +1738,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "Pot odds that include the money you will win later if you make your hand. Calling with a small pair to hit a set may be unprofitable for the current pot but pays off if the opponent later gives you their stack.",
     },
     see: ["pot-odds", "set-mining"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "insurance",
@@ -1685,6 +1750,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "An all-in deal in which a player pays to receive a guaranteed amount whatever happens. Usually a deal between players in private games; casinos as a rule don't allow it.",
     },
     see: ["all-in", "run-it-twice"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "isolation",
@@ -1696,6 +1762,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A raise after a weak player limps, to push the others out and play them heads-up, ideally in position.",
     },
     see: ["limp", "fish"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "itm",
@@ -1707,6 +1774,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: 'In the money: the player has reached the paid places of a tournament. "Finishing ITM" (or "making the money") means some prize is already guaranteed.',
     },
     see: ["bubble", "payouts"],
+    rules: ["learn"],
   },
   {
     slug: "kicker",
@@ -1726,6 +1794,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       },
     },
     hot: true,
+    rules: ["hand-rankings", "texas-holdem"],
   },
   {
     slug: "kill-pot",

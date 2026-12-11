@@ -10,6 +10,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Катофф и баттон (иногда и хайджек). Отсюда ходят последними после флопа, видят решения соперников и могут играть больше рук.", en: "The cutoff and the button (sometimes the hijack too). From here you act last after the flop, see your opponents' decisions and can play more hands." },
     see: ["early-position", "steal"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "lead",
@@ -18,6 +19,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Поставить первым на улице, а не ждать ставки соперника. Чаще так говорят о постфлопе: «лид на тёрне».", en: "To bet first on a street instead of waiting for your opponent to bet. Mostly said about postflop play: \"a lead on the turn\"." },
     see: ["donk-bet", "probe-bet"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "leak",
@@ -34,6 +36,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Просто уравнять большой блайнд на префлопе, не повышая. Обычно считается пассивным ходом.", en: "To simply call the big blind preflop without raising. Usually seen as a passive play." },
     see: ["limp-raise"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "limp-raise",
@@ -42,6 +45,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Сначала залимпить, а когда кто-то повысит, — сделать ре-рейз. Редкий приём, чаще всего с очень сильной рукой вроде тузов.", en: "To limp first and then re-raise when someone raises. A rare move, most often made with a very strong hand such as aces." },
     see: ["limp", "check-raise"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "live-blind",
@@ -50,6 +54,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Блайнд, который засчитывается как ставка игрока. Когда очередь дойдёт до него, он может повысить, даже если все остальные только уравняли.", en: "A blind that counts as the player's bet. When the action gets back to them, they can raise even if everyone else only called." },
     see: ["blinds", "straddle"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "live-card",
@@ -58,6 +63,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Карта, которая ещё может прийти: её не видно ни у соперников, ни в сбросе. В стаде по живым картам решают, стоит ли догонять.", en: "A card that can still come: you can't see it in any opponent's hand or in the discards. In stud, live cards help decide whether to chase a draw." },
     see: ["outs"],
+    rules: ["seven-card-stud"],
   },
   {
     slug: "live-hand",
@@ -66,6 +72,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Рука, у которой ещё есть шанс выиграть банк: она не мёртвая и не drawing dead.", en: "A hand that still has a chance to win the pot: it isn't dead and isn't drawing dead." },
     see: ["drawing-dead"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "live-one",
@@ -82,6 +89,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "slang",
     def: { ru: "Стиль, при котором игрок входит в много раздач и играет широкий диапазон рук. Противоположность тайта.", en: "A style in which a player enters many pots and plays a wide range of hands. The opposite of tight." },
     see: ["tight", "aggressive-passive"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "lowball",
@@ -90,6 +98,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "games",
     def: { ru: "Игры, где выигрывает самая младшая рука. В варианте 2-7 туз старший, а стриты и флеши мешают, поэтому лучшая рука — 7-5-4-3-2 разных мастей. В варианте A-5 туз младший, а лучшая рука — колесо.", en: "Games where the lowest hand wins. In the 2-7 variant the ace is high and straights and flushes count against you, so the best hand is 7-5-4-3-2 of mixed suits. In the A-5 variant the ace is low and the best hand is the wheel." },
     see: ["wheel", "badugi", "hi-lo"],
+    rules: ["razz", "2-7-triple-draw", "2-7-single-draw", "badugi"],
   },
   {
     slug: "made-hand",
@@ -98,6 +107,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Рука, которой уже не нужны карты, чтобы чего-то стоить: от пары и выше. Противоположность дро.", en: "A hand that no longer needs more cards to be worth something: a pair or better. The opposite of a draw." },
     see: ["draw", "showdown-value"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "main-pot",
@@ -106,6 +116,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Банк, на который претендуют все участники раздачи, включая игрока в олл-ине с самым коротким стеком. Всё, что поставлено сверх, уходит в побочный банк.", en: "The pot every player in the hand is contesting, including the all-in player with the shortest stack. Anything bet beyond it goes into a side pot." },
     see: ["side-pot", "all-in"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "maniac",
@@ -124,6 +135,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     also: ["Second pair"],
     see: ["top-pair", "bottom-pair"],
     example: { cards: ["Jd", "9c", "Ks", "9h", "4c"], caption: { ru: "Пара девяток: {Jd}{9c} на {Ks}{9h}{4c}", en: "Pair of nines: {Jd}{9c} on {Ks}{9h}{4c}" } },
+    rules: ["texas-holdem"],
   },
   {
     slug: "middle-position",
@@ -132,6 +144,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Места между ранними и поздними позициями. Отсюда открывают больше рук, чем с UTG, но меньше, чем с баттона.", en: "The seats between early and late position. You open more hands from here than from UTG, but fewer than from the button." },
     see: ["early-position", "late-position", "position"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "min-raise",
@@ -140,6 +153,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Самое маленькое разрешённое повышение — на размер предыдущей ставки или рейза. При блайндах 50/100 мин-рейз на префлопе — до 200.", en: "The smallest legal raise: an increase equal to the previous bet or raise. With blinds of 50/100, a preflop min-raise is to 200." },
     see: ["raise", "open-raise"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "misdeal",
@@ -148,6 +162,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Ошибка при раздаче, из-за которой её отменяют и раздают заново: например, открылась карта в колоде или кто-то получил не то число карт.", en: "A dealing error that voids the deal so the cards are dealt again: for example, a card is exposed in the deck or someone gets the wrong number of cards." },
     see: ["button"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "missed-blind",
@@ -160,6 +175,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     },
     also: ["Post", "Dead blind"],
     see: ["blinds", "live-blind"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "mississippi-straddle",
@@ -172,6 +188,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     },
     also: ["Button straddle"],
     see: ["straddle", "utg"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "mixed-games",
@@ -179,7 +196,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "миксы, смешанные игры",
     cat: "games",
     def: { ru: "Формат, в котором разновидности покера сменяются по кругу — через несколько раздач или каждый уровень. Чтобы выигрывать, нужно уверенно играть во все игры сразу.", en: "A format in which poker variants rotate: every few hands or every level. To win, you have to be confident in every game at once." },
-    rules: ["horse", "8-game"],
+    rules: ["horse", "8-game", "big-bet-mix", "dealers-choice"],
   },
   {
     slug: "monster",
@@ -188,6 +205,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Очень сильная рука, которая почти наверняка лучшая, — обычно от фулл-хауса и выше. Главная задача с монстром — выиграть с ним как можно больше.", en: "A very strong hand that is almost certainly the best, usually a full house or better. The main job with a monster is to win as much as possible with it." },
     see: ["nuts", "slowplay"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "m-ratio",
@@ -204,6 +222,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Сбросить карты в закрытую, никому не показывая, — при фолде или на вскрытии, если ваша рука проиграла. Так же называют стопку сброшенных карт у дилера.", en: "To discard your cards face down without showing them, either when folding or at showdown if your hand lost. It also means the dealer's pile of discarded cards." },
     see: ["fold", "showdown"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "must-move",
@@ -215,6 +234,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
       en: "A backup cash-game table for the waiting list: when the main game is full you play at the must-move table and move to the main game as soon as a seat opens.",
     },
     see: ["cash-game"],
+    rules: ["learn"],
   },
   {
     slug: "nit",
@@ -231,6 +251,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "games",
     def: { ru: "Структура ставок. В безлимите (No-Limit) можно поставить весь стек, в пот-лимите (Pot-Limit) — не больше банка, в лимите (Fixed Limit) ставки и рейзы фиксированного размера.", en: "Betting structures. In No-Limit you can bet your whole stack, in Pot-Limit no more than the pot, and in Fixed Limit bets and raises are a fixed size." },
     see: ["holdem", "omaha-plo"],
+    rules: ["learn", "texas-holdem", "omaha", "big-bet-mix"],
   },
   {
     slug: "nut-flush-draw",
@@ -240,6 +261,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Дро на флеш с тузом нужной масти — или со старшей картой масти, если туз уже на столе: если флеш соберётся, он будет лучшим из возможных. На флопе у такого дро девять аутов.", en: "A flush draw with the ace of the right suit, or the highest card of that suit if the ace is already on the board: if the flush comes, it will be the best possible one. On the flop such a draw has nine outs." },
     see: ["nuts", "blocker"],
     example: { cards: ["Ah", "5h", "Kh", "8h", "2c"], caption: { ru: "Девять аутов на натс: {Ah}{5h} на {Kh}{8h}{2c}", en: "Nine outs to the nuts: {Ah}{5h} on {Kh}{8h}{2c}" } },
+    rules: ["omaha"],
   },
   {
     slug: "nuts",
@@ -248,6 +270,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Лучшая возможная рука на данном столе. На столе с тремя червами натс — обычно флеш с тузом этой масти.", en: "The best possible hand on a given board. On a board with three hearts, the nuts is usually the flush with the ace of that suit." },
     see: ["nut-flush-draw", "freerolling"],
+    rules: ["hand-rankings", "texas-holdem"],
   },
   {
     slug: "odds",
@@ -256,6 +279,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "slang",
     def: { ru: "Шансы в виде соотношения: сколько раз событие не случится на один раз, когда случится. У гатшота на тёрне 43 карты против 4 — примерно 11 к 1. Их сравнивают с пот-оддсами, чтобы понять, выгоден ли колл.", en: "Chances expressed as a ratio: how many times an event won't happen for each time it will. A gutshot on the turn is 43 cards against 4, roughly 11 to 1. You compare it with the pot odds to see whether a call is profitable." },
     see: ["pot-odds", "outs"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "ofc",
@@ -263,7 +287,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "китайский покер, ананас (Pineapple)",
     cat: "games",
     def: { ru: "Open-Face Chinese: каждый раскладывает 13 карт в открытую в три ряда — 3, 5 и 5 карт, и нижний ряд должен быть сильнее среднего, а средний — верхнего. В варианте Pineapple за ход берут три карты и одну сбрасывают.", en: "Open-Face Chinese: each player sets 13 cards face up in three rows of 3, 5 and 5 cards, and the bottom row must be stronger than the middle, and the middle stronger than the top. In the Pineapple variant you take three cards each turn and discard one." },
-    rules: ["ofc"],
+    rules: ["ofc", "2-7-ofc"],
   },
   {
     slug: "offsuit",
@@ -272,6 +296,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Две карты на руке разных мастей. В записи рук помечаются буквой «o»: AKo — туз и король разных мастей.", en: "Two hole cards of different suits. In hand notation they're marked with an \"o\": AKo is an ace and a king of different suits." },
     see: ["suited"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "omaha-hi-lo",
@@ -280,7 +305,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "games",
     def: { ru: "Омаха, где банк делят пополам между лучшей старшей и лучшей младшей рукой. Младшая — пять разных карт не выше восьмёрки, и для неё тоже нужно взять ровно две карты с руки.", en: "Omaha where the pot is split in half between the best high hand and the best low hand. A low is five different cards no higher than an eight, and it too must use exactly two hole cards." },
     see: ["hi-lo", "scoop"],
-    rules: ["omaha-hi-lo"],
+    rules: ["omaha-hi-lo", "big-o"],
   },
   {
     slug: "omaha-plo",
@@ -298,6 +323,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Если в ответ на ставку игрок молча кладёт одну крупную фишку, это колл, а не рейз. Чтобы повысить, нужно объявить рейз вслух.", en: "If a player silently puts out a single large chip in response to a bet, it's a call, not a raise. To raise, you have to announce it out loud." },
     see: ["string-bet", "raise"],
+    rules: ["learn"],
   },
   {
     slug: "one-gapper",
@@ -306,6 +332,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Стартовая рука с пропуском в одно достоинство между картами: 9-7, J-9. Стриты собирает реже, чем коннекторы, но играется похоже.", en: "A starting hand with a one-rank gap between the cards: 9-7, J-9. It makes straights less often than connectors, but plays similarly." },
     see: ["connectors", "suited-connectors"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "open-ended-straight-draw",
@@ -315,6 +342,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Четыре карты подряд, к которым подходит карта с любого края. Аутов восемь — вдвое больше, чем у гатшота: около 17% на тёрне и около 31,5% к риверу. Исключение — A-2-3-4 и J-Q-K-A: с одной стороны их замыкает туз, поэтому аутов только четыре, как у гатшота.", en: "Four consecutive cards that can be completed at either end. It has eight outs, twice as many as a gutshot: about 17% on the turn and about 31.5% by the river. The exception is A-2-3-4 and J-Q-K-A: the ace closes one side, so there are only four outs, like a gutshot." },
     see: ["gutshot", "outs"],
     example: { cards: ["9h", "8c", "7s", "6d", "2c"], caption: { ru: "Нужна десятка или пятёрка: {9h}{8c} на {7s}{6d}{2c}", en: "You need a ten or a five: {9h}{8c} on {7s}{6d}{2c}" } },
+    rules: ["texas-holdem"],
   },
   {
     slug: "open-pair",
@@ -336,6 +364,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Первый рейз в раздаче, когда до вас все сбросили. Самый обычный способ войти в банк на префлопе.", en: "The first raise in a hand, when everyone before you has folded. The most common way to enter the pot preflop." },
     see: ["raise", "limp", "steal"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "option",
@@ -344,6 +373,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Право большого блайнда (или стрэддла) сходить последним на префлопе: если до него только уравняли, он может прочекать или повысить.", en: "The right of the big blind (or straddler) to act last preflop: if everyone before them only called, they can check or raise." },
     see: ["live-blind", "straddle"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "outs",
@@ -353,6 +383,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Карта, которая улучшит вашу руку до, скорее всего, выигрышной. У флеш-дро девять аутов: в колоде остались девять карт нужной масти.", en: "A card that will improve your hand to one that is probably the winner. A flush draw has nine outs: nine cards of the right suit remain in the deck." },
     see: ["draw", "equity"],
     example: { cards: ["Ah", "Kh", "9h", "4h", "2c"], caption: { ru: "Дро: {Ah}{Kh} на {9h}{4h}{2c}", en: "A draw: {Ah}{Kh} on {9h}{4h}{2c}" } },
+    rules: ["texas-holdem"],
   },
   {
     slug: "overbet",
@@ -361,6 +392,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Ставка больше размера банка. Её обычно делают с поляризованным диапазоном — очень сильной рукой или блефом, — и она давит на средние руки соперника.", en: "A bet larger than the pot. It's usually made with a polarized range, a very strong hand or a bluff, and it puts pressure on the middle of an opponent's range." },
     see: ["bet", "bluff"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "overcall",
@@ -369,6 +401,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Колл, когда ставку до вас уже кто-то уравнял. Пот-оддсы лучше, но против двух соперников нужна рука посильнее.", en: "A call after someone has already called a bet ahead of you. The pot odds are better, but against two opponents you need a stronger hand." },
     see: ["call", "cold-call"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "overcard",
@@ -377,6 +410,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Карта старше любой карты на столе или старше вашей пары. Туз на флопе — овер-карта для карманных королей.", en: "A card higher than any card on the board or higher than your pair. An ace on the flop is an overcard to pocket kings." },
     see: ["overpair", "coin-flip"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "overlay",
@@ -393,6 +427,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Карманная пара старше всех карт на столе: дамы на флопе 10-7-3.", en: "A pocket pair higher than every card on the board: queens on a 10-7-3 flop." },
     see: ["pocket-pair", "overcard"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "payouts",
@@ -401,6 +436,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "tournaments",
     def: { ru: "Как призовой фонд делится между местами. Обычно платят примерно 10–15% поля, а самые крупные призы — у финального стола.", en: "How the prize pool is divided among the finishing places. Usually about 10–15% of the field is paid, and the biggest prizes go to the final table." },
     see: ["itm", "icm"],
+    rules: ["learn"],
   },
   {
     slug: "pocket-pair",
@@ -410,6 +446,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Пара в закрытых картах: два туза, две семёрки. Приходит примерно раз в 17 раздач.", en: "A pair in your hole cards: two aces, two sevens. It comes about once in 17 hands." },
     also: ["Wired pair"],
     see: ["set", "set-mining"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "pocket-rockets",
@@ -419,6 +456,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Пара тузов на руке — лучшая стартовая рука в холдеме. До флопа она фаворит против любой другой руки, но после флопа её тоже можно проиграть.", en: "A pair of aces in the hole, the best starting hand in hold'em. It's a favorite against any other hand before the flop, but it can lose after the flop too." },
     also: ["Bullets"],
     see: ["pocket-pair", "premium-hands"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "polarized",
@@ -435,6 +473,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Место относительно баттона. Поздняя позиция выгоднее: вы ходите после соперников и знаете их решения.", en: "Your seat relative to the button. Late position is better: you act after your opponents and know their decisions." },
     see: ["early-position", "late-position"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "pot-committed",
@@ -451,6 +490,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "slang",
     def: { ru: "Соотношение банка и суммы, которую нужно уравнять. В банке 300, ставят 100 — вы платите 100, чтобы забрать банк в 500 вместе с вашим коллом, — значит, колл окупается, если вы выигрываете хотя бы в 20% случаев.", en: "The ratio of the pot to the amount you have to call. The pot is 300 and someone bets 100: you pay 100 to win a pot of 500 including your call, so the call pays off if you win at least 20% of the time." },
     see: ["implied-odds", "outs"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "preflop",
@@ -459,6 +499,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Первый круг торговли — после раздачи закрытых карт, до открытия флопа.", en: "The first betting round, after the hole cards are dealt and before the flop is revealed." },
     see: ["flop"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "premium-hands",
@@ -467,6 +508,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Самые сильные стартовые руки: тузы, короли, дамы и туз с королём, иногда ещё валеты. С ними почти всегда повышают.", en: "The strongest starting hands: aces, kings, queens and ace-king, sometimes jacks as well. You almost always raise with them." },
     see: ["pocket-pair", "3-bet"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "probe-bet",
@@ -475,6 +517,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Ставка игрока без позиции после того, как соперник в позиции прочекал на прошлой улице. Его чек показал слабость — проб-бет её проверяет.", en: "A bet by the out-of-position player after the in-position opponent checked on the previous street. Their check showed weakness, and the probe bet tests it." },
     see: ["donk-bet", "c-bet"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "protect-your-hand",
@@ -487,6 +530,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     },
     also: ["Card protector"],
     see: ["muck"],
+    rules: ["learn", "texas-holdem"],
   },
   {
     slug: "push-fold",
@@ -503,6 +547,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Четыре карты одного достоинства. Старше каре только стрит-флеш.", en: "Four cards of the same rank. Only a straight flush beats quads." },
     see: ["full-house", "straight-flush"],
+    rules: ["hand-rankings"],
   },
   {
     slug: "qualifier",
@@ -525,6 +570,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "В хай-лоу — получить только четверть банка: вы делите одну из половин с соперником с такой же рукой. Если вы вложили в банк много, квотеринг может оказаться убыточным.", en: "In hi-lo, to win only a quarter of the pot: you split one of the halves with an opponent who has the same hand. If you put a lot into the pot, quartering can be a losing result." },
     also: ["Quartered"],
     see: ["hi-lo", "scoop"],
+    rules: ["omaha-hi-lo", "big-o"],
   },
   {
     slug: "rabbit-hunting",
@@ -551,6 +597,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Флоп из карт трёх разных мастей. Флеш-дро на таком флопе ни у кого нет — собрать флеш можно только раннер-раннер.", en: "A flop of three different suits. Nobody has a flush draw on such a flop: a flush can only come runner-runner." },
     see: ["dry-board", "runner-runner"],
     example: { cards: ["Ks", "8d", "3c"], caption: { ru: "{Ks}{8d}{3c} — три масти", en: "{Ks}{8d}{3c}: three suits" } },
+    rules: ["texas-holdem"],
   },
   {
     slug: "raise",
@@ -559,6 +606,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Повысить ставку соперника. Минимальный рейз в безлимите — на размер предыдущей ставки или повышения.", en: "To increase an opponent's bet. The minimum raise in no-limit is the size of the previous bet or raise." },
     see: ["3-bet", "check-raise"],
+    rules: ["learn", "texas-holdem"],
   },
   {
     slug: "rake",
@@ -567,6 +615,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Комиссия казино или рума с каждого банка в кэш-игре. В турнирах комиссия входит в бай-ин.", en: "The commission the casino or poker room takes from each pot in a cash game. In tournaments the fee is included in the buy-in." },
     see: ["rakeback"],
+    rules: ["learn"],
   },
   {
     slug: "rakeback",
@@ -575,6 +624,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Часть заплаченного рейка, которую рум возвращает игроку, — деньгами или бонусами. Для регуляров это заметная часть дохода.", en: "The share of the rake you paid that the room returns to you, as cash or bonuses. For regulars it's a noticeable part of their income." },
     see: ["rake", "reg"],
+    rules: ["learn"],
   },
   {
     slug: "range",
@@ -583,6 +633,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "slang",
     def: { ru: "Все руки, которые игрок может иметь в данной ситуации. Сильные игроки думают не «у него тузы», а «в его рейндже пары, сильные тузы и одномастные бродвеи».", en: "All the hands a player can have in a given situation. Strong players don't think \"he has aces\" but \"his range includes pairs, strong aces and suited broadways\"." },
     see: ["gto", "blocker"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "ratholing",
@@ -595,6 +646,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     },
     also: ["Going south"],
     see: ["table-stakes", "cash-out"],
+    rules: ["learn"],
   },
   {
     slug: "razz",
@@ -620,6 +672,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "tournaments",
     def: { ru: "Докупить фишки, если стек опустился до стартового или ниже, или после вылета — по правилам турнира. Ребаи разрешены только в первые уровни; в отличие от ри-энтри, вы остаётесь на том же месте.", en: "To buy more chips when your stack is down to the starting stack or below, or after busting, depending on the tournament rules. Rebuys are allowed only in the first few levels; unlike a re-entry, you stay in the same seat." },
     see: ["add-on", "re-entry", "freezeout"],
+    rules: ["learn"],
   },
   {
     slug: "re-entry",
@@ -628,6 +681,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "tournaments",
     def: { ru: "Повторный вход в турнир после вылета: игрок платит бай-ин ещё раз и получает новый стек.", en: "Entering a tournament again after being eliminated: the player pays the buy-in once more and gets a fresh stack." },
     see: ["rebuy", "flight"],
+    rules: ["learn"],
   },
   {
     slug: "reg",
@@ -644,6 +698,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Разыгрывать раздачу так, будто у вас определённая рука. Ставка на ривере, когда третья карта масти закрыла флеш, представляет флеш — даже если его нет.", en: "To play a hand as if you have a particular holding. A river bet after a third card of a suit completes a flush represents the flush, even if you don't have it." },
     see: ["bluff", "range"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "re-raise",
@@ -652,6 +707,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Повышение после чужого повышения. На префлопе первый ре-рейз называют 3-бетом, следующий — 4-бетом.", en: "A raise after someone else's raise. Preflop, the first re-raise is called a 3-bet and the next one a 4-bet." },
     see: ["raise", "3-bet"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "reverse-implied-odds",
@@ -660,6 +716,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "slang",
     def: { ru: "Риск, что, собрав руку, вы проиграете ещё больше — например, соберёте младший флеш против старшего. Поэтому руки, которые собирают вторую по силе комбинацию, стоят меньше, чем кажется.", en: "The risk that, having made your hand, you lose even more: for example, making a lower flush against a higher one. That's why hands that tend to make the second-best hand are worth less than they seem." },
     see: ["implied-odds", "dominated-hand"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "river",
@@ -668,6 +725,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Пятая, последняя общая карта и последний круг ставок.", en: "The fifth and last community card, and the last betting round." },
     see: ["turn", "runout"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "rock",
@@ -708,6 +766,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Стрит-флеш от десятки до туза — самая сильная рука. Собрать его из семи карт в холдеме удаётся примерно раз на 31 000 раздач.", en: "An ace-high straight flush, the strongest hand. In hold'em you make it from seven cards about once in 31,000 hands." },
     see: ["straight-flush", "broadway"],
+    rules: ["hand-rankings"],
   },
   {
     slug: "run-it-twice",
@@ -717,6 +776,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Когда все в олл-ине, оставшиеся общие карты по договорённости раздают дважды, и каждый вариант разыгрывает половину банка. Шансы те же, но меньше разброс.", en: "When everyone is all-in, the remaining community cards are dealt twice by agreement, and each run plays for half the pot. The odds are the same, but the variance is lower." },
     also: ["Running it twice"],
     see: ["runout", "all-in"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "runner-runner",
@@ -726,6 +786,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Рука, собранная двумя нужными картами подряд — на тёрне и на ривере. Так обычно приходят бэкдор-флеш и бэкдор-стрит; на флопе шанс на бэкдор-флеш — около 4%.", en: "A hand made by two needed cards in a row, on the turn and the river. This is how backdoor flushes and backdoor straights usually come in; on the flop the chance of a backdoor flush is about 4%." },
     see: ["backdoor-draw", "suck-out"],
     example: { cards: ["Qh", "Jh", "Ah", "7c", "2s", "5h", "9h"], caption: { ru: "{Qh}{Jh} на {Ah}{7c}{2s} → {5h}{9h}", en: "{Qh}{Jh} on {Ah}{7c}{2s} → {5h}{9h}" } },
+    rules: ["texas-holdem"],
   },
   {
     slug: "runout",
@@ -734,6 +795,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Карты, которые выходят на тёрне и ривере — особенно когда все уже в олл-ине и их просто открывают. «Плохой ран-аут» — пришли карты, которые помогли сопернику.", en: "The cards that come on the turn and river, especially when everyone is already all-in and they're simply dealt out. A \"bad runout\" means the cards that came helped your opponent." },
     see: ["run-it-twice", "bad-beat"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "satellite",
@@ -751,6 +813,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Карта на тёрне или ривере, которая резко меняет расклад: третья карта масти, карта к стриту, туз или король. С ней удобно блефовать, а с готовой рукой стоит быть осторожнее.", en: "A turn or river card that sharply changes the picture: a third card of a suit, a card that completes a straight, an ace or a king. It's a good moment to bluff, and with a made hand you should be more careful." },
     see: ["overcard", "board-texture"],
     example: { cards: ["Ks", "Kd", "Jh", "8h", "3c", "Ah"], caption: { ru: "{Ks}{Kd} на флопе {Jh}{8h}{3c}, тёрн {Ah} — и туз, и третья черва", en: "{Ks}{Kd} on a flop of {Jh}{8h}{3c}, turn {Ah}: both an ace and a third heart" } },
+    rules: ["texas-holdem"],
   },
   {
     slug: "scoop",
@@ -759,6 +822,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "slang",
     def: { ru: "В играх хай-лоу — забрать весь банк, выиграв и старшую, и младшую половину.", en: "In hi-lo games, to win the whole pot by winning both the high and the low half." },
     see: ["hi-lo", "quartering"],
+    rules: ["omaha-hi-lo", "stud-hi-lo", "big-o"],
   },
   {
     slug: "semi-bluff",
@@ -767,6 +831,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Ставка с дро, которое пока ничего не стоит, но может собраться. Выиграть можно двумя путями: соперник сбросит сразу или нужная карта придёт позже.", en: "A bet with a draw that isn't worth anything yet but can improve. You can win in two ways: the opponent folds right away, or the card you need arrives later." },
     see: ["bluff", "fold-equity"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "set",
@@ -776,6 +841,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Тройка, собранная из карманной пары и одной карты на столе. Если пара на столе, а третья карта у вас, — это трипс.", en: "Three of a kind made from a pocket pair and one card on the board. If the pair is on the board and the third card is in your hand, it's trips." },
     see: ["trips", "set-mining"],
     example: { cards: ["9c", "9d", "Ks", "9h", "7d"], caption: { ru: "{9c}{9d} на {Ks}{9h}{7d}", en: "{9c}{9d} on {Ks}{9h}{7d}" } },
+    rules: ["hand-rankings", "texas-holdem"],
   },
   {
     slug: "set-mining",
@@ -785,6 +851,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Колл с маленькой карманной парой ради одного: поймать сет на флопе. Это случается примерно в 12% случаев (раз в 8–9 флопов), поэтому колл оправдан, только когда стеки глубокие и в случае попадания можно выиграть много.", en: "Calling with a small pocket pair for one reason: to hit a set on the flop. That happens about 12% of the time (once in 8–9 flops), so the call is justified only when the stacks are deep and you can win a lot when you hit." },
     see: ["implied-odds", "set"],
     example: { cards: ["4s", "4h", "Ac", "4d", "Th"], caption: { ru: "Ловим сет: {4s}{4h} → флоп {Ac}{4d}{Th}", en: "Hitting a set: {4s}{4h} → flop {Ac}{4d}{Th}" } },
+    rules: ["texas-holdem"],
   },
   {
     slug: "shark",
@@ -821,6 +888,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Игра за неполным столом — шесть игроков или меньше. Блайнды доходят до каждого чаще, поэтому играют шире и агрессивнее.", en: "Play at a table that isn't full: six players or fewer. The blinds come around more often, so people play wider and more aggressively." },
     see: ["heads-up", "position"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "short-stack",
@@ -829,6 +897,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "tournaments",
     def: { ru: "Игрок с маленьким стеком — обычно меньше 15–20 больших блайндов. Чаще всего играет «олл-ин или фолд».", en: "A player with a small stack, usually under 15–20 big blinds. Most often plays \"all-in or fold\"." },
     see: ["push-fold", "m-ratio"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "shot-clock",
@@ -846,6 +915,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Пойти олл-ин, «задвинуть» все фишки в банк, — чаще всего так говорят про префлоп. «Зашовил с десяти блайндов» — поставил всё.", en: "To go all-in, to push all your chips into the pot; most often said about preflop. \"Shoved with ten blinds\" means bet everything." },
     also: ["Jam"],
     see: ["all-in", "push-fold"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "showdown",
@@ -854,6 +924,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Открытие карт после последнего круга ставок, если в раздаче осталось больше одного игрока. Лучшая комбинация забирает банк.", en: "Revealing the cards after the last betting round, when more than one player remains in the hand. The best hand takes the pot." },
     see: ["muck", "split-pot"],
+    rules: ["learn", "texas-holdem"],
   },
   {
     slug: "showdown-value",
@@ -862,6 +933,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "slang",
     def: { ru: "Сила средней руки, которая может выиграть на вскрытии, но слишком слаба для ставки на вэлью. С ней стараются дойти до вскрытия подешевле.", en: "The strength of a medium hand that can win at showdown but is too weak to bet for value. With it you try to reach showdown as cheaply as possible." },
     see: ["showdown", "value-bet"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "side-pot",
@@ -870,6 +942,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Часть ставок, на которую не претендует игрок в олл-ине. За неё борются только те, у кого остались фишки.", en: "The part of the bets that the all-in player has no claim to. Only the players who still have chips fight for it." },
     see: ["all-in"],
+    rules: ["learn", "texas-holdem"],
   },
   {
     slug: "sit-and-go",
@@ -886,6 +959,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Разыгрывать очень сильную руку пассивно — чеком и коллом, — чтобы соперник не испугался и вложил больше. Опасно на мокрых бордах: можно дать бесплатно добрать дро.", en: "To play a very strong hand passively, by checking and calling, so that the opponent isn't scared off and puts in more. It's dangerous on wet boards: you can give a free card to a draw." },
     see: ["check-raise", "wet-board"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "slow-roll",
@@ -914,6 +988,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Просто уравнять ставку вместо рейза — часто с сильной рукой, чтобы не показать силу и оставить в раздаче игроков позади.", en: "To simply call a bet instead of raising, often with a strong hand, so as not to show strength and to keep players behind you in the hand." },
     also: ["Flat call"],
     see: ["slowplay", "cold-call"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "snap-call",
@@ -922,6 +997,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Мгновенный колл, без раздумий. Обычно так уравнивают с очень сильной рукой — поэтому соперник после снэп-колла часто понимает, что проиграл.", en: "An instant call, made without a moment's thought. It's usually made with a very strong hand, so after a snap call the opponent often realizes they're beaten." },
     see: ["call", "tank"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "snow",
@@ -930,6 +1006,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Блеф в играх с обменом: отказаться менять карты, как будто рука уже готова, хотя на самом деле она слабая.", en: "A bluff in draw games: standing pat as if your hand were already made, when in reality it's weak." },
     see: ["stand-pat", "bluff"],
+    rules: ["2-7-triple-draw", "2-7-single-draw"],
   },
   {
     slug: "soft-play",
@@ -957,6 +1034,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Банк, разделённый поровну между игроками с одинаковыми руками. В хай-лоу играх — деление на старшую и младшую половины.", en: "A pot divided equally among players with identical hands. In hi-lo games, a division into a high half and a low half." },
     see: ["hi-lo", "freerolling"],
+    rules: ["texas-holdem", "hand-rankings"],
   },
   {
     slug: "spr",
@@ -973,6 +1051,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "3-бет после того, как один игрок повысил, а другой или несколько уравняли. Расчёт на то, что рейзер боится оказаться между двумя игроками, а коллеры обычно слабее.", en: "A 3-bet after one player has raised and one or more others have called. The idea is that the raiser fears getting caught between two players, and the callers are usually weaker." },
     see: ["3-bet", "steal"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "stack",
@@ -981,6 +1060,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Все фишки игрока. В турнирах стек часто считают в больших блайндах: «у него 20 блайндов».", en: "All of a player's chips. In tournaments the stack is often counted in big blinds: \"he has 20 blinds\"." },
     see: ["effective-stack", "short-stack"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "stack-off",
@@ -989,6 +1069,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Вложить весь стек в одной раздаче — поставить олл-ин или уравнять его. В разговоре так чаще говорят о проигрыше: «стек-оффнулся с топ-парой» — вложил всё с топ-парой и проиграл весь стек.", en: "To put your whole stack in during one hand: to go all-in or to call one. In conversation it's mostly used about losing: \"stacked off with top pair\" means put everything in with top pair and lost the whole stack." },
     see: ["spr", "all-in"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "stand-pat",
@@ -998,6 +1079,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "В играх с обменом — не менять ни одной карты, потому что рука уже готова (или вы блефуете).", en: "In draw games, to draw no cards because your hand is already made (or you're bluffing)." },
     also: ["Pat"],
     see: ["draw", "snow"],
+    rules: ["2-7-triple-draw", "badugi"],
   },
   {
     slug: "steal",
@@ -1006,6 +1088,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Рейз из поздней позиции — с катоффа или баттона, — когда до вас все сбросили. Расчёт на то, что сбросят и блайнды, а блайнды и анте достанутся вам без борьбы. Рейз с малого блайнда против одного большого — тоже кража, но это отдельный случай: после флопа вы будете без позиции.", en: "A raise from late position, from the cutoff or the button, when everyone before you has folded. You're counting on the blinds folding too, so that the blinds and antes come to you without a fight. A raise from the small blind against one big blind is also a steal, but a separate case: after the flop you'll be out of position." },
     see: ["late-position", "squeeze"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "steel-wheel",
@@ -1026,6 +1109,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Добровольный «третий блайнд», обычно в два больших, который игрок слева от большого блайнда ставит до раздачи. Взамен он ходит последним на префлопе. Чаще встречается в кэше.", en: "A voluntary \"third blind\", usually two big blinds, posted before the deal by the player to the left of the big blind. In return, they act last preflop. More common in cash games." },
     see: ["blinds", "utg"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "straight",
@@ -1034,6 +1118,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Пять карт подряд, масти любые. Туз бывает и старшей картой (бродвей), и младшей (колесо), но не в середине: Q-K-A-2-3 — не стрит.", en: "Five consecutive cards of any suits. The ace can be high (Broadway) or low (the wheel), but not in the middle: Q-K-A-2-3 is not a straight." },
     see: ["broadway", "wheel", "gutshot"],
+    rules: ["hand-rankings"],
   },
   {
     slug: "straight-flush",
@@ -1042,6 +1127,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Пять карт подряд одной масти. Сильнее только роял-флеш — старший из стрит-флешей.", en: "Five consecutive cards of the same suit. Only a royal flush, the highest straight flush, beats it." },
     see: ["royal-flush", "quads"],
+    rules: ["hand-rankings"],
   },
   {
     slug: "street",
@@ -1050,6 +1136,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Круг торговли вместе с картами, которые к нему сдают. В холдеме четыре улицы — префлоп, флоп, тёрн и ривер; в стаде их считают по числу карт, с третьей по седьмую.", en: "A betting round together with the cards dealt for it. In hold'em there are four streets: preflop, flop, turn and river; in stud they're counted by the number of cards, third through seventh." },
     see: ["preflop", "river"],
+    rules: ["texas-holdem", "seven-card-stud"],
   },
   {
     slug: "string-bet",
@@ -1058,6 +1145,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Ставка, которую двигают в банк в несколько приёмов без объявления. В живой игре так нельзя: без слова «рейз» такое действие могут засчитать только коллом.", en: "A bet pushed into the pot in several motions without announcing it. It isn't allowed in live play: without the word \"raise\", such an action may be counted only as a call." },
     see: ["one-chip-rule", "angle-shooting"],
+    rules: ["learn"],
   },
   {
     slug: "stud",
@@ -1067,7 +1155,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Seven Card Stud: каждый получает семь своих карт — три закрытые и четыре открытые, общих карт нет. Из семи собирают лучшую пятёрку, а вместо блайндов платят анте и бринг-ин.", en: "Seven Card Stud: each player gets seven cards of their own, three face down and four face up, with no community cards. You make the best five of the seven, and instead of blinds you pay antes and a bring-in." },
     also: ["Seven-card Stud"],
     see: ["bring-in", "razz"],
-    rules: ["seven-card-stud"],
+    rules: ["seven-card-stud", "five-card-stud", "razz", "stud-hi-lo"],
   },
   {
     slug: "suck-out",
@@ -1084,6 +1172,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Две карты на руке одной масти. Помечаются буквой «s»: AKs. Одномастность прибавляет руке всего несколько процентов эквити, но даёт шанс на флеш.", en: "Two hole cards of the same suit. They're marked with an \"s\": AKs. Being suited adds only a few percent of equity to a hand, but gives a chance at a flush." },
     see: ["offsuit", "connectors"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "suited-connectors",
@@ -1092,6 +1181,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Две карты подряд одной масти: 7-6, J-10. До флопа они редко сильнейшие, но собирают стриты и флеши, на которых соперник с парой может проиграть много.", en: "Two consecutive cards of the same suit: 7-6, J-10. They're rarely the best hand before the flop, but they make straights and flushes on which an opponent with a pair can lose a lot." },
     see: ["connectors", "suited", "implied-odds"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "table-stakes",
@@ -1100,6 +1190,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "В раздаче играют только фишки, которые лежали на столе к её началу: докупаться посреди раздачи нельзя. Если на колл не хватает, игрок идёт олл-ин на то, что есть.", en: "Only the chips on the table at the start of a hand play in it: you can't buy more in the middle of a hand. If you don't have enough to call, you go all-in for what you have." },
     see: ["all-in", "side-pot"],
+    rules: ["learn"],
   },
   {
     slug: "tag-lag",
@@ -1108,6 +1199,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "slang",
     def: { ru: "Два агрессивных стиля. TAG (тайтово-агрессивный) играет мало рук, но активно; LAG (лузово-агрессивный) — много рук и постоянно давит ставками.", en: "Two aggressive styles. A TAG (tight-aggressive) plays few hands but plays them actively; a LAG (loose-aggressive) plays many hands and keeps up constant pressure with bets." },
     see: ["tight", "loose", "aggressive-passive"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "tank",
@@ -1145,6 +1237,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "slang",
     def: { ru: "Стиль, при котором игрок разыгрывает мало рук и сбрасывает всё сомнительное. В сочетании с агрессией (тайт-агрессив) считается самым надёжным стилем для новичка.", en: "A style in which a player plays few hands and folds anything doubtful. Combined with aggression (tight-aggressive), it's considered the most reliable style for a beginner." },
     see: ["loose", "nit"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "tilt",
@@ -1170,6 +1263,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Пара со старшей картой борда. Сильная рука, но не монстр: многое решает кикер.", en: "A pair with the highest card on the board. A strong hand, but not a monster: the kicker often decides." },
     see: ["overpair", "kicker"],
     example: { cards: ["As", "Kd", "Kc", "8h", "3s"], caption: { ru: "Топ-пара с лучшим кикером: {As}{Kd} на {Kc}{8h}{3s}", en: "Top pair with the best kicker: {As}{Kd} on {Kc}{8h}{3s}" } },
+    rules: ["texas-holdem"],
   },
   {
     slug: "top-two-pair",
@@ -1178,6 +1272,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Две пары, когда обе карты на руке спарились с двумя старшими картами борда — например, A-K на флопе A-K-7. Лучший вариант двух пар на таком борде.", en: "Two pair where both hole cards pair the two highest cards on the board, for example A-K on an A-K-7 flop. The best two pair possible on such a board." },
     see: ["two-pair", "set"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "trap",
@@ -1187,6 +1282,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Изобразить слабость с сильной рукой — чеком или коллом, — чтобы соперник сам поставил или начал блефовать, а затем забрать больше, чем при ставке сразу.", en: "To show weakness with a strong hand, by checking or calling, so that the opponent bets or starts bluffing themselves, and then to win more than you would have by betting right away." },
     also: ["Sandbagging"],
     see: ["slowplay", "check-raise"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "trips",
@@ -1195,6 +1291,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Тройка, где две карты лежат на столе, а третья — у вас на руке.", en: "Three of a kind where two of the cards are on the board and the third is in your hand." },
     see: ["set", "kicker"],
+    rules: ["hand-rankings"],
   },
   {
     slug: "turbo",
@@ -1211,6 +1308,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Четвёртая общая карта и третий круг ставок.", en: "The fourth community card and the third betting round." },
     see: ["flop", "river"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "two-pair",
@@ -1219,6 +1317,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Две пары разного достоинства, например короли и семёрки. Две пары сравнивают по старшей паре, затем по младшей, затем по кикеру.", en: "Two pairs of different ranks, for example kings and sevens. Two pair hands are compared by the higher pair, then the lower pair, then the kicker." },
     see: ["counterfeit", "kicker"],
+    rules: ["hand-rankings"],
   },
   {
     slug: "underdog",
@@ -1236,6 +1335,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Карманная пара младше самой младшей карты борда. Её бьёт любая пара, которую соперник собрал с картой стола.", en: "A pocket pair lower than the lowest card on the board. Any pair the opponent makes with a board card beats it." },
     see: ["overpair", "pocket-pair"],
     example: { cards: ["5c", "5d", "Qs", "Jh", "8d"], caption: { ru: "Пятёрки на высоком флопе: {5c}{5d} на {Qs}{Jh}{8d}", en: "Fives on a high flop: {5c}{5d} on {Qs}{Jh}{8d}" } },
+    rules: ["texas-holdem"],
   },
   {
     slug: "upcard-downcard",
@@ -1258,6 +1358,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Under the gun — место сразу слева от большого блайнда. На префлопе этот игрок ходит первым, поэтому играет самый узкий набор рук.", en: "Under the gun: the seat directly to the left of the big blind. This player acts first preflop, so plays the narrowest range of hands." },
     also: ["Under the gun"],
     see: ["early-position", "straddle"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "value-bet",
@@ -1266,6 +1367,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Ставка с сильной рукой в расчёте, что соперник уравняет более слабой. Противоположность блефа.", en: "A bet with a strong hand in the hope that the opponent will call with a weaker one. The opposite of a bluff." },
     see: ["bluff", "calling-station"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "variance",
@@ -1286,6 +1388,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     },
     also: ["Verbal bet", "Verbal is binding"],
     see: ["string-bet", "one-chip-rule"],
+    rules: ["learn"],
   },
   {
     slug: "vpip",
@@ -1302,6 +1405,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "table",
     def: { ru: "Раздача, в которой все сбросили до большого блайнда, и он забирает блайнды, даже не делая хода.", en: "A hand in which everyone folds to the big blind and they take the blinds without having to act." },
     see: ["blinds", "steal"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "wet-board",
@@ -1310,6 +1414,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Общие карты, которые дают много дро: две-три карты одной масти, карты подряд. Например, {Jh}{Th}{9c}. На таком борде расклад может сильно поменяться к риверу.", en: "Community cards that give many draws: two or three cards of one suit, cards in sequence. For example, {Jh}{Th}{9c}. On such a board the picture can change a lot by the river." },
     see: ["dry-board", "board-texture", "slowplay"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "whale",
@@ -1328,6 +1433,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     also: ["Bicycle"],
     see: ["broadway", "lowball"],
     example: { cards: ["5c", "4h", "3s", "2d", "Ac"], caption: { ru: "{5c}{4h}{3s}{2d}{Ac}", en: "{5c}{4h}{3s}{2d}{Ac}" } },
+    rules: ["hand-rankings", "razz"],
   },
   {
     slug: "wrap",
@@ -1338,6 +1444,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     also: ["Wraparound"],
     see: ["omaha-plo", "open-ended-straight-draw"],
     example: { cards: ["Qc", "Jd", "8s", "7h", "Th", "9c", "2d"], caption: { ru: "20 аутов: {Qc}{Jd}{8s}{7h} на {Th}{9c}{2d}", en: "20 outs: {Qc}{Jd}{8s}{7h} on {Th}{9c}{2d}" } },
+    rules: ["omaha"],
   },
   {
     slug: "wsop",
@@ -1364,6 +1471,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Второе повышение в круге торговли: кто-то поставил, кто-то повысил, а вы повышаете снова. На префлопе первой ставкой считается большой блайнд, поэтому любой ре-рейз после рейза — это 3-бет. Следующее повышение — 4-бет.", en: "The second raise in a betting round: someone bet, someone raised, and you raise again. Preflop the big blind counts as the first bet, so any re-raise after a raise is a 3-bet. The next raise is a 4-bet." },
     also: ["Three-bet"],
     see: ["4-bet", "squeeze"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "4-bet",
@@ -1372,6 +1480,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "actions",
     def: { ru: "Повышение в ответ на 3-бет — третий рейз в круге торговли. На префлопе 4-бет обычно показывает очень сильную руку или смелый блеф с блокером вроде туза.", en: "A raise in response to a 3-bet, the third raise in a betting round. Preflop a 4-bet usually shows a very strong hand or a bold bluff with a blocker such as an ace." },
     see: ["3-bet", "blocker"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "8-game",
