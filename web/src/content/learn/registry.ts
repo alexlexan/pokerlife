@@ -24,7 +24,7 @@ export const GAME_SLUGS = [
   // "big-o",
   // "2-7-single-draw",
   // "2-7-ofc",
-  // "taiwanese",
+  "taiwanese",
   // "bomb-pots",
   // "big-bet-mix",
   // "dealers-choice",
