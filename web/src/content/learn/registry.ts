@@ -23,7 +23,7 @@ export const GAME_SLUGS = [
   "stud-hi-lo",
   "big-o",
   "2-7-single-draw",
-  // "2-7-ofc",
+  "2-7-ofc",
   "taiwanese",
   "bomb-pots",
   "big-bet-mix",
