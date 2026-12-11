@@ -27,7 +27,7 @@ const page = {
     },
     {
       id: "what",
-      title: "What Badugi is",
+      title: "What is Badugi?",
       blocks: [
         {
           t: "p",
@@ -157,7 +157,7 @@ const page = {
     },
     {
       id: "hands",
-      title: "What hands there are",
+      title: "Hand rankings",
       blocks: [
         {
           t: "p",

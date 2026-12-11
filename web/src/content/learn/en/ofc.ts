@@ -27,7 +27,7 @@ const page = {
     },
     {
       id: "what",
-      title: "What pineapple is",
+      title: "What is Pineapple?",
       blocks: [
         {
           t: "p",

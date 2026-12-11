@@ -27,7 +27,7 @@ const page = {
     },
     {
       id: "what",
-      title: "What Razz is",
+      title: "What is Razz?",
       blocks: [
         {
           t: "p",

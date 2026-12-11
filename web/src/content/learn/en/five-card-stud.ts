@@ -31,7 +31,7 @@ const page = {
     },
     {
       id: "what",
-      title: "What Five Card Stud is",
+      title: "What is Five Card Stud?",
       blocks: [
         {
           t: "p",

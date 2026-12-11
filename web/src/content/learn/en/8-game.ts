@@ -31,7 +31,7 @@ const page = {
     },
     {
       id: "what",
-      title: "What 8-Game is",
+      title: "What is 8-Game?",
       blocks: [
         {
           t: "p",

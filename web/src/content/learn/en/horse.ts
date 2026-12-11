@@ -31,7 +31,7 @@ const page = {
     },
     {
       id: "what",
-      title: "What HORSE is",
+      title: "What is HORSE?",
       blocks: [
         {
           t: "p",
