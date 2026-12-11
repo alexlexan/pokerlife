@@ -89,7 +89,7 @@
   --live-ink: #1a1206;
   /* text-safe variants (>= 4.5:1 on white/surface-2 in light theme; same as base in dark) */
   --live-text: #915a00;
-  --brand-text: #c81d68;
+  --brand-text: #b0175a; /* 6.2:1 on ground, ≥ 4.8:1 on the brand/16–18 tints */
   /* solid fills under white text (buttons, the winner's seat): white on it 5.2:1; --accent-brand is 4.2:1 */
   --accent-brand-solid: #d01c6c;
   --aura-brand: 16%;

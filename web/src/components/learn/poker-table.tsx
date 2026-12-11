@@ -1,7 +1,8 @@
 // Doop PokerTable (cvy2bkeovu) + TableSeat (ckxn88026e): an oval felt with the board, pot and street in the middle
 // and up to 6 seats around it. Wide (2:1) from md, compact (taller oval, smaller board and seats) below — CSS only.
 // Seats by pos: 1 bottom centre (hero), then clockwise: 2 bottom-left, 3 top-left, 4 top centre, 5 top-right, 6 bottom-right.
-// `wide` keeps the 2:1 oval on phones too (the quiz, where the answers must fit under it); `onSeat` makes seats tappable
+// `wide` keeps the 2:1 oval on phones too (the quiz, where the answers must fit under it) and, on short screens
+// (globals.css `short`), the compact phone seats at every width, since the table then shrinks; `onSeat` makes seats tappable
 // — a pointer shortcut only: the page must offer the same choice as real buttons.
 import { useTranslations } from "next-intl";
 import type { CardSpec, Seat } from "@/content/learn/types";
@@ -45,7 +46,7 @@ export function PokerTable({
             {street}
           </span>
         )}
-        <div className="flex min-h-[46px] gap-[3px] [zoom:0.8] md:min-h-[58px] md:gap-1.5 md:[zoom:1]">
+        <div className={cn("flex min-h-[46px] gap-[3px] [zoom:0.8] md:min-h-[58px] md:gap-1.5 md:[zoom:1]", wide && "short:min-h-[46px] short:gap-[3px] short:[zoom:0.8]")}>
           {board.map((c, i) => (
             <PlayingCard key={i} code={specCode(c)} state={specState(c)} size="sm" />
           ))}
@@ -114,7 +115,7 @@ export function TableSeat({ seat, wide, onClick }: { seat: Seat; wide?: boolean;
         onClick && "pointer-events-auto cursor-pointer rounded-xl transition-transform hover:scale-[1.04] active:scale-[0.98]",
       )}
     >
-      <div className="flex gap-[3px] [zoom:0.72] md:min-h-[58px] md:[zoom:1]">
+      <div className={cn("flex gap-[3px] [zoom:0.72] md:min-h-[58px] md:[zoom:1]", wide && "short:min-h-0 short:[zoom:0.72]")}>
         {seat.cards.map((c, i) => (
           <PlayingCard key={i} code={specCode(c)} state={specState(c)} size="sm" />
         ))}
@@ -122,6 +123,9 @@ export function TableSeat({ seat, wide, onClick }: { seat: Seat; wide?: boolean;
       <div
         className={cn(
           "relative flex flex-col items-center rounded-[9px] border px-2 py-[3px] shadow-[0_6px_16px_rgb(0_0_0/0.35)] md:min-w-[104px] md:rounded-xl md:px-3 md:py-1.5",
+          wide && "short:min-w-0 short:rounded-[9px] short:px-2 short:py-[3px]",
+          // short desktop: compact box, the side badge (md) needs room so it never sits on the hand name
+          wide && seat.marker && "short:md:pr-4",
           state === "winner"
             ? "border-brand-solid bg-brand-solid text-brand-foreground"
             : "border-line bg-ground/88",
@@ -135,12 +139,13 @@ export function TableSeat({ seat, wide, onClick }: { seat: Seat; wide?: boolean;
           // phones: a corner badge on the name box's outer edge, above the text (never over a long hand name)
           <span className={cn(MARKER_CHIP, "-top-2 z-10 md:hidden", inner ? "-left-2" : "-right-2", MARKER[seat.marker])}>{seat.marker}</span>
         )}
-        <b className="text-xs-plus font-semibold whitespace-nowrap md:text-13">{seat.name}</b>
+        <b className={cn("text-xs-plus font-semibold whitespace-nowrap md:text-13", wide && "short:text-xs-plus")}>{seat.name}</b>
         {seat.stack && (
           <span
             className={cn(
               "text-[10px] whitespace-nowrap tabular-nums md:text-xs",
-              state === "winner" ? "opacity-80" : "text-muted-foreground",
+              wide && "short:text-[10px]",
+              state === "winner" ? "" : "text-muted-foreground", // full white on the winner's fill: 5.2:1 (at 80% it was 3.7)
             )}
           >
             {seat.stack}

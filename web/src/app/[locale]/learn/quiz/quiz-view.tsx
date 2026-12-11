@@ -204,7 +204,9 @@ function QuizRun({ deals, autoFocus, again, loadingAgain }: { deals: QuizDeal[];
         next={
           review !== null
             ? { label: t("quiz.finish"), go: () => setReview(null) }
-            : { label: s.index + 1 >= total ? t("quiz.finish") : t("quiz.next"), go: () => dispatch({ type: "next" }) }
+            : s.index + 1 >= total
+              ? { label: t("quiz.finish"), go: () => dispatch({ type: "next" }) }
+              : { label: t("quiz.next"), short: t("quiz.nextShort"), go: () => dispatch({ type: "next" }) }
         }
         questionRef={questionRef}
         nextRef={nextRef}
@@ -238,7 +240,7 @@ function DealScreen({
   head: string;
   reason: string;
   onAnswer: (a: Answer) => void;
-  next: { label: string; go: () => void };
+  next: { label: string; short?: string; go: () => void };
   questionRef: RefObject<HTMLHeadingElement | null>;
   nextRef: RefObject<HTMLButtonElement | null>;
 }) {
@@ -284,7 +286,7 @@ function DealScreen({
       <div ref={wrapRef} className="mx-auto max-w-full" style={{ width: tableWidth ?? undefined }}>
         <PokerTable
           wide
-          className="mt-[52px] mb-[50px] md:mt-[58px] md:mb-[62px]"
+          className="mt-[52px] mb-[50px] md:mt-[58px] md:mb-[62px] short:mt-[46px] short:mb-[44px]"
           street={t("quiz.street")}
           board={deal.board.map((c) => cardState(c, false))}
           seats={seats}
@@ -321,7 +323,7 @@ function DealScreen({
           </div>
         </div>
         <div inert={!reveal} aria-hidden={!reveal || undefined} className={cn(PANEL, !reveal && PANEL_HIDDEN)}>
-          <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-5 short:gap-2">
+          <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-5 short:flex-row short:items-center short:gap-3">
             <div className="flex min-w-0 flex-1 items-start gap-2.5">
               <span
                 aria-hidden
@@ -334,16 +336,24 @@ function DealScreen({
               </span>
               <div className="min-w-0">
                 <p className="text-[15px] leading-snug font-bold text-ink">{head}</p>
-                <p className="mt-0.5 text-13 leading-snug text-muted-foreground">{reason}</p>
+                {/* short phones: the reason heads «Почему» below instead, so the bar stays one row */}
+                <p className="mt-0.5 text-13 leading-snug text-muted-foreground short:max-md:hidden">{reason}</p>
               </div>
             </div>
             <button
               ref={nextRef}
               type="button"
               onClick={next.go}
-              className={cn(pill({ tone: "solid" }), "h-11 w-full flex-none border-brand-solid bg-brand-solid md:w-auto md:px-6 short:h-10")}
+              className={cn(pill({ tone: "solid" }), "h-11 w-full flex-none border-brand-solid bg-brand-solid md:w-auto md:px-6 short:h-10 short:w-auto short:px-4")}
             >
-              {next.label}
+              {next.short ? (
+                <>
+                  <span className="short:max-md:hidden">{next.label}</span>
+                  <span className="hidden short:max-md:inline">{next.short}</span>
+                </>
+              ) : (
+                next.label
+              )}
             </button>
           </div>
         </div>
@@ -352,6 +362,7 @@ function DealScreen({
       {reveal && (
         <div className="mt-5 rounded-lg border border-line bg-surface p-4 md:px-[22px] md:py-5">
           <h3 className="text-[15px] font-semibold">{t("quiz.why")}</h3>
+          <p className="mt-1 hidden text-13 leading-snug text-muted-foreground short:max-md:block">{reason}</p>
           <div className="mt-3 flex flex-col gap-2">
             {order.map((i) => (
               <div key={i} className="flex flex-wrap items-center gap-1 text-13 text-muted-foreground">
