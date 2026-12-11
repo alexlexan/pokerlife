@@ -231,7 +231,7 @@ function DealScreen({
       <div className="mx-auto md:w-[min(100%,max(440px,calc((100svh_-_500px)*2)))]">
         <PokerTable
           wide
-          className="mt-11 mb-[50px] md:mt-[58px] md:mb-[62px]"
+          className="mt-[52px] mb-[50px] md:mt-[58px] md:mb-[62px]"
           street={t("quiz.street")}
           board={deal.board.map((c) => cardState(c, false))}
           seats={seats}
@@ -485,7 +485,7 @@ function QuizSkeleton() {
     <div aria-busy>
       <div className="mt-5 h-6 animate-pulse rounded-full bg-surface-2" />
       <div className="mt-5 h-7 w-2/3 animate-pulse rounded-lg bg-surface-2 md:mx-auto" />
-      <div className="mx-auto mt-11 mb-[50px] aspect-[2/1] animate-pulse rounded-full bg-surface md:mt-[58px] md:mb-[62px] md:w-[min(100%,max(440px,calc((100svh_-_500px)*2)))]" />
+      <div className="mx-auto mt-[52px] mb-[50px] aspect-[2/1] animate-pulse rounded-full bg-surface md:mt-[58px] md:mb-[62px] md:w-[min(100%,max(440px,calc((100svh_-_500px)*2)))]" />
       <div className="grid grid-cols-3 gap-2 md:gap-3">
         {[0, 1, 2].map((i) => (
           <div key={i} className="h-14 animate-pulse rounded-lg bg-surface md:h-[60px]" />
