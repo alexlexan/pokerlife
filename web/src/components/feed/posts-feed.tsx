@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { useSession, signIn } from "next-auth/react";
 import { usePosts } from "@/hooks/use-posts";
@@ -36,19 +36,29 @@ export function PostsFeed() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
   const open = useOpenPost(`feed:${category ?? ""}:${favorites}`, posts, loadMore);
 
-  const sentinel = useRef<HTMLDivElement>(null);
+  // The grid shows the feed a chunk at a time (desktop: 3 rows, mobile: 6 cards) and adds a chunk when the
+  // bottom comes near; when the loaded posts run out it asks for the next page. The carousel takes all posts.
+  const step = useFeedChunk();
+  const feedKey = `${category ?? ""}:${favorites}`;
+  const [shown, setShown] = useState({ key: feedKey, chunks: 1 });
+  const limit = (shown.key === feedKey ? shown.chunks : 1) * step;
+  const visible = posts.slice(0, limit);
+  const showMore = useCallback(() => {
+    if (limit < posts.length) setShown((s) => ({ key: feedKey, chunks: (s.key === feedKey ? s.chunks : 1) + 1 }));
+    // the next page arrives before the user reaches the end of what is loaded
+    if (limit + step >= posts.length) loadMore();
+  }, [limit, step, posts.length, feedKey, loadMore]);
+
+  // Callback ref: the sentinel remounts (grid ⇄ carousel, loading ⇄ list), so the observer follows the node.
+  // It is re-created whenever the list grows: a new observer reports at once, so a sentinel that is still on
+  // screen after a chunk (tall screen, short cards) keeps loading instead of waiting for a scroll that never comes.
+  const [sentinel, setSentinel] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
-    const el = sentinel.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && hasNextPage && !isFetchingNextPage) fetchNextPage();
-      },
-      { rootMargin: "600px" },
-    );
-    io.observe(el);
+    if (!sentinel) return;
+    const io = new IntersectionObserver(([entry]) => entry.isIntersecting && showMore(), { rootMargin: "400px 0px" });
+    io.observe(sentinel);
     return () => io.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [sentinel, showMore]);
 
   const pick = (cat?: string, fav = false) => {
     setCategory(cat);
@@ -92,7 +102,7 @@ export function PostsFeed() {
 
       {isLoading ? (
         <FeedSkeleton />
-      ) : isError ? (
+      ) : isError && posts.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">{t("error")}</p>
       ) : posts.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">{t("empty")}</p>
@@ -105,15 +115,17 @@ export function PostsFeed() {
           />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((post, i) => (
+            {visible.map((post, i) => (
               <PostCard key={post.id} post={post} eager={i === 0} onExpand={() => open(i)} />
             ))}
           </div>
         )
       )}
 
-      {view === "grid" && <div ref={sentinel} className="h-px" />}
-      {view === "grid" && isFetchingNextPage && <FeedSkeleton count={3} />}
+      {view === "grid" && posts.length > 0 && (limit < posts.length || hasNextPage) && (
+        <div ref={setSentinel} className="h-px" />
+      )}
+      {view === "grid" && isFetchingNextPage && limit >= posts.length && <FeedSkeleton count={3} />}
 
     </section>
   );
@@ -134,4 +146,20 @@ function FeedSkeleton({ count = 6 }: { count?: number }) {
       ))}
     </div>
   );
+}
+
+const WIDE = "(min-width: 1024px)";
+
+/** Cards per chunk: 3 rows of the 3-column grid (lg+), else 6 cards (3 rows of 2 columns / 6 on a phone). SSR: 9. */
+function useFeedChunk(): number {
+  const wide = useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(WIDE);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(WIDE).matches,
+    () => true,
+  );
+  return wide ? 9 : 6;
 }
