@@ -50,7 +50,7 @@ export function LetterRail({
               cls,
               FOCUS_RING,
               l === active
-                ? "border-brand bg-brand text-brand-foreground"
+                ? "border-brand-solid bg-brand-solid text-brand-foreground"
                 : "border-line bg-surface text-ink hover:border-brand/45",
             )}
           >
