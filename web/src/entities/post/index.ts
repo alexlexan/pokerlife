@@ -24,10 +24,12 @@ export {
   parseCredit,
 } from "./lib/post-text";
 export { postHref } from "./lib/post-href";
+export { postPlatform, type PostPlatform } from "./lib/post-platform";
 
 export { PostMedia } from "./ui/post-media";
 export { CardMedia } from "./ui/card-media";
 export type { CardAuthor } from "./ui/author-cover";
 export { PostLink } from "./ui/post-link";
+export { PlatformIcon } from "./ui/platform-icon";
 export { SeriesBadge } from "./ui/series-badge";
 export { PostExtras } from "./ui/post-extras";

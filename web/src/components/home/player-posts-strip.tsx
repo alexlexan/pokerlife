@@ -3,9 +3,9 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useSession, signIn } from "next-auth/react";
-import { ChevronLeft, ChevronRight, Heart, MessageCircle, Send } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart, MessageCircle } from "lucide-react";
 import type { PostSummary } from "@/types/api";
-import { CardMedia, usePostStats, usePostView, usePosts, usePrefetchPost } from "@/entities/post";
+import { CardMedia, PlatformIcon, usePostStats, usePostView, usePosts, usePrefetchPost } from "@/entities/post";
 import { useLikePost } from "@/features/like-post";
 import { useOpenPost } from "@/features/open-post";
 import { Avatar } from "@/components/ui/avatar";
@@ -169,7 +169,7 @@ function PlayerPostCard({ post, onOpen }: { post: PostSummary; onOpen: () => voi
         <div className="min-w-0">
           <b className="flex items-center gap-1.5 text-sm font-semibold">
             <span className="truncate">{a.sourceName}</span>
-            <Send className="size-3.5 shrink-0 text-[#2AABEE]" aria-hidden />
+            <PlatformIcon post={post} className="size-3.5 shrink-0" />
           </b>
           <span className="block truncate text-xs text-muted-foreground">{a.time}</span>
         </div>
