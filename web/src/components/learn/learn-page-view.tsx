@@ -1,0 +1,127 @@
+// A learn page (game rules, hand rankings): breadcrumb, eyebrow, h1 + subtitle, lead, hero cards, TOC,
+// sections, FAQ and related pages. Layout of the desktop frames: 240px sticky TOC + a 760px article from lg.
+import { useTranslations } from "next-intl";
+import type { CardSpec, LearnPage, Level } from "@/content/learn/types";
+import { Link } from "@/i18n/navigation";
+import { specCode, specState } from "@/lib/learn/cards";
+import { PAGE } from "@/lib/ui";
+import { cn } from "@/lib/utils";
+import { Blocks, PROSE } from "./blocks";
+import { Faq } from "./faq";
+import { GameTile, type GameTileTone } from "./game-tile";
+import { PageTocAside, PageTocDropdown, type TocItem } from "./page-toc";
+import { PlayingCard } from "./playing-card";
+import { RichText } from "./rich-text";
+
+/** A related page as a GameTile; the route resolves `page.related` slugs into these (registry). */
+export interface RelatedItem {
+  slug: string;
+  tone: GameTileTone;
+  name: string;
+  text: string;
+  level: Level;
+  minutes: number;
+  cards: CardSpec[];
+}
+
+const FAQ_ID = "faq";
+
+export function LearnPageView({
+  page,
+  related = [],
+  kind = "rules",
+}: {
+  page: LearnPage;
+  related?: RelatedItem[];
+  /** rules — a game page («Правила игр» in the eyebrow and breadcrumb); guide — hand rankings and the like. */
+  kind?: "rules" | "guide";
+}) {
+  const t = useTranslations("learn");
+  const level = t(`level.${page.level}`);
+  const minutes = t("minutes", { n: page.minutes });
+  const toc: TocItem[] = [
+    ...page.sections.map((s) => ({ id: s.id, title: s.title })),
+    ...(page.faq.length ? [{ id: FAQ_ID, title: t("faq") }] : []),
+  ];
+
+  return (
+    <div className={cn(PAGE, "pb-20")}>
+      <nav aria-label="breadcrumb" className="pt-4 text-xs text-muted-foreground md:pt-7 md:text-13">
+        <Link href="/learn" className="hover:text-ink">
+          {t("title")}
+        </Link>
+        <span className="mx-1.5 opacity-50">/</span>
+        {kind === "rules" && (
+          <>
+            {t("eyebrow")}
+            <span className="mx-1.5 opacity-50">/</span>
+          </>
+        )}
+        <span aria-current="page" className="text-ink">
+          {page.title}
+        </span>
+      </nav>
+
+      <div className="mt-4 lg:mt-7 lg:grid lg:grid-cols-[240px_minmax(0,760px)] lg:gap-16">
+        <aside className="hidden lg:block">
+          <PageTocAside items={toc} minutes={minutes} level={level} />
+        </aside>
+
+        <article className="min-w-0">
+          <span className="eyebrow">
+            {kind === "rules" ? t("eyebrow") : t("title")} · {level} · {minutes}
+          </span>
+          <h1 className="mt-2 text-[28px] leading-[1.1] md:mt-3 md:text-[46px] md:leading-[1.06]">{page.title}</h1>
+          {page.subtitle && <p className="mt-1.5 text-13 text-muted-foreground md:mt-2 md:text-sm">{page.subtitle}</p>}
+          <p className={cn("mt-3.5", PROSE, "md:text-lg")}>
+            <RichText text={page.lead} />
+          </p>
+          {page.heroCards?.length ? (
+            <div className="mt-6 flex flex-wrap gap-2 max-md:[zoom:0.67]">
+              {page.heroCards.map((c, i) => (
+                <PlayingCard key={i} code={specCode(c)} state={specState(c)} size="lg" />
+              ))}
+            </div>
+          ) : null}
+
+          <div className="lg:hidden">
+            <PageTocDropdown items={toc} />
+          </div>
+
+          {page.sections.map((s) => (
+            <section key={s.id} id={s.id} className="scroll-mt-24">
+              <h2 className="mt-9 text-[21px] leading-[1.2] md:mt-14 md:text-[28px]">{s.title}</h2>
+              <Blocks blocks={s.blocks} />
+            </section>
+          ))}
+
+          {page.faq.length > 0 && (
+            <section id={FAQ_ID} className="scroll-mt-24">
+              <h2 className="mt-9 text-[21px] leading-[1.2] md:mt-14 md:text-[28px]">{t("faq")}</h2>
+              <Faq items={page.faq} />
+            </section>
+          )}
+
+          {related.length > 0 && (
+            <section>
+              <h2 className="mt-9 text-[21px] leading-[1.2] md:mt-14 md:text-[28px]">{t("related")}</h2>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+                {related.map((r) => (
+                  <GameTile
+                    key={r.slug}
+                    href={`/learn/${r.slug}`}
+                    tone={r.tone}
+                    name={r.name}
+                    text={r.text}
+                    meta={`${t(`level.${r.level}`)} · ${t("minutes", { n: r.minutes })}`}
+                    cards={r.cards}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+        </article>
+      </div>
+    </div>
+  );
+}

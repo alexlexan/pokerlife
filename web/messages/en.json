@@ -502,8 +502,25 @@
     "makePrediction": "Make a prediction"
   },
   "learn": {
+    "title": "Learn",
+    "eyebrow": "Game rules",
+    "level": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "minutes": "{n} min",
+    "read": "Reading time",
+    "toc": "On this page",
+    "faq": "FAQ",
+    "related": "Read next",
     "table": {
       "pot": "Pot"
+    },
+    "quizBanner": {
+      "title": "Quiz: Who Won?",
+      "text": "10 hands: look at the table and pick the winner.",
+      "cta": "Take the quiz"
     },
     "cards": {
       "label": "{rank} of {suit}",

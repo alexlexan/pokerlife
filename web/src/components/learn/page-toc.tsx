@@ -1,0 +1,103 @@
+"use client";
+// «На странице»: a sticky sidebar from lg (with the read-time card), a <details> dropdown below lg.
+// Highlights the section being read: the last one whose top has passed under the header.
+import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+
+export interface TocItem {
+  id: string;
+  title: string;
+}
+
+const OFFSET = 120; // header (68px) + some air
+
+function useActiveId(items: TocItem[]) {
+  const [active, setActive] = useState(items[0]?.id);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let current = items[0]?.id;
+      for (const it of items) {
+        const el = document.getElementById(it.id);
+        if (el && el.getBoundingClientRect().top <= OFFSET) current = it.id;
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [items]);
+  return active;
+}
+
+function Links({ items, active, onPick }: { items: TocItem[]; active?: string; onPick?: () => void }) {
+  return (
+    <>
+      {items.map((it) => (
+        <a
+          key={it.id}
+          href={`#${it.id}`}
+          onClick={onPick}
+          aria-current={it.id === active ? "location" : undefined}
+          className={cn(
+            "block border-l-2 px-3 py-2 text-[13.5px] leading-snug transition-colors",
+            it.id === active
+              ? "border-brand font-semibold text-ink"
+              : "border-line text-muted-foreground hover:text-ink",
+          )}
+        >
+          {it.title}
+        </a>
+      ))}
+    </>
+  );
+}
+
+/** Sidebar (lg+): sticky list and the «Читать N мин» card. */
+export function PageTocAside({ items, minutes, level }: { items: TocItem[]; minutes: string; level: string }) {
+  const t = useTranslations("learn");
+  const active = useActiveId(items);
+  return (
+    <div className="sticky top-[92px]">
+      <span className="eyebrow">{t("toc")}</span>
+      <nav aria-label={t("toc")} className="mt-3">
+        <Links items={items} active={active} />
+      </nav>
+      <div className="mt-7 rounded-[14px] border border-line bg-surface p-4">
+        <span className="eyebrow">{t("read")}</span>
+        <b className="mt-1.5 block font-display text-[22px]">{minutes}</b>
+        <span className="text-[12.5px] text-muted-foreground">{level}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Dropdown (below lg): «На странице · <current section>». */
+export function PageTocDropdown({ items }: { items: TocItem[] }) {
+  const t = useTranslations("learn");
+  const active = useActiveId(items);
+  const ref = useRef<HTMLDetailsElement>(null);
+  const current = items.find((i) => i.id === active)?.title;
+  return (
+    <details ref={ref} className="group mt-5 rounded-xl border border-line bg-surface">
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
+        <span className="eyebrow flex-none">{t("toc")}</span>
+        <span className="min-w-0 flex-1 truncate">{current}</span>
+        <span aria-hidden className="text-muted-foreground transition-transform group-open:rotate-180">
+          ▾
+        </span>
+      </summary>
+      <nav aria-label={t("toc")} className="px-2 pb-3">
+        <Links items={items} active={active} onPick={() => ref.current?.removeAttribute("open")} />
+      </nav>
+    </details>
+  );
+}
