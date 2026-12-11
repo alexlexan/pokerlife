@@ -1,12 +1,12 @@
 // web/src/content/learn/registry.ts — the list of learn pages and their loaders.
 // A page is live when its slug is listed here AND `ru/<slug>.ts` + `en/<slug>.ts` exist (each `export default`
-// a LearnPage). To add one: write both files, then uncomment its slug below. Routes, the hub, «Читайте также»,
+// a LearnPage). To add one: write both files, then add its slug below. Routes, the hub, «Читайте также»,
 // the sitemap and content.test.ts all read these lists, so nothing else changes.
 import { routing } from "@/i18n/routing";
 import type { Locale } from "@/lib/seo";
 import type { CardSpec, LearnHub, LearnPage, Level, TileTone } from "./types";
 
-/** Game-rules pages (/learn/<slug>) in hub order; commented slugs have no content yet. */
+/** Game-rules pages (/learn/<slug>) in hub order. */
 export const GAME_SLUGS = [
   "texas-holdem",
   "omaha",
@@ -34,7 +34,7 @@ export type GameSlug = (typeof GAME_SLUGS)[number];
 /** Games shown as big GameTiles on the hub from md (frame XrvYXOgsJD); the rest are compact links. */
 export const HUB_FEATURED: readonly string[] = ["texas-holdem", "omaha", "short-deck", "seven-card-stud"];
 
-/** Guide pages with their own route folder (app/[locale]/learn/<slug>); uncomment when the content lands. */
+/** Guide pages with their own route folder (app/[locale]/learn/<slug>). */
 export const GUIDE_SLUGS = [
   "hand-rankings",
 ] as const;

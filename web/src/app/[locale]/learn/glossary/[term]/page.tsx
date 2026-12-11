@@ -15,7 +15,7 @@ import type { Locale } from "@/lib/seo";
 type Props = { params: Promise<{ locale: string; term: string }> };
 
 export const dynamicParams = false;
-export const revalidate = 3600;
+export const revalidate = 86400;
 export function generateStaticParams() {
   return GLOSSARY.map((t) => ({ term: t.slug }));
 }
