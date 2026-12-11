@@ -1,20 +1,21 @@
 // /learn/glossary/<term> (frame kTcuI6mcBJ desktop, jrCt5rxsRT mobile): headword, names and synonyms, category,
 // lead, the rich page sections and FAQ when the term has them (Gutshot) or the example otherwise, related terms,
-// «Где почитать», prev/next in sort order; aside with the A–Z rail and «Термин дня» (below the article on phones).
+// «Где почитать», the quiz banner on hand terms, prev/next in sort order; the category pill opens the index filtered
+// to that category; aside with the A–Z rail and «Термин дня» (below the article on phones).
 import { useTranslations } from "next-intl";
 import { JsonLd } from "@/components/seo/json-ld";
 import type { GlossaryTerm } from "@/content/learn/types";
 import { Link } from "@/i18n/navigation";
 import { richToPlain, specCode } from "@/lib/learn/cards";
 import { glossarySetId, learnBreadcrumb } from "@/lib/learn/json-ld";
-import { absoluteUrl, type Locale } from "@/lib/seo";
+import { absoluteUrl, localePath, type Locale } from "@/lib/seo";
 import { FOCUS_RING, PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
-import { Blocks } from "./blocks";
+import { Blocks, QuizBanner } from "./blocks";
 import { CardChip } from "./card-chip";
 import { Faq } from "./faq";
 import { letterOf } from "@/lib/learn/glossary-sort";
-import { LetterRail } from "./glossary-view";
+import { LetterRail } from "./letter-rail";
 import { RichText } from "./rich-text";
 import { TermOfDay } from "./term-of-day";
 
@@ -94,9 +95,16 @@ export function TermView({
           <h1 className="text-[40px] leading-none break-words md:mt-3.5 md:text-[64px]">{term.en}</h1>
           <div className="mt-2.5 flex flex-col items-start gap-3 md:mt-3.5 md:flex-row md:flex-wrap md:items-center md:gap-3.5">
             {subtitle && <span className="text-sm leading-normal text-muted-foreground md:text-[17px]">{subtitle}</span>}
-            <span className="inline-flex h-[34px] items-center rounded-full border border-ink bg-ink px-3.5 text-13 font-medium text-ground">
+            <Link
+              href={`/learn/glossary?cat=${term.cat}`}
+              aria-label={t("glossary.catLink", { cat: t(`glossary.categories.${term.cat}`) })}
+              className={cn(
+                "inline-flex h-[34px] items-center rounded-full border border-ink bg-ink px-3.5 text-13 font-medium text-ground transition-opacity hover:opacity-85",
+                FOCUS_RING,
+              )}
+            >
               {t(`glossary.short.${term.cat}`)}
-            </span>
+            </Link>
           </div>
           <p className="mt-5 text-base leading-[1.65] text-ink/88 md:mt-7 md:text-[19px]">
             <RichText text={lead} />
@@ -168,6 +176,8 @@ export function TermView({
             </section>
           )}
 
+          {term.cat === "hands" && <QuizBanner heading className={SECTION} />}
+
           {(prev || next) && (
             <nav className="mt-[34px] grid grid-cols-2 gap-2 md:mt-12 md:gap-2.5 md:border-t md:border-line md:pt-7">
               {prev ? <PrevNext link={prev} dir="prev" label={t("glossary.prevShort")} aria={t("glossary.prev")} /> : <span />}
@@ -182,7 +192,7 @@ export function TermView({
             <LetterRail
               present={letters}
               active={letterOf(term.en)}
-              base="/learn/glossary"
+              base={localePath("/learn/glossary", locale)}
               className="mt-2.5 flex flex-wrap gap-1 lg:mt-3 lg:grid lg:grid-cols-6"
               itemClassName="h-[30px] md:h-8 lg:w-auto lg:px-1"
             />
@@ -193,7 +203,7 @@ export function TermView({
               </Link>
             </p>
           </div>
-          <TermOfDay className={BOX} />
+          <TermOfDay count={total} className={BOX} />
         </aside>
       </div>
 

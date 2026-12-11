@@ -644,7 +644,7 @@
       "allTerms": "All terms",
       "eyebrow": "Learn · Glossary",
       "crumb": "Glossary",
-      "intro": "What the words from streams, news and table talk mean, from ante to wheel. Every term comes with a plain explanation, synonyms and related terms.",
+      "intro": "Poker terms and slang: what the words from streams, news and table talk mean, from ante to wheel. Every term comes with a plain explanation, synonyms and related terms.",
       "searchPlaceholder": "Find a term: kicker, 3-bet, gutshot…",
       "short": {
         "actions": "Actions",
@@ -663,6 +663,8 @@
       "reads": "Further reading",
       "az": "Glossary A to Z",
       "wholeGlossary": "full glossary",
+      "showAll": "Show all terms",
+      "catLink": "All terms in “{cat}”",
       "prevShort": "← Previous",
       "nextShort": "Next →",
       "seoTitle": "Poker terms: a glossary of 280+ words",

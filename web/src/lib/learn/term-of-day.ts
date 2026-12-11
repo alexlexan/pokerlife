@@ -13,9 +13,15 @@ export interface TermOfDayItem {
 /** Days since the epoch by the viewer's local calendar (changes at local midnight). */
 export const localDay = (date: Date) => Math.floor((date.getTime() - date.getTimezoneOffset() * 60_000) / 86_400_000);
 
-/** The term for that day: walks the glossary in sort order, one term a day. */
-export const pickTermOfDay = <T>(pool: readonly T[], day: number): T | undefined =>
-  pool.length ? pool[((day % pool.length) + pool.length) % pool.length] : undefined;
+/** Index of that day's term in a pool of `count` terms: walks the glossary in sort order, one term a day. */
+export const termOfDayIndex = (count: number, day: number) => ((day % count) + count) % count;
 
-/** Static JSON with every term's {slug, en, ru, def} in one locale, for the box on term pages. */
-export const termOfDayUrl = (locale: string) => `/api/learn/term-of-day/${locale}`;
+/** The term for that day from a pool (the glossary index has every term). */
+export const pickTermOfDay = <T>(pool: readonly T[], day: number): T | undefined =>
+  pool.length ? pool[termOfDayIndex(pool.length, day)] : undefined;
+
+/** Static JSON of the term at `index` in one locale (app/learn-data/tod), for the box on term pages. */
+export const termOfDayUrl = (locale: string, index: number) => `/learn-data/tod/${locale}/${index}.json`;
+
+/** The file changes only with a deploy that edits the glossary: a day in the browser, a week stale at most. */
+export const TERM_OF_DAY_CACHE = "public, max-age=86400, stale-while-revalidate=604800";

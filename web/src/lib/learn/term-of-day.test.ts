@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localDay, pickTermOfDay } from "./term-of-day";
+import { localDay, pickTermOfDay, termOfDayIndex, termOfDayUrl } from "./term-of-day";
 
 describe("term of the day", () => {
   it("changes once a local day and walks the pool in order", () => {
@@ -10,5 +10,11 @@ describe("term of the day", () => {
     expect(pickTermOfDay(pool, 4)).toBe("b");
     expect(pickTermOfDay(pool, -1)).toBe("c");
     expect(pickTermOfDay([], 4)).toBeUndefined();
+  });
+
+  it("term pages fetch only the day's file, the same term as the index picks", () => {
+    const pool = ["a", "b", "c"];
+    for (const day of [-4, 0, 7, 20_000]) expect(pool[termOfDayIndex(pool.length, day)]).toBe(pickTermOfDay(pool, day));
+    expect(termOfDayUrl("en", 17)).toBe("/learn-data/tod/en/17.json");
   });
 });
