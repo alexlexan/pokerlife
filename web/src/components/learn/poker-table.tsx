@@ -105,7 +105,6 @@ export function TableSeat({ seat, wide, onClick }: { seat: Seat; wide?: boolean;
   const inner = seat.pos >= 5;
   return (
     // a pointer shortcut (onSeat): keyboard and screen-reader users get the same choice from the page's buttons
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div
       onClick={onClick}
       className={cn(

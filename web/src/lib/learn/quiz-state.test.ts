@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { initQuiz, quizReducer, winnersOf } from "./quiz-state";
+import { bonusState, hasPendingRun, initQuiz, quizReducer, readBest, saveBest, savePendingRun, takePendingRun } from "./quiz-state";
 
 const deals = Array.from({ length: 10 }, (_, i) => ({ id: `d${i}`, answer: (i % 3) as 0 | 1 | 2 }));
 
@@ -9,15 +9,16 @@ describe("quiz reducer", () => {
     expect(s.phase).toBe("reveal");
     expect(s.results).toEqual([true]);
   });
-  it("timeout counts as wrong", () => {
-    const s = quizReducer(initQuiz(deals), { type: "timeout" });
-    expect(s.results).toEqual([false]);
-  });
   it("a second answer during reveal is ignored", () => {
     let s = quizReducer(initQuiz(deals), { type: "answer", answer: 1 });
-    s = quizReducer(s, { type: "timeout" });
+    s = quizReducer(s, { type: "answer", answer: 0 });
     expect(s.results).toEqual([false]);
     expect(s.answers).toHaveLength(1);
+  });
+  it("next during a question is ignored", () => {
+    const s = quizReducer(initQuiz(deals), { type: "next" });
+    expect(s.index).toBe(0);
+    expect(s.phase).toBe("question");
   });
   it("next after the 10th goes to done with score", () => {
     let s = initQuiz(deals);
@@ -28,25 +29,59 @@ describe("quiz reducer", () => {
   });
 });
 
-const p = (category: string, cards: string[]) => ({ best: { category, cards } });
+describe("bonusState", () => {
+  const base = { perfect: true, signedIn: true, sending: false };
+  it.each([
+    [{ ...base, signedIn: false }, "guest"],
+    [{ ...base, perfect: false }, "waiting"],
+    [{ ...base, sending: true }, "sending"],
+    [base, "sending"],
+    [{ ...base, result: { perfect: true, awarded: true } }, "awarded"],
+    [{ ...base, result: { perfect: true, awarded: false } }, "already"],
+    [{ ...base, result: { perfect: false, awarded: false } }, "rejected"],
+    [{ ...base, errorStatus: 403 }, "banned"],
+    [{ ...base, errorStatus: 500 }, "error"],
+    [{ ...base, errorStatus: 0 }, "error"],
+  ] as const)("%o → %s", (input, out) => expect(bonusState(input)).toBe(out));
+});
 
-describe("winnersOf", () => {
-  it("a single winner is the answer index", () => {
-    expect(winnersOf({ answer: 2, players: [p("pair", []), p("pair", []), p("trips", [])] })).toEqual([2]);
+function memStore(): Storage {
+  const m = new Map<string, string>();
+  return {
+    get length() { return m.size; },
+    clear: () => m.clear(),
+    getItem: (k) => m.get(k) ?? null,
+    key: (i) => [...m.keys()][i] ?? null,
+    removeItem: (k) => void m.delete(k),
+    setItem: (k, v) => void m.set(k, v),
+  };
+}
+
+describe("pending guest run", () => {
+  it("is taken once", () => {
+    const s = memStore();
+    const answers = [{ id: "d01-012-shdc", answer: 2 as const }, { id: "d06-201-hsdc", answer: "split" as const }];
+    savePendingRun(answers, s);
+    expect(hasPendingRun(s)).toBe(true);
+    expect(takePendingRun(s)).toEqual(answers);
+    expect(takePendingRun(s)).toBeNull();
+    expect(hasPendingRun(s)).toBe(false);
   });
-  it("a two-way split leaves the third player out", () => {
-    const deal = {
-      answer: "split" as const,
-      players: [
-        p("straight", ["Ah", "Kd", "Qc", "Jc", "Ts"]),
-        p("pair", ["4d", "4c", "Ac", "Kd", "Qh"]),
-        p("straight", ["As", "Kd", "Qh", "Jc", "Ts"]),
-      ],
-    };
-    expect(winnersOf(deal)).toEqual([0, 2]);
+  it("drops garbage", () => {
+    const s = memStore();
+    s.setItem("pokerlife:quiz:pending", '[{"id":1,"answer":"x"}]');
+    expect(takePendingRun(s)).toBeNull();
   });
-  it("a three-way split has all three", () => {
-    const b = ["As", "Ks", "Qs", "Js", "Ts"];
-    expect(winnersOf({ answer: "split", players: [p("straight_flush", b), p("straight_flush", b), p("straight_flush", b)] })).toEqual([0, 1, 2]);
+});
+
+describe("best score", () => {
+  it("keeps the max", () => {
+    const s = memStore();
+    expect(readBest(s)).toBeNull();
+    saveBest(7, s);
+    saveBest(5, s);
+    expect(readBest(s)).toBe(7);
+    saveBest(9, s);
+    expect(readBest(s)).toBe(9);
   });
 });
