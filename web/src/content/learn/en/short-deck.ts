@@ -8,6 +8,7 @@ const page = {
   subtitle: "Short Deck · 6+ Hold'em",
   level: "intermediate",
   minutes: 10,
+  prereq: "You need to know the Hold'em rules",
   updated: "2026-12-11",
   lead: "Short deck, or 6+ hold'em, is hold'em without the twos, threes, fours and fives. With fewer cards, strong hands show up more often, pots grow faster, and the hand rankings change in one important place. The game came out of high stakes games in Asia, where it was played a lot in Macau, and became famous through Triton, a series of high roller tournaments and cash games with some of the highest buy-ins in poker: in 2018 the series ran the first broadcast short deck tournaments. Since 2019 short deck has also appeared on the WSOP schedule (the World Series of Poker, the biggest series in the world, held every summer in Las Vegas).",
   sections: [
@@ -236,7 +237,7 @@ const page = {
     {
       id: "quiz",
       title: "Test yourself",
-      blocks: [{ t: "quizBanner", text: "A flush against a full house and the A-6-7-8-9 straight: 10 deals." }],
+      blocks: [{ t: "quizBanner" }],
     },
   ],
   faq: [

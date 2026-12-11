@@ -7,6 +7,7 @@ const page = {
   h1: "2-7 Triple Draw: the poker game where the worst hand wins",
   level: "advanced",
   minutes: 15,
+  prereq: "You need to know the poker hand rankings",
   lead: "In 2-7 Triple Draw everything is the other way round: the pot goes to the weakest hand. Five cards face down, three draws, four betting rounds, and the goal is to make five small different cards with no straight or flush. It is one of the games in the 8-Game mix and a separate event on the WSOP schedule.",
   sections: [
     {
@@ -474,11 +475,7 @@ const page = {
       id: "quiz",
       title: "Test yourself",
       blocks: [
-        {
-          t: "quizBanner",
-          title: "Quiz \"Whose hand is lower?\": 2-7",
-          text: "10 showdowns: straights, flushes, ace high and equal eights.",
-        },
+        { t: "quizBanner" },
       ],
     },
   ],

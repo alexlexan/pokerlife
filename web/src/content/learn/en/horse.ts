@@ -367,7 +367,7 @@ const page = {
     {
       id: "quiz",
       title: "Test yourself",
-      blocks: [{ t: "quizBanner", text: "Two hands in each of the five games: high, low and the split pot." }],
+      blocks: [{ t: "quizBanner" }],
     },
   ],
   faq: [
@@ -403,7 +403,7 @@ const page = {
   related: [],
   tile: {
     text: "Five fixed-limit games in rotation: hold'em, Omaha hi-lo, razz, stud and stud hi-lo.",
-    tone: "red",
+    tone: "brown",
     cards: ["5c", "4h", "3s"],
     abbr: "H",
   },

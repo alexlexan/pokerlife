@@ -368,7 +368,7 @@ const page = {
     {
       id: "quiz",
       title: "Проверьте себя",
-      blocks: [{ t: "quizBanner", text: "По две раздачи в каждой из пяти игр: старшая, младшая и делёж банка." }],
+      blocks: [{ t: "quizBanner" }],
     },
   ],
   faq: [
@@ -404,7 +404,7 @@ const page = {
   related: [],
   tile: {
     text: "Пять лимитных игр по кругу: холдем, Омаха хай-лоу, разз, стад и стад хай-лоу.",
-    tone: "red",
+    tone: "brown",
     cards: ["5c", "4h", "3s"],
     abbr: "H",
   },

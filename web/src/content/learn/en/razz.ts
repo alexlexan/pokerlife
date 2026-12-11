@@ -7,6 +7,7 @@ const page = {
   h1: "Razz: the stud game where the worst hand wins",
   level: "intermediate",
   minutes: 14,
+  prereq: "The Seven Card Stud rules will help",
   lead: "Razz works like Seven Card Stud, only in reverse: the pot goes to the **lowest** hand. Pairs are a disaster here, the ace is the best card, and you can forget about straights and flushes. It is the \"R\" in the HORSE mix and the simplest game in which to learn to count low hands.",
   sections: [
     {
@@ -457,7 +458,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Razz is one of the old forms of poker. Games for the lowest hand, or **lowball**, have been known since the early 20th century, and Razz is lowball played by the rules of Seven Card Stud. The first Razz tournament at the WSOP was held in 1971 and won by Jimmy Casella. Since then Razz has missed only the 1972 series, when the WSOP ran just two events.",
+          text: "Razz is one of the old forms of poker. Games for the lowest hand, or **lowball**, have been known since the early 20th century, and Razz is lowball played by the rules of Seven Card Stud. The first Razz tournament at the WSOP was held in 1971 and won by Jimmy Casella. Since then Razz has missed only two series: 1972, when the WSOP ran just two events, and 1976, when it was left off the schedule.",
         },
         {
           t: "p",
@@ -487,11 +488,7 @@ const page = {
       id: "quiz",
       title: "Test yourself",
       blocks: [
-        {
-          t: "quizBanner",
-          title: "Quiz \"Whose hand is lower?\": Razz",
-          text: "10 deals: the bring-in, the betting order and the showdown.",
-        },
+        { t: "quizBanner" },
       ],
     },
   ],

@@ -97,7 +97,7 @@ const page = {
           t: "cards",
           cards: ["Kh", "Kc", "Ah", "Jh", "8h"],
           size: "sm",
-          caption: "**Round 1 · five cards dealt.** Anna puts the pair of kings in the middle row and the three hearts on the bottom, where a flush can come together.",
+          caption: "**Round 1 · five cards dealt.** Anna puts the pair of kings in the middle row and the other three hearts — the ace, jack and eight — on the bottom, where a flush can come together.",
         },
         {
           t: "cards",
@@ -207,6 +207,7 @@ const page = {
         { t: "h3", text: "Pair on top" },
         {
           t: "grid",
+          cols: 9,
           items: [
             { value: "+1", title: "6-6", text: "" },
             { value: "+2", title: "7-7", text: "" },
@@ -222,6 +223,7 @@ const page = {
         { t: "h3", text: "Three of a kind on top" },
         {
           t: "grid",
+          cols: 7,
           items: [
             { value: "+10", title: "2", text: "" },
             { value: "+11", title: "3", text: "" },
@@ -417,7 +419,7 @@ const page = {
     {
       id: "quiz",
       title: "Test yourself",
-      blocks: [{ t: "quizBanner", text: "10 setups: row order, royalties and Fantasyland." }],
+      blocks: [{ t: "quizBanner" }],
     },
   ],
   faq: [

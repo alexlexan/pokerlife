@@ -7,6 +7,7 @@ const page = {
   h1: "Five Card Stud: the oldest stud game",
   level: "beginner",
   minutes: 12,
+  prereq: "You need to know the hand rankings",
   lead: "Every player gets five cards of their own: one face down and four face up. There are no community cards, and betting follows each new card. It is the oldest form of stud, played in Wild West saloons and in classic poker movies. You will hardly find it in a casino today, but the rules are worth knowing: every other stud game grew out of them.",
   sections: [
     {
@@ -314,11 +315,7 @@ const page = {
       id: "quiz",
       title: "Test yourself",
       blocks: [
-        {
-          t: "quizBanner",
-          title: "Quiz \"Who acts first?\": Five Card Stud",
-          text: "10 deals: the bring-in, the betting order and the showdown.",
-        },
+        { t: "quizBanner" },
       ],
     },
   ],

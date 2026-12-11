@@ -425,7 +425,7 @@ const page = {
     {
       id: "quiz",
       title: "Проверьте себя",
-      blocks: [{ t: "quizBanner", text: "По одной-две раздачи в каждой из восьми игр: старшая, младшая и 2-7." }],
+      blocks: [{ t: "quizBanner" }],
     },
   ],
   faq: [
@@ -461,7 +461,7 @@ const page = {
   related: [],
   tile: {
     text: "Восемь игр по кругу: от осторожного лимита до олл-ина на весь стек.",
-    tone: "red",
+    tone: "brown",
     cards: ["7c", "5d", "4s", "3h", "2c"],
     abbr: "8",
   },

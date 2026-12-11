@@ -8,6 +8,7 @@ const page = {
   subtitle: "Omaha · Pot-Limit Omaha (PLO)",
   level: "intermediate",
   minutes: 14,
+  prereq: "Read Hold'em first — Omaha is built on it",
   updated: "2026-12-11",
   lead: "The second most popular poker game in the world and a favorite of high rollers. The table, the blinds and the betting rounds are the same as in hold'em. The difference is in the cards: you hold four, and you must play exactly two of them. That one rule makes hands stronger, pots bigger and showdowns a common trap for newcomers.",
   sections: [
@@ -314,7 +315,7 @@ const page = {
     {
       id: "quiz",
       title: "Test yourself",
-      blocks: [{ t: "quizBanner", text: "10 deals on the 2 + 3 rule: find out who really has the flush." }],
+      blocks: [{ t: "quizBanner" }],
     },
   ],
   faq: [

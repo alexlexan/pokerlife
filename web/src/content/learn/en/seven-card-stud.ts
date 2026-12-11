@@ -44,6 +44,7 @@ const page = {
         },
         {
           t: "grid",
+          cols: 7,
           items: [
             { title: "1", text: "face down", cards: ["xx"] },
             { title: "2", text: "face down", cards: ["xx"] },
@@ -108,7 +109,7 @@ const page = {
             { pos: 5, name: "Vika", stack: "4 980", cards: ["xx", "xx", "8s"] },
           ],
           caption:
-            "Limit 100/200, ante 20. Boris has the lowest upcard, the 3♦, and posts the bring-in of 30. You have a pair of kings: one is down and the other is up.",
+            "Limit 100/200, ante 20. Boris has the lowest upcard, the 3♦, and posts the bring-in of 30. You have a pair of kings: your first two cards are down and the third is up — only you see the K♠, everyone sees the K♥.",
         },
       ],
     },
@@ -200,10 +201,7 @@ const page = {
             },
           ],
           board: [],
-        },
-        {
-          t: "p",
-          text: "A full house (kings full of nines) beats two pair (jacks and eights). The five cards of each hand are highlighted.",
+          caption: "A full house (kings full of nines) beats two pair (jacks and eights). The five cards of each hand are highlighted.",
         },
       ],
     },
@@ -313,17 +311,14 @@ const page = {
             },
           ],
           board: [],
-        },
-        {
-          t: "p",
-          text: "Boris holds the 2♥ and posts the bring-in. You have three hearts, but four more are showing in opponents' hands, so six of the 13 are left. Making a flush by seventh street comes in about 8% of cases, where with live suit cards it would be about 22%. The right play is to fold.",
+          caption: "Boris holds the 2♥ and posts the bring-in. You have three hearts, but four more are showing in opponents' hands, so six of the 13 are left. Making a flush by seventh street comes in about 8% of cases, where with live suit cards it would be about 22%. The right play is to fold.",
         },
       ],
     },
     {
       id: "quiz",
       title: "Test yourself",
-      blocks: [{ t: "quizBanner", text: "10 deals: the bring-in, the order of action and the showdown." }],
+      blocks: [{ t: "quizBanner" }],
     },
   ],
   faq: [

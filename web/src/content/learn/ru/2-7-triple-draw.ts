@@ -3,11 +3,12 @@ import type { LearnPage } from "../types";
 
 const page = {
   slug: "2-7-triple-draw",
-  title: "2-7 тройной дро",
-  h1: "2-7 тройной дро: покер, где выигрывает худшая рука",
-  subtitle: "Deuce-to-Seven Triple Draw",
+  title: "2-7 Triple Draw",
+  h1: "2-7 Triple Draw: покер, где выигрывает худшая рука",
+  subtitle: "2-7 тройной дро · Deuce-to-Seven Triple Draw",
   level: "advanced",
   minutes: 15,
+  prereq: "Нужно знать покерные комбинации",
   lead: "В 2-7 тройном дро всё наоборот: банк забирает самая слабая рука. Пять закрытых карт, три обмена, четыре круга ставок — и цель собрать пять маленьких разных карт без стрита и флеша. Это одна из игр микса 8-Game и отдельный турнир в программе WSOP.",
   sections: [
     {
@@ -475,11 +476,7 @@ const page = {
       id: "quiz",
       title: "Проверьте себя",
       blocks: [
-        {
-          t: "quizBanner",
-          title: "Квиз «Чья рука ниже?» — 2-7",
-          text: "10 вскрытий: стриты, флеши, туз-старший и равные восьмёрки.",
-        },
+        { t: "quizBanner" },
       ],
     },
   ],

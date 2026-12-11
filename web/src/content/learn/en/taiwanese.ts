@@ -7,6 +7,7 @@ const page = {
   h1: "Taiwanese Poker: seven cards, three hands",
   level: "intermediate",
   minutes: 10,
+  prereq: "You need to know Hold'em and Omaha",
   lead: "Taiwanese poker grew out of [Open-Face Chinese poker (OFC)](/learn/ofc): there are no betting rounds here either, and players set their cards in rows and then count points. The difference is that you get only seven cards, and a shared board sits on the table, as in hold'em. Each row is a separate game: the top row of one card and the middle row of two play like hold'em, and the bottom row of four plays by Omaha rules.",
   sections: [
     {
@@ -243,7 +244,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If two players have rows of equal strength, **nobody pays anybody** for that row — the other rows are counted as usual. This happens, for example, when both \"play the board\": the best five cards lie entirely on the table, and your own cards are not part of the hand.",
+          text: "If two players have rows of equal strength, the points for that row are **split evenly**; if they don't divide evenly, the extra point goes to the player with the highest card (suits break a complete tie). The other rows are counted as usual. Equal rows happen, for example, when both \"play the board\": the best five cards lie entirely on the table, and your own cards are not part of the hand.",
         },
         {
           t: "p",

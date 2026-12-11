@@ -8,6 +8,7 @@ const page = {
   subtitle: "Omaha Hi-Lo · Omaha 8 or Better",
   level: "advanced",
   minutes: 16,
+  prereq: "Read the Omaha rules first — this game adds to them",
   updated: "2026-12-11",
   lead: "The cards are the same as in Omaha, and the betting is more often fixed-limit. The main difference is who wins the pot: it is split in half between the best high hand and the best low hand (five different cards, eight or lower). So the same deal plays for two prizes at once, and the best players try to win both.",
   sections: [
@@ -435,7 +436,7 @@ const page = {
     {
       id: "quiz",
       title: "Test yourself",
-      blocks: [{ t: "quizBanner", text: "10 deals: find the high and the low hand and work out the split." }],
+      blocks: [{ t: "quizBanner" }],
     },
   ],
   faq: [

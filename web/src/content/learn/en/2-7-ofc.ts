@@ -8,6 +8,7 @@ const page = {
   subtitle: "Deuce Pineapple · Open-Face Chinese Poker with 2-7 in the Middle",
   level: "advanced",
   minutes: 12,
+  prereq: "You need to know OFC and 2-7 lowball",
   updated: "2026-12-11",
   lead: "2-7 OFC is «Pineapple» (Pineapple OFC is a variant of open-face Chinese poker where, after the first five cards, you take three each time and discard one) in which the middle row is played the other way round: the lowest hand wins there under 2-7 lowball rules. The top and bottom rows stay ordinary. Because of this everything changes: where to put the cards, what counts as a dead hand and how to reach Fantasyland.",
   sections: [

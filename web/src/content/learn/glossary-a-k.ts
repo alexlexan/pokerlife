@@ -899,7 +899,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "The oldest form of stud: each player has one hidden card and four face up, with no community cards and no draw. Rare today, mostly seen in home games.",
     },
     see: ["stud"],
-    rules: ["seven-card-stud"],
+    rules: ["five-card-stud"],
   },
   {
     slug: "flight",

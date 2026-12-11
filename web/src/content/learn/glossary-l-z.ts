@@ -1113,7 +1113,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Wet board",
     ru: "мокрый, дро-хэви борд",
     cat: "hands",
-    def: { ru: "Общие карты, которые дают много дро: две-три карты одной масти, карты подряд. Например, J♥10♥9♣. На таком борде расклад может сильно поменяться к риверу.", en: "Community cards that give many draws: two or three cards of one suit, cards in sequence. For example, J♥10♥9♣. On such a board the picture can change a lot by the river." },
+    def: { ru: "Общие карты, которые дают много дро: две-три карты одной масти, карты подряд. Например, {Jh}{Th}{9c}. На таком борде расклад может сильно поменяться к риверу.", en: "Community cards that give many draws: two or three cards of one suit, cards in sequence. For example, {Jh}{Th}{9c}. On such a board the picture can change a lot by the river." },
     see: ["dry-board", "board-texture", "slowplay"],
   },
   {

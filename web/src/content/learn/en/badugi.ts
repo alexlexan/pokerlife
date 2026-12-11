@@ -7,6 +7,7 @@ const page = {
   h1: "Badugi: four cards, four suits",
   level: "intermediate",
   minutes: 14,
+  prereq: "It helps to know 2-7 Triple Draw",
   lead: "Badugi is the most unusual of the popular poker games. You hold only four cards, there are no hands like a flush or a full house, and the winner is the lowest hand in which all suits and all ranks are different. Three draws and four betting rounds, as in 2-7 Triple Draw.",
   sections: [
     {
@@ -473,11 +474,7 @@ const page = {
       id: "quiz",
       title: "Test yourself",
       blocks: [
-        {
-          t: "quizBanner",
-          title: "Quiz \"How many cards play?\": Badugi",
-          text: "10 hands: remove the extra cards and pick the winner.",
-        },
+        { t: "quizBanner" },
       ],
     },
   ],

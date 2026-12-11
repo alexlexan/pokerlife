@@ -8,6 +8,7 @@ const page = {
   subtitle: "No-Limit 2-7 Single Draw · Kansas City Lowball",
   level: "intermediate",
   minutes: 12,
+  prereq: "You need to know the poker hand rankings",
   updated: "2026-12-11",
   lead: "Single draw is the oldest 2-7 event at the WSOP: it has been played since 1973. Five cards face down, one draw, two betting rounds and no limit: you can put in all your chips at any moment. The lowest hand wins, and the best possible one is 7-5-4-3-2.",
   sections: [
@@ -529,12 +530,12 @@ const page = {
             [
               "1977–1985",
               "$10,000",
-              "Freezeout (no re-entries); only in 1980 — with rebuys",
+              "Freezeout (no re-entries)",
             ],
             [
               "1986–2008",
-              "$5,000 + rebuys",
-              "Rebuys were allowed; there was no event in 1999",
+              "$5,000",
+              "Rebuys allowed in most years; there was no event in 1999",
             ],
             [
               "2009",
@@ -565,7 +566,7 @@ const page = {
         },
         {
           t: "p",
-          text: "In 2009 the $2,500 event was won by **Phil Ivey**. In 2025 the $10,000 championship drew a record 233 entries: Nick Schulman, after a heads-up duel of almost eight hours with Darren Elias, took his seventh bracelet and $497,356. In 2026 the title went to the Japanese player **Naoe Kihara** — 198 entries, $428,923 for first place.",
+          text: "In 2009 the $2,500 event was won by **Phil Ivey**. In 2025 the $10,000 championship drew a record 233 entries: Nick Schulman beat Darren Elias heads-up and took his seventh bracelet and $497,356. In 2026 the title went to the Japanese player **Naoya Kihara** — 198 entries, $428,923 for first place.",
         },
       ],
     },

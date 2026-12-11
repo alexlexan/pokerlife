@@ -10,6 +10,7 @@ const page = {
   h1: "Dealer's Choice: the button picks the game",
   level: "advanced",
   minutes: 13,
+  prereq: "It helps to know HORSE and 8-Game",
   lead: "Dealer's Choice is the freest of the poker mixes. There is no preset order of games: the player on the button names what the table plays for the next orbit. Today it might be pot-limit Omaha, on the next orbit razz, and one orbit after that Badeucy (a draw game where the pot is split between the best badugi hand and the best 2-7 low hand), which half the table knows only by hearsay.",
   sections: [
     {
@@ -387,7 +388,7 @@ const page = {
   related: [],
   tile: {
     text: "There is no preset order of games: the player on the button names what the table plays for the next orbit.",
-    tone: "red",
+    tone: "brown",
     cards: ["7s", "6d", "4c"],
     abbr: "DC",
   },

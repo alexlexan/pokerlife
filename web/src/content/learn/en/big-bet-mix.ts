@@ -8,6 +8,7 @@ const page = {
   subtitle: "Mixed Big Bet",
   level: "advanced",
   minutes: 12,
+  prereq: "You need to know Hold'em and Omaha",
   lead: "Big Bet Mix is a mix of poker games in which none is a limit game. Hold'em, Omaha and draw games rotate in turn, but in each you can bet either your whole stack (no-limit) or the size of the pot (pot-limit). It is a mix for those who love big pots and are not afraid of unfamiliar rules.",
   sections: [
     {
@@ -294,16 +295,16 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "At the World Series of Poker (WSOP), Big Bet Mix was first played in 2017 — an event with a $2,500 buy-in. Since then the field has more than doubled, and winning it earns a bracelet — the main trophy of the WSOP. A separate $10,000 event was held at Poker Masters: in 2019 it was won by the Frenchman Julien Martini.",
+          text: "At the World Series of Poker (WSOP), Big Bet Mix was first played in 2017 — an event with a $2,500 buy-in. Since then the field has nearly doubled, and winning it earns a bracelet — the main trophy of the WSOP. A separate $10,000 event was held at Poker Masters: in 2019 it was won by the Frenchman Julien Martini.",
         },
         {
           t: "table",
           head: ["Year", "Entrants", "Winner", "Prize"],
           rows: [
-            ["2017", "179", "Jens Lakemeier (Germany) — the first champion", "$112,232"],
+            ["2017", "197", "Jens Lakemeier (Germany) — the first champion", "$112,232"],
             ["2018", "205", "Scott Bohlman", "$122,138"],
             ["2019", "218", "Lauren Kling", "$127,808"],
-            ["2023", "377", "Julio Belluscio — an attendance record at the time", "$190,240"],
+            ["2023", "376", "Julio Belluscio — an attendance record at the time", "$190,240"],
             ["2024", "468", "Wing Po Liu (Hong Kong)", "$209,942"],
             ["2025", "458", "Aaron Kupin; Daniel Negreanu — fourth", "$206,982"],
             ["2026", "386", "Dylan Smith", "$182,591"],
@@ -342,7 +343,7 @@ const page = {
   related: [],
   tile: {
     text: "A mix with no limit games: hold'em, Omaha and draw games in rotation, and a bet is your whole stack or the size of the pot.",
-    tone: "red",
+    tone: "brown",
     cards: ["Ah", "Kh"],
     abbr: "BB",
   },

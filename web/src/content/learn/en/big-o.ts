@@ -8,6 +8,7 @@ const page = {
   subtitle: "5-Card Pot-Limit Omaha Hi-Lo 8 or Better · five-card Omaha hi-lo",
   level: "advanced",
   minutes: 12,
+  prereq: "Read the Omaha Hi-Lo rules first — Big O is built on them",
   updated: "2026-12-11",
   lead: "This is Omaha hi-lo, only you hold five cards instead of four. The rule is the same — exactly two cards from your hand and three from the board — and the pot is split the same way between the best high hand and the best low hand. The fifth card turns it into one of the most action-packed games in poker: everyone has strong hands, the pots are big, and it is very easy to misread your hand at showdown.",
   sections: [

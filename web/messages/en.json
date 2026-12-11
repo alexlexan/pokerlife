@@ -529,8 +529,8 @@
       "board": "Board:"
     },
     "quizBanner": {
-      "title": "Quiz: Who Won?",
-      "text": "10 hands: look at the table and pick the winner.",
+      "title": "Who won?",
+      "text": "Test yourself on hold'em hands: 10 deals, pick the winner.",
       "cta": "Take the quiz"
     },
     "quiz": {

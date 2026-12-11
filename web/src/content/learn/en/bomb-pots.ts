@@ -7,6 +7,7 @@ const page = {
   h1: "Bomb Pot: a hand where everyone sees the flop",
   level: "beginner",
   minutes: 8,
+  prereq: "You need to know the Hold'em rules",
   lead: "A bomb pot is a special hand in a cash game. Every player at the table puts the same amount into the pot in advance, there is no betting before the flop, and everyone sees the flop. The pot is big from the first card and many players are involved — which is why bomb pots are added to a game for action: that is what players call the thrill of big pots.",
   sections: [
     {
@@ -75,7 +76,16 @@ const page = {
         },
       ],
     },
-    { id: "flow", title: "How a hand plays", blocks: [] },
+    {
+      id: "flow",
+      title: "How a hand plays",
+      blocks: [
+        {
+          t: "p",
+          text: "The hand plays like a regular one, just without betting before the flop: everyone posts the ante, gets their cards, and the flop comes straight away.",
+        },
+      ],
+    },
     {
       id: "flow-ante",
       title: "Ante",

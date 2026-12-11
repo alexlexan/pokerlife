@@ -424,7 +424,7 @@ const page = {
     {
       id: "quiz",
       title: "Test yourself",
-      blocks: [{ t: "quizBanner", text: "One or two hands in each of the eight games: high, low and 2-7." }],
+      blocks: [{ t: "quizBanner" }],
     },
   ],
   faq: [
@@ -460,7 +460,7 @@ const page = {
   related: [],
   tile: {
     text: "Eight games in rotation: from careful fixed limit to an all-in for your whole stack.",
-    tone: "red",
+    tone: "brown",
     cards: ["7c", "5d", "4s", "3h", "2c"],
     abbr: "8",
   },
