@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { bonusState, hasPendingRun, initQuiz, quizReducer, readBest, saveBest, savePendingRun, takePendingRun } from "./quiz-state";
+import { bonusState, claimAction, clearPendingRun, initQuiz, quizReducer, readBest, saveBest, savePendingRun, takePendingRun, PENDING_TTL_MS } from "./quiz-state";
 
 const deals = Array.from({ length: 10 }, (_, i) => ({ id: `d${i}`, answer: (i % 3) as 0 | 1 | 2 }));
 
@@ -58,19 +58,48 @@ function memStore(): Storage {
 }
 
 describe("pending guest run", () => {
-  it("is taken once", () => {
+  const answers = [{ id: "d01-012-shdc", answer: 2 as const }, { id: "d06-201-hsdc", answer: "split" as const }];
+  it("is taken once (the take removes it before any POST)", () => {
     const s = memStore();
-    const answers = [{ id: "d01-012-shdc", answer: 2 as const }, { id: "d06-201-hsdc", answer: "split" as const }];
-    savePendingRun(answers, s);
-    expect(hasPendingRun(s)).toBe(true);
-    expect(takePendingRun(s)).toEqual(answers);
-    expect(takePendingRun(s)).toBeNull();
-    expect(hasPendingRun(s)).toBe(false);
+    savePendingRun(answers, s, 1000);
+    expect(takePendingRun(s, 2000)).toEqual(answers);
+    expect(takePendingRun(s, 2000)).toBeNull();
   });
-  it("drops garbage", () => {
+  it("expires after an hour", () => {
     const s = memStore();
-    s.setItem("pokerlife:quiz:pending", '[{"id":1,"answer":"x"}]');
+    savePendingRun(answers, s, 0);
+    expect(takePendingRun(s, PENDING_TTL_MS + 1)).toBeNull();
+    savePendingRun(answers, s, 0);
+    expect(takePendingRun(s, PENDING_TTL_MS)).toEqual(answers);
+  });
+  it("is cleared", () => {
+    const s = memStore();
+    savePendingRun(answers, s);
+    clearPendingRun(s);
     expect(takePendingRun(s)).toBeNull();
+  });
+  it("drops garbage and the old format (a bare array, no timestamp)", () => {
+    const s = memStore();
+    s.setItem("pokerlife:quiz:pending", '{"answers":[{"id":1,"answer":"x"}],"savedAt":0}');
+    expect(takePendingRun(s, 1)).toBeNull();
+    s.setItem("pokerlife:quiz:pending", JSON.stringify(answers));
+    expect(takePendingRun(s)).toBeNull();
+  });
+});
+
+describe("claimAction", () => {
+  it("claims on sign-in and on a page load that is already signed in", () => {
+    expect(claimAction(null, "u1")).toBe("claim");
+    expect(claimAction(undefined, "u1")).toBe("claim");
+    expect(claimAction("u1", "u1")).toBe("claim"); // nothing pending after the first claim: a no-op
+  });
+  it("clears on sign-out and on a switch of account, never claims for the second account", () => {
+    expect(claimAction("u1", null)).toBe("clear");
+    expect(claimAction("u1", "u2")).toBe("clear");
+  });
+  it("does nothing for a guest", () => {
+    expect(claimAction(undefined, null)).toBe("none");
+    expect(claimAction(null, null)).toBe("none");
   });
 });
 

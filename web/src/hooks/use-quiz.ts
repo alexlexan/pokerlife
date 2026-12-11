@@ -2,13 +2,19 @@
 
 // «Кто выиграл?»: GET /learn/quiz (10 deals with answers, public) and POST /me/quiz (+10 once for the first 10/10;
 // the API rebuilds each deal from its id and regrades the answers).
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { useEffect, useRef } from "react";
 import { ApiError, apiFetch, apiFetchWithError } from "@/lib/api";
-import { takePendingRun, type QuizState } from "@/lib/learn/quiz-state";
+import type { QuizState } from "@/lib/learn/quiz-state";
 import type { MyPoints, Quiz, QuizResult } from "@/types/api";
 import { MY_POINTS_KEY } from "./use-points";
+
+type Answers = QuizState["answers"];
+
+/** Every POST /me/quiz (a finished run, or a guest's run claimed after sign-in) shares this key. */
+const QUIZ_SUBMIT_KEY = ["learn", "quiz", "submit"] as const;
+
+const statusOf = (e: unknown) => (e instanceof ApiError ? e.status : 0);
 
 /** Deals of one run. Kept while the page is open (staleTime ∞); dropped on leave (gcTime 0), so a new visit is a new set. */
 export function useQuizDeals() {
@@ -27,28 +33,31 @@ export function useSubmitQuiz() {
   const token = (session as { accessToken?: string } | null)?.accessToken;
   const qc = useQueryClient();
   const m = useMutation({
-    mutationFn: (answers: QuizState["answers"]) =>
+    mutationKey: QUIZ_SUBMIT_KEY,
+    mutationFn: (answers: Answers) =>
       apiFetchWithError<QuizResult>("/me/quiz", token, { method: "POST", body: JSON.stringify({ answers }) }),
     onSuccess: (r) => {
       qc.setQueryData<MyPoints>(MY_POINTS_KEY, (old) => (old ? { ...old, points: r.points } : old));
       void qc.invalidateQueries({ queryKey: MY_POINTS_KEY });
     },
   });
-  const errorStatus = m.error ? (m.error instanceof ApiError ? m.error.status : 0) : null;
+  const errorStatus = m.error ? statusOf(m.error) : null;
   return { ...m, signedIn: !!token, errorStatus };
 }
 
-/** After Google sign-in: sends the 10/10 a guest finished in this tab (sessionStorage), once. */
-export function usePendingQuizClaim() {
-  const submit = useSubmitQuiz();
-  const { signedIn, mutate } = submit;
-  const started = useRef(false);
-  useEffect(() => {
-    if (!signedIn || started.current) return;
-    const run = takePendingRun();
-    if (!run) return;
-    started.current = true;
-    mutate(run);
-  }, [signedIn, mutate]);
-  return submit;
+/**
+ * The latest send of the run whose answers start with `firstId`, whoever sent it (the run itself or QuizClaim after
+ * a sign-in), so the done screen and the global notice always tell the same story.
+ */
+export function useRunSubmit(firstId: string | undefined) {
+  const states = useMutationState({
+    filters: { mutationKey: QUIZ_SUBMIT_KEY },
+    select: (m) => m.state,
+  });
+  const last = states.filter((st) => (st.variables as Answers | undefined)?.[0]?.id === firstId).at(-1);
+  return {
+    isPending: last?.status === "pending",
+    data: last?.status === "success" ? (last.data as QuizResult) : undefined,
+    errorStatus: last?.status === "error" ? statusOf(last.error) : null,
+  };
 }

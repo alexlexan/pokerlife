@@ -4,58 +4,85 @@
 // question → reveal (the winner's five, a one-line reason) → … → done (score, mistakes, +10). No clock.
 // The answers live in a bar stuck to the bottom of the screen (above the phone tab bar), so they are always in view;
 // a tap on a seat answers too. After an answer the bar shows the result, the reason and «Дальше».
+// The table is sized from the measured bar (useTableFit): it shrinks with the window height so the bar never covers a
+// seat, in the question and in the reveal (both panels are measured, the taller one counts, so nothing jumps).
+// Short screens (`short`, globals.css) get a one-row answer bar without card chips: the table shows the cards.
 // The flow is the pure reducer in lib/learn/quiz-state.ts; guests play too, a signed-in run goes to POST /me/quiz,
-// a guest's 10/10 waits in sessionStorage for the sign-in round trip (usePendingQuizClaim).
+// a guest's 10/10 waits in sessionStorage until a sign-in claims it, on any page (components/learn/quiz-claim.tsx).
 import { signIn } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useReducer, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, type RefObject } from "react";
 import { CardChip } from "@/components/learn/card-chip";
 import { PokerTable } from "@/components/learn/poker-table";
 import { QuizProgress, type QuizSegment } from "@/components/learn/quiz";
 import { QuizOption } from "@/components/learn/quiz-option";
 import { pill } from "@/components/ui/pill";
 import type { CardSpec, Seat } from "@/content/learn/types";
-import { usePendingQuizClaim, useQuizDeals, useSubmitQuiz } from "@/hooks/use-quiz";
+import { useQuizDeals, useRunSubmit, useSubmitQuiz } from "@/hooks/use-quiz";
 import { Link } from "@/i18n/navigation";
 import { reasonText } from "@/lib/learn/quiz-reason";
-import { bonusState, initQuiz, quizReducer, readBest, saveBest, savePendingRun, type Answer } from "@/lib/learn/quiz-state";
+import { bonusState, initQuiz, quizReducer, readBest, saveBest, savePendingRun, takePendingRun, type Answer } from "@/lib/learn/quiz-state";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import type { QuizDeal } from "@/types/api";
 
 /** Stuck to the screen bottom; on phones it sits on the tab bar (mobile-tab-bar.tsx, 61 px + the safe area). */
 const BAR = cn(
-  "sticky bottom-0 z-20 -mx-4 border-t border-line bg-ground/92 px-4 pt-2.5 pb-3 backdrop-blur-xl",
-  "max-md:bottom-[calc(61px+env(safe-area-inset-bottom))] md:mx-0 md:rounded-t-xl md:border-x md:px-4 md:pt-3",
+  "sticky bottom-0 z-20 -mx-4 border-t border-line bg-ground/92 backdrop-blur-xl",
+  "max-md:bottom-[calc(61px+env(safe-area-inset-bottom))] md:mx-0 md:rounded-t-xl md:border-x",
 );
+/** A panel of the bar (answers or result); the inactive one is laid out invisibly on top, only to be measured. */
+const PANEL = "px-4 pt-2.5 pb-3 md:pt-3 short:pt-2 short:pb-2";
+const PANEL_HIDDEN = "invisible pointer-events-none absolute inset-x-0 top-0";
+/** The narrowest table: below it the side seats would touch the top one. */
+const TABLE_MIN = 260;
+
+/**
+ * Width for the table so that it, its seats and the stuck bar all fit the screen at the top of the page, and the
+ * bar's height as `scroll-padding-bottom`, so keyboard focus never lands under it. Measured, not guessed: the bar's
+ * two panels (the taller counts), its offset above the phone tab bar, the table's own top and margins.
+ */
+function useTableFit() {
+  const wrap = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState<number | null>(null);
+  const fit = useCallback(() => {
+    const w = wrap.current, b = bar.current;
+    const table = w?.firstElementChild as HTMLElement | null;
+    if (!w || !b || !table) return;
+    const panels = [...b.children].map((c) => (c as HTMLElement).offsetHeight);
+    const barH = Math.max(...panels) + b.offsetHeight - b.clientHeight; // + the border
+    const barBottom = parseFloat(getComputedStyle(b).bottom) || 0;
+    const cs = getComputedStyle(table);
+    const top = w.getBoundingClientRect().top + window.scrollY;
+    const room = window.innerHeight - top - parseFloat(cs.marginTop) - parseFloat(cs.marginBottom) - barH - barBottom - 8;
+    setWidth(Math.max(TABLE_MIN, Math.floor(room * 2)));
+    document.documentElement.style.scrollPaddingBottom = `${barH + barBottom + 8}px`;
+  }, []);
+  useLayoutEffect(() => {
+    fit();
+    const ro = new ResizeObserver(fit);
+    if (bar.current) for (const c of bar.current.children) ro.observe(c);
+    window.addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", fit);
+      document.documentElement.style.scrollPaddingBottom = "";
+    };
+  }, [fit]);
+  return { wrapRef: wrap, barRef: bar, width };
+}
 
 export function QuizView() {
   const t = useTranslations("learn.quiz");
   const q = useQuizDeals();
-  const claim = usePendingQuizClaim();
+  // «Пройти ещё раз» remounts the run: from then on the new run takes focus (the first one, on page load, does not)
+  const [replayed, setReplayed] = useState(false);
 
-  const notice = claim.data ? (
-    <p role="status" className="mt-3 rounded-lg border border-live/50 bg-live/10 px-3.5 py-2.5 text-13 text-ink">
-      {t(claim.data.awarded ? "claimAwarded" : claim.data.perfect ? "claimAlready" : "claimFailed")}{" "}
-      {t("balance", { points: claim.data.points })}
-    </p>
-  ) : claim.isError ? (
-    <p role="status" className="mt-3 rounded-lg border border-destructive/50 px-3.5 py-2.5 text-13 text-ink">
-      {t("claimFailed")}
-    </p>
-  ) : null;
-
-  if (q.isPending)
-    return (
-      <>
-        {notice}
-        <QuizSkeleton />
-      </>
-    );
+  if (q.isPending) return <QuizSkeleton />;
   if (q.isError || !q.data.deals.length) {
     return (
       <>
-        {notice}
         <p className="mt-16 text-center text-muted-foreground">{t("loadError")}</p>
         <div className="mt-5 flex justify-center">
           <button type="button" className={pill({ tone: "ghost" })} onClick={() => void q.refetch()}>
@@ -67,32 +94,55 @@ export function QuizView() {
   }
   // a new set of deals (Пройти ещё раз → refetch) remounts the run with a fresh state
   return (
-    <>
-      {notice}
-      <QuizRun key={q.dataUpdatedAt} deals={q.data.deals} again={() => void q.refetch()} loadingAgain={q.isFetching} />
-    </>
+    <QuizRun
+      key={q.dataUpdatedAt}
+      deals={q.data.deals}
+      autoFocus={replayed}
+      again={() => {
+        setReplayed(true);
+        void q.refetch();
+      }}
+      loadingAgain={q.isFetching}
+    />
   );
 }
 
-function QuizRun({ deals, again, loadingAgain }: { deals: QuizDeal[]; again: () => void; loadingAgain: boolean }) {
+function QuizRun({ deals, autoFocus, again, loadingAgain }: { deals: QuizDeal[]; autoFocus: boolean; again: () => void; loadingAgain: boolean }) {
   const t = useTranslations("learn");
   const locale = useLocale();
   const [s, dispatch] = useReducer(quizReducer, deals, (d) => initQuiz(d.map(({ id, answer }) => ({ id, answer }))));
   const [review, setReview] = useState<number | null>(null);
-  const submit = useSubmitQuiz();
-  const { mutate, signedIn } = submit;
-  const sent = useRef(false);
+  const { mutate, signedIn } = useSubmitQuiz();
   const total = deals.length;
   const done = s.phase === "done";
   const perfect = done && s.results.every(Boolean);
+  const score = s.results.filter(Boolean).length;
+  // the best score on this device before this run (shown only when there is one); this run counts once it is done
+  const [prevBest] = useState(readBest);
+  useEffect(() => {
+    if (done) saveBest(score);
+  }, [done, score]);
 
+  // Sending. A run finished signed in is sent at once. A guest's 10/10 is saved for a sign-in; if the sign-in happens
+  // while this page is open (another tab), whoever takes the saved run first sends it — this effect or QuizClaim —
+  // and the other finds nothing, so it is sent once. The done screen shows that one send (useRunSubmit).
+  const finishedAs = useRef<"user" | "guest" | null>(null);
+  const sent = useRef(false);
   useEffect(() => {
     if (!done || sent.current) return;
-    if (signedIn) {
+    finishedAs.current ??= signedIn ? "user" : "guest";
+    if (finishedAs.current === "user") {
       sent.current = true;
       mutate(s.answers);
-    } else if (perfect) savePendingRun(s.answers); // sent after sign-in (usePendingQuizClaim)
+    } else if (perfect && !signedIn) {
+      savePendingRun(s.answers);
+    } else if (perfect && signedIn) {
+      sent.current = true;
+      const run = takePendingRun();
+      if (run) mutate(run);
+    }
   }, [done, perfect, s.answers, signedIn, mutate]);
+  const submit = { ...useRunSubmit(s.answers[0]?.id), signedIn };
 
   // focus: «Дальше» after an answer (the answer bar is replaced), the question after «Дальше», the score at the end
   const questionRef = useRef<HTMLHeadingElement>(null);
@@ -103,10 +153,10 @@ function QuizRun({ deals, again, loadingAgain }: { deals: QuizDeal[]; again: () 
   useEffect(() => {
     // a new deal, the result screen or a review starts at the top (the reveal stays where it is)
     if (s.phase !== "reveal" || review !== null) window.scrollTo({ top: 0 });
-    if (screen === firstScreen.current) return; // no focus jump on page load
+    if (screen === firstScreen.current && !autoFocus) return; // no focus jump on page load
     const target = done && review === null ? scoreRef : s.phase === "question" ? questionRef : nextRef;
     target.current?.focus({ preventScroll: true });
-  }, [screen, s.phase, done, review]);
+  }, [screen, s.phase, done, review, autoFocus]);
 
   if (done && review === null) {
     return (
@@ -114,6 +164,7 @@ function QuizRun({ deals, again, loadingAgain }: { deals: QuizDeal[]; again: () 
         deals={deals}
         results={s.results}
         answers={s.answers.map((a) => a.answer)}
+        prevBest={prevBest}
         onReview={setReview}
         again={again}
         loadingAgain={loadingAgain}
@@ -215,20 +266,22 @@ function DealScreen({
   const right = picked === deal.answer;
   // winners first in the breakdown, as in the frame
   const order = [...winners, ...[0, 1, 2].filter((i) => !winners.includes(i))];
+  const { wrapRef, barRef, width: tableWidth } = useTableFit();
 
   return (
     <>
-      <div className="mt-3 md:mt-5 md:text-center">
-        <h2 ref={questionRef} tabIndex={-1} className="text-xl leading-tight outline-none md:text-[28px]">
+      {/* short phones: the question is read out but not shown (the bar's answers ask it), so the table gets the room */}
+      <div className="mt-3 md:mt-5 md:text-center short:max-md:mt-0">
+        <h2 ref={questionRef} tabIndex={-1} className="text-xl leading-tight outline-none md:text-[28px] short:md:text-2xl short:max-md:sr-only">
           {t("quiz.question")}
         </h2>
-        <p className="mt-1 text-13 text-muted-foreground max-md:hidden md:text-sm">
+        <p className="mt-1 text-13 text-muted-foreground max-md:hidden md:text-sm short:hidden">
           {reveal ? t("quiz.revealHint") : t("quiz.questionHint")}
         </p>
       </div>
 
-      {/* on desktop the table shrinks with the window height so the bar never covers it */}
-      <div className="mx-auto md:w-[min(100%,max(440px,calc((100svh_-_500px)*2)))]">
+      {/* the table shrinks with the window height so the bar never covers a seat (useTableFit) */}
+      <div ref={wrapRef} className="mx-auto max-w-full" style={{ width: tableWidth ?? undefined }}>
         <PokerTable
           wide
           className="mt-[52px] mb-[50px] md:mt-[58px] md:mb-[62px]"
@@ -239,40 +292,42 @@ function DealScreen({
         />
       </div>
 
-      <div className={BAR}>
-        {!reveal ? (
-          <div role="group" aria-label={t("quiz.answers")}>
-            <div className="grid grid-cols-3 gap-2 md:gap-3">
-              {deal.players.map((p, i) => (
-                <QuizOption
-                  key={i}
-                  name={name(i)}
-                  onClick={() => onAnswer(i as 0 | 1 | 2)}
-                  cards={p.cards.map((c) => (
-                    <CardChip key={c} code={c} />
-                  ))}
-                />
-              ))}
-            </div>
+      <div ref={barRef} className={BAR}>
+        <div role="group" aria-label={t("quiz.answers")} inert={reveal} className={cn(PANEL, reveal && PANEL_HIDDEN)}>
+          <div className="grid grid-cols-3 gap-2 md:gap-3 short:grid-cols-4">
+            {deal.players.map((p, i) => (
+              <QuizOption
+                key={i}
+                name={name(i)}
+                onClick={() => onAnswer(i as 0 | 1 | 2)}
+                cards={p.cards.map((c) => (
+                  <CardChip key={c} code={c} />
+                ))}
+              />
+            ))}
             <button
               type="button"
               onClick={() => onAnswer("split")}
+              aria-label={t("quiz.split")}
               className={cn(
-                "mt-2 flex h-10 w-full cursor-pointer items-center justify-center rounded-full border-[1.5px] border-line text-sm font-semibold transition-colors hover:border-ink/50 md:mt-2.5",
+                "col-span-3 flex h-10 w-full cursor-pointer items-center justify-center rounded-full border-[1.5px] border-line text-sm font-semibold transition-colors hover:border-ink/50",
+                "short:col-span-1 short:h-auto short:min-h-10 short:rounded-lg",
                 FOCUS_RING,
               )}
             >
-              {t("quiz.split")}
+              <span className="short:hidden">{t("quiz.split")}</span>
+              <span className="hidden short:inline">{t("quiz.splitShort")}</span>
             </button>
           </div>
-        ) : (
-          <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-5">
+        </div>
+        <div inert={!reveal} aria-hidden={!reveal || undefined} className={cn(PANEL, !reveal && PANEL_HIDDEN)}>
+          <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-5 short:gap-2">
             <div className="flex min-w-0 flex-1 items-start gap-2.5">
               <span
                 aria-hidden
                 className={cn(
                   "mt-px grid size-[22px] flex-none place-items-center rounded-full text-xs font-extrabold",
-                  right ? "bg-brand text-brand-foreground" : "bg-destructive text-white",
+                  right ? "bg-brand-solid text-brand-foreground" : "bg-destructive text-white",
                 )}
               >
                 {right ? "✓" : "✕"}
@@ -286,12 +341,12 @@ function DealScreen({
               ref={nextRef}
               type="button"
               onClick={next.go}
-              className={cn(pill({ tone: "solid" }), "h-11 w-full flex-none md:w-auto md:px-6")}
+              className={cn(pill({ tone: "solid" }), "h-11 w-full flex-none border-brand-solid bg-brand-solid md:w-auto md:px-6 short:h-10")}
             >
               {next.label}
             </button>
           </div>
-        )}
+        </div>
       </div>
 
       {reveal && (
@@ -304,7 +359,8 @@ function DealScreen({
                 {deal.players[i].best.cards.map((c) => (
                   <CardChip key={c} code={c} />
                 ))}
-                <span className="ml-2">
+                {/* phones: the hand on its own line under the cards, never wrapped mid-phrase */}
+                <span className="max-md:basis-full max-md:pl-[62px] md:ml-2">
                   {hand(i).toLocaleLowerCase(locale)}
                   {winners.includes(i) && <> · {t(split ? "quiz.splitter" : "quiz.winner")}</>}
                 </span>
@@ -324,6 +380,7 @@ function QuizDone({
   deals,
   results,
   answers,
+  prevBest,
   onReview,
   again,
   loadingAgain,
@@ -334,10 +391,11 @@ function QuizDone({
   deals: QuizDeal[];
   results: boolean[];
   answers: Answer[];
+  prevBest: number | null;
   onReview: (i: number) => void;
   again: () => void;
   loadingAgain: boolean;
-  submit: ReturnType<typeof useSubmitQuiz>;
+  submit: ReturnType<typeof useRunSubmit> & { signedIn: boolean };
   resend: () => void;
   scoreRef: RefObject<HTMLHeadingElement | null>;
 }) {
@@ -348,9 +406,6 @@ function QuizDone({
   const perfect = n === total;
   const line = perfect ? t("scorePerfect") : n === total - 1 ? t("scoreAlmost", { n }) : t("scoreTry", { n });
   const mistakes = results.flatMap((ok, i) => (ok ? [] : [i]));
-  // the best score on this device: read before this run is saved, shown to returning players
-  const [prevBest] = useState(readBest);
-  useEffect(() => saveBest(n), [n]);
 
   const state = bonusState({ perfect, signedIn: submit.signedIn, sending: submit.isPending, result: submit.data, errorStatus: submit.errorStatus });
   const NOTE = {
@@ -418,14 +473,18 @@ function QuizDone({
             key={i}
             type="button"
             onClick={() => onReview(i)}
-            aria-label={t("dealN", { n: i + 1 })}
+            aria-label={t(ok ? "dealOk" : "dealMiss", { n: i + 1 })}
             className={cn(
-              "grid size-8 place-items-center rounded-[10px] text-13 font-bold transition-opacity hover:opacity-85 md:size-9",
+              "inline-flex h-8 min-w-11 items-center justify-center gap-0.5 rounded-[10px] px-1.5 text-13 font-bold tabular-nums transition-opacity hover:opacity-85 md:h-9 md:min-w-12",
               FOCUS_RING,
-              ok ? "bg-brand text-brand-foreground" : "text-destructive shadow-[inset_0_0_0_1.5px_var(--destructive)]",
+              ok ? "bg-brand-solid text-brand-foreground" : "text-destructive shadow-[inset_0_0_0_1.5px_var(--destructive)]",
             )}
           >
             {i + 1}
+            {/* right/wrong is not told by colour alone */}
+            <span aria-hidden className="text-[11px] leading-none">
+              {ok ? "✓" : "✕"}
+            </span>
           </button>
         ))}
       </div>
@@ -468,7 +527,7 @@ function QuizDone({
       )}
 
       <div className="mt-8 flex flex-col justify-center gap-3 md:flex-row">
-        <button type="button" disabled={loadingAgain} onClick={again} className={cn(pill({ tone: "solid" }), "h-12 px-6 text-[15px]")}>
+        <button type="button" disabled={loadingAgain} onClick={again} className={cn(pill({ tone: "solid" }), "h-12 border-brand-solid bg-brand-solid px-6 text-[15px]")}>
           {t("again")}
         </button>
         <Link href="/learn/hand-rankings" className={cn(pill({ tone: "ghost" }), "h-12 px-6 text-[15px]")}>
@@ -485,7 +544,7 @@ function QuizSkeleton() {
     <div aria-busy>
       <div className="mt-5 h-6 animate-pulse rounded-full bg-surface-2" />
       <div className="mt-5 h-7 w-2/3 animate-pulse rounded-lg bg-surface-2 md:mx-auto" />
-      <div className="mx-auto mt-[52px] mb-[50px] aspect-[2/1] animate-pulse rounded-full bg-surface md:mt-[58px] md:mb-[62px] md:w-[min(100%,max(440px,calc((100svh_-_500px)*2)))]" />
+      <div className="mx-auto mt-[52px] mb-[50px] aspect-[2/1] w-[min(100%,max(260px,calc((100svh_-_420px)*2)))] animate-pulse rounded-full bg-surface md:mt-[58px] md:mb-[62px]" />
       <div className="grid grid-cols-3 gap-2 md:gap-3">
         {[0, 1, 2].map((i) => (
           <div key={i} className="h-14 animate-pulse rounded-lg bg-surface md:h-[60px]" />

@@ -52,30 +52,48 @@ export function bonusState(o: {
 
 const PENDING = "pokerlife:quiz:pending";
 const BEST = "pokerlife:quiz:best";
+/** A guest's run can be claimed for an hour; after that it is dropped unsent. */
+export const PENDING_TTL_MS = 60 * 60 * 1000;
 type Answers = QuizState["answers"];
 
-/** A guest's perfect run, kept for the tab until sign-in sends it (once). */
-export function savePendingRun(answers: Answers, store: Storage | undefined = globalThis.sessionStorage) {
-  try { store?.setItem(PENDING, JSON.stringify(answers)); } catch { /* private mode, quota */ }
+/** A guest's perfect run, kept for the tab (sessionStorage) until a sign-in in this tab claims it. */
+export function savePendingRun(answers: Answers, store: Storage | undefined = globalThis.sessionStorage, now = Date.now()) {
+  try { store?.setItem(PENDING, JSON.stringify({ answers, savedAt: now })); } catch { /* private mode, quota */ }
 }
 
-/** Reads and removes the pending run (so it is sent at most once). */
-export function takePendingRun(store: Storage | undefined = globalThis.sessionStorage): Answers | null {
+/**
+ * Reads and removes the pending run in one synchronous step, before any POST: the removal is the lock, so of two
+ * callers in the tab only the first gets the run, and it is sent at most once. Null when absent, malformed or stale.
+ */
+export function takePendingRun(store: Storage | undefined = globalThis.sessionStorage, now = Date.now()): Answers | null {
   try {
     const raw = store?.getItem(PENDING);
     if (!raw) return null;
     store!.removeItem(PENDING);
-    const v: unknown = JSON.parse(raw);
-    return Array.isArray(v) && v.every((a) => typeof a?.id === "string" && (a.answer === "split" || [0, 1, 2].includes(a.answer)))
-      ? (v as Answers)
+    const v = JSON.parse(raw) as { answers?: unknown; savedAt?: unknown };
+    const answers = v?.answers;
+    if (typeof v?.savedAt !== "number" || now - v.savedAt > PENDING_TTL_MS || now < v.savedAt) return null;
+    return Array.isArray(answers) && answers.every((a) => typeof a?.id === "string" && (a.answer === "split" || [0, 1, 2].includes(a.answer)))
+      ? (answers as Answers)
       : null;
   } catch {
     return null;
   }
 }
 
-export function hasPendingRun(store: Storage | undefined = globalThis.sessionStorage): boolean {
-  try { return !!store?.getItem(PENDING); } catch { return false; }
+/** Drops the pending run (sign-out, a switch of account). */
+export function clearPendingRun(store: Storage | undefined = globalThis.sessionStorage) {
+  try { store?.removeItem(PENDING); } catch { /* private mode */ }
+}
+
+/**
+ * What to do with a pending run when the session changes. `prev`/`next`: the signed-in user id, null for a guest,
+ * undefined while unknown (page load). Only guest → user (or a page load that is already signed in, i.e. the return
+ * from Google) claims it; signing out or switching account drops it, so it is never credited to someone else.
+ */
+export function claimAction(prev: string | null | undefined, next: string | null): "claim" | "clear" | "none" {
+  if (prev && prev !== next) return "clear";
+  return next ? "claim" : "none";
 }
 
 /** The best score kept on this device (null = no run finished here yet). */

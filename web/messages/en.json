@@ -530,7 +530,7 @@
     },
     "quizBanner": {
       "title": "Who won?",
-      "text": "Test yourself on hold'em hands: 10 deals, pick the winner.",
+      "text": "Test yourself on hold'em hands: 10 hands, pick the winner.",
       "cta": "Take the quiz"
     },
     "quiz": {
@@ -540,6 +540,7 @@
       "question": "Who takes the pot?",
       "questionHint": "The river is out and all three are at showdown. Pick the winner below or tap a player at the table.",
       "split": "Split pot",
+      "splitShort": "Split",
       "correct": "Right: {name} takes the pot",
       "correctSplit": "Right: the pot is split",
       "wrong": "Not quite: {name} takes the pot",
@@ -564,6 +565,8 @@
       "signInCta": "Sign in",
       "mistakes": "Where you went wrong",
       "dealN": "Hand {n}",
+      "dealOk": "Hand {n}: right",
+      "dealMiss": "Hand {n}: wrong",
       "review": "Review →",
       "again": "Play again",
       "repeatHands": "Review hand rankings",
@@ -594,16 +597,17 @@
       "claimAwarded": "Your 10 of 10 from before you signed in counts: +10 points added.",
       "claimAlready": "Your 10 of 10 from before you signed in counts, but the bonus was already received.",
       "claimFailed": "Couldn't count your result from before you signed in.",
+      "claimClose": "Close",
       "introTitle": "How the quiz works",
       "intro": "Ten Texas Hold'em hands, all three players already at showdown: five community cards on the table and two hole cards each. Decide who has the best five-card hand, or mark the pot as split. After each answer the winner's cards light up and one line explains what decided the hand: the hand ranking, a kicker, the second pair or the top card. Hands and seats change on every run. Your first 10 of 10 earns +10 points.",
       "introLinks": "Worth a look before you start:",
       "linkHands": "Poker hand rankings in order",
       "linkHoldem": "Texas Hold'em rules",
       "reason": {
-        "category": "{win} beats {lose, select, high_card {high card} pair {a pair} two_pair {two pair} trips {three of a kind} straight {a straight} flush {a flush} full_house {a full house} quads {four of a kind} straight_flush {a straight flush} other {{loseLabel}}}.",
-        "rank": "{hand} for both — {part, select, pair {the pair} top_pair {the top pair} second_pair {the second pair} trips {the three of a kind} fh_trips {the three of a kind} fh_pair {the pair} quads {the four of a kind} top {the top card} card {the {pos, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} card} kicker {the kicker} other {a card}} decides: {win} vs {lose}.",
+        "category": "{win, select, high_card {High card} pair {A pair} two_pair {Two pair} trips {Three of a kind} straight {A straight} flush {A flush} full_house {A full house} quads {Four of a kind} straight_flush {A straight flush} royal_flush {A royal flush} other {{winLabel}}} beats {lose, select, high_card {high card} pair {a pair} two_pair {two pair} trips {three of a kind} straight {a straight} flush {a flush} full_house {a full house} quads {four of a kind} straight_flush {a straight flush} other {{loseLabel}}}.",
+        "rank": "{shared, plural, =3 {All three have} other {Both have}} {category, select, high_card {high card} pair {a pair} two_pair {two pair} trips {three of a kind} straight {a straight} flush {a flush} full_house {a full house} quads {four of a kind} straight_flush {a straight flush} royal_flush {a royal flush} other {the same hand}} — {part, select, pair {the pair} top_pair {the top pair} second_pair {the second pair} trips {the three of a kind} fh_trips {the three of a kind} fh_pair {the pair} quads {the four of a kind} top {the top card} card {the {pos, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} card} kicker {the kicker} other {a card}} decides: {win} vs {lose}.",
         "board": "The board plays: no one beats the five community cards.",
-        "same": "The players who split hold the same five cards: {hand}."
+        "same": "{shared, plural, =3 {All three players} other {Both winners}} have the same five-card hand by rank ({hand}), so the pot is split."
       }
     },
     "hand": {
