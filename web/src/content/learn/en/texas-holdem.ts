@@ -416,7 +416,7 @@ const page = {
       a: "Once every 221 hands. You'll be dealt a pocket pair roughly once every 17 hands.",
     },
   ],
-  related: [],
+  related: ["omaha", "short-deck", "hand-rankings"],
   tile: {
     text: "Two cards in your hand, five on the board. The most popular poker game in the world.",
     tone: "green",
@@ -424,9 +424,9 @@ const page = {
     abbr: "NL",
   },
   seo: {
-    title: "Texas Hold'em rules for beginners",
+    title: "Texas Hold'em rules: how to play for beginners",
     description:
-      "Texas Hold'em rules in plain language: the button and blinds, four betting rounds, showdown, limits, all-ins, positions and starting hands, all on one example hand.",
+      "How to play Texas Hold'em: blinds, the four betting rounds, showdown, limits, all-ins and starting hands, explained step by step on one example hand.",
   },
 } satisfies LearnPage;
 

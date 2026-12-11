@@ -457,7 +457,7 @@ const page = {
       a: "The big online rooms have cash tables and tournaments, especially during online series. Live, it is in Las Vegas casinos and at the WSOP.",
     },
   ],
-  related: [],
+  related: ["horse", "2-7-triple-draw", "dealers-choice", "big-bet-mix"],
   tile: {
     text: "Eight games in rotation: from careful fixed limit to all-in pots.",
     tone: "brown",
@@ -465,9 +465,9 @@ const page = {
     abbr: "8",
   },
   seo: {
-    title: "8-Game: how the eight-game mix works",
+    title: "8-Game poker rules: the eight-game mix",
     description:
-      "8-Game rules: the eight games in the mix and their rotation, limit, no-limit and pot-limit betting, 2-7 triple draw, Poker Players Championship history and beginner strategy.",
+      "8-Game rules: the eight games in the mix and their order, limit, no-limit and pot-limit at one table, and how a beginner can prepare.",
   },
 } satisfies LearnPage;
 

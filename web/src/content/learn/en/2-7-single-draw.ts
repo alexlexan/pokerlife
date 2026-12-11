@@ -601,7 +601,7 @@ const page = {
       a: "The main place is the WSOP: the $10,000 championship and the $1,500 event are both on the schedule every year. In 2026 the $1,500 event drew 626 entries and the championship 198. The rules are the same, only the stack sizes and the blind structure change.",
     },
   ],
-  related: [],
+  related: ["2-7-triple-draw", "big-bet-mix", "badugi"],
   tile: {
     name: "2-7 Single Draw",
     text: "Five cards, one draw, no-limit betting: the lowest hand wins, the best one is 7-5-4-3-2.",
@@ -610,9 +610,9 @@ const page = {
     abbr: "SD",
   },
   seo: {
-    title: "2-7 Single Draw rules: no-limit lowball with one draw",
+    title: "2-7 Single Draw rules: no-limit lowball",
     description:
-      "2-7 Single Draw (Kansas City Lowball) rules: one draw, two rounds of no-limit betting, which hand is better, comparing hands, a hand walkthrough, strategy and the WSOP history.",
+      "2-7 Single Draw rules: one draw, two no-limit betting rounds, the best deuce-to-seven hands and how to compare them, with a hand walkthrough.",
   },
 } satisfies LearnPage;
 

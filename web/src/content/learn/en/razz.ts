@@ -7,6 +7,7 @@ const page = {
   h1: "Razz: the stud game where the worst hand wins",
   level: "intermediate",
   minutes: 14,
+  updated: "2026-12-11",
   prereq: "The Seven Card Stud rules will help",
   lead: "Razz works like Seven Card Stud, only in reverse: the pot goes to the **lowest** hand. Pairs are a disaster here, the ace is the best card, and you can forget about straights and flushes. It is the \"R\" in the HORSE mix and the simplest game in which to learn to count low hands.",
   sections: [
@@ -526,7 +527,7 @@ const page = {
       a: "In stud hi-lo the pot is split between the high and low hands, and the low must be an eight or better. In Razz only the low hand plays, with no qualifier, and it takes the whole pot.",
     },
   ],
-  related: [],
+  related: ["seven-card-stud", "stud-hi-lo", "2-7-triple-draw", "badugi"],
   tile: {
     text: "Stud in reverse: the lowest hand takes the pot. The ace is the best card, and straights and flushes don't count.",
     tone: "red",
@@ -534,9 +535,9 @@ const page = {
     abbr: "R",
   },
   seo: {
-    title: "Razz: rules for beginners",
+    title: "Razz poker rules: how to play A-5 lowball",
     description:
-      "How to play Razz: A-5 lowball, counting and comparing hands, the bring-in, streets, limits, showdown, starting hands, strategy and the lock.",
+      "Razz rules: the stud game where the lowest A-5 hand wins. Counting and comparing hands, the bring-in, streets, limits, starting hands and strategy.",
   },
 } satisfies LearnPage;
 

@@ -8,6 +8,7 @@ const page = {
   subtitle: "Mixed Big Bet",
   level: "advanced",
   minutes: 12,
+  updated: "2026-12-11",
   prereq: "You need to know hold'em and Omaha",
   lead: "Big Bet Mix is a mix of poker games in which none is a limit game. Hold'em, Omaha and draw games rotate, but in each you can bet either your whole [stack](/learn/glossary/stack) (no-limit) or the size of the pot ([pot-limit](/learn/glossary/nl-pl-fl)). It is a mix for those who love big pots and aren't afraid of unfamiliar rules.",
   sections: [
@@ -340,7 +341,7 @@ const page = {
       a: "Live, at the WSOP in Las Vegas and in the cash games of big casinos. Online, mixed big-bet games appear on room schedules during online series.",
     },
   ],
-  related: [],
+  related: ["8-game", "dealers-choice", "big-o", "2-7-single-draw"],
   tile: {
     text: "A mix without a single limit game: hold'em, Omaha and draw games in rotation, and a bet is your whole stack or the size of the pot.",
     tone: "brown",
@@ -348,9 +349,9 @@ const page = {
     abbr: "BB",
   },
   seo: {
-    title: "Big Bet Mix: rules of the no-limit and pot-limit mix",
+    title: "Big Bet Mix poker rules",
     description:
-      "Big Bet Mix: seven games in rotation, no-limit and pot-limit, how to work out the maximum bet, a sample hand, strategy and the history of the WSOP event.",
+      "Big Bet Mix rules: seven no-limit and pot-limit games in rotation, how to work out the maximum bet, a sample hand and the WSOP event.",
   },
 } satisfies LearnPage;
 

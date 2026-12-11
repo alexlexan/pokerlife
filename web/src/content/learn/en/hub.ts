@@ -153,8 +153,9 @@ const hub = {
     cards: [{ c: "Jc", state: "dim" }, { c: "Jd", state: "win" }, "xx"],
   },
   seo: {
-    title: "How to play poker: game rules, hand rankings, glossary",
-    description: "Rules of hold'em, Omaha, stud and other games, hand rankings, a quiz and a poker glossary.",
+    title: "Poker rules for beginners: how to play",
+    description:
+      "How to play poker: rules of Hold'em, Omaha, Stud and 17 more games, hand rankings in order, a 280-term glossary and a quiz, all in plain language.",
   },
 } satisfies LearnHub;
 

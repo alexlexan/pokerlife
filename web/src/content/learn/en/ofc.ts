@@ -456,7 +456,7 @@ const page = {
       a: "Knowing the hand rankings is enough. There are no bets, blinds or bluffs here, only setting the cards and counting.",
     },
   ],
-  related: [],
+  related: ["2-7-ofc", "taiwanese", "hand-rankings"],
   tile: {
     name: "OFC (Pineapple)",
     text: "Thirteen cards in three rows, with no betting and no bluffing. The trick is not to foul.",
@@ -465,9 +465,9 @@ const page = {
     abbr: "OFC",
   },
   seo: {
-    title: "OFC (Pineapple): how to play Open-Face Chinese poker",
+    title: "Pineapple OFC rules: open-face Chinese poker",
     description:
-      "Rules of pineapple Open-Face Chinese poker: the three rows, how a hand plays, fouls, scoring, royalties, Fantasyland and beginner strategy with examples.",
+      "Pineapple open-face Chinese poker rules: the three rows, fouls, scoring, royalties and Fantasyland, with a scoring example and beginner tips.",
   },
 } satisfies LearnPage;
 

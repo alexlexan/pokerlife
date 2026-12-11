@@ -473,7 +473,7 @@ const page = {
       a: "The qualifier and the split are the same, but stud has no community cards and no 2 + 3 rule: everyone builds five cards from their own seven, and any five for both the high and the low.",
     },
   ],
-  related: ["omaha"],
+  related: ["omaha", "big-o", "stud-hi-lo"],
   tile: {
     text: "The same cards as in Omaha, but the pot is split between the best high hand and the best low hand.",
     tone: "blue",
@@ -481,9 +481,9 @@ const page = {
     abbr: "O8",
   },
   seo: {
-    title: "Omaha hi-lo: the rules, the low hand and how the pot is split",
+    title: "Omaha Hi-Lo (O8) rules: high, low, split pot",
     description:
-      "The rules of Omaha hi-lo (Omaha 8 or Better): the high and low hands, the eight qualifier, comparing lows, splitting and quartering the pot, and starting hands.",
+      "Omaha Hi-Lo rules: the high and low hands, the eight-or-better qualifier, how to compare lows and split or quarter the pot, plus starting hands.",
   },
 } satisfies LearnPage;
 

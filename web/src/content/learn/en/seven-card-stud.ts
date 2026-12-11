@@ -347,7 +347,7 @@ const page = {
       a: "Everyone's cards are their own and partly exposed, so on a broadcast you can see the hands change with every street. Pots are usually smaller: the betting is fixed-limit.",
     },
   ],
-  related: [],
+  related: ["five-card-stud", "razz", "stud-hi-lo", "horse"],
   tile: {
     text: "No community cards: your opponents see some of your cards. A mixed-game classic.",
     tone: "red",
@@ -355,9 +355,9 @@ const page = {
     abbr: "7",
   },
   seo: {
-    title: "Seven Card Stud: the rules, the bring-in and the order of action",
+    title: "Seven Card Stud rules: how to play",
     description:
-      "The rules of Seven Card Stud in plain language: antes and the bring-in, five streets, the order of action by upcards, betting limits, dead cards and starting hands.",
+      "Seven Card Stud rules: antes and the bring-in, five streets, who acts first by upcards, fixed-limit betting, dead cards and starting hands.",
   },
 } satisfies LearnPage;
 

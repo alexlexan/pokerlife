@@ -450,7 +450,7 @@ const page = {
       a: "With regular Omaha and Omaha hi-lo: the 2 + 3 rule and the low hand are the same there, but with fewer cards mistakes are easier to spot and cheaper.",
     },
   ],
-  related: [],
+  related: ["omaha-hi-lo", "omaha", "big-bet-mix"],
   tile: {
     text: "Omaha hi-lo with five hole cards: two from your hand, three from the board, the pot split in half.",
     tone: "blue",
@@ -458,9 +458,9 @@ const page = {
     abbr: "5O",
   },
   seo: {
-    title: "Big O: five-card Omaha hi-lo rules",
+    title: "Big O poker rules: five-card Omaha Hi-Lo",
     description:
-      "Big O rules (five-card pot-limit Omaha hi-lo 8 or Better): the 2 + 3 rule, pot-limit betting, the high and low hand, a hand walkthrough, starting hands and the history at the WSOP.",
+      "Big O rules: five hole cards, the two-plus-three rule, pot-limit betting, the high and low hand, and how it differs from Omaha Hi-Lo, with a sample hand.",
   },
 } satisfies LearnPage;
 

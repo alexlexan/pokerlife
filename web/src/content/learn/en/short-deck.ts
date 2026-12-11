@@ -266,7 +266,7 @@ const page = {
       a: "Mostly in Triton series tournaments and in online cash games. Short Deck has appeared at the WSOP since 2019, though not every year.",
     },
   ],
-  related: ["texas-holdem"],
+  related: ["texas-holdem", "hand-rankings", "omaha"],
   tile: {
     text: "36 cards, no twos to fives. A flush beats a full house, and the ace also makes the low straight A-6-7-8-9.",
     tone: "violet",
@@ -274,9 +274,9 @@ const page = {
     abbr: "6+",
   },
   seo: {
-    title: "Short Deck (6+ hold'em): the rules and how it differs from hold'em",
+    title: "Short Deck poker rules (6+ Hold'em)",
     description:
-      "The rules of Short Deck in plain language: the 36-card deck, a flush above a full house, the low straight A-6-7-8-9, antes instead of blinds, the third-card variant and starting hands.",
+      "Short Deck rules: a 36-card deck, a flush beats a full house, the A-6-7-8-9 straight and antes instead of blinds. How the odds change and what to play.",
   },
 } satisfies LearnPage;
 

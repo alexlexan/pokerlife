@@ -348,7 +348,7 @@ const page = {
       a: "Names based on the number of hole cards: four-card, five-card and six-card Omaha. Without a number, it means four-card Omaha.",
     },
   ],
-  related: ["texas-holdem"],
+  related: ["texas-holdem", "omaha-hi-lo", "big-o", "bomb-pots"],
   tile: {
     text: "Four cards in your hand, and you play exactly two of them. Bigger hands, bigger pots.",
     tone: "blue",
@@ -356,9 +356,9 @@ const page = {
     abbr: "PLO",
   },
   seo: {
-    title: "Omaha: the rules and how it differs from hold'em",
+    title: "Omaha poker (PLO) rules: how to play",
     description:
-      "The rules of Omaha (PLO) in plain language: four hole cards, the exactly-two-and-three rule, pot-limit betting, showdown, starting hands, Omaha hi-lo and blockers.",
+      "How to play Omaha: four hole cards, the exactly-two-plus-three rule, pot-limit betting, showdown and starting hands, and how PLO differs from Hold'em.",
   },
 } satisfies LearnPage;
 

@@ -7,6 +7,7 @@ const page = {
   h1: "Taiwanese Poker: seven cards, three hands",
   level: "intermediate",
   minutes: 10,
+  updated: "2026-12-11",
   prereq: "You need to know hold'em and Omaha",
   lead: "Taiwanese poker grew out of [open-face Chinese poker (OFC)](/learn/ofc): there are no betting rounds here either, and players arrange their cards in rows and then count points. The difference is that you get only seven cards, and a shared [board](/learn/glossary/board) sits on the table, as in hold'em. Each row is a separate game: the top row of one card and the middle row of two play like hold'em, and the bottom row of four plays by Omaha rules.",
   sections: [
@@ -309,7 +310,7 @@ const page = {
       a: "It is a rare game: it is mostly played live, in private groups. A few club apps for home games support it.",
     },
   ],
-  related: [],
+  related: ["ofc", "omaha", "texas-holdem"],
   tile: {
     text: "Seven cards split into three hands: one card on top, two in the middle, four at the bottom. Bottom beats middle, middle beats top.",
     tone: "green",
@@ -317,9 +318,9 @@ const page = {
     abbr: "TW",
   },
   seo: {
-    title: "Taiwanese Poker: rules, scoring and bonuses",
+    title: "Taiwanese poker rules: how to play",
     description:
-      "Taiwanese poker rules: seven cards in three hands, a shared board, fouls, scoring, scoops and the bonus table, with a worked example.",
+      "Taiwanese poker rules: seven cards split into three hands, a shared board, fouls, scoring, scoops and the bonus table, with a worked example.",
   },
 } satisfies LearnPage;
 

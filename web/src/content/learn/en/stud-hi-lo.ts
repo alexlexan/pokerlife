@@ -576,7 +576,7 @@ const page = {
       a: "The qualifier and the split are the same, but there are no community cards, and no \"two from your hand and three from the board\" rule either: any five of your seven cards work. On the other hand, some of your opponents' cards are face up.",
     },
   ],
-  related: [],
+  related: ["seven-card-stud", "omaha-hi-lo", "razz", "horse"],
   tile: {
     text: "Seven cards of stud and a pot split in half: half to the high hand, half to the low.",
     tone: "red",
@@ -584,9 +584,9 @@ const page = {
     abbr: "S8",
   },
   seo: {
-    title: "Stud Hi-Lo (Stud 8 or Better) rules",
+    title: "Stud Hi-Lo (Stud 8) rules: how to play",
     description:
-      "Stud hi-lo (Stud 8 or Better) rules: antes and the bring-in, streets, betting, the high and low hand, splitting the pot, starting hands and a hand walkthrough.",
+      "Stud Hi-Lo rules: antes and the bring-in, streets, the high and low hand, the eight-or-better qualifier and the split pot, with a hand walkthrough.",
   },
 } satisfies LearnPage;
 

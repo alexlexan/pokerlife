@@ -9,6 +9,7 @@ const page = {
   h1: "Poker hand rankings: from strongest to weakest",
   level: "beginner",
   minutes: 8,
+  updated: "2026-12-11",
   lead: "A poker hand is five cards (four only in Badugi). Below are all ten hands in order of strength, each with an example and how often it comes up in hold'em by the [river](/learn/glossary/river). Learn the order and you've got half the rules down.",
   sections: [
     {
@@ -270,16 +271,16 @@ const page = {
       a: "The best possible hand on a given board. On a {Ks} {9h} {4h} {2c} {7h} board [the nuts](/learn/glossary/nuts) is the ace-high heart flush.",
     },
   ],
-  related: [],
+  related: ["texas-holdem", "omaha", "short-deck", "razz"],
   tile: {
     text: "Ten hands from a royal flush down to high card. Nothing else makes sense without them.",
     tone: "green",
     cards: ["As", "Ks", "Qs", "Js", "Ts"],
   },
   seo: {
-    title: "Poker hand rankings: from strongest to weakest",
+    title: "Poker hand rankings: what beats what",
     description:
-      "All ten poker hands in order with examples and probabilities: kickers, split pots, a flush on the board and other tricky cases.",
+      "All 10 poker hands in order from royal flush to high card, with cards, odds and the tricky cases: kickers, split pots and a flush on the board.",
   },
 } satisfies LearnPage;
 

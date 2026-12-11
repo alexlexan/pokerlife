@@ -7,6 +7,7 @@ const page = {
   h1: "2-7 Triple Draw: the poker game where the worst hand wins",
   level: "advanced",
   minutes: 15,
+  updated: "2026-12-11",
   prereq: "You need to know the poker hand rankings",
   lead: "In 2-7 Triple Draw everything is the other way round: the pot goes to the weakest hand. Five cards face down, three draws, four betting rounds, and the goal is to make five small different cards with no [straight](/learn/glossary/straight) or [flush](/learn/glossary/flush). It is one of the games in the 8-Game mix and a separate event on the WSOP schedule.",
   sections: [
@@ -506,7 +507,7 @@ const page = {
       a: "It is the name of the best hand in the game, 7-5-4-3-2 of different suits. Nothing in 2-7 is better. Some players call it a [wheel](/learn/glossary/wheel) too, but a wheel usually means A-2-3-4-5 in games where the ace is low.",
     },
   ],
-  related: [],
+  related: ["2-7-single-draw", "badugi", "razz"],
   tile: {
     name: "2-7 Triple Draw",
     text: "Lowball: the weakest hand wins. Five cards face down, three draws, and the goal is 7-5-4-3-2.",
@@ -515,9 +516,9 @@ const page = {
     abbr: "2-7",
   },
   seo: {
-    title: "2-7 Triple Draw: rules for beginners",
+    title: "2-7 Triple Draw rules: how to play",
     description:
-      "How to play 2-7 Triple Draw (Deuce-to-Seven Triple Draw): three draws, four betting rounds, which hand is better, starting hands, position and strategy.",
+      "2-7 Triple Draw rules: five cards, three draws and four betting rounds. Which hand is best in deuce-to-seven lowball, how to compare hands, what to play.",
   },
 } satisfies LearnPage;
 

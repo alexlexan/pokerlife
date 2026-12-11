@@ -10,6 +10,7 @@ const page = {
   h1: "Dealer's Choice: the button picks the game",
   level: "advanced",
   minutes: 13,
+  updated: "2026-12-11",
   prereq: "It helps to know HORSE and 8-Game",
   lead: "Dealer's Choice is the freest of the poker mixes. There is no preset order of games: the player on the [button](/learn/glossary/button) names what the table plays for the next orbit. Today it might be [pot-limit](/learn/glossary/nl-pl-fl) Omaha, on the next orbit razz, and one orbit after that Badeucy (a draw game where the pot is split between the best badugi hand and the best 2-7 low hand), which half the table knows only by hearsay.",
   sections: [
@@ -385,7 +386,7 @@ const page = {
       a: "The WSOP has $1,500 and $10,000 events. Dealer's Choice cash tables are found in Las Vegas casinos and some online rooms; at home, in any group that has agreed on a list of games.",
     },
   ],
-  related: [],
+  related: ["8-game", "horse", "big-bet-mix", "badugi"],
   tile: {
     text: "There is no preset order of games: the player on the button names what the table plays for the next orbit.",
     tone: "brown",
@@ -393,9 +394,9 @@ const page = {
     abbr: "DC",
   },
   seo: {
-    title: "Dealer's Choice: rules, the WSOP game list and etiquette",
+    title: "Dealer's Choice poker: rules and game list",
     description:
-      "Dealer's Choice: how the player on the button picks the game, the WSOP game list by structure, a sample 2-7 single draw hand, etiquette, strategy and the history of the bracelet events.",
+      "Dealer's Choice rules: the button picks the game for each orbit. The WSOP game list by betting structure, a sample hand, etiquette and strategy.",
   },
 } satisfies LearnPage;
 

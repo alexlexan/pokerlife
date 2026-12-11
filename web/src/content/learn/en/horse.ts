@@ -400,7 +400,7 @@ const page = {
       a: "Yes. If they have the best high hand and the best low hand, or nobody has a low. This is called a [scoop](/learn/glossary/scoop), and it is the reason to play hands that are strong both ways.",
     },
   ],
-  related: [],
+  related: ["8-game", "stud-hi-lo", "razz", "omaha-hi-lo"],
   tile: {
     text: "Five fixed-limit games in rotation: hold'em, Omaha hi-lo, razz, stud and stud hi-lo.",
     tone: "brown",
@@ -408,9 +408,9 @@ const page = {
     abbr: "H",
   },
   seo: {
-    title: "HORSE: how the five-game mix works",
+    title: "HORSE poker rules: the five-game mix",
     description:
-      "HORSE rules: the five games in the mix, how they rotate, the fixed-limit betting structure, table practice, WSOP history and beginner strategy.",
+      "What HORSE is: Hold'em, Omaha Hi-Lo, Razz, Stud and Stud Hi-Lo in rotation. How the games change, fixed-limit betting and where to start.",
   },
 } satisfies LearnPage;
 

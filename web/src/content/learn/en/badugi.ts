@@ -7,6 +7,7 @@ const page = {
   h1: "Badugi: four cards, four suits",
   level: "intermediate",
   minutes: 14,
+  updated: "2026-12-11",
   prereq: "It helps to know 2-7 Triple Draw",
   lead: "Badugi is the most unusual of the popular poker games. You hold only four cards, there are no hands like a [flush](/learn/glossary/flush) or a [full house](/learn/glossary/full-house), and the winner is the lowest hand in which all suits and all ranks are different. Three draws and four betting rounds, as in 2-7 Triple Draw.",
   sections: [
@@ -508,7 +509,7 @@ const page = {
       a: "The mechanics are the same: blinds, three draws, four rounds of limit betting. But in 2-7 there are five cards, the ace is high, and straights and flushes hurt. In Badugi there are four cards, the ace is low, and what hurts is matching suits and ranks.",
     },
   ],
-  related: [],
+  related: ["2-7-triple-draw", "razz", "dealers-choice"],
   tile: {
     text: "Four cards, four suits: the best hand is A-2-3-4 of different suits. Three draws, as in 2-7.",
     tone: "violet",
@@ -516,9 +517,9 @@ const page = {
     abbr: "B",
   },
   seo: {
-    title: "Badugi: rules for beginners",
+    title: "Badugi poker rules: how to play",
     description:
-      "How to play Badugi: four cards of four suits, three draws, hand rankings, which cards don't play, how to compare hands, starting hands and strategy.",
+      "Badugi rules: four cards of four suits, three draws and limit betting. What hands there are, how to drop duplicate cards and compare hands at showdown.",
   },
 } satisfies LearnPage;
 

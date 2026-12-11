@@ -553,7 +553,7 @@ const page = {
       a: "Deuce means a two, from the deuce-to-seven lowball in the middle. Pineapple is the OFC variant where you take three cards and discard one.",
     },
   ],
-  related: [],
+  related: ["ofc", "2-7-single-draw", "taiwanese"],
   tile: {
     text: "Pineapple where the middle row is played as 2-7 lowball: the lower, the better.",
     tone: "green",
@@ -561,9 +561,9 @@ const page = {
     abbr: "2-7",
   },
   seo: {
-    title: "2-7 OFC: Chinese poker with lowball rules",
+    title: "2-7 OFC rules: Deuce-to-Seven Pineapple",
     description:
-      "2-7 OFC (Deuce Pineapple) rules: the three rows, how a hand is played, the fouled hand, scoring, royalty bonuses, Fantasyland and super Fantasyland, strategy.",
+      "2-7 OFC (Deuce Pineapple) rules: three rows with a 2-7 lowball middle, scoring, royalties, Fantasyland and super Fantasyland, versus regular OFC.",
   },
 } satisfies LearnPage;
 
