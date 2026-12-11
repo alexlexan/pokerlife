@@ -94,7 +94,7 @@ const POS_WIDE: Record<Seat["pos"], string> = {
 const MARKER: Record<NonNullable<Seat["marker"]>, string> = {
   D: "bg-(--card-face) text-(--card-ink)",
   SB: "bg-live text-live-foreground",
-  BB: "bg-brand text-brand-foreground",
+  BB: "bg-brand-solid text-brand-foreground",
 };
 
 const MARKER_CHIP =
@@ -123,7 +123,7 @@ export function TableSeat({ seat, wide, onClick }: { seat: Seat; wide?: boolean;
         className={cn(
           "relative flex flex-col items-center rounded-[9px] border px-2 py-[3px] shadow-[0_6px_16px_rgb(0_0_0/0.35)] md:min-w-[104px] md:rounded-xl md:px-3 md:py-1.5",
           state === "winner"
-            ? "border-brand bg-brand text-brand-foreground"
+            ? "border-brand-solid bg-brand-solid text-brand-foreground"
             : "border-line bg-ground/88",
           state === "active" &&
             "border-brand shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent-brand)_28%,transparent),0_6px_16px_rgb(0_0_0/0.35)]",
@@ -159,7 +159,8 @@ export function TableSeat({ seat, wide, onClick }: { seat: Seat; wide?: boolean;
           {seat.marker}
         </span>
       )}
-      {seat.bet && <span className="text-[10.5px] font-bold text-live md:text-xs">{seat.bet}</span>}
+      {/* a dark chip, so the amber reads on the felt and on the light page alike (≥ 6:1) */}
+      {seat.bet && <span className="rounded-full bg-black/80 px-1.5 text-[10.5px] font-bold text-live md:text-xs">{seat.bet}</span>}
     </div>
   );
 }

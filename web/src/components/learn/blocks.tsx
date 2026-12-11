@@ -110,7 +110,7 @@ export function QuizBanner({
       <Link
         href="/learn/quiz"
         className={cn(
-          "inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90",
+          "inline-flex h-11 items-center justify-center rounded-full bg-brand-solid px-5 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90",
           FOCUS_RING,
         )}
       >

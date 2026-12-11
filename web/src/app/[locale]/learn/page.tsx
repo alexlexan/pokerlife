@@ -114,7 +114,7 @@ export default async function LearnHubPage({ params }: Props) {
                 href={c.href}
                 className={cn(
                   "inline-flex h-[46px] items-center rounded-full px-[22px] text-[14.5px] font-semibold transition-opacity hover:opacity-90",
-                  i === 0 ? "bg-brand text-brand-foreground" : "border border-line hover:border-brand/45",
+                  i === 0 ? "bg-brand-solid text-brand-foreground" : "border border-line hover:border-brand/45",
                   FOCUS_RING,
                 )}
               >
