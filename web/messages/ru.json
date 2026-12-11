@@ -5,7 +5,14 @@
     "events": "События",
     "streams": "Стримы",
     "predictions": "Прогнозы",
-    "learn": "Обучение"
+    "learn": "Обучение",
+    "menu": "Меню разделов",
+    "menuTitle": "Меню",
+    "closeMenu": "Закрыть меню",
+    "predictionsHint": "Рынки и лидеры",
+    "learnHint": "Правила, комбинации, словарь",
+    "language": "Язык",
+    "theme": "Тема"
   },
   "home": {
     "hero": {

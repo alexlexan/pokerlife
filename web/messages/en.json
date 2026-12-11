@@ -5,7 +5,14 @@
     "events": "Events",
     "streams": "Streams",
     "predictions": "Predictions",
-    "learn": "Learn"
+    "learn": "Learn",
+    "menu": "Site menu",
+    "menuTitle": "Menu",
+    "closeMenu": "Close menu",
+    "predictionsHint": "Markets and leaderboard",
+    "learnHint": "Rules, hand rankings, glossary",
+    "language": "Language",
+    "theme": "Theme"
   },
   "home": {
     "hero": {
