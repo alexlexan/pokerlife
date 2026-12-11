@@ -8,7 +8,7 @@ const page = {
   level: "intermediate",
   minutes: 10,
   prereq: "You need to know hold'em and Omaha",
-  lead: "Taiwanese poker grew out of [Open-Face Chinese poker (OFC)](/learn/ofc): there are no betting rounds here either, and players set their cards in rows and then count points. The difference is that you get only seven cards, and a shared board sits on the table, as in hold'em. Each row is a separate game: the top row of one card and the middle row of two play like hold'em, and the bottom row of four plays by Omaha rules.",
+  lead: "Taiwanese poker grew out of [open-face Chinese poker (OFC)](/learn/ofc): there are no betting rounds here either, and players arrange their cards in rows and then count points. The difference is that you get only seven cards, and a shared board sits on the table, as in hold'em. Each row is a separate game: the top row of one card and the middle row of two play like hold'em, and the bottom row of four plays by Omaha rules.",
   sections: [
     {
       id: "quick",
@@ -18,8 +18,8 @@ const page = {
           t: "grid",
           items: [
             { value: "7", title: "Cards each", text: "Everyone splits them into three hands: 1, 2 and 4 cards." },
-            { value: "5", title: "Board cards", text: "The flop, turn and river are dealt after you set your hands — they are shared by all hands." },
-            { value: "↓", title: "Bottom is strongest", text: "The bottom hand must beat the middle, and the middle must beat the top. Otherwise it is a foul." },
+            { value: "5", title: "Board cards", text: "The flop, turn and river are dealt after you set your hands, and they play for all three." },
+            { value: "↓", title: "Bottom is strongest", text: "The bottom hand must beat the middle, and the middle must beat the top. Otherwise it's a foul." },
             { value: "1·2·3", title: "Points per hand", text: "Top is worth 1 point, middle 2, bottom 3. Win all three for another +3." },
           ],
         },
@@ -27,15 +27,15 @@ const page = {
     },
     {
       id: "what",
-      title: "What is Taiwanese poker",
+      title: "What is Taiwanese poker?",
       blocks: [
         {
           t: "p",
-          text: "The game rests on the same ideas as [OFC](/learn/ofc): arrange your cards in rows so that the bottom row is the strongest, then compare the rows with your opponents. But here you arrange only once, and you do it blind — before the board is revealed.",
+          text: "The game rests on the same ideas as [OFC](/learn/ofc): arrange your cards in rows so that the bottom row is the strongest, then compare the rows with your opponents. But here you arrange only once, and you do it blind, before the board is revealed.",
         },
         {
           t: "p",
-          text: "Up to six people play, most often four or five. No chips are bet during the hand: before the game you agree what one point is worth, and at the end of the hand you settle up by points. You need an ordinary 52-card deck, and it is enough for six players: 6 × 7 + 5 = 47 cards.",
+          text: "Up to six can play, most often four or five. No chips are bet during the hand: before the game you agree what one point is worth, and at the end of the hand you settle up in points. You need an ordinary 52-card deck, and it is enough for six players: 6 × 7 + 5 = 47 cards.",
         },
       ],
     },
@@ -45,7 +45,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "After receiving seven cards, each player sets them face down into three hands. Every card goes into exactly one hand — you can't use it twice.",
+          text: "After receiving seven cards, each player splits them face down into three hands. Every card goes into exactly one hand: you can't use it twice.",
         },
         {
           t: "grid",
@@ -57,12 +57,12 @@ const page = {
             },
             {
               title: "Middle · 2 cards",
-              text: "**Regular hold'em.** The best five from your two cards and the five board cards — as in [hold'em](/learn/texas-holdem). It must be stronger than the top.",
+              text: "**Regular hold'em.** The best five from your two cards and the five board cards, as in [hold'em](/learn/texas-holdem). It must be stronger than the top.",
               cards: ["9s", "9d"],
             },
             {
               title: "Bottom · 4 cards",
-              text: "**Omaha.** Exactly two cards from your hand and exactly three from the board — as in [Omaha](/learn/omaha). The strongest hand.",
+              text: "**Omaha.** Exactly two cards from your hand and exactly three from the board, as in [Omaha](/learn/omaha). The strongest hand.",
               cards: ["Kd", "Kc", "6s", "5c"],
             },
           ],
@@ -75,7 +75,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "The Omaha rule at the bottom.",
-          text: "In the bottom hand you can't play one of your own cards or three: only two from your hand plus three from the board. Four hearts in your hand aren't a flush unless the board has at least three hearts.",
+          text: "In the bottom hand you can't play just one of your cards, or three: only two from your hand plus three from the board. Four hearts in your hand aren't a flush unless the board has at least three hearts.",
         },
       ],
     },
@@ -88,7 +88,7 @@ const page = {
         { t: "h3", text: "Step 2. Setting" },
         {
           t: "p",
-          text: "Players split their cards into a top, a middle and a bottom hand. The setting can't be changed once it is finished — you have to decide without knowing the board.",
+          text: "Players split their cards into a top, a middle and a bottom hand. Once you've set your hands, you can't change them, so you have to decide without knowing the board.",
         },
         { t: "h3", text: "Step 3. Flop, turn and river" },
         {
@@ -108,11 +108,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The main rule of setting: **the bottom hand must be stronger than the middle, and the middle stronger than the top**. Strength is compared on finished hands, that is, with the board. If the order is broken, it is a **foul**: the player scores zero for the hand and still pays opponents for every hand they win against him.",
+          text: "The main rule of setting: **the bottom hand must be stronger than the middle, and the middle stronger than the top**. Strength is compared on finished hands, that is, with the board. If the order is broken, it is a **foul**: the player scores zero for the hand and still pays opponents for every hand they win against them.",
         },
         {
           t: "p",
-          text: "The catch is that the board is revealed after you set. A strong card on top can \"outgrow\" the middle if the board plays for it instead of for your two cards.",
+          text: "The catch is that the board is revealed after you set. A strong card on top can end up outranking the middle if the board plays for it instead of for your two cards.",
         },
         {
           t: "cards",
@@ -122,21 +122,21 @@ const page = {
         { t: "h3", text: "Vika · foul" },
         { t: "p", text: "The ace on top is stronger than the middle." },
         { t: "cards", cards: ["Ad"], caption: "Top · ace high" },
-        { t: "cards", cards: ["Tc", "9c"], caption: "Middle · queen high — weaker than the top" },
+        { t: "cards", cards: ["Tc", "9c"], caption: "Middle · queen high, weaker than the top" },
         { t: "cards", cards: ["Kh", "Kd", "7c", "4s"], caption: "Bottom · pair of kings" },
         { t: "h3", text: "How it should have been" },
         { t: "p", text: "Swap the ace and the nine." },
         { t: "cards", cards: ["9c"], caption: "Top · queen high" },
-        { t: "cards", cards: ["Ad", "Tc"], caption: "Middle · ace high — stronger than the top" },
+        { t: "cards", cards: ["Ad", "Tc"], caption: "Middle · ace high, stronger than the top" },
         {
           t: "p",
-          text: "Top: Q-9-8-5-3. Middle: A-Q-10-8-5. Bottom: a pair of kings. The order is kept — the hand is live, even if weak. A live weak hand beats a dead one: at least it can win the top against an opponent.",
+          text: "Top: Q-9-8-5-3. Middle: A-Q-10-8-5. Bottom: a pair of kings. The order holds: the hand is live, even if weak. A weak live hand beats a fouled one: at least it can win the top against an opponent.",
         },
         {
           t: "callout",
           tone: "tip",
           title: "A check while you set.",
-          text: "Before the board is revealed, run three scenarios in your head: the board pairs, three cards of one suit arrive, a straight comes together. If in any of them the top easily overtakes the middle or the middle overtakes the bottom, rebuild your setting.",
+          text: "Before the board is revealed, run three scenarios in your head: the board pairs, three cards of one suit arrive, a straight comes together. If in any of them the top could outrank the middle or the middle the bottom, rearrange your hands.",
         },
       ],
     },
@@ -149,11 +149,11 @@ const page = {
           t: "table",
           head: ["For", "Points", "How it works"],
           rows: [
-            ["Top hand", "1", "You win the top against an opponent — he pays you 1 point."],
-            ["Middle hand", "2", "You win the middle — 2 points."],
-            ["Bottom hand", "3", "You win the bottom — 3 points."],
-            ["Scoop", "+3", "You win all three hands against one opponent — he pays another 3. In total 1 + 2 + 3 + 3 = 9 points."],
-            ["Bonus", "per the table", "Added to the points for a hand you won with a strong combination."],
+            ["Top hand", "1", "You win the top against an opponent: they pay you 1 point."],
+            ["Middle hand", "2", "You win the middle: 2 points."],
+            ["Bottom hand", "3", "You win the bottom: 3 points."],
+            ["Scoop", "+3", "You win all three hands against one opponent: they pay another 3. In total 1 + 2 + 3 + 3 = 9 points."],
+            ["Bonus", "per the table", "Added to the points for a hand you won with a strong hand."],
             ["Foul", "0 for you", "You collect nothing, but you pay opponents for the hands they win."],
           ],
         },
@@ -169,11 +169,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "A strong combination earns bonus points — if the hand with it won. The loser pays the winner the points for the hand plus the bonus. The higher the hand, the more the same combination is worth: making a flush with one card on top is much harder than with four at the bottom.",
+          text: "A strong made hand earns bonus points, as long as it wins its row. The loser pays the winner the points for the row plus the bonus. The higher the row, the more the same hand is worth: making a flush with one card on top is much harder than with four at the bottom.",
         },
         {
           t: "table",
-          head: ["Combination", "Top", "Middle", "Bottom"],
+          head: ["Hand", "Top", "Middle", "Bottom"],
           rows: [
             ["Two pair", "+1", "—", "—"],
             ["Three of a kind", "+2", "+1", "—"],
@@ -186,7 +186,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Example: the middle hand won with a flush — that is 2 points for the hand and 2 bonus points, so each loser pays 4. Bonus tables differ a little from game to game, so check it with your group before the first hand.",
+          text: "Example: the middle hand won with a flush: that's 2 points for the hand and 2 bonus points, so each loser pays 4. Bonus tables differ a little from game to game, so agree on one with your group before the first hand.",
         },
       ],
     },
@@ -228,13 +228,13 @@ const page = {
             ["Top", "Ace high", "Pair of jacks", "Boris +1"],
             ["Middle", "Three nines", "Pair of kings", "Anya +2, bonus for three of a kind +1"],
             ["Bottom", "Three kings", "King-high straight", "Boris +3, no bonus for a straight at the bottom"],
-            ["Sum", "3", "4", "No scoop: the hands were split"],
+            ["Points", "3", "4", "No scoop: the hands were split"],
             ["Total", "−1", "+1", "Anya pays Boris 1 point"],
           ],
         },
         {
           t: "p",
-          text: "Anya won only the middle, Boris won the top and the bottom. The bonus for three of a kind almost evened the score: 3 points against 4. Notice that the bottom hand is worth as much as the top and middle together — losing it hurts the most. Had Anya won all three hands without bonuses, Boris would have paid her 1 + 2 + 3 + 3 for the scoop = **9 points**.",
+          text: "Anya won only the middle, Boris won the top and the bottom. The bonus for three of a kind almost evened the score: 3 points against 4. Notice that the bottom hand is worth as much as the top and middle together: losing it hurts the most. Had Anya won all three hands without bonuses, Boris would have paid her 1 + 2 + 3, plus 3 for the scoop: **9 points**.",
         },
       ],
     },
@@ -244,11 +244,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If two players have rows of equal strength, the points for that row are **split evenly**; if they don't divide evenly, the extra point goes to the player with the highest card (suits break a complete tie). The other rows are counted as usual. Equal rows happen, for example, when both \"play the board\": the best five cards lie entirely on the table, and your own cards aren't part of the hand.",
+          text: "If two players have rows of equal strength, the points for that row are **split evenly**; if they don't divide evenly, the extra point goes to the player with the highest card (suits break a complete tie). The other rows are counted as usual. Equal rows happen, for example, when both players play the board: the best five cards lie entirely on the table, and your own cards aren't part of the hand.",
         },
         {
           t: "p",
-          text: "With the same combination, you look at the kicker first — the highest card that isn't part of the combination itself. A pair of kings with an ace beats a pair of kings with a queen. A tie happens only if all five cards match.",
+          text: "With the same hand, you look at the kicker first: the highest card that isn't part of the made hand itself. A pair of kings with an ace beats a pair of kings with a queen. A tie happens only if all five cards match.",
         },
       ],
     },
@@ -258,11 +258,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Keep the balance.** Don't stack everything strong into one hand. A monster at the bottom with an empty top and middle often earns less than three medium hands that win in turn.",
+          text: "**Keep the balance.** Don't stack everything strong into one hand. A monster at the bottom with a weak top and middle often earns less than three medium hands that each pick up a win.",
         },
         {
           t: "p",
-          text: "**Think about the board in advance.** The five community cards play for all three hands at once. Pairs and suited cards in the middle and at the bottom benefit from the same board — arrange them so the order holds whatever comes.",
+          text: "**Think about the board in advance.** The five community cards play for all three hands at once. Pairs and suited cards in the middle and at the bottom benefit from the same board, so arrange them so the order holds whatever comes.",
         },
         {
           t: "p",
@@ -270,7 +270,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Chase bonuses selectively.** A full house in the middle is worth +3, but the chances of making one with two cards are small. Risking for a bonus pays better when there are many opponents: each of them pays it.",
+          text: "**Chase bonuses selectively.** A full house in the middle is worth +3, but the chances of making one with two cards are small. Gambling for a bonus pays better when there are many opponents: each of them pays it.",
         },
         {
           t: "p",
@@ -282,7 +282,7 @@ const page = {
   faq: [
     {
       q: "How many people play?",
-      a: "Up to six. Four or five usually sit down: that way there are plenty of points in each hand, and the deck is more than enough.",
+      a: "Up to six, though usually four or five: that way there are plenty of points in each hand, and the deck is more than enough.",
     },
     {
       q: "How does the one-card top hand play?",
@@ -294,7 +294,7 @@ const page = {
     },
     {
       q: "What is a scoop?",
-      a: "Winning all three hands against one opponent. He pays 1 + 2 + 3 points for the hands and another 3 bonus points — 9 in total, plus bonuses for combinations.",
+      a: "Winning all three hands against one opponent. They pay 1 + 2 + 3 points for the hands and another 3 bonus points, 9 in total, plus bonuses for strong hands.",
     },
     {
       q: "What happens if I set my hands out of order?",
@@ -319,7 +319,7 @@ const page = {
   seo: {
     title: "Taiwanese Poker: rules, scoring and bonuses",
     description:
-      "Taiwanese poker rules: seven cards in three hands, a shared board, fouls, scoring, scoops and the bonus table — with a worked example.",
+      "Taiwanese poker rules: seven cards in three hands, a shared board, fouls, scoring, scoops and the bonus table, with a worked example.",
   },
 } satisfies LearnPage;
 

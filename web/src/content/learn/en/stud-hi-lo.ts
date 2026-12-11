@@ -13,7 +13,7 @@ const page = {
   sections: [
     {
       id: "quick",
-      title: "In a nutshell",
+      title: "The short version",
       blocks: [
         {
           t: "grid",
@@ -30,7 +30,7 @@ const page = {
             },
             {
               title: "Low qualifier",
-              text: "Five different cards, the highest no more than an eight.",
+              text: "Five different cards, eight or lower.",
               value: "8",
             },
             {
@@ -44,11 +44,11 @@ const page = {
     },
     {
       id: "what",
-      title: "What is stud hi-lo",
+      title: "What is stud hi-lo?",
       blocks: [
         {
           t: "p",
-          text: "The game goes by several names: **Seven Card Stud Hi-Lo**, **Stud 8 or Better**, or **Stud/8** for short. \"Eight or better\" is the key condition: a low hand counts only if it has no card higher than an eight. In the HORSE mix, stud hi-lo is the letter \"E\" (for eight-or-better).",
+          text: "The game goes by several names: **Seven Card Stud Hi-Lo**, **Stud 8 or Better**, or **Stud/8** for short. Eight-or-better is the key condition: a low hand counts only if it has no card higher than an eight. In the HORSE mix, stud hi-lo is the letter \"E\" (for eight-or-better).",
         },
         {
           t: "p",
@@ -56,18 +56,18 @@ const page = {
         },
         {
           t: "p",
-          text: "From two to eight players can sit at the table. If all eight reach seventh street, the deck runs out of cards: the last card is dealt face up in the middle of the table and is a community card for everyone.",
+          text: "Two to eight players can play. If all eight reach seventh street, the deck runs out: the last card is dealt face up in the middle of the table as a single community card shared by everyone.",
         },
         {
           t: "cards",
           cards: ["Ad", "3c", "5h", "2s", "Jc", "7d", "Ts"],
           size: "sm",
           caption:
-            "1 — down; 2 — down; 3 — up · third street; 4 — up · fourth; 5 — up · fifth; 6 — up · sixth; 7 — down · seventh.",
+            "1: down; 2: down; 3: up · third street; 4: up · fourth; 5: up · fifth; 6: up · sixth; 7: down · seventh.",
         },
         {
           t: "p",
-          text: "Your seven cards from the walkthrough below. Your opponents see only 5♥ 2♠ J♣ 7♦ — and from them they already understand that you are going for the low.",
+          text: "Your seven cards from the walkthrough below. Your opponents see only 5♥ 2♠ J♣ 7♦, which already tells them you're going low.",
         },
       ],
     },
@@ -77,11 +77,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the deal everyone posts an **ante** — a small forced contribution. Then each player gets two cards face down and one face up. The player with the **lowest upcard** must open the betting with the **bring-in**. It is a partial bet; instead you can immediately bet the full small bet — that is a **completion**.",
+          text: "Before the deal everyone posts an **ante**, a small forced bet. Then each player gets two cards face down and one face up. The player with the **lowest upcard** must open the betting with the **bring-in**. The bring-in is a partial bet. Instead of posting it, that player may bet the full small bet, which is called **completing** (a completion).",
         },
         {
           t: "p",
-          text: "**For the bring-in the ace is a high card.** In hi-lo the ace is almost always valuable for the low, but when choosing the bring-in it counts as higher than the king. If several upcards of the same low rank tie, the suit decides (some rooms use seat order instead: the player closest to the dealer's left pays):",
+          text: "**For the bring-in the ace is a high card.** In hi-lo the ace is almost always valuable for the low, but when choosing the bring-in it counts as higher than the king. If two players share the lowest upcard, suit breaks the tie (some rooms use seat order instead: the player closest to the dealer's left pays):",
         },
         {
           t: "p",
@@ -128,14 +128,14 @@ const page = {
             },
             {
               pos: 5,
-              name: "Vika · completion",
+              name: "Vika · completes",
               stack: "4,880",
               bet: "100",
               cards: ["xx", "xx", "As"],
             },
           ],
           caption:
-            "Limit 100/200, ante 20, bring-in 30. The lowest upcard is the 2♦ of Boris: Vika's ace counts as high for the bring-in. Boris posts 30, Vika completes to 100, you and Anna call, Boris folds. The pot is 410.",
+            "Limit 100/200, ante 20, bring-in 30. Boris's 2♦ is the lowest upcard: Vika's ace counts as high for the bring-in. Boris posts 30, Vika completes to 100, you and Anna call, Boris folds. The pot is 410.",
         },
       ],
     },
@@ -145,7 +145,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "\"Street\" in stud means the next card and the betting round after it. A street is named after the number of cards a player holds: on third street everyone has three, on seventh street — seven.",
+          text: "In stud, a **street** is each new card plus the betting round that follows. Streets are named after the number of cards each player holds: three on third street, seven on seventh.",
         },
       ],
     },
@@ -156,7 +156,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Everyone gets one more upcard. From this round until the end of the hand, **the player with the strongest upcards acts first — judged as a high hand**. The low upcards don't affect the order of action, and here the ace is high as well. If the strongest showing hands are equal, the first of them to the left of the dealer acts first. There is no bring-in any more, so the first player can check.",
+          text: "Everyone gets one more upcard. From this round until the end of the hand, **the player showing the best high hand acts first**. Low upcards don't affect the order of action, and the ace is high here too. If two boards tie, the one closest to the dealer's left acts first. There's no bring-in anymore, so the first player can check.",
         },
         {
           t: "pokerTable",
@@ -196,7 +196,7 @@ const page = {
             },
           ],
           caption:
-            "Nobody has a pair, so the high cards are compared: A-8 of Vika is stronger than Q-9 of Anna and your 5-2. Vika bets 100, you and Anna call — the pot is 710. Your 5♥ 2♠ are great cards for the low, but they don't change the order of action.",
+            "Nobody has a pair, so the high cards are compared: Vika's A-8 beats Anna's Q-9 and your 5-2. Vika bets 100, you and Anna call: the pot is 710. Your 5♥ 2♠ are great cards for the low, but they don't change the order of action.",
         },
       ],
     },
@@ -207,7 +207,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "One more upcard on each street and a betting round after each. From fifth street the bet doubles: instead of the small bet, the **big bet**. The strongest showing hand still acts first, and the order can change from street to street: if someone gets an open pair, they are first now.",
+          text: "One more upcard on each street and a betting round after each. From fifth street on, the bet doubles to the **big bet**. The best showing hand still acts first, and the order can change from street to street: if someone pairs their board, they act first from then on.",
         },
       ],
     },
@@ -218,7 +218,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The last card comes **face down**. The first to act is the same player as on sixth street. After the last round comes the showdown.",
+          text: "The last card comes **face down**. Whoever acted first on sixth street acts first again. After the last betting round comes the showdown.",
         },
       ],
     },
@@ -228,7 +228,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Stud hi-lo is almost always played with **fixed bets** (limit). The structure is written with two numbers — the small bet and the big bet, for example 100/200.",
+          text: "Stud hi-lo is almost always played with **fixed bets** (limit). Stakes are written as two numbers, the small bet and the big bet: for example, 100/200.",
         },
         {
           t: "table",
@@ -240,19 +240,19 @@ const page = {
               "20",
             ],
             ["3rd", "Bring-in, or a completion to the small bet", "30 or 100"],
-            ["4th", "Small bet — even if someone shows a pair", "100"],
+            ["4th", "Small bet, even if someone shows a pair", "100"],
             ["5th, 6th, 7th", "Big bet", "200"],
           ],
         },
         {
           t: "p",
-          text: "One bet and up to three raises per round. **Difference from regular stud:** there an open pair on fourth street allows betting the big bet right away, but in hi-lo under the classic rules (Robert's Rules of Poker) it doesn't affect the limit. Some rooms still allow the big bet here, so check the house rules before you play.",
+          text: "One bet and up to three raises per round. **Difference from regular stud:** in regular stud an open pair on fourth street lets players bet the big bet; in stud hi-lo (under Robert's Rules of Poker) it doesn't. Some rooms still allow the big bet here, so check the house rules before you play.",
         },
         {
           t: "callout",
           tone: "tip",
           title: "Why limit.",
-          text: "The pot here is often split, and it is hard to take it all. Fixed bets make the game calmer: a mistake costs one bet, not a whole stack. But the pot grows fast — by sixth street one bet is usually only a small share of it.",
+          text: "The pot here is often split, and it is hard to take it all. Fixed bets make the game calmer: a mistake costs one bet, not a whole stack. But the pot grows fast: by sixth street one bet is usually only a small share of it.",
         },
       ],
     },
@@ -262,7 +262,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "At showdown each player makes **two hands** out of seven cards: the best high hand (\"hi\") by the usual hand rankings and the best low hand (\"lo\"). For them you can use different five cards or partly the same ones. Unlike Omaha, there is no \"two from your hand and three from the board\" rule: any five of your seven cards work, face up and face down.",
+          text: "At showdown each player makes **two hands** out of seven cards: the best high hand (\"hi\") by the usual hand rankings and the best low hand (\"lo\"). The two hands can use different cards or share some. Unlike Omaha, there is no \"two from your hand and three from the board\" rule: any five of your seven cards work, whether face up or face down.",
         },
         {
           t: "p",
@@ -271,7 +271,7 @@ const page = {
         {
           t: "list",
           items: [
-            "all five cards are **of different ranks** — a pair is no good for a low;",
+            "all five cards are **of different ranks**: a pair is no good for a low;",
             "the highest card is **an eight or lower**;",
             "the ace counts as one, and straights and flushes don't hurt a low.",
           ],
@@ -286,24 +286,24 @@ const page = {
           t: "cards",
           cards: ["Ad", "Jc", "Ts", "7d", "5h"],
           size: "sm",
-          caption: "**High** — ace high",
+          caption: "**High**: ace high",
         },
         {
           t: "cards",
           cards: ["7d", "5h", "3c", "2s", "Ad"],
           size: "sm",
           caption:
-            "**Low** — 7-5-3-2-A — five different cards of eight or lower",
+            "**Low**: 7-5-3-2-A, five different cards eight or lower",
         },
         {
           t: "callout",
           tone: "tip",
           title: "Two hands from the same cards.",
-          text: "The A♦, 7♦ and 5♥ work for both the high and the low — that is allowed. For the high you have only an ace, but the low 7-5-3-2-A is strong: it can be beaten only by the wheel, any six-low and 7-4-3-2-A.",
+          text: "The A♦, 7♦ and 5♥ work for both the high and the low, and that's allowed. For the high you have only an ace, but the low 7-5-3-2-A is strong: it can be beaten only by the wheel, any six-low and 7-4-3-2-A.",
         },
         {
           t: "p",
-          text: "Lows are compared **starting from the highest card**: the one whose highest card is lower wins, and if they are equal, the next cards are compared. In detail, with examples — in the [Omaha hi-lo rules](/learn/omaha-hi-lo).",
+          text: "Lows are compared **starting from the highest card**: the one whose highest card is lower wins, and if they are equal, the next cards are compared. For details and examples, see the [Omaha hi-lo rules](/learn/omaha-hi-lo).",
         },
         {
           t: "table",
@@ -311,13 +311,13 @@ const page = {
           rows: [
             [
               "5-4-3-2-A",
-              "The \"wheel\" — the best low and at the same time a straight for the high hand",
+              "The wheel: the best low and also a straight for the high hand",
             ],
             ["6-4-3-2-A", "The best six-low"],
             ["7-5-3-2-A", "Your hand from the example: a strong seven-low"],
             ["8-7-6-5-4", "The weakest hand that still makes the qualifier"],
             ["9-4-3-2-A", "Not a low: the nine is above the qualifier"],
-            ["8-8-4-2-A", "Not a low: a pair — only four different cards"],
+            ["8-8-4-2-A", "Not a low: a pair leaves only four different cards"],
           ],
         },
       ],
@@ -328,11 +328,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Let's follow the hand from third street. On fifth street Vika gets the 8♣ — an open pair of eights, and now she acts first. Fifth and sixth streets: Vika bets 200, you and Anna call. On seventh Vika checks, you bet 200, both opponents call. Each of the three put in 820 (ante 20, then 100, 100, 200, 200 and 200), plus Boris's ante and bring-in — the pot is **2,510**.",
+          text: "Let's follow the hand from third street. On fifth street Vika catches the 8♣ for an open pair of eights, and now she acts first. Fifth and sixth streets: Vika bets 200, you and Anna call. On seventh Vika checks, you bet 200, both opponents call. Each of the three put in 820 (ante 20, then 100, 100, 200, 200 and 200), plus Boris's ante and bring-in: the pot is **2,510**.",
         },
         {
           t: "p",
-          text: "The one who last bet or raised shows first — that is you, then clockwise. Each player looks for both a high and a low hand.",
+          text: "The last player to bet or raise shows first (that's you), then the others clockwise. Each player looks for both a high and a low hand.",
         },
         {
           t: "cards",
@@ -346,7 +346,7 @@ const page = {
             { c: "9d", state: "win" },
           ],
           size: "sm",
-          caption: "**Anna · high** — a full house: kings full of nines",
+          caption: "**Anna · high**: a full house, kings full of nines",
         },
         {
           t: "cards",
@@ -360,7 +360,7 @@ const page = {
             { c: "Ts", state: "dim" },
           ],
           size: "sm",
-          caption: "**You · low** — 7-5-3-2-A",
+          caption: "**You · low**: 7-5-3-2-A",
         },
         {
           t: "cards",
@@ -374,11 +374,11 @@ const page = {
             { c: "3h", state: "dim" },
           ],
           size: "sm",
-          caption: "**Vika · nothing** — a pair of eights, no low",
+          caption: "**Vika · nothing**: a pair of eights, no low",
         },
         {
           t: "p",
-          text: "The cards that won their half are highlighted. The pot of 2,510 is split: 1,255 each to Anna and you.",
+          text: "The cards that won their half are highlighted. The 2,510 pot is split: Anna and you get 1,255 each.",
         },
         {
           t: "p",
@@ -386,7 +386,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Low.** Anna has only the 4♠ at eight or lower — no low. Vika has A♠ 3♥ 6♥ 8♦ 8♣, but only four different cards: the pair of eights doesn't count. Only you have a low — 7-5-3-2-A.",
+          text: "**Low.** Anna's only card eight or lower is the 4♠, so she has no low. Vika has A♠ 3♥ 6♥ 8♦ 8♣, but only four different cards: the pair of eights doesn't count. Only you have a low: 7-5-3-2-A.",
         },
         {
           t: "table",
@@ -403,7 +403,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Vika's mistake.",
-          text: "An open ace and a pair of eights looked like a hand \"both ways\", but no low came, and the pair is too weak for the high. In hi-lo the worst thing is to pay to the end with no chance at either half.",
+          text: "An open ace and a pair of eights looked like a hand \"both ways\", but no low came, and the pair is too weak for the high. In hi-lo the worst thing you can do is pay all the way to seventh street with no chance at either half.",
         },
       ],
     },
@@ -413,25 +413,25 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If nobody has five different cards of eight or lower, the pot is **not split**: the best high hand takes all of it. In stud this happens more often than it seems: one pair among the low cards — and there is no longer a fifth different one.",
+          text: "If nobody has five different cards of eight or lower, the pot is **not split**: the best high hand takes all of it. In stud this happens more often than you'd think: pair just one of your low cards and you no longer have five different ones.",
         },
         {
           t: "cards",
           cards: ["Qs", "Qd", "Jh", "9c", "4d", "6s", "Th"],
           size: "sm",
-          caption: "**Pyotr** — a pair of queens",
+          caption: "**Pyotr**: a pair of queens",
         },
         {
           t: "cards",
           cards: ["Ac", "7h", "8s", "2c", "Kh", "9d", "7c"],
           size: "sm",
-          caption: "**Gleb** — a pair of sevens",
+          caption: "**Gleb**: a pair of sevens",
         },
         {
           t: "callout",
           tone: "warn",
           title: "Nobody has a low.",
-          text: "Gleb has five cards of eight or lower — A, 2, 7, 7, 8 — but only four different ones among them. He was just one small card short, for example a three. Pyotr has only the 4♦ and 6♠ at eight or lower. The whole pot goes to Pyotr: a pair of queens is higher than a pair of sevens.",
+          text: "Gleb has five cards eight or lower (A, 2, 7, 7, 8), but only four different ranks among them. He was just one small card short, a three for example. Pyotr's only cards eight or lower are the 4♦ and 6♠. The whole pot goes to Pyotr: a pair of queens is higher than a pair of sevens.",
         },
         {
           t: "h3",
@@ -439,7 +439,7 @@ const page = {
         },
         {
           t: "p",
-          text: "If the pot doesn't split evenly, the odd chip goes to the **high hand**. With a pot of 1,005 and a smallest chip of 5: 505 to the high half, 500 to the low.",
+          text: "If the pot doesn't split evenly, the odd chip goes to the **high hand**. With a 1,005 pot and a smallest chip of 5, the high half gets 505 and the low half 500.",
         },
       ],
     },
@@ -449,19 +449,19 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If the low hands tie down to the last card, the low half is split between them, and each gets **a quarter of the pot**. Players call this \"quartering\". Suits decide nothing here.",
+          text: "If the low hands tie down to the last card, the low half is split between them, and each gets **a quarter of the pot**. This is called getting **quartered**. Suits don't break the tie.",
         },
         {
           t: "cards",
           cards: ["Ah", "2h", "4h", "6h", "Kh", "8c", "9s"],
           size: "sm",
-          caption: "**Anna** — high: ace-high flush · low: 8-6-4-2-A",
+          caption: "**Anna**: high, ace-high flush · low, 8-6-4-2-A",
         },
         {
           t: "cards",
           cards: ["Ad", "2c", "4c", "6d", "Qs", "8d", "Jh"],
           size: "sm",
-          caption: "**Boris** — high: ace high · low: 8-6-4-2-A",
+          caption: "**Boris**: high, ace high · low, 8-6-4-2-A",
         },
         {
           t: "table",
@@ -498,7 +498,7 @@ const page = {
             [
               "Three low suited cards",
               "{As} {4s} {6s}",
-              "Play: a low plus a flush, a hand for a scoop (taking the whole pot)",
+              "Play: a low plus a flush, a hand that can scoop (win the whole pot)",
             ],
             [
               "A pair of aces",
@@ -519,11 +519,11 @@ const page = {
         },
         {
           t: "p",
-          text: "**Read the upcards.** Three low upcards on an opponent (say, 2-5-7) mean he is most likely going for the low and can also make a straight. High upcards, on the contrary, almost rule out a low — and then your low hand may turn out to be the only one.",
+          text: "**Read the upcards.** Three low upcards on an opponent (say, 2-5-7) probably mean they're going low and may also make a straight. High upcards, on the other hand, all but rule out a low, and then your low may be the only one.",
         },
         {
           t: "p",
-          text: "**Don't chase half.** If after fifth street you can win only one half, and not with the best hand, and the bets are big — fold more often. The best hands are those where you have a chance at the whole pot.",
+          text: "**Don't chase half the pot.** If after fifth street you can only win one half, you're not drawing to the best hand for it, and the bets are big, fold more often. The best hands are those where you have a chance at the whole pot.",
         },
       ],
     },
@@ -533,7 +533,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**WSOP.** Every summer the schedule has stud hi-lo events, including the $10,000 championship — the Seven Card Stud Hi-Lo 8 or Better Championship. In 2026 it was won by Matt Grapentin: a record 190 entrants for this event, his second bracelet (the first came in the $10,000 regular stud championship in 2014).",
+          text: "**WSOP.** Every summer the schedule has stud hi-lo events, including the $10,000 Seven Card Stud Hi-Lo 8 or Better Championship. Matt Grapentin won it in 2026 from a record 190 entrants: his second bracelet, after the $10,000 Seven Card Stud Championship in 2014.",
         },
         {
           t: "p",
@@ -541,7 +541,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Similar games: [Seven Card Stud](/learn/seven-card-stud) — high hand only; [razz](/learn/razz) — low hand only; [Omaha hi-lo](/learn/omaha-hi-lo) — the same split and eight qualifier, but with community cards.",
+          text: "Similar games: [Seven Card Stud](/learn/seven-card-stud), high hand only; [razz](/learn/razz), low hand only; [Omaha hi-lo](/learn/omaha-hi-lo), the same split and eight qualifier, but with community cards.",
         },
       ],
     },
@@ -565,7 +565,7 @@ const page = {
     },
     {
       q: "What if nobody has a low?",
-      a: "The pot isn't split — the best high hand takes all of it.",
+      a: "The pot isn't split: the best high hand takes all of it.",
     },
     {
       q: "Do straights and flushes hurt a low hand?",
@@ -584,7 +584,7 @@ const page = {
     abbr: "S8",
   },
   seo: {
-    title: "Stud hi-lo: Seven Card Stud 8 or Better rules",
+    title: "Stud Hi-Lo (Stud 8 or Better) rules",
     description:
       "Stud hi-lo (Stud 8 or Better) rules: antes and the bring-in, streets, betting, the high and low hand, splitting the pot, starting hands and a hand walkthrough.",
   },

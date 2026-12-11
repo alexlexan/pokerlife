@@ -10,11 +10,11 @@ const page = {
   minutes: 12,
   prereq: "You need to know OFC and 2-7 lowball",
   updated: "2026-12-11",
-  lead: "2-7 OFC is \"Pineapple\" (Pineapple OFC is a variant of open-face Chinese poker where, after the first five cards, you take three each time and discard one) in which the middle row is played the other way round: the lowest hand wins there under 2-7 lowball rules. The top and bottom rows stay ordinary. Because of this everything changes: where to put the cards, what counts as a dead hand and how to reach Fantasyland.",
+  lead: "2-7 OFC is Pineapple OFC (where, after your first five cards, you get three at a time and discard one) with the middle row played as lowball: the lowest 2-7 hand wins it. The top and bottom rows stay ordinary. That changes everything: where to put your cards, what fouls a hand and how to reach Fantasyland.",
   sections: [
     {
       id: "quick",
-      title: "In a nutshell",
+      title: "The short version",
       blocks: [
         {
           t: "grid",
@@ -26,7 +26,7 @@ const page = {
             },
             {
               title: "The middle row is low",
-              text: "Five different cards, none higher than a ten, with no pair, straight or flush.",
+              text: "Five different cards, ten or lower, with no pair, straight or flush.",
               value: "2-7",
             },
             {
@@ -45,15 +45,15 @@ const page = {
     },
     {
       id: "what",
-      title: "What is 2-7 OFC",
+      title: "What is 2-7 OFC?",
       blocks: [
         {
           t: "p",
-          text: "In [open-face Chinese poker](/learn/ofc) (OFC) each player sets 13 cards into three poker hands face up, and then the rows are compared with the opponents' and points are counted. There are no betting rounds and no bluffing: the players agree in advance how much a point is worth.",
+          text: "In [open-face Chinese poker](/learn/ofc) (OFC) each player arranges 13 cards face up into three poker hands, and then the rows are compared with the opponents' and points are counted. There are no betting rounds and no bluffing: the players agree in advance how much a point is worth.",
         },
         {
           t: "p",
-          text: "2-7 OFC, or **Deuce Pineapple**, works like regular Pineapple — with the same dealing order and discard — but the middle row is built under [2-7 lowball](/learn/2-7-triple-draw) rules. There you need the weakest hand: five small different cards that make nothing. The ace in this row is a high card, and a straight and a flush spoil the hand.",
+          text: "2-7 OFC, or **Deuce Pineapple**, works like regular Pineapple, with the same dealing order and discard, but the middle row is built under [2-7 lowball](/learn/2-7-triple-draw) rules. There you need the weakest hand: five small different cards that make nothing. The ace in this row is a high card, and straights and flushes count against you.",
         },
       ],
     },
@@ -68,7 +68,7 @@ const page = {
             [
               "Top",
               "3",
-              "Ordinary, \"for high\": high card, a pair or three of a kind. A three-card hand can't make a straight or a flush.",
+              "Ordinary, played for high: high card, a pair or three of a kind. A three-card hand can't make a straight or a flush.",
             ],
             [
               "Middle",
@@ -78,7 +78,7 @@ const page = {
             [
               "Bottom",
               "5",
-              "An ordinary five-card hand: from high card to a royal flush.",
+              "An ordinary five-card hand, from high card to a royal flush.",
             ],
           ],
         },
@@ -94,7 +94,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Played two-handed (heads-up) or three-handed. The button — the dealer marker — moves around the table; the player to its left acts first.",
+          text: "The game is played heads-up or three-handed. The dealer button moves around the table; the player to its left acts first.",
         },
       ],
     },
@@ -105,32 +105,32 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Each player gets five cards and sets all five face up in any rows. A card once placed can't be moved.",
+          text: "Each player gets five cards and sets all five face up in any rows. Once placed, a card can't be moved.",
         },
       ],
     },
     {
       id: "round25",
-      title: "Three cards — two into the rows, one discarded",
+      title: "Three cards: two into the rows, one discarded",
       badge: "Rounds 2–5",
       blocks: [
         {
           t: "p",
-          text: "After that each player gets three cards: two go into any rows, the third is discarded **face down**. The discard is out of the game, isn't shuffled back into the deck, and the opponents don't see it. In total 5 + 4 × 2 = **13 cards** in the layout and 4 in the discard — 17 cards per player, so a fourth player would not have enough deck.",
+          text: "After that each player gets three cards: two go into any rows, the third is discarded **face down**. The discard is out of the game, isn't shuffled back into the deck, and the opponents don't see it. In total 5 + 4 × 2 = **13 cards** in the layout and 4 in the discard: 17 cards per player, so there aren't enough cards for a fourth player.",
         },
         {
           t: "cards",
           cards: ["Ks", "Ah", "Jh", "4d", "2c"],
           size: "sm",
           caption:
-            "**Round 1 · five dealt** — Anna puts the king of spades on top, and the ace and jack of hearts at the bottom, building toward a flush. The 4♦ and 2♣ go in the middle, the start of a low hand.",
+            "**Round 1 · five dealt.** Anna puts the king of spades on top, and the ace and jack of hearts at the bottom, building toward a flush. The 4♦ and 2♣ go in the middle, the start of a low hand.",
         },
         {
           t: "cards",
           cards: ["Kd", "3s", { c: "Qc", state: "dim" }],
           size: "sm",
           caption:
-            "**Round 2 · three dealt** — The K♦ goes on top: already a pair of kings and the way into Fantasyland. The 3♠ goes in the middle. The Q♣ is discarded.",
+            "**Round 2 · three dealt.** The K♦ goes on top: already a pair of kings, a ticket to Fantasyland. The 3♠ goes in the middle. The Q♣ is discarded.",
         },
         {
           t: "p",
@@ -151,15 +151,15 @@ const page = {
     },
     {
       id: "dead",
-      title: "Dead hand",
+      title: "Fouled hand",
       blocks: [
         {
           t: "p",
-          text: "A hand is valid (live) if two conditions are met: **the top row isn't stronger than the bottom row** as ordinary poker hands, and **the middle row is a ten or lower**, that is, its highest card is no higher than a ten, and it has no pair, straight or flush. If at least one is broken, the hand is **dead** (a \"foul\") and automatically loses all three rows.",
+          text: "A hand is valid (live) if two conditions are met: **the top row isn't stronger than the bottom row** as ordinary poker hands, and **the middle row is a ten or lower**, that is, its highest card is no higher than a ten, and it has no pair, straight or flush. If either is broken, the hand is **fouled** (dead) and automatically loses all three rows.",
         },
         {
           t: "h3",
-          text: "Vika · dead hand",
+          text: "Vika · fouled hand",
         },
         {
           t: "p",
@@ -181,7 +181,7 @@ const page = {
             "2s",
           ],
           size: "sm",
-          caption: "Middle · a pair of eights — not a low hand",
+          caption: "Middle · a pair of eights, not a low hand",
         },
         {
           t: "cards",
@@ -199,17 +199,17 @@ const page = {
         },
         {
           t: "p",
-          text: "A pair of queens on top is weaker than a straight at the bottom — that rule is kept. But in the last round a second eight had to go into the middle: a pair in lowball is a dead hand.",
+          text: "A pair of queens on top is weaker than a straight at the bottom, so that condition holds. But in the last round a second eight had to go into the middle, and a pair in the middle fouls the hand.",
         },
         {
           t: "p",
-          text: "Result: Vika loses all three rows, the opponent with a live hand gets +3 for the rows and +3 for the scoop, plus his bonuses. Vika's own bonuses — 7 points for a pair of queens and 2 for a straight — are forfeited.",
+          text: "Result: Vika loses all three rows, the opponent with a live hand gets +3 for the rows and +3 for the scoop, plus their bonuses. Vika's own bonuses (7 points for a pair of queens and 2 for a straight) are forfeited.",
         },
         {
           t: "callout",
           tone: "tip",
-          title: "The middle row breaks from a single card.",
-          text: "In regular OFC a weak middle simply loses, but here any pair, straight, flush or jack in the middle row kills the whole hand. Don't put a card of a rank that is already there into the middle.",
+          title: "One card can foul the middle.",
+          text: "In regular OFC a weak middle simply loses, but here any pair, straight, flush or jack in the middle row fouls the whole hand. Never put a card in the middle that pairs one already there.",
         },
       ],
     },
@@ -219,7 +219,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Points are counted between every pair of players separately. In a three-handed game each player compares his hand with two opponents.",
+          text: "Points are counted between every pair of players separately. In a three-handed game each player compares their hand with both opponents.",
         },
         {
           t: "table",
@@ -228,12 +228,12 @@ const page = {
             [
               "A row won",
               "+1",
-              "Top and bottom — the stronger hand, middle — the lower hand. With a tie there are no points.",
+              "Top and bottom: the stronger hand wins; middle: the lower hand wins. A tie scores nothing.",
             ],
             [
               "A scoop",
               "+3",
-              "You won all three rows — another 3 points on top.",
+              "You won all three rows: an extra 3 points.",
             ],
             [
               "Royalties",
@@ -241,9 +241,9 @@ const page = {
               "For a strong hand in a row. Paid even for a lost row, if the hand is live.",
             ],
             [
-              "Dead hand",
+              "Fouled hand",
               "all rows lost",
-              "The opponent gets 3 + 3 and his royalties, your own royalties don't count.",
+              "The opponent gets 3 + 3 and their royalties; your own royalties don't count.",
             ],
           ],
         },
@@ -255,7 +255,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The bottom and top rows pay as in regular Pineapple. The middle row got its own scale: the bonus starts from a nine, and the best hand 7-5-4-3-2 — \"the number one\" (called the wheel in English 2-7 OFC tables) — is worth 8 points.",
+          text: "The bottom and top rows pay as in regular Pineapple. The middle row has its own scale, starting at nine-low, and the best hand, 7-5-4-3-2 (the number one), is worth 8 points.",
         },
         {
           t: "table",
@@ -283,7 +283,7 @@ const page = {
         },
         {
           t: "p",
-          text: "In the top row the bonus is paid for pairs from sixes up and for any three of a kind:",
+          text: "In the top row the bonus is paid for a pair of sixes or better and for any three of a kind:",
         },
         {
           t: "table",
@@ -321,7 +321,7 @@ const page = {
         },
         {
           t: "p",
-          text: "\"Seven\" in the table means any hand with a seven on top except 7-5-4-3-2: for example, 7-6-4-3-2. The result between two players is the points for the rows plus the difference of their royalties.",
+          text: "\"Seven\" in the table means any hand with a seven on top except 7-5-4-3-2: for example, 7-6-4-3-2. The result between two players is the points for the rows plus the difference in their royalties.",
         },
       ],
     },
@@ -331,7 +331,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Anna and Boris play heads-up and have finished the hand. Both hands are live: the top is no stronger than the bottom, and the middle rows are no higher than a ten.",
+          text: "Anna and Boris play heads-up and have finished the hand. Both hands are live: the top is no stronger than the bottom, and the middle rows are ten-low or better.",
         },
         {
           t: "h3",
@@ -406,7 +406,7 @@ const page = {
               "Middle row",
               "8-6-4-3-2",
               "9-7-5-4-2",
-              "Anna +1 — an eight is lower than a nine",
+              "Anna +1: an eight is lower than a nine",
             ],
             ["Bottom row", "Flush", "Full house", "Boris +1"],
             ["Rows", "2", "1", "Anna +1, no scoop"],
@@ -430,11 +430,11 @@ const page = {
         },
         {
           t: "p",
-          text: "**To stay in Fantasyland** for another hand, one of three things must be in your Fantasyland hand: three of a kind on top, 7-5-4-3-2 in the middle, or four of a kind or better at the bottom.",
+          text: "**To stay in Fantasyland** for another hand, your Fantasyland hand needs one of three things: three of a kind on top, 7-5-4-3-2 in the middle, or four of a kind or better at the bottom.",
         },
         {
           t: "p",
-          text: "**Super Fantasyland** is a find of 2-7 OFC in particular. If in an ordinary hand you meet both entry conditions at once — a strong top and 7-5-4-3-2 in the middle — the next hand is dealt with **15 cards**. If you stay in Fantasyland — whether from an ordinary hand or from super Fantasyland — the next hand is still an ordinary Fantasyland hand, with 14 cards.",
+          text: "**Super Fantasyland** is unique to 2-7 OFC. If in an ordinary hand you meet both entry conditions at once (a strong top and 7-5-4-3-2 in the middle), the next hand is dealt with **15 cards**. If you stay in Fantasyland, whether from an ordinary Fantasyland or a super one, the next hand is still an ordinary Fantasyland hand, with 14 cards.",
         },
         {
           t: "h3",
@@ -482,7 +482,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The hand is live: a pair of aces is weaker than the full house at the bottom, and the middle has no pair and the suits are different. If all five middle cards were of one suit, the flush would make the hand dead.",
+          text: "The hand is live: a pair of aces is weaker than the full house at the bottom, and the middle has no pair and isn't all one suit. If all five middle cards were the same suit, the flush would foul the hand.",
         },
         {
           t: "p",
@@ -496,11 +496,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Split the deck in half.** The cards from the deuce to the eight are needed for the middle, the face cards and aces for the top and bottom. Put pairs and flush draws at the bottom, high single cards at the bottom or on top.",
+          text: "**Split the deck in half.** The cards from the deuce to the eight are needed for the middle, the face cards and aces for the top and bottom. Put pairs and flush draws on the bottom, high single cards on the bottom or on top.",
         },
         {
           t: "p",
-          text: "**Build the middle carefully.** Every card there must be of a new rank. It is better to put a nine and a ten in the middle at the very end, when there is nowhere else: the ten gives no bonus, and a jack already kills the hand.",
+          text: "**Build the middle carefully.** Every card there must be of a new rank. It is better to put a nine and a ten in the middle at the very end, when there is nowhere else: the ten gives no bonus, and a jack fouls the hand.",
         },
         {
           t: "p",
@@ -508,17 +508,17 @@ const page = {
         },
         {
           t: "p",
-          text: "**The top isn't dangerous for the middle.** In regular Pineapple a pair of kings on top demands an even stronger middle. Here it is enough for the bottom to be stronger than the top — so chasing kings and aces on top is easier: only the bottom row has to back them up.",
+          text: "**The top row doesn't constrain the middle.** In regular Pineapple a pair of kings on top demands an even stronger middle. Here it is enough for the bottom to be stronger than the top, so chasing kings and aces on top is easier: only the bottom row has to back them up.",
         },
         {
           t: "p",
-          text: "**\"The number one\" isn't a goal from the first round.** 7-5-4-3-2 gives 8 points and Fantasyland, but you can't build it at the cost of a dead hand. If the middle is already a seven or an eight, take a safe bonus.",
+          text: "**Don't chase 7-5-4-3-2 from the first round.** The number one gives 8 points and Fantasyland, but never at the risk of fouling. If the middle is already a seven or an eight, take a safe bonus.",
         },
         {
           t: "callout",
           tone: "tip",
           title: "The main rule.",
-          text: "First a live hand, then bonuses. A dead hand gives the opponent 6 points plus his royalties and burns yours.",
+          text: "First a live hand, then bonuses. A fouled hand gives the opponent 6 points plus their royalties and wipes out yours.",
         },
       ],
     },
@@ -526,7 +526,7 @@ const page = {
   faq: [
     {
       q: "How does 2-7 OFC differ from regular Pineapple?",
-      a: "Only in the middle row: it is played as 2-7 lowball, has its own bonus scale, and the entry into Fantasyland is a pair of kings on top or 7-5-4-3-2 in the middle. The deal and the discard are the same.",
+      a: "Only in the middle row: it is played as 2-7 lowball, has its own bonus scale, and you qualify for Fantasyland with kings or better on top or 7-5-4-3-2 in the middle. The deal and the discard are the same.",
     },
     {
       q: "Does the middle row have to be stronger than the top one?",
@@ -534,11 +534,11 @@ const page = {
     },
     {
       q: "Is the ace in the middle a low card?",
-      a: "No. In 2-7 lowball the ace is always high, so an ace in the middle row makes the hand dead, just like a jack, a queen or a king.",
+      a: "No. In 2-7 lowball the ace is always high, so an ace in the middle row fouls the hand, just like a jack, a queen or a king.",
     },
     {
       q: "How many players can play?",
-      a: "Two or three. Each uses 17 cards, and the discard doesn't return to the deck — a fourth player wouldn't have enough.",
+      a: "Two or three. Each uses 17 cards, and the discard doesn't return to the deck, so there aren't enough cards for a fourth player.",
     },
     {
       q: "What if the middle rows are equal?",
@@ -550,7 +550,7 @@ const page = {
     },
     {
       q: "Why \"Deuce Pineapple\"?",
-      a: "Deuce is the two, from the \"deuce-to-seven\" lowball in the middle. Pineapple is the OFC variant where you take three cards and discard one.",
+      a: "Deuce means a two, from the deuce-to-seven lowball in the middle. Pineapple is the OFC variant where you take three cards and discard one.",
     },
   ],
   related: [],
@@ -563,7 +563,7 @@ const page = {
   seo: {
     title: "2-7 OFC: Chinese poker with lowball rules",
     description:
-      "2-7 OFC (Deuce Pineapple) rules: the three rows, how a hand is played, the dead hand, scoring, royalty bonuses, Fantasyland and super Fantasyland, strategy.",
+      "2-7 OFC (Deuce Pineapple) rules: the three rows, how a hand is played, the fouled hand, scoring, royalty bonuses, Fantasyland and super Fantasyland, strategy.",
   },
 } satisfies LearnPage;
 

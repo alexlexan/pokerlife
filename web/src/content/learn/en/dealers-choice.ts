@@ -30,11 +30,11 @@ const page = {
     },
     {
       id: "what",
-      title: "What is Dealer's Choice",
+      title: "What is Dealer's Choice?",
       blocks: [
         {
           t: "p",
-          text: "The name comes from home games: there the cards are dealt in turn, and whoever deals also decides what to play. In casinos and tournaments a professional dealer deals, so the right to choose passed to the player on the **button** — the marker for the nominal dealer, which moves one seat clockwise every hand.",
+          text: "The name comes from home games: there the cards are dealt in turn, and whoever deals also decides what to play. In casinos and tournaments a professional dealer deals, so the right to choose passed to the player on the **button**, the marker for the nominal dealer, which moves one seat clockwise every hand.",
         },
         {
           t: "p",
@@ -42,7 +42,7 @@ const page = {
         },
         {
           t: "p",
-          text: "At home, Dealer's Choice can be anything, up to variants with wild cards that stand in for any other card. At tournaments the list is closed: you can pick only a game from the approved list. What follows is about that list — the WSOP list.",
+          text: "At home, anything goes in dealer's choice, even variants with wild cards that stand in for any other card. At tournaments the list is closed: you can only pick a game from the approved list. What follows is about that list, the WSOP one.",
         },
       ],
     },
@@ -61,9 +61,9 @@ const page = {
             {
               value: "2",
               title: "The table plays an orbit",
-              text: "The chosen game is dealt for one orbit — until the button has gone around everyone. Everyone gets to sit in every position.",
+              text: "The chosen game is dealt for one orbit, until the button has gone around everyone. Everyone gets to sit in every position.",
             },
-            { value: "3", title: "The choice moves on", text: "The button reaches the next player — now it is his turn to name the game." },
+            { value: "3", title: "The choice moves on", text: "The button reaches the next player, and now it's their turn to name the game." },
           ],
         },
         {
@@ -78,7 +78,7 @@ const page = {
             { title: "Vera · Razz", text: "limit" },
             { title: "Gleb · 2-7 Single Draw", text: "NL" },
             { title: "Dina · Stud Hi-Lo", text: "limit" },
-            { title: "Egor · Pot-Limit Omaha", text: "PL — again" },
+            { title: "Egor · Pot-Limit Omaha", text: "PL, again" },
           ],
         },
         { t: "p", text: "↻ Each card is one orbit. A game can be repeated; nobody sets the order" },
@@ -86,7 +86,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "What if stud is picked?",
-          text: "In [Seven Card Stud](/learn/seven-card-stud), [razz](/learn/razz) and stud hi-lo the button isn't needed: the upcards set the order of action, and instead of blinds you pay an ante and a bring-in. That is why stud is usually played for a fixed number of hands — as many as there are players at the table — after which the right to choose passes to the next player. The exact rule for stud games is in the tournament rules.",
+          text: "In [Seven Card Stud](/learn/seven-card-stud), [razz](/learn/razz) and stud hi-lo the button isn't needed: the upcards set the order of action, and instead of blinds you pay an ante and a bring-in. That is why stud is usually played for a fixed number of hands, one per player at the table, after which the right to choose passes to the next player. The exact rule for stud games is in the tournament rules.",
         },
       ],
     },
@@ -96,7 +96,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Since 2016, Dealer's Choice events at the WSOP have run with the same list of 20 games. In 2026 there were already 21 to choose from — reports mentioned, for example, pot-limit five-card double draw for the high hand (five cards and two draws). The full list for each year is in the event description.",
+          text: "Since 2016, Dealer's Choice events at the WSOP have run with the same list of 20 games. In 2026 there were already 21 to choose from: reports mentioned, for example, pot-limit five-card double draw for the high hand (five cards and two draws). The full list for each year is in the event description.",
         },
         { t: "h3", text: "Hold'em · 3 games" },
         {
@@ -127,7 +127,7 @@ const page = {
           rows: [
             ["Seven Card Stud", "Limit", "High hand", RULES("seven-card-stud")],
             ["Razz", "Limit", "Low hand (A-5)", RULES("razz")],
-            ["Stud Hi-Lo (eight or better)", "Limit", "Split: low only from cards eight or lower", RULES("stud-hi-lo")],
+            ["Stud Hi-Lo (eight or better)", "Limit", "Split; the low must be eight or better", RULES("stud-hi-lo")],
             ["Stud Hi-Lo no qualifier", "Limit", "Split: any low hand", RULES("stud-hi-lo")],
           ],
         },
@@ -150,14 +150,14 @@ const page = {
             ["A-5 Triple Draw", "Limit", "Low hand (A-5)", ""],
             ["Badugi", "Limit", "Best badugi hand", RULES("badugi")],
             ["Badeucy", "Limit", "Split: badugi and 2-7 low", ""],
-            ["Badacy", "Limit", "Split: badugi and A-5 low", ""],
+            ["Badacey", "Limit", "Split: badugi and A-5 low", ""],
           ],
         },
         {
           t: "callout",
           tone: "tip",
           title: "Two \"low\" rankings.",
-          text: "In A-5 (razz, A-5 triple draw, Badacy) the ace is the lowest card, and straights and flushes don't hurt: the best hand is 5-4-3-2-A. In 2-7 the ace is always high, and straights and flushes ruin a hand: the best hand is 7-5-4-3-2 in mixed suits. A **qualifier** in hi-lo is the condition without which there is no low hand: \"eight or better\" means five different cards, eight or lower.",
+          text: "In A-5 (razz, A-5 triple draw, Badacey) the ace is the lowest card, and straights and flushes don't hurt: the best hand is 5-4-3-2-A. In 2-7 the ace is always high, and straights and flushes count against you: the best hand is 7-5-4-3-2 in mixed suits. A **qualifier** in hi-lo is the condition without which there is no low hand: \"eight or better\" means five different cards, eight or lower.",
         },
       ],
     },
@@ -167,7 +167,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Nobody picks the structure separately: it is part of the game's name. Say \"pot-limit hold'em\" and the bet is no more than the pot; \"limit hold'em\" means fixed bets. That is why hold'em appears three times on the list and Omaha in five different ways.",
+          text: "Nobody picks the structure separately: it is part of the game's name. Say \"pot-limit hold'em\" and the bet is no more than the pot; \"limit hold'em\" means fixed bets. That is why hold'em appears on the list three times and Omaha five times.",
         },
         {
           t: "table",
@@ -176,7 +176,7 @@ const page = {
             [
               "Limit · 12 games",
               "Fixed bets: a small bet on the early streets, twice as big on the later ones",
-              "Limit hold'em, both limit Omahas, all four stud games, 2-7 and A-5 triple draw, Badugi, Badeucy, Badacy",
+              "Limit hold'em, both limit Omahas, all four stud games, 2-7 and A-5 triple draw, Badugi, Badeucy, Badacey",
             ],
             ["Pot-limit · 5 games", "A bet of no more than the pot, counting your call", "Pot-limit hold'em, PLO, PLO hi-lo, Big O, pot-limit 2-7 triple draw"],
             ["No-limit · 3 games", "A bet of up to your whole stack", "No-limit hold'em, Five Card Draw, 2-7 single draw"],
@@ -194,11 +194,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Six players, blinds 100/200, everyone has 10,000. You are on the button, and it is your choice. You have noticed that the player in the big blind gets confused in low-hand games, and you name **no-limit 2-7 single draw**.",
+          text: "Six players, blinds 100/200, everyone has 10,000. You are on the button, and it's your pick. You have noticed that the player in the big blind gets confused in low-hand games, and you name **no-limit 2-7 single draw**.",
         },
         {
           t: "p",
-          text: "Everyone is dealt five hidden cards. Three players before you fold, you raise to 600, the small blind folds, the big blind calls: the pot is 600 + 600 + 100 = 1,300. At the draw the opponent exchanges one card, you exchange none — you already have a made hand. After the draw the opponent checks, you bet 1,000, he calls. The pot is 3,300 — showdown.",
+          text: "Everyone is dealt five hidden cards. The three players before you fold, you raise to 600, the small blind folds, the big blind calls: the pot is 600 + 600 + 100 = 1,300. At the draw your opponent draws one; you stand pat with a made hand. After the draw the opponent checks, you bet 1,000, they call. The pot is 3,300: showdown.",
         },
         {
           t: "pokerTable",
@@ -226,19 +226,19 @@ const page = {
             { pos: 5, name: "Player 5", stack: "10,000", state: "folded", cards: [] },
             { pos: 6, name: "Player 6", stack: "10,000", state: "folded", cards: [] },
           ],
-          caption: "There are no community cards in draw games — each player has only his own five. You take the 3,300 pot: you put in 1,600, a net win of +1,700, and your stack is 11,700.",
+          caption: "There are no community cards in draw games: each player has only their own five. You take the 3,300 pot: you put in 1,600, a net win of +1,700, and your stack is 11,700.",
         },
         {
           t: "callout",
           tone: "note",
           title: "Why you won.",
-          text: "In 2-7, hands are compared from the highest card down, and the lower hand wins. You have 7-6-4-3-2, the opponent 8-5-4-3-2: a seven is lower than an eight, so there is no need to look further. Both hands have no pairs, straights or flushes — otherwise they would lose to any \"clean\" hand.",
+          text: "In 2-7, hands are compared from the highest card down, and the lower hand wins. You have 7-6-4-3-2, the opponent 8-5-4-3-2: a seven is lower than an eight, so there is no need to look further. Neither hand has a pair, straight or flush; otherwise it would lose to any clean hand.",
         },
         {
           t: "callout",
           tone: "note",
           title: "What the choice has to do with it.",
-          text: "You named a no-limit game in which you are stronger than your opponent — and his mistake cost him not one bet but a noticeable part of his stack. That is the point of Dealer's Choice: every few minutes you decide for yourself what field to play on.",
+          text: "You named a no-limit game in which you are stronger than your opponent, and their mistake cost them a good part of their stack, not just one bet. That is the point of dealer's choice: every few minutes you get to choose the battlefield.",
         },
       ],
     },
@@ -264,7 +264,7 @@ const page = {
             {
               value: "5",
               title: "No commentary",
-              text: "Don't argue with someone else's choice or explain to your neighbor that his game is \"boring\". It is his right.",
+              text: "Don't argue with someone else's choice or tell your neighbor their game is \"boring\". It's their right.",
             },
             { value: "6", title: "In doubt, ask", text: "Check the rules with the dealer before the deal, not in the middle of a pot." },
           ],
@@ -275,38 +275,38 @@ const page = {
       id: "strategy",
       title: "Strategy",
       blocks: [
-        { t: "p", text: "In mixes with a fixed order you play what comes up. In Dealer's Choice you have a lever — your own orbit. Use it." },
+        { t: "p", text: "In mixes with a fixed order you play what comes up. In Dealer's Choice you have a lever: your own orbit. Use it." },
         {
           t: "grid",
           items: [
             {
               value: "1",
               title: "Know your games",
-              text: "Be honest about where you are strong and where you are at sea. On your own button, name a game from the first list.",
+              text: "Be honest about where you are strong and where you are at sea. On your button, pick one of your strong games.",
             },
             {
               value: "2",
               title: "Look for opponents' weak games",
-              text: "Some don't like stud, some get tangled in badugi. Pick the game in which the richest opponent makes mistakes.",
+              text: "Some don't like stud, some get tangled in badugi. Pick the game in which the deepest-stacked opponent makes mistakes.",
             },
             {
               value: "3",
               title: "Stay away from sharks",
-              text: "A \"shark\" is a strong player. In his favorite game, which he picked himself, play fewer hands.",
+              text: "A \"shark\" is a strong player. In their favorite game, which they picked themselves, play fewer hands.",
             },
             {
               value: "4",
               title: "Watch your stack",
-              text: "With a short stack no-limit is handier: you can double up in one hand. With a big stack a limit game protects it from sharp swings.",
+              text: "With a short stack no-limit suits you better: you can double up in one hand. With a big stack a limit game protects it from sharp swings.",
             },
             {
               value: "5",
               title: "Read other people's choices",
-              text: "What a person names on his button is what he considers his strong game. Remember it.",
+              text: "What a player names on their button is what they consider their strong game. Remember it.",
             },
             {
               value: "6",
-              title: "Someone else's orbit — keep quiet",
+              title: "Lie low in other players' orbits",
               text: "In an unfamiliar game picked by someone else, fold marginal hands. The orbit will be over soon.",
             },
           ],
@@ -319,22 +319,22 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "At the World Series of Poker (WSOP), Dealer's Choice became a bracelet event — the series' main trophy — in 2014: a $1,500 Dealer's Choice at six-handed tables, 419 entrants, 16 games to choose from. The first champion was Robert Mizrachi. In 2015 the $10,000 Dealer's Choice Championship was added, and from 2016, according to PokerListings, the list grew to 20 games.",
+          text: "At the World Series of Poker (WSOP), Dealer's Choice became a bracelet event (a bracelet is the series' top trophy) in 2014: a $1,500 Dealer's Choice at six-handed tables, 419 entrants, 16 games to choose from. The first champion was Robert Mizrachi. In 2015 the $10,000 Dealer's Choice Championship was added, and from 2016, according to PokerListings, the list grew to 20 games.",
         },
         { t: "h3", text: "$10,000 Dealer's Choice Championship" },
         {
           t: "table",
           head: ["Year", "Winner", "Entrants", "Prize"],
           rows: [
-            ["2015", "Quinn Do — the first champion", "108", "$319,792"],
+            ["2015", "Quinn Do, the first champion", "108", "$319,792"],
             ["2016", "Jean Gaspard", "118", "$306,621"],
             ["2017", "John Racener", "102", "$273,962"],
-            ["2018, 2019, 2021", "Adam Friedman — three titles in a row (there was no live series in 2020)", "111 · 122 · 93", "$293,275 · $312,417 · $248,350"],
+            ["2018, 2019, 2021", "Adam Friedman, three titles in a row (there was no live series in 2020)", "111 · 122 · 93", "$293,275 · $312,417 · $248,350"],
             ["2022", "Ben Diebold", "123", "$299,488"],
             ["2023", "Chad Eveslage", "130", "$311,428"],
-            ["2024", "Robert Mizrachi — his second Dealer's Choice win", "141 (per PokerNews)", "$333,045"],
+            ["2024", "Robert Mizrachi, his second Dealer's Choice win", "141 (per PokerNews)", "$333,045"],
             ["2025", "Ryan Hoenig", "152", "$354,444"],
-            ["2026", "Bryce Yockey — his third career bracelet", "163", "$371,664"],
+            ["2026", "Bryce Yockey, his third career bracelet", "163", "$371,664"],
           ],
         },
         { t: "h3", text: "$1,500 Dealer's Choice: key milestones" },
@@ -350,7 +350,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Data is from PokerNews and PokerListings reports. The 2024 entrant count is from the final PokerNews report; some sources give 124 — that was the number of Day 1 entries.",
+          text: "Data is from PokerNews and PokerListings reports. The 2024 entrant count is from the final PokerNews report; some sources give 124, but that was the number of Day 1 entries.",
         },
       ],
     },
@@ -358,7 +358,7 @@ const page = {
   faq: [
     {
       q: "Does the dealer pick the game?",
-      a: "No, despite the name. In casinos and tournaments the dealer only deals, and the game is named by the player on the button. The name is left over from home games, where the dealer picked the game himself.",
+      a: "No, despite the name. In casinos and tournaments the dealer only deals, and the game is named by the player on the button. The name is left over from home games, where the dealer picked the game.",
     },
     {
       q: "Can the same game be picked twice in a row?",
@@ -366,7 +366,7 @@ const page = {
     },
     {
       q: "How long does a chosen game last?",
-      a: "Usually one orbit of the button. In stud games, where the button isn't needed, it is a fixed number of hands, as a rule as many as there are players. The exact rule is in the tournament rules.",
+      a: "Usually one orbit of the button. In stud games, where the button isn't needed, it is a fixed number of hands, usually one per player. The exact rule is in the tournament rules.",
     },
     {
       q: "How is the betting structure chosen?",
@@ -378,7 +378,7 @@ const page = {
     },
     {
       q: "How does Dealer's Choice differ from 8-Game?",
-      a: "In 8-Game, eight games come in a known order. In Dealer's Choice the list is bigger — 20 or more games — and the players decide the order, so some games may never come up at all.",
+      a: "In 8-Game, eight games come in a known order. In Dealer's Choice the list is bigger (20 or more games), and the players decide the order, so some games may never come up at all.",
     },
     {
       q: "Where can I play Dealer's Choice?",
