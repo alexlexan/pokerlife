@@ -8,7 +8,7 @@ const page = {
   level: "beginner",
   minutes: 8,
   prereq: "You need to know the hold'em rules",
-  lead: "A bomb pot is a special hand in a cash game. Every player at the table puts the same amount into the pot in advance, there is no betting before the flop, and everyone sees the flop. The pot is big from the first card and many players are involved, which is why tables add them for **action**, players' word for big pots and lots of betting.",
+  lead: "A bomb pot is a special hand in a cash game. Every player at the table puts the same amount into the pot in advance, there is no betting before the [flop](/learn/glossary/flop), and everyone sees the flop. The pot is big from the first card and many players are involved, which is why tables add them for **action**, players' word for big pots and lots of betting.",
   sections: [
     {
       id: "quick",
@@ -35,7 +35,7 @@ const page = {
         },
         {
           t: "p",
-          text: "In an ordinary hand most players fold before the flop. In a bomb pot you can't fold before the flop: there is no betting, so everyone who paid the ante sees the flop. The result is a multiway pot: five, six or even nine players fighting for it at once.",
+          text: "In an ordinary hand most players fold before the flop. In a bomb pot you can't fold before the flop: there is no betting, so everyone who paid the [ante](/learn/glossary/ante) sees the flop. The result is a multiway pot: five, six or even nine players fighting for it at once.",
         },
         {
           t: "p",
@@ -53,16 +53,16 @@ const page = {
         },
         {
           t: "p",
-          text: "The **button** (the dealer chip) sets the order of action. If a bomb pot is played once per orbit, a **separate bomb-pot button** is often used: it moves only between bomb pots, while the regular button moves in all other hands. That way everyone takes a turn on the button in bomb pots too.",
+          text: "The [button](/learn/glossary/button) (the dealer chip) sets the order of action. If a bomb pot is played once per orbit, a **separate bomb-pot button** is often used: it moves only between bomb pots, while the regular button moves in all other hands. That way everyone takes a turn on the button in bomb pots too.",
         },
         { t: "h3", text: "How much to pay and whether you can sit out" },
         {
           t: "p",
-          text: "**The size of the ante.** Most often a bomb-pot ante is 2 to 5 big blinds from each player; PokerNews calls five big blinds typical: in a 1/3 game that is 15 from each.",
+          text: "**The size of the ante.** Most often a bomb-pot ante is 2 to 5 big [blinds](/learn/glossary/blinds) from each player; PokerNews calls five big blinds typical: in a 1/3 game that is 15 from each.",
         },
         {
           t: "p",
-          text: "**If you have fewer chips than the ante.** By the general all-in rule, the player puts in everything they have and then plays only for the part of the pot they covered; the rest goes into a side pot. Exactly how this is handled in a bomb pot depends on the table's or the room's rules.",
+          text: "**If you have fewer chips than the ante.** By the general [all-in](/learn/glossary/all-in) rule, the player puts in everything they have and then plays only for the part of the pot they covered; the rest goes into a [side pot](/learn/glossary/side-pot). Exactly how this is handled in a bomb pot depends on the table's or the room's rules.",
         },
         {
           t: "p",
@@ -176,7 +176,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The turn is the 3♠. Player 5 checks, you bet 3,000, the button folds, Player 5 calls: the pot is 4,500 + 2 × 3,000 = **10,500**. The river is the J♦: both check and show their cards.",
+          text: "The [turn](/learn/glossary/turn) is the 3♠. Player 5 checks, you bet 3,000, the button folds, Player 5 calls: the pot is 4,500 + 2 × 3,000 = **10,500**. The [river](/learn/glossary/river) is the J♦: both check and show their cards.",
         },
         {
           t: "pokerTable",
@@ -224,7 +224,7 @@ const page = {
         },
         {
           t: "p",
-          text: "In a **PLO bomb pot** all the rules of [Omaha](/learn/omaha) apply: everyone has four cards, exactly two of them make the hand, and you can bet no more than the pot (pot-limit). Four cards in hand plus a flop everyone sees: that is why straights, flushes and full houses are common at the showdown of such hands.",
+          text: "In a **PLO bomb pot** all the rules of [Omaha](/learn/omaha) apply: everyone has four cards, exactly two of them make the hand, and you can bet no more than the pot ([pot-limit](/learn/glossary/nl-pl-fl)). Four cards in hand plus a flop everyone sees: that is why straights, flushes and full houses are common at the [showdown](/learn/glossary/showdown) of such hands.",
         },
         {
           t: "p",
@@ -238,7 +238,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The dealer burns a card and deals two flops, one under the other, then a turn and a river for each board. Each player makes a hand separately with each board, using the same cards in hand.",
+          text: "The dealer [burns a card](/learn/glossary/burn-card) and deals two flops, one under the other, then a turn and a river for each board. Each player makes a hand separately with each board, using the same cards in hand.",
         },
         {
           t: "pokerTable",
@@ -266,7 +266,7 @@ const page = {
         },
         {
           t: "p",
-          text: "A **scoop** is when one player wins both boards and takes the whole pot. That is why people play two boards: winning half is good, winning all of it is much better.",
+          text: "A [scoop](/learn/glossary/scoop) is when one player wins both boards and takes the whole pot. That is why people play two boards: winning half is good, winning all of it is much better.",
         },
         {
           t: "p",
@@ -286,7 +286,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Hand values change.** Everyone sees the flop, so top pair in a multiway pot is worth much less than usual. Strong made hands and draws to the nuts (the best possible hand on that board) win.",
+          text: "**Hand values change.** Everyone sees the flop, so top pair in a multiway pot is worth much less than usual. Strong made hands and draws to [the nuts](/learn/glossary/nuts) (the best possible hand on that board) win.",
         },
         {
           t: "p",
@@ -302,7 +302,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Read the board texture.** A paired board, three cards of one suit or connected cards in a bomb pot almost certainly helped someone. Work out your [pot odds](/learn/texas-holdem#pot-odds) before every call.",
+          text: "**Read the board texture.** A paired [board](/learn/glossary/board), three cards of one suit or connected cards in a bomb pot almost certainly helped someone. Work out your [pot odds](/learn/texas-holdem#pot-odds) before every call.",
         },
         {
           t: "p",

@@ -8,7 +8,7 @@ const page = {
   level: "advanced",
   minutes: 14,
   updated: "2026-12-11",
-  lead: "8-Game is the fullest of the popular mixes. To the five HORSE games it adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha. The games rotate, and the betting structure changes with them: from careful fixed limit to stacking off in one hand.",
+  lead: "8-Game is the fullest of the popular mixes. To the five HORSE games it adds 2-7 triple draw, no-limit hold'em and [pot-limit](/learn/glossary/nl-pl-fl) Omaha. The games rotate, and the betting structure changes with them: from careful fixed limit to stacking off in one hand.",
   sections: [
     {
       id: "quick",
@@ -24,7 +24,7 @@ const page = {
               text: "Six fixed-limit games, plus NL (no-limit) and PL (pot-limit).",
             },
             { value: "↻", title: "The game changes", text: "After each orbit or each new level." },
-            { value: "$50K", title: "Players Championship", text: "The main mixed-games event at the WSOP since 2010." },
+            { value: "$50K", title: "Players Championship", text: "The main mixed-games event at the [WSOP](/learn/glossary/wsop) since 2010." },
           ],
         },
       ],
@@ -49,7 +49,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "A player can get by on one game; a mix tests the whole set of skills: reading opponents, counting outs, playing for low, managing your stack. And switching between limit and no-limit adds one more skill: shifting gears and adjusting how much you risk.",
+          text: "A player can get by on one game; a mix tests the whole set of skills: reading opponents, counting [outs](/learn/glossary/outs), playing for low, managing your [stack](/learn/glossary/stack). And switching between limit and no-limit adds one more skill: shifting gears and adjusting how much you risk.",
         },
         {
           t: "p",
@@ -72,7 +72,7 @@ const page = {
               value: "2-7",
               title: "2-7 triple draw · limit",
               cards: ["7c", "5d", "4s", "3h", "2c"],
-              text: "Five hidden cards and three draws. The weakest hand wins. The ace is always high, and straights and flushes hurt you. [Rules →](/learn/2-7-triple-draw)",
+              text: "Five hidden cards and three draws. The weakest hand wins. The ace is always high, and [straights](/learn/glossary/straight) and [flushes](/learn/glossary/flush) hurt you. [Rules →](/learn/2-7-triple-draw)",
             },
             {
               value: "H",
@@ -96,7 +96,7 @@ const page = {
               value: "S",
               title: "Seven Card Stud · limit",
               cards: ["Kc", "Kd", "7s"],
-              text: "Seven cards each, four face up. No community cards and no blinds. [Rules →](/learn/seven-card-stud)",
+              text: "Seven cards each, four face up. No community cards and no [blinds](/learn/glossary/blinds). [Rules →](/learn/seven-card-stud)",
             },
             {
               value: "S8",
@@ -131,7 +131,7 @@ const page = {
         },
         {
           t: "p",
-          text: "A hand has **four betting rounds and three draws**. The first round comes right after the deal, started by the player to the left of the big blind. Then comes a draw: everyone still in the hand discards **from 0 to 5 cards** and receives the same number of new ones from the deck. After each of the three draws there is a new betting round, started by the first remaining player to the left of the button (usually the small blind). The button draws last and sees how many cards the others took. The first two rounds use the small bet, the last two the big bet.",
+          text: "A hand has **four betting rounds and three draws**. The first round comes right after the deal, started by the player to the left of the big blind. Then comes a draw: everyone still in the hand discards **from 0 to 5 cards** and receives the same number of new ones from the deck. After each of the three draws there is a new betting round, started by the first remaining player to the left of the [button](/learn/glossary/button) (usually the small blind). The button draws last and sees how many cards the others took. The first two rounds use the small bet, the last two the big bet.",
         },
       ],
     },
@@ -182,7 +182,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Six of the eight games are fixed-limit: a small bet on the early streets and a big bet, twice as large, on the later ones. No-limit hold'em and pot-limit Omaha are played with blinds, and there the size of a bet is capped only by your stack or the pot.",
+          text: "Six of the eight games are fixed-limit: a small bet on the early [streets](/learn/glossary/street) and a big bet, twice as large, on the later ones. No-limit hold'em and pot-limit Omaha are played with blinds, and there the size of a bet is capped only by your stack or the pot.",
         },
         {
           t: "table",
@@ -219,11 +219,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**The button.** The flop games and 2-7 triple draw use it. The stud games don't need one: the order of action is set by the upcards. When the stud games end, the button carries on from where it stopped.",
+          text: "**The button.** The flop games and 2-7 triple draw use it. The stud games don't need one: the order of action is set by the [upcards](/learn/glossary/upcard-downcard). When the stud games end, the button carries on from where it stopped.",
         },
         {
           t: "p",
-          text: "**Blinds and antes.** Five of the games use blinds; the three stud games use an ante and a bring-in. In a tournament's level schedule each group of games has its own figures: limits, blinds for NL and PL, antes for the stud games.",
+          text: "**Blinds and antes.** Five of the games use blinds; the three stud games use an [ante](/learn/glossary/ante) and a [bring-in](/learn/glossary/bring-in). In a tournament's level schedule each group of games has its own figures: limits, blinds for NL and PL, antes for the stud games.",
         },
         {
           t: "p",
@@ -256,7 +256,7 @@ const page = {
             ],
             [
               "2011",
-              "Brian Rast beat Phil Hellmuth heads-up. Rast later won the title twice more, in 2016 and 2023.",
+              "Brian Rast beat Phil Hellmuth [heads-up](/learn/glossary/heads-up). Rast later won the title twice more, in 2016 and 2023.",
             ],
             ["2012, 2018", "Mizrachi won twice more and became a three-time champion."],
             [
@@ -415,7 +415,7 @@ const page = {
             [
               "Ace",
               "{Ac} {8d} {6s} {5s} {2h}",
-              "The ace here is a high card, not a low one. This is an ace-high hand, and it is worse even than 8-7-4-3-2.",
+              "The ace here is a [high card](/learn/glossary/high-card), not a low one. This is an ace-high hand, and it is worse even than 8-7-4-3-2.",
             ],
           ],
         },

@@ -10,7 +10,7 @@ const page = {
   minutes: 12,
   prereq: "You need to know the poker hand rankings",
   updated: "2026-12-11",
-  lead: "Single draw is the oldest 2-7 event at the WSOP: it has been played since 1973. Five cards face down, one draw, two betting rounds and no-limit betting: you can move all-in at any time. The lowest hand wins, and the best possible one is 7-5-4-3-2.",
+  lead: "Single draw is the oldest 2-7 event at the [WSOP](/learn/glossary/wsop): it has been played since 1973. Five cards face down, one draw, two betting rounds and no-limit betting: you can move all-in at any time. The lowest hand wins, and the best possible one is 7-5-4-3-2.",
   sections: [
     {
       id: "quick",
@@ -26,12 +26,12 @@ const page = {
             },
             {
               title: "Betting rounds",
-              text: "Before the draw and after it, then the showdown.",
+              text: "Before the draw and after it, then the [showdown](/learn/glossary/showdown).",
               value: "2",
             },
             {
               title: "No-limit",
-              text: "A bet is anything from the big blind up to your whole stack.",
+              text: "A bet is anything from the big [blind](/learn/glossary/blinds) up to your whole stack.",
               value: "NL",
             },
             {
@@ -49,7 +49,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "This is **2-7 lowball**: poker in reverse. The hands are the same as in hold'em, but the pot goes to the weakest hand. Pairs, straights and flushes count against you, and the ideal is five different small cards that make nothing. The ace counts only as a high card.",
+          text: "This is **2-7 lowball**: poker in reverse. The hands are the same as in hold'em, but the pot goes to the weakest hand. Pairs, [straights](/learn/glossary/straight) and [flushes](/learn/glossary/flush) count against you, and the ideal is five different small cards that make nothing. The ace counts only as a [high card](/learn/glossary/high-card).",
         },
         {
           t: "p",
@@ -67,7 +67,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The table mechanics are as in hold'em: the **button** (the dealer marker), and to its left the **small** and **big blind**, forced blind bets. In tournaments an **ante** is added at every level: at the 2025 WSOP championship, for example, with blinds of 40,000/80,000 the ante was 120,000.",
+          text: "The table mechanics are as in hold'em: the [button](/learn/glossary/button) (the dealer marker), and to its left the **small** and **big blind**, forced blind bets. In tournaments an [ante](/learn/glossary/ante) is added at every level: at the 2025 WSOP championship, for example, with blinds of 40,000/80,000 the ante was 120,000.",
         },
         {
           t: "p",
@@ -195,7 +195,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Betting in single draw is as in no-limit hold'em. The minimum bet is the big blind, a raise must be at least the size of the previous bet or raise, and the maximum is all your chips, an **all-in**. There are only two rounds, so stacks often go in before the draw.",
+          text: "Betting in single draw is as in no-limit hold'em. The minimum bet is the big blind, a raise must be at least the size of the previous bet or raise, and the maximum is all your chips, an [all-in](/learn/glossary/all-in). There are only two rounds, so stacks often go in before the draw.",
         },
         {
           t: "table",
@@ -224,7 +224,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "First you look at the **category** of the hand, and it is upside down compared to the [hand rankings](/learn/hand-rankings) of hold'em. Any hand without a pair is better than any pair, a pair is better than two pair, and so on. A straight and a flush stand at the very bottom.",
+          text: "First you look at the **category** of the hand, and it is upside down compared to the [hand rankings](/learn/hand-rankings) of hold'em. Any hand without a pair is better than any pair, a pair is better than [two pair](/learn/glossary/two-pair), and so on. A straight and a flush stand at the very bottom.",
         },
         {
           t: "table",
@@ -242,7 +242,7 @@ const page = {
             ["6", "Flush", "Five cards of the same suit"],
             [
               "7–9",
-              "Full house, four of a kind, straight flush",
+              "[Full house](/learn/glossary/full-house), four of a kind, [straight flush](/learn/glossary/straight-flush)",
               "The worst hands in the game",
             ],
           ],
@@ -371,7 +371,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Six players, everyone has 10,000. Blinds 100/200, the 300 ante is posted by the big blind: this is the **big blind ante**, a common format in modern tournaments. You are on the button with 7♠ 5♦ 3♣ 2♥ K♦: four cards to a seven and a surplus king.",
+          text: "Six players, everyone has 10,000. Blinds 100/200, the 300 ante is posted by the big blind: this is the [big blind ante](/learn/glossary/big-blind-ante), a common format in modern tournaments. You are on the button with 7♠ 5♦ 3♣ 2♥ K♦: four cards to a seven and a surplus king.",
         },
       ],
     },
@@ -594,7 +594,7 @@ const page = {
     },
     {
       q: "Why \"Kansas City\"?",
-      a: "It's just the traditional name for no-limit single-draw 2-7 lowball. In the WSOP schedule the event is called No-Limit 2-7 Lowball Draw.",
+      a: "It's just the traditional name for no-limit single-draw 2-7 [lowball](/learn/glossary/lowball). In the WSOP schedule the event is called No-Limit 2-7 Lowball Draw.",
     },
     {
       q: "Where can I play?",

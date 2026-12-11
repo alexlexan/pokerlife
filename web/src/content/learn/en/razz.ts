@@ -18,8 +18,8 @@ const page = {
           t: "grid",
           items: [
             { value: "7", title: "Cards of your own", text: "Three face down and four face up, no community cards, as in stud." },
-            { value: "A", title: "The ace is one", text: "The best hand is 5-4-3-2-A, called the wheel." },
-            { value: "K", title: "The high card brings it in", text: "The highest upcard pays the first bet." },
+            { value: "A", title: "The ace is one", text: "The best hand is 5-4-3-2-A, called the [wheel](/learn/glossary/wheel)." },
+            { value: "K", title: "The high card brings it in", text: "The highest [upcard](/learn/glossary/upcard-downcard) pays the first bet." },
             { value: "FL", title: "Limit", text: "Fixed bets, from two to eight players at the table." },
           ],
         },
@@ -31,11 +31,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The deal is the same as in Seven Card Stud: antes, three cards to start, then an upcard on each street and the last card face down. There are five betting rounds in all. From their seven cards each player picks their **five lowest**, and that hand plays for the whole pot: there is no split as in hi-lo.",
+          text: "The deal is the same as in Seven Card Stud: [antes](/learn/glossary/ante), three cards to start, then an upcard on each [street](/learn/glossary/street) and the last card face down. There are five betting rounds in all. From their seven cards each player picks their **five lowest**, and that hand plays for the whole pot: there is no split as in hi-lo.",
         },
         {
           t: "p",
-          text: "The ranking system is called **A-5 lowball**: the ace is always the lowest card, and straights and flushes don't count. There is no qualifier either: if everyone has a bad hand, the pot goes to the least bad one, even with a king on top.",
+          text: "The ranking system is called **A-5 lowball**: the ace is always the lowest card, and [straights](/learn/glossary/straight) and [flushes](/learn/glossary/flush) don't count. There is no qualifier either: if everyone has a bad hand, the pot goes to the least bad one, even with a king on top.",
         },
       ],
     },
@@ -68,7 +68,7 @@ const page = {
             ["Ace", "Always one, the lowest card"],
             ["King", "The highest and therefore the worst card"],
             ["Straight and flush", "Ignored: 5♥ 4♥ 3♥ 2♥ A♥ is simply the best hand"],
-            ["Pair, two pair, three of a kind", "They spoil a hand. Any hand without a pair beats any hand with a pair"],
+            ["Pair, [two pair](/learn/glossary/two-pair), three of a kind", "They spoil a hand. Any hand without a pair beats any hand with a pair"],
           ],
         },
       ],
@@ -198,7 +198,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the deal everyone posts an **ante**. When each player has three cards, the player with the **highest upcard** (the first upcard is called the **door card**) must make the first bet, the **bring-in**. It is the mirror image of stud: there the lowest card pays, here the highest. The king is the highest card and the ace the lowest, so a player showing an ace almost never pays the bring-in, only when every player shows an ace.",
+          text: "Before the deal everyone posts an **ante**. When each player has three cards, the player with the **highest upcard** (the first upcard is called the [door card](/learn/glossary/door-card)) must make the first bet, the [bring-in](/learn/glossary/bring-in). It is the mirror image of stud: there the lowest card pays, here the highest. The king is the highest card and the ace the lowest, so a player showing an ace almost never pays the bring-in, only when every player shows an ace.",
         },
         {
           t: "p",
@@ -207,7 +207,7 @@ const page = {
         { t: "p", text: "{Kc} clubs < {Kd} diamonds < {Kh} hearts < {Ks} spades: pays the bring-in" },
         {
           t: "p",
-          text: "The bring-in is smaller than a normal bet. Instead, the player may complete: bet the full small bet straight away.",
+          text: "The bring-in is smaller than a normal bet. Instead, the player may [complete](/learn/glossary/complete): bet the full small bet straight away.",
         },
       ],
     },
@@ -243,7 +243,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Everyone gets one more upcard. Now the player with the **lowest showing hand** acts first, compared by the same rules as at showdown. A pair showing is bad: it is worse than any two different cards. If the showing hands are equal, the player closest to the dealer's left acts first. There is no bring-in anymore, so checking is allowed.",
+          text: "Everyone gets one more upcard. Now the player with the **lowest showing hand** acts first, compared by the same rules as at [showdown](/learn/glossary/showdown). A pair showing is bad: it is worse than any two different cards. If the showing hands are equal, the player closest to the dealer's left acts first. There is no bring-in anymore, so checking is allowed.",
         },
         {
           t: "pokerTable",
@@ -257,7 +257,7 @@ const page = {
             { pos: 5, name: "Vika · acts first", stack: "4,880", state: "active", cards: ["xx", "xx", "4h", "6s"] },
           ],
           caption:
-            "On third street Vika completed to 100, you and Boris called, and Anna folded: 80 in antes + 300 = 380. Showing: Vika 6-4, you 8-5, Boris K-7. The lowest is 6-4, so Vika speaks first.",
+            "On [third street](/learn/glossary/third-street) Vika completed to 100, you and Boris called, and Anna folded: 80 in antes + 300 = 380. Showing: Vika 6-4, you 8-5, Boris K-7. The lowest is 6-4, so Vika speaks first.",
         },
       ],
     },
@@ -293,7 +293,7 @@ const page = {
         },
         {
           t: "p",
-          text: "One bet and up to three raises per round; in many casinos, when two players are left, raising is unlimited (except in tournaments). In stud an up pair on fourth street allows an immediate big bet, but not in Razz: a pair here makes a hand weaker, not stronger.",
+          text: "One bet and up to three raises per round; in many casinos, when two players are left, raising is unlimited (except in tournaments). In stud an [up pair](/learn/glossary/open-pair) on fourth street allows an immediate big bet, but not in Razz: a pair here makes a hand weaker, not stronger.",
         },
       ],
     },
@@ -458,11 +458,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Razz is one of the old forms of poker. Games for the lowest hand, or **lowball**, have been known since the early 20th century, and Razz is lowball played by the rules of Seven Card Stud. The first Razz tournament at the WSOP was held in 1971 and won by Jimmy Casella. Since then Razz has missed only two series: 1972, when the WSOP ran just two events, and 1976, when it was left off the schedule.",
+          text: "Razz is one of the old forms of poker. Games for the lowest hand, or [lowball](/learn/glossary/lowball), have been known since the early 20th century, and Razz is lowball played by the rules of Seven Card Stud. The first Razz tournament at the WSOP was held in 1971 and won by Jimmy Casella. Since then Razz has missed only two series: 1972, when the WSOP ran just two events, and 1976, when it was left off the schedule.",
         },
         {
           t: "p",
-          text: "In the 1990s and early 2000s Razz lost popularity, but mixed games brought it back: it became the \"R\" in HORSE. After ESPN aired a WSOP Razz event in 2004, large online rooms added the game. In 2014 the WSOP held its first $10,000 buy-in Razz event, the most expensive tournament in this game at the time. It is now held every year as the Razz Championship.",
+          text: "In the 1990s and early 2000s Razz lost popularity, but mixed games brought it back: it became the \"R\" in HORSE. After ESPN aired a WSOP Razz event in 2004, large online rooms added the game. In 2014 the WSOP held its first $10,000 [buy-in](/learn/glossary/buy-in) Razz event, the most expensive tournament in this game at the time. It is now held every year as the Razz Championship.",
         },
       ],
     },

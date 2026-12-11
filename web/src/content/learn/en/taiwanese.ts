@@ -8,7 +8,7 @@ const page = {
   level: "intermediate",
   minutes: 10,
   prereq: "You need to know hold'em and Omaha",
-  lead: "Taiwanese poker grew out of [open-face Chinese poker (OFC)](/learn/ofc): there are no betting rounds here either, and players arrange their cards in rows and then count points. The difference is that you get only seven cards, and a shared board sits on the table, as in hold'em. Each row is a separate game: the top row of one card and the middle row of two play like hold'em, and the bottom row of four plays by Omaha rules.",
+  lead: "Taiwanese poker grew out of [open-face Chinese poker (OFC)](/learn/ofc): there are no betting rounds here either, and players arrange their cards in rows and then count points. The difference is that you get only seven cards, and a shared [board](/learn/glossary/board) sits on the table, as in hold'em. Each row is a separate game: the top row of one card and the middle row of two play like hold'em, and the bottom row of four plays by Omaha rules.",
   sections: [
     {
       id: "quick",
@@ -18,7 +18,7 @@ const page = {
           t: "grid",
           items: [
             { value: "7", title: "Cards each", text: "Everyone splits them into three hands: 1, 2 and 4 cards." },
-            { value: "5", title: "Board cards", text: "The flop, turn and river are dealt after you set your hands, and they play for all three." },
+            { value: "5", title: "Board cards", text: "The [flop](/learn/glossary/flop), turn and river are dealt after you set your hands, and they play for all three." },
             { value: "↓", title: "Bottom is strongest", text: "The bottom hand must beat the middle, and the middle must beat the top. Otherwise it's a foul." },
             { value: "1·2·3", title: "Points per hand", text: "Top is worth 1 point, middle 2, bottom 3. Win all three for another +3." },
           ],
@@ -75,7 +75,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "The Omaha rule at the bottom.",
-          text: "In the bottom hand you can't play just one of your cards, or three: only two from your hand plus three from the board. Four hearts in your hand aren't a flush unless the board has at least three hearts.",
+          text: "In the bottom hand you can't play just one of your cards, or three: only two from your hand plus three from the board. Four hearts in your hand aren't a [flush](/learn/glossary/flush) unless the board has at least three hearts.",
         },
       ],
     },
@@ -108,7 +108,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The main rule of setting: **the bottom hand must be stronger than the middle, and the middle stronger than the top**. Strength is compared on finished hands, that is, with the board. If the order is broken, it is a **foul**: the player scores zero for the hand and still pays opponents for every hand they win against them.",
+          text: "The main rule of setting: **the bottom hand must be stronger than the middle, and the middle stronger than the top**. Strength is compared on finished hands, that is, with the board. If the order is broken, it is a [foul](/learn/glossary/dead-hand): the player scores zero for the hand and still pays opponents for every hand they win against them.",
         },
         {
           t: "p",
@@ -136,7 +136,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "A check while you set.",
-          text: "Before the board is revealed, run three scenarios in your head: the board pairs, three cards of one suit arrive, a straight comes together. If in any of them the top could outrank the middle or the middle the bottom, rearrange your hands.",
+          text: "Before the board is revealed, run three scenarios in your head: the board pairs, three cards of one suit arrive, a [straight](/learn/glossary/straight) comes together. If in any of them the top could outrank the middle or the middle the bottom, rearrange your hands.",
         },
       ],
     },
@@ -152,7 +152,7 @@ const page = {
             ["Top hand", "1", "You win the top against an opponent: they pay you 1 point."],
             ["Middle hand", "2", "You win the middle: 2 points."],
             ["Bottom hand", "3", "You win the bottom: 3 points."],
-            ["Scoop", "+3", "You win all three hands against one opponent: they pay another 3. In total 1 + 2 + 3 + 3 = 9 points."],
+            ["[Scoop](/learn/glossary/scoop)", "+3", "You win all three hands against one opponent: they pay another 3. In total 1 + 2 + 3 + 3 = 9 points."],
             ["Bonus", "per the table", "Added to the points for a hand you won with a strong hand."],
             ["Foul", "0 for you", "You collect nothing, but you pay opponents for the hands they win."],
           ],
@@ -175,13 +175,13 @@ const page = {
           t: "table",
           head: ["Hand", "Top", "Middle", "Bottom"],
           rows: [
-            ["Two pair", "+1", "—", "—"],
+            ["[Two pair](/learn/glossary/two-pair)", "+1", "—", "—"],
             ["Three of a kind", "+2", "+1", "—"],
             ["Straight", "+3", "+2", "—"],
             ["Flush", "+3", "+2", "—"],
-            ["Full house", "+4", "+3", "+2"],
-            ["Four of a kind", "+6", "+5", "+4"],
-            ["Straight flush", "+12", "+10", "+8"],
+            ["[Full house](/learn/glossary/full-house)", "+4", "+3", "+2"],
+            ["[Four of a kind](/learn/glossary/quads)", "+6", "+5", "+4"],
+            ["[Straight flush](/learn/glossary/straight-flush)", "+12", "+10", "+8"],
           ],
         },
         {
@@ -215,7 +215,7 @@ const page = {
         { t: "h3", text: "Boris" },
         { t: "p", text: "J♠ · A♠ K♥ · Q♠ 10♣ 8♦ 7♣" },
         { t: "cards", cards: [{ c: "Js", state: "win" }], caption: "Top · pair of jacks" },
-        { t: "cards", cards: ["As", "Kh"], caption: "Middle · pair of kings, ace kicker" },
+        { t: "cards", cards: ["As", "Kh"], caption: "Middle · pair of kings, ace [kicker](/learn/glossary/kicker)" },
         {
           t: "cards",
           cards: [{ c: "Qs", state: "win" }, { c: "Tc", state: "win" }, { c: "8d", state: "dim" }, { c: "7c", state: "dim" }],

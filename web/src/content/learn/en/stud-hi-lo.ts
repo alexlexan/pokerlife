@@ -9,7 +9,7 @@ const page = {
   level: "advanced",
   minutes: 14,
   updated: "2026-12-11",
-  lead: "The cards are dealt as in regular Seven Card Stud: antes, a bring-in, three cards face down and four face up, five betting rounds. But the pot is split as in Omaha hi-lo: half goes to the best high hand, half to the best low hand, if anyone has one. Each player makes two hands out of their seven cards, and the same cards can work for both.",
+  lead: "The cards are dealt as in regular Seven Card Stud: [antes](/learn/glossary/ante), a [bring-in](/learn/glossary/bring-in), three cards face down and four face up, five betting rounds. But the pot is split as in Omaha hi-lo: half goes to the best high hand, half to the best low hand, if anyone has one. Each player makes two hands out of their seven cards, and the same cards can work for both.",
   sections: [
     {
       id: "quick",
@@ -56,7 +56,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Two to eight players can play. If all eight reach seventh street, the deck runs out: the last card is dealt face up in the middle of the table as a single community card shared by everyone.",
+          text: "Two to eight players can play. If all eight reach seventh [street](/learn/glossary/street), the deck runs out: the last card is dealt face up in the middle of the table as a single community card shared by everyone.",
         },
         {
           t: "cards",
@@ -77,11 +77,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the deal everyone posts an **ante**, a small forced bet. Then each player gets two cards face down and one face up. The player with the **lowest upcard** must open the betting with the **bring-in**. The bring-in is a partial bet. Instead of posting it, that player may bet the full small bet, which is called **completing** (a completion).",
+          text: "Before the deal everyone posts an **ante**, a small forced bet. Then each player gets two cards face down and one face up. The player with the **lowest upcard** must open the betting with the **bring-in**. The bring-in is a partial bet. Instead of posting it, that player may bet the full small bet, which is called **completing** (a [completion](/learn/glossary/complete)).",
         },
         {
           t: "p",
-          text: "**For the bring-in the ace is a high card.** In hi-lo the ace is almost always valuable for the low, but when choosing the bring-in it counts as higher than the king. If two players share the lowest upcard, suit breaks the tie (some rooms use seat order instead: the player closest to the dealer's left pays):",
+          text: "**For the bring-in the ace is a high card.** In hi-lo the ace is almost always valuable for the low, but when choosing the bring-in it counts as higher than the king. If two players share the lowest [upcard](/learn/glossary/upcard-downcard), suit breaks the tie (some rooms use seat order instead: the player closest to the dealer's left pays):",
         },
         {
           t: "p",
@@ -218,7 +218,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The last card comes **face down**. Whoever acted first on sixth street acts first again. After the last betting round comes the showdown.",
+          text: "The last card comes **face down**. Whoever acted first on sixth street acts first again. After the last betting round comes the [showdown](/learn/glossary/showdown).",
         },
       ],
     },
@@ -246,7 +246,7 @@ const page = {
         },
         {
           t: "p",
-          text: "One bet and up to three raises per round. **Difference from regular stud:** in regular stud an open pair on fourth street lets players bet the big bet; in stud hi-lo (under Robert's Rules of Poker) it doesn't. Some rooms still allow the big bet here, so check the house rules before you play.",
+          text: "One bet and up to three raises per round. **Difference from regular stud:** in regular stud an [open pair](/learn/glossary/open-pair) on fourth street lets players bet the big bet; in stud hi-lo (under Robert's Rules of Poker) it doesn't. Some rooms still allow the big bet here, so check the house rules before you play.",
         },
         {
           t: "callout",
@@ -299,7 +299,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Two hands from the same cards.",
-          text: "The A♦, 7♦ and 5♥ work for both the high and the low, and that's allowed. For the high you have only an ace, but the low 7-5-3-2-A is strong: it can be beaten only by the wheel, any six-low and 7-4-3-2-A.",
+          text: "The A♦, 7♦ and 5♥ work for both the high and the low, and that's allowed. For the high you have only an ace, but the low 7-5-3-2-A is strong: it can be beaten only by the [wheel](/learn/glossary/wheel), any six-low and 7-4-3-2-A.",
         },
         {
           t: "p",
@@ -449,7 +449,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If the low hands tie down to the last card, the low half is split between them, and each gets **a quarter of the pot**. This is called getting **quartered**. Suits don't break the tie.",
+          text: "If the low hands tie down to the last card, the low half is split between them, and each gets **a quarter of the pot**. This is called getting [quartered](/learn/glossary/quartering). Suits don't break the tie.",
         },
         {
           t: "cards",
@@ -484,7 +484,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The main decision comes on third street. The best hands give a chance at **both halves**: small cards with an ace for the low and the possibility of a flush, a straight or a high pair for the high. The ace is the most valuable: it is both the lowest card and the highest.",
+          text: "The main decision comes on [third street](/learn/glossary/third-street). The best hands give a chance at **both halves**: small cards with an ace for the low and the possibility of a flush, a straight or a high pair for the high. The ace is the most valuable: it is both the lowest card and the highest.",
         },
         {
           t: "table",
@@ -498,7 +498,7 @@ const page = {
             [
               "Three low suited cards",
               "{As} {4s} {6s}",
-              "Play: a low plus a flush, a hand that can scoop (win the whole pot)",
+              "Play: a low plus a flush, a hand that can [scoop](/learn/glossary/scoop) (win the whole pot)",
             ],
             [
               "A pair of aces",
@@ -537,11 +537,11 @@ const page = {
         },
         {
           t: "p",
-          text: "**Mixed games.** Stud hi-lo is part of both main mixes, where the games rotate every few hands. **HORSE** is five limit games: hold'em (H), Omaha hi-lo (O), razz (R), Seven Card Stud (S) and stud hi-lo (E, eight-or-better). **8-Game** is eight games: the same five plus 2-7 triple draw, no-limit hold'em and pot-limit Omaha.",
+          text: "**Mixed games.** Stud hi-lo is part of both main mixes, where the games rotate every few hands. **HORSE** is five limit games: hold'em (H), Omaha hi-lo (O), razz (R), Seven Card Stud (S) and stud hi-lo (E, eight-or-better). **8-Game** is eight games: the same five plus 2-7 triple draw, no-limit hold'em and [pot-limit](/learn/glossary/nl-pl-fl) Omaha.",
         },
         {
           t: "p",
-          text: "Similar games: [Seven Card Stud](/learn/seven-card-stud), high hand only; [razz](/learn/razz), low hand only; [Omaha hi-lo](/learn/omaha-hi-lo), the same split and eight qualifier, but with community cards.",
+          text: "Similar games: [Seven Card Stud](/learn/seven-card-stud), high hand only; [razz](/learn/razz), low hand only; [Omaha hi-lo](/learn/omaha-hi-lo), the same split and eight [qualifier](/learn/glossary/qualifier), but with community cards.",
         },
       ],
     },
@@ -549,7 +549,7 @@ const page = {
   faq: [
     {
       q: "Do I have to declare which half I'm playing for?",
-      a: "No. The cards speak for themselves: at showdown the dealer finds each player's best high and best low hand. The pot can't be split by agreement between players.",
+      a: "No. The [cards speak](/learn/glossary/cards-speak) for themselves: at showdown the dealer finds each player's best high and best low hand. The pot can't be split by agreement between players.",
     },
     {
       q: "Can I play for both halves with the same cards?",
@@ -569,7 +569,7 @@ const page = {
     },
     {
       q: "Do straights and flushes hurt a low hand?",
-      a: "No. 5♣ 4♣ 3♣ 2♣ A♣ is the best low and at the same time a straight flush for the high. Only pairs and cards higher than an eight hurt.",
+      a: "No. 5♣ 4♣ 3♣ 2♣ A♣ is the best low and at the same time a [straight flush](/learn/glossary/straight-flush) for the high. Only pairs and cards higher than an eight hurt.",
     },
     {
       q: "How does stud hi-lo differ from Omaha hi-lo?",

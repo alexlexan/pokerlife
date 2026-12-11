@@ -19,7 +19,7 @@ const page = {
           items: [
             { value: "1+4", title: "Cards in hand", text: "One face down and four face up. No draws." },
             { value: "4", title: "Betting rounds", text: "After the second, third, fourth and fifth card." },
-            { value: "↑", title: "Best hand acts first", text: "From third street on, the best board acts first." },
+            { value: "↑", title: "Best hand acts first", text: "From third [street](/learn/glossary/street) on, the best board acts first." },
             {
               value: "FL",
               title: "Fixed limit",
@@ -35,7 +35,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Stud is a family of games in which every player is dealt personal cards, some of them face up. There is no button with blinds and no board of community cards. In Five Card Stud your hand is exactly your five cards, with nothing to choose from. The hands are the usual ones, from high card to royal flush.",
+          text: "Stud is a family of games in which every player is dealt personal cards, some of them face up. There is no button with blinds and no board of community cards. In Five Card Stud your hand is exactly your five cards, with nothing to choose from. The hands are the usual ones, from high card to [royal flush](/learn/glossary/royal-flush).",
         },
         {
           t: "p",
@@ -63,17 +63,17 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the deal everyone posts an **ante**, a small forced contribution so that there is something in the pot to play for. Then each player gets one card face down and one card face up.",
+          text: "Before the deal everyone posts an [ante](/learn/glossary/ante), a small forced contribution so that there is something in the pot to play for. Then each player gets one card face down and one card face up.",
         },
         {
           t: "p",
-          text: "The player with the **lowest upcard** makes a forced first bet, the **bring-in**. It is smaller than a normal bet. Instead, they may complete to the full small bet. Here the ace counts as a high card, so the lowest card is the deuce. If several upcards tie for lowest, the player with the lowest suit pays the bring-in: clubs, then diamonds, hearts and spades.",
+          text: "The player with the **lowest upcard** makes a forced first bet, the [bring-in](/learn/glossary/bring-in). It is smaller than a normal bet. Instead, they may complete to the full small bet. Here the ace counts as a [high card](/learn/glossary/high-card), so the lowest card is the deuce. If several upcards tie for lowest, the player with the lowest suit pays the bring-in: clubs, then diamonds, hearts and spades.",
         },
         {
           t: "callout",
           tone: "tip",
           title: "Rules vary.",
-          text: "In old home games there was no bring-in: the player with the highest upcard bet first. Modern casinos almost always use a bring-in, as in Seven Card Stud.",
+          text: "In old home games there was no bring-in: the player with the highest [upcard](/learn/glossary/upcard-downcard) bet first. Modern casinos almost always use a bring-in, as in Seven Card Stud.",
         },
       ],
     },
@@ -84,7 +84,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Streets here are counted by the number of cards in hand: everyone has two cards, so this is second street. The bring-in opens the betting, and then it goes clockwise: you can fold, call the bring-in, complete (raise to the full small bet) or raise.",
+          text: "Streets here are counted by the number of cards in hand: everyone has two cards, so this is second street. The bring-in opens the betting, and then it goes clockwise: you can fold, call the bring-in, [complete](/learn/glossary/complete) (raise to the full small bet) or raise.",
         },
         {
           t: "pokerTable",
@@ -185,7 +185,7 @@ const page = {
         },
         {
           t: "p",
-          text: "How the hand got to showdown. On third street Vika bets 40, and you and Anna call: the pot is 270. On fourth street you get the 2♥, Anna the 8♦, Vika the 4♣. The pair of eights is still the best board, so Vika is first again and makes a big bet of 80, and you and Anna call: the pot is 510. On fifth street you get the 9♠, Anna the 5♠, Vika the J♥. Vika checks, you bet 80 with your pair of kings, Anna calls, and Vika folds her eights against two opponents who aren't afraid of her pair. The pot is 670, and Anna takes it.",
+          text: "How the hand got to [showdown](/learn/glossary/showdown). On third street Vika bets 40, and you and Anna call: the pot is 270. On fourth street you get the 2♥, Anna the 8♦, Vika the 4♣. The pair of eights is still the best board, so Vika is first again and makes a big bet of 80, and you and Anna call: the pot is 510. On fifth street you get the 9♠, Anna the 5♠, Vika the J♥. Vika checks, you bet 80 with your pair of kings, Anna calls, and Vika folds her eights against two opponents who aren't afraid of her pair. The pot is 670, and Anna takes it.",
         },
         {
           t: "p",
@@ -231,13 +231,13 @@ const page = {
           head: ["Hand", "Chance in a five-card hand"],
           rows: [
             ["Royal flush", "≈ 0.00015%, about 1 in 650,000"],
-            ["Straight flush", "≈ 0.0014%"],
-            ["Four of a kind", "≈ 0.024%, 1 in 4,165"],
-            ["Full house", "≈ 0.14%"],
-            ["Flush", "≈ 0.2%"],
-            ["Straight", "≈ 0.39%"],
+            ["[Straight flush](/learn/glossary/straight-flush)", "≈ 0.0014%"],
+            ["[Four of a kind](/learn/glossary/quads)", "≈ 0.024%, 1 in 4,165"],
+            ["[Full house](/learn/glossary/full-house)", "≈ 0.14%"],
+            ["[Flush](/learn/glossary/flush)", "≈ 0.2%"],
+            ["[Straight](/learn/glossary/straight)", "≈ 0.39%"],
             ["Three of a kind", "≈ 2.1%"],
-            ["Two pair", "≈ 4.8%"],
+            ["[Two pair](/learn/glossary/two-pair)", "≈ 4.8%"],
             ["One pair", "≈ 42%"],
             ["High card", "≈ 50%"],
           ],

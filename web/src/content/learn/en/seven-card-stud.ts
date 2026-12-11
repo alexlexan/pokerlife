@@ -19,11 +19,11 @@ const page = {
           t: "grid",
           items: [
             { value: "7", title: "Your own cards", text: "Three face down and four face up. No community cards." },
-            { value: "5", title: "Betting rounds", text: "From third to seventh street, one round after each deal of cards." },
+            { value: "5", title: "Betting rounds", text: "From third to seventh [street](/learn/glossary/street), one round after each deal of cards." },
             {
               value: "↑",
               title: "Order is set by the upcards",
-              text: "On third street the lowest card starts (the bring-in); after that, the strongest showing hand.",
+              text: "On [third street](/learn/glossary/third-street) the lowest card starts (the [bring-in](/learn/glossary/bring-in)); after that, the strongest showing hand.",
             },
             { value: "FL", title: "Limit", text: "Almost always fixed-limit: a small bet and a big bet." },
           ],
@@ -36,11 +36,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Stud has no button, no blinds and no board of community cards. Everyone makes a hand only from their own seven cards, the best five of them. The hand rankings are the usual ones, from the royal flush down to high card. Two to eight players can sit at the table: eight players take 56 cards while the deck has 52, so there is a special rule for that rare case, covered in the FAQ below.",
+          text: "Stud has no button, no blinds and no board of community cards. Everyone makes a hand only from their own seven cards, the best five of them. The hand rankings are the usual ones, from the [royal flush](/learn/glossary/royal-flush) down to high card. Two to eight players can sit at the table: eight players take 56 cards while the deck has 52, so there is a special rule for that rare case, covered in the FAQ below.",
         },
         {
           t: "p",
-          text: "The key feature is the upcards. You see four cards of each opponent, and they see four of yours. That makes stud a game of memory and reading: it matters what is showing in other hands and which cards have already been folded.",
+          text: "The key feature is the [upcards](/learn/glossary/upcard-downcard). You see four cards of each opponent, and they see four of yours. That makes stud a game of memory and reading: it matters what is showing in other hands and which cards have already been folded.",
         },
         {
           t: "grid",
@@ -67,7 +67,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the deal every player posts an **ante**, a small forced contribution. After everyone has three cards, the player with **the lowest upcard** (the first upcard is called the **door card**) must make the first bet, the **bring-in**. It is smaller than a regular bet; instead, the player may bet the full small bet, which is called a **completion**.",
+          text: "Before the deal every player posts an [ante](/learn/glossary/ante), a small forced contribution. After everyone has three cards, the player with **the lowest upcard** (the first upcard is called the [door card](/learn/glossary/door-card)) must make the first bet, the **bring-in**. It is smaller than a regular bet; instead, the player may bet the full small bet, which is called a [completion](/learn/glossary/complete).",
         },
         {
           t: "p",
@@ -120,7 +120,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Each remaining player gets one more face-up card. From this round to the end of the hand, **the player with the strongest upcards acts first**: a pair beats a high card, two pair beats a pair. There is no bring-in anymore, and the first player can check.",
+          text: "Each remaining player gets one more face-up card. From this round to the end of the hand, **the player with the strongest upcards acts first**: a pair beats a high card, [two pair](/learn/glossary/two-pair) beats a pair. There is no bring-in anymore, and the first player can check.",
         },
         {
           t: "pokerTable",
@@ -156,7 +156,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The last card comes **face down**. The order of action is the same as on sixth street. After the last betting round comes the showdown.",
+          text: "The last card comes **face down**. The order of action is the same as on sixth street. After the last betting round comes the [showdown](/learn/glossary/showdown).",
         },
       ],
     },
@@ -201,7 +201,7 @@ const page = {
             },
           ],
           board: [],
-          caption: "A full house (kings full of nines) beats two pair (jacks and eights). The five cards of each hand are highlighted.",
+          caption: "A [full house](/learn/glossary/full-house) (kings full of nines) beats two pair (jacks and eights). The five cards of each hand are highlighted.",
         },
       ],
     },
@@ -229,7 +229,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Pot odds on the late streets.** A bet in limit is fixed, while by fifth or sixth street the pot is made up of the antes, the bring-in and all the earlier rounds. So one big bet is usually only a small share of the pot, and a player with a **draw** (a hand one or two cards short of a straight or a flush) with live cards can often profitably call down to the river. A simple calculation: if the call is a tenth of the pot, you only need to win more often than about one time in eleven.",
+          text: "**Pot odds on the late streets.** A bet in limit is fixed, while by fifth or sixth street the pot is made up of the antes, the bring-in and all the earlier rounds. So one big bet is usually only a small share of the pot, and a player with a **draw** (a hand one or two cards short of a [straight](/learn/glossary/straight) or a [flush](/learn/glossary/flush)) with [live cards](/learn/glossary/live-card) can often profitably call down to the river. A simple calculation: if the call is a tenth of the pot, you only need to win more often than about one time in eleven.",
         },
       ],
     },
@@ -275,7 +275,7 @@ const page = {
             [
               "A pair of tens or higher",
               "{Qs} {Qd} {Ac}",
-              "Complete or raise. Best when the pair is higher than all your opponents' upcards and you have a high kicker, the third card that isn't part of the pair but decides the hand when pairs are equal",
+              "Complete or raise. Best when the pair is higher than all your opponents' upcards and you have a high [kicker](/learn/glossary/kicker), the third card that isn't part of the pair but decides the hand when pairs are equal",
             ],
             [
               "A pair of twos to nines",

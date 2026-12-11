@@ -10,7 +10,7 @@ const page = {
   minutes: 12,
   prereq: "You need to know OFC and 2-7 lowball",
   updated: "2026-12-11",
-  lead: "2-7 OFC is Pineapple OFC (where, after your first five cards, you get three at a time and discard one) with the middle row played as lowball: the lowest 2-7 hand wins it. The top and bottom rows stay ordinary. That changes everything: where to put your cards, what fouls a hand and how to reach Fantasyland.",
+  lead: "2-7 OFC is Pineapple OFC (where, after your first five cards, you get three at a time and discard one) with the middle row played as [lowball](/learn/glossary/lowball): the lowest 2-7 hand wins it. The top and bottom rows stay ordinary. That changes everything: where to put your cards, what [fouls](/learn/glossary/dead-hand) a hand and how to reach Fantasyland.",
   sections: [
     {
       id: "quick",
@@ -26,7 +26,7 @@ const page = {
             },
             {
               title: "The middle row is low",
-              text: "Five different cards, ten or lower, with no pair, straight or flush.",
+              text: "Five different cards, ten or lower, with no pair, [straight](/learn/glossary/straight) or [flush](/learn/glossary/flush).",
               value: "2-7",
             },
             {
@@ -53,7 +53,7 @@ const page = {
         },
         {
           t: "p",
-          text: "2-7 OFC, or **Deuce Pineapple**, works like regular Pineapple, with the same dealing order and discard, but the middle row is built under [2-7 lowball](/learn/2-7-triple-draw) rules. There you need the weakest hand: five small different cards that make nothing. The ace in this row is a high card, and straights and flushes count against you.",
+          text: "2-7 OFC, or **Deuce Pineapple**, works like regular Pineapple, with the same dealing order and discard, but the middle row is built under [2-7 lowball](/learn/2-7-triple-draw) rules. There you need the weakest hand: five small different cards that make nothing. The ace in this row is a [high card](/learn/glossary/high-card), and straights and flushes count against you.",
         },
       ],
     },
@@ -78,7 +78,7 @@ const page = {
             [
               "Bottom",
               "5",
-              "An ordinary five-card hand, from high card to a royal flush.",
+              "An ordinary five-card hand, from high card to a [royal flush](/learn/glossary/royal-flush).",
             ],
           ],
         },
@@ -94,7 +94,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The game is played heads-up or three-handed. The dealer button moves around the table; the player to its left acts first.",
+          text: "The game is played heads-up or three-handed. The dealer [button](/learn/glossary/button) moves around the table; the player to its left acts first.",
         },
       ],
     },
@@ -203,7 +203,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Result: Vika loses all three rows, the opponent with a live hand gets +3 for the rows and +3 for the scoop, plus their bonuses. Vika's own bonuses (7 points for a pair of queens and 2 for a straight) are forfeited.",
+          text: "Result: Vika loses all three rows, the opponent with a live hand gets +3 for the rows and +3 for the [scoop](/learn/glossary/scoop), plus their bonuses. Vika's own bonuses (7 points for a pair of queens and 2 for a straight) are forfeited.",
         },
         {
           t: "callout",
@@ -264,8 +264,8 @@ const page = {
             ["Straight", "+2"],
             ["Flush", "+4"],
             ["Full house", "+6"],
-            ["Four of a kind", "+10"],
-            ["Straight flush", "+15"],
+            ["[Four of a kind](/learn/glossary/quads)", "+10"],
+            ["[Straight flush](/learn/glossary/straight-flush)", "+15"],
             ["Royal flush", "+25"],
           ],
         },
@@ -482,7 +482,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The hand is live: a pair of aces is weaker than the full house at the bottom, and the middle has no pair and isn't all one suit. If all five middle cards were the same suit, the flush would foul the hand.",
+          text: "The hand is live: a pair of aces is weaker than the [full house](/learn/glossary/full-house) at the bottom, and the middle has no pair and isn't all one suit. If all five middle cards were the same suit, the flush would foul the hand.",
         },
         {
           t: "p",
@@ -504,7 +504,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Count outs for the middle.** Outs are the cards that complete the hand you need. All the cards on the table are face up: if an opponent has already put three sevens down, counting on a seven for the middle is almost pointless. Remember your own discard too.",
+          text: "**Count outs for the middle.** [Outs](/learn/glossary/outs) are the cards that complete the hand you need. All the cards on the table are face up: if an opponent has already put three sevens down, counting on a seven for the middle is almost pointless. Remember your own discard too.",
         },
         {
           t: "p",

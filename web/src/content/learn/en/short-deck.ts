@@ -21,8 +21,8 @@ const page = {
           items: [
             { value: "36", title: "Cards in the deck", text: "Every card from the two to the five is removed." },
             { value: "2+5", title: "Like hold'em", text: "Two hole cards, five on the board, four betting rounds." },
-            { value: "♥", title: "A flush beats a full house", text: "A flush is harder to make, so it ranks higher." },
-            { value: "A", title: "Everyone antes", text: "Usually no small and big blinds: everyone posts an ante before the deal." },
+            { value: "♥", title: "A flush beats a full house", text: "A [flush](/learn/glossary/flush) is harder to make, so it ranks higher." },
+            { value: "A", title: "Everyone antes", text: "Usually no small and big [blinds](/learn/glossary/blinds): everyone posts an [ante](/learn/glossary/ante) before the deal." },
           ],
         },
       ],
@@ -33,7 +33,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Everything you know about hold'em works here: the button, four betting rounds, the best five cards out of seven, and you can play one of your cards or play the board. Only the deck, the ranking of two hands and the forced bets change. Short Deck is most often played no-limit, usually six-handed, and sometimes with eight or nine players at the table.",
+          text: "Everything you know about hold'em works here: the [button](/learn/glossary/button), four betting rounds, the best five cards out of seven, and you can play one of your cards or play the board. Only the deck, the ranking of two hands and the [forced bets](/learn/glossary/forced-bet) change. Short Deck is most often played no-limit, usually six-handed, and sometimes with eight or nine players at the table.",
         },
       ],
     },
@@ -67,7 +67,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The ace can still play low, but now it stands in for the five: the lowest straight is **A-6-7-8-9**.",
+          text: "The ace can still play low, but now it stands in for the five: the lowest [straight](/learn/glossary/straight) is **A-6-7-8-9**.",
         },
       ],
     },
@@ -77,7 +77,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "In a Short Deck there are only nine cards of each suit, so a flush is harder to make than a full house. Since the rarer hand ranks higher, **a flush ranks above a full house**. This is the main change, accepted almost everywhere.",
+          text: "In a Short Deck there are only nine cards of each suit, so a flush is harder to make than a [full house](/learn/glossary/full-house). Since the rarer hand ranks higher, **a flush ranks above a full house**. This is the main change, accepted almost everywhere.",
         },
         {
           t: "table",
@@ -90,7 +90,7 @@ const page = {
             ["5", "Flush", "**Full house**"],
             ["6", "Straight", "Straight (in some games, three of a kind)"],
             ["7", "Three of a kind", "Three of a kind (in some games, a straight)"],
-            ["8–10", "Two pair, one pair, high card", "Unchanged"],
+            ["8–10", "Two pair, one pair, [high card](/learn/glossary/high-card)", "Unchanged"],
           ],
         },
         {
@@ -138,7 +138,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The most common format is **ante only**: before the deal every player posts the same small amount, and the button adds one more, **the button blind**, usually worth one or two antes. The minimum bet is the size of the button blind. Preflop the player to the left of the button acts first and the button acts last, as on every later street.",
+          text: "The most common format is **ante only**: before the deal every player posts the same small amount, and the button adds one more, **the button blind**, usually worth one or two antes. The minimum bet is the size of the button blind. [Preflop](/learn/glossary/preflop) the player to the left of the button acts first and the button acts last, as on every later street.",
         },
         {
           t: "p",
@@ -167,7 +167,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "From here it is regular hold'em: two cards to each player, a betting round, the flop, a betting round, the turn, the river and the showdown. The pot goes to the best five-card hand by the Short Deck rankings, or to the player whose bet nobody called.",
+          text: "From here it is regular hold'em: two cards to each player, a betting round, the [flop](/learn/glossary/flop), a betting round, the [turn](/learn/glossary/turn), the [river](/learn/glossary/river) and the [showdown](/learn/glossary/showdown). The pot goes to the best five-card hand by the Short Deck rankings, or to the player whose bet nobody called.",
         },
       ],
     },
@@ -195,7 +195,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "With the small cards gone, most of the junk hands are gone too. Pairs and strong **draws** (hands that need one more card to make a straight or a flush) arrive far more often, so hands run closer in strength and preflop all-ins happen constantly. The odds of completing a draw change as well. Outs are the cards that improve your hand.",
+          text: "With the small cards gone, most of the junk hands are gone too. Pairs and strong **draws** (hands that need one more card to make a straight or a flush) arrive far more often, so hands run closer in strength and preflop all-ins happen constantly. The odds of completing a draw change as well. [Outs](/learn/glossary/outs) are the cards that improve your hand.",
         },
         {
           t: "table",

@@ -11,7 +11,7 @@ const page = {
   level: "advanced",
   minutes: 13,
   prereq: "It helps to know HORSE and 8-Game",
-  lead: "Dealer's Choice is the freest of the poker mixes. There is no preset order of games: the player on the button names what the table plays for the next orbit. Today it might be pot-limit Omaha, on the next orbit razz, and one orbit after that Badeucy (a draw game where the pot is split between the best badugi hand and the best 2-7 low hand), which half the table knows only by hearsay.",
+  lead: "Dealer's Choice is the freest of the poker mixes. There is no preset order of games: the player on the [button](/learn/glossary/button) names what the table plays for the next orbit. Today it might be [pot-limit](/learn/glossary/nl-pl-fl) Omaha, on the next orbit razz, and one orbit after that Badeucy (a draw game where the pot is split between the best badugi hand and the best 2-7 low hand), which half the table knows only by hearsay.",
   sections: [
     {
       id: "quick",
@@ -20,7 +20,7 @@ const page = {
         {
           t: "grid",
           items: [
-            { value: "20+", title: "Games on the list", text: "20 variants at the WSOP since 2016, and 21 in 2026." },
+            { value: "20+", title: "Games on the list", text: "20 variants at the [WSOP](/learn/glossary/wsop) since 2016, and 21 in 2026." },
             { value: "D", title: "The button picks", text: "The player with the dealer button, not the casino dealer." },
             { value: "1", title: "One orbit per game", text: "The chosen game is played for one orbit, then the next player picks." },
             { value: "2014", title: "WSOP bracelet", text: "$1,500 since 2014, the $10,000 Championship since 2015." },
@@ -86,7 +86,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "What if stud is picked?",
-          text: "In [Seven Card Stud](/learn/seven-card-stud), [razz](/learn/razz) and stud hi-lo the button isn't needed: the upcards set the order of action, and instead of blinds you pay an ante and a bring-in. That is why stud is usually played for a fixed number of hands, one per player at the table, after which the right to choose passes to the next player. The exact rule for stud games is in the tournament rules.",
+          text: "In [Seven Card Stud](/learn/seven-card-stud), [razz](/learn/razz) and stud hi-lo the button isn't needed: the [upcards](/learn/glossary/upcard-downcard) set the order of action, and instead of [blinds](/learn/glossary/blinds) you pay an [ante](/learn/glossary/ante) and a [bring-in](/learn/glossary/bring-in). That is why stud is usually played for a fixed number of hands, one per player at the table, after which the right to choose passes to the next player. The exact rule for stud games is in the tournament rules.",
         },
       ],
     },
@@ -157,7 +157,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Two \"low\" rankings.",
-          text: "In A-5 (razz, A-5 triple draw, Badacey) the ace is the lowest card, and straights and flushes don't hurt: the best hand is 5-4-3-2-A. In 2-7 the ace is always high, and straights and flushes count against you: the best hand is 7-5-4-3-2 in mixed suits. A **qualifier** in hi-lo is the condition without which there is no low hand: \"eight or better\" means five different cards, eight or lower.",
+          text: "In A-5 (razz, A-5 triple draw, Badacey) the ace is the lowest card, and [straights](/learn/glossary/straight) and [flushes](/learn/glossary/flush) don't hurt: the best hand is 5-4-3-2-A. In 2-7 the ace is always high, and straights and flushes count against you: the best hand is 7-5-4-3-2 in mixed suits. A **qualifier** in hi-lo is the condition without which there is no low hand: \"eight or better\" means five different cards, eight or lower.",
         },
       ],
     },
@@ -175,7 +175,7 @@ const page = {
           rows: [
             [
               "Limit · 12 games",
-              "Fixed bets: a small bet on the early streets, twice as big on the later ones",
+              "Fixed bets: a small bet on the early [streets](/learn/glossary/street), twice as big on the later ones",
               "Limit hold'em, both limit Omahas, all four stud games, 2-7 and A-5 triple draw, Badugi, Badeucy, Badacey",
             ],
             ["Pot-limit · 5 games", "A bet of no more than the pot, counting your call", "Pot-limit hold'em, PLO, PLO hi-lo, Big O, pot-limit 2-7 triple draw"],
@@ -198,7 +198,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Everyone is dealt five hidden cards. The three players before you fold, you raise to 600, the small blind folds, the big blind calls: the pot is 600 + 600 + 100 = 1,300. At the draw your opponent draws one; you stand pat with a made hand. After the draw the opponent checks, you bet 1,000, they call. The pot is 3,300: showdown.",
+          text: "Everyone is dealt five hidden cards. The three players before you fold, you raise to 600, the small blind folds, the big blind calls: the pot is 600 + 600 + 100 = 1,300. At the draw your opponent draws one; you stand pat with a [made hand](/learn/glossary/made-hand). After the draw the opponent checks, you bet 1,000, they call. The pot is 3,300: [showdown](/learn/glossary/showdown).",
         },
         {
           t: "pokerTable",

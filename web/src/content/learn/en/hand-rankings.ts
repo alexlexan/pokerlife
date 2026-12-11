@@ -9,7 +9,7 @@ const page = {
   h1: "Poker hand rankings: from strongest to weakest",
   level: "beginner",
   minutes: 8,
-  lead: "A poker hand is five cards (four only in Badugi). Below are all ten hands in order of strength, each with an example and how often it comes up in hold'em by the river. Learn the order and you've got half the rules down.",
+  lead: "A poker hand is five cards (four only in Badugi). Below are all ten hands in order of strength, each with an example and how often it comes up in hold'em by the [river](/learn/glossary/river). Learn the order and you've got half the rules down.",
   sections: [
     {
       id: "all",
@@ -57,7 +57,7 @@ const page = {
             {
               name: "Three of a kind (set, trips)",
               cards: ["8s", "8h", "8c", "Kd", "3s"],
-              text: "Three cards of one rank. A set is a pocket pair plus a third card on the board; trips is a pair on the board plus one in your hand.",
+              text: "Three cards of one rank. A [set](/learn/glossary/set) is a pocket pair plus a third card on the board; [trips](/learn/glossary/trips) is a pair on the board plus one in your hand.",
               odds: `≈ 4.8% ${ODDS}`,
             },
             {
@@ -69,7 +69,7 @@ const page = {
             {
               name: "One pair",
               cards: ["Ah", "As", "Qc", "9d", "4h"],
-              text: "Two cards of one rank. The most common hand — this is where kickers decide everything.",
+              text: "Two cards of one rank. The most common hand — this is where [kickers](/learn/glossary/kicker) decide everything.",
               odds: `≈ 44% ${ODDS}`,
             },
             {
@@ -88,11 +88,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "First the **hand type** is compared: any flush beats any straight, any pair beats any high card. If the type is the same, the cards that make it are compared, from the highest down. A suit never decides whose hand is stronger (in stud it only decides who posts the bring-in and who gets the odd chip in a split pot): a spade flush is no stronger than a diamond flush, and two identical straights split the pot.",
+          text: "First the **hand type** is compared: any [flush](/learn/glossary/flush) beats any [straight](/learn/glossary/straight), any pair beats any [high card](/learn/glossary/high-card). If the type is the same, the cards that make it are compared, from the highest down. A suit never decides whose hand is stronger (in stud it only decides who posts the bring-in and who gets the odd chip in a split pot): a spade flush is no stronger than a diamond flush, and two identical straights split the pot.",
         },
         {
           t: "p",
-          text: "The order of ranks: **A, K, Q, J, 10, 9, 8, 7, 6, 5, 4, 3, 2**. The ace is the highest card, but in the A-2-3-4-5 straight (the \"wheel\") it plays as a one, and that is the lowest straight.",
+          text: "The order of ranks: **A, K, Q, J, 10, 9, 8, 7, 6, 5, 4, 3, 2**. The ace is the highest card, but in the A-2-3-4-5 straight (the \"[wheel](/learn/glossary/wheel)\") it plays as a one, and that is the lowest straight.",
         },
         {
           t: "p",
@@ -189,7 +189,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Full house against full house.** The trips decide, not the pair. If the trips are on the board, both players have a full house built on them, and then the higher pair wins.",
+          text: "**Full house against full house.** The trips decide, not the pair. If the trips are on the board, both players have a [full house](/learn/glossary/full-house) built on them, and then the higher pair wins.",
         },
       ],
     },
@@ -199,7 +199,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "How often each hand comes up when you see all seven cards (as in hold'em by the river) and when you see only five (as in five-card poker). The ranking is based on how rare each hand is in five cards. With seven cards the frequencies differ: high card (17%) comes up less often than one pair or two pair, but it is still weaker than both.",
+          text: "How often each hand comes up when you see all seven cards (as in hold'em by the river) and when you see only five (as in five-card poker). The ranking is based on how rare each hand is in five cards. With seven cards the frequencies differ: high card (17%) comes up less often than one pair or [two pair](/learn/glossary/two-pair), but it is still weaker than both.",
         },
         {
           t: "table",
@@ -233,7 +233,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Lowball: Razz, 2-7, Badugi.** In lowball games the pot goes to the weakest (lowest) hand. In Razz the best hand is A-2-3-4-5, in 2-7 it is 2-3-4-5-7 in mixed suits; straights and flushes count against you in 2-7. In Badugi a hand is four cards: you need four different suits and four different ranks, and the best is A-2-3-4.",
+          text: "**Lowball: Razz, 2-7, Badugi.** In [lowball](/learn/glossary/lowball) games the pot goes to the weakest (lowest) hand. In Razz the best hand is A-2-3-4-5, in 2-7 it is 2-3-4-5-7 in mixed suits; straights and flushes count against you in 2-7. In Badugi a hand is four cards: you need four different suits and four different ranks, and the best is A-2-3-4.",
         },
       ],
     },
@@ -244,7 +244,7 @@ const page = {
     },
   ],
   faq: [
-    { q: "What is the strongest hand?", a: "A royal flush: A-K-Q-J-10 of one suit. A straight flush and four of a kind come next." },
+    { q: "What is the strongest hand?", a: "A [royal flush](/learn/glossary/royal-flush): A-K-Q-J-10 of one suit. A [straight flush](/learn/glossary/straight-flush) and [four of a kind](/learn/glossary/quads) come next." },
     {
       q: "Which is stronger, a flush or a straight?",
       a: "A flush. Five cards of one suit are harder to make than five in a row. That holds in every high-hand game, and in Short Deck a flush beats a full house as well.",
@@ -267,7 +267,7 @@ const page = {
     },
     {
       q: "What are \"the nuts\"?",
-      a: "The best possible hand on a given board. On a {Ks} {9h} {4h} {2c} {7h} board the nuts is the ace-high heart flush.",
+      a: "The best possible hand on a given board. On a {Ks} {9h} {4h} {2c} {7h} board [the nuts](/learn/glossary/nuts) is the ace-high heart flush.",
     },
   ],
   related: [],

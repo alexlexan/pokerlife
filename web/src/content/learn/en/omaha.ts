@@ -10,7 +10,7 @@ const page = {
   minutes: 14,
   prereq: "Read Hold'em first — Omaha is built on it",
   updated: "2026-12-11",
-  lead: "The second most popular poker game in the world and a favorite of high rollers. The table, the blinds and the betting rounds are the same as in hold'em. The difference is in the cards: you hold four, and you must play exactly two of them. That one rule makes hands stronger, pots bigger and showdowns a common trap for newcomers.",
+  lead: "The second most popular poker game in the world and a favorite of high rollers. The table, the [blinds](/learn/glossary/blinds) and the betting rounds are the same as in hold'em. The difference is in the cards: you hold four, and you must play exactly two of them. That one rule makes hands stronger, pots bigger and showdowns a common trap for newcomers.",
   sections: [
     {
       id: "quick",
@@ -20,7 +20,7 @@ const page = {
           t: "grid",
           items: [
             { value: "4", title: "Four hole cards", text: "Everyone gets four cards face down instead of two." },
-            { value: "5", title: "Five on the board", text: "Flop, turn and river, just like hold'em." },
+            { value: "5", title: "Five on the board", text: "[Flop](/learn/glossary/flop), turn and river, just like hold'em." },
             { value: "2+3", title: "Exactly two and three", text: "Your hand is made of two hole cards and three board cards. No exceptions." },
             { value: "PL", title: "Pot-limit", text: "You can usually bet up to the size of the pot, not your whole stack at once." },
           ],
@@ -37,7 +37,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Omaha is a community-card poker game, like hold'em. Two to ten players sit at a table, most often six. It is usually played **pot-limit**, so the full name is Pot-Limit Omaha, or **PLO**. You'll find plenty of it in online cash games (non-tournament games where chips are real money and you can sit down and leave at any time), at the World Series of Poker (WSOP, the biggest series in the world, held every summer in Las Vegas), on the Triton high-roller series with some of the highest buy-ins in poker, and in mixed games, where several poker variants are played in turn.",
+          text: "Omaha is a community-card poker game, like hold'em. Two to ten players sit at a table, most often six. It is usually played [pot-limit](/learn/glossary/nl-pl-fl), so the full name is Pot-Limit Omaha, or **PLO**. You'll find plenty of it in online cash games (non-tournament games where chips are real money and you can sit down and leave at any time), at the World Series of Poker (WSOP, the biggest series in the world, held every summer in Las Vegas), on the Triton high-roller series with some of the highest buy-ins in poker, and in mixed games, where several poker variants are played in turn.",
         },
         {
           t: "p",
@@ -85,7 +85,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Apart from the number of cards, everything works as in hold'em: the button, the small and big blinds to its left, four betting rounds. If you haven't read the hold'em rules yet, start there: it walks through every round on a table.",
+          text: "Apart from the number of cards, everything works as in hold'em: the [button](/learn/glossary/button), the small and big blinds to its left, four betting rounds. If you haven't read the hold'em rules yet, start there: it walks through every round on a table.",
         },
         { t: "h3", text: "Round 1. Preflop" },
         {
@@ -113,7 +113,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**A draw is often the favorite.** In hold'em a **set** (three of a kind made from a pocket pair and one matching board card) is almost always far ahead on the flop. In Omaha four hole cards can give your opponent several draws at once: a wraparound straight draw plus a flush draw. Against a set, a hand like that wins more often than it loses.",
+          text: "**A draw is often the favorite.** In hold'em a **set** (three of a kind made from a pocket pair and one matching board card) is almost always far ahead on the flop. In Omaha four hole cards can give your opponent several draws at once: a wraparound straight draw plus a flush draw. Against a [set](/learn/glossary/set), a hand like that wins more often than it loses.",
         },
         { t: "p", text: "**You** {Js} {Jc} {9h} {9c}" },
         { t: "p", text: "**Opponent** {Kh} {Qh} {Ts} {8s}" },
@@ -138,7 +138,7 @@ const page = {
           t: "table",
           head: ["Situation", "How to count", "Maximum"],
           rows: [
-            ["Preflop, blinds 50/100, you act first", "Call 100 → the pot is 250 → raise by 250", "Raise to 350"],
+            ["[Preflop](/learn/glossary/preflop), blinds 50/100, you act first", "Call 100 → the pot is 250 → raise by 250", "Raise to 350"],
             ["Flop, pot 1,000, no bets yet", "A bet the size of the pot", "Bet 1,000"],
             ["Flop, pot 1,000, opponent bet 500", "Call 500 → the pot is 2,000 → raise by 2,000", "Raise to 2,500"],
           ],
@@ -157,7 +157,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If two or more players are left after the river, the cards are shown. The order is the same as in hold'em: the last player to bet or raise on the river shows first. If everyone checked the river, the first active player to the left of the button shows first. Everyone makes the best five-card hand using the 2 + 3 rule, and the dealer checks that the hand was built correctly.",
+          text: "If two or more players are left after the [river](/learn/glossary/river), the cards are shown. The order is the same as in hold'em: the last player to bet or raise on the river shows first. If everyone checked the river, the first active player to the left of the button shows first. Everyone makes the best five-card hand using the 2 + 3 rule, and the dealer checks that the hand was built correctly.",
         },
         {
           t: "pokerTable",
@@ -257,7 +257,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The 2 + 3 rule applies to each half separately: you can use different hole cards for the high hand and for the low hand. If there aren't at least three different cards of eight or lower on the board, nobody has a low and the high hand takes the whole pot. Winning both halves, the whole pot, is called a scoop, and it's what every hi-lo player is after.",
+          text: "The 2 + 3 rule applies to each half separately: you can use different hole cards for the high hand and for the low hand. If there aren't at least three different cards of eight or lower on the board, nobody has a low and the high hand takes the whole pot. Winning both halves, the whole pot, is called a [scoop](/learn/glossary/scoop), and it's what every hi-lo player is after.",
         },
         {
           t: "callout",
@@ -283,15 +283,15 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Position matters in Omaha even more than in hold'em. Bets are capped at the size of the pot, so the pot grows gradually and you have to make a decision on every street. Almost every flop gives someone a draw, and the player who acts last sees what everyone else does before putting chips in. Hence a simple rule: play more hands from the button and late position, and only strong connected ones from early position.",
+          text: "[Position](/learn/glossary/position) matters in Omaha even more than in hold'em. Bets are capped at the size of the pot, so the pot grows gradually and you have to make a decision on every [street](/learn/glossary/street). Almost every flop gives someone a draw, and the player who acts last sees what everyone else does before putting chips in. Hence a simple rule: play more hands from the button and late position, and only strong connected ones from early position.",
         },
         {
           t: "p",
-          text: "**The nuts** is the best possible hand on a given board. Each opponent holds six two-card combinations, so whatever the nuts is on a given board, someone has it far more often than in hold'em. A non-nut flush or a low-end straight in a three- or four-way pot is often already beaten. Before putting a lot of chips in, ask yourself: what is the best hand right now, and does it beat mine?",
+          text: "[The nuts](/learn/glossary/nuts) is the best possible hand on a given board. Each opponent holds six two-card combinations, so whatever the nuts is on a given board, someone has it far more often than in hold'em. A non-nut flush or a low-end straight in a three- or four-way pot is often already beaten. Before putting a lot of chips in, ask yourself: what is the best hand right now, and does it beat mine?",
         },
         {
           t: "p",
-          text: "**Two pair is overrated.** In hold'em two pair on the flop is a strong hand; in Omaha it often isn't: your opponents hold six two-card combinations each, so a set, a straight or a flush against you comes up all the time, and two pair can only improve to a full house. This is one of the main mistakes of players coming from hold'em: be careful with two pair against big bets.",
+          text: "**Two pair is overrated.** In hold'em [two pair](/learn/glossary/two-pair) on the flop is a strong hand; in Omaha it often isn't: your opponents hold six two-card combinations each, so a set, a straight or a flush against you comes up all the time, and two pair can only improve to a full house. This is one of the main mistakes of players coming from hold'em: be careful with two pair against big bets.",
         },
         {
           t: "p",
@@ -299,7 +299,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**A blocker** is a card in your hand that stops your opponent from making a certain hand. If there are three spades on the board and you hold the A♠, nobody has the ace-high flush: that card is no longer in the deck. A blocker helps you bluff (your opponent can't have the nut flush) and decide whether to call (they have fewer of the strongest hands). But a blocker isn't a hand: a lone A♠ without a second spade gives you no flush.",
+          text: "**A blocker** is a card in your hand that stops your opponent from making a certain hand. If there are three spades on the board and you hold the A♠, nobody has the ace-high flush: that card is no longer in the deck. A [blocker](/learn/glossary/blocker) helps you bluff (your opponent can't have the nut flush) and decide whether to call (they have fewer of the strongest hands). But a blocker isn't a hand: a lone A♠ without a second spade gives you no flush.",
         },
         { t: "p", text: "**You** {6s} {5h} {Qd} {3c}" },
         { t: "p", text: "**Opponent** {Jh} {Ts} {Ad} {4d}" },
@@ -325,7 +325,7 @@ const page = {
     },
     {
       q: "Can I \"play the board\" like in hold'em?",
-      a: "No. Even if there is a royal flush on the board, you still have to use two of your own cards and only three community cards.",
+      a: "No. Even if there is a [royal flush](/learn/glossary/royal-flush) on the board, you still have to use two of your own cards and only three community cards.",
     },
     {
       q: "Why is Omaha almost always played pot-limit?",

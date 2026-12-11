@@ -8,7 +8,7 @@ const page = {
   level: "intermediate",
   minutes: 14,
   prereq: "It helps to know 2-7 Triple Draw",
-  lead: "Badugi is the most unusual of the popular poker games. You hold only four cards, there are no hands like a flush or a full house, and the winner is the lowest hand in which all suits and all ranks are different. Three draws and four betting rounds, as in 2-7 Triple Draw.",
+  lead: "Badugi is the most unusual of the popular poker games. You hold only four cards, there are no hands like a [flush](/learn/glossary/flush) or a [full house](/learn/glossary/full-house), and the winner is the lowest hand in which all suits and all ranks are different. Three draws and four betting rounds, as in 2-7 Triple Draw.",
   sections: [
     {
       id: "quick",
@@ -49,7 +49,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The table is set up as in hold'em: a **button**, a **small blind** and a **big blind**. The button is the token of the nominal dealer: after every hand it passes to the next player clockwise and sets the order of action. The two players to the left of the button post forced bets before the deal: the small blind is half the small bet, the big blind is the whole small bet. That way there is already something in the pot to play for. Each player gets four cards face down. The player to the left of the big blind acts first.",
+          text: "The table is set up as in hold'em: a [button](/learn/glossary/button), a **small blind** and a **big blind**. The button is the token of the nominal dealer: after every hand it passes to the next player clockwise and sets the order of action. The two players to the left of the button post [forced bets](/learn/glossary/forced-bet) before the deal: the small [blind](/learn/glossary/blinds) is half the small bet, the big blind is the whole small bet. That way there is already something in the pot to play for. Each player gets four cards face down. The player to the left of the big blind acts first.",
         },
         {
           t: "pokerTable",
@@ -130,7 +130,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The last draw, then a final round of big bets and the showdown. If all opponents folded earlier, the player left takes the pot without showing.",
+          text: "The last draw, then a final round of big bets and the [showdown](/learn/glossary/showdown). If all opponents folded earlier, the player left takes the pot without showing.",
         },
       ],
     },
@@ -170,7 +170,7 @@ const page = {
             ["1", "Badugi", "Four cards: all suits and all ranks different", "A-2-3-4"],
             ["2", "Three-card hand", "Three cards play, one is dead", "A-2-3"],
             ["3", "Two-card hand", "Two cards play", "A-2"],
-            ["4", "One-card hand", "All four of one suit or one rank (quads)", "A"],
+            ["4", "One-card hand", "All four of one suit or one rank ([quads](/learn/glossary/quads))", "A"],
           ],
         },
         {
@@ -372,11 +372,11 @@ const page = {
         },
         {
           t: "p",
-          text: "**Position matters.** The button draws last and knows how many cards everyone took. Out of position, play tighter.",
+          text: "**Position matters.** The button draws last and knows how many cards everyone took. Out of [position](/learn/glossary/position), play tighter.",
         },
         {
           t: "p",
-          text: "**Don't chase a badugi at any price.** A high badugi like K-Q-J-10 beats three-card hands but loses to any lower badugi. If an opponent stands pat after two draws, they most likely have a made hand.",
+          text: "**Don't chase a badugi at any price.** A high badugi like K-Q-J-10 beats three-card hands but loses to any lower badugi. If an opponent stands pat after two draws, they most likely have a [made hand](/learn/glossary/made-hand).",
         },
         {
           t: "p",
@@ -454,15 +454,15 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**WSOP.** Badugi is part of the Dealer's Choice events of the World Series, where players take turns choosing the game. Since 2023 the schedule has also included a separate bracelet event in Badugi every year, with a $1,500 buy-in. Its champions are Michael Rodrigues of Portugal (2023), David Prochak of the USA (2024), Aloisio Dorado of Brazil (2025) and Michael Casella (2026).",
+          text: "**WSOP.** Badugi is part of the Dealer's Choice events of the World Series, where players take turns choosing the game. Since 2023 the schedule has also included a separate bracelet event in Badugi every year, with a $1,500 [buy-in](/learn/glossary/buy-in). Its champions are Michael Rodrigues of Portugal (2023), David Prochak of the USA (2024), Aloisio Dorado of Brazil (2025) and Michael Casella (2026).",
         },
         {
           t: "p",
-          text: "**Mixed games.** Badugi isn't part of the classic 8-Game mix, but it is often added to custom mixes and to dealer's choice in high-stakes cash games.",
+          text: "**Mixed games.** Badugi isn't part of the classic 8-Game mix, but it is often added to custom mixes and to dealer's choice in high-stakes [cash games](/learn/glossary/cash-game).",
         },
         {
           t: "p",
-          text: "**Hybrids.** There are games where the pot is split between the best badugi hand and the best five-card low hand: **badeucy** (with a 2-7 hand) and **badacey** (with an A-5 hand). The badugi half follows the usual badugi rules.",
+          text: "**Hybrids.** There are games where the pot is split between the best badugi hand and the best five-card low hand: **badeucy** (with a 2-7 hand) and **badacey** (with an [A-5](/learn/glossary/ace-to-five) hand). The badugi half follows the usual badugi rules.",
         },
         {
           t: "p",
@@ -481,7 +481,7 @@ const page = {
   faq: [
     {
       q: "Does a straight count in Badugi?",
-      a: "No. There are no straights or flushes in Badugi. A-2-3-4 of different suits is the best hand in the game, not a straight.",
+      a: "No. There are no [straights](/learn/glossary/straight) or flushes in Badugi. A-2-3-4 of different suits is the best hand in the game, not a straight.",
     },
     {
       q: "Is the ace high or low?",

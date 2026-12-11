@@ -9,7 +9,7 @@ const page = {
   level: "advanced",
   minutes: 12,
   prereq: "You need to know hold'em and Omaha",
-  lead: "Big Bet Mix is a mix of poker games in which none is a limit game. Hold'em, Omaha and draw games rotate, but in each you can bet either your whole stack (no-limit) or the size of the pot (pot-limit). It is a mix for those who love big pots and aren't afraid of unfamiliar rules.",
+  lead: "Big Bet Mix is a mix of poker games in which none is a limit game. Hold'em, Omaha and draw games rotate, but in each you can bet either your whole [stack](/learn/glossary/stack) (no-limit) or the size of the pot ([pot-limit](/learn/glossary/nl-pl-fl)). It is a mix for those who love big pots and aren't afraid of unfamiliar rules.",
   sections: [
     {
       id: "quick",
@@ -18,7 +18,7 @@ const page = {
         {
           t: "grid",
           items: [
-            { value: "7", title: "Games in rotation", text: "That is how the WSOP event is set up; elsewhere the lineup may differ." },
+            { value: "7", title: "Games in rotation", text: "That is how the [WSOP](/learn/glossary/wsop) event is set up; elsewhere the lineup may differ." },
             { value: "NL+PL", title: "Big bets only", text: "No-limit (NL) and pot-limit (PL) only: there are no limit games." },
             { value: "↻", title: "Games in a cycle", text: "Each runs for the same number of hands; the organizer sets the length of a round." },
             { value: "$2,500", title: "WSOP event", text: "On the World Series of Poker schedule since 2017." },
@@ -68,7 +68,7 @@ const page = {
             ],
             [
               "**No-Limit 2-7 Single Draw** · no-limit",
-              "Five hidden cards and one draw. The lowest hand wins; the ace is high, and straights and flushes count against you. [Rules →](/learn/2-7-single-draw)",
+              "Five hidden cards and one draw. The lowest hand wins; the ace is high, and straights and [flushes](/learn/glossary/flush) count against you. [Rules →](/learn/2-7-single-draw)",
               "{7c} {5d} {4s} {3h} {2c}",
             ],
             [
@@ -78,7 +78,7 @@ const page = {
             ],
             [
               "**No-Limit Five Card Draw** · no-limit",
-              "Classic draw poker for the high hand: five hidden cards, one draw, the usual hand rankings.",
+              "Classic [draw poker](/learn/glossary/draw-poker) for the high hand: five hidden cards, one draw, the usual hand rankings.",
               "{Kh} {Kc} {9d} {9s} {4c}",
             ],
             [
@@ -97,7 +97,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "The lineup changes.",
-          text: "At the 2026 WSOP, no-limit Five Card Draw was replaced by pot-limit five-card double draw (two draws). Poker Masters' Big Bet Mix has just three games: no-limit hold'em, PLO and no-limit 2-7 single draw. You'll also see pot-limit [Badugi](/learn/badugi) (a draw game for the lowest four-card hand of different suits) and Pineapple, hold'em where you are first dealt three cards and must discard one.",
+          text: "At the 2026 WSOP, no-limit [Five Card Draw](/learn/glossary/five-card-draw) was replaced by pot-limit five-card double draw (two draws). Poker Masters' Big Bet Mix has just three games: no-limit hold'em, PLO and no-limit 2-7 single draw. You'll also see pot-limit [Badugi](/learn/badugi) (a draw game for the lowest four-card hand of different suits) and Pineapple, hold'em where you are first dealt three cards and must discard one.",
         },
       ],
     },
@@ -107,7 +107,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The games go in a cycle, each for the same number of hands. In cash games the game usually changes after each orbit of the button, in tournaments by number of hands or with a new blind level. The organizer sets the exact order and the length of a round.",
+          text: "The games go in a cycle, each for the same number of hands. In cash games the game usually changes after each orbit of the [button](/learn/glossary/button), in tournaments by number of hands or with a new [blind](/learn/glossary/blinds) level. The organizer sets the exact order and the length of a round.",
         },
         {
           t: "steps",
@@ -153,7 +153,7 @@ const page = {
             ["Minimum bet", "The big blind", "The big blind"],
             ["Minimum raise", "The size of the previous bet or raise", "The same"],
             ["Maximum", "Your whole stack at any time", "The size of the pot, counting your call"],
-            ["All-in", "Always allowed", "Only if your stack is no more than the maximum"],
+            ["[All-in](/learn/glossary/all-in)", "Always allowed", "Only if your stack is no more than the maximum"],
           ],
         },
         { t: "h3", text: "How to work out a pot-limit bet" },
@@ -179,7 +179,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "A quick formula.",
-          text: "The maximum raise = three times the opponent's bet + the pot as it was before their bet. For the flop above: 3 × 500 + 1,500 = 3,000. And at a live table you can just say \"pot\": the dealer will tell you the amount.",
+          text: "The maximum raise = three times the opponent's bet + the pot as it was before their bet. For the [flop](/learn/glossary/flop) above: 3 × 500 + 1,500 = 3,000. And at a live table you can just say \"pot\": the dealer will tell you the amount.",
         },
       ],
     },
@@ -210,13 +210,13 @@ const page = {
           t: "callout",
           tone: "note",
           title: "What you have.",
-          text: "No made hand yet, just a high card. But the draw is huge: any of the 9 remaining spades gives you an ace-high flush (A♠ K♠ from your hand and three spades from the board), and any eight, nine, queen, king or ace of another suit makes a straight. That is **22 cards out of 45** unseen, almost half the deck.",
+          text: "No made hand yet, just a [high card](/learn/glossary/high-card). But the draw is huge: any of the 9 remaining spades gives you an ace-high flush (A♠ K♠ from your hand and three spades from the board), and any eight, nine, queen, king or ace of another suit makes a straight. That is **22 cards out of 45** unseen, almost half the deck.",
         },
         {
           t: "callout",
           tone: "note",
           title: "Pot-limit versus no-limit.",
-          text: "In pot-limit your ceiling right now is 3,000, and to put in your whole stack you need another raise or another street. In a no-limit game you could move all-in for 9,300 right away. That is why in PL games the pot grows in steps, while in NL one bet decides everything.",
+          text: "In pot-limit your ceiling right now is 3,000, and to put in your whole stack you need another raise or another [street](/learn/glossary/street). In a no-limit game you could move all-in for 9,300 right away. That is why in PL games the pot grows in steps, while in NL one bet decides everything.",
         },
       ],
     },

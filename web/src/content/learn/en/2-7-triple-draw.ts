@@ -8,7 +8,7 @@ const page = {
   level: "advanced",
   minutes: 15,
   prereq: "You need to know the poker hand rankings",
-  lead: "In 2-7 Triple Draw everything is the other way round: the pot goes to the weakest hand. Five cards face down, three draws, four betting rounds, and the goal is to make five small different cards with no straight or flush. It is one of the games in the 8-Game mix and a separate event on the WSOP schedule.",
+  lead: "In 2-7 Triple Draw everything is the other way round: the pot goes to the weakest hand. Five cards face down, three draws, four betting rounds, and the goal is to make five small different cards with no [straight](/learn/glossary/straight) or [flush](/learn/glossary/flush). It is one of the games in the 8-Game mix and a separate event on the WSOP schedule.",
   sections: [
     {
       id: "quick",
@@ -31,11 +31,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "This is **lowball**, poker in reverse. The hands are the same as in hold'em, but the winner isn't the strongest hand but the weakest. A pair, a straight or a flush is bad here. The best thing to have is five different small cards that make nothing at all.",
+          text: "This is [lowball](/learn/glossary/lowball), poker in reverse. The hands are the same as in hold'em, but the winner isn't the strongest hand but the weakest. A pair, a straight or a flush is bad here. The best thing to have is five different small cards that make nothing at all.",
         },
         {
           t: "p",
-          text: "The name \"deuce-to-seven\" comes from the best hand: it contains a deuce and a seven. The ace counts only as a high card, so A-2-3-4-5 is neither a straight nor a good hand, just \"ace high\". It is usually played six-handed, seven at most.",
+          text: "The name \"deuce-to-seven\" comes from the best hand: it contains a deuce and a seven. The ace counts only as a [high card](/learn/glossary/high-card), so A-2-3-4-5 is neither a straight nor a good hand, just \"ace high\". It is usually played six-handed, seven at most.",
         },
         {
           t: "p",
@@ -49,7 +49,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The table mechanics are as in hold'em: a **button**, and to its left the **small** and **big blind**. The dealer deals one card at a time around the table until everyone has five, all face down. The player to the left of the big blind acts first, and the blinds act last.",
+          text: "The table mechanics are as in hold'em: a [button](/learn/glossary/button), and to its left the **small** and **big blind**. The dealer deals one card at a time around the table until everyone has five, all face down. The player to the left of the big [blind](/learn/glossary/blinds) acts first, and the blinds act last.",
         },
         {
           t: "pokerTable",
@@ -130,7 +130,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The last chance to improve your hand. After it comes a final round of big bets and the showdown. If everyone but one player folded earlier, that player takes the pot without showing.",
+          text: "The last chance to improve your hand. After it comes a final round of big bets and the [showdown](/learn/glossary/showdown). If everyone but one player folded earlier, that player takes the pot without showing.",
         },
       ],
     },
@@ -164,7 +164,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "First look at the **category** of the hand, and here everything is upside down. Any hand without a pair beats any pair, a pair beats two pair, and so on. A straight and a flush sit at the very bottom of the table with the other \"strong\" hands.",
+          text: "First look at the **category** of the hand, and here everything is upside down. Any hand without a pair beats any pair, a pair beats [two pair](/learn/glossary/two-pair), and so on. A straight and a flush sit at the very bottom of the table with the other \"strong\" hands.",
         },
         {
           t: "table",
@@ -176,7 +176,7 @@ const page = {
             ["4", "Three of a kind", "2-2-2-4-5"],
             ["5", "Straight", "2-3-4-5-6, even the smallest one"],
             ["6", "Flush", "Five cards of the same suit"],
-            ["7–9", "Full house, four of a kind, straight flush", "The worst hands in the game"],
+            ["7–9", "[Full house](/learn/glossary/full-house), [four of a kind](/learn/glossary/quads), [straight flush](/learn/glossary/straight-flush)", "The worst hands in the game"],
           ],
         },
         {
@@ -318,7 +318,7 @@ const page = {
             {
               title: "Playable",
               cards: ["7c", "3h", "2s"],
-              text: "Three cards to a seven or an eight with a deuce: you draw two, better in position (when you act and draw after your opponents).",
+              text: "Three cards to a seven or an eight with a deuce: you draw two, better in [position](/learn/glossary/position) (when you act and draw after your opponents).",
             },
             {
               title: "Careful",
@@ -494,7 +494,7 @@ const page = {
     },
     {
       q: "What if the deck runs out of cards?",
-      a: "For six players, 52 cards may not be enough for three draws. Then the dealer shuffles the cards discarded earlier and deals from them. The cards thrown away by the player who is drawing right now don't go into that pile, so they won't get their own cards back. The dealer burns a card before each draw, and in most rooms the burn cards stay out of the reshuffle too.",
+      a: "For six players, 52 cards may not be enough for three draws. Then the dealer shuffles the cards discarded earlier and deals from them. The cards thrown away by the player who is drawing right now don't go into that pile, so they won't get their own cards back. The dealer [burns a card](/learn/glossary/burn-card) before each draw, and in most rooms the burn cards stay out of the reshuffle too.",
     },
     { q: "How many players can sit at the table?", a: "Usually up to six, seven at most." },
     {
@@ -503,7 +503,7 @@ const page = {
     },
     {
       q: "What does \"the number one\" mean?",
-      a: "It is the name of the best hand in the game, 7-5-4-3-2 of different suits. Nothing in 2-7 is better. Some players call it a wheel too, but a wheel usually means A-2-3-4-5 in games where the ace is low.",
+      a: "It is the name of the best hand in the game, 7-5-4-3-2 of different suits. Nothing in 2-7 is better. Some players call it a [wheel](/learn/glossary/wheel) too, but a wheel usually means A-2-3-4-5 in games where the ace is low.",
     },
   ],
   related: [],

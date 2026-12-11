@@ -10,7 +10,7 @@ const page = {
   minutes: 12,
   prereq: "Read the Omaha Hi-Lo rules first: Big O is built on them",
   updated: "2026-12-11",
-  lead: "Big O is Omaha hi-lo with five hole cards instead of four. The rule is the same (exactly two cards from your hand and three from the board), and the pot is split the same way between the best high hand and the best low hand. The fifth card turns it into one of the most action-packed games in poker: everyone has strong hands, the pots are big, and it is very easy to misread your hand at showdown.",
+  lead: "Big O is Omaha hi-lo with five hole cards instead of four. The rule is the same (exactly two cards from your hand and three from the board), and the pot is split the same way between the best high hand and the best low hand. The fifth card turns it into one of the most action-packed games in poker: everyone has strong hands, the pots are big, and it is very easy to misread your hand at [showdown](/learn/glossary/showdown).",
   sections: [
     {
       id: "quick",
@@ -49,11 +49,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Big O is a variant of [Omaha](/learn/omaha) with community cards, a button and blinds. Each player gets **five hole cards**, and the board comes as flop, turn and river. It is played **pot-limit** (a bet can't be larger than the pot) and always **hi-lo**: half the pot goes to the best high hand and half to the best low hand, if there is one. How the low hand works and how the pot is split is covered in detail in the [Omaha hi-lo rules](/learn/omaha-hi-lo).",
+          text: "Big O is a variant of [Omaha](/learn/omaha) with community cards, a [button](/learn/glossary/button) and [blinds](/learn/glossary/blinds). Each player gets **five hole cards**, and the board comes as [flop](/learn/glossary/flop), turn and river. It is played [pot-limit](/learn/glossary/nl-pl-fl) (a bet can't be larger than the pot) and always **hi-lo**: half the pot goes to the best high hand and half to the best low hand, if there is one. How the low hand works and how the pot is split is covered in detail in the [Omaha hi-lo rules](/learn/omaha-hi-lo).",
         },
         {
           t: "p",
-          text: "Five cards give **10 two-card combinations**, versus six in regular Omaha. Every opponent has almost twice as many ways to make a strong hand, so two pair and trips rarely win at showdown, and the pot usually goes to a straight, a flush or better.",
+          text: "Five cards give **10 two-card combinations**, versus six in regular Omaha. Every opponent has almost twice as many ways to make a strong hand, so [two pair](/learn/glossary/two-pair) and trips rarely win at showdown, and the pot usually goes to a straight, a [flush](/learn/glossary/flush) or better.",
         },
       ],
     },
@@ -63,7 +63,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The full name of the game is **5-Card Pot-Limit Omaha Hi-Lo 8 or Better**: five-card pot-limit Omaha hi-lo with an eight-or-better qualifier. That's a mouthful at the table, so players shortened it to **Big O**: \"big\" because you hold more cards than in regular four-card Omaha.",
+          text: "The full name of the game is **5-Card Pot-Limit Omaha Hi-Lo 8 or Better**: five-card pot-limit Omaha hi-lo with an eight-or-better [qualifier](/learn/glossary/qualifier). That's a mouthful at the table, so players shortened it to **Big O**: \"big\" because you hold more cards than in regular four-card Omaha.",
         },
       ],
     },
@@ -113,7 +113,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The order is as in hold'em and Omaha: the button, the small and big blinds, four betting rounds. Preflop the player to the left of the big blind acts first; from the flop on, the first active player to the left of the button acts first. After the river comes the showdown and the split.",
+          text: "The order is as in hold'em and Omaha: the button, the small and big blinds, four betting rounds. [Preflop](/learn/glossary/preflop) the player to the left of the big blind acts first; from the flop on, the first active player to the left of the button acts first. After the [river](/learn/glossary/river) comes the showdown and the split.",
         },
         {
           t: "p",
@@ -144,7 +144,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Why pot-limit.",
-          text: "Five cards give so many draws and strong hands that in no-limit the game would come down to preflop all-ins. Limiting bets to the size of the pot leaves room for decisions on every street.",
+          text: "Five cards give so many draws and strong hands that in no-limit the game would come down to preflop all-ins. Limiting bets to the size of the pot leaves room for decisions on every [street](/learn/glossary/street).",
         },
       ],
     },
@@ -161,12 +161,12 @@ const page = {
           items: [
             "five cards of **different ranks**: pairs don't count;",
             "the highest card is **an eight or lower**;",
-            "the ace counts as one, and straights and flushes don't hurt a low. The best low is 5-4-3-2-A, the wheel.",
+            "the ace counts as one, and straights and flushes don't hurt a low. The best low is 5-4-3-2-A, the [wheel](/learn/glossary/wheel).",
           ],
         },
         {
           t: "p",
-          text: "Lows are compared starting from the highest card: 7-5-3-2-A beats 8-4-3-2-A. For a low you need **three different cards eight or lower on the board** and two more such cards in your hand. If there are fewer than three different low cards on the board, nobody has a low and the whole pot goes to the high hand. When the pot doesn't split evenly, the odd chip goes to the high hand. If the lows are equal, the low half is split and each player gets a quarter of the pot: they're **quartered**.",
+          text: "Lows are compared starting from the highest card: 7-5-3-2-A beats 8-4-3-2-A. For a low you need **three different cards eight or lower on the board** and two more such cards in your hand. If there are fewer than three different low cards on the board, nobody has a low and the whole pot goes to the high hand. When the pot doesn't split evenly, the odd chip goes to the high hand. If the lows are equal, the low half is split and each player gets a quarter of the pot: they're [quartered](/learn/glossary/quartering).",
         },
       ],
     },
@@ -267,7 +267,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Both hands are the best in their half, yet each player made only 75, half of the blinds. That is a typical split in Big O: the money is made in hands where one player takes the whole pot, a **scoop**.",
+          text: "Both hands are the best in their half, yet each player made only 75, half of the blinds. That is a typical split in Big O: the money is made in hands where one player takes the whole pot, a [scoop](/learn/glossary/scoop).",
         },
       ],
     },

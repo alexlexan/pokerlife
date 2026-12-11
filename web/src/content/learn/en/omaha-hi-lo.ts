@@ -37,7 +37,7 @@ const page = {
         },
         {
           t: "p",
-          text: "The high hand is made by the usual ranking: from the royal flush down to high card. The low hand is the opposite: the lower the cards, the better. The ace plays as one in a low hand, and straights and flushes don't hurt it. You don't have to declare which half you are playing for: at showdown the cards speak for themselves.",
+          text: "The high hand is made by the usual ranking: from the royal flush down to high card. The low hand is the opposite: the lower the cards, the better. The ace plays as one in a low hand, and straights and flushes don't hurt it. You don't have to declare which half you are playing for: at [showdown](/learn/glossary/showdown) the cards speak for themselves.",
         },
         {
           t: "p",
@@ -51,7 +51,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The order is the same as in Omaha and hold'em: the button, the small and big blinds, four betting rounds. The only difference is that when you judge your hand, you are always thinking about two halves of the pot.",
+          text: "The order is the same as in Omaha and hold'em: the [button](/learn/glossary/button), the small and big [blinds](/learn/glossary/blinds), four betting rounds. The only difference is that when you judge your hand, you are always thinking about two halves of the pot.",
         },
         { t: "h3", text: "Round 1. Preflop" },
         { t: "p", text: "Everyone gets four cards face down. The player to the left of the big blind acts first." },
@@ -72,7 +72,7 @@ const page = {
         { t: "h3", text: "Round 2. Flop" },
         {
           t: "p",
-          text: "Three community cards and a betting round. The first player still in the hand to the left of the button acts first. Count how many cards of eight or lower are on the flop: for a low hand there must be **three different** such cards on the board by the river. If there are none on the flop, there will be no low in this hand, since the turn and river add two at most.",
+          text: "Three community cards and a betting round. The first player still in the hand to the left of the button acts first. Count how many cards of eight or lower are on the [flop](/learn/glossary/flop): for a low hand there must be **three different** such cards on the board by the [river](/learn/glossary/river). If there are none on the flop, there will be no low in this hand, since the [turn](/learn/glossary/turn) and river add two at most.",
         },
         { t: "h3", text: "Rounds 3–4. Turn and river" },
         {
@@ -87,7 +87,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Omaha hi-lo is played in two formats. In mixed games and live poker it is usually **fixed-limit**. Online and in some World Series of Poker (WSOP, the biggest series in the world, held every summer in Las Vegas) events it is **pot-limit**, like regular Omaha. You'll occasionally see a no-limit version too.",
+          text: "Omaha hi-lo is played in two formats. In mixed games and live poker it is usually **fixed-limit**. Online and in some World Series of Poker (WSOP, the biggest series in the world, held every summer in Las Vegas) events it is [pot-limit](/learn/glossary/nl-pl-fl), like regular Omaha. You'll occasionally see a no-limit version too.",
         },
         {
           t: "table",
@@ -95,7 +95,7 @@ const page = {
           rows: [
             [
               "Limit (O8)",
-              "Preflop and flop use the small bet, turn and river the big bet. One bet and up to three raises per round.",
+              "[Preflop](/learn/glossary/preflop) and flop use the small bet, turn and river the big bet. One bet and up to three raises per round.",
               "Limit 100/200: bets of 100, then 200",
             ],
             ["Pot-limit (PLO8)", "No more than the size of the pot. Counted the same way as in regular Omaha.", "With 1,000 in the pot, a bet of up to 1,000"],
@@ -139,7 +139,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Both halves.",
-          text: "For the high hand you use A♠ K♠, for the low A♠ 2♣. On this board nobody can have a hand stronger than an ace-high flush (there is no pair on the board) or a better low than 6-4-3-2-A. You have **the nuts**, the best possible hand on this board, both ways, so you will most likely take the whole pot. This is called a **scoop**. But if your opponent also holds A-2, you have to share the low half with them, and you get three quarters of the pot.",
+          text: "For the high hand you use A♠ K♠, for the low A♠ 2♣. On this board nobody can have a hand stronger than an ace-high flush (there is no pair on the board) or a better low than 6-4-3-2-A. You have [the nuts](/learn/glossary/nuts), the best possible hand on this board, both ways, so you will most likely take the whole pot. This is called a [scoop](/learn/glossary/scoop). But if your opponent also holds A-2, you have to share the low half with them, and you get three quarters of the pot.",
         },
         { t: "p", text: "**Hand** {Ah} {9d} {Qc} {Kd}" },
         { t: "p", text: "**Board** {3s} {5d} {7c} {Jh} {Ks}" },
@@ -235,7 +235,7 @@ const page = {
           t: "table",
           head: ["Rank", "Low hand", "What to know"],
           rows: [
-            ["1", "**5-4-3-2-A**", "The wheel, the best possible low. For the high hand it is also a straight."],
+            ["1", "**5-4-3-2-A**", "The [wheel](/learn/glossary/wheel), the best possible low. For the high hand it is also a straight."],
             ["2", "6-4-3-2-A", "The best \"six low\""],
             ["3", "6-5-3-2-A", "A five instead of a four is already a step worse"],
             ["7", "7-4-3-2-A", "The best \"seven low\""],
@@ -314,7 +314,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Low hands often tie: strong hi-lo hands are built around an ace with a deuce or a trey. Then the low half is split between the equal hands, and each gets **a quarter of the pot**. This is called getting **quartered**. The high half is split the same way: if three players tie for the best high hand, each gets a sixth of the pot.",
+          text: "Low hands often tie: strong hi-lo hands are built around an ace with a deuce or a trey. Then the low half is split between the equal hands, and each gets **a quarter of the pot**. This is called getting [quartered](/learn/glossary/quartering). The high half is split the same way: if three players tie for the best high hand, each gets a sixth of the pot.",
         },
         { t: "p", text: "**Board** {2c} {3d} {8s} {Jh} {Kc}" },
         { t: "p", text: "**Anna** {As} {4h} {Kd} {Ks} — high: three kings · low: 8-4-3-2-A" },
@@ -429,7 +429,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Similar games: **stud hi-lo** has the same split pot and eight qualifier, but each player gets seven cards of their own and there are no community cards; **razz** is played for low only, with no high half.",
+          text: "Similar games: **stud hi-lo** has the same split pot and eight [qualifier](/learn/glossary/qualifier), but each player gets seven cards of their own and there are no community cards; **razz** is played for low only, with no high half.",
         },
       ],
     },
@@ -446,7 +446,7 @@ const page = {
     },
     {
       q: "Do I have to declare which half I am playing for?",
-      a: "No. The cards speak for themselves: at showdown the dealer finds each player's best high and best low hand.",
+      a: "No. The [cards speak](/learn/glossary/cards-speak) for themselves: at showdown the dealer finds each player's best high and best low hand.",
     },
     {
       q: "Can I use two different cards for the low hand?",

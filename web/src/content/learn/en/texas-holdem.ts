@@ -19,13 +19,13 @@ const page = {
           items: [
             { title: "Two cards", text: "Everyone gets two cards face down — only you can see them." },
             { title: "Five on the board", text: "The dealer deals the community cards face up: three, then one, then one more." },
-            { title: "Four betting rounds", text: "Before the flop, after the flop, after the turn and after the river." },
+            { title: "Four betting rounds", text: "Before the [flop](/learn/glossary/flop), after the flop, after the [turn](/learn/glossary/turn) and after the [river](/learn/glossary/river)." },
             { title: "Best five", text: "You make the strongest hand from any five of your seven cards." },
           ],
         },
         {
           t: "p",
-          text: "The pot goes to the best hand at showdown — or to the last player left when everyone else has folded. That is why you can win in hold'em even with bad cards, as long as your opponents believe your bet.",
+          text: "The pot goes to the best hand at [showdown](/learn/glossary/showdown) — or to the last player left when everyone else has folded. That is why you can win in hold'em even with bad cards, as long as your opponents believe your bet.",
         },
       ],
     },
@@ -35,11 +35,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Texas Hold'em is a community-card poker game: some of the cards are shared by all players, and each player builds a hand from them. Two to ten people sit at the table, most often six or nine. The most popular form is **No-Limit Hold'em**: you can bet any amount up to all your chips — that is an all-in.",
+          text: "Texas Hold'em is a community-card poker game: some of the cards are shared by all players, and each player builds a hand from them. Two to ten people sit at the table, most often six or nine. The most popular form is **No-Limit Hold'em**: you can bet any amount up to all your chips — that is an [all-in](/learn/glossary/all-in).",
         },
         {
           t: "p",
-          text: "There are two ways to play for chips. In a **tournament** everyone pays the same entry fee and gets the same stack (the chips in front of a player), the blinds go up in levels, and the prizes go to those who last the longest. In a **cash game** chips are money, the blinds stay the same and you can leave the table at any moment.",
+          text: "There are two ways to play for chips. In a **tournament** everyone pays the same entry fee and gets the same stack (the chips in front of a player), the [blinds](/learn/glossary/blinds) go up in levels, and the prizes go to those who last the longest. In a [cash game](/learn/glossary/cash-game) chips are money, the blinds stay the same and you can leave the table at any moment.",
         },
       ],
     },
@@ -49,15 +49,15 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before the hand, one player gets a white disc, **D — the button**. It marks the nominal dealer: cards are dealt starting with the player to the left of the button, and the order of action is counted from it too. After each hand the button moves one seat clockwise, so everyone takes a turn in the best seat: acting last.",
+          text: "Before the hand, one player gets a white disc, **D — the button**. It marks the nominal dealer: cards are dealt starting with the player to the left of the [button](/learn/glossary/button), and the order of action is counted from it too. After each hand the button moves one seat clockwise, so everyone takes a turn in the best seat: acting last.",
         },
         {
           t: "p",
-          text: "The two players to the left of the button post forced bets before the cards are dealt: the **small blind (SB)**, usually half the minimum bet, and the **big blind (BB)**, a full minimum bet. Without blinds you could wait for aces and lose nothing; the blinds build a pot worth fighting for. Later in a tournament an **ante** is added, most often a big blind ante: the player in the big blind pays it for the whole table.",
+          text: "The two players to the left of the button post forced bets before the cards are dealt: the **small blind (SB)**, usually half the minimum bet, and the **big blind (BB)**, a full minimum bet. Without blinds you could wait for aces and lose nothing; the blinds build a pot worth fighting for. Later in a tournament an **ante** is added, most often a [big blind ante](/learn/glossary/big-blind-ante): the player in the big blind pays it for the whole table.",
         },
         {
           t: "p",
-          text: "When only two players are left (heads-up), the button posts the small blind: that player acts first preflop and last after the flop.",
+          text: "When only two players are left (heads-up), the button posts the small blind: that player acts first [preflop](/learn/glossary/preflop) and last after the flop.",
         },
         {
           t: "pokerTable",
@@ -139,7 +139,7 @@ const page = {
             { pos: 5, name: "Player 5", stack: "9,600", bet: "100", marker: "BB", cards: ["xx", "xx"] },
           ],
           caption:
-            "You have a pair of kings with an ace kicker (the kicker is a side card that breaks ties between equal pairs) and four hearts to a flush. The big blind acts first and checks, you bet 100, and they call: the pot is 850.",
+            "You have a pair of kings with an ace [kicker](/learn/glossary/kicker) (the kicker is a side card that breaks ties between equal pairs) and four hearts to a flush. The big blind acts first and checks, you bet 100, and they call: the pot is 850.",
         },
       ],
     },
@@ -249,7 +249,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If a player doesn't have enough chips to call a bet, they go **all-in** with whatever they have and stay in the hand until showdown. They can win only the part of the pot they contributed to — no more than their own stack from each opponent. The rest of the bets go into a **side pot**, which only the players with chips left compete for.",
+          text: "If a player doesn't have enough chips to call a bet, they go **all-in** with whatever they have and stay in the hand until showdown. They can win only the part of the pot they contributed to — no more than their own stack from each opponent. The rest of the bets go into a [side pot](/learn/glossary/side-pot), which only the players with chips left compete for.",
         },
         {
           t: "callout",
@@ -266,7 +266,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before calling, compare two things: how much you have to put in and how big the pot will be if you win. These are your **pot odds**. A call pays off in the long run (that is, on average, if you repeat it many times) when your chance of winning the hand (your **equity**) is at least your call's share of the final pot. If it is lower, folding is better, even when you're \"almost there\". Sometimes a call is still justified by the money you expect to win on later streets if you hit: those are your [implied odds](/learn/glossary/implied-odds).",
+          text: "Before calling, compare two things: how much you have to put in and how big the pot will be if you win. These are your [pot odds](/learn/glossary/pot-odds). A call pays off in the long run (that is, on average, if you repeat it many times) when your chance of winning the hand (your [equity](/learn/glossary/equity)) is at least your call's share of the final pot. If it is lower, folding is better, even when you're \"almost there\". Sometimes a call is still justified by the money you expect to win on later streets if you hit: those are your [implied odds](/learn/glossary/implied-odds).",
         },
         {
           t: "callout",
@@ -283,7 +283,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Position is your seat relative to the button. The later you act, the more information you have, so experienced players play more hands from late position and fewer from early position.",
+          text: "[Position](/learn/glossary/position) is your seat relative to the button. The later you act, the more information you have, so experienced players play more hands from late position and fewer from early position.",
         },
         {
           t: "grid",

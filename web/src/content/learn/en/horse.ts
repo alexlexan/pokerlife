@@ -49,11 +49,11 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "A player can get by on one game; a mix tests everything at once: reading opponents, counting outs, discipline and the ability to adapt quickly. That is why high-stakes pros have long loved mixed games: the famous Big Game in Las Vegas ran mixes.",
+          text: "A player can get by on one game; a mix tests everything at once: reading opponents, counting outs, discipline and the ability to adapt quickly. That is why high-stakes pros have long loved [mixed games](/learn/glossary/mixed-games): the famous Big Game in Las Vegas ran mixes.",
         },
         {
           t: "p",
-          text: "Fixed limits make a mix fairer. You rarely lose a whole stack in one hand: bets are capped, so the result depends on hundreds of small decisions rather than one risky all-in.",
+          text: "Fixed limits make a mix fairer. You rarely lose a whole stack in one hand: bets are capped, so the result depends on hundreds of small decisions rather than one risky [all-in](/learn/glossary/all-in).",
         },
       ],
     },
@@ -87,7 +87,7 @@ const page = {
               value: "S",
               title: "Seven Card Stud · limit",
               cards: ["Kc", "Kd", "7s"],
-              text: "Seven cards each, four of them face up. There are no community cards and no blinds. [Rules →](/learn/seven-card-stud)",
+              text: "Seven cards each, four of them face up. There are no community cards and no [blinds](/learn/glossary/blinds). [Rules →](/learn/seven-card-stud)",
             },
             {
               value: "E",
@@ -141,7 +141,7 @@ const page = {
           items: [
             {
               title: "Live cash",
-              text: "The game usually changes after a full orbit of the button, so everyone has played from every position. In the stud games you play as many hands as there are players at the table.",
+              text: "The game usually changes after a full orbit of the [button](/learn/glossary/button), so everyone has played from every position. In the stud games you play as many hands as there are players at the table.",
             },
             {
               title: "Online cash",
@@ -176,11 +176,11 @@ const page = {
         },
         {
           t: "p",
-          text: "An **ante** is a small forced contribution every player puts in before the hand. The **bring-in** is a forced bet in the stud games. In stud and stud hi-lo it is made by the player with the lowest upcard, in razz by the one with the highest.",
+          text: "An [ante](/learn/glossary/ante) is a small forced contribution every player puts in before the hand. The [bring-in](/learn/glossary/bring-in) is a forced bet in the stud games. In stud and stud hi-lo it is made by the player with the lowest [upcard](/learn/glossary/upcard-downcard), in razz by the one with the highest.",
         },
         {
           t: "p",
-          text: "There is one exception, only in stud (high): if someone shows a pair on 4th street, players may bet the big bet right away. In razz and stud hi-lo this rule usually doesn't apply.",
+          text: "There is one exception, only in stud (high): if someone shows a pair on 4th [street](/learn/glossary/street), players may bet the big bet right away. In razz and stud hi-lo this rule usually doesn't apply.",
         },
       ],
     },
@@ -198,7 +198,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**Who acts first.** In the flop games, the player to the left of the big blind preflop and to the left of the button after that. In stud and stud hi-lo, from 4th street the strongest upcards act first; in razz, the best hand for that game, meaning the lowest upcards.",
+          text: "**Who acts first.** In the flop games, the player to the left of the big blind [preflop](/learn/glossary/preflop) and to the left of the button after that. In stud and stud hi-lo, from 4th street the strongest upcards act first; in razz, the best hand for that game, meaning the lowest upcards.",
         },
         {
           t: "p",
@@ -226,7 +226,7 @@ const page = {
           rows: [
             [
               "2006",
-              "The WSOP held its first $50,000 HORSE tournament. Chip Reese won, beating Andy Bloch in a long heads-up match.",
+              "The [WSOP](/learn/glossary/wsop) held its first $50,000 HORSE tournament. Chip Reese won, beating Andy Bloch in a long heads-up match.",
             ],
             ["2007–2009", "The champions were Freddy Deeb, Scotty Nguyen and David Bach."],
             ["2008", "The winner's trophy was named after Chip Reese, who died at the end of 2007."],
@@ -242,7 +242,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Similar mixes exist too. **HOSE** is HORSE without razz. **8-Game** adds 2-7 triple draw, no-limit hold'em and pot-limit Omaha to the five games. In **dealer's choice** the players take turns choosing the game from a set list.",
+          text: "Similar mixes exist too. **HOSE** is HORSE without razz. **8-Game** adds 2-7 triple draw, no-limit hold'em and [pot-limit](/learn/glossary/nl-pl-fl) Omaha to the five games. In **dealer's choice** the players take turns choosing the game from a set list.",
         },
       ],
     },
@@ -297,7 +297,7 @@ const page = {
             {
               value: "H",
               title: "Hold'em · limit",
-              text: "Play fewer hands than in no-limit, and with a strong hand bet and raise yourself: a fixed bet costs your opponent little, and they often pay it all the way to showdown, so a strong hand earns more. It is hard to push a player out with a bluff in limit. With a draw (a hand that needs one more card to be made) don't go to the river if the pot odds (the size of the pot compared with the price of a call) don't justify it.",
+              text: "Play fewer hands than in no-limit, and with a strong hand bet and raise yourself: a fixed bet costs your opponent little, and they often pay it all the way to [showdown](/learn/glossary/showdown), so a strong hand earns more. It is hard to push a player out with a bluff in limit. With a draw (a hand that needs one more card to be made) don't go to the [river](/learn/glossary/river) if the pot odds (the size of the pot compared with the price of a call) don't justify it.",
             },
             {
               value: "O",
@@ -397,7 +397,7 @@ const page = {
     },
     {
       q: "Can one player win the whole pot in a hi-lo game?",
-      a: "Yes. If they have the best high hand and the best low hand, or nobody has a low. This is called a scoop, and it is the reason to play hands that are strong both ways.",
+      a: "Yes. If they have the best high hand and the best low hand, or nobody has a low. This is called a [scoop](/learn/glossary/scoop), and it is the reason to play hands that are strong both ways.",
     },
   ],
   related: [],

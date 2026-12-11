@@ -8,7 +8,7 @@ const page = {
   level: "intermediate",
   minutes: 15,
   updated: "2026-12-11",
-  lead: "Pineapple is the most popular version of Open-Face Chinese poker (OFC). There are no betting rounds and no bluffing. Each player arranges 13 cards in three rows, then the rows are compared against every opponent and points are counted. The one thing to avoid is breaking the row order, because that fouls your hand (it becomes a dead hand).",
+  lead: "Pineapple is the most popular version of Open-Face Chinese poker (OFC). There are no betting rounds and no [bluffing](/learn/glossary/bluff). Each player arranges 13 cards in three rows, then the rows are compared against every opponent and points are counted. The one thing to avoid is breaking the row order, because that fouls your hand (it becomes a dead hand).",
   sections: [
     {
       id: "quick",
@@ -52,14 +52,14 @@ const page = {
           t: "table",
           head: ["Row", "Cards", "What counts"],
           rows: [
-            ["Top", "3", "Only high card, pair and three of a kind. A straight or flush can't be made with three cards."],
+            ["Top", "3", "Only [high card](/learn/glossary/high-card), pair and three of a kind. A straight or flush can't be made with three cards."],
             ["Middle", "5", "Any poker hand. It must be at least as strong as the top row."],
             ["Bottom", "5", "Any poker hand. It must be at least as strong as the middle row."],
           ],
         },
         {
           t: "p",
-          text: "The hands are the usual ones, as in hold'em: from high card up to a royal flush. The ace plays high, or low in the A-2-3-4-5 straight.",
+          text: "The hands are the usual ones, as in hold'em: from high card up to a [royal flush](/learn/glossary/royal-flush). The ace plays high, or low in the A-2-3-4-5 [straight](/learn/glossary/straight).",
         },
       ],
     },
@@ -69,7 +69,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "A dealer button is placed in front of one player and moves around the table. The player to the left of the button always acts first and the button acts last, so the button sees the most cards before acting.",
+          text: "A dealer [button](/learn/glossary/button) is placed in front of one player and moves around the table. The player to the left of the button always acts first and the button acts last, so the button sees the most cards before acting.",
         },
       ],
     },
@@ -97,7 +97,7 @@ const page = {
           t: "cards",
           cards: ["Kh", "Kc", "Ah", "Jh", "8h"],
           size: "sm",
-          caption: "**Round 1 · five cards dealt.** Anna puts the pair of kings in the middle row and the other three hearts (the ace, jack and eight) on the bottom, where a flush can come together.",
+          caption: "**Round 1 · five cards dealt.** Anna puts the pair of kings in the middle row and the other three hearts (the ace, jack and eight) on the bottom, where a [flush](/learn/glossary/flush) can come together.",
         },
         {
           t: "cards",
@@ -125,13 +125,13 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "If the rows aren't in order of strength (say, the middle is weaker than the top), the hand is **fouled**, also called a dead hand. A fouled hand loses all three rows to every opponent with a live hand, pays them the scoop bonus (3 points), 6 points in all, and gets none of its own royalties. If both hands foul, no points change hands between those two players.",
+          text: "If the rows aren't in order of strength (say, the middle is weaker than the top), the hand is **fouled**, also called a [dead hand](/learn/glossary/dead-hand). A fouled hand loses all three rows to every opponent with a live hand, pays them the [scoop](/learn/glossary/scoop) bonus (3 points), 6 points in all, and gets none of its own royalties. If both hands foul, no points change hands between those two players.",
         },
         { t: "h3", text: "Vika · fouled hand" },
         { t: "p", text: "She chased kings on top." },
         { t: "cards", cards: ["Ks", "Kd", "5c"], size: "sm", caption: "**Top** · pair of kings" },
         { t: "cards", cards: ["Qh", "Qc", "9c", "7c", "3s"], size: "sm", caption: "**Middle** · pair of queens, weaker than the top" },
-        { t: "cards", cards: ["As", "Ad", "Tc", "Th", "2c"], size: "sm", caption: "**Bottom** · two pair" },
+        { t: "cards", cards: ["As", "Ad", "Tc", "Th", "2c"], size: "sm", caption: "**Bottom** · [two pair](/learn/glossary/two-pair)" },
         { t: "h3", text: "What happened" },
         { t: "p", text: "The bottom row is fine; the middle row is broken." },
         {
@@ -144,7 +144,7 @@ const page = {
         },
         {
           t: "p",
-          text: "Against Boris from the example below, who has a full house on the bottom (+6), Vika would have paid 6 + 6 = **12 points**.",
+          text: "Against Boris from the example below, who has a [full house](/learn/glossary/full-house) on the bottom (+6), Vika would have paid 6 + 6 = **12 points**.",
         },
         {
           t: "callout",
@@ -198,8 +198,8 @@ const page = {
             ["Straight", "2", "4"],
             ["Flush", "4", "8"],
             ["Full house", "6", "12"],
-            ["Four of a kind", "10", "20"],
-            ["Straight flush", "15", "30"],
+            ["[Four of a kind](/learn/glossary/quads)", "10", "20"],
+            ["[Straight flush](/learn/glossary/straight-flush)", "15", "30"],
             ["Royal flush", "25", "50"],
           ],
         },
