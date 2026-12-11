@@ -6,9 +6,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { TermView, type TermLink, type TermRead } from "@/components/learn/term-view";
 import { GLOSSARY, glossaryTerm, termOfDay } from "@/content/learn/glossary";
 import { routing } from "@/i18n/routing";
-import { richToPlain } from "@/lib/learn/cards";
 import { letterOf } from "@/lib/learn/glossary-sort";
 import { ruleLinks, shownRu, termLink } from "@/lib/learn/glossary-links";
+import { termSeo } from "@/lib/learn/term-seo";
 import { pageMetadata } from "@/lib/page-metadata";
 import type { Locale } from "@/lib/seo";
 
@@ -26,14 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, term: slug } = await params;
   const term = glossaryTerm(slug);
   if (!term || !isLocale(locale)) return {};
-  const t = await getTranslations({ locale, namespace: "learn.glossary" });
-  const def = richToPlain(term.def[locale]);
-  return pageMetadata({
-    locale,
-    path: `/learn/glossary/${slug}`,
-    title: t("termTitle", { en: term.en, ru: term.ru.split(",")[0].trim() }),
-    description: def.length > 200 ? `${def.slice(0, 197).trimEnd()}…` : def,
-  });
+  return pageMetadata({ locale, path: `/learn/glossary/${slug}`, ...termSeo(term, locale), type: "article" });
 }
 
 export default async function TermPage({ params }: Props) {
@@ -41,7 +34,10 @@ export default async function TermPage({ params }: Props) {
   setRequestLocale(locale);
   const term = glossaryTerm(slug);
   if (!term || !isLocale(locale)) notFound();
-  const t = await getTranslations({ locale, namespace: "learn.glossary" });
+  const [t, tNav] = await Promise.all([
+    getTranslations({ locale, namespace: "learn.glossary" }),
+    getTranslations({ locale, namespace: "nav" }),
+  ]);
 
   const i = GLOSSARY.indexOf(term);
   const link = (x: (typeof GLOSSARY)[number] | undefined): TermLink | undefined =>
@@ -67,6 +63,7 @@ export default async function TermPage({ params }: Props) {
       termOfDay={{ slug: day.slug, en: day.en, ru: shownRu(day, locale), def: day.def[locale] }}
       letters={[...new Set(GLOSSARY.map((x) => letterOf(x.en)))]}
       total={GLOSSARY.length}
+      home={tNav("home")}
     />
   );
 }

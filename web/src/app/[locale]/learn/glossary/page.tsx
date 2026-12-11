@@ -3,9 +3,11 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { GlossaryView, type GlossaryItem } from "@/components/learn/glossary-view";
+import { JsonLd } from "@/components/seo/json-ld";
 import { GLOSSARY, GLOSSARY_POPULAR, termOfDay } from "@/content/learn/glossary";
 import { routing } from "@/i18n/routing";
 import { ruleLinks, shownRu, termLink } from "@/lib/learn/glossary-links";
+import { glossaryTermSet, learnBreadcrumb } from "@/lib/learn/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
 import type { Locale } from "@/lib/seo";
 
@@ -26,7 +28,11 @@ export default async function GlossaryPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const loc = (isLocale(locale) ? locale : routing.defaultLocale) as Locale;
-  const t = await getTranslations({ locale: loc, namespace: "learn.glossary" });
+  const [t, tLearn, tNav] = await Promise.all([
+    getTranslations({ locale: loc, namespace: "learn.glossary" }),
+    getTranslations({ locale: loc, namespace: "learn" }),
+    getTranslations({ locale: loc, namespace: "nav" }),
+  ]);
   const common = t("commonRules");
 
   const items: GlossaryItem[] = await Promise.all(
@@ -50,10 +56,21 @@ export default async function GlossaryPage({ params }: Props) {
   const day = termOfDay(new Date());
 
   return (
-    <GlossaryView
-      items={items}
-      termOfDay={{ slug: day.slug, en: day.en, ru: shownRu(day, loc), def: day.def[loc] }}
-      popular={GLOSSARY_POPULAR.flatMap((s) => termLink(s, loc) ?? [])}
-    />
+    <>
+      <JsonLd
+        data={[
+          glossaryTermSet(loc, t("title"), t("seoDescription"), GLOSSARY),
+          learnBreadcrumb(loc, tNav("home"), [
+            [tLearn("title"), "/learn"],
+            [t("crumb"), "/learn/glossary"],
+          ]),
+        ]}
+      />
+      <GlossaryView
+        items={items}
+        termOfDay={{ slug: day.slug, en: day.en, ru: shownRu(day, loc), def: day.def[loc] }}
+        popular={GLOSSARY_POPULAR.flatMap((s) => termLink(s, loc) ?? [])}
+      />
+    </>
   );
 }

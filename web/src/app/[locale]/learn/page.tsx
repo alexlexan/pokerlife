@@ -9,11 +9,13 @@ import { CardChip } from "@/components/learn/card-chip";
 import { GameTile, type GameTileTone } from "@/components/learn/game-tile";
 import { PokerTable } from "@/components/learn/poker-table";
 import { RichText } from "@/components/learn/rich-text";
+import { JsonLd } from "@/components/seo/json-ld";
 import type { HubPill } from "@/content/learn/types";
 import { findTerm } from "@/content/learn/glossary";
-import { GAME_SLUGS, HUB_FEATURED, loadHub, loadTiles, type LearnTile } from "@/content/learn/registry";
+import { GAME_SLUGS, GUIDE_SLUGS, HUB_FEATURED, loadHub, loadTiles, type LearnTile } from "@/content/learn/registry";
 import { Link } from "@/i18n/navigation";
 import { specCode } from "@/lib/learn/cards";
+import { learnBreadcrumb, learnItemList } from "@/lib/learn/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
 import type { Locale } from "@/lib/seo";
 import { FOCUS_RING, PAGE } from "@/lib/ui";
@@ -74,13 +76,29 @@ export default async function LearnHubPage({ params }: Props) {
   setRequestLocale(locale);
   const hub = await loadHub(locale);
   if (!hub) notFound();
-  const [t, games] = await Promise.all([getTranslations({ locale, namespace: "learn" }), loadTiles(locale, GAME_SLUGS)]);
+  const [t, tNav, games, guides] = await Promise.all([
+    getTranslations({ locale, namespace: "learn" }),
+    getTranslations({ locale, namespace: "nav" }),
+    loadTiles(locale, GAME_SLUGS),
+    loadTiles(locale, GUIDE_SLUGS),
+  ]);
+  const loc = locale as Locale;
   const meta = (g: LearnTile) => `${t(`level.${g.level}`)} · ${t("minutes", { n: g.minutes })}`;
   const featured = games.filter((g) => HUB_FEATURED.includes(g.slug));
   const rest = games.filter((g) => !HUB_FEATURED.includes(g.slug));
 
   return (
     <div className={cn(PAGE, "pb-20")}>
+      <JsonLd
+        data={[
+          learnItemList(
+            loc,
+            hub.games.title,
+            [...games, ...guides].map((g) => ({ name: g.name, path: `/learn/${g.slug}` })),
+          ),
+          learnBreadcrumb(loc, tNav("home"), [[t("title"), "/learn"]]),
+        ]}
+      />
       {/* Hero */}
       <section className="grid items-center gap-6 pt-6 md:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
         <div>

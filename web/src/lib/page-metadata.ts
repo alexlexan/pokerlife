@@ -5,7 +5,7 @@ import { OG_LOCALE, SITE_NAME, absoluteUrl, alternates, type Locale } from "@/li
 /**
  * Metadata for a page under the locale layout. Next merges `openGraph`/`twitter` shallowly
  * (a page's object replaces the layout's), so the shared fields are repeated here.
- * `image` overrides the default social card (`/og/<locale>.png`).
+ * `image` overrides the default social card (`/og/<locale>.png`). `article` pages may pass `modifiedTime` (ISO).
  */
 export function pageMetadata({
   locale,
@@ -13,13 +13,15 @@ export function pageMetadata({
   title,
   description,
   type = "website",
+  modifiedTime,
   image,
 }: {
   locale: Locale;
   path: string;
   title: string;
   description: string;
-  type?: "website" | "profile";
+  type?: "website" | "profile" | "article";
+  modifiedTime?: string;
   image?: { url: string; alt?: string };
 }): Metadata {
   const images = image
@@ -31,6 +33,7 @@ export function pageMetadata({
     alternates: alternates(path, locale),
     openGraph: {
       type,
+      ...(type === "article" && modifiedTime ? { modifiedTime } : {}),
       siteName: SITE_NAME,
       locale: OG_LOCALE[locale],
       alternateLocale: routing.locales.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),

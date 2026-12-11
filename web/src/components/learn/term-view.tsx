@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import type { GlossaryTerm, Rich } from "@/content/learn/types";
 import { Link } from "@/i18n/navigation";
 import { richToPlain, specCode } from "@/lib/learn/cards";
+import { glossarySetId, learnBreadcrumb } from "@/lib/learn/json-ld";
 import { absoluteUrl, type Locale } from "@/lib/seo";
 import { FOCUS_RING, PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,7 @@ export function TermView({
   termOfDay,
   letters,
   total,
+  home,
 }: {
   term: GlossaryTerm;
   locale: Locale;
@@ -56,6 +58,8 @@ export function TermView({
   termOfDay: { slug: string; en: string; ru: string; def: Rich };
   letters: string[];
   total: number;
+  /** «Главная»: the first breadcrumb in JSON-LD. */
+  home: string;
 }) {
   const t = useTranslations("learn");
   const ru = locale === "ru";
@@ -195,20 +199,28 @@ export function TermView({
       </div>
 
       <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "DefinedTerm",
-          name: term.en,
-          ...(ru || term.also?.length ? { alternateName: [...(ru ? term.ru.split(",").map((s) => s.trim()) : []), ...(term.also ?? [])] } : {}),
-          description: richToPlain(term.def[locale]),
-          url,
-          inLanguage: locale,
-          inDefinedTermSet: {
-            "@type": "DefinedTermSet",
-            name: t("glossary.title"),
-            url: absoluteUrl("/learn/glossary", locale),
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "DefinedTerm",
+            name: term.en,
+            ...(ru || term.also?.length ? { alternateName: [...(ru ? term.ru.split(",").map((s) => s.trim()) : []), ...(term.also ?? [])] } : {}),
+            description: richToPlain(term.def[locale]),
+            url,
+            inLanguage: locale,
+            inDefinedTermSet: {
+              "@type": "DefinedTermSet",
+              "@id": glossarySetId(locale),
+              name: t("glossary.title"),
+              url: absoluteUrl("/learn/glossary", locale),
+            },
           },
-        }}
+          learnBreadcrumb(locale, home, [
+            [t("title"), "/learn"],
+            [t("glossary.crumb"), "/learn/glossary"],
+            [term.en, `/learn/glossary/${term.slug}`],
+          ]),
+        ]}
       />
     </div>
   );
