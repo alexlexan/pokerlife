@@ -128,7 +128,17 @@ function Side({ side }: { side: VersusSide }) {
   );
 }
 
-function Versus({ sep, sides, board }: { sep: string; sides: [VersusSide, VersusSide]; board: CardSpec[] }) {
+function Versus({
+  sep,
+  sides,
+  board,
+  caption,
+}: {
+  sep: string;
+  sides: [VersusSide, VersusSide];
+  board: CardSpec[];
+  caption?: string;
+}) {
   const t = useTranslations("learn.table");
   return (
     <figure className="mt-4">
@@ -137,10 +147,17 @@ function Versus({ sep, sides, board }: { sep: string; sides: [VersusSide, Versus
         <i className="font-display text-sm text-muted-foreground not-italic">{sep}</i>
         <Side side={sides[1]} />
       </div>
-      <figcaption className="mt-2 flex flex-wrap items-center justify-center gap-1">
-        <span className="mr-1 text-xs text-muted-foreground">{t("board")}</span>
-        <Chips cards={board} className="flex-wrap" />
-      </figcaption>
+      {board.length > 0 && (
+        <figcaption className="mt-2 flex flex-wrap items-center justify-center gap-1">
+          <span className="mr-1 text-xs text-muted-foreground">{t("board")}</span>
+          <Chips cards={board} className="flex-wrap" />
+        </figcaption>
+      )}
+      {caption && (
+        <figcaption className="mt-3 text-center text-[12.5px] leading-normal text-muted-foreground">
+          <RichText text={caption} />
+        </figcaption>
+      )}
     </figure>
   );
 }
@@ -235,7 +252,7 @@ function BlockView({ b }: { b: Block }) {
     case "pokerTable":
       return (
         <figure className={cn(PANEL, "mt-6 rounded-lg px-3 pt-2 pb-1 md:px-14")}>
-          <PokerTable street={b.street} pot={b.pot} board={b.board} seats={b.seats} />
+          <PokerTable street={b.street} pot={b.pot} board={b.board} board2={b.board2} seats={b.seats} />
           {b.caption && <Caption text={b.caption} />}
         </figure>
       );
@@ -306,9 +323,9 @@ function BlockView({ b }: { b: Block }) {
         </div>
       );
     case "versus":
-      return <Versus sep={b.sep} sides={b.sides} board={b.board} />;
+      return <Versus sep={b.sep} sides={b.sides} board={b.board} caption={b.caption} />;
     case "quizBanner":
-      return <QuizBanner text={b.text} />;
+      return <QuizBanner title={b.title} text={b.text} />;
   }
 }
 

@@ -25,7 +25,7 @@ export type Block =
   | { t: "list"; ordered?: boolean; items: Rich[] }
   | { t: "cards"; cards: CardSpec[]; caption?: Rich; size?: "sm" | "md" | "lg" }
   | { t: "table"; head: string[]; rows: Rich[][]; caption?: Rich }
-  | { t: "pokerTable"; street?: string; pot?: string; board: CardSpec[]; seats: Seat[]; caption?: Rich }
+  | { t: "pokerTable"; street?: string; pot?: string; board: CardSpec[]; /** A second board (double-board games), shown under the first. */ board2?: CardSpec[]; seats: Seat[]; caption?: Rich }
   | { t: "callout"; tone: "tip" | "warn" | "note"; title?: string; text: Rich }
   /** Cells; `value` is a big accent number, `cards` a row of CardChips between title and text (starting hands). */
   | { t: "grid"; items: { title: string; text: Rich; value?: string; cards?: CardSpec[] }[] }
@@ -33,9 +33,9 @@ export type Block =
   /** Hand rankings: full HandRankRows, or `compact` — a two-column cheat sheet with CardChips (hold'em page). */
   | { t: "handRanks"; compact?: boolean; rows: { name: string; cards: CardSpec[]; text: Rich; odds?: string }[] }
   /** Two hands side by side over one board (kicker, split): `sep` is "vs" or "=". */
-  | { t: "versus"; sep: string; sides: [VersusSide, VersusSide]; board: CardSpec[] }
+  | { t: "versus"; sep: string; sides: [VersusSide, VersusSide]; board: CardSpec[]; caption?: Rich }
   /** The quiz banner; `text` replaces the default line. */
-  | { t: "quizBanner"; text?: string };
+  | { t: "quizBanner"; title?: string; text?: string };
 
 export interface VersusSide {
   cards: CardSpec[];
