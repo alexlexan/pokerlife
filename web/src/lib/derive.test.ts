@@ -1,16 +1,12 @@
 import { describe, it, expect } from "vitest";
 import {
-  rankByEarnings, topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, normalizeChannelUrl, playerChannelUrl, twitchParents, embedSrc, liveDuration,
-  homeFestival, biggestFirst, countdownTarget, festivalPhase, festivalHeadline, shortSeriesName, countdownParts, earningsByYear, finalTables, bestResult,
+  topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, normalizeChannelUrl, playerChannelUrl, twitchParents, embedSrc, liveDuration,
+  homeFestival, biggestFirst, countdownTarget, festivalPhase, festivalHeadline, shortSeriesName, countdownParts,
   groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
   isNavActive, localName,
 } from "./derive";
-import type { Player, Stream, Festival, PlayerResult, TournamentEvent } from "@/types/api";
+import type { Stream, Festival, TournamentEvent } from "@/types/api";
 
-const player = (o: Partial<Player>): Player => ({
-  id: "p", slug: "p", nameEn: "P", nameRu: null, country: null, flagEmoji: null, photoUrl: null,
-  totalLive: null, rank: null, ...o,
-});
 const stream = (o: Partial<Stream>): Stream => ({
   slug: "s", kind: "PLAYER", channelId: "c", handle: null, channelName: "c", avatarUrl: null, lang: null,
   platform: "TWITCH", isLive: false, title: null, viewerCount: null, thumbnailUrl: null, videoId: null,
@@ -22,22 +18,9 @@ const festival = (o: Partial<Festival>): Festival => ({
   playersLeft: null, sourceUrl: null, venue: null, timezone: null,
   createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z", prizePool: null, entries: null, dayNumber: null, totalDays: null, events: [], ...o,
 });
-const result = (o: Partial<PlayerResult>): PlayerResult => ({
-  id: "r", playerId: "p", eventId: null, position: null, prize: null, currency: "USD", prizeUsd: o.prize ?? null, date: null,
-  country: null, tournamentName: null, seriesName: null, online: false, externalId: null, source: "MANUAL",
-  createdAt: "2026-01-01T00:00:00.000Z", ...o,
-});
 const tEvent = (o: Partial<TournamentEvent>): TournamentEvent => ({
   id: "e", slug: "e", nameEn: "E", startDate: null, endDate: null, buyIn: null, currency: null,
   status: "UPCOMING", prizePool: null, entries: null, guarantee: null, ...o,
-});
-
-describe("rankByEarnings", () => {
-  it("sorts by totalLive desc, nulls last, without mutating input", () => {
-    const input = [player({ slug: "a", totalLive: 10 }), player({ slug: "b" }), player({ slug: "c", totalLive: 30 })];
-    expect(rankByEarnings(input).map((p) => p.slug)).toEqual(["c", "a", "b"]);
-    expect(input[0].slug).toBe("a");
-  });
 });
 
 describe("streams", () => {
@@ -223,40 +206,6 @@ describe("countdownParts", () => {
   });
   it("clamps to zero in the past", () => {
     expect(countdownParts("2020-01-01T00:00:00Z", Date.parse("2026-01-01T00:00:00Z"))).toEqual({ days: 0, hours: 0, minutes: 0 });
-  });
-});
-
-describe("results", () => {
-  const rs = [
-    result({ id: "a", date: "2024-05-01", prize: 100, position: 12 }),
-    result({ id: "b", date: "2026-11-12", prize: 1000, position: 1 }),
-    result({ id: "c", date: "2026-02-01", prize: 50, position: 9 }),
-    result({ id: "d", date: null, prize: 999 }),
-  ];
-  const online = [...rs, result({ id: "o", date: "2026-11-20", prize: 99999, position: 1, online: true })];
-  it("ignores online results in stats", () => {
-    expect(earningsByYear(online)).toEqual(earningsByYear(rs));
-    expect(finalTables(online)).toBe(finalTables(rs));
-    expect(bestResult(online)?.id).toBe("b");
-    expect(bestResult([online[4]])).toBeNull();
-  });
-  it("earningsByYear sums prizes per year ascending and skips undated", () => {
-    expect(earningsByYear(rs)).toEqual([{ year: 2024, total: 100 }, { year: 2026, total: 1050 }]);
-  });
-  it("finalTables counts positions 1..9", () => {
-    expect(finalTables(rs)).toBe(2);
-  });
-  it("bestResult returns the largest prize", () => {
-    expect(bestResult(rs)?.id).toBe("b");
-    expect(bestResult([])).toBeNull();
-  });
-  it("compares and sums prizes in USD (prizeUsd), never raw amounts in mixed currencies", () => {
-    const mixed = [
-      result({ id: "rub", date: "2026-03-01", prize: 400000, currency: "RUB", prizeUsd: 5000 }),
-      result({ id: "usd", date: "2026-04-01", prize: 10000, currency: "USD", prizeUsd: 10000 }),
-    ];
-    expect(earningsByYear(mixed)).toEqual([{ year: 2026, total: 15000 }]);
-    expect(bestResult(mixed)?.id).toBe("usd");
   });
 });
 

@@ -11,7 +11,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - `src/shared` — no domain: `lib` (hooks like useMediaQuery, useNow), `api` (useAccessToken, useAuthGuard), `ui` (markdown, image carousel).
 - `src/entities/<x>` — a domain object: `api` (queries + hooks), `model` (cache helpers, view hooks), `lib` (pure functions + tests), `ui`.
 - `src/features/<x>` — one user action (like-post, subscribe, comments, open-post, feed-view).
-- `src/widgets/<x>` — a self-contained block composing features and entities (post-modal, posts-feed).
+- `src/widgets/<x>` — a self-contained block composing features and entities (post-modal, posts-feed, player-profile, players-list, player-posts-strip).
 
 Rules (ESLint enforces them): import a slice only through its `index.ts` (`@/entities/post`); slices of one layer don't
 import each other; inside a slice use relative paths. Components are `export const X = ({ … }: XProps) => …` with a named

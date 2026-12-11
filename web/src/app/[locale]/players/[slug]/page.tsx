@@ -4,11 +4,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/seo/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
 import { breadcrumbList, getPlayer, localName } from "@/lib/server-data";
-import { playerChannelUrl } from "@/lib/derive";
+import { profileLinks } from "@/entities/player";
 import { formatMoney } from "@/lib/format";
 import { SITE_URL, absoluteUrl, metaDescription, type Locale } from "@/lib/seo";
 import type { PlayerDetail } from "@/types/api";
-import { PlayerView } from "./player-view";
+import { PlayerProfile } from "@/widgets/player-profile";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -29,14 +29,7 @@ function earnings(player: PlayerDetail, locale: Locale): { total: string; best: 
 }
 
 /** Profiles the player links to, as schema.org `sameAs` (same URLs the profile header shows). */
-function sameAs(player: PlayerDetail): string[] {
-  return [
-    player.tgChannel && `https://t.me/${player.tgChannel}`,
-    playerChannelUrl("TWITCH", player.streams, player.twitchChannel),
-    playerChannelUrl("YOUTUBE", player.streams, player.youtubeChannel),
-    player.hendonmobId && `https://pokerdb.thehendonmob.com/player.php?a=p&n=${player.hendonmobId}`,
-  ].filter((u): u is string => !!u);
-}
+const sameAs = (player: PlayerDetail): string[] => profileLinks(player).map((l) => l.href);
 
 // No paths at build time: each one is rendered on first visit, then served from cache (ISR).
 export function generateStaticParams() {
@@ -97,7 +90,7 @@ export default async function PlayerPage({ params }: Props) {
           ]),
         ]}
       />
-      <PlayerView player={player} locale={locale} />
+      <PlayerProfile player={player} locale={locale} />
     </>
   );
 }

@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { Subscription } from "@/types/api";
-import { followersKey } from "@/lib/queries";
+import { followersKey } from "@/entities/player";
 
 /** Optimistic cache writes of a subscribe / unsubscribe click: the subscriptions list and a player's followers count. */
 

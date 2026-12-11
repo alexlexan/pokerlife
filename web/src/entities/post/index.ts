@@ -31,5 +31,6 @@ export { CardMedia } from "./ui/card-media";
 export type { CardAuthor } from "./ui/author-cover";
 export { PostLink } from "./ui/post-link";
 export { PlatformIcon } from "./ui/platform-icon";
+export { PostGridTile } from "./ui/post-grid-tile";
 export { SeriesBadge } from "./ui/series-badge";
 export { PostExtras } from "./ui/post-extras";

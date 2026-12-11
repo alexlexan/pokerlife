@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
 import type { Subscription } from "@/types/api";
-import { followersKey } from "@/lib/queries";
+import { followersKey } from "@/entities/player";
 import { addPendingSubscription, bumpFollowers, isPendingSubscription, removeSubscription } from "./cache";
 
 describe("followers", () => {
