@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { NextIntlClientProvider } from "next-intl";
 import type { AbstractIntlMessages } from "next-intl";
 import { TIME_ZONE } from "@/i18n/routing";
+import { QuizClaim } from "@/components/learn/quiz-claim";
 
 interface ProvidersProps {
   children: React.ReactNode;
@@ -25,6 +26,8 @@ export function Providers({ children, messages, locale }: ProvidersProps) {
           {/* A client provider does not inherit i18n/request.ts: pass the same time zone explicitly. */}
           <NextIntlClientProvider messages={messages} locale={locale} timeZone={TIME_ZONE}>
             {children}
+            {/* a guest's quiz 10/10 is credited on whatever page they sign in */}
+            <QuizClaim />
           </NextIntlClientProvider>
         </ThemeProvider>
       </SessionProvider>

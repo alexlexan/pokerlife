@@ -11,8 +11,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * Header chip: balance (links to /predictions) + «Забрать +10» while today's daily bonus is open. Nothing for guests.
- * `compact` (header below lg, where space is tight): only the bonus button, and only while it is open — «+10» on
- * phones and next to the tablet nav, the full label in between; the balance stays on /predictions (tab bar).
+ * `compact` (header md–lg, where space is tight): only the bonus button, and only while it is open — «+10» next to
+ * the tablet nav; on phones the full chip is in the ☰ menu (mobile-menu.tsx).
  */
 export function PointsChip({ className, compact = false }: { className?: string; compact?: boolean }) {
   const t = useTranslations("predictions");

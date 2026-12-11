@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Short viewports (a 1366×768 laptop with browser chrome, an iPhone SE with Safari bars): compact layouts. */
+@custom-variant short (@media (max-height: 700px));
 
 /* Design scale steps between Tailwind's own (xs 12 / sm 14 / base 16) and the tile radius.
    No line-height on purpose: they replace arbitrary text-[Npx] values, which set only the size. */
@@ -31,6 +33,9 @@
   --color-brand-foreground: var(--accent-brand-ink);
   --color-live: var(--live);
   --color-live-foreground: var(--live-ink);
+  --color-live-text: var(--live-text);
+  --color-brand-text: var(--brand-text);
+  --color-brand-solid: var(--accent-brand-solid);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -76,12 +81,17 @@
   --surface: #ffffff;
   --surface-2: #eeeeeb;
   --ink: #17171a;
-  --muted-ink: #74747a;
+  --muted-ink: #66666c; /* 5.3:1 on ground, 4.9:1 on surface-2 */
   --line: #e4e4e0;
   --accent-brand: #e8247a;
   --accent-brand-ink: #ffffff;
   --live: #f2a20c;
   --live-ink: #1a1206;
+  /* text-safe variants (>= 4.5:1 on white/surface-2 in light theme; same as base in dark) */
+  --live-text: #915a00;
+  --brand-text: #b0175a; /* 6.2:1 on ground, ≥ 4.8:1 on the brand/16–18 tints */
+  /* solid fills under white text (buttons, the winner's seat): white on it 5.2:1; --accent-brand is 4.2:1 */
+  --accent-brand-solid: #d01c6c;
   --aura-brand: 16%;
   --aura-live: 9%;
   --grain-opacity: 0.05;
@@ -133,11 +143,42 @@
   --accent-brand-ink: #0a0910;
   --live: #ffb547;
   --live-ink: #0a0910;
+  --live-text: #ffb547;
+  --brand-text: #ff3d8b;
+  --accent-brand-solid: #ff3d8b;
   --aura-brand: 22%;
   --aura-live: 13%;
   --grain-opacity: 0.07;
   --grain-blend: overlay;
   --destructive: oklch(0.704 0.191 22.216);
+}
+
+/* «Обучение»: the deck, the felt and the game-tile felts (Doop PlayingCard / PokerTable / GameTile).
+   Physical objects, so the same in both themes; the UI around them uses the theme tokens. */
+:root {
+  --card-face: #fbf8f2;
+  --card-ink: #16141c;
+  --card-red: #d6264f;
+  --card-dim: #a9a4b0;
+  --card-dim-ink: #3a3642;
+  --card-dim-red: #7a3046;
+  --card-back-a: #2b2140;
+  --card-back-b: #221a33;
+  --felt-hi: #1e8a54;
+  --felt: #126339;
+  --felt-lo: #0b4126;
+  --rail: #2a1b12;
+  --rail-edge: #4a3221;
+  --tile-green: #1f7a4a;
+  --tile-green-lo: #0e3b25;
+  --tile-blue: #2459a8;
+  --tile-blue-lo: #11264d;
+  --tile-red: #a8283f;
+  --tile-red-lo: #4a0f1c;
+  --tile-violet: #6a3bc2;
+  --tile-violet-lo: #271450;
+  --tile-brown: #5a3b12;
+  --tile-brown-lo: #261807;
 }
 
 @layer base {
