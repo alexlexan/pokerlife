@@ -56,6 +56,12 @@ describe("termSeo", () => {
     expect(termSeo(glossaryTerm("ante")!, "en").title).toBe("What does ante mean in poker?");
     expect(termSeo(glossaryTerm("badugi")!, "en").title).toBe("What is Badugi in poker?");
   });
+  it("RU title leads with the Latin name for acronyms and games", () => {
+    expect(termSeo(glossaryTerm("vpip")!, "ru").title).toBe("VPIP (добровольный вход в банк) в покере");
+    expect(termSeo(glossaryTerm("badugi")!, "ru").title).toBe("Badugi (бадуги) — что это в покере");
+    expect(termSeo(glossaryTerm("2-7-triple-draw")!, "ru").title).toMatch(/^2-7 Triple Draw /);
+    expect(termSeo(glossaryTerm("horse")!, "ru").title).toBe("HORSE (хорс) — что это в покере");
+  });
   it("hand-written overrides win and point at real terms", () => {
     expect(termSeo(glossaryTerm("gutshot")!, "ru").title).toBe("Гатшот (gutshot) — что это в покере");
     for (const slug of Object.keys(TERM_SEO)) expect(glossaryTerm(slug), slug).toBeTruthy();

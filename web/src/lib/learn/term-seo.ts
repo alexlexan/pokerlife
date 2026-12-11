@@ -1,7 +1,8 @@
 // web/src/lib/learn/term-seo.ts — <title> and meta description of a glossary term page. Hand-written ones
 // (content/learn/glossary-seo.ts) win; the rest follow the template: RU title with the Cyrillic name first
-// («Гатшот (gutshot) — что это в покере»), EN «What does X mean in poker?», and a description of whole sentences
-// of the definition, never cut with «…».
+// («Гатшот (gutshot) — что это в покере»), except acronyms and games, which lead with the Latin name as the site and
+// searchers write them («VPIP (добровольный вход в банк) в покере», «Badugi (бадуги) — что это в покере»); EN «What
+// does X mean in poker?»; and a description of whole sentences of the definition, never cut with «…».
 import { TERM_SEO } from "@/content/learn/glossary-seo";
 import type { GlossaryTerm } from "@/content/learn/types";
 import type { Locale } from "@/lib/seo";
@@ -24,6 +25,9 @@ function enInText(t: GlossaryTerm): string {
   return t.cat === "games" || KEEP_CASE.has(t.slug) || /[A-Z]/.test(rest) ? t.en : t.en.charAt(0).toLowerCase() + rest;
 }
 
+/** «VPIP», «TAG / LAG», «HORSE»: written in capitals. */
+const isAcronym = (en: string) => /^[A-Z0-9]{2,}( \/ [A-Z0-9]{2,})?$/.test(en);
+
 const fit = (candidates: string[]) => candidates.find((c) => c.length <= TITLE_MAX) ?? candidates[candidates.length - 1];
 
 function templateTitle(t: GlossaryTerm, locale: Locale): string {
@@ -32,6 +36,15 @@ function templateTitle(t: GlossaryTerm, locale: Locale): string {
     return t.cat === "games"
       ? fit([`What is ${t.en} in poker?`, `${t.en} in poker: meaning`, t.en])
       : fit([`What does ${en} mean in poker?`, `${cap(en)} in poker: meaning`, `${cap(en)} (poker term)`, t.en]);
+  if (t.cat === "games" || isAcronym(t.en)) {
+    // the first Russian name that is not just the Latin one again («модель ICM», «HORSE»)
+    const alt = t.ru
+      .split(",")
+      .map((x) => x.trim())
+      .find((x) => x && !x.toLowerCase().includes(t.en.toLowerCase()));
+    const named = alt ? [`${t.en} (${alt}) — что это в покере`, `${t.en} (${alt}) в покере`] : [];
+    return fit([...named, `${t.en} — что это в покере`, `${t.en} в покере`, t.en]);
+  }
   const ru = cap(t.ru.split(",")[0].trim());
   if (ru.toLowerCase() === en.toLowerCase()) return fit([`${t.en} — что это в покере`, `${t.en} в покере`, t.en]);
   return fit([`${ru} (${en}) — что это в покере`, `${ru} (${en}) в покере`, `${ru} — что это в покере`, `${ru} в покере`, ru]);
