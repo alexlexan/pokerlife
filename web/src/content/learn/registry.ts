@@ -27,7 +27,7 @@ export const GAME_SLUGS = [
   "taiwanese",
   "bomb-pots",
   "big-bet-mix",
-  // "dealers-choice",
+  "dealers-choice",
 ] as const;
 export type GameSlug = (typeof GAME_SLUGS)[number];
 
