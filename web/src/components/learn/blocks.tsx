@@ -182,7 +182,7 @@ function BlockView({ b }: { b: Block }) {
     case "list": {
       const Tag = b.ordered ? "ol" : "ul";
       return (
-        <Tag className={cn("mt-3.5 space-y-2 pl-5 marker:text-brand", b.ordered ? "list-decimal" : "list-disc", PROSE)}>
+        <Tag className={cn("mt-3.5 space-y-2 pl-5 marker:text-brand-text", b.ordered ? "list-decimal" : "list-disc", PROSE)}>
           {b.items.map((it, i) => (
             <li key={i} className="pl-1">
               <RichText text={it} />

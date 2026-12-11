@@ -127,6 +127,8 @@ export function TableSeat({ seat, wide, onClick }: { seat: Seat; wide?: boolean;
             : "border-line bg-ground/88",
           state === "active" &&
             "border-brand shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent-brand)_28%,transparent),0_6px_16px_rgb(0_0_0/0.35)]",
+          // phones: room under the corner badge so it never covers the first or last letter of the name
+          seat.marker && (inner ? "max-md:pl-3.5" : "max-md:pr-3.5"),
         )}
       >
         {seat.marker && (

@@ -2,7 +2,9 @@
 // real content); the 10 deals come from GET /learn/quiz and are played on the client (quiz-view.tsx).
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Link } from "@/i18n/navigation";
+import { learnBreadcrumb } from "@/lib/learn/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
 import type { Locale } from "@/lib/seo";
 import { FOCUS_RING } from "@/lib/ui";
@@ -20,11 +22,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const LINK = cn("rounded-sm hover:text-ink", FOCUS_RING);
 
 export default async function QuizPage({ params }: Props) {
-  const locale = (await params).locale;
+  const locale = (await params).locale as Locale;
   setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: "learn" });
+  const [t, tNav] = await Promise.all([
+    getTranslations({ locale, namespace: "learn" }),
+    getTranslations({ locale, namespace: "nav" }),
+  ]);
   return (
     <div className="mx-auto w-full max-w-[880px] px-4 pt-3 pb-16 md:px-0 md:pt-6 md:pb-20">
+      <JsonLd
+        data={learnBreadcrumb(locale, tNav("home"), [
+          [t("title"), "/learn"],
+          [t("quiz.title"), "/learn/quiz"],
+        ])}
+      />
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm text-muted-foreground md:text-13">
         <nav aria-label={t("breadcrumb")} className="justify-self-start">
           <Link href="/learn" className={cn(LINK, "md:hidden")}>
@@ -58,12 +69,12 @@ export default async function QuizPage({ params }: Props) {
         <p className="mt-4 text-ink">{t("quiz.introLinks")}</p>
         <ul className="mt-2 flex flex-col gap-1.5">
           <li>
-            <Link href="/learn/hand-rankings" className={cn("rounded-sm font-medium text-brand hover:underline", FOCUS_RING)}>
+            <Link href="/learn/hand-rankings" className={cn("rounded-sm font-medium text-brand-text hover:underline", FOCUS_RING)}>
               {t("quiz.linkHands")} →
             </Link>
           </li>
           <li>
-            <Link href="/learn/texas-holdem" className={cn("rounded-sm font-medium text-brand hover:underline", FOCUS_RING)}>
+            <Link href="/learn/texas-holdem" className={cn("rounded-sm font-medium text-brand-text hover:underline", FOCUS_RING)}>
               {t("quiz.linkHoldem")} →
             </Link>
           </li>

@@ -23,7 +23,7 @@ export type Block =
   | { t: "p"; text: Rich }
   | { t: "h3"; text: string }
   | { t: "list"; ordered?: boolean; items: Rich[] }
-  | { t: "cards"; cards: CardSpec[]; caption?: Rich; size?: "sm" | "md" | "lg" }
+  | { t: "cards"; cards: CardSpec[]; caption?: Rich; size?: "sm" | "md" }
   | { t: "table"; head: string[]; rows: Rich[][]; caption?: Rich }
   | { t: "pokerTable"; street?: string; pot?: string; board: CardSpec[]; /** A second board (double-board games), shown under the first. */ board2?: CardSpec[]; seats: Seat[]; caption?: Rich }
   | { t: "callout"; tone: "tip" | "warn" | "note"; title?: string; text: Rich }
@@ -84,7 +84,6 @@ export interface LearnPage {
   /** What to read first («Нужно знать холдем и Омаху»): a line in the sidebar read card. */
   prereq?: string;
   lead: Rich;
-  heroCards?: CardSpec[];
   sections: Section[];
   faq: { q: string; a: Rich }[];
   related: string[]; // learn slugs

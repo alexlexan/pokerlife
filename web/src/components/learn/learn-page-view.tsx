@@ -1,28 +1,16 @@
-// A learn page (game rules, hand rankings): breadcrumb, eyebrow, h1 + subtitle, lead, hero cards, TOC,
+// A learn page (game rules, hand rankings): breadcrumb, eyebrow, h1 + subtitle, lead, TOC,
 // sections, FAQ and related pages. Layout of the desktop frames: 240px sticky TOC + a 760px article from lg.
 import { useFormatter, useTranslations } from "next-intl";
-import type { CardSpec, LearnPage, Level } from "@/content/learn/types";
+import type { LearnTile } from "@/content/learn/registry";
+import type { LearnPage } from "@/content/learn/types";
 import { Link } from "@/i18n/navigation";
-import { specCode, specState } from "@/lib/learn/cards";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import { Blocks, PROSE } from "./blocks";
 import { Faq } from "./faq";
-import { GameTile, type GameTileTone } from "./game-tile";
+import { GameTile } from "./game-tile";
 import { PageTocAside, PageTocDropdown, type TocItem } from "./page-toc";
-import { PlayingCard } from "./playing-card";
 import { RichText } from "./rich-text";
-
-/** A related page as a GameTile; the route resolves `page.related` slugs into these (registry). */
-export interface RelatedItem {
-  slug: string;
-  tone: GameTileTone;
-  name: string;
-  text: string;
-  level: Level;
-  minutes: number;
-  cards: CardSpec[];
-}
 
 const FAQ_ID = "faq";
 
@@ -32,7 +20,8 @@ export function LearnPageView({
   kind = "rules",
 }: {
   page: LearnPage;
-  related?: RelatedItem[];
+  /** `page.related` resolved by the route (registry loadTiles). */
+  related?: LearnTile[];
   /** rules — a game page («Правила игр» in the eyebrow and breadcrumb); guide — hand rankings and the like. */
   kind?: "rules" | "guide";
 }) {
@@ -80,14 +69,6 @@ export function LearnPageView({
           <p className={cn("mt-3.5", PROSE, "md:text-lg")}>
             <RichText text={page.lead} />
           </p>
-          {page.heroCards?.length ? (
-            <div className="mt-6 flex flex-wrap gap-2 max-md:[zoom:0.67]">
-              {page.heroCards.map((c, i) => (
-                <PlayingCard key={i} code={specCode(c)} state={specState(c)} size="lg" />
-              ))}
-            </div>
-          ) : null}
-
           <div className="lg:hidden">
             <PageTocDropdown items={toc} />
           </div>
@@ -96,7 +77,7 @@ export function LearnPageView({
             <section key={s.id} id={s.id} className="scroll-mt-24">
               {s.badge ? (
                 <div className="mt-8 flex items-center gap-2.5 md:mt-9">
-                  <em className="inline-flex h-[26px] items-center rounded-full bg-brand/16 px-2.5 text-xs-plus font-bold tracking-[0.08em] text-brand uppercase not-italic">
+                  <em className="inline-flex h-[26px] items-center rounded-full bg-brand/16 px-2.5 text-xs-plus font-bold tracking-[0.08em] text-brand-text uppercase not-italic">
                     {s.badge}
                   </em>
                   <h3 className="text-lg md:text-xl">{s.title}</h3>

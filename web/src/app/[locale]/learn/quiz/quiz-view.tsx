@@ -300,7 +300,7 @@ function DealScreen({
           <div className="mt-3 flex flex-col gap-2">
             {order.map((i) => (
               <div key={i} className="flex flex-wrap items-center gap-1 text-13 text-muted-foreground">
-                <b className={cn("w-[58px] font-semibold", winners.includes(i) ? "text-brand" : "text-ink")}>{name(i)}</b>
+                <b className={cn("w-[58px] font-semibold", winners.includes(i) ? "text-brand-text" : "text-ink")}>{name(i)}</b>
                 {deal.players[i].best.cards.map((c) => (
                   <CardChip key={c} code={c} />
                 ))}
@@ -311,7 +311,7 @@ function DealScreen({
               </div>
             ))}
           </div>
-          <Link href="/learn/hand-rankings" className={cn("mt-3 inline-block rounded-sm text-13 font-medium text-brand hover:underline", FOCUS_RING)}>
+          <Link href="/learn/hand-rankings" className={cn("mt-3 inline-block rounded-sm text-13 font-medium text-brand-text hover:underline", FOCUS_RING)}>
             {t("quiz.repeatHands")} →
           </Link>
         </div>
@@ -393,7 +393,7 @@ function QuizDone({
             )}
           >
             <span aria-hidden className={cn("size-5 rounded-full border-2 border-live", got ? "bg-live" : "opacity-60")} />
-            <b className="font-display text-base text-live md:text-lg">{t("bonus")}</b>
+            <b className="font-display text-base text-live-text md:text-lg">{t("bonus")}</b>
             <span className="text-13 text-muted-foreground md:text-sm">{t(NOTE[state])}</span>
           </div>
           {state === "error" && (
@@ -404,7 +404,7 @@ function QuizDone({
           {submit.data && (
             <p className="text-sm text-muted-foreground">
               {t("balance", { points: submit.data.points })} ·{" "}
-              <Link href="/predictions" className={cn("rounded-sm font-medium text-brand hover:underline", FOCUS_RING)}>
+              <Link href="/predictions" className={cn("rounded-sm font-medium text-brand-text hover:underline", FOCUS_RING)}>
                 {t("spend")} →
               </Link>
             </p>
@@ -460,7 +460,7 @@ function QuizDone({
                   </b>
                   <span className="mt-0.5 block text-13 text-muted-foreground">{pick}</span>
                 </span>
-                <span className="flex-none text-13 font-semibold text-brand">{t("review")}</span>
+                <span className="flex-none text-13 font-semibold text-brand-text">{t("review")}</span>
               </button>
             );
           })}

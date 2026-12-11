@@ -1,5 +1,5 @@
 // Doop PlayingCard (czu306yxvv): rank + suit on a cream face, red for hearts/diamonds; "xx" = the PokerLife back.
-// sm — board/hole cards on a table, md — hand rankings, lg — hero. dim greys a card outside the best hand, win lifts it.
+// sm — board/hole cards on a table, md — hand rankings. dim greys a card outside the best hand, win lifts it.
 import { useTranslations } from "next-intl";
 import type { CardCode, CardState } from "@/content/learn/types";
 import { isRed, parseCardCode, SUIT_GLYPH } from "@/lib/learn/cards";
@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 const SIZE = {
   sm: { box: "h-[58px] w-[42px] rounded-[7px]", r: "left-[5px] top-1 text-[15px]", s: "left-1.5 top-[21px] text-xs", big: "right-1 bottom-0.5 text-[22px]" },
   md: { box: "h-[90px] w-16 rounded-[9px]", r: "left-[7px] top-[5px] text-xl", s: "left-2 top-7 text-[15px]", big: "right-1.5 bottom-0.5 text-4xl" },
-  lg: { box: "h-[134px] w-24 rounded-xl", r: "left-2.5 top-2 text-[30px]", s: "left-[11px] top-[42px] text-[22px]", big: "right-2 bottom-1 text-[56px]" },
 } as const;
 
 const SHADOW = "shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_6px_16px_rgb(0_0_0/0.35)]";
@@ -29,7 +28,7 @@ export function PlayingCard({
   className,
 }: {
   code: CardCode;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md";
   state?: CardState;
   className?: string;
 }) {

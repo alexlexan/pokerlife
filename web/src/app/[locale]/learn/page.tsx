@@ -26,7 +26,7 @@ type Props = { params: Promise<{ locale: string }> };
 const PANEL = "rounded-lg border border-line bg-surface";
 const H2 = "text-[21px] leading-[1.2] md:text-[26px]";
 const SECTION = "mt-10 md:mt-14";
-const MORE = "text-sm font-semibold whitespace-nowrap text-brand hover:underline underline-offset-2";
+const MORE = "text-sm font-semibold whitespace-nowrap text-brand-text hover:underline underline-offset-2";
 /** A hub glossary chip → its term page, or the index when the name is not a term. */
 function termHref(name: string) {
   const term = findTerm(name);
@@ -53,7 +53,7 @@ function Pill({ pill }: { pill: HubPill }) {
     pill.tone === "plain"
       ? "px-0 font-normal text-muted-foreground"
       : pill.tone === "accent"
-        ? "bg-brand/18 text-brand"
+        ? "bg-brand/18 text-brand-text"
         : "bg-surface-2 text-ink",
   );
   const body = (
@@ -63,7 +63,7 @@ function Pill({ pill }: { pill: HubPill }) {
     </>
   );
   return pill.href ? (
-    <Link href={pill.href} className={cn(cls, "hover:text-brand", FOCUS_RING)}>
+    <Link href={pill.href} className={cn(cls, "hover:text-brand-text", FOCUS_RING)}>
       {body}
     </Link>
   ) : (
@@ -150,7 +150,7 @@ export default async function LearnHubPage({ params }: Props) {
                 FOCUS_RING,
               )}
             >
-              <i className="grid size-9 flex-none place-items-center rounded-full bg-brand/16 font-display font-bold text-brand not-italic">
+              <i className="grid size-9 flex-none place-items-center rounded-full bg-brand/16 font-display font-bold text-brand-text not-italic">
                 {i + 1}
               </i>
               <div>
@@ -224,7 +224,7 @@ export default async function LearnHubPage({ params }: Props) {
         <div className="mt-5 grid gap-3 md:grid-cols-2 md:gap-4">
           {hub.rules.items.map((r, i) => (
             <div key={r.title} className={cn(PANEL, "flex gap-4 p-4 md:px-6 md:py-[22px]")}>
-              <em className="grid size-8 flex-none place-items-center rounded-[10px] bg-surface-2 font-display text-13 font-bold text-live not-italic">
+              <em className="grid size-8 flex-none place-items-center rounded-[10px] bg-surface-2 font-display text-13 font-bold text-live-text not-italic">
                 {String(i + 1).padStart(2, "0")}
               </em>
               <div className="min-w-0">

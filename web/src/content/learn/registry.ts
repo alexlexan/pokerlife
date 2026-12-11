@@ -58,7 +58,7 @@ export async function loadHub(locale: string): Promise<LearnHub | null> {
   return mod.default;
 }
 
-/** A page as a GameTile (hub grid, «Читайте также»); the shape of LearnPageView's RelatedItem. */
+/** A page as a GameTile (hub grid, «Читайте также» in LearnPageView). */
 export interface LearnTile {
   slug: string;
   tone: TileTone;
