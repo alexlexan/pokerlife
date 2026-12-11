@@ -22,7 +22,7 @@ router.get("/players", asyncHandler(async (_req, res) => {
     orderBy: { nameEn: "asc" },
     select: {
       // photoUrl stays: the data desk fills in players without a photo from this index
-      slug: true, nameEn: true, nameRu: true, aliases: true, isActive: true, hendonmobId: true, tgChannel: true, photoUrl: true,
+      slug: true, nameEn: true, nameRu: true, aliases: true, isActive: true, hendonmobId: true, tgChannel: true, xHandle: true, photoUrl: true,
     },
   });
   res.json(players);

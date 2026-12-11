@@ -420,3 +420,43 @@ describe("predictions links", () => {
     expect(moved).toEqual(["market:r1->k1", "outcome:r1->k1"]);
   });
 });
+
+describe("/agent/media-sources (xHandle)", () => {
+  it("POST creates an X-only media source with a normalized handle", async () => {
+    let created: unknown;
+    const r = await call({
+      "mediaSource.findUnique": null,
+      "mediaSource.create": (a: { data: unknown }) => { created = a.data; return { id: "m1" }; },
+    }, "/agent/media-sources", { method: "POST", headers: AGENT, body: { slug: "PokerGO", name: "PokerGO", xHandle: "https://x.com/PokerGO" } });
+    expect(r.status).toBe(201);
+    expect(r.body).toEqual({ slug: "pokergo", created: true });
+    expect(created).toEqual({ slug: "pokergo", name: "PokerGO", xHandle: "pokergo" });
+  });
+
+  it("POST on an existing slug updates it", async () => {
+    let updated: unknown;
+    const r = await call({
+      "mediaSource.findUnique": { id: "m1" },
+      "mediaSource.update": (a: { data: unknown }) => { updated = a.data; return { id: "m1" }; },
+    }, "/agent/media-sources", { method: "POST", headers: AGENT, body: { slug: "wsop", xHandle: "@WSOP" } });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ slug: "wsop", created: false });
+    expect(updated).toEqual({ xHandle: "wsop" });
+  });
+
+  it("POST: a new source needs a name; a bad handle is a 400", async () => {
+    expect((await call({ "mediaSource.findUnique": null }, "/agent/media-sources", { method: "POST", headers: AGENT, body: { slug: "x", xHandle: "x" } })).status).toBe(400);
+    expect((await call({ "mediaSource.findUnique": null }, "/agent/media-sources", { method: "POST", headers: AGENT, body: { slug: "x", name: "X", xHandle: "bad handle" } })).status).toBe(400);
+    expect((await call({}, "/agent/media-sources", { method: "POST", headers: AGENT, body: { name: "X" } })).status).toBe(400);
+  });
+
+  it("PATCH sets xHandle", async () => {
+    let updated: unknown;
+    const r = await call({
+      "mediaSource.findUnique": { id: "m1" },
+      "mediaSource.update": (a: { data: unknown }) => { updated = a.data; return { id: "m1" }; },
+    }, "/agent/media-sources/wpt", { method: "PATCH", headers: AGENT, body: { xHandle: "WPT" } });
+    expect(r.status).toBe(200);
+    expect(updated).toEqual({ xHandle: "wpt" });
+  });
+});
