@@ -495,7 +495,7 @@ const page = {
     },
     {
       q: "What if the deck runs out of cards?",
-      a: "For six players, 52 cards may not be enough for three draws. Then the dealer shuffles the cards discarded earlier and deals from them. The cards just thrown away by the player who is drawing don't go into that pile, so nobody gets their own discards back. The dealer [burns a card](/learn/glossary/burn-card) before each draw, and in most rooms the burn cards stay out of the reshuffle too.",
+      a: "For six players, 52 cards may not be enough for three draws. Then the dealer shuffles the cards discarded earlier and deals from them. The cards just thrown away by the player who is drawing don't go into that pile, so nobody gets their own discards back. The dealer [burns a card](/learn/glossary/burn-card) before each draw, and in some rooms the burn cards stay out of the reshuffle too; house rules vary.",
     },
     { q: "How many players can sit at the table?", a: "Usually up to six, seven at most." },
     {

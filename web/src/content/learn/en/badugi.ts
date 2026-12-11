@@ -498,7 +498,7 @@ const page = {
     },
     {
       q: "How many players can sit at the table?",
-      a: "Usually from two to six. If the deck runs out during a draw, in most rooms the dealer shuffles the earlier discards and deals from them, except the cards the drawing player has just thrown away.",
+      a: "Usually from two to six. If the deck runs out during a draw, the dealer usually shuffles the earlier discards and deals from them, except the cards the drawing player has just thrown away. Whether the burn cards go in too depends on the house rules.",
     },
     {
       q: "Do you have to draw?",

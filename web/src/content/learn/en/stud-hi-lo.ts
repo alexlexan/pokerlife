@@ -81,7 +81,7 @@ const page = {
         },
         {
           t: "p",
-          text: "**For the bring-in the ace is a high card.** In hi-lo the ace is almost always valuable for the low, but when choosing the bring-in it counts as higher than the king. If two players share the lowest [upcard](/learn/glossary/upcard-downcard), suit breaks the tie (some rooms use seat order instead: the player closest to the dealer's left pays):",
+          text: "**For the bring-in the ace is a high card.** In hi-lo the ace is almost always valuable for the low, but when choosing the bring-in it counts as higher than the king. If two players share the lowest [upcard](/learn/glossary/upcard-downcard), under the rules of many rooms suit breaks the tie (some rooms use seat order instead: the player closest to the dealer's left pays):",
         },
         {
           t: "p",
