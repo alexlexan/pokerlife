@@ -27,6 +27,12 @@ const COLS: Record<number, string> = {
   6: "grid-cols-2 md:grid-cols-3",
 };
 const cols = (n: number) => COLS[Math.min(n, 6)];
+// explicit `cols` of a grid (many small cells): phones 3–4 columns, md+ the hint
+const WIDE: Record<5 | 7 | 9, string> = {
+  5: "grid-cols-3 md:grid-cols-5",
+  7: "grid-cols-4 md:grid-cols-7",
+  9: "grid-cols-3 md:grid-cols-9",
+};
 
 function Caption({ text }: { text: string }) {
   return (
@@ -142,9 +148,10 @@ function Versus({
   const t = useTranslations("learn.table");
   return (
     <figure className="mt-4">
-      <div className={cn(PANEL, "grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-lg p-4 md:gap-4 md:p-5")}>
+      {/* phones: the two hands one above the other (5–7 cards do not fit half a screen), side by side from md */}
+      <div className={cn(PANEL, "grid items-center gap-3 rounded-lg p-4 md:grid-cols-[1fr_auto_1fr] md:gap-4 md:p-5")}>
         <Side side={sides[0]} />
-        <i className="font-display text-sm text-muted-foreground not-italic">{sep}</i>
+        <i className="justify-self-center font-display text-sm text-muted-foreground not-italic">{sep}</i>
         <Side side={sides[1]} />
       </div>
       {board.length > 0 && (
@@ -204,6 +211,7 @@ function BlockView({ b }: { b: Block }) {
                 {b.head.map((h, i) => (
                   <th
                     key={i}
+                    scope="col"
                     className="border-b border-line px-3 py-2.5 text-left text-xs-plus font-semibold tracking-[0.12em] text-muted-foreground uppercase last:text-right"
                   >
                     {h}
@@ -283,7 +291,7 @@ function BlockView({ b }: { b: Block }) {
       );
     case "grid":
       return (
-        <div className={cn("mt-5 grid gap-2.5 md:gap-3", cols(b.items.length))}>
+        <div className={cn("mt-5 grid gap-2.5 md:gap-3", b.cols ? WIDE[b.cols] : cols(b.items.length))}>
           {b.items.map((it, i) => (
             <Cell key={i} n={it.value} title={it.title} text={it.text} cards={it.cards} />
           ))}

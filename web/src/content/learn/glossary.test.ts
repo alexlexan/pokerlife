@@ -2,10 +2,10 @@
 import { describe, it, expect } from "vitest";
 import { cardCodesOf, specCode } from "@/lib/learn/cards";
 import { sortKey } from "@/lib/learn/glossary-sort";
-import { GLOSSARY } from "./glossary";
+import { GLOSSARY, findTerm } from "./glossary";
 import { GLOSSARY_A_K } from "./glossary-a-k";
 import { GLOSSARY_L_Z } from "./glossary-l-z";
-import { PAGE_SLUGS } from "./registry";
+import { PAGE_SLUGS, loadHub } from "./registry";
 
 const tokens = (s: string) => [...s.matchAll(/\{([2-9TJQKA][shdc])\}/g)].map((m) => m[1]);
 
@@ -50,5 +50,11 @@ describe("glossary", () => {
       expect(t.page.faq.en.length, t.slug).toBe(t.page.faq.ru.length);
       expect(t.page.lead.ru && t.page.lead.en, t.slug).toBeTruthy();
     }
+  });
+  it("every hub teaser chip names a term (RU and EN point at the same one)", async () => {
+    const [ru, en] = await Promise.all([loadHub("ru"), loadHub("en")]);
+    const slugs = (h: typeof ru) => h!.glossary.terms.map((n) => findTerm(n)?.slug);
+    expect(slugs(ru)).not.toContain(undefined);
+    expect(slugs(ru)).toEqual(slugs(en));
   });
 });

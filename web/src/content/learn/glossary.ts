@@ -12,6 +12,15 @@ export const GLOSSARY: readonly GlossaryTerm[] = [...GLOSSARY_A_K, ...GLOSSARY_L
 const BY_SLUG = new Map(GLOSSARY.map((t) => [t.slug, t]));
 export const glossaryTerm = (slug: string) => BY_SLUG.get(slug);
 
+const norm = (s: string) => s.toLowerCase().replace(/ё/g, "е").replace(/[\s\-–]+/g, " ").trim();
+/** A term by a display name (hub chips «Олл-ин», «Cash game»): the headword, a Russian name or a synonym; a short form
+ *  («Кэш») matches the first word of a name («кэш-игра»). */
+export function findTerm(name: string): GlossaryTerm | undefined {
+  const n = norm(name);
+  const names = (t: GlossaryTerm) => [t.en, ...t.ru.split(/,\s*/), ...(t.also ?? [])].map(norm);
+  return GLOSSARY.find((t) => names(t).includes(n)) ?? GLOSSARY.find((t) => names(t).some((x) => x.startsWith(`${n} `)));
+}
+
 /** «Чаще всего ищут» on the index (fixed list from the frame). */
 export const GLOSSARY_POPULAR = ["nuts", "bubble", "kicker", "3-bet", "re-entry"] as const;
 

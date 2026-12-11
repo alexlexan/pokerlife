@@ -62,7 +62,18 @@ function Links({ items, active, onPick }: { items: TocItem[]; active?: string; o
 }
 
 /** Sidebar (lg+): sticky list and the «Читать N мин» card (`note` under it: the update date or the level). */
-export function PageTocAside({ items, minutes, note }: { items: TocItem[]; minutes: string; note: string }) {
+export function PageTocAside({
+  items,
+  minutes,
+  note,
+  prereq,
+}: {
+  items: TocItem[];
+  minutes: string;
+  note: string;
+  /** «Нужно знать …» under the note. */
+  prereq?: string;
+}) {
   const t = useTranslations("learn");
   const active = useActiveId(items);
   return (
@@ -74,7 +85,8 @@ export function PageTocAside({ items, minutes, note }: { items: TocItem[]; minut
       <div className="mt-7 rounded-[14px] border border-line bg-surface p-4">
         <span className="eyebrow">{t("read")}</span>
         <b className="mt-1.5 block font-display text-[22px]">{minutes}</b>
-        <span className="text-[12.5px] text-muted-foreground">{note}</span>
+        <span className="block text-[12.5px] text-muted-foreground">{note}</span>
+        {prereq && <span className="mt-2 block text-[12.5px] leading-snug text-muted-foreground">{prereq}</span>}
       </div>
     </div>
   );

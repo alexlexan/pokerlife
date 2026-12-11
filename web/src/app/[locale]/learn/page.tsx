@@ -10,6 +10,7 @@ import { GameTile, type GameTileTone } from "@/components/learn/game-tile";
 import { PokerTable } from "@/components/learn/poker-table";
 import { RichText } from "@/components/learn/rich-text";
 import type { HubPill } from "@/content/learn/types";
+import { findTerm } from "@/content/learn/glossary";
 import { GAME_SLUGS, HUB_FEATURED, loadHub, loadTiles, type LearnTile } from "@/content/learn/registry";
 import { Link } from "@/i18n/navigation";
 import { specCode } from "@/lib/learn/cards";
@@ -24,11 +25,17 @@ const PANEL = "rounded-lg border border-line bg-surface";
 const H2 = "text-[21px] leading-[1.2] md:text-[26px]";
 const SECTION = "mt-10 md:mt-14";
 const MORE = "text-sm font-semibold whitespace-nowrap text-brand hover:underline underline-offset-2";
+/** A hub glossary chip → its term page, or the index when the name is not a term. */
+function termHref(name: string) {
+  const term = findTerm(name);
+  return term ? `/learn/glossary/${term.slug}` : "/learn/glossary";
+}
 const ICON: Record<GameTileTone, string> = {
   green: "bg-(--tile-green)",
   blue: "bg-(--tile-blue)",
   red: "bg-(--tile-red)",
   violet: "bg-(--tile-violet)",
+  brown: "bg-(--tile-brown)",
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -262,7 +269,7 @@ export default async function LearnHubPage({ params }: Props) {
             {hub.glossary.terms.map((term) => (
               <Link
                 key={term}
-                href="/learn/glossary"
+                href={termHref(term)}
                 className={cn(
                   "inline-flex h-[34px] items-center rounded-full border border-line px-3.5 text-[13.5px] hover:border-brand/45",
                   FOCUS_RING,

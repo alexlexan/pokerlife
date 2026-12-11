@@ -50,15 +50,15 @@ export function LearnPageView({
 
   return (
     <div className={cn(PAGE, "pb-20")}>
-      <nav aria-label="breadcrumb" className="pt-4 text-xs text-muted-foreground md:pt-7 md:text-13">
+      <nav aria-label={t("breadcrumb")} className="pt-4 text-xs text-muted-foreground md:pt-7 md:text-13">
         <Link href="/learn" className="hover:text-ink">
           {t("title")}
         </Link>
-        <span className="mx-1.5 opacity-50">/</span>
+        <span aria-hidden className="mx-1.5 opacity-50">/</span>
         {kind === "rules" && (
           <>
             {t("eyebrow")}
-            <span className="mx-1.5 opacity-50">/</span>
+            <span aria-hidden className="mx-1.5 opacity-50">/</span>
           </>
         )}
         <span aria-current="page" className="text-ink">
@@ -68,7 +68,7 @@ export function LearnPageView({
 
       <div className="mt-4 lg:mt-7 lg:grid lg:grid-cols-[240px_minmax(0,760px)] lg:gap-16">
         <aside className="hidden lg:block">
-          <PageTocAside items={toc} minutes={minutes} note={readNote} />
+          <PageTocAside items={toc} minutes={minutes} note={readNote} prereq={page.prereq} />
         </aside>
 
         <article className="min-w-0">

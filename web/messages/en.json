@@ -510,6 +510,7 @@
     "makePrediction": "Make a prediction"
   },
   "learn": {
+    "breadcrumb": "Breadcrumb",
     "title": "Learn",
     "subtitle": "Game rules, hand rankings, a quiz and a poker glossary, in plain language.",
     "eyebrow": "Game rules",

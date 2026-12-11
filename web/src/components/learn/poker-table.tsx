@@ -78,8 +78,12 @@ const MARKER: Record<NonNullable<Seat["marker"]>, string> = {
   BB: "bg-brand text-brand-foreground",
 };
 
+const MARKER_CHIP =
+  "absolute grid size-5 place-items-center rounded-full text-[8px] font-extrabold shadow-[0_2px_6px_rgb(0_0_0/0.4)] md:size-[26px] md:text-[10px]";
+
 export function TableSeat({ seat }: { seat: Seat }) {
   const state = seat.state ?? "normal";
+  const inner = seat.pos >= 5;
   return (
     <div
       className={cn(
@@ -95,7 +99,7 @@ export function TableSeat({ seat }: { seat: Seat }) {
       </div>
       <div
         className={cn(
-          "flex flex-col items-center rounded-[9px] border px-2 py-[3px] shadow-[0_6px_16px_rgb(0_0_0/0.35)] md:min-w-[104px] md:rounded-xl md:px-3 md:py-1.5",
+          "relative flex flex-col items-center rounded-[9px] border px-2 py-[3px] shadow-[0_6px_16px_rgb(0_0_0/0.35)] md:min-w-[104px] md:rounded-xl md:px-3 md:py-1.5",
           state === "winner"
             ? "border-brand bg-brand text-brand-foreground"
             : "border-line bg-ground/88",
@@ -103,6 +107,9 @@ export function TableSeat({ seat }: { seat: Seat }) {
             "border-brand shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent-brand)_28%,transparent),0_6px_16px_rgb(0_0_0/0.35)]",
         )}
       >
+        {seat.marker && inner && (
+          <span className={cn(MARKER_CHIP, "top-1/2 -left-3 -translate-y-1/2 md:hidden", MARKER[seat.marker])}>{seat.marker}</span>
+        )}
         <b className="text-xs-plus font-semibold whitespace-nowrap md:text-13">{seat.name}</b>
         {seat.stack && (
           <span
@@ -118,8 +125,10 @@ export function TableSeat({ seat }: { seat: Seat }) {
       {seat.marker && (
         <span
           className={cn(
-            "absolute -right-2.5 bottom-0.5 grid size-5 place-items-center rounded-full text-[8px] font-extrabold shadow-[0_2px_6px_rgb(0_0_0/0.4)]",
-            "md:-right-4 md:bottom-1.5 md:size-[26px] md:text-[10px]",
+            MARKER_CHIP,
+            "-right-2.5 bottom-0.5 md:-right-4 md:bottom-1.5",
+            // right-hand seats on phones: the chip sits on the name box's inner side (else it sticks out past the edge)
+            inner && "max-md:hidden",
             MARKER[seat.marker],
           )}
         >

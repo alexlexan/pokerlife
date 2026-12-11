@@ -47,7 +47,7 @@ export function richToPlain(s: string): string {
 export function cardCodesOf(b: Block): string[] {
   const list: CardSpec[] =
     b.t === "cards" ? b.cards
-    : b.t === "pokerTable" ? [...b.board, ...b.seats.flatMap((s) => s.cards)]
+    : b.t === "pokerTable" ? [...b.board, ...(b.board2 ?? []), ...b.seats.flatMap((s) => s.cards)]
     : b.t === "versus" ? [...b.board, ...b.sides.flatMap((s) => s.cards)]
     : [];
   return list.map(specCode).filter((c) => c !== "xx");

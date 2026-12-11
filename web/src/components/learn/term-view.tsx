@@ -71,15 +71,15 @@ export function TermView({
 
   return (
     <div className={cn(PAGE, "pb-20")}>
-      <nav aria-label="breadcrumb" className="pt-4 text-xs text-muted-foreground md:pt-7 md:text-13">
+      <nav aria-label={t("breadcrumb")} className="pt-4 text-xs text-muted-foreground md:pt-7 md:text-13">
         <Link href="/learn" className="hover:text-ink">
           {t("title")}
         </Link>
-        <span className="mx-1.5 opacity-50">/</span>
+        <span aria-hidden className="mx-1.5 opacity-50">/</span>
         <Link href="/learn/glossary" className="hover:text-ink">
           {t("glossary.crumb")}
         </Link>
-        <span className="mx-1.5 opacity-50">/</span>
+        <span aria-hidden className="mx-1.5 opacity-50">/</span>
         <span aria-current="page" className="text-ink">
           {term.en}
         </span>

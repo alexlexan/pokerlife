@@ -214,11 +214,11 @@ export function GlossaryView({
 
   return (
     <div className={cn(PAGE, "pb-20")}>
-      <nav aria-label="breadcrumb" className="pt-4 text-xs text-muted-foreground md:pt-7 md:text-13">
+      <nav aria-label={t("breadcrumb")} className="pt-4 text-xs text-muted-foreground md:pt-7 md:text-13">
         <Link href="/learn" className="hover:text-ink">
           {t("title")}
         </Link>
-        <span className="mx-1.5 opacity-50">/</span>
+        <span aria-hidden className="mx-1.5 opacity-50">/</span>
         <span aria-current="page" className="text-ink">
           {t("glossary.title")}
         </span>
@@ -258,46 +258,51 @@ export function GlossaryView({
         </div>
       </div>
 
-      {groups.length === 0 && <p className="mt-10 text-center text-sm text-muted-foreground">{t("glossary.empty")}</p>}
-      {groups.map((g) => (
-        <section
-          key={g.letter}
-          id={letterId(g.letter)}
-          aria-label={g.letter}
-          className="scroll-mt-44 md:mt-[18px] md:grid md:scroll-mt-24 md:grid-cols-[52px_minmax(0,1fr)] md:gap-3 md:border-t md:border-line md:pt-4"
-        >
-          <h2
-            className={cn(
-              "mt-[22px] mb-2 font-display leading-none text-brand md:mt-0 md:mb-0",
-              g.letter === "0–9" ? "text-[28px] md:text-xl md:whitespace-nowrap" : "text-[28px] md:text-[40px]",
-            )}
-          >
-            {g.letter}
-          </h2>
-          <div className="gap-2.5 md:columns-2 lg:columns-3">
-            {g.items.map((it) => (
-              <TermCard key={it.slug} item={it} />
-            ))}
-          </div>
-        </section>
-      ))}
-
-      <aside className="mt-9 grid gap-3 border-t border-line pt-7 md:grid-cols-2 lg:grid-cols-3">
-        <TermOfDay term={termOfDay} className="rounded-xl border border-line bg-surface p-4 md:border-0 md:bg-transparent md:p-0" />
-        <div className="rounded-xl border border-line bg-surface p-4 md:border-0 md:bg-transparent md:p-0">
-          <span className="eyebrow">{t("glossary.popular")}</span>
-          <ol className="mt-2.5 list-decimal pl-[18px] text-[13.5px] leading-[1.9]">
-            {popular.map((p) => (
-              <li key={p.slug}>
-                <Link href={`/learn/glossary/${p.slug}`} className="hover:text-brand">
-                  {p.en}
-                </Link>{" "}
-                {p.ru && <small className="text-xs text-muted-foreground">{p.ru}</small>}
-              </li>
-            ))}
-          </ol>
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-12">
+        <div className="min-w-0">
+          {groups.length === 0 && <p className="mt-10 text-center text-sm text-muted-foreground">{t("glossary.empty")}</p>}
+          {groups.map((g) => (
+            <section
+              key={g.letter}
+              id={letterId(g.letter)}
+              aria-label={g.letter}
+              className="scroll-mt-44 md:mt-[18px] md:grid md:scroll-mt-24 md:grid-cols-[52px_minmax(0,1fr)] md:gap-3 md:border-t md:border-line md:pt-4"
+            >
+              <h2
+                className={cn(
+                  "mt-[22px] mb-2 font-display leading-none text-brand md:mt-0 md:mb-0",
+                  g.letter === "0–9" ? "text-[28px] md:text-xl md:whitespace-nowrap" : "text-[28px] md:text-[40px]",
+                )}
+              >
+                {g.letter}
+              </h2>
+              <div className="gap-2.5 md:columns-2 xl:columns-3">
+                {g.items.map((it) => (
+                  <TermCard key={it.slug} item={it} />
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
-      </aside>
+
+        {/* «Термин дня» and «Чаще всего ищут»: under the list below lg, a sticky column beside it from lg */}
+        <aside className="mt-9 grid gap-3 border-t border-line pt-7 md:grid-cols-2 lg:sticky lg:top-[92px] lg:mt-[18px] lg:grid-cols-1 lg:gap-7 lg:self-start lg:pt-4">
+          <TermOfDay term={termOfDay} className="rounded-xl border border-line bg-surface p-4 md:border-0 md:bg-transparent md:p-0" />
+          <div className="rounded-xl border border-line bg-surface p-4 md:border-0 md:bg-transparent md:p-0">
+            <span className="eyebrow">{t("glossary.popular")}</span>
+            <ol className="mt-2.5 list-decimal pl-[18px] text-[13.5px] leading-[1.9]">
+              {popular.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/learn/glossary/${p.slug}`} className="hover:text-brand">
+                    {p.en}
+                  </Link>{" "}
+                  {p.ru && <small className="text-xs text-muted-foreground">{p.ru}</small>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

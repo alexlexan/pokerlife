@@ -6,13 +6,14 @@ import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import { PlayingCard } from "./playing-card";
 
-export type GameTileTone = "green" | "blue" | "red" | "violet";
+export type GameTileTone = "green" | "blue" | "red" | "violet" | "brown";
 
 const TONE: Record<GameTileTone, string> = {
   green: "bg-[radial-gradient(120%_90%_at_50%_110%,var(--tile-green),var(--tile-green-lo)_70%)]",
   blue: "bg-[radial-gradient(120%_90%_at_50%_110%,var(--tile-blue),var(--tile-blue-lo)_70%)]",
   red: "bg-[radial-gradient(120%_90%_at_50%_110%,var(--tile-red),var(--tile-red-lo)_70%)]",
   violet: "bg-[radial-gradient(120%_90%_at_50%_110%,var(--tile-violet),var(--tile-violet-lo)_70%)]",
+  brown: "bg-[radial-gradient(120%_90%_at_50%_110%,var(--tile-brown),var(--tile-brown-lo)_70%)]",
 };
 
 export function GameTile({

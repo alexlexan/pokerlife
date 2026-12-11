@@ -164,6 +164,8 @@
   --tile-red-lo: #4a0f1c;
   --tile-violet: #6a3bc2;
   --tile-violet-lo: #271450;
+  --tile-brown: #5a3b12;
+  --tile-brown-lo: #261807;
 }
 
 @layer base {

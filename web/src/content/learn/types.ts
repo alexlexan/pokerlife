@@ -28,7 +28,8 @@ export type Block =
   | { t: "pokerTable"; street?: string; pot?: string; board: CardSpec[]; /** A second board (double-board games), shown under the first. */ board2?: CardSpec[]; seats: Seat[]; caption?: Rich }
   | { t: "callout"; tone: "tip" | "warn" | "note"; title?: string; text: Rich }
   /** Cells; `value` is a big accent number, `cards` a row of CardChips between title and text (starting hands). */
-  | { t: "grid"; items: { title?: string; text: Rich; value?: string; cards?: CardSpec[] }[] }
+  /** `cols` — columns from md for long grids of small cells (OFC royalties: 9 → 9, 13 → 7); phones get 3–4. */
+  | { t: "grid"; items: { title?: string; text: Rich; value?: string; cards?: CardSpec[] }[]; cols?: 5 | 7 | 9 }
   | { t: "steps"; items: { title: string; text: Rich }[] }
   /** Hand rankings: full HandRankRows, or `compact` — a two-column cheat sheet with CardChips (hold'em page). */
   | { t: "handRanks"; compact?: boolean; rows: { name: string; cards: CardSpec[]; text: Rich; odds?: string }[] }
@@ -57,7 +58,7 @@ export interface Section {
 }
 
 /** Felt colour of a GameTile (same values as the component's GameTileTone). */
-export type TileTone = "green" | "blue" | "red" | "violet";
+export type TileTone = "green" | "blue" | "red" | "violet" | "brown";
 
 /** How a page shows as a GameTile on the hub and under «Читайте также». */
 export interface PageTile {
@@ -80,6 +81,8 @@ export interface LearnPage {
   subtitle?: string;
   level: Level;
   minutes: number;
+  /** What to read first («Нужно знать холдем и Омаху»): a line in the sidebar read card. */
+  prereq?: string;
   lead: Rich;
   heroCards?: CardSpec[];
   sections: Section[];

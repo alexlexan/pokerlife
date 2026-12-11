@@ -7,6 +7,19 @@ import { useCardLabel } from "./playing-card";
 export function CardChip({ code }: { code: CardCode }) {
   const label = useCardLabel()(code);
   const c = parseCardCode(code);
+  if (c.down)
+    // a face-down card (stud hole cards in a grid): a chip-sized card back
+    return (
+      <span
+        role="img"
+        aria-label={label}
+        className={cn(
+          "inline-block h-[22px] w-[26px] rounded-[5px] align-[1px]",
+          "bg-[repeating-linear-gradient(45deg,var(--card-back-a)_0_4px,var(--card-back-b)_4px_8px)]",
+          "shadow-[inset_0_0_0_2px_var(--card-face),0_1px_3px_rgb(0_0_0/0.3)]",
+        )}
+      />
+    );
   return (
     <span
       role="img"
