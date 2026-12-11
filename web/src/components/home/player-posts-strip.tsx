@@ -5,14 +5,12 @@ import { useTranslations } from "next-intl";
 import { useSession, signIn } from "next-auth/react";
 import { ChevronLeft, ChevronRight, Heart, MessageCircle, Send } from "lucide-react";
 import type { PostSummary } from "@/types/api";
-import { usePosts } from "@/hooks/use-posts";
-import { usePrefetchPost } from "@/hooks/use-post-detail";
+import { CardMedia, usePostStats, usePostView, usePosts, usePrefetchPost } from "@/entities/post";
+import { useLikePost } from "@/features/like-post";
+import { useOpenPost } from "@/features/open-post";
 import { Avatar } from "@/components/ui/avatar";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Tile } from "@/components/ui/tile";
-import { CardMedia } from "@/components/feed/card-media";
-import { usePostActions } from "@/components/feed/use-post-actions";
-import { useOpenPost } from "@/components/feed/use-open-post";
 import { FOCUS_RING, PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -146,7 +144,10 @@ function Row({
 }
 
 function PlayerPostCard({ post, onOpen }: { post: PostSummary; onOpen: () => void }) {
-  const a = usePostActions(post);
+  const t = useTranslations("feed");
+  const a = usePostView(post);
+  const like = useLikePost(post);
+  const { commentsCount } = usePostStats(post);
   const prefetch = usePrefetchPost();
   const text = [a.title, a.excerpt].filter(Boolean).join(". ");
   const media = Boolean(a.preview);
@@ -191,7 +192,7 @@ function PlayerPostCard({ post, onOpen }: { post: PostSummary; onOpen: () => voi
                 onOpen();
               }}
             >
-              {a.t("readMore")}
+              {t("readMore")}
             </button>
           )}
         </div>
@@ -213,17 +214,17 @@ function PlayerPostCard({ post, onOpen }: { post: PostSummary; onOpen: () => voi
       <footer className="flex shrink-0 items-center gap-4 text-xs text-muted-foreground">
         <button
           type="button"
-          onClick={a.toggleLike}
-          aria-label={a.t("like")}
-          aria-pressed={a.liked}
+          onClick={like.toggle}
+          aria-label={t("like")}
+          aria-pressed={like.liked}
           className="flex cursor-pointer items-center gap-1.5 transition-colors hover:text-brand"
         >
-          <Heart className={cn("size-[15px]", a.liked && "fill-brand text-brand")} />
-          {a.likeCount > 0 && a.likeCount}
+          <Heart className={cn("size-[15px]", like.liked && "fill-brand text-brand")} />
+          {like.likeCount > 0 && like.likeCount}
         </button>
         <span className="flex items-center gap-1.5">
           <MessageCircle className="size-[15px]" />
-          {a.commentsCount}
+          {commentsCount}
         </span>
       </footer>
     </Tile>

@@ -10,7 +10,7 @@ import { Providers } from "@/components/providers";
 import { Header } from "@/components/header";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SiteFooter } from "@/components/site-footer";
-import { FEED_VIEW_SCRIPT } from "@/lib/feed-view";
+import { FEED_VIEW_SCRIPT } from "@/features/feed-view";
 
 /**
  * Runs in <head> before the first paint: applies the theme next-themes stored ("theme" in localStorage, default

@@ -6,7 +6,7 @@ import { signIn, useSession } from "next-auth/react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { pill } from "@/components/ui/pill";
-import { useNow } from "@/hooks/use-now";
+import { useNow } from "@/shared/lib";
 import { useMyPoints, usePlaceStake } from "@/hooks/use-points";
 import { ApiError } from "@/lib/api";
 import { formatNumber } from "@/lib/format";

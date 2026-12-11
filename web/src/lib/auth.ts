@@ -39,7 +39,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       if (token.id) session.user.id = token.id as string;
       if (token.id) {
-        (session as typeof session & { accessToken?: string }).accessToken = await signApiToken({
+        session.accessToken = await signApiToken({
           sub: token.id as string,
           email: token.email,
           name: token.name,

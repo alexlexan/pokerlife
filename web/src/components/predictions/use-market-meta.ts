@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useNow } from "@/hooks/use-now";
+import { useNow } from "@/shared/lib";
 import { localName, shortSeriesName } from "@/lib/derive";
 import { formatDate } from "@/lib/format";
 import { acceptsStakes } from "@/lib/markets";

@@ -30,7 +30,7 @@ export function useQuizDeals() {
 /** Sends a finished run. `errorStatus`: HTTP status of a failed send (0 = network), null otherwise. */
 export function useSubmitQuiz() {
   const { data: session } = useSession();
-  const token = (session as { accessToken?: string } | null)?.accessToken;
+  const token = session?.accessToken;
   const qc = useQueryClient();
   const m = useMutation({
     mutationKey: QUIZ_SUBMIT_KEY,

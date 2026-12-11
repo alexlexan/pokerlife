@@ -2,8 +2,8 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import type { PostSummary } from "@/types/api";
-import { PostCard } from "@/components/feed/post-card";
-import { useOpenPost } from "@/components/feed/use-open-post";
+import { PostCard } from "@/widgets/posts-feed";
+import { useOpenPost } from "@/features/open-post";
 
 const OpenPost = createContext<{ posts: PostSummary[]; open: (i: number) => void }>({ posts: [], open: () => {} });
 

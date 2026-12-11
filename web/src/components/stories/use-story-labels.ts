@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useNow } from "@/hooks/use-now";
+import { useNow } from "@/shared/lib";
 import { localName } from "@/lib/derive";
 import { formatDate } from "@/lib/format";
 import { storyDay, type StoryGroup } from "@/lib/stories";

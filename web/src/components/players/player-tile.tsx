@@ -4,7 +4,7 @@ import type { Player } from "@/types/api";
 import { GlassPill } from "@/components/ui/glass-pill";
 import { localName, slugGradient } from "@/lib/derive";
 import { formatMoney } from "@/lib/format";
-import { SubscribeButton } from "./subscribe-button";
+import { SubscribePlayerButton } from "@/features/subscribe";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -55,7 +55,7 @@ export function PlayerTile({
           <b className="num text-[17px] text-brand md:text-xl">
             {player.totalLive != null ? formatMoney(player.totalLive, "USD", locale, true) : "—"}
           </b>
-          <SubscribeButton playerId={player.id} className="hidden md:inline-flex" />
+          <SubscribePlayerButton playerId={player.id} className="hidden md:inline-flex" />
         </div>
       </div>
     </Link>
