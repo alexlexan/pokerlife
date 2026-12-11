@@ -31,6 +31,9 @@ export const GAME_SLUGS = [
 ] as const;
 export type GameSlug = (typeof GAME_SLUGS)[number];
 
+/** Games shown as big GameTiles on the hub from md (frame XrvYXOgsJD); the rest are compact links. */
+export const HUB_FEATURED: readonly string[] = ["texas-holdem", "omaha", "short-deck", "seven-card-stud"];
+
 /** Guide pages with their own route folder (app/[locale]/learn/<slug>); uncomment when the content lands. */
 export const GUIDE_SLUGS = [
   "hand-rankings",
@@ -64,6 +67,7 @@ export interface LearnTile {
   level: Level;
   minutes: number;
   cards: CardSpec[];
+  abbr?: string;
 }
 
 export async function loadTile(locale: string, slug: string): Promise<LearnTile | null> {
@@ -77,6 +81,7 @@ export async function loadTile(locale: string, slug: string): Promise<LearnTile 
     level: page.level,
     minutes: page.minutes,
     cards: page.tile?.cards ?? [],
+    abbr: page.tile?.abbr,
   };
 }
 

@@ -89,10 +89,28 @@ export interface LearnPage {
   seo: { title: string; description: string };
 }
 
-/** Texts of the hub (/learn). Task 10 fills it from frame XrvYXOgsJD; game tiles come from the pages (registry). */
+/** A small pill in a hub rule card («SB 50», «Олл-ин»): `note` is the muted part, `tone` accent or plain text. */
+export interface HubPill {
+  label: string;
+  note?: string;
+  tone?: "accent" | "plain";
+  href?: string;
+}
+
+/** Texts of the hub (/learn), frame XrvYXOgsJD. Game tiles come from the pages (registry), not from here. */
 export interface LearnHub {
   title: string;
   lead: Rich;
+  cta: { label: string; href: string }[];
+  stats: { value: string; label: string }[];
+  /** The hero table. */
+  table: { street?: string; pot?: string; board: CardSpec[]; seats: Seat[] };
+  start: { title: string; items: { title: string; text: Rich; href: string }[] };
+  games: { title: string };
+  rules: { title: string; note: string; items: { title: string; text: Rich; pills?: HubPill[] }[] };
+  ranks: { title: string; all: string; rows: { name: string; text: string; cards: CardSpec[] }[] };
+  glossary: { title: string; all: string; lead: string; terms: string[]; featured: { term: string; text: Rich } };
+  quiz: { title: string; text: string; cta: string; cards: CardSpec[] };
   seo: { title: string; description: string };
 }
 
