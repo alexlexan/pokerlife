@@ -182,7 +182,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "бет, ставка",
     cat: "actions",
     def: {
-      ru: "Первая ставка в круге торговли, когда до вас никто не ставил.",
+      ru: "Первая ставка на улице, когда до вас никто не ставил.",
       en: "The first wager in a betting round, when nobody has bet before you.",
     },
     see: ["c-bet", "donk-bet"],
@@ -316,7 +316,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "борд, общие карты",
     cat: "table",
     def: {
-      ru: "Открытые карты в центре стола, которые может использовать каждый игрок. В холдеме и омахе их пять: три на флопе, по одной на тёрне и ривере.",
+      ru: "Открытые карты в центре стола, которые может использовать каждый игрок. В холдеме и Омахе их пять: три на флопе, по одной на тёрне и ривере.",
       en: "The face-up cards in the middle of the table that every player can use. Hold'em and Omaha have five: three on the flop, one each on the turn and river.",
     },
     also: ["Community cards"],
@@ -456,7 +456,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "бай-ин",
     cat: "tournaments",
     def: {
-      ru: "Стоимость участия в турнире или сумма, с которой садятся за кэш-стол. «Турнир с бай-ином $10 000» — взнос десять тысяч.",
+      ru: "Стоимость участия в турнире или сумма, с которой садятся за кэш-стол. «Турнир с бай-ином $10 000» — взнос десять тысяч долларов.",
       en: 'The cost of entering a tournament, or the amount you sit down with at a cash table. "A $10,000 buy-in tournament" costs $10,000 to enter.',
     },
     see: ["rebuy", "re-entry"],
@@ -698,7 +698,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "каунтерфит, обесценивание",
     cat: "hands",
     def: {
-      ru: "Карта, которая обесценивает вашу руку, хотя ничего не даёт сопернику напрямую. Например, борд спаривается выше вашей младшей пары: две пары становятся «парой стола плюс ваша пара», и теперь решает кикер. В лоу-играх бывает так же: в омахе хай-лоу двойка на борде при ваших A-2 может лишить вас лучшего лоу — теперь его собирает и соперник с A-3.",
+      ru: "Карта, которая обесценивает вашу руку, хотя ничего не даёт сопернику напрямую. Например, борд спаривается выше вашей младшей пары: две пары становятся «парой стола плюс ваша пара», и теперь решает кикер. В лоу-играх бывает так же: в Омахе хай-лоу двойка на борде при ваших A-2 может лишить вас лучшего лоу — теперь его собирает и соперник с A-3.",
       en: "A card that devalues your hand even though it gives the opponent nothing directly. For example, the board pairs above your lower pair: your two pair becomes the board's pair plus your pair, and now the kicker decides. Low games have the same thing: in Omaha Hi-Lo a deuce on the board with your A-2 can take away your best low, because an opponent with A-3 now makes it too.",
     },
     see: ["two-pair", "kicker"],
@@ -764,7 +764,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "дипстек",
     cat: "tournaments",
     def: {
-      ru: "Турнир с большим стартовым стеком относительно блайндов — например, 300 больших блайндов вместо обычных 100. Играть дольше, ошибки стоят меньше, мастерство важнее везения.",
+      ru: "Турнир с большим стартовым стеком относительно блайндов — например, 300 больших блайндов вместо обычных 100. Игра идёт дольше, ошибки стоят меньше, мастерство важнее везения.",
       en: "A tournament with a big starting stack relative to the blinds, for example 300 big blinds instead of the usual 100. Play lasts longer, mistakes cost less and skill matters more than luck.",
     },
     see: ["turbo", "effective-stack"],
@@ -788,7 +788,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "доминированная рука",
     cat: "hands",
     def: {
-      ru: "Рука, у которой с более сильной рукой соперника общая карта, а вторая — младше. Выиграть она может почти только если придёт её младшая карта: у A-J против A-K лишь около четверти эквити.",
+      ru: "Рука, у которой одна карта общая с более сильной рукой соперника, а вторая младше. Выиграть она может почти только тогда, когда придёт её младшая карта: у A-J против A-K лишь около четверти эквити.",
       en: "A hand that shares a card with the opponent's stronger hand while its other card is lower. It usually wins only by pairing its lower card: A-J against A-K has only about a quarter of the equity.",
     },
     see: ["kicker", "equity"],
@@ -842,7 +842,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "двойной гатшот",
     cat: "hands",
     def: {
-      ru: "Два внутренних стрит-дро сразу: подходит карта одного из двух достоинств. Это 8 аутов — как у открытого дро, хотя на вид рука скромнее.",
+      ru: "Два внутренних стрит-дро сразу: подходит карта одного из двух достоинств. Это 8 аутов — как у двустороннего дро, хотя на вид рука скромнее.",
       en: "Two inside straight draws at once: a card of either of two ranks completes it. That is 8 outs, the same as an open-ended draw, though the hand looks modest.",
     },
     also: ["Double gutshot"],
@@ -908,7 +908,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "дро-покер, игры с обменом",
     cat: "games",
     def: {
-      ru: "Игры без общих карт: у каждого своя закрытая рука, и между кругами торговли можно сбросить ненужные карты и получить взамен новые. Самая известная — Five-card Draw, а также 2-7 Triple Draw и бадуги.",
+      ru: "Игры без общих карт: у каждого своя закрытая рука, и между кругами ставок можно сбросить ненужные карты и получить взамен новые. Самая известная — Five-card Draw, а также 2-7 Triple Draw и бадуги.",
       en: "Games with no community cards: everyone has their own hidden hand, and between betting rounds you can discard unwanted cards and draw new ones. The best known is Five Card Draw, plus 2-7 Triple Draw and Badugi.",
     },
     see: ["five-card-draw", "stand-pat", "badugi"],
@@ -920,7 +920,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "сухой борд",
     cat: "hands",
     def: {
-      ru: "Общие карты, которые почти не дают дро: разные масти, без пар и соседних достоинств, например K-7-2 трёх мастей. На таком борде у кого сильная рука, тот её и держит.",
+      ru: "Общие карты, которые почти не дают дро: разные масти, без пар и соседних достоинств, например K-7-2 трёх мастей. На таком борде расклад редко меняется: кто впереди на флопе, обычно там и остаётся.",
       en: "Community cards that offer almost no draws: different suits, no pairs and no adjacent ranks, for example K-7-2 in three suits. On such a board, whoever is ahead on the flop usually stays ahead.",
     },
     see: ["wet-board", "board-texture"],
@@ -1071,7 +1071,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "пятикарточное дро",
     cat: "games",
     def: {
-      ru: "Самая известная игра с обменом: у каждого пять закрытых карт, после круга торговли их можно один раз поменять, затем ещё круг торговли и вскрытие. Комбинации обычные, как в холдеме.",
+      ru: "Самая известная игра с обменом: у каждого пять закрытых карт, после круга ставок их можно один раз поменять, затем ещё круг ставок и вскрытие. Комбинации обычные, как в холдеме.",
       en: "The best-known draw game: everyone gets five hidden cards, after a betting round, players can discard and draw once, followed by another betting round and the showdown. Hand rankings are the usual ones, as in hold'em.",
     },
     see: ["draw-poker", "stand-pat"],
@@ -1394,7 +1394,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
             },
             {
               t: "p",
-              text: "В омахе гатшот считают так же, только стрит собирается ровно из двух карт руки и трёх карт борда. У вас {Qs} {Jh} {6d} {2c}, на флопе {Kd} {9c} {3s}: стрит K-Q-J-10-9 закроет только десятка — те же 4 аута.",
+              text: "В Омахе гатшот считают так же, только стрит собирается ровно из двух карт руки и трёх карт борда. У вас {Qs} {Jh} {6d} {2c}, на флопе {Kd} {9c} {3s}: стрит K-Q-J-10-9 закроет только десятка — те же 4 аута.",
             },
             {
               t: "p",
@@ -1510,11 +1510,11 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
           },
           {
             q: "Стоит ли догонять гатшот?",
-            a: "Обычно только дёшево. Прямых пот-оддсов почти никогда не хватает: даже колл ставки в полбанка требует 25% эквити, а у гатшота 8,5% на следующей карте. Колл оправдывают имплайд-оддсы — глубокие стеки и шанс много выиграть, если стрит соберётся, — или дополнительные ауты вроде [оверкарт](/learn/glossary/overcard) и [бэкдор-флеша](/learn/glossary/backdoor-draw).",
+            a: "Обычно только дёшево. Прямых пот-оддсов почти никогда не хватает: даже колл ставки в полбанка требует 25% эквити, а у гатшота 8,5% на следующей карте. Колл оправдывают имплайд-оддсы — глубокие стеки и шанс много выиграть, если стрит соберётся, — или дополнительные ауты вроде [овер-карт](/learn/glossary/overcard) и [бэкдор-флеша](/learn/glossary/backdoor-draw).",
           },
           {
-            q: "Чем гатшот в омахе отличается от холдема?",
-            a: "С четырьмя картами на руке комбинаций больше: гатшот часто идёт вместе с другим стрит-дро и вместе они дают рап — до 20 аутов. А «голый» гатшот в омахе стоит ещё меньше: у соперников чаще собирается стрит старше вашего.",
+            q: "Чем гатшот в Омахе отличается от холдема?",
+            a: "С четырьмя картами на руке комбинаций больше: гатшот часто идёт вместе с другим стрит-дро и вместе они дают рэп — до 20 аутов. А «голый» гатшот в Омахе стоит ещё меньше: у соперников чаще собирается стрит старше вашего.",
           },
           {
             q: "Belly buster — это то же самое?",
@@ -1571,7 +1571,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "рука в руку",
     cat: "tournaments",
     def: {
-      ru: "Режим игры на бабле: все столы раздают по одной руке и ждут, пока закончат остальные. Так никто не может тянуть время, чтобы дотянуть до призовых.",
+      ru: "Режим игры на бабле: все столы раздают по одной руке и ждут, пока закончат остальные. Так никто не может затягивать игру, чтобы досидеть до призовых.",
       en: "A way of playing on the bubble: every table plays one hand at a time and waits for the others to finish. That way nobody can stall to sneak into the money.",
     },
     see: ["bubble", "itm"],
@@ -1676,7 +1676,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "карманные, закрытые карты",
     cat: "hands",
     def: {
-      ru: "Карты, которые сдают лично вам рубашкой вверх. В холдеме их две, в омахе — четыре; остальные игроки увидят их только на вскрытии.",
+      ru: "Карты, которые сдают лично вам рубашкой вверх. В холдеме их две, в Омахе — четыре; остальные игроки увидят их только на вскрытии.",
       en: "The cards dealt to you personally, face down. Hold'em has two, Omaha four; other players see them only at showdown.",
     },
     see: ["board", "pocket-pair"],
@@ -1688,7 +1688,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "хорс",
     cat: "games",
     def: {
-      ru: "Микс из пяти игр, которые сменяют друг друга по кругу: холдем, омаха хай-лоу, разз, стад и стад хай-лоу. Название сложено из первых букв игр.",
+      ru: "Микс из пяти игр, которые сменяют друг друга по кругу: холдем, Омаха хай-лоу, разз, стад и стад хай-лоу. Название сложено из первых букв игр.",
       en: "A mix of five games played in rotation: hold'em, Omaha Hi-Lo, razz, stud and stud hi-lo. The name is made of the games' first letters.",
     },
     see: ["8-game", "mixed-games"],
