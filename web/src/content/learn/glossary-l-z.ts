@@ -72,7 +72,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Live one",
     ru: "лайв-ван",
     cat: "slang",
-    def: { ru: "Слабый игрок, который входит в много раздач и щедро платит. За столом такому соседу всегда рады.", en: "A weak player who enters many pots and pays off generously. Everyone at the table is glad to have such a neighbour." },
+    def: { ru: "Слабый игрок, который входит в много раздач и щедро платит. За столом такому соседу всегда рады.", en: "A weak player who enters many pots and pays off generously. Everyone is happy to have one at their table." },
     see: ["fish"],
   },
   {
@@ -351,7 +351,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Payouts",
     ru: "призовая сетка, пейауты",
     cat: "tournaments",
-    def: { ru: "Как призовой фонд делится между местами. Обычно платят примерно 10–15% поля, а самые крупные призы — у финального стола.", en: "How the prize pool is divided among the finishing places. Usually about 10-15% of the field is paid, and the biggest prizes go to the final table." },
+    def: { ru: "Как призовой фонд делится между местами. Обычно платят примерно 10–15% поля, а самые крупные призы — у финального стола.", en: "How the prize pool is divided among the finishing places. Usually about 10–15% of the field is paid, and the biggest prizes go to the final table." },
     see: ["itm", "icm"],
   },
   {
@@ -367,7 +367,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Pocket Rockets",
     ru: "карманные ракеты, A-A",
     cat: "hands",
-    def: { ru: "Пара тузов на руке — лучшая стартовая рука в холдеме. До флопа она фаворит против любой другой руки, но после флопа её тоже можно проиграть.", en: "A pair of aces in the hole, the best starting hand in hold'em. It's a favourite against any other hand before the flop, but it can lose after the flop too." },
+    def: { ru: "Пара тузов на руке — лучшая стартовая рука в холдеме. До флопа она фаворит против любой другой руки, но после флопа её тоже можно проиграть.", en: "A pair of aces in the hole, the best starting hand in hold'em. It's a favorite against any other hand before the flop, but it can lose after the flop too." },
     see: ["pocket-pair", "premium-hands"],
   },
   {
@@ -428,10 +428,10 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
   },
   {
     slug: "push-fold",
-    en: "Push/fold",
+    en: "Push / fold",
     ru: "пуш/фолд",
     cat: "tournaments",
-    def: { ru: "Стратегия короткого стека: примерно с 10–15 большими блайндами и меньше на префлопе либо ставят олл-ин, либо сбрасывают. Для неё есть готовые таблицы рук по позициям.", en: "A short-stack strategy: with roughly 10-15 big blinds or fewer, you either go all-in preflop or fold. There are ready-made charts of hands by position." },
+    def: { ru: "Стратегия короткого стека: примерно с 10–15 большими блайндами и меньше на префлопе либо ставят олл-ин, либо сбрасывают. Для неё есть готовые таблицы рук по позициям.", en: "A short-stack strategy: with roughly 10–15 big blinds or fewer, you either go all-in preflop or fold. There are ready-made charts of hands by position." },
     see: ["shove", "m-ratio", "short-stack"],
   },
   {
@@ -456,7 +456,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Rabbit hunting",
     ru: "рэббит-хантинг",
     cat: "slang",
-    def: { ru: "Посмотреть после раздачи, какие карты пришли бы дальше, если бы её доиграли. На результат это не влияет — чистое любопытство.", en: "Looking after a hand is over at which cards would have come next had it been played out. It doesn't affect the result; it's pure curiosity." },
+    def: { ru: "Посмотреть после раздачи, какие карты пришли бы дальше, если бы её доиграли. На результат это не влияет — чистое любопытство.", en: "Looking at the cards that would have come if a finished hand had been played out. It doesn't affect the result; it's pure curiosity." },
     see: ["runout", "fold"],
   },
   {
@@ -474,7 +474,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Флоп из карт трёх разных мастей. Флеш-дро на таком флопе ни у кого нет — собрать флеш можно только раннер-раннер.", en: "A flop of three different suits. Nobody has a flush draw on such a flop: a flush can only come runner-runner." },
     see: ["dry-board", "runner-runner"],
-    example: { cards: ["Ks", "8d", "3c"], caption: { ru: "{Ks}{8d}{3c} — три масти", en: "{Ks}{8d}{3c} — three suits" } },
+    example: { cards: ["Ks", "8d", "3c"], caption: { ru: "{Ks}{8d}{3c} — три масти", en: "{Ks}{8d}{3c}: three suits" } },
   },
   {
     slug: "raise",
@@ -497,7 +497,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Rakeback",
     ru: "рейкбек",
     cat: "table",
-    def: { ru: "Часть заплаченного рейка, которую рум возвращает игроку, — деньгами или бонусами. Для регуляров это заметная часть дохода.", en: "The part of the rake paid that the room returns to the player, as cash or bonuses. For regulars it's a noticeable part of their income." },
+    def: { ru: "Часть заплаченного рейка, которую рум возвращает игроку, — деньгами или бонусами. Для регуляров это заметная часть дохода.", en: "The share of the rake you paid that the room returns to you, as cash or bonuses. For regulars it's a noticeable part of their income." },
     see: ["rake", "reg"],
   },
   {
@@ -513,7 +513,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Razz",
     ru: "разз",
     cat: "games",
-    def: { ru: "Стад на младшую руку: выигрывает самая слабая пятёрка из семи карт. Туз — младшая карта, стриты и флеши не мешают, поэтому лучшая рука — A-2-3-4-5.", en: "Seven-card stud for the lowest hand: the weakest five of seven cards wins. The ace is the lowest card and straights and flushes don't count against you, so the best hand is A-2-3-4-5." },
+    def: { ru: "Стад на младшую руку: выигрывает самая слабая пятёрка из семи карт. Туз — младшая карта, стриты и флеши не мешают, поэтому лучшая рука — A-2-3-4-5.", en: "Seven Card Stud for the lowest hand: the weakest five of seven cards wins. The ace is the lowest card and straights and flushes don't count against you, so the best hand is A-2-3-4-5." },
     see: ["lowball", "bring-in"],
     rules: ["razz"],
   },
@@ -522,7 +522,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Read",
     ru: "рид, прочтение",
     cat: "slang",
-    def: { ru: "Вывод о руке соперника по его ставкам, манере и поведению. «Был рид, что он блефует» — игрок уверен, что разгадал соперника.", en: "A conclusion about an opponent's hand from their betting, manner and behaviour. \"I had a read that he was bluffing\" means the player was sure they'd figured the opponent out." },
+    def: { ru: "Вывод о руке соперника по его ставкам, манере и поведению. «Был рид, что он блефует» — игрок уверен, что разгадал соперника.", en: "A conclusion about an opponent's hand from their betting, manner and behavior. \"I had a read that he was bluffing\" means the player was sure they'd figured the opponent out." },
     see: ["tell", "range"],
   },
   {
@@ -570,7 +570,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Reverse implied odds",
     ru: "обратные имплайд-оддсы",
     cat: "slang",
-    def: { ru: "Риск, что, собрав руку, вы проиграете ещё больше — например, соберёте младший флеш против старшего. Поэтому руки, которые собирают вторую по силе комбинацию, стоят меньше, чем кажется.", en: "The risk that, having made your hand, you lose even more: for example, making a lower flush against a higher one. That's why hands that make the second-best combination are worth less than they seem." },
+    def: { ru: "Риск, что, собрав руку, вы проиграете ещё больше — например, соберёте младший флеш против старшего. Поэтому руки, которые собирают вторую по силе комбинацию, стоят меньше, чем кажется.", en: "The risk that, having made your hand, you lose even more: for example, making a lower flush against a higher one. That's why hands that tend to make the second-best hand are worth less than they seem." },
     see: ["implied-odds", "dominated-hand"],
   },
   {
@@ -594,7 +594,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Royal flush",
     ru: "роял-флеш",
     cat: "hands",
-    def: { ru: "Стрит-флеш от десятки до туза — самая сильная рука. Собрать его из семи карт в холдеме удаётся примерно раз на 31 000 раздач.", en: "A straight flush from ten to ace, the strongest hand. In hold'em you make it from seven cards about once in 31,000 hands." },
+    def: { ru: "Стрит-флеш от десятки до туза — самая сильная рука. Собрать его из семи карт в холдеме удаётся примерно раз на 31 000 раздач.", en: "An ace-high straight flush, the strongest hand. In hold'em you make it from seven cards about once in 31,000 hands." },
     see: ["straight-flush", "broadway"],
   },
   {
@@ -638,7 +638,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "hands",
     def: { ru: "Карта на тёрне или ривере, которая резко меняет расклад: третья карта масти, карта к стриту, туз или король. С ней удобно блефовать, а с готовой рукой стоит быть осторожнее.", en: "A turn or river card that sharply changes the picture: a third card of a suit, a card that completes a straight, an ace or a king. It's a good moment to bluff, and with a made hand you should be more careful." },
     see: ["overcard", "board-texture"],
-    example: { cards: ["Ks", "Kd", "Jh", "8h", "3c", "Ah"], caption: { ru: "{Ks}{Kd} на флопе {Jh}{8h}{3c}, тёрн {Ah} — и туз, и третья черва", en: "{Ks}{Kd} on a flop of {Jh}{8h}{3c}, turn {Ah} — both an ace and a third heart" } },
+    example: { cards: ["Ks", "Kd", "Jh", "8h", "3c", "Ah"], caption: { ru: "{Ks}{Kd} на флопе {Jh}{8h}{3c}, тёрн {Ah} — и туз, и третья черва", en: "{Ks}{Kd} on a flop of {Jh}{8h}{3c}, turn {Ah}: both an ace and a third heart" } },
   },
   {
     slug: "scoop",
@@ -670,7 +670,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Set mining",
     ru: "сет-майнинг",
     cat: "hands",
-    def: { ru: "Колл с маленькой карманной парой ради одного: поймать сет на флопе. Это случается примерно в 12% случаев (раз в 8–9 флопов), поэтому колл оправдан, только когда стеки глубокие и в случае попадания можно выиграть много.", en: "Calling with a small pocket pair for one reason: to hit a set on the flop. That happens about 12% of the time (once in 8-9 flops), so the call is justified only when the stacks are deep and you can win a lot when you hit." },
+    def: { ru: "Колл с маленькой карманной парой ради одного: поймать сет на флопе. Это случается примерно в 12% случаев (раз в 8–9 флопов), поэтому колл оправдан, только когда стеки глубокие и в случае попадания можно выиграть много.", en: "Calling with a small pocket pair for one reason: to hit a set on the flop. That happens about 12% of the time (once in 8–9 flops), so the call is justified only when the stacks are deep and you can win a lot when you hit." },
     see: ["implied-odds", "set"],
     example: { cards: ["4s", "4h", "Ac", "4d", "Th"], caption: { ru: "Ловим сет: {4s}{4h} → флоп {Ac}{4d}{Th}", en: "Hitting a set: {4s}{4h} → flop {Ac}{4d}{Th}" } },
   },
@@ -704,7 +704,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Short stack",
     ru: "шорт-стек",
     cat: "tournaments",
-    def: { ru: "Игрок с маленьким стеком — обычно меньше 15–20 больших блайндов. Чаще всего играет «олл-ин или фолд».", en: "A player with a small stack, usually under 15-20 big blinds. Most often plays \"all-in or fold\"." },
+    def: { ru: "Игрок с маленьким стеком — обычно меньше 15–20 больших блайндов. Чаще всего играет «олл-ин или фолд».", en: "A player with a small stack, usually under 15–20 big blinds. Most often plays \"all-in or fold\"." },
     see: ["push-fold", "m-ratio"],
   },
   {
@@ -786,7 +786,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Snap call",
     ru: "снэп-колл",
     cat: "actions",
-    def: { ru: "Мгновенный колл, без раздумий. Обычно так уравнивают с очень сильной рукой — поэтому соперник после снэп-колла часто понимает, что проиграл.", en: "An instant call, with no thought. It's usually made with a very strong hand, so after a snap call the opponent often realizes they're beaten." },
+    def: { ru: "Мгновенный колл, без раздумий. Обычно так уравнивают с очень сильной рукой — поэтому соперник после снэп-колла часто понимает, что проиграл.", en: "An instant call, made without a moment's thought. It's usually made with a very strong hand, so after a snap call the opponent often realizes they're beaten." },
     see: ["call", "tank"],
   },
   {
@@ -850,7 +850,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Stand pat",
     ru: "стоять пат",
     cat: "actions",
-    def: { ru: "В играх с обменом — не менять ни одной карты, потому что рука уже готова (или вы блефуете).", en: "In draw games, to change none of your cards because your hand is already made (or you're bluffing)." },
+    def: { ru: "В играх с обменом — не менять ни одной карты, потому что рука уже готова (или вы блефуете).", en: "In draw games, to draw no cards because your hand is already made (or you're bluffing)." },
     also: ["Pat"],
     see: ["draw", "snow"],
   },
@@ -957,7 +957,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Tank",
     ru: "танк, долгое раздумье",
     cat: "slang",
-    def: { ru: "Долго думать над решением — «ушёл в танк». Чтобы игра не затягивалась, в турнирах вводят шот-клок — лимит времени на ход, а тайм-банк даёт запас на трудные решения.", en: "To think a long time over a decision: \"he went into the tank\". To keep the game from dragging, tournaments introduce a shot clock, a time limit per decision, while a time bank gives extra time for hard decisions." },
+    def: { ru: "Долго думать над решением — «ушёл в танк». Чтобы игра не затягивалась, в турнирах вводят шот-клок — лимит времени на ход, а тайм-банк даёт запас на трудные решения.", en: "To think a long time over a decision: \"he went into the tank\". To keep the game from dragging, many tournaments use a shot clock, a time limit per decision, while a time bank gives extra time for hard decisions." },
     see: ["snap-call", "hand-for-hand"],
   },
   {
@@ -1121,7 +1121,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Whale",
     ru: "кит",
     cat: "slang",
-    def: { ru: "Слабый игрок с большими деньгами: играет широко, азартно и проигрывает крупно. Ради него за стол охотно садятся регуляры.", en: "A weak player with a lot of money: plays wide, gambles and loses big. Regulars are happy to sit at the table for them." },
+    def: { ru: "Слабый игрок с большими деньгами: играет широко, азартно и проигрывает крупно. Ради него за стол охотно садятся регуляры.", en: "A weak player with a lot of money: plays wide, gambles and loses big. Regulars will gladly join a table just to play with them." },
     see: ["fish", "live-one"],
   },
   {
@@ -1129,7 +1129,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Wheel",
     ru: "колесо, велосипед",
     cat: "hands",
-    def: { ru: "Самый младший стрит — от туза до пятёрки, где туз играет как единица. В играх хай-лоу и лоуболле A-5 это лучшая младшая рука.", en: "The lowest straight, from ace to five, where the ace plays as a one. In hi-lo games and A-5 lowball it's the best low hand." },
+    def: { ru: "Самый младший стрит — от туза до пятёрки, где туз играет как единица. В играх хай-лоу и лоуболле A-5 это лучшая младшая рука.", en: "The lowest straight, A-2-3-4-5, where the ace plays as a one. In hi-lo games and A-5 lowball it's the best low hand." },
     see: ["broadway", "lowball"],
     example: { cards: ["5c", "4h", "3s", "2d", "Ac"], caption: { ru: "{5c}{4h}{3s}{2d}{Ac}", en: "{5c}{4h}{3s}{2d}{Ac}" } },
   },
@@ -1148,7 +1148,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "WSOP",
     ru: "Мировая серия покера",
     cat: "tournaments",
-    def: { ru: "World Series of Poker — главная серия турниров в мире, каждое лето в Лас-Вегасе. Победители получают золотые браслеты, а главный турнир — Main Event с бай-ином $10 000.", en: "World Series of Poker, the biggest series of tournaments in the world, held every summer in Las Vegas. Winners receive gold bracelets, and the main event is the Main Event with a $10,000 buy-in." },
+    def: { ru: "World Series of Poker — главная серия турниров в мире, каждое лето в Лас-Вегасе. Победители получают золотые браслеты, а главный турнир — Main Event с бай-ином $10 000.", en: "World Series of Poker, the biggest series of tournaments in the world, held every summer in Las Vegas. Winners receive gold bracelets, and the flagship event is the $10,000 Main Event." },
     see: ["final-table", "high-roller"],
   },
   {
@@ -1156,7 +1156,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "2-7 Triple Draw",
     ru: "тройной обмен 2-7",
     cat: "games",
-    def: { ru: "Лоуболл с тремя обменами: у каждого пять закрытых карт, и между кругами торговли их можно трижды поменять. Туз здесь старший, а стриты и флеши мешают, поэтому лучшая рука — 7-5-4-3-2 разных мастей.", en: "A lowball game with three draws: each player has five hole cards and can change them three times between betting rounds. The ace is high here, and straights and flushes count against you, so the best hand is 7-5-4-3-2 of mixed suits." },
+    def: { ru: "Лоуболл с тремя обменами: у каждого пять закрытых карт, и между кругами торговли их можно трижды поменять. Туз здесь старший, а стриты и флеши мешают, поэтому лучшая рука — 7-5-4-3-2 разных мастей.", en: "A lowball game with three draws: each player has five hole cards and can draw three times between betting rounds. The ace is high here, and straights and flushes count against you, so the best hand is 7-5-4-3-2 of mixed suits." },
     see: ["lowball"],
     rules: ["2-7-triple-draw"],
   },

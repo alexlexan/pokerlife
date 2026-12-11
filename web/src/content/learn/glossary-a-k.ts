@@ -65,7 +65,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "table",
     def: {
       ru: "Небольшая обязательная ставка от каждого игрока до раздачи. В турнирах чаще платит один большой блайнд за весь стол — это анте большого блайнда.",
-      en: "A small forced bet every player puts in before the deal. In tournaments one player usually pays it for the whole table: the big blind ante.",
+      en: "A small forced bet every player puts in before the deal. In tournaments the big blind usually posts it for the whole table: the big blind ante.",
     },
     see: ["blinds"],
     rules: ["learn"],
@@ -107,7 +107,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "slang",
     def: {
       ru: "Проигрыш с сильной рукой, когда соперник «доехал» на последних картах, имея мало шансов. Например, тузы против семёрок, а на ривере пришла третья семёрка.",
-      en: "Losing with a strong hand when the opponent hits on the last cards against long odds. For example, aces against sevens, and the third seven comes on the river.",
+      en: "Losing with a strong hand when the opponent hits on the last cards against long odds. For example, aces lose to sevens when a third seven comes on the river.",
     },
     see: ["cooler", "tilt"],
   },
@@ -129,7 +129,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "slang",
     def: {
       ru: "Деньги, отложенные только на покер. Чтобы серия проигрышей не выбила из игры, бай-ин должен быть малой частью банкролла: для кэша часто советуют запас в 20–30 бай-инов, для турниров — сотню и больше.",
-      en: "Money set aside for poker only. So that a losing streak doesn't knock you out, a buy-in should be a small part of it: 20–30 buy-ins is common advice for cash games, a hundred or more for tournaments.",
+      en: "Money set aside for poker only. To survive losing streaks, keep each buy-in a small fraction of it: 20–30 buy-ins is common advice for cash games, a hundred or more for tournaments.",
     },
     see: ["buy-in", "tilt"],
   },
@@ -140,7 +140,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "actions",
     def: {
       ru: "Продолжать ставить на следующих улицах. Контбет на флопе — первый баррель, ставка на тёрне вслед за ним — второй (double barrel), на ривере — третий (triple barrel).",
-      en: "Keep betting on the next streets. A c-bet on the flop is the first barrel, a turn bet after it is the second (double barrel), a river bet the third (triple barrel).",
+      en: "To keep betting on the next streets. A c-bet on the flop is the first barrel, a turn bet after it is the second (double barrel), a river bet the third (triple barrel).",
     },
     see: ["c-bet", "float"],
   },
@@ -207,7 +207,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "hands",
     def: {
       ru: "Карта у вас на руке, которая уменьшает число сильных комбинаций у соперника. Если у вас туз червей, а на столе три червы, у соперника не может быть натс-флеша — хороший повод для блефа.",
-      en: "A card in your hand that reduces the number of strong combinations your opponent can have. If you hold the ace of hearts and three hearts are on board, the opponent can't have the nut flush, which makes a good spot to bluff.",
+      en: "A card in your hand that reduces the number of strong combinations your opponent can have. If you hold the ace of hearts and three hearts are on board, the opponent can't have the nut flush, which makes it a good spot to bluff.",
     },
     see: ["nuts", "4-bet"],
   },
@@ -218,7 +218,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "actions",
     def: {
       ru: "Небольшая ставка без позиции, чтобы соперник не поставил больше и следующую карту или вскрытие удалось увидеть дешевле. Внимательный соперник может ответить рейзом.",
-      en: "A small bet out of position so the opponent doesn't bet bigger and you see the next card or showdown cheaper. An observant opponent may answer with a raise.",
+      en: "A small bet out of position to stop the opponent from betting bigger and to see the next card or showdown more cheaply. An observant opponent may answer with a raise.",
     },
     see: ["value-bet", "position"],
   },
@@ -262,7 +262,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "hands",
     def: {
       ru: "Насколько общие карты «связаны» между собой: есть ли пары, карты одной масти, карты подряд. От текстуры зависит, кому борд помог и каким размером ставить.",
-      en: "How connected the community cards are: are there pairs, cards of one suit, consecutive ranks. Texture decides whom the board helps and what bet size to use.",
+      en: "How coordinated the community cards are: whether they include pairs, suited cards or connected ranks. Texture determines who the board helps and what bet size to use.",
     },
     also: ["Texture"],
     see: ["dry-board", "wet-board"],
@@ -337,7 +337,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "tournaments",
     def: {
       ru: "Момент в турнире, когда до призовых остаётся одно место. Вылетевший на бабле уходит без денег — самый обидный результат.",
-      en: "The point in a tournament when one place remains before the money. The player who busts on the bubble leaves with nothing, the most painful finish.",
+      en: "The point in a tournament when one more elimination puts everyone left in the money. The player who busts on the bubble leaves with nothing, the most painful finish.",
     },
     see: ["itm", "icm"],
   },
@@ -360,7 +360,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "tournaments",
     def: {
       ru: "Проиграть все фишки и выбыть из игры. В турнире это конец пути, если нет ри-энтри; в кэш-игре можно докупиться и играть дальше.",
-      en: "Lose all your chips and leave the game. In a tournament that is the end unless there is a re-entry; in a cash game you can buy more chips and keep playing.",
+      en: "To lose all your chips and leave the game. In a tournament that is the end unless there is a re-entry; in a cash game you can buy more chips and keep playing.",
     },
     see: ["re-entry", "bubble"],
   },
@@ -382,7 +382,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "tournaments",
     def: {
       ru: "Стоимость участия в турнире или сумма, с которой садятся за кэш-стол. «Турнир с бай-ином $10 000» — взнос десять тысяч.",
-      en: 'The cost of entering a tournament, or the amount you sit down with at a cash table. "A $10,000 buy-in tournament" means a ten-thousand entry fee.',
+      en: 'The cost of entering a tournament, or the amount you sit down with at a cash table. "A $10,000 buy-in tournament" costs $10,000 to enter.',
     },
     see: ["rebuy", "re-entry"],
   },
@@ -393,7 +393,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "actions",
     def: {
       ru: "Уравнять ставку соперника, ничего не добавляя сверху.",
-      en: "Match the opponent's bet without adding anything on top.",
+      en: "To match the opponent's bet without adding anything on top.",
     },
     see: ["calling-station", "pot-odds"],
   },
@@ -427,7 +427,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "table",
     def: {
       ru: "Встать из-за кэш-стола и обменять фишки на деньги или вывести деньги со счёта в покер-руме.",
-      en: "Leave a cash table and exchange your chips for money, or withdraw money from a poker site account.",
+      en: "To leave a cash table and exchange your chips for money, or withdraw money from a poker site account.",
     },
     see: ["cash-game", "bankroll"],
   },
@@ -450,7 +450,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "actions",
     def: {
       ru: "Пропустить ход без ставки. Можно, только если в этом круге ещё никто не ставил.",
-      en: "Pass the action without betting. Allowed only if nobody has bet in this round yet.",
+      en: "To pass the action without betting. Allowed only if nobody has bet in this round yet.",
     },
     see: ["check-raise"],
   },
@@ -461,7 +461,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "actions",
     def: {
       ru: "Сначала сделать чек, а когда соперник поставит — повысить. Показывает силу или служит блефом.",
-      en: "Check first, and when the opponent bets, raise. It shows strength or serves as a bluff.",
+      en: "To check first and then raise when the opponent bets. It shows strength or serves as a bluff.",
     },
     see: ["slowplay", "limp-raise"],
   },
@@ -506,7 +506,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "actions",
     def: {
       ru: "Уравнять повышение, не вложив до этого в банк ни одной фишки на этой улице. Например, кто-то открылся рейзом, а вы с баттона просто коллируете.",
-      en: "Call a raise without having put a single chip into the pot on this street before. For example, someone opens with a raise and you simply call on the button.",
+      en: "To call a raise without having put a single chip into the pot on this street before. For example, someone opens with a raise and you simply call on the button.",
     },
     see: ["call", "open-raise"],
   },
@@ -626,7 +626,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "tournaments",
     def: {
       ru: "Глубокое прохождение в турнире — до последних столов или финала.",
-      en: "Going far in a tournament, to the last tables or the final.",
+      en: "A long run in a tournament, reaching the last few tables or the final table.",
     },
     see: ["final-table", "itm"],
   },
@@ -648,7 +648,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "hands",
     def: {
       ru: "Рука, у которой с более сильной рукой соперника общая карта, а вторая — младше. Выиграть она может почти только если придёт её младшая карта: у A-J против A-K лишь около четверти эквити.",
-      en: "A hand that shares a card with the opponent's stronger hand while its other card is lower. It wins almost only when its lower card pairs: A-J against A-K has only about a quarter of the equity.",
+      en: "A hand that shares a card with the opponent's stronger hand while its other card is lower. It usually wins only by pairing its lower card: A-J against A-K has only about a quarter of the equity.",
     },
     see: ["kicker", "equity"],
     example: {
@@ -718,7 +718,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "tournaments",
     def: {
       ru: "Выиграть олл-ин против соперника, у которого фишек не меньше, и удвоить стек. Для шорт-стека дабл-ап — главный способ вернуться в игру.",
-      en: "Win an all-in against an opponent who has at least as many chips and double your stack. For a short stack, doubling up is the main way back into the game.",
+      en: "To win an all-in against an opponent who covers you and double your stack. For a short stack, doubling up is the main way back into the game.",
     },
     see: ["all-in", "short-stack"],
   },
@@ -762,7 +762,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "games",
     def: {
       ru: "Игры без общих карт: у каждого своя закрытая рука, и между кругами торговли можно сбросить ненужные карты и получить взамен новые. Самая известная — Five-card Draw, а также 2-7 Triple Draw и бадуги.",
-      en: "Games with no community cards: everyone has their own hidden hand, and between betting rounds you can throw away unwanted cards and get new ones. The best known is Five-card Draw, plus 2-7 Triple Draw and Badugi.",
+      en: "Games with no community cards: everyone has their own hidden hand, and between betting rounds you can discard unwanted cards and draw new ones. The best known is Five Card Draw, plus 2-7 Triple Draw and Badugi.",
     },
     see: ["five-card-draw", "stand-pat", "badugi"],
     rules: ["2-7-triple-draw", "badugi"],
@@ -774,7 +774,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "hands",
     def: {
       ru: "Общие карты, которые почти не дают дро: разные масти, без пар и соседних достоинств, например K-7-2 трёх мастей. На таком борде у кого сильная рука, тот её и держит.",
-      en: "Community cards that offer almost no draws: different suits, no pairs and no adjacent ranks, for example K-7-2 in three suits. On such a board, whoever has the strong hand keeps it.",
+      en: "Community cards that offer almost no draws: different suits, no pairs and no adjacent ranks, for example K-7-2 in three suits. On such a board, whoever is ahead on the flop usually stays ahead.",
     },
     see: ["wet-board", "board-texture"],
   },
@@ -852,7 +852,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "tournaments",
     def: {
       ru: "Последний игровой день турнира, когда разыгрывают финальный стол и главный приз. В больших сериях на него часто переносят и трансляцию.",
-      en: "The last playing day of a tournament, when the final table and the top prize are decided. At big series the stream often moves to that day too.",
+      en: "The last playing day of a tournament, when the final table and the top prize are decided. At big series, the live stream often covers that day.",
     },
     see: ["final-table", "flight"],
   },
@@ -880,12 +880,12 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
   },
   {
     slug: "five-card-draw",
-    en: "Five-card Draw",
+    en: "Five Card Draw",
     ru: "пятикарточное дро",
     cat: "games",
     def: {
       ru: "Самая известная игра с обменом: у каждого пять закрытых карт, после круга торговли их можно один раз поменять, затем ещё круг торговли и вскрытие. Комбинации обычные, как в холдеме.",
-      en: "The best-known draw game: everyone gets five hidden cards, after a betting round they can exchange them once, then another betting round and the showdown. Hand rankings are the usual ones, as in hold'em.",
+      en: "The best-known draw game: everyone gets five hidden cards, after a betting round, players can discard and draw once, followed by another betting round and the showdown. Hand rankings are the usual ones, as in hold'em.",
     },
     see: ["draw-poker", "stand-pat"],
   },
@@ -919,7 +919,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "actions",
     def: {
       ru: "Уравнять ставку (чаще контбет) в позиции со слабой рукой, чтобы отобрать банк ставкой на следующей улице, если соперник покажет слабость и сделает чек.",
-      en: "Call a bet (usually a c-bet) in position with a weak hand, planning to take the pot with a bet on the next street if the opponent shows weakness and checks.",
+      en: "To call a bet (usually a c-bet) in position with a weak hand, planning to take the pot with a bet on the next street if the opponent shows weakness and checks.",
     },
     see: ["c-bet", "position"],
   },
@@ -970,7 +970,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "actions",
     def: {
       ru: "Сбросить карты и выйти из раздачи. Фишки, которые вы уже поставили, остаются в банке.",
-      en: "Throw away your cards and leave the hand. Chips you have already bet stay in the pot.",
+      en: "To throw away your cards and leave the hand. Chips you have already bet stay in the pot.",
     },
     see: ["muck", "fold-equity"],
   },
@@ -1243,20 +1243,20 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
             },
             {
               t: "p",
-              text: "Your opponent bets 600 into a 1,200 pot. For a call to pay, you need to win at least 25% of the time (600 out of 2,400), while your chance on the turn is about 8.5%. Stacks are deep here, about 15 pots, but even that doesn't save the call: it only pays if, on the rare occasions the ten arrives, you win roughly 4,700 more from your opponent, almost four extra pots. Players rarely pay that much with one pair, so without extra outs you should fold. A quick estimate is the rule of 2 and 4: outs × 2 ≈ your chance on the next card, outs × 4 ≈ your chance by the river.",
+              text: "Your opponent bets 600 into a 1,200 pot. For a call to break even, you need to win at least 25% of the time (600 out of 2,400), while your chance on the turn is about 8.5%. Stacks are deep here, about 15 pots, but even that doesn't save the call: it only pays if, on the rare occasions the ten arrives, you win roughly 4,700 more from your opponent, almost four extra pots. Players rarely pay that much with one pair, so without extra outs you should fold. A quick estimate is the rule of 2 and 4: outs × 2 ≈ your chance on the next card, outs × 4 ≈ your chance by the river.",
             },
           ],
         },
         {
           id: "stream",
-          title: "How commentators say it",
+          title: "How commentators use it",
           blocks: [
             {
               t: "quotes",
               items: [
-                '"He only has a gutshot to a ten, but he fires a second [barrel](/learn/glossary/barrel). A textbook semi-bluff."',
+                '"He only has a gutshot, needing a ten, but he fires a second [barrel](/learn/glossary/barrel). A textbook semi-bluff."',
                 '"Ten on the river! The gutshot gets there, and the opponent\'s [top pair](/learn/glossary/top-pair) is worth nothing now."',
-                '"Paying a pot-sized bet with a gutshot is expensive: calling a pot-sized bet needs 33% equity, and a gutshot has 8.5% on the turn and 16.5% by the river."',
+                '"Calling a pot-sized bet with a gutshot is expensive: you need 33% equity, and a gutshot has 8.5% on the turn and 16.5% by the river."',
               ],
             },
           ],
@@ -1331,7 +1331,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
           },
           {
             q: "Is a belly buster the same thing?",
-            a: 'Yes. Belly buster, inside straight draw and "a straight draw with a hole" all mean a gutshot.',
+            a: 'Yes. Belly buster and inside straight draw both mean a gutshot.',
           },
         ],
       },
@@ -1363,7 +1363,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "tournaments",
     def: {
       ru: "Режим игры на бабле: все столы раздают по одной руке и ждут, пока закончат остальные. Так никто не может тянуть время, чтобы дотянуть до призовых.",
-      en: "The way play runs on the bubble: every table deals one hand and waits until the others finish. That way nobody can stall to sneak into the money.",
+      en: "A way of playing on the bubble: every table plays one hand at a time and waits for the others to finish. That way nobody can stall to sneak into the money.",
     },
     see: ["bubble", "itm"],
   },
@@ -1374,7 +1374,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "table",
     def: {
       ru: "Игра один на один. Финал турнира почти всегда — хедз-ап двух последних игроков.",
-      en: "Playing one on one. A tournament's final is almost always heads-up between the last two players.",
+      en: "Playing one on one. A tournament almost always ends heads-up between the last two players.",
     },
     see: ["final-table"],
   },
@@ -1407,7 +1407,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "hands",
     def: {
       ru: "Самая слабая рука: ни пары, ни другой комбинации. Победителя определяют по старшей карте, при равенстве — по следующей, и так до пятой.",
-      en: "The weakest hand: no pair and no other combination. The winner is decided by the highest card, then the next one, and so on down to the fifth.",
+      en: "The weakest hand: no pair or any other made hand. The winner is decided by the highest card, then the next one, and so on down to the fifth.",
     },
     see: ["kicker"],
   },
@@ -1498,7 +1498,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "tournaments",
     def: {
       ru: "Independent Chip Model — модель, которая переводит турнирные фишки в реальные деньги с учётом призовой сетки. Из-за ICM у бабла и за финальным столом вылет стоит дороже, чем выигрыш тех же фишек, — поэтому играют осторожнее.",
-      en: "Independent Chip Model: a model that converts tournament chips into real money based on the payout structure. Because of ICM, near the bubble and at the final table busting costs more than winning the same chips gains, so players get more careful.",
+      en: "Independent Chip Model: a model that converts tournament chips into real money based on the payout structure. Because of ICM, near the bubble and at the final table losing your chips costs more than winning the same number of chips gains you, so players get more careful.",
     },
     see: ["bubble", "chop"],
   },
@@ -1509,7 +1509,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "slang",
     def: {
       ru: "Каким вас видят соперники. Кто долго сбрасывает, получает тайтовый имидж — его ставкам больше верят; кто играет много рук, слывёт лузовым, и ему чаще платят.",
-      en: "How opponents see you. A player who has folded for a long time gets a tight image and their bets are believed more; one who plays lots of hands is seen as loose and gets paid off more often.",
+      en: "How opponents see you. A player who has been folding for a long time gets a tight image and their bets are believed more; one who plays lots of hands is seen as loose and gets paid off more often.",
     },
     see: ["tight", "loose"],
   },
@@ -1553,7 +1553,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "tournaments",
     def: {
       ru: "In the money — игрок прошёл в призовую зону турнира. «Вышел в ITM» значит, что уже гарантирован хоть какой-то приз.",
-      en: 'In the money: the player has reached the paid places of a tournament. "Made ITM" means some prize is already guaranteed.',
+      en: 'In the money: the player has reached the paid places of a tournament. "Finishing ITM" (or "making the money") means some prize is already guaranteed.',
     },
     see: ["bubble", "payouts"],
   },
@@ -1564,7 +1564,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     cat: "hands",
     def: {
       ru: "Карта, которая не входит в комбинацию, но решает спор при равных комбинациях — если она играет: в руку идут пять лучших карт, и борд может перебить ваш кикер, тогда банк делят. Кикеров бывает несколько: при одной паре или старшей карте их сравнивают по очереди.",
-      en: "A card that is not part of the combination but settles a tie between equal combinations, if it plays: only the best five cards count, and the board can outrank your kicker, in which case the pot is split. There can be several kickers: with one pair or high card they are compared one by one.",
+      en: "A card that is not part of your made hand but breaks ties between otherwise equal hands, if it plays: only the best five cards count, and the board can outrank your kicker, in which case the pot is split. There can be several kickers: with one pair or high card they are compared one by one.",
     },
     see: ["trips", "high-card", "split-pot"],
     example: {
