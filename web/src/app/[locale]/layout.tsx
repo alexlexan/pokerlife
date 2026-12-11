@@ -10,6 +10,7 @@ import { Providers } from "@/components/providers";
 import { Header } from "@/components/header";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SiteFooter } from "@/components/site-footer";
+import { FEED_VIEW_SCRIPT } from "@/lib/feed-view";
 
 /**
  * Runs in <head> before the first paint: applies the theme next-themes stored ("theme" in localStorage, default
@@ -102,6 +103,7 @@ export default async function LocaleLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: FEED_VIEW_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
         <JsonLd

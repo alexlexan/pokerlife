@@ -41,5 +41,5 @@ export function createLocalStore<T>(key: string, fallback: T) {
 
   const useValue = () => useSyncExternalStore(subscribe, read, () => fallback);
 
-  return { read, write, useValue };
+  return { read, write, subscribe, useValue };
 }

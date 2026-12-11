@@ -9,6 +9,7 @@ import { useSubscriptions } from "@/hooks/use-subscription";
 import { Chip } from "@/components/ui/chip";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Tile } from "@/components/ui/tile";
+import { cn } from "@/lib/utils";
 import { ViewToggle } from "@/components/ui/view-toggle";
 import { PostCard } from "./post-card";
 import { PostsCarousel } from "./posts-carousel";
@@ -101,13 +102,32 @@ export function PostsFeed() {
       </div>
 
       {isLoading ? (
-        <FeedSkeleton />
+        view === "grid" ? (
+          <FeedSkeleton />
+        ) : view === "carousel" ? (
+          <CarouselSkeleton />
+        ) : (
+          // before hydration: both, and <html data-feed-view> (set in <head> from the stored view) shows the chosen one
+          <>
+            <FeedSkeleton className="hidden [html[data-feed-view=grid]_&]:grid" />
+            <CarouselSkeleton className="[html[data-feed-view=grid]_&]:hidden" />
+          </>
+        )
       ) : isError && posts.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">{t("error")}</p>
       ) : posts.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        view === "carousel" ? (
+        view === null ? (
+          // before hydration the stored view is unknown: the carousel (default), which CSS swaps for a grid
+          // skeleton when <html data-feed-view="grid"> — the real grid renders right after hydration
+          <>
+            <div className="[html[data-feed-view=grid]_&]:hidden">
+              <PostsCarousel posts={posts} onExpand={open} onNearEnd={loadMore} />
+            </div>
+            <FeedSkeleton className="mt-0 hidden [html[data-feed-view=grid]_&]:grid" />
+          </>
+        ) : view === "carousel" ? (
           <PostsCarousel
             posts={posts}
             onExpand={open}
@@ -131,9 +151,9 @@ export function PostsFeed() {
   );
 }
 
-function FeedSkeleton({ count = 6 }: { count?: number }) {
+function FeedSkeleton({ count = 6, className }: { count?: number; className?: string }) {
   return (
-    <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className={cn("mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3", className)}>
       {Array.from({ length: count }).map((_, i) => (
         <Tile key={i}>
           <div className="aspect-[16/10] animate-pulse bg-surface-2" />
@@ -144,6 +164,30 @@ function FeedSkeleton({ count = 6 }: { count?: number }) {
           </div>
         </Tile>
       ))}
+    </div>
+  );
+}
+
+/** The carousel's shape (PostsCarousel): a centred tall card with dimmed neighbours, then the arrows/dots row. */
+function CarouselSkeleton({ className }: { className?: string }) {
+  return (
+    <div className={className} aria-hidden>
+      <div className="-mx-4 flex justify-center overflow-hidden md:mx-0">
+        {[false, true, false].map((active, i) => (
+          <div key={i} className="h-[520px] min-w-0 flex-[0_0_85%] px-1.5 md:h-[640px] md:flex-[0_0_540px] md:px-2.5">
+            <div className={cn("flex h-full flex-col gap-4 rounded-tile border border-ink/9 bg-surface p-5", !active && "scale-95 opacity-45")}>
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 animate-pulse rounded-full bg-surface-2" />
+                <div className="h-3 w-32 animate-pulse rounded bg-surface-2" />
+              </div>
+              <div className="h-6 w-4/5 animate-pulse rounded bg-surface-2" />
+              <div className="flex-1 animate-pulse rounded-xl bg-surface-2" />
+              <div className="h-3 w-full animate-pulse rounded bg-surface-2" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-5 h-2 md:h-[42px]" />
     </div>
   );
 }
