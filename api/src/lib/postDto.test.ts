@@ -104,5 +104,15 @@ describe("toPostDetail", () => {
     const d = toPostDetail({ ...row, players: [{ player: author }] }, true);
     expect(d).toMatchObject({ text: row.text, textEn: row.textEn, likeCount: 3, commentsCount: 2, likedByMe: true, players: [author] });
     expect(d).not.toHaveProperty("commentCount");
+    expect(d.xUrl).toBeNull();
+  });
+
+  it("links X posts (channel \"x\") to the original and never sends the TG ids", () => {
+    const d = toPostDetail({ ...row, tgChannelId: "x", tgMessageId: "1866123456789012345" }, false);
+    expect(d.xUrl).toBe("https://x.com/i/status/1866123456789012345");
+    expect(d).not.toHaveProperty("tgChannelId");
+    expect(d).not.toHaveProperty("tgMessageId");
+    expect(toPostDetail({ ...row, tgChannelId: "-100123", tgMessageId: "55" }, false).xUrl).toBeNull();
+    expect(toPostDetail({ ...row, tgChannelId: "x", tgMessageId: "abc" }, false).xUrl).toBeNull();
   });
 });

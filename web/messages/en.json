@@ -251,6 +251,7 @@
     "next": "Next",
     "slide": "Slide {n} of {total}",
     "justNow": "just now",
+    "openOnX": "Open on X",
     "photoCredit": "Photo: {source}",
     "illustrationCredit": "Illustration: {source}",
     "playersTitle": "Players write",

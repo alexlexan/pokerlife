@@ -44,6 +44,8 @@ model: sonnet
 
 Один раз: `NR players index`, `NR media-sources list` (у медиа есть `mode`), `NR festivals list` (для заголовков, tg-titles.md), `NR recent --hours 72`.
 
+**Посты из X (Twitter).** Карточка с `tg.channelId` = `x` — пост из X-аккаунта игрока или медиа (парсер, `parser/src/x/`), обычно на английском (текст в sections.en). Решаешь её так же, как TG-пост; ссылка на оригинал — `source` карточки (`https://x.com/<хендл>/status/<id>`): в REWRITE-карточку ставь её вместо t.me-ссылки. Короткая реплика без смысла вне X (ответ без контекста, «gl», «lol», одна ссылка) — пустышка по spam-rules.md.
+
 Для каждой карточки из пачки:
 1. `claim`, `NR cards get <id>` (текст — в sections.ru или sections.en; `tg.playerSlug`/`tg.mediaSourceSlug` — чей канал).
 2. Решение:

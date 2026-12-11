@@ -7,6 +7,7 @@ import { syncStory } from "./stories/sync";
 import { getConfig, setConfig, getTgChannels, getMediaChannels } from "./lib/api";
 import { channelKey, migrateLegacyState } from "./lib/tgState";
 import { processChannelMessages } from "./telegram/process";
+import { runXPoll, xSettings } from "./x/run";
 
 /** Media download failures per `<channel>:<message id>` across polls (see telegram/process.ts). */
 const mediaFailures = new Map<string, number>();
@@ -119,6 +120,26 @@ async function main() {
       console.error("[tg] Poll failed:", err);
     }
   }, TG_POLL_INTERVAL);
+
+  // X reader: off without X_BEARER_TOKEN; its own interval, never overlapping itself (src/x/run.ts)
+  const x = xSettings();
+  if (x.token) {
+    let xBusy = false;
+    const pollXSafe = async () => {
+      if (xBusy) return;
+      xBusy = true;
+      try {
+        await runXPoll();
+      } catch (err) {
+        console.error("[x] Poll failed:", err);
+      } finally {
+        xBusy = false;
+      }
+    };
+    void pollXSafe();
+    setInterval(pollXSafe, x.intervalMs);
+    console.log(`✅ X poll every ${x.intervalMs / 60000}m, budget ${x.monthlyUnits} post reads/month`);
+  }
 
   console.log(`✅ Running — TG poll every ${TG_POLL_INTERVAL / 60000}m`);
 

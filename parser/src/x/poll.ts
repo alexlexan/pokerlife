@@ -1,0 +1,209 @@
+// parser/src/x/poll.ts — one poll of the X reader: read the accounts' new posts within the budget, card them.
+//
+// Cost rules (why it is built this way):
+// - every post is read once: each poll reads the time window since the previous poll's end (x:window-end), never more;
+//   a parser that was down catches up at most MAX_CATCH_UP_MS back — older posts are stale for the feed anyway;
+// - the spend is counted before anything else happens with the response and checked before every request; a request
+//   never asks for more posts than the budget has left (max_results), and below X's minimum page (10) the poll stops;
+// - account ids are looked up once and kept (x:user-ids): the search's "author" expansion would bill every author again;
+// - the post id carded last (x:last-id) makes a repeated window (after a crash) create no duplicate cards.
+import { buildQueries } from "./query";
+import { allowance, dayKey, monthKey, USER_UNITS, type Usage } from "./budget";
+import { XApiError, type XApi } from "./client";
+import { idGreater, skipReason, tweetMedia, tweetText, type XMedia, type XTweet } from "./tweet";
+
+export interface XAccount {
+  handle: string;
+  playerSlug?: string;
+  mediaSourceSlug?: string;
+}
+
+export interface XStore {
+  get(key: string): Promise<string | null>;
+  set(key: string, value: string): Promise<void>;
+}
+
+export interface XCard {
+  postId: string;
+  handle: string;
+  playerSlug?: string;
+  mediaSourceSlug?: string;
+  text: string;
+  mediaUrls: string[];
+  date: Date;
+  url: string;
+  reviewReason?: string;
+}
+
+export interface PollDeps {
+  api: XApi;
+  store: XStore;
+  accounts: XAccount[];
+  /** Monthly budget in post-read units (budget.ts) */
+  monthlyUnits: number;
+  /** Count returned media objects as billed resources too (conservative until the console shows they are free). */
+  billMedia: boolean;
+  /** Stores one media file in our S3 and returns its URL (throws on failure). */
+  storeMedia(url: string, handle: string, name: string): Promise<string>;
+  createCard(card: XCard): Promise<void>;
+  now?: () => Date;
+  log?: (msg: string) => void;
+}
+
+export const KEYS = {
+  windowEnd: "x:window-end",
+  lastId: "x:last-id",
+  userIds: "x:user-ids",
+  month: (d: Date) => `x:usage:${monthKey(d)}`,
+  day: (d: Date) => `x:usage:${dayKey(d)}`,
+} as const;
+
+export const MIN_PAGE = 10;
+export const MAX_PAGES_PER_QUERY = 5;
+export const FIRST_WINDOW_MS = 60 * 60 * 1000;
+export const MAX_CATCH_UP_MS = 24 * 60 * 60 * 1000;
+/** X wants end_time at least 10 s in the past. */
+const END_LAG_MS = 30 * 1000;
+
+export interface PollResult {
+  spent: number;
+  read: number;
+  carded: number;
+  skipped: number;
+  stoppedBy: "done" | "budget" | "error" | null;
+}
+
+export async function pollX(deps: PollDeps): Promise<PollResult> {
+  const now = (deps.now ?? (() => new Date()))();
+  const log = deps.log ?? ((m: string) => console.log(`[x] ${m}`));
+  const result: PollResult = { spent: 0, read: 0, carded: 0, skipped: 0, stoppedBy: null };
+  if (!deps.accounts.length) {
+    log("no accounts with an X handle");
+    return result;
+  }
+
+  const usage: Usage = {
+    month: Number(await deps.store.get(KEYS.month(now))) || 0,
+    today: Number(await deps.store.get(KEYS.day(now))) || 0,
+  };
+  const left = () => allowance(deps.monthlyUnits, usage, now);
+  const charge = async (units: number) => {
+    if (!units) return;
+    usage.month += units;
+    usage.today += units;
+    result.spent += units;
+    await deps.store.set(KEYS.month(now), String(usage.month));
+    await deps.store.set(KEYS.day(now), String(usage.today));
+  };
+
+  // ── account ids (once per account) ───────────────────────────────────────
+  const ids: Record<string, string> = JSON.parse((await deps.store.get(KEYS.userIds)) || "{}");
+  const missing = deps.accounts.map((a) => a.handle).filter((h) => !ids[h]);
+  for (let i = 0; i < missing.length; i += 100) {
+    const batch = missing.slice(i, i + 100);
+    if (left() < batch.length * USER_UNITS) {
+      log(`budget too low to look up ${missing.length - i} account id(s); they wait`);
+      break;
+    }
+    const users = await deps.api.usersByUsernames(batch);
+    await charge(users.length * USER_UNITS);
+    for (const u of users) ids[u.username.toLowerCase()] = u.id;
+    const notFound = batch.filter((h) => !users.some((u) => u.username.toLowerCase() === h));
+    if (notFound.length) log(`not found on X: ${notFound.join(", ")}`);
+    await deps.store.set(KEYS.userIds, JSON.stringify(ids));
+  }
+  const byId = new Map<string, XAccount>();
+  for (const a of deps.accounts) if (ids[a.handle]) byId.set(ids[a.handle], a);
+  const readable = deps.accounts.filter((a) => ids[a.handle]);
+
+  // ── the window ───────────────────────────────────────────────────────────
+  const endTime = new Date(now.getTime() - END_LAG_MS);
+  const stored = await deps.store.get(KEYS.windowEnd);
+  let startTime = stored ? new Date(stored) : new Date(endTime.getTime() - FIRST_WINDOW_MS);
+  if (Number.isNaN(startTime.getTime()) || endTime.getTime() - startTime.getTime() > MAX_CATCH_UP_MS) {
+    startTime = new Date(endTime.getTime() - MAX_CATCH_UP_MS);
+  }
+  if (startTime >= endTime) return result;
+
+  // ── read ─────────────────────────────────────────────────────────────────
+  const tweets: XTweet[] = [];
+  const media: XMedia[] = [];
+  let complete = true;
+  outer: for (const query of buildQueries(readable.map((a) => a.handle))) {
+    let nextToken: string | undefined;
+    for (let page = 0; page < MAX_PAGES_PER_QUERY; page++) {
+      const budget = left();
+      if (budget < MIN_PAGE) {
+        result.stoppedBy = "budget";
+        log(`budget for today is used up (${usage.today} units today, ${usage.month} this month); the rest of this window is skipped`);
+        break outer;
+      }
+      let res;
+      try {
+        res = await deps.api.searchRecent({ query, startTime, endTime, maxResults: Math.min(100, budget), nextToken });
+      } catch (err) {
+        complete = false;
+        result.stoppedBy = "error";
+        log(err instanceof XApiError && err.status === 429
+          ? `rate limited until ${err.resetAt?.toISOString() ?? "?"}; the window is read again next poll`
+          : `search failed: ${(err as Error).message}`);
+        break outer;
+      }
+      await charge(res.tweets.length + (deps.billMedia ? res.media.length : 0));
+      tweets.push(...res.tweets);
+      media.push(...res.media);
+      if (!res.nextToken) break;
+      nextToken = res.nextToken;
+    }
+  }
+  result.read = tweets.length;
+
+  // ── card ─────────────────────────────────────────────────────────────────
+  let lastId = (await deps.store.get(KEYS.lastId)) || "0";
+  const fresh = [...new Map(tweets.map((t) => [t.id, t])).values()]
+    .filter((t) => idGreater(t.id, lastId))
+    .sort((a, b) => (idGreater(a.id, b.id) ? 1 : -1));
+  for (const t of fresh) {
+    const account = t.author_id ? byId.get(t.author_id) : undefined;
+    if (account) {
+      const text = tweetText(t);
+      const files = tweetMedia(t, media);
+      const reason = skipReason(text, files.length);
+      if (reason) {
+        result.skipped++;
+      } else {
+        const mediaUrls: string[] = [];
+        let failed = 0;
+        for (const [i, f] of files.entries()) {
+          try {
+            mediaUrls.push(await deps.storeMedia(f.url, account.handle, `${t.id}-${i}`));
+          } catch (err) {
+            failed++;
+            log(`media of ${t.id} failed: ${(err as Error).message}`);
+          }
+        }
+        await deps.createCard({
+          postId: t.id,
+          handle: account.handle,
+          playerSlug: account.playerSlug,
+          mediaSourceSlug: account.mediaSourceSlug,
+          text,
+          mediaUrls,
+          date: t.created_at ? new Date(t.created_at) : now,
+          url: `https://x.com/${account.handle}/status/${t.id}`,
+          ...(failed ? { reviewReason: `X: ${failed} медиафайл(а) не скачались — проверь пост по ссылке` } : {}),
+        });
+        result.carded++;
+      }
+    }
+    lastId = t.id;
+    await deps.store.set(KEYS.lastId, lastId);
+  }
+
+  // a failed request leaves the window where it was: the next poll reads it again (the same day's reads are not billed
+  // twice, and x:last-id keeps the cards from doubling); a budget stop moves on — today's money is spent
+  if (complete) await deps.store.set(KEYS.windowEnd, endTime.toISOString());
+  if (!result.stoppedBy) result.stoppedBy = "done";
+  log(`read ${result.read}, carded ${result.carded}, skipped ${result.skipped}; spent ${result.spent} units ($${(result.spent * 0.005).toFixed(3)}); today ${usage.today}, month ${usage.month}/${deps.monthlyUnits}`);
+  return result;
+}

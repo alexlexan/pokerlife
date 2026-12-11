@@ -140,6 +140,19 @@ router.get("/media-channels", requireSyncSecret, asyncHandler(async (_req, res) 
   res.json(sources.map((s) => ({ username: s.tgChannel!, mediaSourceSlug: s.slug })));
 }));
 
+// GET /players/x-accounts — X handles the parser reads (internal): players first (they get the budget first), then
+// active media sources; each list in a stable order so the parser's query groups do not reshuffle between polls
+router.get("/x-accounts", requireSyncSecret, asyncHandler(async (_req, res) => {
+  const [players, sources] = await Promise.all([
+    prisma.player.findMany({ where: { xHandle: { not: null } }, select: { xHandle: true, slug: true }, orderBy: { xHandle: "asc" } }),
+    prisma.mediaSource.findMany({ where: { xHandle: { not: null }, active: true }, select: { xHandle: true, slug: true }, orderBy: { xHandle: "asc" } }),
+  ]);
+  res.json([
+    ...players.map((p) => ({ handle: p.xHandle!, playerSlug: p.slug })),
+    ...sources.map((s) => ({ handle: s.xHandle!, mediaSourceSlug: s.slug })),
+  ]);
+}));
+
 /**
  * Player columns of the public profile. Internal ones stay out: aliases, region, isActive, lastActiveAt,
  * Hendon Mob / GPI ranks and hendonmobUrl (the web builds the HM link from hendonmobId) — agents read

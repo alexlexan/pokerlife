@@ -251,6 +251,7 @@
     "next": "Следующий",
     "slide": "Слайд {n} из {total}",
     "justNow": "только что",
+    "openOnX": "Открыть в X",
     "photoCredit": "Фото: {source}",
     "illustrationCredit": "Иллюстрация: {source}",
     "playersTitle": "Игроки пишут",

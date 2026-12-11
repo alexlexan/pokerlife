@@ -58,6 +58,11 @@ browser sees are baked in at build time from the GitHub Environment (above) — 
 
 **parser:** `API_URL=http://<api-private>:4000`, `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `NOTION_DATABASE_ID`,
 `TG_SESSION_INIT` (first start only; afterwards the session lives in the DB).
+Optional X reader (`parser/src/x/`): `X_BEARER_TOKEN` (app bearer token from the X developer console; unset = off),
+`X_MONTHLY_BUDGET_USD` (default 50 — the reader stops when the month's post reads reach it, spread evenly per day),
+`X_POLL_MINUTES` (default 30), `X_BILL_MEDIA` (default 1: media objects counted as billed reads; 0 once the console
+shows they are free). Spend counters are the `x:usage:*` keys of the Config table. Buy console credits without auto
+top-up: they are the hard ceiling if the code ever miscounts.
 
 Empty `SYNC_SECRET` / `AGENT_SECRET` / `REVALIDATE_SECRET` make the api reject those calls (fail closed) — never set
 them to a guessable placeholder. Generate each with `openssl rand -base64 48`.

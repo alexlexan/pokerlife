@@ -11,9 +11,12 @@
  */
 export const AGENT_STATE_PREFIXES = ["scout:", "hook:", "newsroom:", "tg:"] as const;
 
-/** Keys of the TG parser: the session, the legacy position map and per-channel positions `tg:<channel>`. */
+/**
+ * Keys of the parser: the TG session, the legacy position map and per-channel positions `tg:<channel>`; the X reader's
+ * state `x:*` (window, last post id, user ids, spend counters — parser/src/x/state.ts).
+ */
 const PARSER_KEYS = new Set(["tg_session", "tg_poll_state"]);
-const PARSER_PREFIXES = ["tg:"];
+const PARSER_PREFIXES = ["tg:", "x:"];
 
 const hasPrefix = (key: string, prefixes: readonly string[]) => prefixes.some((p) => key.startsWith(p) && key.length > p.length);
 
