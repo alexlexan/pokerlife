@@ -1,7 +1,8 @@
 "use client";
 import { pill } from "@/components/ui/pill";
 
-import { useSession, signIn, signOut } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
+import { goToSignIn } from "@/shared/api";
 import { LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -28,7 +29,7 @@ export function AuthButton() {
   }
 
   return (
-    <button type="button" className={pill({ tone: "ghost", size: "sm" })} onClick={() => signIn("google")}>
+    <button type="button" className={pill({ tone: "ghost", size: "sm" })} onClick={goToSignIn}>
       {t("signIn")}
     </button>
   );

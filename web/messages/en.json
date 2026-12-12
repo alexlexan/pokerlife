@@ -323,7 +323,7 @@
     },
     "memberSince": "Member since {date}",
     "signInPrompt": "Sign in to set up your profile and follow your predictions and subscriptions.",
-    "signIn": "Sign in with Google",
+    "signIn": "Sign in",
     "avatar": {
       "upload": "Upload photo",
       "uploading": "Uploading…",

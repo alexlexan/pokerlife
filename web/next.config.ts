@@ -9,19 +9,20 @@ const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL || "http://localhost:4
 
 /**
  * Content-Security-Policy: a second line of defence if user text ever reaches the page as HTML.
- * Scripts only from our origin (no third-party script hosts); inline scripts stay allowed because
- * Next.js, next-themes and the JSON-LD blocks are inline (a nonce would force every page dynamic).
- * Embeds: YouTube and Twitch players only. Images/video: any https (post media, avatars, thumbnails).
+ * Scripts from our origin plus the Telegram Login Widget (telegram.org; its button is an oauth.telegram.org
+ * frame); inline scripts stay allowed because Next.js, next-themes and the JSON-LD blocks are inline (a nonce would
+ * force every page dynamic). Embeds: YouTube and Twitch players, and the Telegram login button.
+ * Images/video: any https (post media, avatars, thumbnails).
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://telegram.org${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
   "font-src 'self' data:",
   `connect-src 'self' ${apiOrigin}${isDev ? " ws: http://localhost:*" : ""}`,
-  "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.twitch.tv https://clips.twitch.tv",
+  "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.twitch.tv https://clips.twitch.tv https://oauth.telegram.org",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' https://accounts.google.com",
