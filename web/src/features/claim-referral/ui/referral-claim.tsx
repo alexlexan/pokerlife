@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
-import { apiFetchWithError } from "@/lib/api";
+import { ApiError, apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
 import type { ReferrerClaim } from "@/types/api";
 import { REF_COOKIE, readRefCookie } from "../lib/ref-cookie";
@@ -20,7 +20,10 @@ export const ReferralClaim = () => {
     const drop = () => {
       document.cookie = `${REF_COOKIE}=; Max-Age=0; path=/`;
     };
-    apiFetchWithError<ReferrerClaim>("/me/referrer", token, { method: "POST", body: JSON.stringify({ code }) }).then(drop, drop);
+    apiFetchWithError<ReferrerClaim>("/me/referrer", token, { method: "POST", body: JSON.stringify({ code }) }).then(drop, (e) => {
+      if (e instanceof ApiError) drop();
+      else sent.current = false; // network error: keep the cookie, try again later
+    });
   }, [status, token]);
   return null;
 };

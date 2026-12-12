@@ -228,6 +228,7 @@
       "text": "A friend signs in with your link, and you get 10% of every point they earn: check-ins and wins. Nothing is taken from your friend.",
       "copy": "Copy",
       "copied": "Link copied",
+      "error": "Could not load the link",
       "share": "Share:",
       "shareText": "I'm predicting poker tournaments on PokerLife — join me",
       "friends": "{count, plural, one {# friend} other {# friends}}"

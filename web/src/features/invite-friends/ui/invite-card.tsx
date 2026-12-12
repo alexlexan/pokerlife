@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Coins } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { pill } from "@/components/ui/pill";
 import { formatNumber } from "@/lib/format";
@@ -17,9 +17,20 @@ type InviteCardProps = { className?: string };
 export const InviteCard = ({ className }: InviteCardProps) => {
   const t = useTranslations("me.invite");
   const format = useFormatter();
-  const { data } = useMyReferrals();
+  const locale = useLocale();
+  const { data, isError } = useMyReferrals();
+  const field = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
-  const url = data ? referralUrl(data.code, SITE_URL) : null;
+  const url = data ? referralUrl(data.code, SITE_URL, locale) : null;
+
+  const copy = (link: string) => {
+    const select = () => field.current?.select();
+    if (!navigator.clipboard) return select();
+    navigator.clipboard.writeText(link).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }, select);
+  };
 
   return (
     <section className={cn("rounded-tile border border-brand/25 bg-linear-to-b from-brand/14 to-surface p-6", className)}>
@@ -28,19 +39,25 @@ export const InviteCard = ({ className }: InviteCardProps) => {
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t("text")}</p>
       {data && url ? (
         <>
-          <div className="mt-5 truncate rounded-full border border-line bg-surface-2 px-4 py-3 text-15">
-            <span className="text-muted-foreground">{SITE_URL.replace(/^https?:\/\//, "")}/r/</span>
-            {data.code}
-          </div>
+          <input
+            ref={field}
+            readOnly
+            value={url}
+            onFocus={(e) => e.currentTarget.select()}
+            aria-label={t("copy")}
+            className="mt-5 w-full truncate rounded-full border border-line bg-surface-2 px-4 py-3 text-15 outline-none"
+          />
           <button
             type="button"
             className={cn(pill({ tone: "solid" }), "mt-3 w-full")}
-            onClick={() => navigator.clipboard.writeText(url).then(() => setCopied(true))}
+            onClick={() => copy(url)}
           >
             {copied ? t("copied") : t("copy")}
           </button>
           <ShareIcons links={shareLinks(url, t("shareText"))} label={t("share")} />
         </>
+      ) : isError ? (
+        <p className="mt-5 text-sm text-muted-foreground">{t("error")}</p>
       ) : (
         <div className="mt-5 h-[100px] animate-pulse rounded-2xl bg-surface-2" aria-hidden />
       )}

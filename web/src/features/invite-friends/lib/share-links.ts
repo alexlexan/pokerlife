@@ -1,4 +1,4 @@
-export const referralUrl = (code: string, site: string) => `${site}/r/${code}`;
+export const referralUrl = (code: string, site: string, locale?: string) => `${site}${locale === "en" ? "/en" : ""}/r/${code}`;
 
 export const shareLinks = (url: string, text: string) => {
   const u = encodeURIComponent(url);
