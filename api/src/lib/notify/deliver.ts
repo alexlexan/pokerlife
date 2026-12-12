@@ -1,0 +1,49 @@
+// api/src/lib/notify/deliver.ts — send one message to one user through every usable channel (the dispatcher and
+// POST /me/notifications/test). Usable = the server has the channel's env, the user's switch is on, and the user has
+// somewhere to send it (a Telegram id / a push device). A blocked bot turns the user's Telegram switch off; gone
+// devices are deleted.
+import { prisma } from "../prisma";
+import { telegramBotToken } from "../telegram/verify";
+import { vapidConfig } from "./config";
+import { sendTelegram, type Message } from "./telegram";
+import { sendPush } from "./push";
+
+export const DELIVERY_SELECT = {
+  id: true,
+  telegramId: true,
+  notificationSettings: { select: { telegram: true, push: true } },
+  pushSubscriptions: { select: { id: true, endpoint: true, p256dh: true, auth: true } },
+} as const;
+
+export type DeliveryUser = {
+  id: string;
+  telegramId: string | null;
+  notificationSettings: { telegram: boolean; push: boolean } | null;
+  pushSubscriptions: { id: string; endpoint: string; p256dh: string; auth: string }[];
+};
+
+/** off = not usable (nothing tried); blocked = the bot is blocked / every device is gone (no point retrying). */
+export type ChannelResult = "ok" | "off" | "blocked" | "error";
+export type Delivery = { telegram: ChannelResult; push: ChannelResult };
+
+export async function deliver(u: DeliveryUser, m: Message, now = new Date()): Promise<Delivery> {
+  const out: Delivery = { telegram: "off", push: "off" };
+  const token = telegramBotToken();
+  if (token && u.telegramId && (u.notificationSettings?.telegram ?? true)) {
+    out.telegram = await sendTelegram(token, u.telegramId, m);
+    if (out.telegram === "blocked") {
+      const data = { telegram: false, telegramBlockedAt: now };
+      await prisma.notificationSettings.upsert({ where: { userId: u.id }, create: { userId: u.id, ...data }, update: data });
+    }
+  }
+  const vapid = vapidConfig();
+  if (vapid && u.pushSubscriptions.length && (u.notificationSettings?.push ?? true)) {
+    const r = await sendPush(u.pushSubscriptions, m, vapid);
+    if (r.gone.length) await prisma.pushSubscription.deleteMany({ where: { id: { in: r.gone } } });
+    out.push = r.sent > 0 ? "ok" : r.failed > 0 ? "error" : "blocked";
+  }
+  return out;
+}
+
+/** Channels that delivered, in a fixed order. */
+export const deliveredChannels = (d: Delivery): string[] => (["telegram", "push"] as const).filter((c) => d[c] === "ok");

@@ -23,6 +23,7 @@ import authRouter from "./routes/auth";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
 import { startStreamsCron, stopStreamsCron } from "./jobs/streams-cron";
+import { startNotifyCron, stopNotifyCron } from "./jobs/notify-cron";
 import { gracefulShutdown, SHUTDOWN_TIMEOUT_MS } from "./lib/shutdown";
 import { prisma, pool } from "./lib/prisma";
 import { apiJwtSecret, warnIfWeakApiJwtSecret } from "./lib/apiToken";
@@ -91,9 +92,10 @@ app.use(errorHandler);
 const server = app.listen(PORT, () => {
   console.log(`API running on http://localhost:${PORT}`);
   startStreamsCron();
+  startNotifyCron();
 });
 
-// Graceful shutdown: stop taking requests and the streams cron, wait for in-flight work (≤ 8 s, inside Docker's 10 s grace), then close the DB.
+// Graceful shutdown: stop taking requests and the crons (streams, notifications), wait for in-flight work (≤ 8 s, inside Docker's 10 s grace), then close the DB.
 let shuttingDown = false;
 async function shutdown(signal: string) {
   if (shuttingDown) return;
@@ -105,7 +107,9 @@ async function shutdown(signal: string) {
         server.close((err) => (err ? reject(err) : resolve()));
         server.closeIdleConnections(); // keep-alive sockets with no request would hold close() open
       }),
-    stopJobs: stopStreamsCron,
+    stopJobs: async () => {
+      await Promise.all([stopStreamsCron(), stopNotifyCron()]);
+    },
     disconnect: async () => {
       await prisma.$disconnect();
       await pool.end();
