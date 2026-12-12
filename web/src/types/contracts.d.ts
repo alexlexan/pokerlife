@@ -1086,6 +1086,7 @@ export type NotificationTest = {
   telegram: ChannelResult;
   /** off = not usable (server env, switch off, nothing linked / no device); blocked = bot blocked / devices gone */
   push: ChannelResult;
+  pushError?: string;
 };
 
 export type QuizDeal = {

@@ -64,4 +64,9 @@ export const channelResultSchema = z
   .enum(["ok", "off", "blocked", "error"])
   .describe("off = not usable (server env, switch off, nothing linked / no device); blocked = bot blocked / devices gone");
 
-export const notificationTestSchema = z.object({ telegram: channelResultSchema, push: channelResultSchema });
+export const notificationTestSchema = z.object({
+  telegram: channelResultSchema,
+  push: channelResultSchema,
+  /** The push service's answer when push failed, e.g. «403: invalid JWT». */
+  pushError: z.string().optional(),
+});

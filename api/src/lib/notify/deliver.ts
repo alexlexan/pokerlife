@@ -24,7 +24,8 @@ export type DeliveryUser = {
 
 /** off = not usable (nothing tried); blocked = the bot is blocked / every device is gone (no point retrying). */
 export type ChannelResult = "ok" | "off" | "blocked" | "error";
-export type Delivery = { telegram: ChannelResult; push: ChannelResult };
+/** pushError: the push service's answer when push failed («403: …»), for the test send. */
+export type Delivery = { telegram: ChannelResult; push: ChannelResult; pushError?: string };
 
 export async function deliver(u: DeliveryUser, m: Message, now = new Date()): Promise<Delivery> {
   const out: Delivery = { telegram: "off", push: "off" };
@@ -45,6 +46,7 @@ export async function deliver(u: DeliveryUser, m: Message, now = new Date()): Pr
       u.pushSubscriptions = u.pushSubscriptions.filter((d) => !r.gone.includes(d.id));
     }
     out.push = r.sent > 0 ? "ok" : r.failed > 0 ? "error" : "blocked";
+    if (out.push === "error" && r.error) out.pushError = r.error;
   }
   return out;
 }

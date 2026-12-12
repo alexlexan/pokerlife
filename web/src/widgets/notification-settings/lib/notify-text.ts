@@ -45,4 +45,9 @@ type Translate = (key: string) => string;
 
 /** «Telegram: отправлено · Браузер: выключено». */
 export const testResultLine = (r: NotificationTest, t: Translate): string =>
-  (["telegram", "push"] as const).map((c) => `${t(`test.${c}`)}: ${t(`test.result.${r[c]}`)}`).join(" · ");
+  (["telegram", "push"] as const)
+    .map((c) => {
+      const line = `${t(`test.${c}`)}: ${t(`test.result.${r[c]}`)}`;
+      return c === "push" && r.pushError ? `${line} (${r.pushError})` : line;
+    })
+    .join(" · ");
