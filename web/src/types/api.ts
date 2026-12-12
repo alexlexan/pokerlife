@@ -87,6 +87,11 @@ export interface Subscription {
   userId: string;
   playerId: string | null;
   mediaSourceId: string | null;
+  /** A stream channel without a player (players' channels are followed through the player). */
+  streamId: string | null;
+  /** The bell on the «Подписки» tab. */
+  notify: boolean;
+  createdAt: string;
   player: {
     id: string;
     slug: string;

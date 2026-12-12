@@ -1,8 +1,11 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { Subscription } from "@/types/api";
+import type { MyFollows, Subscription } from "@/types/api";
 import { followersKey } from "@/entities/player";
 
-/** Optimistic cache writes of a subscribe / unsubscribe click: the subscriptions list and a player's followers count. */
+/** Optimistic cache writes of a subscribe / unsubscribe / bell click: the subscriptions list, a player's followers count, the tab list. */
+
+/** GET /me/subscriptions — the «Подписки» tab (cards + suggestions). */
+export const MY_FOLLOWS_KEY = ["me", "subscriptions"] as const;
 
 /** Shift a player's cached followers count (only if it is cached). */
 export const bumpFollowers = (qc: QueryClient, playerId: string, delta: number) => {
@@ -13,13 +16,18 @@ export const bumpFollowers = (qc: QueryClient, playerId: string, delta: number) 
 
 const PENDING = "pending:";
 
+type PendingBody = { playerId?: string; mediaSourceId?: string; streamId?: string };
+
 /** A subscription shown before the server confirms it (its id is not a real one yet). */
-export const addPendingSubscription = (qc: QueryClient, body: { playerId?: string; mediaSourceId?: string }) => {
+export const addPendingSubscription = (qc: QueryClient, body: PendingBody) => {
   const pending: Subscription = {
-    id: `${PENDING}${body.playerId ?? body.mediaSourceId}`,
+    id: `${PENDING}${body.playerId ?? body.mediaSourceId ?? body.streamId}`,
     userId: "",
     playerId: body.playerId ?? null,
     mediaSourceId: body.mediaSourceId ?? null,
+    streamId: body.streamId ?? null,
+    notify: true,
+    createdAt: new Date().toISOString(),
     player: null,
     mediaSource: null,
   };
@@ -30,4 +38,11 @@ export const isPendingSubscription = (sub: Subscription) => sub.id.startsWith(PE
 
 export const removeSubscription = (qc: QueryClient, subId: string) => {
   qc.setQueryData<Subscription[]>(["subscriptions"], (old) => old?.filter((s) => s.id !== subId));
+};
+
+/** Flip one bell in the cached tab list (the caller rolls back on failure). */
+export const setFollowNotify = (qc: QueryClient, subId: string, notify: boolean) => {
+  qc.setQueryData<MyFollows>(MY_FOLLOWS_KEY, (old) =>
+    old ? { ...old, items: old.items.map((i) => (i.id === subId ? { ...i, notify } : i)) } : old,
+  );
 };
