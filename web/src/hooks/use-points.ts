@@ -57,6 +57,7 @@ export function usePlaceStake(slug: string) {
     onSuccess: (r) => {
       qc.setQueryData<MyPoints>(MY_POINTS_KEY, (old) => (old ? { ...old, points: r.balance } : old));
       void qc.invalidateQueries({ queryKey: ["me"] });
+      void qc.invalidateQueries({ queryKey: ["me", "counts"] });
       void qc.invalidateQueries({ queryKey: ["market", slug] });
       void qc.invalidateQueries({ queryKey: ["markets"] });
     },
