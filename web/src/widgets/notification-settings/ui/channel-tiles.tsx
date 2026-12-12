@@ -10,6 +10,8 @@ import {
   type PushDeviceState,
 } from "@/features/notification-settings";
 import type { MyNotifications, NotificationLocale, NotificationsConfig } from "@/types/api";
+import { FOCUS_RING } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 import { ChannelTile } from "./channel-tile";
 
 type ChannelTilesProps = {
@@ -57,7 +59,11 @@ export const ChannelTiles = ({ data, config, locale }: ChannelTilesProps) => {
   const tgHint = !tgAvailable
     ? t("hints.telegramUnavailable")
     : !tg.linked
-      ? t("hints.telegramUnlinked")
+      ? (
+          <a href="#accounts" className={cn("underline underline-offset-2 hover:no-underline", FOCUS_RING)}>
+            {t("hints.telegramUnlinked")}
+          </a>
+        )
       : tg.blocked && !settings.telegram
         ? t("hints.telegramBlocked")
         : null;

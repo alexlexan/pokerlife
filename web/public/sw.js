@@ -5,19 +5,20 @@ self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (event) => {
-  let data = {};
+  let data = null;
   try {
-    data = event.data ? event.data.json() : {};
+    data = event.data ? event.data.json() : null;
   } catch {
     data = { body: event.data ? event.data.text() : "" };
   }
-  const title = data.title || "PokerLife";
+  if (!data || typeof data !== "object") data = {};
+  const title = typeof data.title === "string" && data.title ? data.title : "PokerLife";
   event.waitUntil(
     self.registration.showNotification(title, {
-      body: data.body || undefined,
+      body: typeof data.body === "string" ? data.body : undefined,
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
-      data: { url: data.url || "/" },
+      data: { url: typeof data.url === "string" && data.url ? data.url : "/" },
     }),
   );
 });

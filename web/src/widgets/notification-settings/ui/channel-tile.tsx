@@ -9,7 +9,7 @@ type ChannelTileProps = {
   onChange: (next: boolean) => void;
   disabled?: boolean;
   /** Why the channel is off or unusable (under the subtitle). */
-  hint?: string | null;
+  hint?: ReactNode;
   /** A chip beside the title, like «Скоро». */
   chip?: string;
 };
