@@ -26,6 +26,8 @@ const CACHE_TTL_MS = 60_000;
 /** Keyed by `${provider}:${sub}`. */
 const cache = new Map<string, CachedUser>();
 const SELECT = { id: true, role: true, bannedAt: true } as const;
+/** Longest stored profile name. */
+export const MAX_NAME = 128;
 
 /** Finds or creates the User for a Google or Telegram account; profile fields are refreshed at most once a minute. */
 export async function resolveUser(claims: ApiClaims): Promise<Omit<CachedUser, "expires">> {
@@ -33,24 +35,31 @@ export async function resolveUser(claims: ApiClaims): Promise<Omit<CachedUser, "
   const hit = cache.get(key);
   if (hit && hit.expires > Date.now()) return hit;
 
+  const name = claims.name?.trim().slice(0, MAX_NAME) || null;
   const profile = {
-    ...(claims.name ? { name: claims.name } : {}),
+    ...(name ? { name } : {}),
     ...(claims.picture ? { image: claims.picture } : {}),
   };
-  const user =
-    claims.provider === "telegram"
-      ? await prisma.user.upsert({
-          where: { telegramId: claims.sub },
-          update: { ...profile, telegramUsername: claims.username },
-          create: { telegramId: claims.sub, telegramUsername: claims.username, ...profile },
-          select: SELECT,
-        })
-      : await prisma.user.upsert({
-          where: { googleId: claims.sub },
-          update: { ...profile, ...(claims.email ? { email: claims.email } : {}) },
-          create: { googleId: claims.sub, email: claims.email ?? `${claims.sub}@users.google`, ...profile },
-          select: SELECT,
-        });
+  let user: Omit<CachedUser, "expires">;
+  if (claims.provider === "telegram") {
+    const row = await prisma.user.upsert({
+      where: { telegramId: claims.sub },
+      update: { telegramUsername: claims.username },
+      create: { telegramId: claims.sub, telegramUsername: claims.username, ...profile },
+      select: { ...SELECT, googleId: true, name: true, image: true },
+    });
+    // the Telegram name/photo are the profile only of a Telegram-only user; a linked Google user keeps Google's
+    const stale = !row.googleId && ((name && name !== row.name) || (claims.picture && claims.picture !== row.image));
+    if (stale) await prisma.user.update({ where: { id: row.id }, data: profile, select: { id: true } });
+    user = { id: row.id, role: row.role, bannedAt: row.bannedAt };
+  } else {
+    user = await prisma.user.upsert({
+      where: { googleId: claims.sub },
+      update: { ...profile, ...(claims.email ? { email: claims.email } : {}) },
+      create: { googleId: claims.sub, email: claims.email ?? `${claims.sub}@users.google`, ...profile },
+      select: SELECT,
+    });
+  }
   const entry = { ...user, expires: Date.now() + CACHE_TTL_MS };
   cache.set(key, entry);
   return user;

@@ -12,7 +12,7 @@ const google: ApiClaims = { sub: "g-1", provider: "google", email: "a@b.c", name
 const telegram: ApiClaims = { sub: "777000", provider: "telegram", email: null, name: "Ann Lee", picture: "https://t.me/a.jpg", username: "annlee" };
 
 function db() {
-  const upsert = vi.fn((_a: unknown) => row);
+  const upsert = vi.fn((_a: unknown) => ({ ...row, googleId: "g-1", name: null, image: null }));
   h.db = fakePrisma({ "user.upsert": upsert });
   return upsert;
 }
@@ -30,13 +30,37 @@ describe("resolveUser", () => {
     });
   });
 
-  it("telegram: upserts by telegramId with the username; no email", async () => {
-    const upsert = db();
+  it("telegram sign-up: upserts by telegramId with the username; no email; nothing else written", async () => {
+    const upsert = vi.fn((_a: unknown) => ({ ...row, googleId: null, name: "Ann Lee", image: "https://t.me/a.jpg" }));
+    const update = vi.fn();
+    h.db = fakePrisma({ "user.upsert": upsert, "user.update": update });
     expect(await resolveUser(telegram)).toEqual(row);
     const args = upsert.mock.calls[0][0] as { where: unknown; update: Record<string, unknown>; create: Record<string, unknown> };
     expect(args.where).toEqual({ telegramId: "777000" });
-    expect(args.update).toEqual({ name: "Ann Lee", image: "https://t.me/a.jpg", telegramUsername: "annlee" });
+    expect(args.update).toEqual({ telegramUsername: "annlee" });
     expect(args.create).toEqual({ telegramId: "777000", telegramUsername: "annlee", name: "Ann Lee", image: "https://t.me/a.jpg" });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("telegram-only user: a changed Telegram name/photo is refreshed", async () => {
+    const update = vi.fn((_a: unknown) => row);
+    h.db = fakePrisma({ "user.upsert": { ...row, googleId: null, name: "Old", image: null }, "user.update": update });
+    await resolveUser(telegram);
+    expect(update.mock.calls[0][0]).toMatchObject({ where: { id: "u1" }, data: { name: "Ann Lee", image: "https://t.me/a.jpg" } });
+  });
+
+  it("a Google user signing in with linked Telegram keeps the Google name and photo", async () => {
+    const update = vi.fn();
+    h.db = fakePrisma({ "user.upsert": { ...row, googleId: "g-1", name: "Ann", image: "https://g/p.jpg" }, "user.update": update });
+    expect(await resolveUser(telegram)).toEqual(row);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("names are clamped to 128 characters", async () => {
+    const upsert = vi.fn((_a: unknown) => ({ ...row, googleId: null, name: "x".repeat(128), image: "https://t.me/a.jpg" }));
+    h.db = fakePrisma({ "user.upsert": upsert, "user.update": vi.fn() });
+    await resolveUser({ ...telegram, name: "x".repeat(300) });
+    expect((upsert.mock.calls[0][0] as { create: { name: string } }).create.name).toHaveLength(128);
   });
 
   it("caches per provider: the same sub under another provider is another account", async () => {

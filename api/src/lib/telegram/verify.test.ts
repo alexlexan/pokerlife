@@ -1,7 +1,7 @@
 // api/src/lib/telegram/verify.test.ts — Telegram Login Widget check.
 import { describe, it, expect } from "vitest";
 import { createHash, createHmac } from "crypto";
-import { verifyTelegramAuth, telegramBody } from "./verify";
+import { verifyTelegramAuth, telegramBody, telegramName } from "./verify";
 
 const BOT = "123456:test-bot-token";
 const NOW = Date.UTC(2026, 11, 12, 12, 0, 0);
@@ -89,5 +89,15 @@ describe("telegramBody", () => {
 
   it("rejects nested objects", () => {
     expect(telegramBody.safeParse({ id: "1", first_name: "A", auth_date: "1", hash, x: { a: 1 } }).success).toBe(false);
+  });
+});
+
+describe("telegramName", () => {
+  it("first + last, trimmed; each part clamped to 64 characters", () => {
+    expect(telegramName({ firstName: " Ann ", lastName: null })).toBe("Ann");
+    expect(telegramName({ firstName: "Ann", lastName: "Lee" })).toBe("Ann Lee");
+    const long = telegramName({ firstName: "a".repeat(100), lastName: "b".repeat(100) });
+    expect(long).toBe(`${"a".repeat(64)} ${"b".repeat(64)}`.slice(0, 128));
+    expect(long.length).toBeLessThanOrEqual(128);
   });
 });

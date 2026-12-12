@@ -50,7 +50,8 @@ const me = (o: Record<string, unknown> = {}) => ({
 
 async function call(spec: FakeSpec, path: string, method = "GET", body?: unknown, token = googleToken) {
   resetUserCache();
-  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt: null }, ...spec });
+  // googleId/name/image: resolveUser's Telegram branch reads them (a Google user with Telegram linked)
+  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt: null, googleId: "g-acc", name: "Ann", image: null }, ...spec });
   const res = await fetch(base + path, {
     method,
     headers: { authorization: `Bearer ${token}`, ...(body === undefined ? {} : { "content-type": "application/json" }) },
@@ -143,7 +144,7 @@ describe("POST /me/accounts/telegram", () => {
 
   it("banned users may still link", async () => {
     const r = await call({
-      "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() },
+      "user.upsert": { id: "u1", role: "USER", bannedAt: new Date(), googleId: "g-acc", name: "Ann", image: null },
       "user.findUnique": null,
       "user.update": me({ telegramId: "777000", telegramUsername: "annlee" }),
     }, "/me/accounts/telegram", "POST", widget());

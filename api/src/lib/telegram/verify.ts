@@ -58,9 +58,10 @@ export function verifyTelegramAuth(data: Record<string, string>, botToken: strin
   };
 }
 
-/** «First Last», trimmed — the profile name of a Telegram sign-up. */
+/** «First Last», trimmed — the profile name of a Telegram sign-up; each part ≤ 64 characters, the whole ≤ 128. */
 export function telegramName(u: Pick<TelegramUser, "firstName" | "lastName">): string {
-  return [u.firstName, u.lastName].filter(Boolean).join(" ").trim();
+  const part = (v: string | null) => (v ?? "").trim().slice(0, 64);
+  return [part(u.firstName), part(u.lastName)].filter(Boolean).join(" ").slice(0, 128);
 }
 
 /** TELEGRAM_BOT_TOKEN, or null when Telegram is off. */
