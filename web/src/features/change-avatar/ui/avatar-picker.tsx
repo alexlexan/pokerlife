@@ -4,7 +4,7 @@
 import { useRef } from "react";
 import { Camera } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { UserName, ViewerAvatar, useMyProfile } from "@/entities/user";
+import { UserName, ViewerAvatar, lookOf, useMyProfile } from "@/entities/user";
 import { ApiError } from "@/lib/api";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,7 @@ export const AvatarPicker = ({ className }: AvatarPickerProps) => {
           size={104}
           sizes="112px"
           avatarClassName="text-2xl"
-          className={cn(!profile?.look.frame && "ring-[3px] ring-surface ring-offset-0 shadow-[0_0_0_5px_var(--accent-brand)]")}
+          className={cn(!lookOf(profile).frame && "ring-[3px] ring-surface ring-offset-0 shadow-[0_0_0_5px_var(--accent-brand)]")}
         />
         <button
           type="button"

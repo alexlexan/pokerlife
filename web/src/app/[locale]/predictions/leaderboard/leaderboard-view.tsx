@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { LeaderRow } from "@/components/predictions/leader-row";
 import { Tile } from "@/components/ui/tile";
 import { Coin, useMyPoints } from "@/entities/points";
-import { NO_LOOK, UserAvatar, UserName, useMyProfile } from "@/entities/user";
+import { NO_LOOK, UserAvatar, UserName, lookOf, useMyProfile } from "@/entities/user";
 import { formatNumber } from "@/lib/format";
 import { leaderboardQuery } from "@/lib/queries";
 import { PAGE } from "@/lib/ui";
@@ -66,7 +66,7 @@ function PodiumTile({ leader }: { leader: Leader }) {
   const format = useFormatter();
   const first = leader.rank === 1;
   const name = leader.name ?? "—";
-  const ring = !leader.look.frame && "ring-2 ring-live/70";
+  const ring = !lookOf(leader).frame && "ring-2 ring-live/70";
   return (
     <Tile
       className={cn(

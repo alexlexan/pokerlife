@@ -7,6 +7,9 @@ import { EQUIPPED_FIELD, MY_SHOP_KEY } from "@/entities/shop";
 import { MY_PROFILE_KEY } from "@/entities/user";
 import type { EquipBody, MyProfile, MyShop } from "@/types/api";
 
+const FACE_QUERIES = new Set<unknown>(["comments", "leaderboard", "market"]);
+const isMyLook = (key: readonly unknown[]) => key[0] === "me" && (key[1] === "profile" || key[1] === "shop");
+
 export const useEquip = () => {
   const token = useAccessToken();
   const qc = useQueryClient();
@@ -33,11 +36,9 @@ export const useEquip = () => {
       if (ctx?.prevProfile) qc.setQueryData(MY_PROFILE_KEY, ctx.prevProfile);
     },
     onSettled: () => {
-      // my face in comments / leaderboard / stakes is server data; of the "me" queries only profile and shop carry it
-      // deliberate: only active queries refetch, the rest go stale
-      void qc.invalidateQueries({
-        predicate: (q) => q.queryKey[0] !== "me" || q.queryKey[1] === "profile" || q.queryKey[1] === "shop",
-      });
+      // my face is server data in exactly these: ["comments", postId], ["leaderboard"], ["market", slug] (recent
+      // stakes), ["me", "profile"] and ["me", "shop"]; only active ones refetch, the rest go stale
+      void qc.invalidateQueries({ predicate: (q) => FACE_QUERIES.has(q.queryKey[0]) || isMyLook(q.queryKey) });
     },
   });
 };

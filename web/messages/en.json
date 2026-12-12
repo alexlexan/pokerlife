@@ -235,7 +235,8 @@
       "badge": "Badge",
       "none": "None yet — <link>get one in the shop</link>",
       "takeOff": "Take off",
-      "error": "That didn't work. Please try again."
+      "error": "That didn't work. Please try again.",
+      "loadError": "Couldn't load your rewards."
     },
     "invite": {
       "eyebrow": "Invite friends",

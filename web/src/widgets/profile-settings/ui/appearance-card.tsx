@@ -1,15 +1,15 @@
 "use client";
 // web/src/widgets/profile-settings/ui/appearance-card.tsx — «Внешний вид» on /me: put on / take off the owned frame,
 // nick colour and «Океан» badge.
-import { useLocale, useTranslations } from "next-intl";
+import { useId } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Tile } from "@/components/ui/tile";
-import { pill } from "@/components/ui/pill";
 import { useEquip } from "@/features/equip-cosmetic";
-import { EQUIPPED_FIELD, itemTitle, useMyShop, useShop } from "@/entities/shop";
-import { useMyProfile } from "@/entities/user";
+import { EQUIPPED_FIELD, useMyShop, useShop } from "@/entities/shop";
+import { PREVIEW_NICK, useMyProfile } from "@/entities/user";
 import type { EquipBody } from "@/types/api";
-import { AppearanceChip } from "./appearance-chip";
+import { AppearanceSlot } from "./appearance-slot";
 
 const SLOTS: { slot: EquipBody["slot"]; label: "frame" | "nick" | "badge" }[] = [
   { slot: "FRAME", label: "frame" },
@@ -21,14 +21,13 @@ const SHOP_HREF = "/shop/profile";
 
 export const AppearanceCard = () => {
   const t = useTranslations("me.appearance");
-  const locale = useLocale();
-  const { data: shop } = useShop();
-  const { data: mine } = useMyShop();
+  const idPrefix = useId();
+  const shop = useShop();
+  const mine = useMyShop();
   const { data: profile } = useMyProfile();
   const equip = useEquip();
-  if (!shop || !mine) return null;
-  const owned = new Set(mine.owned);
-  const nickname = profile?.name ?? "";
+  const failed = shop.isError || mine.isError;
+  const owned = new Set(mine.data?.owned);
 
   return (
     <Tile className="p-5 md:p-7">
@@ -38,63 +37,29 @@ export const AppearanceCard = () => {
           {t("all")}
         </Link>
       </div>
-      <div className="mt-5 flex flex-col gap-5">
-        {SLOTS.map(({ slot, label }) => {
-          const items = shop.items.filter((i) => i.slot === slot && owned.has(i.id));
-          const worn = mine.equipped[EQUIPPED_FIELD[slot]];
-          const headingId = `appearance-${label}`;
-          return (
-            <section key={slot} aria-labelledby={headingId}>
-              <div className="flex min-h-[34px] items-center justify-between gap-3">
-                <h3 id={headingId} className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-                  {t(label)}
-                </h3>
-                {worn && (
-                  <button
-                    type="button"
-                    disabled={equip.isPending}
-                    onClick={() => equip.mutate({ slot, itemId: null })}
-                    className={pill({ tone: "ghost", size: "sm" })}
-                  >
-                    {t("takeOff")}
-                  </button>
-                )}
-              </div>
-              {items.length === 0 ? (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {t.rich("none", {
-                    link: (chunks) => (
-                      <Link href={SHOP_HREF} className="font-semibold text-brand hover:opacity-80">
-                        {chunks}
-                      </Link>
-                    ),
-                  })}
-                </p>
-              ) : (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {items.map((item) => {
-                    const on = worn === item.id;
-                    return (
-                      <AppearanceChip
-                        key={item.id}
-                        itemId={item.id}
-                        slot={slot}
-                        title={itemTitle(item, locale)}
-                        equipped={on}
-                        disabled={equip.isPending}
-                        avatarUrl={profile?.image ?? null}
-                        nickname={nickname}
-                        // a pressed chip toggles off, like «Снять»
-                        onClick={() => equip.mutate({ slot, itemId: on ? null : item.id })}
-                      />
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-          );
-        })}
-      </div>
+      {failed && <p className="mt-4 text-sm text-muted-foreground">{t("loadError")}</p>}
+      {!failed && (!shop.data || !mine.data) && (
+        <div className="mt-5 h-[252px] animate-pulse rounded-2xl bg-surface-2" aria-hidden />
+      )}
+      {!failed && shop.data && mine.data && (
+        <div className="mt-5 flex flex-col gap-5">
+          {SLOTS.map(({ slot, label }) => (
+            <AppearanceSlot
+              key={slot}
+              slot={slot}
+              label={label}
+              headingId={`${idPrefix}-${label}`}
+              items={shop.data.items.filter((i) => i.slot === slot && owned.has(i.id))}
+              worn={mine.data.equipped[EQUIPPED_FIELD[slot]]}
+              pending={equip.isPending}
+              avatarUrl={profile?.image ?? null}
+              nickname={profile?.name || PREVIEW_NICK}
+              shopHref={SHOP_HREF}
+              onEquip={(body) => equip.mutate(body)}
+            />
+          ))}
+        </div>
+      )}
       {equip.isError && (
         <p role="alert" className="mt-4 text-sm text-destructive">
           {t("error")}
