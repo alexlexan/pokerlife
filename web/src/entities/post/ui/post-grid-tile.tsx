@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { usePrefetchPost } from "../api/use-post-detail";
 import { usePostStats } from "../api/use-post-stats";
 import { postHref } from "../lib/post-href";
-import { isVideoUrl, postHeadline } from "../lib/post-text";
+import { isVideoUrl, postCardText } from "../lib/post-text";
 import type { CardAuthor } from "./author-cover";
 import { CardMedia } from "./card-media";
 import { GridTileCover } from "./grid-tile-cover";
@@ -33,7 +33,7 @@ export const PostGridTile = ({ post, author, onOpen }: PostGridTileProps) => {
   const locale = useLocale();
   const prefetch = usePrefetchPost();
   const { likeCount } = usePostStats(post);
-  const { title, excerpt } = postHeadline(post, locale);
+  const { title, excerpt } = postCardText(post, locale);
   const media = post.mediaUrls[0];
   const video = media ? isVideoUrl(media) : false;
 

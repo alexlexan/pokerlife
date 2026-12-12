@@ -4,7 +4,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { AnyPost } from "@/types/api";
 import { formatRelative } from "@/lib/format";
 import { useNow } from "@/shared/lib";
-import { postHeadline, postSeoTitle, postSourceAvatar, postSourceName, postText } from "../lib/post-text";
+import { postCardText, postHeadline, postSeoTitle, postSourceAvatar, postSourceName, postText } from "../lib/post-text";
 
 export type PostView = {
   sourceName: string;
@@ -14,6 +14,9 @@ export type PostView = {
   title: string;
   excerpt: string;
   body: string;
+  /** The card in a feed/strip: a TG post has no headline there (`postCardText`); "" = none. */
+  cardTitle: string;
+  cardExcerpt: string;
   /** Document title text: the headline, or «<author>: <start of the text>» for a post without one. */
   seoTitle: string;
   /** First media URL, null for a text-only post. */
@@ -33,6 +36,7 @@ export const usePostView = (post: AnyPost): PostView => {
 
   const sourceName = postSourceName(post, locale);
   const { title, excerpt, body } = postHeadline(post, locale);
+  const card = postCardText(post, locale);
 
   return {
     sourceName,
@@ -41,6 +45,8 @@ export const usePostView = (post: AnyPost): PostView => {
     title,
     excerpt,
     body,
+    cardTitle: card.title,
+    cardExcerpt: card.excerpt,
     seoTitle: postSeoTitle(post, sourceName, locale),
     preview: post.mediaUrls[0] ?? null,
     category: t(`categories.${post.category}`),

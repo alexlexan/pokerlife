@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  postTitleAndExcerpt, postHeadline, postSeoTitle, postText, postSourceName, postSourceAvatar, parseCredit, SITE_AVATAR,
+  postTitleAndExcerpt, postCardText, postHeadline, postSeoTitle, postText, postSourceName, postSourceAvatar, parseCredit, SITE_AVATAR,
 } from "./post-text";
 
 describe("postTitleAndExcerpt", () => {
@@ -104,6 +104,21 @@ describe("postHeadline", () => {
   it("legacy one-paragraph TG post: no headline, the paragraph is the body", () => {
     const text = "И еще важная инфа я подписал стак по доте 2 и мои пацаны будут рады вашей поддержке";
     expect(postHeadline({ title: null, untitled: false, text }, "ru")).toEqual({ title: "", excerpt: text, body: text });
+  });
+});
+
+describe("postCardText", () => {
+  it("TG post: no headline on the card, the whole text (first line included) is the excerpt", () => {
+    const text = "Хеннигес против Рубиральты\nКвалификант за $11 на **EPT Prague**";
+    expect(postCardText({ origin: "TG", title: "Хеннигес против Рубиральты: квалификант", text }, "ru"))
+      .toEqual({ title: "", excerpt: "Хеннигес против Рубиральты Квалификант за $11 на EPT Prague" });
+    expect(postCardText({ origin: "TG", title: null, untitled: false, text: "Заголовок\nТело" }, "ru")).toEqual({ title: "", excerpt: "Заголовок Тело" });
+  });
+  it("TG post on /en: the English text", () => {
+    expect(postCardText({ origin: "TG", title: "Т", titleEn: "T", text: "Текст", textEn: "Text" }, "en")).toEqual({ title: "", excerpt: "Text" });
+  });
+  it("WEB/DATA post keeps its headline", () => {
+    expect(postCardText({ origin: "WEB", title: "Заголовок", text: "Текст поста" }, "ru")).toEqual({ title: "Заголовок", excerpt: "Текст поста" });
   });
 });
 

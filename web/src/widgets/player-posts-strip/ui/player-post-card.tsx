@@ -23,7 +23,7 @@ export const PlayerPostCard = ({ post, onOpen }: PlayerPostCardProps) => {
   const like = useLikePost(post);
   const { commentsCount } = usePostStats(post);
   const prefetch = usePrefetchPost();
-  const text = [view.title, view.excerpt].filter(Boolean).join(". ");
+  const text = [view.cardTitle, view.cardExcerpt].filter(Boolean).join(". ");
   const { ref: clipRef, clipped } = useClipped(text);
 
   return (

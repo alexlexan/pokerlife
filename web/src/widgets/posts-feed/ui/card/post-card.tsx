@@ -63,7 +63,7 @@ export const PostCard = ({ post, onExpand, eager }: PostCardProps) => {
         </header>
 
         <div className="mt-3 flex min-h-0 flex-1 flex-col">
-          <GridCardText slug={post.slug} view={view} media={media} />
+          <GridCardText slug={post.slug} view={{ title: view.cardTitle, excerpt: view.cardExcerpt }} media={media} />
         </div>
 
         <CardFooter post={post} className="mt-4 shrink-0 border-t border-ink/8 pt-3.5">
