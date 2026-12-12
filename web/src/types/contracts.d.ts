@@ -31,6 +31,13 @@ export type PlayerResult = {
   createdAt: string;
 };
 
+/** Equipped cosmetics: catalog ids or null */
+export type UserLook = {
+  frame: string | null;
+  nick: string | null;
+  badge: string | null;
+};
+
 export type PostAuthor = {
   id: string;
   slug: string;
@@ -630,6 +637,8 @@ export type Comment = {
     id: string;
     name: string | null;
     image: string | null;
+    /** Equipped cosmetics: catalog ids or null */
+    look: UserLook;
   };
 };
 
@@ -761,6 +770,8 @@ export type MarketStake = {
   user: {
     name: string | null;
     image: string | null;
+    /** Equipped cosmetics: catalog ids or null */
+    look: UserLook;
   } | null;
 };
 
@@ -816,6 +827,8 @@ export type MyProfile = {
   name: string | null;
   /** Shown to others: uploaded avatar, else the Google picture */
   image: string | null;
+  /** Equipped cosmetics: catalog ids or null */
+  look: UserLook;
   hasCustomAvatar: boolean;
   /** null for a Telegram-only user */
   email: string | null;
@@ -891,6 +904,8 @@ export type Leader = {
   rank: number;
   name: string | null;
   image: string | null;
+  /** Equipped cosmetics: catalog ids or null */
+  look: UserLook;
   points: number;
 };
 
@@ -922,6 +937,8 @@ export type MyReferrals = {
   friends: {
     name: string | null;
     image: string | null;
+    /** Equipped cosmetics: catalog ids or null */
+    look: UserLook;
   }[];
 };
 

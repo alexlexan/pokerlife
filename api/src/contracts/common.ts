@@ -11,6 +11,9 @@ export const str = z.string().nullable();
 export const num = z.number().nullable();
 export const int = z.int().nullable();
 
+/** What a user wears (shop cosmetics) wherever their face is shown: catalog ids or null. */
+export const userLookSchema = z.object({ frame: str, nick: str, badge: str }).describe("Equipped cosmetics: catalog ids or null");
+
 /**
  * Festival / event status as the public endpoints return it: derived from startDate/endDate, day-granular in the
  * venue zone (Festival.timezone, default Europe/Moscow); the stored value only when there is no startDate

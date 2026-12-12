@@ -53,7 +53,7 @@ export function LeaderboardView() {
               <LeaderRow key={l.rank} leader={l} />
             ))}
             {pinMe && me?.rank != null && (
-              <LeaderRow leader={{ rank: me.rank, name: t("you"), image: session?.user?.image ?? null, points: me.points }} me />
+              <LeaderRow leader={{ rank: me.rank, name: t("you"), image: session?.user?.image ?? null, look: { frame: null, nick: null, badge: null }, points: me.points }} me />
             )}
           </ul>
         </Tile>

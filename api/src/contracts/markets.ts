@@ -1,6 +1,7 @@
 // api/src/contracts/markets.ts — predictions: GET /markets, /markets/:slug, POST /markets/:slug/stakes (routes/markets.ts),
 // /me/points, /me/checkin, /me/stakes (routes/me.ts), /points/leaderboard (routes/points.ts).
 import { z } from "zod";
+import { userLookSchema } from "./common";
 
 export const marketStatusSchema = z.enum(["DRAFT", "OPEN", "CLOSED", "RESOLVED", "VOID"]);
 
@@ -37,7 +38,7 @@ export const marketStakeSchema = z.object({
   outcomeId: z.string(),
   amount: z.int(),
   createdAt: z.string(),
-  user: z.object({ name: z.string().nullable(), image: z.string().nullable() }).nullable(),
+  user: z.object({ name: z.string().nullable(), image: z.string().nullable(), look: userLookSchema }).nullable(),
 });
 
 export const marketDetailSchema = marketSchema.extend({ recent: z.array(marketStakeSchema) });
@@ -64,5 +65,7 @@ export const myStakeSchema = z.object({
 
 export const myStakesSchema = z.object({ stakes: z.array(myStakeSchema) });
 
-export const leaderSchema = z.object({ rank: z.int(), name: z.string().nullable(), image: z.string().nullable(), points: z.int() });
+export const leaderSchema = z.object({
+  rank: z.int(), name: z.string().nullable(), image: z.string().nullable(), look: userLookSchema, points: z.int(),
+});
 export const leaderboardSchema = z.object({ leaders: z.array(leaderSchema) });
