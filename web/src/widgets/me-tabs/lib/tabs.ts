@@ -1,7 +1,17 @@
-// Parts 2–3 append { id: "predictions", href: "/me/predictions" }, { id: "subscriptions", href: "/me/subscriptions" }.
-export type MeTab = { id: "profile"; href: "/me" };
+import type { MyCounts } from "@/types/api";
 
-export const ME_TABS: MeTab[] = [{ id: "profile", href: "/me" }];
+// Part 3 appends { id: "subscriptions", href: "/me/subscriptions", count: "subscriptions" }.
+export type MeTab = {
+  id: "profile" | "predictions";
+  href: "/me" | "/me/predictions";
+  /** Key of `GET /me/counts` shown as a badge */
+  count?: keyof MyCounts;
+};
+
+export const ME_TABS: MeTab[] = [
+  { id: "profile", href: "/me" },
+  { id: "predictions", href: "/me/predictions", count: "predictions" },
+];
 
 /** The longest tab href that prefixes the path; /me as the fallback. */
 export const activeTab = (path: string): MeTab["id"] =>

@@ -5,7 +5,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Tile } from "@/components/ui/tile";
 import { formatNumber } from "@/lib/format";
-import { marketQuestion } from "@/lib/markets";
+import { marketQuestion, shownOutcomes } from "@/lib/markets";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import type { Market, MyStake } from "@/types/api";
@@ -24,7 +24,7 @@ export function MarketCard({ market, mine, limit = 3, className }: { market: Mar
 
   const staked = new Map<string, number>();
   for (const s of mine ?? []) staked.set(s.outcome.id, (staked.get(s.outcome.id) ?? 0) + s.amount);
-  const shown = [...market.outcomes].sort((a, b) => b.pool - a.pool).slice(0, limit);
+  const shown = shownOutcomes(market.outcomes, new Set(staked.keys()), limit);
   const more = market.outcomes.length - shown.length;
   const stateOf = (id: string): OutcomeState => (market.status === "RESOLVED" ? (id === market.winnerId ? "won" : "lost") : "default");
 

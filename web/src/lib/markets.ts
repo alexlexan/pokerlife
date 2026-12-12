@@ -42,3 +42,10 @@ export function marketOfDay<M extends { pool: number; status: string; closesAt: 
   for (const m of markets ?? []) if (acceptsStakes(m, now) && (!best || m.pool > best.pool)) best = m;
   return best;
 }
+
+/** The outcomes a card shows: the user's staked ones first (so their pick is never cut off), then by pool, up to `limit`. */
+export function shownOutcomes<T extends { id: string; pool: number }>(outcomes: T[], stakedIds: ReadonlySet<string>, limit: number): T[] {
+  return [...outcomes]
+    .sort((a, b) => Number(stakedIds.has(b.id)) - Number(stakedIds.has(a.id)) || b.pool - a.pool)
+    .slice(0, limit);
+}

@@ -39,12 +39,12 @@ export function project(value: any, args: any): any {
 
 const PROJECTED = /^(find|create|update|upsert|delete)(?!Many$)|^findMany$/;
 
-/** `spec` keys: "post.findMany", "player.count", "$queryRaw" (gets the SQL text), "$executeRaw" (gets { sql, values }), … A call without a fixture throws. */
+/** `spec` keys: "post.findMany", "player.count", "$queryRaw" (gets the SQL text, then the values), "$executeRaw" (gets { sql, values }), … A call without a fixture throws. */
 export function fakePrisma(spec: FakeSpec): any {
-  const call = (key: string, method: string, args: any) => {
+  const call = (key: string, method: string, args: any, ...extra: unknown[]) => {
     if (!(key in spec)) throw new Error(`fake prisma: no fixture for ${key}`);
     const fixture = spec[key];
-    const value = typeof fixture === "function" ? (fixture as (a: any) => unknown)(args) : structuredClone(fixture);
+    const value = typeof fixture === "function" ? (fixture as (a: any, ...x: unknown[]) => unknown)(args, ...extra) : structuredClone(fixture);
     return Promise.resolve(PROJECTED.test(method) ? project(value, args) : value);
   };
   const db: any = new Proxy(
@@ -52,7 +52,7 @@ export function fakePrisma(spec: FakeSpec): any {
     {
       get(_t, model: string) {
         if (model === "then") return undefined;
-        if (model === "$queryRaw") return (strings: TemplateStringsArray) => call("$queryRaw", "$queryRaw", strings.join("?"));
+        if (model === "$queryRaw") return (strings: TemplateStringsArray, ...values: unknown[]) => call("$queryRaw", "$queryRaw", strings.join("?"), values);
         if (model === "$executeRaw") return (strings: TemplateStringsArray, ...values: unknown[]) => call("$executeRaw", "$executeRaw", { sql: strings.join("?"), values });
         if (model === "$transaction") return (fn: (tx: any) => unknown) => fn(db);
         return new Proxy({}, { get: (_m, method: string) => (args: any) => call(`${model}.${method}`, method, args) });

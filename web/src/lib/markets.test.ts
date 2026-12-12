@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { acceptsStakes, expectedPayout, quickAmounts, outcomeLabel, marketQuestion, marketOfDay } from "./markets";
+import { acceptsStakes, expectedPayout, quickAmounts, outcomeLabel, marketQuestion, marketOfDay, shownOutcomes } from "./markets";
 
 describe("expectedPayout", () => {
   it("stake × new pool / new outcome pool, rounded down", () => {
@@ -56,5 +56,19 @@ describe("marketOfDay", () => {
     expect(marketOfDay(undefined, now)).toBeUndefined();
     expect(marketOfDay([], now)).toBeUndefined();
     expect(marketOfDay([m("x", 50, "RESOLVED")], now)).toBeUndefined();
+  });
+});
+
+describe("shownOutcomes", () => {
+  const o = [
+    { id: "a", pool: 500 },
+    { id: "b", pool: 300 },
+    { id: "c", pool: 100 },
+  ];
+  it("by pool without stakes", () => {
+    expect(shownOutcomes(o, new Set(), 2).map((x) => x.id)).toEqual(["a", "b"]);
+  });
+  it("staked outcomes come first, so they fit the limit", () => {
+    expect(shownOutcomes(o, new Set(["c"]), 2).map((x) => x.id)).toEqual(["c", "a"]);
   });
 });
