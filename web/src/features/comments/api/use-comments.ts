@@ -8,11 +8,12 @@ import { useAccessToken } from "@/shared/api";
 
 const PAGE_SIZE = 30;
 
-const commentsKey = (postId: string) => ["comments", postId] as const;
+/** Prefix of every comments query of a post (the full key adds whether the viewer is signed in). */
+export const commentsKey = (postId: string) => ["comments", postId] as const;
 
-type CommentPages = InfiniteData<CommentsPage, string | undefined>;
+export type CommentPages = InfiniteData<CommentsPage, string | undefined>;
 
-const requireToken = (token: string | undefined): string => {
+export const requireToken = (token: string | undefined): string => {
   if (!token) throw new Error("Not authenticated");
   return token;
 };
