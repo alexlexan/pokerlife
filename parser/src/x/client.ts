@@ -25,10 +25,16 @@ export interface SearchPage {
   nextToken: string | null;
 }
 
+export interface XUser {
+  id: string;
+  username: string;
+  profile_image_url?: string;
+}
+
 export interface XApi {
   searchRecent(p: SearchParams): Promise<SearchPage>;
-  /** handles → ids; unknown/suspended accounts are simply missing */
-  usersByUsernames(handles: string[]): Promise<{ id: string; username: string }[]>;
+  /** handles → ids (+ profile picture URL); unknown/suspended accounts are simply missing */
+  usersByUsernames(handles: string[]): Promise<XUser[]>;
 }
 
 export function createXApi(bearer: string, fetchImpl: typeof fetch = fetch): XApi {
@@ -62,7 +68,7 @@ export function createXApi(bearer: string, fetchImpl: typeof fetch = fetch): XAp
     },
     async usersByUsernames(handles) {
       if (!handles.length) return [];
-      const body = await get<{ data?: { id: string; username: string }[] }>("/users/by", { usernames: handles.join(",") });
+      const body = await get<{ data?: XUser[] }>("/users/by", { usernames: handles.join(","), "user.fields": "profile_image_url" });
       return body.data ?? [];
     },
   };

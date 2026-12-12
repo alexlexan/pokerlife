@@ -5,8 +5,8 @@
 import { createXApi } from "./client";
 import { pollX } from "./poll";
 import { unitsForUsd } from "./budget";
-import { getConfig, getXAccounts, setConfig } from "../lib/api";
-import { uploadMedia } from "../lib/s3";
+import { getConfig, getXAccounts, setConfig, setXSourceAvatar } from "../lib/api";
+import { uploadBuffer, uploadMedia } from "../lib/s3";
 import { createNotionPost } from "../notion/client";
 
 /** The channel id X posts carry through the TG flow (api/src/lib/postDto.ts X_CHANNEL_ID): slug tg-x-<post id>. */
@@ -34,6 +34,17 @@ async function storeMedia(url: string, handle: string, name: string): Promise<st
   return uploadMedia(buffer, `x-${handle}`, name, ext);
 }
 
+/** X serves a 48 px "_normal" picture by default; "_400x400" is the same picture at full size. */
+export const fullSizePicture = (url: string) => url.replace(/_normal(\.\w+)$/, "_400x400$1");
+
+async function storeAvatar(handle: string, url: string): Promise<string> {
+  const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  if (!res.ok) throw new Error(`download ${res.status}`);
+  const ext = (new URL(url).pathname.match(/\.(jpg|jpeg|png|webp)$/i)?.[0] ?? ".jpg").toLowerCase().replace(".jpeg", ".jpg");
+  const type = ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg";
+  return uploadBuffer(Buffer.from(await res.arrayBuffer()), `assets/avatars/x/${handle}${ext}`, type);
+}
+
 export async function runXPoll(): Promise<void> {
   const s = xSettings();
   if (!s.token) return;
@@ -44,6 +55,11 @@ export async function runXPoll(): Promise<void> {
     monthlyUnits: s.monthlyUnits,
     billMedia: s.billMedia,
     storeMedia,
+    setAvatar: async (account, picture) => {
+      if (!account.mediaSourceSlug) return;
+      const avatarUrl = await storeAvatar(account.handle, fullSizePicture(picture));
+      await setXSourceAvatar(account.mediaSourceSlug, avatarUrl);
+    },
     createCard: async (c) => {
       await createNotionPost({
         tgMessageId: c.postId,

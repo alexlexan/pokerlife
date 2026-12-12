@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { KEYS, pollX, type PollDeps, type XCard } from "./poll";
+import { AVATAR_TRIES, KEYS, pollX, type PollDeps, type XCard } from "./poll";
 import { XApiError, type SearchParams, type XApi } from "./client";
 import type { XTweet } from "./tweet";
 
@@ -94,5 +94,51 @@ describe("pollX", () => {
     expect(calls[0].startTime.toISOString()).toBe("2026-12-10T11:59:30.000Z");
     expect(cards).toHaveLength(0);
     expect(r.skipped).toBe(1);
+  });
+});
+
+describe("pollX avatars", () => {
+  const sources = [
+    { handle: "wsop", mediaSourceSlug: "x-wsop", needsAvatar: true },
+    { handle: "wpt", mediaSourceSlug: "x-wpt" },
+    { handle: "phil", playerSlug: "phil-hellmuth" },
+  ];
+  const users = (hs: string[]) => hs.map((h) => ({ id: `id-${h}`, username: h, profile_image_url: `https://pbs.twimg.com/${h}_normal.jpg` }));
+
+  it("looks a known source up once more for its avatar, sets it, and never asks again", async () => {
+    const { deps, store, api } = setup({ store: { [KEYS.userIds]: JSON.stringify({ wsop: "id-wsop", wpt: "id-wpt", phil: "id-phil" }) } });
+    (api.usersByUsernames as ReturnType<typeof vi.fn>).mockImplementation(async (hs: string[]) => users(hs));
+    const setAvatar = vi.fn(async () => {});
+    const r = await pollX({ ...deps, accounts: sources, setAvatar });
+    expect(api.usersByUsernames).toHaveBeenCalledWith(["wsop"]);
+    expect(setAvatar).toHaveBeenCalledWith(sources[0], "https://pbs.twimg.com/wsop_normal.jpg");
+    expect(r.spent).toBe(2);
+    expect(JSON.parse(store.data.get(KEYS.avatarTried)!)).toEqual({ wsop: AVATAR_TRIES });
+
+    (api.usersByUsernames as ReturnType<typeof vi.fn>).mockClear();
+    await pollX({ ...deps, accounts: sources, setAvatar });
+    expect(api.usersByUsernames).not.toHaveBeenCalled();
+  });
+
+  it("a failed avatar is retried up to AVATAR_TRIES polls, then left alone; the poll goes on", async () => {
+    const { deps, store, api } = setup();
+    (api.usersByUsernames as ReturnType<typeof vi.fn>).mockImplementation(async (hs: string[]) => users(hs));
+    const log = vi.fn();
+    const failing = { ...deps, accounts: sources, log, setAvatar: async () => { throw new Error("boom"); } };
+    await pollX(failing);
+    expect(api.usersByUsernames).toHaveBeenCalledWith(["wsop", "wpt", "phil"]);
+    expect(log).toHaveBeenCalledWith(`avatar of wsop failed (1/${AVATAR_TRIES}): boom`);
+    expect(store.data.get(KEYS.windowEnd)).toBeTruthy();
+    for (let i = 1; i < AVATAR_TRIES; i++) await pollX(failing);
+    expect(JSON.parse(store.data.get(KEYS.avatarTried)!)).toEqual({ wsop: AVATAR_TRIES });
+    (api.usersByUsernames as ReturnType<typeof vi.fn>).mockClear();
+    await pollX(failing);
+    expect(api.usersByUsernames).not.toHaveBeenCalled();
+  });
+
+  it("without setAvatar nothing extra is looked up", async () => {
+    const { deps, api } = setup({ store: { [KEYS.userIds]: JSON.stringify({ wsop: "id-wsop", wpt: "id-wpt", phil: "id-phil" }) } });
+    await pollX({ ...deps, accounts: sources });
+    expect(api.usersByUsernames).not.toHaveBeenCalled();
   });
 });
