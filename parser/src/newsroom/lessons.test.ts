@@ -48,6 +48,13 @@ describe("validateLesson", () => {
   it("checks EN text for translator lessons", () => {
     expect(validateLesson({ section: "translator", rule: "pocket aces, not a pair of aces", bad: "Nikita's aces", good: "Kuznetsov's pocket aces" }, post).section).toBe("translator");
   });
+
+  it("translatorRu: our Russian translation of an English original, TG/X posts included, good taken from the RU text", () => {
+    const x = { text: "Перед Матакисом трудное решение", textEn: "Mattacks is put to the test", published: true, origin: "TG" };
+    const l = { section: "translatorRu", rule: "Идиомы английского оригинала переводи по смыслу", bad: "Матакис на проверке", good: "Перед Матакисом трудное решение" };
+    expect(validateLesson(l, x).section).toBe("translatorRu");
+    expect(() => validateLesson({ ...l, good: "Mattacks is put to the test" }, x)).toThrow(/not found/);
+  });
 });
 
 describe("headline lessons (TG posts)", () => {
