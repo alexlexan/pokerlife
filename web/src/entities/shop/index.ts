@@ -3,7 +3,7 @@ export { SHOP_KEY, MY_SHOP_KEY, shopQuery } from "./api/queries";
 export { useShop, useMyShop } from "./api/use-shop";
 export {
   byCategory, featuredProfile, ticketProgress, buyErrorKey, itemTitle, ladderBlocker, FEATURED_PROFILE_IDS,
-  ticketsFrom, cosmeticsFrom, tooNewForPrizes, prizeLocked, EQUIPPED_FIELD,
+  ticketsFrom, cosmeticsFrom, prizeLocked, EQUIPPED_FIELD,
 } from "./lib/shop";
 export type { ShopCategory, TicketProgress } from "./lib/shop";
 export { TicketProgressBar } from "./ui/ticket-progress-bar";

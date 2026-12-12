@@ -1,5 +1,5 @@
 "use client";
-// web/src/features/buy-item/ui/buy-button.tsx — «Обменять» / «Ещё N» / «Скоро» / «Куплено» / «Через 30 дней» on a shop card.
+// web/src/features/buy-item/ui/buy-button.tsx — «Обменять» / «Ещё N» / «Скоро» / «Куплено»  on a shop card.
 import { useFormatter, useTranslations } from "next-intl";
 import { pill } from "@/components/ui/pill";
 import { formatNumber } from "@/lib/format";
@@ -13,7 +13,7 @@ export type BuyButtonProps = {
   balance: number | null;
   /** Signed in, but the balance is still loading or failed: «Обменять» stays disabled. */
   balanceUnknown?: boolean;
-  /** prizeLocked: the account is younger than 30 days and this is a ticket or merch. */
+  /** prizeLocked: the account is younger than 30 days and this is a ticket or merch: «Обменять» stays disabled. */
   prizeBlocked?: boolean;
   owned: boolean;
   /** Title of the «Океан» badge to buy first, or null. */
@@ -30,13 +30,12 @@ export const BuyButton = ({ item, balance, balanceUnknown = false, prizeBlocked 
   if (owned) return <span className={quiet}>{t("owned")}</span>;
   if (item.left === 0) return <span className={quiet}>{t("soldOut")}</span>;
   if (lockedBy) return <span className={quiet}>{t("needsPrev", { prev: lockedBy })}</span>;
-  if (prizeBlocked) return <span className={quiet}>{t("prizeLocked")}</span>;
   if (balance != null && balance < item.price)
     return <span className={cn(quiet, "bg-surface-2")}>{t("missing", { n: formatNumber(format, item.price - balance) })}</span>;
   return (
     <button
       type="button"
-      disabled={balanceUnknown}
+      disabled={balanceUnknown || prizeBlocked}
       onClick={guard(() => onBuy(item))}
       className={cn(pill({ tone: "solid", size: "sm" }), "disabled:opacity-60")}
     >

@@ -1,6 +1,5 @@
 "use client";
 
-import { Coins } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Tile } from "@/components/ui/tile";
@@ -11,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { Market, MyStake } from "@/types/api";
 import { OutcomeRow, type OutcomeState } from "./outcome-row";
 import { useMarketMeta } from "./use-market-meta";
+import { Coin } from "@/entities/points";
 
 /**
  * A market as a card (predictions list, series tab): series + status, the question, the biggest
@@ -49,7 +49,7 @@ export function MarketCard({ market, mine, limit = 3, className }: { market: Mar
         </div>
         <footer className="mt-auto flex items-center gap-3 border-t border-ink/8 pt-3.5 text-13 text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <Coins className="size-4 text-live" />
+            <Coin />
             <span className="num text-foreground">{t("pool", { points: formatNumber(format, market.pool) })}</span>
           </span>
           <span>{t("predictionsCount", { count: market.predictions })}</span>

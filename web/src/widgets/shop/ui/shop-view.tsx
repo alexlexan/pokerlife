@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { PAGE } from "@/lib/ui";
-import { ticketProgress, tooNewForPrizes, useMyShop, useShop } from "@/entities/shop";
+import { ticketProgress, useMyShop, useShop } from "@/entities/shop";
 import { useMyPoints } from "@/entities/points";
 import { useMyProfile } from "@/entities/viewer";
 import { PREVIEW_NICK } from "@/entities/cosmetic";
@@ -48,7 +48,6 @@ export const ShopView = () => {
           loading={status === "loading" || meLoading || pointsLoading}
           guest={status === "unauthenticated"}
           progress={balance != null ? ticketProgress(items, balance) : null}
-          prizeBlocked={tooNewForPrizes(me?.prizeBlocks)}
         />
       </header>
 

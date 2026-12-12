@@ -10,7 +10,7 @@ export type CosmeticPreviewProps = { id: string; avatarUrl: string | null; nickn
 
 export const CosmeticPreview = ({ id, avatarUrl, nickname, size = "card" }: CosmeticPreviewProps) => {
   const kind = lookKind(id);
-  const px = size === "card" ? 84 : 72;
+  const px = size === "card" ? 84 : 80;
   if (kind === "FRAME") {
     return (
       <AvatarFrame frameId={id} size={px}>
@@ -19,10 +19,10 @@ export const CosmeticPreview = ({ id, avatarUrl, nickname, size = "card" }: Cosm
     );
   }
   if (kind === "NICK") {
-    // a long nick (or the caps style) must not spill out of a narrow tile
-    const text = size === "card" ? "text-[22px]" : "text-base xl:text-sm";
-    return <StyledNick styleId={id} className={cn("block max-w-full truncate font-display font-bold", text)}>{nickname}</StyledNick>;
+    // a long nick (or the caps style) must not spill out: a catalog tile cuts it, a shop card wraps it
+    const text = size === "card" ? "text-[22px] leading-tight text-center wrap-anywhere" : "truncate text-lg";
+    return <StyledNick styleId={id} className={cn("block max-w-full font-display font-bold", text)}>{nickname}</StyledNick>;
   }
-  if (kind === "BADGE") return <OceanBadge badgeId={id} size={size === "card" ? 64 : 56} pips={size === "tile"} />;
+  if (kind === "BADGE") return <OceanBadge badgeId={id} size={64} pips={size === "tile"} />;
   return null;
 };
