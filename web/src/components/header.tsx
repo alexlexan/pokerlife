@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { AuthButton } from "@/components/auth-button";
 import { MobileMenu } from "@/components/mobile-menu";
-import { RemoteImage } from "@/components/ui/remote-image";
+import { ViewerAvatar } from "@/entities/viewer";
 import { PointsChip } from "@/components/predictions/points-chip";
 import { isNavActive } from "@/lib/derive";
 import { PAGE } from "@/lib/ui";
@@ -25,6 +25,7 @@ export const NAV_ITEMS = [
 
 export function Header() {
   const t = useTranslations("nav");
+  const tAuth = useTranslations("auth");
   const pathname = usePathname();
   const { data: session } = useSession();
   const user = session?.user;
@@ -69,8 +70,10 @@ export function Header() {
           <div className={cn(user && "hidden md:block")}>
             <AuthButton />
           </div>
-          {user?.image && (
-            <RemoteImage src={user.image} alt="" width={32} height={32} className="mx-1 size-8 rounded-full object-cover md:hidden" />
+          {user && (
+            <Link href="/me" aria-label={tAuth("profile")} className="mx-1 rounded-full md:hidden">
+              <ViewerAvatar className="size-8" />
+            </Link>
           )}
           <MobileMenu />
         </div>

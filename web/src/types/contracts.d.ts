@@ -804,6 +804,20 @@ export type MyPoints = {
   checkinAvailable: boolean;
 };
 
+export type MyProfile = {
+  nickname: string | null;
+  /** Shown to others: nickname, else the moderated Google name */
+  name: string | null;
+  /** Shown to others: uploaded avatar, else the Google picture */
+  image: string | null;
+  hasCustomAvatar: boolean;
+  email: string;
+  /** ISO date of registration */
+  memberSince: string;
+  /** ISO; null = the nickname can be changed now */
+  nicknameChangeAvailableAt: string | null;
+};
+
 export type Checkin = {
   granted: boolean;
   points: number;

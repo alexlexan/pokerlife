@@ -9,7 +9,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
 import { PointsChip } from "@/components/predictions/points-chip";
-import { RemoteImage } from "@/components/ui/remote-image";
+import { ViewerAvatar, useMyProfile } from "@/entities/viewer";
 import { pill } from "@/components/ui/pill";
 import { useMyPoints } from "@/hooks/use-points";
 import { useIsDesktop } from "@/shared/lib";
@@ -150,7 +150,7 @@ function MenuBody({
       <div className="mt-auto flex flex-col gap-2.5 px-1 pt-6">
         <LanguageRow />
         <ThemeRow />
-        <Account />
+        <Account onNavigate={onNavigate} />
       </div>
     </>
   );
@@ -275,9 +275,10 @@ function ThemeRow() {
 }
 
 /** Signed in: avatar, name, «Выйти» and the balance chip with the daily +10. Guest: «Войти». */
-function Account() {
+function Account({ onNavigate }: { onNavigate: () => void }) {
   const auth = useTranslations("auth");
   const { data: session } = useSession();
+  const { data: profile } = useMyProfile();
   const user = session?.user;
 
   if (!user) {
@@ -295,10 +296,10 @@ function Account() {
   return (
     <div className="mt-1 flex flex-col gap-3 rounded-2xl border border-line bg-surface-2 p-3">
       <div className="flex items-center gap-2.5">
-        {user.image && (
-          <RemoteImage src={user.image} alt="" width={40} height={40} className="size-10 shrink-0 rounded-full object-cover" />
-        )}
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold">{user.name}</span>
+        <Link href="/me" onClick={onNavigate} aria-label={auth("profile")} className="shrink-0 rounded-full">
+          <ViewerAvatar className="size-10" />
+        </Link>
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold">{profile?.name ?? user.name}</span>
         <button
           type="button"
           onClick={() => signOut()}

@@ -213,7 +213,45 @@
   "auth": {
     "signIn": "Sign In",
     "signOut": "Sign Out",
-    "signInWithGoogle": "Sign in with Google"
+    "signInWithGoogle": "Sign in with Google",
+    "profile": "My profile"
+  },
+  "me": {
+    "eyebrow": "Account",
+    "title": "My profile",
+    "tabs": {
+      "profile": "Profile",
+      "predictions": "My predictions",
+      "subscriptions": "Following"
+    },
+    "memberSince": "Member since {date}",
+    "signInPrompt": "Sign in to set up your profile and follow your predictions and subscriptions.",
+    "signIn": "Sign in with Google",
+    "avatar": {
+      "upload": "Upload photo",
+      "uploading": "Uploading…",
+      "remove": "Remove",
+      "error": "This photo won't work: use JPG, PNG or WebP up to 1 MB.",
+      "errorGeneric": "Something went wrong. Please try again."
+    },
+    "nickname": {
+      "label": "Nickname",
+      "hint": "Shown in comments and on the leaderboard. Latin letters, digits and _, 3–20 characters.",
+      "cooldown": "You can change your nickname once every 30 days",
+      "lockedUntil": "Next nickname change: {date}",
+      "save": "Save",
+      "errors": {
+        "too_short": "Too short — at least 3 characters",
+        "too_long": "Too long — 20 characters max",
+        "bad_chars": "Latin letters, digits and _ only",
+        "must_start_with_letter": "Must start with a letter",
+        "reserved": "This nickname is reserved",
+        "profane": "Please choose another nickname",
+        "taken": "This nickname is taken",
+        "cooldown": "You can change your nickname once every 30 days",
+        "generic": "Couldn't save. Please try again."
+      }
+    }
   },
   "theme": {
     "light": "Light",

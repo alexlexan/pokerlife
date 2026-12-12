@@ -4,7 +4,8 @@ import { pill } from "@/components/ui/pill";
 import { useSession, signIn, signOut } from "next-auth/react";
 import { LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { RemoteImage } from "@/components/ui/remote-image";
+import { Link } from "@/i18n/navigation";
+import { ViewerAvatar } from "@/entities/viewer";
 import { cn } from "@/lib/utils";
 
 export function AuthButton() {
@@ -14,15 +15,9 @@ export function AuthButton() {
   if (session?.user) {
     return (
       <div className="flex items-center gap-2">
-        {session.user.image && (
-          <RemoteImage
-            src={session.user.image}
-            alt={session.user.name ?? ""}
-            width={28}
-            height={28}
-            className="hidden rounded-full xl:block"
-          />
-        )}
+        <Link href="/me" aria-label={t("profile")} className="hidden rounded-full xl:block">
+          <ViewerAvatar className="size-7" />
+        </Link>
         {/* below xl: no avatar and an icon instead of the word, so the header nav fits 768–1279px */}
         <button type="button" className={cn(pill({ tone: "ghost", size: "sm" }), "max-xl:w-[34px] max-xl:px-0")} onClick={() => signOut()}>
           <LogOut aria-hidden className="size-4 xl:hidden" />

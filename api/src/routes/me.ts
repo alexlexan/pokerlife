@@ -1,5 +1,6 @@
 // api/src/routes/me.ts — the signed-in user's points: balance, daily check-in, own stakes.
-import { Router } from "express";
+import express, { Router } from "express";
+import { randomUUID } from "crypto";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireAuth, type AuthRequest } from "../middleware/auth";
@@ -10,6 +11,11 @@ import { verifyQuiz } from "../lib/learn/quiz";
 import { quizAnswerSchema } from "../contracts/learn";
 import { checkin, checkinKey } from "../lib/points/checkin";
 import { effectiveStatus } from "../lib/points/market";
+import { Prisma } from "../generated/prisma/client";
+import { checkNickname, nicknameChangeAvailableAt } from "../lib/profile/nickname";
+import { USER_FACE, publicUser } from "../lib/profile/public-user";
+import { s3Configured, uploadBuffer } from "../lib/s3";
+import { AVATAR_MAX_BYTES, sniffImage } from "../lib/profile/avatar";
 
 const router = Router();
 router.use(requireAuth);
@@ -91,6 +97,107 @@ router.get("/stakes", asyncHandler(async (req: AuthRequest, res) => {
       market: { ...s.market, status: effectiveStatus(s.market, now), closesAt: s.market.closesAt.toISOString() },
     })),
   });
+}));
+
+const PROFILE_SELECT = { ...USER_FACE, nicknameChangedAt: true, email: true, createdAt: true } as const;
+type ProfileRow = Prisma.UserGetPayload<{ select: typeof PROFILE_SELECT }>;
+
+function profileDto(u: ProfileRow, now: Date) {
+  return {
+    nickname: u.nickname,
+    ...publicUser(u),
+    hasCustomAvatar: u.avatarUrl !== null,
+    email: u.email,
+    memberSince: u.createdAt.toISOString(),
+    nicknameChangeAvailableAt: nicknameChangeAvailableAt(u.nicknameChangedAt, now)?.toISOString() ?? null,
+  };
+}
+
+// GET /me/profile — own nickname, public name/picture, when the nickname can change next
+router.get("/profile", asyncHandler(async (req: AuthRequest, res) => {
+  const u = await prisma.user.findUniqueOrThrow({ where: { id: req.userId! }, select: PROFILE_SELECT });
+  res.json(profileDto(u, new Date()));
+}));
+
+const nicknameBody = z.object({ nickname: z.string().max(100) });
+
+// PATCH /me/profile {nickname} — first set free, then once per 30 days; same value = no-op
+router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
+  if (req.userBanned) {
+    sendError(res, 403, "banned", "Banned users cannot change their profile");
+    return;
+  }
+  const parsed = nicknameBody.safeParse(req.body);
+  if (!parsed.success) {
+    sendError(res, 400, "invalid_body", "nickname: string");
+    return;
+  }
+  const check = checkNickname(parsed.data.nickname);
+  if (!check.ok) {
+    sendError(res, 400, check.error, "Invalid nickname");
+    return;
+  }
+  const now = new Date();
+  const me = await prisma.user.findUniqueOrThrow({ where: { id: req.userId! }, select: PROFILE_SELECT });
+  if (me.nickname === check.nickname) {
+    res.json(profileDto(me, now));
+    return;
+  }
+  const opensAt = nicknameChangeAvailableAt(me.nicknameChangedAt, now);
+  if (opensAt) {
+    sendError(res, 429, "nickname_cooldown", `Next change after ${opensAt.toISOString()}`);
+    return;
+  }
+  try {
+    // conditional write: a concurrent change moves nicknameChangedAt, so only one of two racing requests matches
+    const { count } = await prisma.user.updateMany({
+      where: { id: req.userId!, nicknameChangedAt: me.nicknameChangedAt },
+      data: { nickname: check.nickname, nicknameChangedAt: now },
+    });
+    if (count === 0) {
+      sendError(res, 429, "nickname_cooldown", "Nickname was just changed");
+      return;
+    }
+    const u = await prisma.user.findUniqueOrThrow({ where: { id: req.userId! }, select: PROFILE_SELECT });
+    res.json(profileDto(u, now));
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      sendError(res, 409, "nickname_taken", "Nickname is taken");
+      return;
+    }
+    throw e;
+  }
+}));
+
+// PUT /me/avatar — raw image body (the web sends a 512² WebP); stored on our CDN
+router.put(
+  "/avatar",
+  express.raw({ type: ["image/webp", "image/png", "image/jpeg"], limit: AVATAR_MAX_BYTES }),
+  asyncHandler(async (req: AuthRequest, res) => {
+    if (req.userBanned) {
+      sendError(res, 403, "banned", "Banned users cannot change their profile");
+      return;
+    }
+    if (!s3Configured()) {
+      sendError(res, 503, "uploads_off", "Uploads are not configured");
+      return;
+    }
+    const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    const kind = sniffImage(body);
+    if (!kind) {
+      sendError(res, 400, "bad_image", "Send a WebP, PNG or JPEG");
+      return;
+    }
+    const url = await uploadBuffer(body, `avatars/${req.userId}/${randomUUID()}.${kind.ext}`, kind.type);
+    const u = await prisma.user.update({ where: { id: req.userId! }, data: { avatarUrl: url }, select: PROFILE_SELECT });
+    res.json(profileDto(u, new Date()));
+  }),
+);
+
+// DELETE /me/avatar — back to the Google picture (the old file stays on the CDN)
+router.delete("/avatar", asyncHandler(async (req: AuthRequest, res) => {
+  const u = await prisma.user.update({ where: { id: req.userId! }, data: { avatarUrl: null }, select: PROFILE_SELECT });
+  res.json(profileDto(u, new Date()));
 }));
 
 export default router;

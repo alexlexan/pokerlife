@@ -7,6 +7,11 @@ import jwt from "jsonwebtoken";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
+const s3 = vi.hoisted(() => ({ on: true, uploads: [] as { key: string; type: string }[] }));
+vi.mock("../lib/s3", () => ({
+  s3Configured: () => s3.on,
+  uploadBuffer: async (_b: Buffer, key: string, type: string) => { s3.uploads.push({ key, type }); return `https://cdn.test/${key}`; },
+}));
 
 import meRouter from "./me";
 import { errorHandler } from "../middleware/errorHandler";
@@ -15,6 +20,8 @@ import { forgetUser } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { checkinSchema, myPointsSchema, myStakesSchema } from "../contracts/markets";
 import { quizResultSchema } from "../contracts/learn";
+import { myProfileSchema } from "../contracts/profile";
+import { Prisma } from "../generated/prisma/client";
 import { answerOf, pickQuiz } from "../lib/learn/quiz";
 import { QUIZ_DEALS } from "../lib/learn/quiz-deals";
 
@@ -167,5 +174,144 @@ describe("POST /me/quiz", () => {
   });
   it("needs sign-in", async () => {
     expect((await call({}, "/me/quiz", "POST", false, { answers: right })).status).toBe(401);
+  });
+});
+
+/** findUniqueOrThrow fixture answering `first` the first time and `then` after. */
+function readBack(first: unknown, then: unknown) {
+  let n = 0;
+  return () => (n++ === 0 ? first : then);
+}
+
+describe("/me/profile", () => {
+  const row = {
+    nickname: null, nicknameChangedAt: null, name: "Ann", avatarUrl: null, image: "https://g/p.jpg",
+    email: "a@b.c", createdAt: new Date("2026-11-01T10:00:00Z"),
+  };
+
+  it("GET returns the profile with the effective public name and picture", async () => {
+    const r = await call({ "user.findUniqueOrThrow": row }, "/me/profile");
+    expect(r.status).toBe(200);
+    expect(myProfileSchema.parse(r.body)).toEqual({
+      nickname: null, name: "Ann", image: "https://g/p.jpg", hasCustomAvatar: false, email: "a@b.c",
+      memberSince: "2026-11-01T10:00:00.000Z", nicknameChangeAvailableAt: null,
+    });
+  });
+
+  it("PATCH sets the first nickname (free) and stamps nicknameChangedAt", async () => {
+    let data: Record<string, unknown> | undefined;
+    const r = await call({
+      "user.findUniqueOrThrow": readBack(row, { ...row, nickname: "pokerfox", nicknameChangedAt: new Date() }),
+      "user.updateMany": (a: { data: Record<string, unknown> }) => { data = a.data; return { count: 1 }; },
+    }, "/me/profile", "PATCH", true, { nickname: " PokerFox " });
+    expect(r.status).toBe(200);
+    expect(data?.nickname).toBe("pokerfox");
+    expect(data?.nicknameChangedAt).toBeDefined();
+    expect(r.body.nickname).toBe("pokerfox");
+  });
+
+  it("PATCH with the same nickname changes nothing and does not restart the cooldown", async () => {
+    let updated = false;
+    const r = await call({
+      "user.findUniqueOrThrow": { ...row, nickname: "pokerfox", nicknameChangedAt: new Date() },
+      "user.updateMany": () => { updated = true; return { count: 1 }; },
+    }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
+    expect(r.status).toBe(200);
+    expect(updated).toBe(false);
+  });
+
+  it("PATCH rejects a bad nickname with its reason", async () => {
+    const r = await call({ "user.findUniqueOrThrow": row }, "/me/profile", "PATCH", true, { nickname: "7up" });
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe("must_start_with_letter");
+  });
+
+  it("PATCH inside the 30 days -> 429 with the date it opens", async () => {
+    const r = await call({ "user.findUniqueOrThrow": { ...row, nickname: "old_one", nicknameChangedAt: new Date() } },
+      "/me/profile", "PATCH", true, { nickname: "new_one" });
+    expect(r.status).toBe(429);
+    expect(r.body.error).toBe("nickname_cooldown");
+  });
+
+  it("PATCH with a taken nickname -> 409 nickname_taken", async () => {
+    const r = await call({
+      "user.findUniqueOrThrow": row,
+      "user.updateMany": () => { throw new Prisma.PrismaClientKnownRequestError("dup", { code: "P2002", clientVersion: "7" }); },
+    }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
+    expect(r.status).toBe(409);
+    expect(r.body.error).toBe("nickname_taken");
+  });
+
+  it("PATCH lost the race (nothing updated) -> 429 nickname_cooldown", async () => {
+    const r = await call({
+      "user.findUniqueOrThrow": row,
+      "user.updateMany": () => ({ count: 0 }),
+    }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
+    expect(r.status).toBe(429);
+    expect(r.body.error).toBe("nickname_cooldown");
+  });
+
+  it("PATCH by a banned user -> 403 banned", async () => {
+    const r = await call({
+      "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() },
+      "user.findUniqueOrThrow": row,
+    }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
+    expect(r.status).toBe(403);
+    expect(r.body.error).toBe("banned");
+  });
+
+  it("needs a token", async () => {
+    expect((await call({}, "/me/profile", "GET", false)).status).toBe(401);
+  });
+});
+
+async function upload(spec: FakeSpec, body: Buffer, type = "image/webp", bannedAt: Date | null = null) {
+  forgetUser("g-me");
+  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt }, ...spec });
+  const res = await fetch(base + "/me/avatar", { method: "PUT", headers: { authorization: `Bearer ${token}`, "content-type": type }, body });
+  return { status: res.status, body: await res.json() };
+}
+const WEBP = Buffer.concat([Buffer.from("RIFF"), Buffer.alloc(4), Buffer.from("WEBPVP8 "), Buffer.alloc(64)]);
+const avatarRow = { nickname: null, nicknameChangedAt: null, name: "Ann", avatarUrl: null, image: null, email: "a@b.c", createdAt: new Date("2026-11-01T10:00:00Z") };
+
+describe("/me/avatar", () => {
+  it("PUT stores the image under avatars/<userId>/ and returns the profile", async () => {
+    s3.on = true; s3.uploads = [];
+    let saved: unknown;
+    const r = await upload({ "user.update": (a: { data: { avatarUrl: string } }) => { saved = a.data.avatarUrl; return { ...avatarRow, avatarUrl: a.data.avatarUrl }; } }, WEBP);
+    expect(r.status).toBe(200);
+    expect(s3.uploads[0].key).toMatch(/^avatars\/u1\/[0-9a-f-]{36}\.webp$/);
+    expect(s3.uploads[0].type).toBe("image/webp");
+    expect(saved).toBe(`https://cdn.test/${s3.uploads[0].key}`);
+    expect(r.body.hasCustomAvatar).toBe(true);
+  });
+  it("PUT by a banned user -> 403 banned", async () => {
+    s3.on = true;
+    const r = await upload({}, WEBP, "image/webp", new Date());
+    expect(r.status).toBe(403);
+    expect(r.body.error).toBe("banned");
+  });
+  it("PUT rejects a non-image even if Content-Type says webp", async () => {
+    s3.on = true;
+    const r = await upload({}, Buffer.from("<svg/>"));
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe("bad_image");
+  });
+  it("PUT over 1 MB -> 413", async () => {
+    s3.on = true;
+    const r = await upload({}, Buffer.concat([WEBP, Buffer.alloc(1024 * 1024)]));
+    expect(r.status).toBe(413);
+  });
+  it("PUT without S3 -> 503", async () => {
+    s3.on = false;
+    const r = await upload({}, WEBP);
+    expect(r.status).toBe(503);
+  });
+  it("DELETE goes back to the Google picture", async () => {
+    let data: unknown;
+    const r = await call({ "user.update": (a: { data: unknown }) => { data = a.data; return { ...avatarRow, image: "https://g/p.jpg" }; } }, "/me/avatar", "DELETE");
+    expect(r.status).toBe(200);
+    expect(data).toEqual({ avatarUrl: null });
+    expect(r.body).toMatchObject({ hasCustomAvatar: false, image: "https://g/p.jpg" });
   });
 });

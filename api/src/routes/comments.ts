@@ -2,12 +2,13 @@ import { Router, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { forgetUser } from "../lib/users";
-import { COMMENT_ERROR_MESSAGES, isKnownMention, publicName, validateComment } from "../lib/moderation";
+import { COMMENT_ERROR_MESSAGES, isKnownMention, validateComment } from "../lib/moderation";
 import { commentCountDelta } from "../lib/postDto";
 import { optionalAuth, requireAuth, AuthRequest } from "../middleware/auth";
 import { requireSyncSecret } from "../middleware/syncSecret";
 import { Prisma } from "../generated/prisma/client";
 import { sendError } from "../lib/httpError";
+import { USER_FACE, publicUser } from "../lib/profile/public-user";
 
 const PAGE_SIZE = 30;
 const RATE_LIMIT = { count: 5, windowMs: 60_000 };
@@ -24,7 +25,7 @@ const commentSelect = {
   text: true,
   createdAt: true,
   userId: true,
-  user: { select: { id: true, name: true, image: true, playerId: true } },
+  user: { select: { id: true, ...USER_FACE, playerId: true } },
 } satisfies Prisma.CommentSelect;
 
 type CommentRow = Prisma.CommentGetPayload<{ select: typeof commentSelect }>;
@@ -45,7 +46,7 @@ function toDto(c: CommentRow, viewerId: string | undefined, postPlayerId: string
     createdAt: c.createdAt,
     isAuthor: postPlayerId !== null && c.user.playerId === postPlayerId,
     isMine: viewerId === c.userId,
-    user: { id: c.user.id, name: publicName(c.user.name), image: c.user.image },
+    user: { id: c.user.id, ...publicUser(c.user) },
   };
 }
 
@@ -61,7 +62,7 @@ async function findPublishedPost(id: string, res: Response) {
  */
 async function mentionsAllowed(postId: string, handles: string[]): Promise<boolean> {
   const [commenters, players] = await Promise.all([
-    prisma.user.findMany({ where: { comments: { some: { postId } } }, select: { name: true } }),
+    prisma.user.findMany({ where: { comments: { some: { postId } } }, select: { name: true, nickname: true } }),
     prisma.player.findMany({
       where: {
         OR: handles.flatMap((h) => [
@@ -77,7 +78,7 @@ async function mentionsAllowed(postId: string, handles: string[]): Promise<boole
     }),
   ]);
   const names = [
-    ...commenters.map((u) => u.name ?? ""),
+    ...commenters.flatMap((u) => [u.nickname ?? "", u.name ?? ""]),
     ...players.flatMap((p) => [p.nameEn, p.nameRu ?? "", ...p.aliases, p.tgChannel?.replace(/^.*[/@]/, "") ?? ""]),
   ].filter(Boolean);
   return handles.every((h) => isKnownMention(h, names));
