@@ -31,7 +31,7 @@ export function NextEventTile({ festival, locale, label, now }: { festival: Fest
   const caption = [headline ? t(headline.kind) : t("dates"), phaseText].filter(Boolean).join(" · ");
 
   return (
-    <Tile className="grid h-full grid-cols-[84px_1fr] sm:grid-cols-[96px_1fr]">
+    <Tile className="group grid h-full grid-cols-[84px_1fr] sm:grid-cols-[96px_1fr]">
       <div className="flex flex-col items-center justify-center border-r-2 border-dashed border-[rgb(10_9_16/0.35)] bg-[linear-gradient(160deg,var(--accent-brand),color-mix(in_srgb,var(--accent-brand)_55%,var(--live)))] px-1 text-center text-brand-foreground">
         {start ? (
           <>
@@ -50,7 +50,8 @@ export function NextEventTile({ festival, locale, label, now }: { festival: Fest
       <div className="flex min-w-0 flex-col px-3.5 py-3 sm:px-4 sm:py-3.5">
         <span className="eyebrow truncate text-2xs">{label}</span>
         <h3 className="mt-1.5 line-clamp-2 text-[17px] leading-[1.15]">
-          <Link href={href} className={cn(FOCUS_RING, "rounded-sm hover:underline")}>{name}</Link>
+          {/* The whole ticket is the link: the title's ::after stretches over the tile. */}
+          <Link href={href} className={cn(FOCUS_RING, "rounded-sm group-hover:underline after:absolute after:inset-0")}>{name}</Link>
         </h3>
         {(place || count) && (
           // The venue gets cut, never the tournament count.
@@ -67,9 +68,7 @@ export function NextEventTile({ festival, locale, label, now }: { festival: Fest
           </div>
           <div className="mt-2 flex items-end justify-between gap-2">
             <span className="line-clamp-2 min-w-0 text-xs-plus leading-snug text-muted-foreground">{caption}</span>
-            <Link href={href} className={cn(FOCUS_RING, "shrink-0 rounded-sm text-xs font-bold text-brand hover:underline")}>
-              {t("schedule")}
-            </Link>
+            <span className="shrink-0 text-xs font-bold text-brand group-hover:underline">{t("schedule")}</span>
           </div>
         </div>
       </div>
