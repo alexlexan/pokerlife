@@ -271,6 +271,27 @@ export function groupResultsByEvent<T extends { eventId: string | null }>(
     .filter((g) => g.items.length > 0);
 }
 
+/**
+ * Series results not linked to a schedule row, one group per Hendon Mob tournament: by date, then name; places
+ * inside ascending (no place last). Rows without a tournament name share one group named "".
+ */
+export function groupResultsByTournament<T extends { tournamentName: string | null; date: string | null; position: number | null }>(
+  results: T[],
+): { name: string; date: string | null; items: T[] }[] {
+  const groups = new Map<string, { name: string; date: string | null; items: T[] }>();
+  for (const r of results) {
+    const name = r.tournamentName ?? "";
+    const g = groups.get(name) ?? { name, date: r.date, items: [] };
+    if (r.date && (!g.date || r.date > g.date)) g.date = r.date;
+    g.items.push(r);
+    groups.set(name, g);
+  }
+  const place = (p: number | null) => p ?? Number.MAX_SAFE_INTEGER;
+  return [...groups.values()]
+    .map((g) => ({ ...g, items: [...g.items].sort((a, b) => place(a.position) - place(b.position)) }))
+    .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? "") || a.name.localeCompare(b.name));
+}
+
 /** "HH:MM" in the venue's zone; "" without a date or for a date-only value (stored as 00:00 UTC = time unknown). */
 export function formatEventTime(iso: string | null, timeZone = "UTC"): string {
   if (!iso) return "";

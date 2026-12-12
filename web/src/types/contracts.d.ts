@@ -402,6 +402,8 @@ export type FestivalDetail = {
   totalDays: number | null;
   events: FestivalEvent[];
   results: FestivalResult[];
+  /** Our players' live results not linked to a schedule event, matched to the series by the Hendon Mob series name and the dates; the page groups them by tournamentName */
+  seriesResults: FestivalResult[];
   posts: PostSummary[];
 };
 

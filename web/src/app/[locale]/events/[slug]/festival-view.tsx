@@ -11,7 +11,7 @@ import { TabPanels } from "@/components/ui/tab-panels";
 import { Countdown, FestivalDay } from "@/components/events/countdown";
 import { MarketCard } from "@/components/predictions/market-card";
 import {
-  countdownTarget, eventBaseName, eventFlight, formatEventTime, groupEventsByDay, groupResultsByEvent, localName, mainEventIds, slugGradient, utcOffsetLabel,
+  countdownTarget, eventBaseName, eventFlight, formatEventTime, groupEventsByDay, groupResultsByEvent, groupResultsByTournament, localName, mainEventIds, slugGradient, utcOffsetLabel,
 } from "@/lib/derive";
 import { type Formatter, formatDate, formatDateRange, formatMoney, formatNumber } from "@/lib/format";
 import type { Locale } from "@/lib/seo";
@@ -36,7 +36,10 @@ const eventName = (e: FestivalEvent, locale: string) => eventBaseName(localName(
 export async function FestivalView({ festival, markets, locale }: { festival: FestivalDetail; markets: Market[]; locale: Locale }) {
   const [t, format] = await Promise.all([getTranslations({ locale, namespace: "events" }), getFormatter({ locale })]);
   const tz = festival.timezone ?? "UTC";
-  const hasResults = festival.results.length > 0;
+  // `seriesResults` may be missing while the web is deployed ahead of the api
+  const seriesResults = festival.seriesResults ?? [];
+  const hasResults = festival.results.length > 0 || seriesResults.length > 0;
+  const resultGroups = new Set(festival.results.map((r) => r.eventId)).size + groupResultsByTournament(seriesResults).length;
   const hasNews = festival.posts.length > 0;
 
   const name = localName(festival, locale);
@@ -75,7 +78,7 @@ export async function FestivalView({ festival, markets, locale }: { festival: Fe
     { value: "schedule" as const, label: t("tabSchedule"), count: scheduleEvents.length },
     ...(splitDone ? [{ value: "finished" as const, label: t("tabFinished"), count: doneEvents.length }] : []),
     ...(markets.length ? [{ value: "predictions" as const, label: t("tabPredictions"), count: markets.length }] : []),
-    ...(hasResults ? [{ value: "results" as const, label: t("tabResults"), count: new Set(festival.results.map((r) => r.eventId)).size }] : []),
+    ...(hasResults ? [{ value: "results" as const, label: t("tabResults"), count: resultGroups }] : []),
     ...(hasNews ? [{ value: "news" as const, label: t("tabNews"), count: festival.posts.length }] : []),
   ];
 
@@ -350,13 +353,36 @@ function MainEvents({ events, currency, locale, tz, t, format }: Ctx & { events:
 function Results({ festival, ...ctx }: Omit<Ctx, "currency"> & { festival: FestivalDetail }) {
   const groups = groupResultsByEvent(festival.results, festival.events.map((e) => e.id));
   const byId = new Map(festival.events.map((e) => [e.id, e]));
+  // our players' results matched to the series by name and dates, one card per Hendon Mob tournament
+  const tournaments = groupResultsByTournament(festival.seriesResults ?? []);
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
       {groups.map(({ eventId, items }) => (
         <ResultCard key={eventId} festivalSlug={festival.slug} event={byId.get(eventId)!} items={items} {...ctx} />
       ))}
+      {tournaments.map((g) => (
+        <TournamentResultCard key={g.name} name={g.name} date={g.date} items={g.items} {...ctx} />
+      ))}
     </div>
+  );
+}
+
+function TournamentResultCard({
+  name, date, items, locale, tz, t, format,
+}: Omit<Ctx, "currency"> & { name: string; date: string | null; items: FestivalResult[] }) {
+  return (
+    <Tile>
+      <div className="px-4 pb-3 pt-4 md:px-5">
+        {date && <span className="eyebrow">{shortDate(format, date, tz)}</span>}
+        <h2 className="mt-1.5 text-base md:text-lg">{name || "—"}</h2>
+      </div>
+      <ul>
+        {items.map((r) => (
+          <FestivalResultRow key={r.id} result={r} currency={r.currency ?? "USD"} locale={locale} placeLabel={t("place")} />
+        ))}
+      </ul>
+    </Tile>
   );
 }
 
