@@ -640,6 +640,7 @@ export type Comment = {
     /** Equipped cosmetics: catalog ids or null */
     look: UserLook;
   };
+  reactions: CommentReaction[];
 };
 
 export type CommentsPage = {
@@ -654,6 +655,20 @@ export type CommentDeleted = {
 
 export type CommentReported = {
   reported: true;
+};
+
+export type CommentReaction = {
+  emoji: "❤️";
+  count: number;
+  mine: boolean;
+};
+
+export type CommentReactBody = {
+  emoji: "❤️";
+};
+
+export type CommentReactResult = {
+  reactions: CommentReaction[];
 };
 
 export type SitemapPost = {

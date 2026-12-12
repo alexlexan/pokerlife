@@ -19,7 +19,15 @@ import {
 } from "./festivals";
 import { eventDetailSchema, eventSchema } from "./events";
 import { streamDetailSchema, streamRelatedSchema, streamSchema } from "./streams";
-import { commentDeletedSchema, commentReportedSchema, commentSchema, commentsPageSchema } from "./comments";
+import {
+  commentDeletedSchema,
+  commentReactBodySchema,
+  commentReactionSchema,
+  commentReactResultSchema,
+  commentReportedSchema,
+  commentSchema,
+  commentsPageSchema,
+} from "./comments";
 import {
   newsSitemapPostSchema,
   sitemapChunkSchema,
@@ -87,6 +95,9 @@ export const contracts: Record<string, z.ZodType> = {
   CommentsPage: commentsPageSchema,
   CommentDeleted: commentDeletedSchema,
   CommentReported: commentReportedSchema,
+  CommentReaction: commentReactionSchema,
+  CommentReactBody: commentReactBodySchema,
+  CommentReactResult: commentReactResultSchema,
 
   SitemapPost: sitemapPostSchema,
   NewsSitemapPost: newsSitemapPostSchema,

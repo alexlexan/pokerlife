@@ -48,6 +48,7 @@ model User {
   subscriptions Subscription[]
   comments      Comment[]
   reports       CommentReport[]
+  commentReactions CommentReaction[]
   feedback      Feedback[]
   /// Cached balance = SUM(PointsEntry.delta); changed only by lib/points/ledger.ts.
   points        Int            @default(0)
@@ -543,6 +544,7 @@ model Comment {
   status      CommentStatus   @default(VISIBLE)
   reportCount Int             @default(0)
   reports     CommentReport[]
+  reactions   CommentReaction[]
   createdAt   DateTime        @default(now())
 
   @@index([postId, status, createdAt])
@@ -558,6 +560,20 @@ model CommentReport {
   createdAt DateTime @default(now())
 
   @@unique([commentId, userId])
+}
+
+/// A reaction on a comment. Allowed emoji: api/src/lib/comments/reactions.ts (today only ❤️ = like).
+model CommentReaction {
+  commentId String
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji     String
+  createdAt DateTime @default(now())
+
+  @@id([commentId, userId, emoji])
+  @@index([commentId, emoji])
+  @@index([userId])
 }
 
 // ─── Feedback (site footer «Сообщить о проблеме», /partners form) ──────────
