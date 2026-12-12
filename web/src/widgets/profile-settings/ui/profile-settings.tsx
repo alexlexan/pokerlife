@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AccountsCard } from "./accounts-card";
+import { AppearanceCard } from "./appearance-card";
 import { ProfileCard } from "./profile-card";
 
 type ProfileSettingsProps = {
@@ -11,11 +12,12 @@ type ProfileSettingsProps = {
   aside?: ReactNode;
 };
 
-/** Tab «Профиль»: the profile card and «Аккаунты» on the left, «Уведомления» on the right; one column on mobile. */
+/** Tab «Профиль»: the profile card, «Внешний вид» and «Аккаунты» on the left, «Уведомления» on the right; one column on mobile. */
 export const ProfileSettings = ({ telegramBotId, xEnabled, aside }: ProfileSettingsProps) => (
   <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[420px_minmax(0,1fr)]">
     <div className="flex min-w-0 flex-col gap-5">
       <ProfileCard />
+      <AppearanceCard />
       <AccountsCard telegramBotId={telegramBotId} xEnabled={xEnabled} />
     </div>
     {aside && <div className="min-w-0">{aside}</div>}

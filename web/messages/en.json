@@ -227,6 +227,16 @@
         "predictions": "Predictions"
       }
     },
+    "appearance": {
+      "title": "Appearance",
+      "all": "All rewards →",
+      "frame": "Frame",
+      "nick": "Nickname",
+      "badge": "Badge",
+      "none": "None yet — <link>get one in the shop</link>",
+      "takeOff": "Take off",
+      "error": "That didn't work. Please try again."
+    },
     "invite": {
       "eyebrow": "Invite friends",
       "title": "10% of your friends' points — yours",
