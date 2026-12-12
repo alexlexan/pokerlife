@@ -51,7 +51,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
   const slug = req.params.slug as string;
   const stream = await prisma.stream.findUnique({
     where: { slug },
-    select: { ...publicStreamSelect, active: true, playerId: true, festivalId: true },
+    select: { ...publicStreamSelect, id: true, active: true, playerId: true, festivalId: true },
   });
   if (!stream || !stream.active) {
     sendError(res, 404, "not_found", "Stream not found");

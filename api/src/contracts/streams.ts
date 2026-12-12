@@ -71,6 +71,7 @@ export const streamRelatedSchema = z.union([
 
 /** GET /streams/:slug — the stream page. */
 export const streamDetailSchema = streamSchema.extend({
+  id: z.string().describe("Stream id: POST /subscriptions {streamId} follows a channel without a player"),
   related: streamRelatedSchema.nullable(),
   posts: z.array(postSummarySchema).describe("Latest posts of the series/player (≤3)"),
   alsoLive: z.array(streamSchema).describe("Other live streams (≤4), list order"),

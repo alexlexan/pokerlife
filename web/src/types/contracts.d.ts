@@ -610,6 +610,8 @@ export type StreamDetail = {
     nameRu: string | null;
     coverUrl: string | null;
   } | null;
+  /** Stream id: POST /subscriptions {streamId} follows a channel without a player */
+  id: string;
   related: StreamRelated | null;
   /** Latest posts of the series/player (≤3) */
   posts: PostSummary[];
