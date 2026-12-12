@@ -13,7 +13,8 @@ const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL || "http://localhost:4
  * button, whose data-onauth needs eval; the login popup's result may be fetched from oauth.telegram.org (connect-src).
  * Inline scripts stay allowed because Next.js, next-themes and the JSON-LD blocks are inline (a nonce would
  * force every page dynamic). Embeds: YouTube and Twitch players (oauth.telegram.org frames kept for Telegram).
- * Images/video: any https (post media, avatars, thumbnails).
+ * Images/video: any https (post media, avatars, thumbnails). Workers: only our /sw.js (browser push); its push
+ * subscription goes to the API (connect-src), the push service itself is reached by the browser, not by the page.
  */
 const csp = [
   "default-src 'self'",
@@ -22,6 +23,7 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
   "font-src 'self' data:",
+  "worker-src 'self'",
   `connect-src 'self' ${apiOrigin} https://oauth.telegram.org${isDev ? " ws: http://localhost:*" : ""}`,
   "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.twitch.tv https://clips.twitch.tv https://oauth.telegram.org",
   "object-src 'none'",
