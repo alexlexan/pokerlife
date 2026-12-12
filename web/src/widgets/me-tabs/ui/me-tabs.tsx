@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useMyCounts } from "@/entities/viewer";
 import { Link, usePathname } from "@/i18n/navigation";
 import { FOCUS_RING_INSET } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -10,6 +11,7 @@ import { ME_TABS, activeTab } from "../lib/tabs";
 export const MeTabs = () => {
   const t = useTranslations("me.tabs");
   const current = activeTab(usePathname());
+  const { data: counts } = useMyCounts();
   return (
     <nav className="no-scrollbar flex gap-1 overflow-x-auto">
       {ME_TABS.map((tab) => (
@@ -24,6 +26,16 @@ export const MeTabs = () => {
           )}
         >
           {t(tab.id)}
+          {tab.count && !!counts?.[tab.count] && (
+            <span
+              className={cn(
+                "grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-bold",
+                tab.id === current ? "bg-brand text-brand-foreground" : "bg-surface-2 text-muted-foreground",
+              )}
+            >
+              {counts[tab.count]}
+            </span>
+          )}
         </Link>
       ))}
     </nav>

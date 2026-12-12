@@ -23,6 +23,13 @@ model User {
   nicknameChangedAt DateTime?
   /// Avatar uploaded on /me (our CDN); null = the Google picture in `image`.
   avatarUrl         String?
+  /// Who invited this user (/r/<code>); set once by POST /me/referrer, gets 10% of what this user earns.
+  referredById      String?
+  referredBy        User?           @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referredAt        DateTime?
+  referrals         User[]          @relation("Referrals")
+  /// Code of this user's referral link /r/<code> (lib/referral/code.ts); created on the first GET /me/referrals.
+  refCode           String?         @unique
   role          Role           @default(USER)
   /// Set by moderators; banned users cannot comment.
   bannedAt      DateTime?
@@ -42,6 +49,7 @@ model User {
   updatedAt     DateTime       @updatedAt
 
   @@index([points])
+  @@index([referredById])
 }
 
 enum Role {
@@ -636,10 +644,12 @@ model PointsEntry {
   user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   delta     Int
   reason    PointsReason
-  /// Idempotency: signup:<user> | checkin:<user>:<YYYY-MM-DD> | stake:<requestId> | settle:<stakeId> (PAYOUT or REFUND) | adjust:<uuid> | quiz:<user>
+  /// Idempotency: signup:<user> | checkin:<user>:<YYYY-MM-DD> | stake:<requestId> | settle:<stakeId> (PAYOUT or REFUND) | adjust:<uuid> | quiz:<user> | ref:<key of the earning> (ref:checkin:… / ref:quiz:<user>; a won prediction: ref:settle:<marketId>:<userId>, once per friend per market)
   key       String       @unique
   marketId  String?
   note      String?
+  /// REFERRAL entries: the friend whose earning produced the share (no FK: the history shows «друг» once they're gone).
+  fromUserId String?
   createdAt DateTime     @default(now())
 
   @@index([userId, createdAt])
@@ -654,4 +664,5 @@ enum PointsReason {
   ADJUST
   SPEND
   QUIZ
+  REFERRAL
 }
