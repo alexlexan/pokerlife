@@ -9,6 +9,8 @@ const pick = (ru: string, en: string | null, locale: string) => (locale === "en"
 
 export const entryText = (e: PointsHistoryEntry, locale: string): EntryText => {
   const question = e.market ? pick(e.market.question, e.market.questionEn, locale) : null;
+  if (e.shopItem && (e.reason === "SPEND" || e.reason === "REFUND"))
+    return { title: [e.reason === "SPEND" ? "shopSpend" : "shopRefund", { item: pick(e.shopItem.title, e.shopItem.titleEn, locale) }], sub: null };
   switch (e.reason) {
     case "STAKE":
       return { title: e.outcome ? ["stake", { outcome: pick(e.outcome.label, e.outcome.labelEn, locale) }] : ["stakePlain"], sub: question };
