@@ -1014,7 +1014,9 @@
       "equipped": "Equipped",
       "equip": "Equip",
       "unequip": "Take off",
-      "needsPrev": "“{prev}” first"
+      "needsPrev": "“{prev}” first",
+      "ticketLabel": "PokerLife · ticket",
+      "ticketSub": "buy-in or backing"
     },
     "kinds": {
       "FRAME": "Frame",
@@ -1026,6 +1028,16 @@
       "text": "A month of a solver, tracker or school for points. The shop will grow — save up."
     },
     "rules": "Points can't be bought or cashed out. Prizes per month are limited, what's left is on the card; new ones arrive on the 1st. Prizes need an account older than 30 days. Tickets and backing are issued within 3 days.",
+    "loadError": "The shop didn't load right now. Try refreshing the page a bit later.",
+    "itemSub": {
+      "merch-tshirt": "Cotton, PokerLife print on the chest, sizes S–XXL",
+      "merch-cap": "Black, embroidered chip, one size",
+      "merch-hoodie": "Heavy cotton, print on the back, sizes S–XXL",
+      "frame-neon": "A thin pink ring with a glow",
+      "frame-spade": "Hearts, clubs and diamonds too — 500 each",
+      "ocean-shrimp": "First step of the “Ocean” — then fish, crab… shark",
+      "nick-pink": "Nick colour in comments, the leaderboard and the feed"
+    },
     "buy": {
       "title": "Redeem for “{item}”",
       "price": "Price",
