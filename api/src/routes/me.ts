@@ -123,6 +123,10 @@ const nicknameBody = z.object({ nickname: z.string().max(100) });
 
 // PATCH /me/profile {nickname} — first set free, then once per 30 days; same value = no-op
 router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
+  if (req.userBanned) {
+    sendError(res, 403, "banned", "Banned users cannot change their profile");
+    return;
+  }
   const parsed = nicknameBody.safeParse(req.body);
   if (!parsed.success) {
     sendError(res, 400, "invalid_body", "nickname: string");
@@ -145,11 +149,16 @@ router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
     return;
   }
   try {
-    const u = await prisma.user.update({
-      where: { id: req.userId! },
+    // conditional write: a concurrent change moves nicknameChangedAt, so only one of two racing requests matches
+    const { count } = await prisma.user.updateMany({
+      where: { id: req.userId!, nicknameChangedAt: me.nicknameChangedAt },
       data: { nickname: check.nickname, nicknameChangedAt: now },
-      select: PROFILE_SELECT,
     });
+    if (count === 0) {
+      sendError(res, 429, "nickname_cooldown", "Nickname was just changed");
+      return;
+    }
+    const u = await prisma.user.findUniqueOrThrow({ where: { id: req.userId! }, select: PROFILE_SELECT });
     res.json(profileDto(u, now));
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
@@ -165,6 +174,10 @@ router.put(
   "/avatar",
   express.raw({ type: ["image/webp", "image/png", "image/jpeg"], limit: AVATAR_MAX_BYTES }),
   asyncHandler(async (req: AuthRequest, res) => {
+    if (req.userBanned) {
+      sendError(res, 403, "banned", "Banned users cannot change their profile");
+      return;
+    }
     if (!s3Configured()) {
       sendError(res, 503, "uploads_off", "Uploads are not configured");
       return;

@@ -62,7 +62,7 @@ async function findPublishedPost(id: string, res: Response) {
  */
 async function mentionsAllowed(postId: string, handles: string[]): Promise<boolean> {
   const [commenters, players] = await Promise.all([
-    prisma.user.findMany({ where: { comments: { some: { postId } } }, select: { name: true } }),
+    prisma.user.findMany({ where: { comments: { some: { postId } } }, select: { name: true, nickname: true } }),
     prisma.player.findMany({
       where: {
         OR: handles.flatMap((h) => [
@@ -78,7 +78,7 @@ async function mentionsAllowed(postId: string, handles: string[]): Promise<boole
     }),
   ]);
   const names = [
-    ...commenters.map((u) => u.name ?? ""),
+    ...commenters.flatMap((u) => [u.nickname ?? "", u.name ?? ""]),
     ...players.flatMap((p) => [p.nameEn, p.nameRu ?? "", ...p.aliases, p.tgChannel?.replace(/^.*[/@]/, "") ?? ""]),
   ].filter(Boolean);
   return handles.every((h) => isKnownMention(h, names));

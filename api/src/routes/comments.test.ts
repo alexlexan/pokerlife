@@ -89,7 +89,11 @@ describe("POST /posts/:id/comments", () => {
     expect(r.body.error).toBe("mention");
   });
   it("a reply to someone from the discussion is fine", async () => {
-    const r = await post(spec([0, 0, 0], { "user.findMany": [{ name: "John Smith" }] }).spec, "@John Smith согласен");
+    const r = await post(spec([0, 0, 0], { "user.findMany": [{ nickname: null, name: "John Smith" }] }).spec, "@John Smith согласен");
+    expect(r.status).toBe(201);
+  });
+  it("a reply to a commenter by their nickname is fine", async () => {
+    const r = await post(spec([0, 0, 0], { "user.findMany": [{ nickname: "pokerfox", name: "Иван" }] }).spec, "@pokerfox спасибо");
     expect(r.status).toBe(201);
   });
   it("tagging a player by nickname is fine", async () => {

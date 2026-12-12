@@ -1,8 +1,6 @@
 // api/src/contracts/profile.ts — the signed-in user's own profile (/me/profile).
 import { z } from "zod";
 
-export const nicknameErrorSchema = z.enum(["too_short", "too_long", "bad_chars", "must_start_with_letter", "reserved", "profane"]);
-
 export const myProfileSchema = z.object({
   nickname: z.string().nullable(),
   name: z.string().nullable().describe("Shown to others: nickname, else the moderated Google name"),

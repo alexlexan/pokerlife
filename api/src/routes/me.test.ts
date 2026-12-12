@@ -177,6 +177,12 @@ describe("POST /me/quiz", () => {
   });
 });
 
+/** findUniqueOrThrow fixture answering `first` the first time and `then` after. */
+function readBack(first: unknown, then: unknown) {
+  let n = 0;
+  return () => (n++ === 0 ? first : then);
+}
+
 describe("/me/profile", () => {
   const row = {
     nickname: null, nicknameChangedAt: null, name: "Ann", avatarUrl: null, image: "https://g/p.jpg",
@@ -195,8 +201,8 @@ describe("/me/profile", () => {
   it("PATCH sets the first nickname (free) and stamps nicknameChangedAt", async () => {
     let data: Record<string, unknown> | undefined;
     const r = await call({
-      "user.findUniqueOrThrow": row,
-      "user.update": (a: { data: Record<string, unknown> }) => { data = a.data; return { ...row, nickname: "pokerfox", nicknameChangedAt: new Date() }; },
+      "user.findUniqueOrThrow": readBack(row, { ...row, nickname: "pokerfox", nicknameChangedAt: new Date() }),
+      "user.updateMany": (a: { data: Record<string, unknown> }) => { data = a.data; return { count: 1 }; },
     }, "/me/profile", "PATCH", true, { nickname: " PokerFox " });
     expect(r.status).toBe(200);
     expect(data?.nickname).toBe("pokerfox");
@@ -208,7 +214,7 @@ describe("/me/profile", () => {
     let updated = false;
     const r = await call({
       "user.findUniqueOrThrow": { ...row, nickname: "pokerfox", nicknameChangedAt: new Date() },
-      "user.update": () => { updated = true; return row; },
+      "user.updateMany": () => { updated = true; return { count: 1 }; },
     }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
     expect(r.status).toBe(200);
     expect(updated).toBe(false);
@@ -230,10 +236,28 @@ describe("/me/profile", () => {
   it("PATCH with a taken nickname -> 409 nickname_taken", async () => {
     const r = await call({
       "user.findUniqueOrThrow": row,
-      "user.update": () => { throw new Prisma.PrismaClientKnownRequestError("dup", { code: "P2002", clientVersion: "7" }); },
+      "user.updateMany": () => { throw new Prisma.PrismaClientKnownRequestError("dup", { code: "P2002", clientVersion: "7" }); },
     }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
     expect(r.status).toBe(409);
     expect(r.body.error).toBe("nickname_taken");
+  });
+
+  it("PATCH lost the race (nothing updated) -> 429 nickname_cooldown", async () => {
+    const r = await call({
+      "user.findUniqueOrThrow": row,
+      "user.updateMany": () => ({ count: 0 }),
+    }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
+    expect(r.status).toBe(429);
+    expect(r.body.error).toBe("nickname_cooldown");
+  });
+
+  it("PATCH by a banned user -> 403 banned", async () => {
+    const r = await call({
+      "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() },
+      "user.findUniqueOrThrow": row,
+    }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
+    expect(r.status).toBe(403);
+    expect(r.body.error).toBe("banned");
   });
 
   it("needs a token", async () => {
@@ -241,9 +265,9 @@ describe("/me/profile", () => {
   });
 });
 
-async function upload(spec: FakeSpec, body: Buffer, type = "image/webp") {
+async function upload(spec: FakeSpec, body: Buffer, type = "image/webp", bannedAt: Date | null = null) {
   forgetUser("g-me");
-  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt: null }, ...spec });
+  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt }, ...spec });
   const res = await fetch(base + "/me/avatar", { method: "PUT", headers: { authorization: `Bearer ${token}`, "content-type": type }, body });
   return { status: res.status, body: await res.json() };
 }
@@ -260,6 +284,12 @@ describe("/me/avatar", () => {
     expect(s3.uploads[0].type).toBe("image/webp");
     expect(saved).toBe(`https://cdn.test/${s3.uploads[0].key}`);
     expect(r.body.hasCustomAvatar).toBe(true);
+  });
+  it("PUT by a banned user -> 403 banned", async () => {
+    s3.on = true;
+    const r = await upload({}, WEBP, "image/webp", new Date());
+    expect(r.status).toBe(403);
+    expect(r.body.error).toBe("banned");
   });
   it("PUT rejects a non-image even if Content-Type says webp", async () => {
     s3.on = true;
