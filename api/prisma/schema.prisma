@@ -272,6 +272,7 @@ model Post {
   @@index([published, category, createdAt(sort: Desc), id(sort: Desc)])
   @@index([playerId, published, createdAt(sort: Desc)])
   @@index([festivalId, published, createdAt(sort: Desc)])
+  @@index([mediaSourceId, published, createdAt(sort: Desc)])
 }
 
 /// A post can mention several players; it shows up on each of their profiles and feeds.

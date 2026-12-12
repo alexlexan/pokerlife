@@ -17,7 +17,7 @@ const PLAYER_FACE = {
   id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true, totalLive: true,
   streams: { where: { active: true }, select: LIVE_COLS },
 } as const;
-const STREAM_FACE = { id: true, slug: true, channelName: true, avatarUrl: true, ...LIVE_COLS } as const;
+const STREAM_FACE = { id: true, slug: true, channelName: true, avatarUrl: true, active: true, ...LIVE_COLS } as const;
 const MEDIA_FACE = { id: true, slug: true, name: true, avatarUrl: true, tgChannel: true, xHandle: true } as const;
 
 /** Cards on the tab (filters and search run in the browser over all of them). */
@@ -33,23 +33,27 @@ router.get("/subscriptions", asyncHandler(async (req: AuthRequest, res) => {
   const now = new Date();
   const subs = await prisma.subscription.findMany({
     where: { userId },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: FOLLOWS_MAX,
     select: {
       id: true, notify: true, createdAt: true,
       player: { select: PLAYER_FACE },
-      stream: { select: STREAM_FACE },
+      stream: { select: { ...STREAM_FACE, player: { select: PLAYER_FACE } } },
       mediaSource: { select: MEDIA_FACE },
     },
   });
+  // a channel that has a player is shown as the player (the follow may predate the link); one card per player
+  const seenPlayers = new Set(subs.flatMap((s) => (s.player ? [s.player.id] : [])));
   const rows = subs.flatMap((s) => {
-    const target = s.player
-      ? playerTarget(s.player, now)
-      : s.stream
-        ? streamTarget(s.stream, now)
-        : s.mediaSource
-          ? mediaTarget(s.mediaSource)
-          : null;
+    let target: FollowTarget | null = null;
+    if (s.player) target = playerTarget(s.player, now);
+    else if (s.stream?.player) {
+      if (!seenPlayers.has(s.stream.player.id)) {
+        seenPlayers.add(s.stream.player.id);
+        target = playerTarget(s.stream.player, now);
+      }
+    } else if (s.stream) target = streamTarget(s.stream, now);
+    else if (s.mediaSource) target = mediaTarget(s.mediaSource);
     return target ? [{ target, id: s.id, notify: s.notify, createdAt: s.createdAt }] : [];
   });
   const followed = new Set(rows.map((r) => keyOf(r.target)));
@@ -61,7 +65,7 @@ router.get("/subscriptions", asyncHandler(async (req: AuthRequest, res) => {
       where: { active: true, isLive: true, lastChecked: { gte: new Date(now.getTime() - STALE_LIVE_MS) } },
       orderBy: { viewerCount: { sort: "desc", nulls: "last" } },
       take: LIVE_SCAN,
-      select: { ...STREAM_FACE, player: { select: PLAYER_FACE } },
+      select: { ...STREAM_FACE, player: { select: { ...PLAYER_FACE, isActive: true } } },
     }),
     prisma.player.findMany({
       where: { isActive: true, id: { notIn: idsOf("PLAYER") } },
@@ -78,7 +82,10 @@ router.get("/subscriptions", asyncHandler(async (req: AuthRequest, res) => {
   ]);
   const notFollowed = (ts: FollowTarget[]) => ts.filter((t) => !followed.has(keyOf(t)));
   const picked = pickSuggestions([
-    notFollowed(liveStreams.map((s) => (s.player ? playerTarget(s.player, now) : streamTarget(s, now)))),
+    notFollowed(liveStreams.flatMap((s) => {
+      if (!s.player) return [streamTarget(s, now)];
+      return s.player.isActive ? [playerTarget(s.player, now)] : []; // an inactive player has no page: not suggested
+    })),
     notFollowed(players.map((p) => playerTarget(p, now))),
     notFollowed(media.map(mediaTarget)),
   ]);

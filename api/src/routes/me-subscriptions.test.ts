@@ -54,7 +54,7 @@ const live = (o: Record<string, unknown> = {}) => ({ platform: "TWITCH", isLive:
 const player = (id: string, o: Record<string, unknown> = {}) =>
   ({ id, slug: `p-${id}`, nameEn: `Player ${id}`, nameRu: null, photoUrl: null, totalLive: null, streams: [], ...o });
 const stream = (id: string, o: Record<string, unknown> = {}) =>
-  ({ id, slug: `s-${id}`, channelName: `Channel ${id}`, avatarUrl: null, ...live(), ...o });
+  ({ id, slug: `s-${id}`, channelName: `Channel ${id}`, avatarUrl: null, active: true, player: null, ...live(), ...o });
 const media = (id: string, o: Record<string, unknown> = {}) =>
   ({ id, slug: `m-${id}`, name: `Media ${id}`, avatarUrl: null, tgChannel: null, xHandle: null, ...o });
 const sub = (id: string, createdAt: string, o: Record<string, unknown>) =>
@@ -119,7 +119,7 @@ describe("GET /me/subscriptions", () => {
       "subscription.findMany": [sub("s1", "2026-12-01T00:00:00Z", { player: player("pl1") })],
       "stream.findMany": [
         // a followed player's channel: not suggested
-        { ...stream("st8", { isLive: true, lastChecked: new Date(), viewerCount: 900 }), player: player("pl1") },
+        { ...stream("st8", { isLive: true, lastChecked: new Date(), viewerCount: 900 }), player: { ...player("pl1"), isActive: true } },
         { ...stream("st9", { isLive: true, lastChecked: new Date(), viewerCount: 300 }), player: null },
       ],
       "player.findMany": (a: { where: unknown }) => {
@@ -132,6 +132,50 @@ describe("GET /me/subscriptions", () => {
     expect(body.suggestions.map((s) => `${s.kind}:${s.targetId}`)).toEqual(["STREAMER:st9", "PLAYER:pl2", "PLAYER:pl3", "PLAYER:pl4", "MEDIA:ms1"]);
     expect(body.suggestions.every((s) => s.id === null && s.notify === false)).toBe(true);
     expect(playerWhere).toEqual({ isActive: true, id: { notIn: ["pl1"] } });
+  });
+
+  it("a followed channel that got a player shows as the player; one card per player", async () => {
+    const r = await call({
+      "subscription.findMany": [
+        sub("s3", "2026-12-03T00:00:00Z", { stream: stream("st1", { player: player("pl1") }) }),
+        sub("s2", "2026-12-02T00:00:00Z", { stream: stream("st2", { player: player("pl2") }) }),
+        sub("s1", "2026-12-01T00:00:00Z", { player: player("pl2") }),
+      ],
+    });
+    const items = parse(r.body).items;
+    expect(items.map((i) => `${i.kind}:${i.targetId}:${i.id}`)).toEqual(["PLAYER:pl1:s3", "PLAYER:pl2:s1"]);
+  });
+
+  it("an inactive followed channel stays, without a link", async () => {
+    const r = await call({
+      "subscription.findMany": [sub("s1", "2026-12-01T00:00:00Z", { stream: stream("st1", { active: false }) })],
+    });
+    expect(parse(r.body).items[0]).toMatchObject({ kind: "STREAMER", targetId: "st1", href: null });
+  });
+
+  it("a live channel of an inactive player is not suggested", async () => {
+    const r = await call({
+      "stream.findMany": [
+        { ...stream("st8", { isLive: true, lastChecked: new Date(), viewerCount: 900 }), player: { ...player("pl9"), isActive: false } },
+        { ...stream("st7", { isLive: true, lastChecked: new Date(), viewerCount: 800 }), player: { ...player("pl8"), isActive: true } },
+      ],
+    });
+    expect(parse(r.body).suggestions.map((s) => s.targetId)).toEqual(["pl8"]);
+  });
+
+  it("same moment → the larger id first (stable order); the query sorts by id too", async () => {
+    let orderBy: unknown;
+    const r = await call({
+      "subscription.findMany": (a: { orderBy: unknown }) => {
+        orderBy = a.orderBy;
+        return [
+          sub("a", "2026-12-01T00:00:00Z", { player: player("pl1") }),
+          sub("b", "2026-12-01T00:00:00Z", { player: player("pl2") }),
+        ];
+      },
+    });
+    expect(parse(r.body).items.map((i) => i.id)).toEqual(["b", "a"]);
+    expect(orderBy).toEqual([{ createdAt: "desc" }, { id: "desc" }]);
   });
 
   it("no subscriptions: no items, suggestions still there", async () => {

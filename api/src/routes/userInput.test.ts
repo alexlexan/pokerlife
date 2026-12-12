@@ -50,7 +50,7 @@ async function call(spec: FakeSpec, path: string, init: { method?: string; body?
 }
 
 describe("POST /subscriptions", () => {
-  const streams: Record<string, unknown> = { st1: { id: "st1", playerId: null }, st2: { id: "st2", playerId: "pl1" } };
+  const streams: Record<string, unknown> = { st1: { id: "st1", playerId: null, active: true }, st2: { id: "st2", playerId: "pl1", active: true }, st3: { id: "st3", playerId: null, active: false } };
   const db = {
     ...user,
     "player.findUnique": { id: "pl1" },
@@ -95,6 +95,11 @@ describe("POST /subscriptions", () => {
     );
     expect(r.status).toBe(201);
     expect(data).toEqual({ userId: "u1", streamId: "st1" });
+  });
+
+  it("an inactive channel → 404", async () => {
+    const r = await call(db, "/subscriptions", { method: "POST", body: JSON.stringify({ streamId: "st3" }) });
+    expect(r.status).toBe(404);
   });
 
   it("a player's channel → 400 use_player (the player is followed instead)", async () => {

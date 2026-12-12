@@ -43,8 +43,8 @@ router.post("/", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
   }
 
   if ("streamId" in target) {
-    const stream = await prisma.stream.findUnique({ where: { id: target.streamId }, select: { id: true, playerId: true } });
-    if (!stream) {
+    const stream = await prisma.stream.findUnique({ where: { id: target.streamId }, select: { id: true, playerId: true, active: true } });
+    if (!stream || !stream.active) {
       sendError(res, 404, "not_found", "Stream not found");
       return;
     }

@@ -18,7 +18,8 @@ export type PlayerFace = {
   /** Active channels only. */
   streams: LiveCols[];
 };
-export type StreamFace = LiveCols & { id: string; slug: string; channelName: string; avatarUrl: string | null };
+/** `active: false` — a channel the registry stopped tracking: it stays on the tab (to unfollow) but has no page. */
+export type StreamFace = LiveCols & { id: string; slug: string; channelName: string; avatarUrl: string | null; active?: boolean };
 export type MediaFace = { id: string; slug: string; name: string; avatarUrl: string | null; tgChannel: string | null; xHandle: string | null };
 
 /** A card without the subscription part (contracts/follows.ts → FollowItem). */
@@ -75,7 +76,7 @@ export function streamTarget(s: StreamFace, now: Date): FollowTarget {
     nameEn: s.channelName,
     nameRu: null,
     avatarUrl: s.avatarUrl,
-    href: `/streams/${s.slug}`,
+    href: s.active === false ? null : `/streams/${s.slug}`,
     live: liveOf(s, now),
     platform: s.platform,
     prizeTotal: null,
@@ -107,10 +108,10 @@ export function mediaTarget(m: MediaFace): FollowTarget {
   };
 }
 
-/** Live first, then the newest subscription first. */
+/** Live first, then the newest subscription first; the id breaks a tie (the same order on every request). */
 export const sortFollows = (rows: { item: FollowItem; createdAt: Date }[]): FollowItem[] =>
   [...rows]
-    .sort((a, b) => Number(!!b.item.live) - Number(!!a.item.live) || b.createdAt.getTime() - a.createdAt.getTime())
+    .sort((a, b) => Number(!!b.item.live) - Number(!!a.item.live) || b.createdAt.getTime() - a.createdAt.getTime() || (b.item.id ?? "").localeCompare(a.item.id ?? ""))
     .map((r) => r.item);
 
 export const SUGGESTIONS_MAX = 5;

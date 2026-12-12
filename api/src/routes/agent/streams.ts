@@ -4,6 +4,7 @@ import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { channelKey, freeStreamSlug, parseStreamBody, pickRegistryMatch, streamNote, type StreamBody } from "../../lib/streams";
 import { sendError } from "../../lib/httpError";
+import { moveStreamFollowsToPlayer } from "../../lib/follows-move";
 
 const router = Router();
 
@@ -70,7 +71,11 @@ router.post("/streams", asyncHandler(async (req, res) => {
   if (existing) {
     // re-adding an unresolved @handle clears its last miss, so the checker tries it on the next run
     const retry = existing.channelId.startsWith("handle:") ? { lastChecked: null } : {};
-    const row = await prisma.stream.update({ where: { id: existing.id }, data: { active: true, ...b.data, ...links, ...retry }, select: { slug: true } });
+    const row = await prisma.$transaction(async (tx) => {
+      const updated = await tx.stream.update({ where: { id: existing.id }, data: { active: true, ...b.data, ...links, ...retry }, select: { slug: true } });
+      if (links.playerId) await moveStreamFollowsToPlayer(tx, existing.id, links.playerId);
+      return updated;
+    });
     res.json({ slug: row.slug, created: false });
     return;
   }
@@ -110,7 +115,11 @@ router.patch("/streams/:slug", asyncHandler(async (req, res) => {
     return;
   }
   const off = b.data.active === false ? { isLive: false, videoId: null, viewerCount: null, startedAt: null } : {};
-  await prisma.stream.update({ where: { slug }, data: { ...b.data, ...links, ...off } });
+  await prisma.$transaction(async (tx) => {
+    await tx.stream.update({ where: { slug }, data: { ...b.data, ...links, ...off } });
+    // followers of a channel that now belongs to a player follow the player (one card, one bell)
+    if (links.playerId) await moveStreamFollowsToPlayer(tx, exists.id, links.playerId);
+  });
   res.json({ slug, ok: true });
 }));
 
