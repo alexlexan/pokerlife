@@ -9,6 +9,7 @@ import { buyBodySchema, equipBodySchema } from "../contracts/shop";
 import { buyItem } from "../lib/shop/buy";
 import { itemById } from "../lib/shop/catalog";
 import { prizeBlocks } from "../lib/shop/eligibility";
+import { alertNewOrder } from "../lib/shop/alert";
 
 const router = Router();
 const SLOT_COLUMN = { FRAME: "frameId", NICK: "nickStyleId", BADGE: "badgeId" } as const;
@@ -40,6 +41,7 @@ router.post("/shop/buy", asyncHandler(async (req: AuthRequest, res) => {
   if (!body.success) { sendError(res, 400, "invalid_body", "itemId and a UUID requestId required"); return; }
   try {
     const result = await buyItem({ userId: req.userId!, ...body.data, now: new Date() });
+    if (result.kind === "order") void alertNewOrder(result.orderId);
     res.json(result);
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") { sendError(res, 409, "duplicate_request", "Already processed"); return; }

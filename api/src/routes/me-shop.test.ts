@@ -9,6 +9,8 @@ const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
 const buy = vi.hoisted(() => ({ fn: vi.fn() }));
 vi.mock("../lib/shop/buy", () => ({ buyItem: buy.fn }));
+const alert = vi.hoisted(() => ({ fn: vi.fn() }));
+vi.mock("../lib/shop/alert", () => ({ alertNewOrder: alert.fn }));
 
 import meShopRouter from "./me-shop";
 import { requireAuth } from "../middleware/auth";
@@ -65,6 +67,13 @@ describe("POST /me/shop/buy", () => {
     const r = await call({}, "/me/shop/buy", "POST", true, { itemId: "frame-neon", requestId: "6f1c8c3e-1b1a-4b7e-9a51-2d8a3f1e9c11" });
     expect(buyResultSchema.parse(r.body)).toEqual({ kind: "cosmetic", itemId: "frame-neon", points: 840 });
     expect(buy.fn).toHaveBeenCalledWith(expect.objectContaining({ userId: "u1", itemId: "frame-neon" }));
+    expect(alert.fn).not.toHaveBeenCalled();
+  });
+  it("alerts the admins on a prize order", async () => {
+    buy.fn.mockResolvedValueOnce({ kind: "order", orderId: "o9", points: 10 });
+    const r = await call({}, "/me/shop/buy", "POST", true, { itemId: "ticket-5", requestId: "6f1c8c3e-1b1a-4b7e-9a51-2d8a3f1e9c12" });
+    expect(r.status).toBe(200);
+    expect(alert.fn).toHaveBeenCalledWith("o9");
   });
   it("rejects a bad body", async () => {
     const r = await call({}, "/me/shop/buy", "POST", true, { itemId: "frame-neon", requestId: "nope" });
