@@ -12,8 +12,9 @@ export type PostsFilters = {
   category?: string;
   playerId?: string;
   favorites?: boolean;
-  /** players — posts from players' own TG channels; news — everything else (see GET /posts). */
-  from?: "players" | "news";
+  /** social — the «Лента» strip (players' TG channels + all X posts); players — players' posts only; news — the rest
+   * (see GET /posts). */
+  from?: "social" | "players" | "news";
 };
 
 // 18 = full rows in the 2- and 3-column grids; small enough for a fast first HTML.

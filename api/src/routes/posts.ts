@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireAuth, optionalAuth, AuthRequest } from "../middleware/auth";
 import { Prisma, PostCategory } from "../generated/prisma/client";
-import { parseIds, parseLang, postDetailSelect, postSummarySelect, toPostDetail, toPostSummary } from "../lib/postDto";
+import { X_CHANNEL_ID, parseIds, parseLang, postDetailSelect, postSummarySelect, toPostDetail, toPostSummary } from "../lib/postDto";
 import { NEWS_MAX, SITEMAP_CACHE_CONTROL, SITEMAP_CHUNK, chunkIndex, newsSelect, parseLimit, parseSince, sitemapSelect, toSitemapItem } from "../lib/sitemap";
 import { sendError } from "../lib/httpError";
 import { parseCursor } from "../lib/paging";
@@ -24,7 +24,7 @@ function cacheList(req: AuthRequest, res: Response) {
   else res.setHeader("Cache-Control", "private, no-store");
 }
 
-// GET /posts?category=LIFE&limit=20&cursor=...&favorites=true&from=players|news&lang=ru|en — summaries (excerpts, no viewer state;
+// GET /posts?category=LIFE&limit=20&cursor=...&favorites=true&from=social|players|news&lang=ru|en — summaries (excerpts, no viewer state;
 // `likedByMe` and live counters come from GET /posts/stats). Only `favorites` needs the token.
 router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
   cacheList(req, res);
@@ -37,15 +37,24 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
   const rawPlayerId = req.query.playerId;
   const playerId = typeof rawPlayerId === "string" ? rawPlayerId : Array.isArray(rawPlayerId) && typeof rawPlayerId[0] === "string" ? rawPlayerId[0] : undefined;
   const userId = req.userId;
-  // from=players — posts from players' own TG channels (the post's author is a player); from=news — everything else
-  // (our articles, media channels). The home page shows them apart: a players' strip above the news feed.
+  // The home page splits posts in two: the «Лента» strip (short social posts) and «Новости» (the news feed).
+  // from=social — the strip: players' own TG channels and everything taken from X (players and media accounts);
+  // from=players — the strip's «Игроки» tab: only posts whose author is a player; from=news — everything else
+  // (our articles, media TG channels). `news` spells out the nulls: NOT over a nullable column would drop them.
   const from = req.query.from;
   const fromFilter: Prisma.PostWhereInput =
-    from === "players"
-      ? { origin: "TG", playerId: { not: null } }
-      : from === "news"
-        ? { OR: [{ origin: { not: "TG" } }, { playerId: null }] }
-        : {};
+    from === "social"
+      ? { origin: "TG", OR: [{ playerId: { not: null } }, { tgChannelId: X_CHANNEL_ID }] }
+      : from === "players"
+        ? { origin: "TG", playerId: { not: null } }
+        : from === "news"
+          ? {
+              OR: [
+                { origin: { not: "TG" } },
+                { playerId: null, OR: [{ tgChannelId: null }, { tgChannelId: { not: X_CHANNEL_ID } }] },
+              ],
+            }
+          : {};
 
   const take = Math.max(1, Math.min(parseInt(String(limit), 10) || 20, 50));
   const safeCategory = category && VALID_CATEGORIES.has(category as string)

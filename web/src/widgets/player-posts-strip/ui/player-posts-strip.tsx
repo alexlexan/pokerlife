@@ -7,7 +7,7 @@ import { Tile } from "@/components/ui/tile";
 import { useOpenPost } from "@/features/open-post";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
-import { usePlayerPosts } from "../model/use-player-posts";
+import { usePlayerPosts, type StripTab } from "../model/use-player-posts";
 import { useStripScroll } from "../model/use-strip-scroll";
 import { PlayerPostCard } from "./player-post-card";
 import { StripArrow } from "./strip-arrow";
@@ -20,7 +20,8 @@ type PlayerPostsStripProps = {
 const CardSkeleton = () => <Tile className="h-full animate-pulse bg-surface-2" />;
 
 /**
- * «Игроки пишут»: players' own posts (Telegram, X), kept apart from the news feed — a horizontal strip above it.
+ * «Лента»: short social posts — players' own channels (Telegram, X) and media accounts' X posts — kept apart from
+ * «Новости», a horizontal strip above them. Tabs: all / players only / the accounts the viewer follows.
  * Cards have one height; a long post is cut with «читать дальше», and any card opens the post modal
  * (prev/next walk this strip's list).
  */
@@ -28,18 +29,18 @@ export const PlayerPostsStrip = ({ className }: PlayerPostsStripProps) => {
   const t = useTranslations("feed");
   const { data: session } = useSession();
   const feed = usePlayerPosts();
-  const open = useOpenPost(`players:${feed.mine}`, feed.posts, feed.loadMore);
+  const open = useOpenPost(`strip:${feed.tab}`, feed.posts, feed.loadMore);
   const { ref: scrollerRef, edges, onScroll, page, toStart } = useStripScroll(feed.posts.length, feed.loadMore);
 
-  // Nothing from players at all — no empty band on the home page (the "following" tab keeps it, with a note).
-  if (!feed.mine && !feed.isLoading && (feed.isError || feed.posts.length === 0)) return null;
+  // Nothing at all — no empty band on the home page (the other tabs keep it, with a note).
+  if (feed.tab === "all" && !feed.isLoading && (feed.isError || feed.posts.length === 0)) return null;
 
   const onTab = (tab: string) => {
     if (tab === "mine" && !session) {
       void signIn("google");
       return;
     }
-    feed.setMine(tab === "mine");
+    feed.setTab(tab as StripTab);
     toStart();
   };
 
@@ -58,10 +59,11 @@ export const PlayerPostsStrip = ({ className }: PlayerPostsStripProps) => {
         <div className="flex shrink-0 items-center gap-2">
           <SegmentedTabs
             className="rounded-full border border-line bg-surface p-0.5"
-            value={feed.mine ? "mine" : "all"}
+            value={feed.tab}
             onChange={onTab}
             items={[
               { value: "all", label: t("all") },
+              { value: "players", label: t("stripPlayers") },
               { value: "mine", label: t("playersMine") },
             ]}
           />
@@ -78,7 +80,7 @@ export const PlayerPostsStrip = ({ className }: PlayerPostsStripProps) => {
         </StripRow>
       ) : feed.posts.length === 0 ? (
         <p className={cn(PAGE, "py-10 text-center text-sm text-muted-foreground")}>
-          {feed.isError ? t("error") : t("playersEmptyMine")}
+          {feed.isError ? t("error") : feed.tab === "mine" ? t("playersEmptyMine") : t("empty")}
         </p>
       ) : (
         <StripRow ref={scrollerRef} onScroll={onScroll}>

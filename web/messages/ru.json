@@ -222,7 +222,7 @@
   "feed": {
     "inPost": "В посте",
     "sources": "Источники",
-    "title": "Лента",
+    "title": "Новости",
     "all": "Все",
     "allPlayers": "Все игроки",
     "readMore": "читать дальше →",
@@ -254,9 +254,10 @@
     "openOnX": "Открыть в X",
     "photoCredit": "Фото: {source}",
     "illustrationCredit": "Иллюстрация: {source}",
-    "playersTitle": "Игроки пишут",
+    "playersTitle": "Лента",
+    "stripPlayers": "Игроки",
     "playersMine": "Подписки",
-    "playersEmptyMine": "Ваши игроки пока ничего не писали"
+    "playersEmptyMine": "В ваших подписках пока пусто"
   },
   "countdown": {
     "days": "дн",
