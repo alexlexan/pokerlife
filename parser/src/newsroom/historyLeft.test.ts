@@ -11,10 +11,15 @@ describe("history-left map", () => {
     expect(parseHistoryLeft('{"a":{"note":"online: всё","at":"2026-12-12T00:00:00.000Z"},"b":5}'))
       .toEqual({ a: { note: "online: всё", at: "2026-12-12T00:00:00.000Z" } });
   });
-  it("marks a slug (replacing its note) and drops slugs no longer in the index", () => {
+  it("marks a slug and drops slugs no longer in the index (replace: the whole note)", () => {
     const m = markHistoryLeft({ a: { note: "x", at: "2026-12-01T00:00:00.000Z" }, gone: { note: "y", at: "2026-12-01T00:00:00.000Z" } },
-      "a", "  live: до   2026-03-12 ", now, ["a"]);
+      "a", "  live: до   2026-03-12 ", now, ["a"], { replace: true });
     expect(m).toEqual({ a: { note: "live: до 2026-03-12", at: now.toISOString() } });
+  });
+  it("adds a new gap to the earlier note (deduped) unless replace", () => {
+    const m = { a: { note: "online: всё", at: "2026-12-01T00:00:00.000Z" } };
+    expect(markHistoryLeft(m, "a", "live: с 2026-11-01; online: всё", now).a.note).toBe("online: всё; live: с 2026-11-01");
+    expect(markHistoryLeft(m, "a", "live: с 2026-11-01", now, undefined, { replace: true }).a.note).toBe("live: с 2026-11-01");
   });
   it("needs a note", () => {
     expect(() => markHistoryLeft({}, "a", "  ", now)).toThrow(/--note/);

@@ -51,7 +51,7 @@ players get <slug>   (public profile with results; no aliases/isActive/HM ranks 
 players upsert --json '{nameEn,...}'
 players update <slug> --json '{...}'   (an update/upsert carrying the Hendon Mob summary — totalLive, bestCash, hmAllTimeRank, hmCountryRank, gpiRank — stamps the player as refreshed)
 players refresh-queue [--limit N] [--all]   (players with a Hendon Mob id due for a refresh: never tried, refreshed 30+ days ago or failed 7+ days ago; never/longest-ago first; default 15; total = all due; --all also inactive; lastFailed: the last attempt failed)
-players history-left [<slug> --note "<what is missing>" | <slug> --done] --agent NAME   (players whose Hendon Mob results history is only partly loaded: list (oldest first) / record what is missing / clear when loaded)
+players history-left [<slug> --note "<what is missing>" [--replace] | <slug> --done] --agent NAME   (players whose Hendon Mob results history is only partly loaded: list (oldest first) / add a gap to the player's note (--replace: the whole note) / clear when loaded)
 players refresh-failed <slug> --agent NAME   (the Hendon Mob profile would not open: stamps a failed attempt, which moves the player to the back of the queue)
 players not-found [--add "<name>" --agent NAME]   (names searched on Hendon Mob and not found: listed for 30 days — skip them; --add stamps one after a failed search)
 players merge --keep SLUG --remove SLUG   (operator: parser/bin/nr-admin)
@@ -324,7 +324,12 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "players history-left": {
       const raw = await readState(api(), HISTORY_LEFT_KEY);
       const slug = positional[0];
-      if (!slug) return { players: historyLeftList(parseHistoryLeft(raw)) };
+      if (!slug) {
+        if (flags.note !== undefined || flags.done !== undefined || flags.agent !== undefined || flags.replace !== undefined) {
+          throw new Error('usage: players history-left <slug> --note "<what is missing>" [--replace] --agent NAME | players history-left <slug> --done --agent NAME (slug first)');
+        }
+        return { players: historyLeftList(parseHistoryLeft(raw)) };
+      }
       need(flags, "agent");
       const map = parseHistoryLeft(raw);
       if (flags.done === true) {
@@ -335,8 +340,9 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
       const index = await api().get<any[]>("/agent/players");
       const slugs = index.map((p) => p.slug as string);
       if (!slugs.includes(slug)) throw new Error(`${slug} is not in the players index (NR players index)`);
-      await api().put(`/agent/state/${enc(HISTORY_LEFT_KEY)}`, { value: JSON.stringify(markHistoryLeft(map, slug, flags.note, new Date(), slugs)) });
-      return { slug, note: flags.note.replace(/\s+/g, " ").trim() };
+      const next = markHistoryLeft(map, slug, flags.note, new Date(), slugs, { replace: flags.replace === true });
+      await api().put(`/agent/state/${enc(HISTORY_LEFT_KEY)}`, { value: JSON.stringify(next) });
+      return { slug, note: next[slug].note };
     }
     case "players not-found": {
       const raw = await readState(api(), NOT_FOUND_KEY);
