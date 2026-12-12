@@ -9,7 +9,7 @@ const h = vi.hoisted(() => ({
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
 vi.mock("../lib/notify/detectors", () => ({ scanPosts: h.scanPosts, scanResults: h.scanResults }));
 
-import { dispatch, resetNotifyState, startNotifyCron, stopNotifyCron, STREAM_LIVE_MAX_AGE_MS, RETRY_MS } from "./notify-cron";
+import { dispatch, resetNotifyState, startNotifyCron, stopNotifyCron, STREAM_LIVE_MAX_AGE_MS, RETRY_MS, BATCH, MAX_ATTEMPTS, CONCURRENCY } from "./notify-cron";
 import { setTelegramFetch } from "../lib/notify/telegram";
 import { setPushSender } from "../lib/notify/push";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
@@ -27,15 +27,17 @@ let pushError: number | null;
 let updates: { where: any; data: any }[];
 let settingsUpserts: any[];
 let deletedDevices: any[];
+let claims: { sql: string; values: unknown[] }[];
 
 function db(rows: unknown[], users: unknown[], spec: FakeSpec = {}) {
   updates = [];
   settingsUpserts = [];
   deletedDevices = [];
+  claims = [];
   h.db = fakePrisma({
     "notification.deleteMany": { count: 0 },
-    "notification.findMany": (args: any) => {
-      expect(args.where).toEqual({ sentAt: null, sendAfter: { lte: NOW }, attempts: { lt: 5 } });
+    $queryRaw: (sql: string, values: unknown[]) => {
+      claims.push({ sql, values });
       return rows;
     },
     "user.findMany": users,
@@ -86,8 +88,73 @@ describe("dispatch", () => {
     expect(updates).toEqual([{ where: { id: "n1" }, data: { sentAt: NOW, channels: ["telegram", "push"] } }]);
   });
 
+  it("claims due rows atomically with a 10-min lease, stream-live first, skipping rows another run holds", async () => {
+    db([row()], [user()]);
+    await dispatch();
+    const sql = claims[0].sql.replace(/\s+/g, " ");
+    expect(sql).toContain(`UPDATE "Notification" SET "sendAfter" = now() + interval '10 minutes'`);
+    expect(sql).toContain(`WHERE "sentAt" IS NULL AND "sendAfter" <= now() AND attempts < ?`);
+    expect(sql).toContain(`ORDER BY (kind = 'STREAM_LIVE') DESC, "sendAfter" LIMIT ? FOR UPDATE SKIP LOCKED`);
+    expect(sql).toContain("RETURNING");
+    expect(claims[0].values).toEqual([MAX_ATTEMPTS, BATCH]);
+  });
+
+  it("the kind's block toggle is re-checked at send time: off now → marked sent, nothing delivered", async () => {
+    setTelegramFetch((async () => { throw new Error("must not send"); }) as unknown as typeof fetch);
+    setPushSender({ sendNotification: async () => { throw new Error("must not send"); } });
+    db([row({ id: "a", kind: "NEW_POST" }), row({ id: "b", kind: "STREAM_LIVE" }), row({ id: "c", kind: "BIG_RESULT" })],
+      [user({ notificationSettings: { telegram: true, push: true, news: false, streams: false, bigResults: false } })]);
+    await dispatch();
+    expect(updates.map((u) => [u.where.id, u.data])).toEqual([["b", { sentAt: NOW, channels: [] }], ["a", { sentAt: NOW, channels: [] }], ["c", { sentAt: NOW, channels: [] }]]);
+  });
+
+  it("a blocked bot and gone devices are skipped for the user's later rows in the same batch", async () => {
+    let tgCalls = 0;
+    let pushCalls = 0;
+    setTelegramFetch((async () => { tgCalls++; return new Response(JSON.stringify({ ok: false, description: "blocked" }), { status: 403 }); }) as unknown as typeof fetch);
+    setPushSender({ sendNotification: async () => { pushCalls++; throw Object.assign(new Error("gone"), { statusCode: 410 }); } });
+    db([row({ id: "a" }), row({ id: "b" }), row({ id: "c" })], [user()]);
+    await dispatch();
+    expect([tgCalls, pushCalls]).toEqual([1, 1]);
+    expect(settingsUpserts).toHaveLength(1);
+    expect(updates.map((u) => u.data)).toEqual(Array(3).fill({ sentAt: NOW, channels: [] }));
+  });
+
+  it("sends up to CONCURRENCY users in parallel; one user's rows go one at a time", async () => {
+    let inFlight = 0;
+    let peak = 0;
+    const perUser = new Map<string, number>();
+    let userOverlap = false;
+    setPushSender({ sendNotification: async () => ({}) });
+    setTelegramFetch((async (_url: string, init: RequestInit) => {
+      const chat = JSON.parse(init.body as string).chat_id as string;
+      inFlight++;
+      peak = Math.max(peak, inFlight);
+      perUser.set(chat, (perUser.get(chat) ?? 0) + 1);
+      if (perUser.get(chat)! > 1) userOverlap = true;
+      await new Promise((r) => setTimeout(r, 5));
+      perUser.set(chat, perUser.get(chat)! - 1);
+      inFlight--;
+      return new Response(JSON.stringify({ ok: true }));
+    }) as unknown as typeof fetch);
+    vi.useRealTimers();
+    vi.useFakeTimers({ toFake: ["Date"], shouldAdvanceTime: true });
+    vi.setSystemTime(NOW);
+    const users = Array.from({ length: 25 }, (_, i) => user({ id: `u${i}`, telegramId: `t${i}`, pushSubscriptions: [] }));
+    const rows = users.flatMap((u) => [row({ id: `${u.id}-1`, userId: u.id }), row({ id: `${u.id}-2`, userId: u.id })]);
+    db(rows, users);
+    h.db = fakePrisma({
+      "notification.deleteMany": { count: 0 }, $queryRaw: rows, "user.findMany": users,
+      "notification.update": () => ({}),
+    });
+    const r = await dispatch();
+    expect(r.sent).toBe(50);
+    expect(peak).toBe(CONCURRENCY);
+    expect(userOverlap).toBe(false);
+  });
+
   it("switches respected: telegram off, push off → no usable channel → marked sent with no channels", async () => {
-    db([row()], [user({ notificationSettings: { telegram: false, push: false } })]);
+    db([row()], [user({ notificationSettings: { telegram: false, push: false, streams: true, news: true, bigResults: true } })]);
     await dispatch();
     expect(updates[0].data).toEqual({ sentAt: NOW, channels: [] });
   });
@@ -129,7 +196,7 @@ describe("dispatch", () => {
   it("no channel configured: scanners run, the outbox is not read", async () => {
     vi.stubEnv("TELEGRAM_BOT_TOKEN", "");
     vi.stubEnv("VAPID_PUBLIC_KEY", "");
-    db([], [], { "notification.findMany": () => { throw new Error("must not read"); } });
+    db([], [], { $queryRaw: () => { throw new Error("must not read"); } });
     expect(await dispatch()).toEqual({ sent: 0, retried: 0 });
     expect(h.scanPosts).toHaveBeenCalled();
   });
@@ -156,7 +223,7 @@ describe("start / stop", () => {
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
     h.scanPosts.mockImplementationOnce(async () => { await gate; throw new Error("late"); });
-    h.db = fakePrisma({ "notification.deleteMany": { count: 0 }, "notification.findMany": [], "user.findMany": [] });
+    h.db = fakePrisma({ "notification.deleteMany": { count: 0 }, $queryRaw: [], "user.findMany": [] });
     startNotifyCron();
     const stopped = stopNotifyCron();
     let resolved = false;

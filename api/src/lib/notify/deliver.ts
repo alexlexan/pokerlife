@@ -1,7 +1,7 @@
 // api/src/lib/notify/deliver.ts — send one message to one user through every usable channel (the dispatcher and
 // POST /me/notifications/test). Usable = the server has the channel's env, the user's switch is on, and the user has
 // somewhere to send it (a Telegram id / a push device). A blocked bot turns the user's Telegram switch off; gone
-// devices are deleted.
+// devices are deleted — in the DB and in the passed user object, so the caller's later sends skip them.
 import { prisma } from "../prisma";
 import { telegramBotToken } from "../telegram/verify";
 import { vapidConfig } from "./config";
@@ -34,12 +34,16 @@ export async function deliver(u: DeliveryUser, m: Message, now = new Date()): Pr
     if (out.telegram === "blocked") {
       const data = { telegram: false, telegramBlockedAt: now };
       await prisma.notificationSettings.upsert({ where: { userId: u.id }, create: { userId: u.id, ...data }, update: data });
+      u.notificationSettings = { ...(u.notificationSettings ?? { push: true }), telegram: false };
     }
   }
   const vapid = vapidConfig();
   if (vapid && u.pushSubscriptions.length && (u.notificationSettings?.push ?? true)) {
     const r = await sendPush(u.pushSubscriptions, m, vapid);
-    if (r.gone.length) await prisma.pushSubscription.deleteMany({ where: { id: { in: r.gone } } });
+    if (r.gone.length) {
+      await prisma.pushSubscription.deleteMany({ where: { id: { in: r.gone } } });
+      u.pushSubscriptions = u.pushSubscriptions.filter((d) => !r.gone.includes(d.id));
+    }
     out.push = r.sent > 0 ? "ok" : r.failed > 0 ? "error" : "blocked";
   }
   return out;

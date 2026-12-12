@@ -6,16 +6,23 @@ import { prisma } from "../lib/prisma";
 import { scanPosts, scanResults } from "../lib/notify/detectors";
 import { notifyConfigured } from "../lib/notify/config";
 import { DELIVERY_SELECT, deliver, deliveredChannels, type DeliveryUser } from "../lib/notify/deliver";
+import type { Topic } from "../lib/notify/enqueue";
+import type { NotificationKind } from "../generated/prisma/client";
 import { streamsCronEnabled } from "./streams-cron";
 
 const MIN = 60_000;
 export const BATCH = 200;
 export const MAX_ATTEMPTS = 5;
 export const RETRY_MS = 5 * MIN;
+/** Users sent to in parallel (one user's rows stay sequential). */
+export const CONCURRENCY = 10;
 /** A «в эфире» older than this is useless: dropped unsent. */
 export const STREAM_LIVE_MAX_AGE_MS = 2 * 60 * MIN;
 export const KEEP_MS = 30 * 24 * 60 * MIN;
 const CLEANUP_EVERY_MS = 60 * MIN;
+
+/** The block toggle checked again at send time (the user may have switched it off since the row was queued). */
+const TOPIC_OF: Partial<Record<NotificationKind, Topic>> = { STREAM_LIVE: "streams", NEW_POST: "news", BIG_RESULT: "bigResults" };
 
 let lastCleanup = 0;
 /** For tests. */
@@ -31,6 +38,31 @@ async function step(name: string, fn: () => Promise<unknown>) {
   }
 }
 
+type Claimed = { id: string; userId: string; kind: NotificationKind; title: string; body: string | null; url: string; createdAt: Date };
+type User = DeliveryUser & { notificationSettings: (DeliveryUser["notificationSettings"] & Partial<Record<Topic, boolean>>) | null };
+
+/**
+ * Takes up to BATCH due rows and leases them for 10 min (sendAfter moves ahead), atomically: a parallel run (a second
+ * instance, an overlapping tick) skips locked rows and never sees leased ones. A crash mid-send = retried after the lease.
+ */
+function claim(): Promise<Claimed[]> {
+  return prisma.$queryRaw<Claimed[]>`
+    UPDATE "Notification" SET "sendAfter" = now() + interval '10 minutes'
+    WHERE id IN (
+      SELECT id FROM "Notification"
+      WHERE "sentAt" IS NULL AND "sendAfter" <= now() AND attempts < ${MAX_ATTEMPTS}
+      ORDER BY (kind = 'STREAM_LIVE') DESC, "sendAfter" LIMIT ${BATCH} FOR UPDATE SKIP LOCKED
+    )
+    RETURNING id, "userId", kind, title, body, url, "createdAt"`;
+}
+
+async function pool<T>(items: T[], size: number, fn: (x: T) => Promise<void>) {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(size, items.length) }, async () => {
+    while (next < items.length) await fn(items[next++]);
+  }));
+}
+
 /** One run: scanners, the hourly cleanup, then up to BATCH due rows. */
 export async function dispatch(): Promise<{ sent: number; retried: number }> {
   const stats = { sent: 0, retried: 0 };
@@ -43,32 +75,38 @@ export async function dispatch(): Promise<{ sent: number; retried: number }> {
   }
   if (!notifyConfigured()) return stats;
 
-  const rows = await prisma.notification.findMany({
-    where: { sentAt: null, sendAfter: { lte: now }, attempts: { lt: MAX_ATTEMPTS } },
-    orderBy: { sendAfter: "asc" },
-    take: BATCH,
-    select: { id: true, userId: true, kind: true, title: true, body: true, url: true, createdAt: true },
-  });
+  const rows = await claim();
   if (!rows.length) return stats;
-  const users = await prisma.user.findMany({ where: { id: { in: [...new Set(rows.map((r) => r.userId))] } }, select: DELIVERY_SELECT });
-  const byId = new Map<string, DeliveryUser>(users.map((u) => [u.id, u]));
+  const users = await prisma.user.findMany({
+    where: { id: { in: [...new Set(rows.map((r) => r.userId))] } },
+    select: { ...DELIVERY_SELECT, notificationSettings: { select: { telegram: true, push: true, streams: true, news: true, bigResults: true } } },
+  });
+  const byId = new Map<string, User>(users.map((u) => [u.id, u]));
 
-  for (const r of rows) {
-    await step(`row ${r.id}`, async () => {
-      const u = byId.get(r.userId);
-      const stale = r.kind === "STREAM_LIVE" && now.getTime() - r.createdAt.getTime() > STREAM_LIVE_MAX_AGE_MS;
-      const d = u && !stale ? await deliver(u, r, now) : null;
-      const channels = d ? deliveredChannels(d) : [];
-      if (d && !channels.length && (d.telegram === "error" || d.push === "error")) {
-        await prisma.notification.update({ where: { id: r.id }, data: { attempts: { increment: 1 }, sendAfter: new Date(now.getTime() + RETRY_MS) } });
-        stats.retried++;
-        return;
-      }
-      // delivered somewhere, or nowhere to deliver (switches off, no device, blocked, stale): done
-      await prisma.notification.update({ where: { id: r.id }, data: { sentAt: now, channels } });
-      if (channels.length) stats.sent++;
-    });
-  }
+  // per user, stream-live first, then oldest: one user's rows go one by one (deliver updates the user's dead channels)
+  const live = (r: Claimed) => Number(r.kind === "STREAM_LIVE");
+  const groups = new Map<string, Claimed[]>();
+  for (const r of [...rows].sort((a, b) => live(b) - live(a))) groups.set(r.userId, [...(groups.get(r.userId) ?? []), r]);
+
+  const send = async (r: Claimed) => {
+    const u = byId.get(r.userId);
+    const stale = r.kind === "STREAM_LIVE" && now.getTime() - r.createdAt.getTime() > STREAM_LIVE_MAX_AGE_MS;
+    const topic = TOPIC_OF[r.kind];
+    const off = topic !== undefined && u?.notificationSettings?.[topic] === false;
+    const d = u && !stale && !off ? await deliver(u, r, now) : null;
+    const channels = d ? deliveredChannels(d) : [];
+    if (d && !channels.length && (d.telegram === "error" || d.push === "error")) {
+      await prisma.notification.update({ where: { id: r.id }, data: { attempts: { increment: 1 }, sendAfter: new Date(Date.now() + RETRY_MS) } });
+      stats.retried++;
+      return;
+    }
+    // delivered somewhere, or nowhere to deliver (switches off, no device, blocked, stale): done
+    await prisma.notification.update({ where: { id: r.id }, data: { sentAt: now, channels } });
+    if (channels.length) stats.sent++;
+  };
+  await pool([...groups.values()], CONCURRENCY, async (list) => {
+    for (const r of list) await step(`row ${r.id}`, () => send(r));
+  });
   if (stats.sent || stats.retried) console.log(`[notify] sent ${stats.sent}, retry ${stats.retried} of ${rows.length}`);
   return stats;
 }
@@ -88,8 +126,8 @@ function tick(): Promise<void> {
 }
 
 /**
- * `NOTIFY_CRON` = off | false | 0 | no disables the dispatcher in this process (default on). Exactly one API
- * instance may run it: two would send the same rows twice.
+ * `NOTIFY_CRON` = off | false | 0 | no disables the dispatcher in this process (default on). Rows are claimed with
+ * a lease (FOR UPDATE SKIP LOCKED), so a second instance would not double-send — it is simply not needed.
  */
 export function startNotifyCron() {
   if (!streamsCronEnabled(process.env.NOTIFY_CRON)) {
