@@ -1,6 +1,6 @@
 "use client";
 // web/src/widgets/shop/ui/shop-tabs.tsx — Все / Турниры / Мерч / Профиль / Подписки: scroll to the section;
-// «Мои заказы · N» on the right when there are orders.
+// «Мои заказы · N» when there are orders: the last chip of the row on phones, on the right from md.
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { FOCUS_RING_INSET } from "@/lib/ui";
@@ -17,7 +17,11 @@ const TARGET: Record<TabId, string> = {
   subs: "shop-subs",
 };
 
-const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+const scrollTo = (id: string) =>
+  document.getElementById(id)?.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    block: "start",
+  });
 
 export type ShopTabsProps = { counts: { all: number; tourney: number; profile: number }; ordersCount: number };
 
@@ -63,6 +67,18 @@ export const ShopTabs = ({ counts, ordersCount }: ShopTabsProps) => {
             </button>
           );
         })}
+        {ordersCount > 0 && (
+          <button
+            type="button"
+            onClick={() => scrollTo("shop-orders")}
+            className={cn(
+              "inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full px-4 text-sm font-semibold text-muted-foreground hover:text-foreground md:hidden",
+              FOCUS_RING_INSET,
+            )}
+          >
+            {t("myOrders")} · {ordersCount}
+          </button>
+        )}
       </div>
       {ordersCount > 0 && (
         <button

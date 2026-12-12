@@ -14,15 +14,21 @@ import { PointsPopoverBody } from "./points-popover";
 
 const CHECKIN = "cursor-pointer rounded-full bg-brand text-xs font-semibold text-brand-foreground transition-opacity hover:opacity-88 disabled:opacity-60";
 
-export type PointsChipProps = { className?: string; compact?: boolean };
+export type PointsChipProps = {
+  className?: string;
+  compact?: boolean;
+  /** false (☰ menu): the plain balance, no popover — the menu has its own «В магазин» row */
+  popover?: boolean;
+};
 
 /**
  * Balance (opens the points popover, design Chd2C9loUs) + «Забрать +10» while today's daily bonus is open. Nothing for
  * guests. `compact` (header md–lg, where space is tight): only the bonus button, and only while it is open — «+10» next
- * to the tablet nav; on phones the full chip is in the ☰ menu (mobile-menu.tsx).
+ * to the tablet nav; on phones the chip is in the ☰ menu (mobile-menu.tsx) with `popover={false}`.
  */
-export const PointsChip = ({ className, compact = false }: PointsChipProps) => {
+export const PointsChip = ({ className, compact = false, popover = true }: PointsChipProps) => {
   const t = useTranslations("predictions");
+  const tShop = useTranslations("shop.popover");
   const format = useFormatter();
   const { data: session } = useSession();
   const { data } = useMyPoints();
@@ -48,6 +54,36 @@ export const PointsChip = ({ className, compact = false }: PointsChipProps) => {
     );
   }
 
+  const balance = formatNumber(format, data.points);
+  const claim = data.checkinAvailable && (
+    <button
+      ref={checkinRef}
+      type="button"
+      disabled={checkin.isPending}
+      onClick={(e) => {
+        e.stopPropagation();
+        checkin.mutate();
+      }}
+      className={cn("h-7 px-2.5", CHECKIN, FOCUS_RING)}
+    >
+      {t("checkin")}
+    </button>
+  );
+  const chipClass = cn("flex h-9 items-center gap-1 rounded-full border border-ink/9 bg-surface pl-2.5 pr-1", className);
+
+  if (!popover) {
+    return (
+      <div className={chipClass}>
+        <span className="flex items-center gap-1.5 pr-1.5 text-sm">
+          <Coins aria-hidden className="size-4 text-live" />
+          <span className="sr-only">{tShop("chipLabel", { n: balance })}</span>
+          <span aria-hidden className="num">{balance}</span>
+        </span>
+        {claim}
+      </div>
+    );
+  }
+
   return (
     <Popover
       open={open}
@@ -58,28 +94,16 @@ export const PointsChip = ({ className, compact = false }: PointsChipProps) => {
         setOpen(next);
       }}
     >
-      <div ref={chipRef} className={cn("flex h-9 items-center gap-1 rounded-full border border-ink/9 bg-surface pl-2.5 pr-1", className)}>
+      <div ref={chipRef} className={chipClass}>
         <PopoverTrigger
           render={<button type="button" />}
+          aria-label={tShop("chipLabel", { n: balance })}
           className={cn("flex cursor-pointer items-center gap-1.5 rounded-full pr-1.5 text-sm", FOCUS_RING)}
         >
           <Coins aria-hidden className="size-4 text-live" />
-          <span className="num">{formatNumber(format, data.points)}</span>
+          <span className="num">{balance}</span>
         </PopoverTrigger>
-        {data.checkinAvailable && (
-          <button
-            ref={checkinRef}
-            type="button"
-            disabled={checkin.isPending}
-            onClick={(e) => {
-              e.stopPropagation();
-              checkin.mutate();
-            }}
-            className={cn("h-7 px-2.5", CHECKIN, FOCUS_RING)}
-          >
-            {t("checkin")}
-          </button>
-        )}
+        {claim}
       </div>
       <PopoverContent anchor={chipRef}>
         <PointsPopoverBody

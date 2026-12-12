@@ -316,7 +316,7 @@ function Account({ onNavigate }: { onNavigate: () => void }) {
           {auth("signOut")}
         </button>
       </div>
-      <PointsChip className="w-fit" />
+      <PointsChip className="w-fit" popover={false} />
       <Link href="/shop" onClick={onNavigate} className={cn(ROW, "-mx-1 -mt-1 text-sm font-medium")}>
         <span className="grid size-8 shrink-0 place-items-center text-brand-text">
           <ShoppingBag aria-hidden className="size-5" />

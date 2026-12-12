@@ -14,7 +14,8 @@ export const OceanBadge = ({ badgeId, size, pips = false, className, label }: Oc
   const inset = size >= 40 ? 3 : 1.5;
   const mask = `url(/icons/ocean/${look.icon}.svg) center / contain no-repeat`;
   return (
-    <span className={cn("inline-flex flex-col items-center", className)} role="img" aria-label={label}>
+    // without a label the emblem is decoration (its title is next to it): hidden from screen readers
+    <span className={cn("inline-flex flex-col items-center", className)} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
       <span className="relative block" style={{ width: size, height: size, filter: look.glow ? `drop-shadow(0 0 ${size >= 40 ? 12 : 4}px ${look.glow}99)` : undefined }}>
         <span className="absolute inset-0 overflow-hidden" style={{ clipPath: clip, background: look.border }}>
           {look.shine && <span aria-hidden className="cosmetic-anim absolute -inset-[40%]" style={{ background: "conic-gradient(transparent 0 290deg, #FFFFFFcc 340deg, transparent 360deg)", animation: "cosmetic-spin 3s linear infinite" }} />}
