@@ -41,6 +41,16 @@ describe("cli audit headers", () => {
     expect(decodeURIComponent(edit.headers["x-agent-note"])).toBe("стиль");
   });
 
+  it("posts edit --add-players appends to the post's current list, skipping ones it has", async () => {
+    const calls = stubFetch((c) => (c.method === "GET" && c.url === "http://api/agent/posts/p1" ? { status: 200, body: { playerSlugs: ["a", "b"] } } : { status: 200, body: { ok: true } }));
+    await run(["posts", "edit", "p1", "--agent", "data-desk", "--note", "игроки: +c", "--add-players", "b, c"], { operator: false });
+    const edit = calls.find((c) => c.method === "PATCH")!;
+    expect(edit.body).toEqual({ playerSlugs: ["a", "b", "c"] });
+    const out = await run(["posts", "edit", "p1", "--agent", "data-desk", "--note", "x", "--add-players", "a"], { operator: false });
+    expect(out).toMatchObject({ unchanged: true });
+    await expect(run(["posts", "edit", "p1", "--agent", "d", "--note", "x", "--add-players", "c", "--json", "{}"], { operator: false })).rejects.toThrow(/alone/);
+  });
+
   it("any write command passes --agent through", async () => {
     const calls = stubFetch();
     await run(["players", "results-add", "ivey", "--agent", "data-desk", "--json", '{"results":[]}'], { operator: false });
