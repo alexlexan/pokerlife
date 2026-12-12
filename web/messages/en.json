@@ -253,7 +253,11 @@
       "referralAnon": "Referral",
       "adjust": "Adjustment",
       "spend": "Spent",
-      "refSource": { "CHECKIN": "10% of a friend's check-in", "QUIZ": "10% of a friend's quiz", "PAYOUT": "10% of a friend's win" }
+      "refSource": {
+        "CHECKIN": "10% of a friend's check-in",
+        "QUIZ": "10% of a friend's quiz",
+        "PAYOUT": "10% of a friend's win"
+      }
     },
     "predictions": {
       "balance": "Balance",
@@ -274,7 +278,12 @@
       "toMarkets": "Go to predictions →"
     },
     "subscriptions": {
-      "filters": { "ALL": "All", "PLAYER": "Players", "STREAMER": "Streamers", "MEDIA": "Media" },
+      "filters": {
+        "ALL": "All",
+        "PLAYER": "Players",
+        "STREAMER": "Streamers",
+        "MEDIA": "Media"
+      },
       "search": "Search your follows",
       "following": "Following",
       "unfollow": "Unfollow",
@@ -339,6 +348,40 @@
         "cooldown": "You can change your nickname once every 30 days",
         "generic": "Couldn't save. Please try again."
       }
+    },
+    "accounts": {
+      "title": "Accounts",
+      "subtitle": "Sign in with any linked method. Telegram also delivers notifications from our bot.",
+      "google": "Google",
+      "telegram": "Telegram",
+      "x": "X",
+      "primary": "Primary",
+      "link": "Link",
+      "unlink": "Unlink",
+      "telegramHint": "Sign-in and bot notifications",
+      "xHint": "We'll show your X on your profile",
+      "linked": {
+        "telegram": "Telegram linked.",
+        "x": "X linked."
+      },
+      "unlinked": {
+        "telegram": "Telegram unlinked.",
+        "x": "X unlinked."
+      },
+      "errors": {
+        "takenTelegram": "This Telegram is already linked to another PokerLife account.",
+        "takenX": "This X account is already linked to another PokerLife account.",
+        "invalidTelegram": "Telegram didn't confirm the sign-in — please try again.",
+        "telegramOff": "Telegram is unavailable right now.",
+        "lastLogin": "Telegram is your only way to sign in, so it can't be unlinked.",
+        "currentLogin": "You signed in with Telegram — sign in with Google first to unlink it.",
+        "xFailed": "Couldn't read your X account — please try again.",
+        "xOff": "Linking X is unavailable right now.",
+        "cancelled": "Linking cancelled.",
+        "generic": "Something went wrong — please try again."
+      },
+      "loadError": "Couldn't load your accounts.",
+      "dismiss": "Dismiss"
     }
   },
   "theme": {
@@ -831,5 +874,13 @@
       }
     },
     "updated": "Updated {date}"
+  },
+  "signIn": {
+    "title": "Sign in to PokerLife",
+    "subtitle": "Sign in to like, comment, follow players and make predictions.",
+    "google": "Sign in with Google",
+    "or": "or",
+    "telegramFailed": "Couldn't sign in with Telegram — please try again.",
+    "error": "Couldn't sign in — please try again."
   }
 }
