@@ -28,6 +28,7 @@ export { postHref } from "./lib/post-href";
 export { postPlatform, type PostPlatform } from "./lib/post-platform";
 
 export { PostMedia } from "./ui/post-media";
+export { MediaFrame } from "./ui/media-frame";
 export { CardMedia } from "./ui/card-media";
 export type { CardAuthor } from "./ui/author-cover";
 export { PostLink } from "./ui/post-link";

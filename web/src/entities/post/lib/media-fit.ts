@@ -12,3 +12,13 @@ export const mediaFit = (media: number | null | undefined, box: number): "cover"
   return media < Math.min(PORTRAIT_RATIO, box) ? "contain" : "cover";
 };
 
+
+/** The tallest (4:5) and widest (1.91:1) frame a post's media gets on a single-column view (Instagram's bounds). */
+export const FRAME_MIN_RATIO = 4 / 5;
+export const FRAME_MAX_RATIO = 1.91;
+
+/** The frame ratio (width / height) for media of natural ratio `media`: its own ratio, clamped to the bounds. */
+export const frameRatio = (media: number | null | undefined, fallback: number): number => {
+  if (!media || !Number.isFinite(media)) return fallback;
+  return Math.min(FRAME_MAX_RATIO, Math.max(FRAME_MIN_RATIO, media));
+};
