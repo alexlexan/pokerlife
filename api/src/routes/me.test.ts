@@ -96,8 +96,8 @@ describe("/me", () => {
   });
   it("me-activity routes are served by meRouter and authenticate once per request", async () => {
     users.resolves = 0;
-    const r = await call({ "market.count": 2 }, "/me/counts");
-    expect(r.body).toEqual({ predictions: 2 });
+    const r = await call({ "market.count": 2, "subscription.count": 4 }, "/me/counts");
+    expect(r.body).toEqual({ predictions: 2, subscriptions: 4 });
     expect(users.resolves).toBe(1);
   });
   it("GET /me/points needs sign-in", async () => {

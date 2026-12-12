@@ -205,11 +205,16 @@ describe("POST /me/referrer", () => {
 });
 
 describe("GET /me/counts", () => {
-  it("counts my markets still waiting for a result", async () => {
+  it("counts my markets still waiting for a result and all my subscriptions", async () => {
     let where: unknown;
-    const r = await call({ "market.count": (a: { where: unknown }) => { where = a.where; return 3; } }, "/me/counts");
-    expect(myCountsSchema.parse(r.body)).toEqual({ predictions: 3 });
+    let subWhere: unknown;
+    const r = await call({
+      "market.count": (a: { where: unknown }) => { where = a.where; return 3; },
+      "subscription.count": (a: { where: unknown }) => { subWhere = a.where; return 14; },
+    }, "/me/counts");
+    expect(myCountsSchema.parse(r.body)).toEqual({ predictions: 3, subscriptions: 14 });
     expect(where).toEqual({ status: { in: ["OPEN", "CLOSED"] }, stakes: { some: { userId: "u1" } } });
+    expect(subWhere).toEqual({ userId: "u1" });
   });
 });
 

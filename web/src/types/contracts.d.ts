@@ -866,6 +866,8 @@ export type Leaderboard = {
 export type MyCounts = {
   /** Markets with my stake that are OPEN or CLOSED (no result yet) */
   predictions: number;
+  /** All my subscriptions: players, streamers, media */
+  subscriptions: number;
 };
 
 export type MyMarkets = {

@@ -39,4 +39,5 @@ export const referrerClaimSchema = z.object({
 
 export const myCountsSchema = z.object({
   predictions: z.int().describe("Markets with my stake that are OPEN or CLOSED (no result yet)"),
+  subscriptions: z.int().describe("All my subscriptions: players, streamers, media"),
 });
