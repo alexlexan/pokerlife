@@ -1,0 +1,12 @@
+# Never in the build context: secrets and local state (the TG session, env files) and local build output.
+node_modules
+dist
+.env
+.env.*
+!.env.example
+session.txt
+state.json
+*.log
+.git
+Dockerfile
+.dockerignore
