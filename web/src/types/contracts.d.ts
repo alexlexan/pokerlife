@@ -854,6 +854,59 @@ export type Leaderboard = {
   leaders: Leader[];
 };
 
+export type MyMarkets = {
+  /** Markets the user has a stake in, newest stake first (50) */
+  markets: Market[];
+  /** The user's stakes in those markets */
+  stakes: MyStake[];
+};
+
+export type MyReferrals = {
+  /** The link is /r/<code> */
+  code: string;
+  count: number;
+  /** Sum of REFERRAL entries */
+  earned: number;
+  /** Up to 5, newest first */
+  friends: {
+    name: string | null;
+    image: string | null;
+  }[];
+};
+
+export type PointsHistory = {
+  entries: PointsHistoryEntry[];
+  nextCursor: string | null;
+};
+
+export type PointsHistoryEntry = {
+  id: string;
+  delta: number;
+  reason: "SIGNUP" | "CHECKIN" | "STAKE" | "PAYOUT" | "REFUND" | "ADJUST" | "SPEND" | "QUIZ" | "REFERRAL";
+  createdAt: string;
+  market: {
+    slug: string;
+    question: string;
+    questionEn: string | null;
+  } | null;
+  /** STAKE: the outcome staked on */
+  outcome: {
+    label: string;
+    labelEn: string | null;
+  } | null;
+  /** REFERRAL: whose earning */
+  friend: {
+    name: string | null;
+  } | null;
+  /** REFERRAL: what the friend earned */
+  source: "CHECKIN" | "QUIZ" | "PAYOUT" | null;
+};
+
+export type ReferrerClaim = {
+  linked: boolean;
+  reason: "unknown" | "self" | "already" | "cycle" | "too_late" | null;
+};
+
 export type QuizDeal = {
   id: string;
   board: string[];
