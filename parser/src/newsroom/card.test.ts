@@ -86,6 +86,7 @@ describe("transitions (review/published)", () => {
   it("allows review → approved and review → found", () => {
     expect(nextStatus({ status: "review", attempts: 1 }, "approved").status).toBe("approved");
     expect(nextStatus({ status: "review", attempts: 1 }, "found").status).toBe("found");
+    expect(nextStatus({ status: "review", attempts: 1 }, "draft").status).toBe("draft");
   });
   it("resets attempts when reaching published", () => {
     expect(nextStatus({ status: "ready", attempts: 2 }, "published")).toEqual({ status: "published", attempts: 0 });

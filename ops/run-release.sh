@@ -122,30 +122,29 @@ export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 CMD=(claude -p "/newsroom release" --chrome --setting-sources project --settings "$PWD/ops/newsroom-settings.json"
      --permission-mode dontAsk --output-format text)
 
-if command -v gtimeout >/dev/null 2>&1; then
-  gtimeout -k 30 $LIMIT_SEC /usr/bin/caffeinate -i "${CMD[@]}" >>"$LOG" 2>&1 &
-  PGID=$!
-  wait $PGID
-  code=$?
-  PGID=""
-else
-  /usr/bin/perl -e 'setpgrp(0, 0); exec @ARGV or die "exec: $!\n"' /usr/bin/caffeinate -i "${CMD[@]}" >>"$LOG" 2>&1 &
-  PGID=$!
-  (
-    sleep $LIMIT_SEC
-    echo "$(date '+%F %T') time limit ${LIMIT_SEC}s reached: stopping the pass" >>"$LOG"
-    touch $LOCK/timeout
-    kill -TERM -$PGID 2>/dev/null
-    sleep 30
-    kill -KILL -$PGID 2>/dev/null
-  ) &
-  WATCHDOG=$!
-  wait $PGID
-  code=$?
-  stop_watchdog
-  [ -e $LOCK/timeout ] && code=124
-  PGID=""
-fi
+# Watchdog on the WALL clock. `sleep N` counts only time the Mac is awake (macOS monotonic clock), so a 2 h `sleep`
+# never fired while the Mac slept mid-run: night runs hung for 8–15 h and blocked the next slots (5.12–10.12).
+# claude runs in its own process group (pgid = its pid); the watchdog checks the deadline every 30 s and takes the
+# whole group down (TERM, KILL 30 s later) — also right after a wake past the deadline.
+# caffeinate -ims: no idle/disk sleep, and no system sleep on AC power (lid closed included); on battery macOS may
+# still sleep — the wall-clock deadline bounds the run then.
+DEADLINE=$(( $(date +%s) + LIMIT_SEC ))
+/usr/bin/perl -e 'setpgrp(0, 0); exec @ARGV or die "exec: $!\n"' /usr/bin/caffeinate -ims "${CMD[@]}" >>"$LOG" 2>&1 &
+PGID=$!
+(
+  while [ $(date +%s) -lt $DEADLINE ]; do sleep 30; done
+  echo "$(date '+%F %T') time limit ${LIMIT_SEC}s reached (wall clock): stopping" >>"$LOG"
+  touch $LOCK/timeout
+  kill -TERM -$PGID 2>/dev/null
+  sleep 30
+  kill -KILL -$PGID 2>/dev/null
+) &
+WATCHDOG=$!
+wait $PGID
+code=$?
+stop_watchdog
+[ -e $LOCK/timeout ] && code=124
+PGID=""
 
 echo "$(date '+%F %T') exit $code" >>"$LOG"
 echo "$(date '+%F %T') release: exit $code"
