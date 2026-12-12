@@ -30,7 +30,7 @@ argument-hint: "[stage] [site]"
    | часть | задание | отметка |
    |---|---|---|
    | календарь | «имя: data-desk; сделай только: разделы A и A2» | `newsroom:data-desk-last` |
-   | статистика | «имя: data-desk-stats; сделай только: раздел B (шаги 5–8)» | `newsroom:data-desk-stats-last` |
+   | статистика | «имя: data-desk-stats; сделай только: раздел B (шаги 5–8 и 6а)» | `newsroom:data-desk-stats-last` |
    | новые игроки | «имя: data-desk-new; сделай только: шаги 9–10 раздела C» | `newsroom:data-desk-new-last` |
    После части, завершившейся без фатальных ошибок и без `stopped` в отчёте, — `NR state set <её ключ> --value <ISO now>` (ISO now — `date -u +%Y-%m-%dT%H:%M:%SZ`). Есть `stopped` — отметку этой части не ставь: следующий полный запуск повторит только её; `stopped` — в итоги. В отчёте `hmBlocked: true` (Hendon Mob ограничил нас, `newsroom/sources/hendonmob-db.md`) — остальные части с Hendon Mob в этом запуске не запускай (портреты — можно), в итоги.
    **Портреты** (каждый полный запуск, после частей выше): в `NR players index` есть игроки без `photoUrl` — запусти `data-desk` с «имя: data-desk-portraits; сделай только: B2–B3». Hendon Mob там не нужен.

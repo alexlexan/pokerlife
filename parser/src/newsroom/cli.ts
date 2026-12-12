@@ -10,10 +10,11 @@ import { publishCard } from "./publish";
 import { loadConfig } from "./config";
 import { mergeSeen, filterUnseen } from "./seen";
 import { cleanTmp } from "./tmp";
-import { HM_REFRESH_KEY, HM_REFRESH_LIMIT, isHmRefresh, markRefreshed, parseRefreshed, refreshQueue } from "./refresh";
+import { HM_REFRESH_EVERY_DAYS, HM_REFRESH_KEY, HM_REFRESH_LIMIT, isHmRefresh, markRefreshed, parseRefreshed, refreshQueue } from "./refresh";
 import { setupNotion, cleanupNotion, planSchemaPatch, setupFeedbackDb } from "./admin";
 import { buildDigest, writeDigest, parseLessonsLog, lessonsLeft, readExtraFile } from "./digest";
 import { heartbeat } from "./heartbeat";
+import { HISTORY_LEFT_KEY, clearHistoryLeft, historyLeftList, markHistoryLeft, parseHistoryLeft } from "./historyLeft";
 import { NOT_FOUND_KEY, NOT_FOUND_DAYS, parseNotFound, markNotFound, recentNotFound } from "./notFound";
 import { PROGRESS_KEY, isProgressWrite, parseProgress, recordProgress, resetProgress, statusFromRun, startedSince, markDone } from "./progress";
 import { uploadFromUrl, generateImage, backfillDims } from "./media";
@@ -49,7 +50,8 @@ players index
 players get <slug>   (public profile with results; no aliases/isActive/HM ranks — see players index)
 players upsert --json '{nameEn,...}'
 players update <slug> --json '{...}'   (an update/upsert carrying the Hendon Mob summary — totalLive, bestCash, hmAllTimeRank, hmCountryRank, gpiRank — stamps the player as refreshed)
-players refresh-queue [--limit N] [--all]   (players with a Hendon Mob id to refresh this run: never/longest-ago refreshed first; default 15; --all also inactive; lastFailed: the last attempt failed)
+players refresh-queue [--limit N] [--all]   (players with a Hendon Mob id due for a refresh: never tried, refreshed 30+ days ago or failed 7+ days ago; never/longest-ago first; default 15; total = all due; --all also inactive; lastFailed: the last attempt failed)
+players history-left [<slug> --note "<what is missing>" | <slug> --done] --agent NAME   (players whose Hendon Mob results history is only partly loaded: list (oldest first) / record what is missing / clear when loaded)
 players refresh-failed <slug> --agent NAME   (the Hendon Mob profile would not open: stamps a failed attempt, which moves the player to the back of the queue)
 players not-found [--add "<name>" --agent NAME]   (names searched on Hendon Mob and not found: listed for 30 days — skip them; --add stamps one after a failed search)
 players merge --keep SLUG --remove SLUG   (operator: parser/bin/nr-admin)
@@ -319,6 +321,23 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
       if (!inIndex) throw new Error(`${slug} is not in the players index (NR players index): nothing stamped`);
       return { slug, failed: true };
     }
+    case "players history-left": {
+      const raw = await readState(api(), HISTORY_LEFT_KEY);
+      const slug = positional[0];
+      if (!slug) return { players: historyLeftList(parseHistoryLeft(raw)) };
+      need(flags, "agent");
+      const map = parseHistoryLeft(raw);
+      if (flags.done === true) {
+        await api().put(`/agent/state/${enc(HISTORY_LEFT_KEY)}`, { value: JSON.stringify(clearHistoryLeft(map, slug)) });
+        return { slug, done: true };
+      }
+      if (typeof flags.note !== "string") throw new Error('players history-left <slug> needs --note "<what is missing>" or --done');
+      const index = await api().get<any[]>("/agent/players");
+      const slugs = index.map((p) => p.slug as string);
+      if (!slugs.includes(slug)) throw new Error(`${slug} is not in the players index (NR players index)`);
+      await api().put(`/agent/state/${enc(HISTORY_LEFT_KEY)}`, { value: JSON.stringify(markHistoryLeft(map, slug, flags.note, new Date(), slugs)) });
+      return { slug, note: flags.note.replace(/\s+/g, " ").trim() };
+    }
     case "players not-found": {
       const raw = await readState(api(), NOT_FOUND_KEY);
       if (typeof flags.add === "string") {
@@ -333,8 +352,8 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "players refresh-queue": {
       const limit = parseLimit(flags.limit) ?? HM_REFRESH_LIMIT;
       const [index, raw] = await Promise.all([api().get<any[]>("/agent/players"), readState(api(), HM_REFRESH_KEY)]);
-      const all = refreshQueue(index, parseRefreshed(raw), { limit: 10_000, includeInactive: flags.all === true });
-      return { limit, total: all.length, players: all.slice(0, limit) };
+      const all = refreshQueue(index, parseRefreshed(raw), { limit: 10_000, includeInactive: flags.all === true, now: new Date() });
+      return { limit, everyDays: HM_REFRESH_EVERY_DAYS, total: all.length, players: all.slice(0, limit) };
     }
     case "players merge": return api().post("/agent/players/merge", { keep: need(flags, "keep"), remove: need(flags, "remove") });
     case "players results-add": return api().post(`/agent/players/${enc(pos())}/results`, readJsonInput(flags));

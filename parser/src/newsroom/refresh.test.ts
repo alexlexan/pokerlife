@@ -14,6 +14,16 @@ describe("refreshQueue (data-desk step 5 budget)", () => {
   it("includes inactive players with --all (Mondays)", () => {
     expect(refreshQueue(index, refreshed, { limit: 10, includeInactive: true }).map((x) => x.slug)).toEqual(["d", "f", "b", "c", "a"]);
   });
+  it("with `now`: only players due — never tried, refreshed 30+ days ago, failed 7+ days ago", () => {
+    const now = new Date("2026-12-12T00:00:00Z");
+    const map = {
+      a: "2026-12-01T00:00:00.000Z", // 11 days: not due
+      b: "2026-11-12T00:00:00.000Z", // 30 days: due
+      c: { at: "2026-12-04T00:00:00.000Z", failed: true as const }, // failed 8 days ago: due
+      f: { at: "2026-12-10T00:00:00.000Z", failed: true as const }, // failed 2 days ago: not due
+    };
+    expect(refreshQueue([p("a"), p("b"), p("c"), p("f"), p("g")], map, { limit: 10, now }).map((x) => x.slug)).toEqual(["g", "b", "c"]);
+  });
   it("says when each was refreshed", () => {
     expect(refreshQueue(index, refreshed, { limit: 1 })[0]).toEqual({ slug: "f", nameEn: "f", hendonmobId: "hm-f", isActive: true, refreshedAt: null });
   });
