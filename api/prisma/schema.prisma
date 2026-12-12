@@ -53,6 +53,11 @@ model User {
   points        Int            @default(0)
   stakes        Stake[]
   pointsEntries PointsEntry[]
+  /// "ru" | "en": the language of notifications (sent by the web with the settings PATCH and the push subscription).
+  locale        String         @default("ru")
+  notificationSettings NotificationSettings?
+  pushSubscriptions    PushSubscription[]
+  notifications        Notification[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
@@ -134,8 +139,11 @@ model PlayerResult {
   externalId     String?
   source         ResultSource  @default(MANUAL)
   createdAt      DateTime  @default(now())
+  /// Seen by the big-result scanner (lib/notify/detectors.ts), whether it qualified or not; null = not scanned yet.
+  notifiedAt     DateTime?
 
   @@unique([playerId, externalId])
+  @@index([notifiedAt])
   @@index([playerId, date(sort: Desc)])
   @@index([date])
   @@index([eventId, position])
@@ -271,6 +279,8 @@ model Post {
   /// Denormalized counters, kept in the same transaction as like/comment writes (comments: VISIBLE only)
   likeCount     Int          @default(0)
   commentCount  Int          @default(0)
+  /// Seen by the new-post scanner (lib/notify/detectors.ts): followers were notified (or the post was too old); null = not yet.
+  notifiedAt    DateTime?
   createdAt     DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime     @updatedAt
 
@@ -281,6 +291,7 @@ model Post {
   @@index([playerId, published, createdAt(sort: Desc)])
   @@index([festivalId, published, createdAt(sort: Desc)])
   @@index([mediaSourceId, published, createdAt(sort: Desc)])
+  @@index([notifiedAt])
 }
 
 /// A post can mention several players; it shows up on each of their profiles and feeds.
@@ -684,4 +695,73 @@ enum PointsReason {
   SPEND
   QUIZ
   REFERRAL
+}
+
+// ─── Notifications (my profile, part 5) ─────────────────────────────────────
+// Detectors (lib/notify/detectors.ts, the stream-live hook in jobs/streams-cron.ts) write Notification rows (the outbox);
+// jobs/notify-cron.ts sends due rows through Telegram (the login bot) and browser push (web-push, VAPID).
+
+/// Per-user switches, created lazily with these defaults (GET/PATCH /me/notifications).
+model NotificationSettings {
+  userId            String    @id
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  telegram          Boolean   @default(true)
+  push              Boolean   @default(true)
+  streams           Boolean   @default(true)
+  news              Boolean   @default(true)
+  /// A followed player's top-3 or $100 000+ cash, even with the bell off.
+  bigResults        Boolean   @default(true)
+  /// Quiet hours [quietFrom, quietTo) in minutes from local midnight; equal = no quiet hours.
+  quietFrom         Int       @default(0)
+  quietTo           Int       @default(540)
+  /// IANA zone of the user (the web sends Intl's resolvedOptions().timeZone).
+  timezone          String    @default("Europe/Moscow")
+  /// The bot got 403 (the user blocked it): `telegram` was switched off then.
+  telegramBlockedAt DateTime?
+  updatedAt         DateTime  @updatedAt
+}
+
+/// A browser push subscription (one per device/browser; the endpoint moves to whoever subscribed last).
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+enum NotificationKind {
+  STREAM_LIVE
+  NEW_POST
+  BIG_RESULT
+  TEST
+}
+
+/// Outbox row: one notification for one user, sent by jobs/notify-cron.ts once sendAfter passes (quiet hours).
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      NotificationKind
+  /// live:<streamId>:<session> | post:<postId> | result:<resultId>: one row per user and event.
+  dedupeKey String
+  title     String
+  body      String?
+  /// Absolute URL opened from the notification.
+  url       String
+  createdAt DateTime         @default(now())
+  sendAfter DateTime         @default(now())
+  sentAt    DateTime?
+  attempts  Int              @default(0)
+  /// Channels that delivered it ("telegram" | "push"); empty when sent with no usable channel.
+  channels  String[]         @default([])
+
+  @@unique([userId, dedupeKey])
+  @@index([sentAt, sendAfter])
+  @@index([createdAt])
 }
