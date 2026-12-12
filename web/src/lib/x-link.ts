@@ -2,6 +2,7 @@
 // Client id and secret stay on the web server; the API reads the X account with the user's access token
 // (POST /me/accounts/x) and does not store the token.
 import { createHash, randomBytes } from "node:crypto";
+import { safePath } from "@/shared/lib/safe-path";
 
 export const X_LINK_COOKIE = "x_link";
 /** The cookie only travels to the link routes. */
@@ -11,10 +12,24 @@ export const X_CALLBACK_PATH = "/api/link/x/callback";
 
 const DEFAULT_RETURN = "/me";
 
-/** A same-site path (starts with one `/`, no `//` or `/\`), else /me — never an open redirect. */
-export function safeReturn(raw: string | null | undefined): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return DEFAULT_RETURN;
-  return raw;
+/** The return path of a link flow: a same-site path (shared safePath), else /me. */
+export const linkReturn = (raw: string | null | undefined): string => safePath(raw, DEFAULT_RETURN);
+
+/**
+ * Where the callback goes when its cookie is gone (expired, other browser): /en/me if the visitor came from our
+ * English pages (Referer on our origin) or next-intl's NEXT_LOCALE cookie says en, else /me.
+ */
+export function fallbackReturn(referer: string | null, localeCookie: string | undefined, origin: string): string {
+  if (localeCookie === "en") return "/en/me";
+  if (referer) {
+    try {
+      const u = new URL(referer);
+      if (u.origin === origin && (u.pathname === "/en" || u.pathname.startsWith("/en/"))) return "/en/me";
+    } catch {
+      /* not a URL */
+    }
+  }
+  return DEFAULT_RETURN;
 }
 
 /** `ret` with `key=value` added to its query. */
@@ -65,7 +80,7 @@ export function decodeLinkCookie(raw: string | undefined): LinkCookie | null {
   try {
     const c = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as Partial<LinkCookie>;
     if (typeof c.state !== "string" || !c.state || typeof c.verifier !== "string" || !c.verifier) return null;
-    return { state: c.state, verifier: c.verifier, ret: safeReturn(typeof c.ret === "string" ? c.ret : null) };
+    return { state: c.state, verifier: c.verifier, ret: linkReturn(typeof c.ret === "string" ? c.ret : null) };
   } catch {
     return null;
   }

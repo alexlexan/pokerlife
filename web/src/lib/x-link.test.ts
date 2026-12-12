@@ -9,21 +9,38 @@ import {
   linkErrorCode,
   newLinkSecrets,
   publicOrigin,
+  fallbackReturn,
+  linkReturn,
   returnWith,
-  safeReturn,
   signInPath,
 } from "./x-link";
 
-describe("safeReturn", () => {
+describe("linkReturn", () => {
   it("same-site paths only, else /me", () => {
-    expect(safeReturn("/me")).toBe("/me");
-    expect(safeReturn("/en/me")).toBe("/en/me");
-    expect(safeReturn(null)).toBe("/me");
-    expect(safeReturn("")).toBe("/me");
-    expect(safeReturn("//evil.com/me")).toBe("/me");
-    expect(safeReturn("/\\evil.com")).toBe("/me");
-    expect(safeReturn("https://evil.com")).toBe("/me");
-    expect(safeReturn("me")).toBe("/me");
+    expect(linkReturn("/me")).toBe("/me");
+    expect(linkReturn("/en/me")).toBe("/en/me");
+    expect(linkReturn(null)).toBe("/me");
+    expect(linkReturn("")).toBe("/me");
+    expect(linkReturn("//evil.com/me")).toBe("/me");
+    expect(linkReturn("/\\evil.com")).toBe("/me");
+    expect(linkReturn("https://evil.com")).toBe("/me");
+    expect(linkReturn("me")).toBe("/me");
+    expect(linkReturn("/\t/evil.com")).toBe("/me");
+    expect(linkReturn("/\n/evil.com")).toBe("/me");
+    expect(linkReturn("/\t\\evil.com")).toBe("/me");
+    expect(linkReturn(decodeURIComponent("/%09/evil.com"))).toBe("/me");
+  });
+});
+
+describe("fallbackReturn", () => {
+  const origin = "https://pokerlife.ru";
+  it("/en/me for an English visitor (our Referer or NEXT_LOCALE=en), else /me", () => {
+    expect(fallbackReturn("https://pokerlife.ru/en/me", undefined, origin)).toBe("/en/me");
+    expect(fallbackReturn(null, "en", origin)).toBe("/en/me");
+    expect(fallbackReturn("https://pokerlife.ru/me", "ru", origin)).toBe("/me");
+    expect(fallbackReturn("https://x.com/en/i/oauth2", undefined, origin)).toBe("/me");
+    expect(fallbackReturn("junk", undefined, origin)).toBe("/me");
+    expect(fallbackReturn(null, undefined, origin)).toBe("/me");
   });
 });
 
@@ -82,7 +99,7 @@ describe("link cookie", () => {
     expect(X_LINK_COOKIE).toBe("x_link");
     const raw = encodeLinkCookie({ state: "s", verifier: "v", ret: "/en/me" });
     expect(decodeLinkCookie(raw)).toEqual({ state: "s", verifier: "v", ret: "/en/me" });
-    expect(decodeLinkCookie(encodeLinkCookie({ state: "s", verifier: "v", ret: "//evil" }))).toEqual({ state: "s", verifier: "v", ret: "/me" });
+    expect(decodeLinkCookie(encodeLinkCookie({ state: "s", verifier: "v", ret: "/\t/evil.com" }))).toEqual({ state: "s", verifier: "v", ret: "/me" });
     expect(decodeLinkCookie(undefined)).toBeNull();
     expect(decodeLinkCookie("garbage")).toBeNull();
     expect(decodeLinkCookie(Buffer.from(JSON.stringify({ state: 1 })).toString("base64url"))).toBeNull();

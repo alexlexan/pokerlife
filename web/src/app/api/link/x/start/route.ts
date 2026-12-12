@@ -9,10 +9,10 @@ import {
   authorizeUrl,
   challengeFor,
   encodeLinkCookie,
+  linkReturn,
   newLinkSecrets,
   publicOrigin,
   returnWith,
-  safeReturn,
   signInPath,
   xCredentials,
 } from "@/lib/x-link";
@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const origin = publicOrigin(process.env, req.nextUrl.origin);
-  const ret = safeReturn(req.nextUrl.searchParams.get("return"));
+  const ret = linkReturn(req.nextUrl.searchParams.get("return"));
   const go = (path: string) => NextResponse.redirect(new URL(path, origin));
 
   const session = await auth();

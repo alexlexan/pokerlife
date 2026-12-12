@@ -1,9 +1,4 @@
-/** A same-site path (one leading `/`, no `//` or `/\`), else `/`: never an open redirect after sign-in. */
-export const safeCallbackUrl = (raw: string | string[] | undefined | null): string => {
-  const v = Array.isArray(raw) ? raw[0] : raw;
-  if (!v || !v.startsWith("/") || v.startsWith("//") || v.startsWith("/\\")) return "/";
-  return v;
-};
+import { safePath } from "../lib/safe-path";
 
 const SIGN_IN = /^(\/en)?\/sign-in\/?$/;
 
@@ -14,7 +9,7 @@ const SIGN_IN = /^(\/en)?\/sign-in\/?$/;
 export const signInHref = (pathname: string, search: string): string => {
   const prefix = pathname === "/en" || pathname.startsWith("/en/") ? "/en" : "";
   const back = SIGN_IN.test(pathname)
-    ? safeCallbackUrl(new URLSearchParams(search).get("callbackUrl"))
+    ? safePath(new URLSearchParams(search).get("callbackUrl"), "/")
     : `${pathname}${search}`;
   return `${prefix}/sign-in?callbackUrl=${encodeURIComponent(back)}`;
 };

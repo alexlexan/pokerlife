@@ -10,6 +10,7 @@ import {
   X_LINK_COOKIE_PATH,
   decodeLinkCookie,
   exchangeCode,
+  fallbackReturn,
   linkErrorCode,
   publicOrigin,
   returnWith,
@@ -43,7 +44,8 @@ export async function GET(req: NextRequest) {
   const origin = publicOrigin(process.env, req.nextUrl.origin);
   const q = req.nextUrl.searchParams;
   const cookie = decodeLinkCookie(req.cookies.get(X_LINK_COOKIE)?.value);
-  const ret = cookie?.ret ?? "/me";
+  // the cookie's return path is re-checked on decode; without it, guess the locale
+  const ret = cookie?.ret ?? fallbackReturn(req.headers.get("referer"), req.cookies.get("NEXT_LOCALE")?.value, origin);
 
   const finish = (key: "linked" | "link_error", value: string) => {
     const res = NextResponse.redirect(new URL(returnWith(ret, key, value), origin));
