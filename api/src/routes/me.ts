@@ -15,7 +15,8 @@ import { effectiveStatus } from "../lib/points/market";
 import { Prisma } from "../generated/prisma/client";
 import { checkNickname, nicknameChangeAvailableAt, nicknameKey } from "../lib/profile/nickname";
 import { USER_FACE, publicUser } from "../lib/profile/public-user";
-import { s3Configured, uploadBuffer } from "../lib/s3";
+import { deleteKey, ownKeyOf, s3Configured, uploadBuffer } from "../lib/s3";
+import { createRateLimiter } from "../lib/feedback";
 import { AVATAR_MAX_BYTES, sniffImage } from "../lib/profile/avatar";
 import meActivityRouter from "./me-activity";
 import meSubscriptionsRouter from "./me-subscriptions";
@@ -191,6 +192,9 @@ router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
   }
 }));
 
+/** Avatar changes per user: 10 an hour (each one is a new file on the CDN). */
+export const avatarLimiter = createRateLimiter({ limit: 10, windowMs: 60 * 60_000 });
+
 // PUT /me/avatar — raw image body (the web sends a 512² WebP); stored on our CDN
 router.put(
   "/avatar",
@@ -210,15 +214,27 @@ router.put(
       sendError(res, 400, "bad_image", "Send a WebP, PNG or JPEG");
       return;
     }
+    if (avatarLimiter.blocked(req.userId!)) {
+      sendError(res, 429, "rate_limited", "Too many avatar changes — try again later");
+      return;
+    }
+    avatarLimiter.hit(req.userId!);
+    // a new key every time (the CDN caches by URL); the previous file is deleted once the new one is saved
+    const before = await prisma.user.findUnique({ where: { id: req.userId! }, select: { avatarUrl: true } });
     const url = await uploadBuffer(body, `avatars/${req.userId}/${randomUUID()}.${kind.ext}`, kind.type);
     const u = await prisma.user.update({ where: { id: req.userId! }, data: { avatarUrl: url }, select: PROFILE_SELECT });
+    const old = ownKeyOf(before?.avatarUrl, `avatars/${req.userId}/`);
+    if (old) void deleteKey(old);
     res.json(profileDto(u, new Date()));
   }),
 );
 
-// DELETE /me/avatar — back to the Google picture (the old file stays on the CDN)
+// DELETE /me/avatar — back to the Google picture; our uploaded file is deleted from the CDN
 router.delete("/avatar", asyncHandler(async (req: AuthRequest, res) => {
+  const before = await prisma.user.findUnique({ where: { id: req.userId! }, select: { avatarUrl: true } });
   const u = await prisma.user.update({ where: { id: req.userId! }, data: { avatarUrl: null }, select: PROFILE_SELECT });
+  const old = ownKeyOf(before?.avatarUrl, `avatars/${req.userId}/`);
+  if (old) void deleteKey(old);
   res.json(profileDto(u, new Date()));
 }));
 

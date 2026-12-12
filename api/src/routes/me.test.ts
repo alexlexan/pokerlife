@@ -7,10 +7,15 @@ import jwt from "jsonwebtoken";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
-const s3 = vi.hoisted(() => ({ on: true, uploads: [] as { key: string; type: string }[] }));
+const s3 = vi.hoisted(() => ({ on: true, uploads: [] as { key: string; type: string }[], deleted: [] as string[] }));
 vi.mock("../lib/s3", () => ({
   s3Configured: () => s3.on,
   uploadBuffer: async (_b: Buffer, key: string, type: string) => { s3.uploads.push({ key, type }); return `https://cdn.test/${key}`; },
+  ownKeyOf: (url: string | null | undefined, prefix: string) => {
+    const key = url?.startsWith("https://cdn.test/") ? url.slice("https://cdn.test/".length) : null;
+    return key?.startsWith(prefix) ? key : null;
+  },
+  deleteKey: async (key: string) => { s3.deleted.push(key); },
 }));
 
 // count resolveUser calls: /me/* (me-activity included) must authenticate once per request
@@ -20,7 +25,7 @@ vi.mock("../lib/users", async (importOriginal) => {
   return { ...actual, resolveUser: (c: Parameters<typeof actual.resolveUser>[0]) => { users.resolves++; return actual.resolveUser(c); } };
 });
 
-import meRouter from "./me";
+import meRouter, { avatarLimiter } from "./me";
 import { errorHandler } from "../middleware/errorHandler";
 import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
 import { resetUserCache } from "../lib/users";
@@ -353,7 +358,7 @@ describe("/me/profile", () => {
 
 async function upload(spec: FakeSpec, body: Buffer, type = "image/webp", bannedAt: Date | null = null) {
   resetUserCache();
-  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt }, ...spec });
+  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt }, "user.findUnique": { avatarUrl: null }, ...spec });
   const res = await fetch(base + "/me/avatar", { method: "PUT", headers: { authorization: `Bearer ${token}`, "content-type": type }, body });
   return { status: res.status, body: await res.json() };
 }
@@ -399,5 +404,25 @@ describe("/me/avatar", () => {
     expect(r.status).toBe(200);
     expect(data).toEqual({ avatarUrl: null });
     expect(r.body).toMatchObject({ hasCustomAvatar: false, image: "https://g/p.jpg" });
+  });
+  it("PUT deletes the previous own avatar, never someone else's file", async () => {
+    s3.on = true; s3.uploads = []; s3.deleted = [];
+    avatarLimiter.reset();
+    const prev = (avatarUrl: string) => ({ "user.findUnique": { avatarUrl }, "user.update": { ...avatarRow, avatarUrl: "x" } });
+    await upload(prev("https://cdn.test/avatars/u1/old.webp"), WEBP);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(s3.deleted).toEqual(["avatars/u1/old.webp"]);
+    await upload(prev("https://cdn.test/avatars/u2/other.webp"), WEBP);
+    await upload(prev("https://lh3.googleusercontent.com/a.jpg"), WEBP);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(s3.deleted).toEqual(["avatars/u1/old.webp"]);
+  });
+  it("PUT: the 11th change within an hour -> 429", async () => {
+    s3.on = true;
+    avatarLimiter.reset();
+    for (let i = 0; i < 10; i++) expect((await upload({ "user.update": { ...avatarRow, avatarUrl: "x" } }, WEBP)).status).toBe(200);
+    const r = await upload({}, WEBP);
+    expect(r.status).toBe(429);
+    avatarLimiter.reset();
   });
 });
