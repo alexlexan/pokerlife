@@ -129,7 +129,10 @@ sleep 5
 # killing it after 10 min; the 2 h watchdog below still bounds the run.
 export CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
 export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
-CMD=(claude -p "/newsroom" --chrome --setting-sources project --settings "$PWD/ops/newsroom-settings.json"
+# a known session id: ops/agent-report.mjs reads its transcripts after the run (per-agent summary in the log)
+SID=$(uuidgen | tr '[:upper:]' '[:lower:]')
+echo "session: $SID" >>"$LOG"
+CMD=(claude -p "/newsroom" --chrome --session-id "$SID" --setting-sources project --settings "$PWD/ops/newsroom-settings.json"
      --permission-mode dontAsk --output-format text)
 
 # Watchdog on the WALL clock. `sleep N` counts only time the Mac is awake (macOS monotonic clock), so a 2 h `sleep`
@@ -171,5 +174,6 @@ if [ $code -eq 0 ]; then
 else
   $NR heartbeat --status "fail:$code" >>"$LOG" 2>&1
 fi
+node ops/agent-report.mjs "$SID" >>"$LOG" 2>&1
 find ops/logs -name 'newsroom-*.log' -mtime +14 -delete
 exit $code

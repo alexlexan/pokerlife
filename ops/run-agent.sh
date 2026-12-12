@@ -56,8 +56,11 @@ open -ga "Google Chrome"
 # writer → photo → translator → publisher takes longer than a foreground Bash call may wait (operator.md).
 LIMIT_SEC=5400
 DEADLINE=$(( $(date +%s) + LIMIT_SEC ))
+# a known session id: ops/agent-report.mjs reads its transcripts after the run (per-agent summary in the log)
+SID=$(uuidgen | tr '[:upper:]' '[:lower:]')
+echo "session: $SID" >>"$LOG"
 /usr/bin/perl -e 'setpgrp(0, 0); exec @ARGV or die "exec: $!\n"' /usr/bin/caffeinate -ims claude -p "$TASK" --chrome \
-  --setting-sources project --settings "$PWD/ops/newsroom-settings.json" --permission-mode dontAsk --output-format text >>"$LOG" 2>&1 &
+  --session-id "$SID" --setting-sources project --settings "$PWD/ops/newsroom-settings.json" --permission-mode dontAsk --output-format text >>"$LOG" 2>&1 &
 PGID=$!
 trap 'kill $WATCHDOG $(pgrep -P $WATCHDOG) 2>/dev/null; kill -TERM -$PGID 2>/dev/null; sleep 5; kill -KILL -$PGID 2>/dev/null; exit 143' INT TERM HUP
 (
@@ -73,5 +76,6 @@ code=$?
 kill $WATCHDOG $(pgrep -P $WATCHDOG) 2>/dev/null
 echo "$(date '+%F %T') exit $code" >>"$LOG"
 tail -n 40 "$LOG"
+node ops/agent-report.mjs "$SID" 2>&1 | tee -a "$LOG"
 find ops/logs -name 'agent-*.log' -mtime +14 -delete
 exit $code

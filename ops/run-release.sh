@@ -132,7 +132,10 @@ sleep 5
 # same session flags as ops/run-newsroom.sh (settings isolation, foreground subagents) — see ops/README.md
 export CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
 export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
-CMD=(claude -p "/newsroom release" --chrome --setting-sources project --settings "$PWD/ops/newsroom-settings.json"
+# a known session id: ops/agent-report.mjs reads its transcripts after the run (per-agent summary in the log)
+SID=$(uuidgen | tr '[:upper:]' '[:lower:]')
+echo "session: $SID" >>"$LOG"
+CMD=(claude -p "/newsroom release" --chrome --session-id "$SID" --setting-sources project --settings "$PWD/ops/newsroom-settings.json"
      --permission-mode dontAsk --output-format text)
 
 # Watchdog on the WALL clock. `sleep N` counts only time the Mac is awake (macOS monotonic clock), so a 2 h `sleep`
@@ -164,5 +167,6 @@ PGID=""
 
 echo "$(date '+%F %T') exit $code" >>"$LOG"
 echo "$(date '+%F %T') release: exit $code"
+node ops/agent-report.mjs "$SID" >>"$LOG" 2>&1
 find ops/logs -name 'release-*.log' -mtime +14 -delete
 exit $code

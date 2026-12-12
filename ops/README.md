@@ -12,7 +12,12 @@ refused there (dontAsk cannot ask the owner): run them by hand with `DOTENV_CONF
 **Env file of a target:** prod — `parser/.env.prod.local`, local — `parser/.env`. Every `parser/.env…` setting below
 goes into the env file of the target it is for (the scheduled runs are prod).
 Logs: `ops/logs/newsroom-<target>-YYYYMMDD-HHMM.log` (kept 14 days) and `ops/logs/launchd.log` (skips, lock messages);
-`ops/logs/` is git-ignored.
+`ops/logs/` is git-ignored. Every run (full, hourly release, `run-agent.sh`) starts `claude -p` with a known
+`--session-id` (line `session: <id>` in the log) and ends its log with `ops/agent-report.mjs <id>` — «## Агенты сессии»:
+per subagent its name, type and model, time, tool calls, failed calls and permission denials (first lines), Chrome
+classifier retries (count only), and `stopped` / `errors` from its JSON report (no report → the end of its last
+message). Rerun it by hand for any session: `node ops/agent-report.mjs <id>`; the full transcripts stay in
+`~/.claude/projects/<project>/<id>/subagents/`.
 
 ## Install
 
