@@ -39,6 +39,12 @@ describe("applyPoints", () => {
     expect(calls[2].sql).toContain("DELETE FROM \"PointsEntry\"");
     expect(calls[2].values).toContain("stake:r1");
   });
+  it("stores fromUserId (referral shares)", async () => {
+    const { tx, calls } = db(1, 1);
+    await applyPoints(tx, { userId: "u1", delta: 1, reason: "REFERRAL", key: "ref:checkin:u2:2026-12-12", note: "CHECKIN", fromUserId: "u2" });
+    expect(calls[0].sql).toContain('"fromUserId"');
+    expect(calls[0].values).toContain("u2");
+  });
   it("delta 0 is refused", async () => {
     const { tx } = db(1, 1);
     await expect(applyPoints(tx, { userId: "u1", delta: 0, reason: "ADJUST", key: "x" })).rejects.toThrow(/delta/);

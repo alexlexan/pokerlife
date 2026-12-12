@@ -18,6 +18,8 @@ export interface PointsChange {
   key: string;
   marketId?: string | null;
   note?: string | null;
+  /** REFERRAL: the friend whose earning this share comes from. */
+  fromUserId?: string | null;
 }
 
 /**
@@ -27,8 +29,8 @@ export interface PointsChange {
 export async function applyPoints(tx: Tx, c: PointsChange): Promise<boolean> {
   if (!Number.isInteger(c.delta) || c.delta === 0 || Math.abs(c.delta) > 1_000_000_000) throw new Error(`applyPoints: bad delta ${c.delta}`);
   const inserted = await tx.$executeRaw`
-    INSERT INTO "PointsEntry" ("id", "userId", "delta", "reason", "key", "marketId", "note", "createdAt")
-    VALUES (${randomUUID()}, ${c.userId}, ${c.delta}, ${c.reason}::"PointsReason", ${c.key}, ${c.marketId ?? null}, ${c.note ?? null}, ${new Date()})
+    INSERT INTO "PointsEntry" ("id", "userId", "delta", "reason", "key", "marketId", "note", "fromUserId", "createdAt")
+    VALUES (${randomUUID()}, ${c.userId}, ${c.delta}, ${c.reason}::"PointsReason", ${c.key}, ${c.marketId ?? null}, ${c.note ?? null}, ${c.fromUserId ?? null}, ${new Date()})
     ON CONFLICT ("key") DO NOTHING`;
   if (inserted === 0) return false;
   const updated = await tx.$executeRaw`
