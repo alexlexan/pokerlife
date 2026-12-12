@@ -4,6 +4,7 @@
  * Only shapes not covered by a contract yet are written by hand below.
  */
 export type {
+  AccountsDto,
   Checkin,
   Comment,
   CommentDeleted,
@@ -65,6 +66,7 @@ export type {
   StreamPlatform,
   StreamRelated,
   SubscriptionNotify,
+  TelegramAuth,
   TournamentEvent,
 } from "./contracts";
 
