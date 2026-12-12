@@ -83,7 +83,8 @@ describe("POST /auth/telegram", () => {
 
   it("too many failed checks from one IP → 429; another IP is not affected", async () => {
     const bad = { ...widget(), username: "evil" };
-    for (let i = 0; i < 20; i++) expect((await post(bad, { "x-real-ip": "1.1.1.1" })).status).toBe(401);
+    // generous: visitors without X-Real-IP share one bucket, and the HMAC can't be brute-forced anyway
+    for (let i = 0; i < 200; i++) expect((await post(bad, { "x-real-ip": "1.1.1.1" })).status).toBe(401);
     const blocked = await post(widget(), { "x-real-ip": "1.1.1.1" });
     expect(blocked.status).toBe(429);
     expect(blocked.body.error).toBe("rate_limited");

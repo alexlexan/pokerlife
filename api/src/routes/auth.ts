@@ -11,10 +11,11 @@ import type { telegramAuthSchema } from "../contracts/accounts";
 const router = Router();
 
 /**
- * Failed checks per client IP (successful sign-ins are not counted). The web server calls this route, so it should
- * pass the visitor's IP in X-Real-IP; otherwise every visitor shares the web server's IP.
+ * Failed checks per client IP (successful sign-ins are not counted). The web server calls this route and forwards
+ * the proxy-set X-Real-IP when there is one; without it many visitors share the web server's bucket, hence the
+ * generous limit — it only caps junk traffic (the HMAC can't be brute-forced), it must not lock everyone out.
  */
-export const telegramAuthLimiter = createRateLimiter({ limit: 20, windowMs: 10 * 60_000 });
+export const telegramAuthLimiter = createRateLimiter({ limit: 200, windowMs: 10 * 60_000 });
 
 // POST /auth/telegram {id, first_name, last_name?, username?, photo_url?, auth_date, hash, …} → {id, name, username, photoUrl}
 router.post("/telegram", asyncHandler(async (req, res) => {
