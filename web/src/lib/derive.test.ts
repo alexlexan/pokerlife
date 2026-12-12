@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, normalizeChannelUrl, playerChannelUrl, twitchParents, embedSrc, liveDuration,
   homeFestival, biggestFirst, countdownTarget, festivalPhase, festivalHeadline, shortSeriesName, countdownParts,
-  groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
+  groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, groupResultsByTournament, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
   isNavActive, localName,
 } from "./derive";
 import type { Stream, Festival, TournamentEvent } from "@/types/api";
@@ -293,6 +293,20 @@ describe("groupResultsByEvent", () => {
     const g = groupResultsByEvent(r, ["a", "c", "b"]);
     expect(g.map((x) => x.eventId)).toEqual(["a", "b"]);
     expect(g[1].items.map((x) => x.n)).toEqual([1, 3]);
+  });
+});
+
+describe("groupResultsByTournament", () => {
+  it("groups by tournament, orders groups by date and places ascending", () => {
+    const r = [
+      { tournamentName: "B", date: "2026-12-06", position: 9, n: 1 },
+      { tournamentName: "A", date: "2026-12-03", position: null, n: 2 },
+      { tournamentName: "A", date: "2026-12-03", position: 2, n: 3 },
+      { tournamentName: null, date: "2026-12-04", position: 5, n: 4 },
+    ];
+    const g = groupResultsByTournament(r);
+    expect(g.map((x) => x.name)).toEqual(["A", "", "B"]);
+    expect(g[0].items.map((x) => x.n)).toEqual([3, 2]);
   });
 });
 

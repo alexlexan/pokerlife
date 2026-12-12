@@ -75,5 +75,8 @@ export const festivalResultSchema = playerResultSchema.extend({
 export const festivalDetailSchema = festivalBase.extend({
   events: z.array(festivalEventSchema),
   results: z.array(festivalResultSchema),
+  seriesResults: z.array(festivalResultSchema).describe(
+    "Our players' live results not linked to a schedule event, matched to the series by the Hendon Mob series name and the dates; the page groups them by tournamentName",
+  ),
   posts: z.array(postSummarySchema),
 });

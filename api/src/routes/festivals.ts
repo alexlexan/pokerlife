@@ -10,6 +10,7 @@ import { oneOf, parseCursor, parseLimit } from "../lib/paging";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
 import { sendError } from "../lib/httpError";
 import { festivalPageTags, revalidateWeb } from "../lib/revalidate";
+import { seriesMatches, seriesWindow } from "../lib/festivalSeries";
 import { phase, phaseOrderSql, phaseSql, seriesDays, withPhase, type Phase } from "../lib/phase";
 
 const router = Router();
@@ -117,6 +118,8 @@ router.get("/", asyncHandler(async (req, res) => {
 
 /** Places per event inline on the festival page; the full table comes from …/events/:eventSlug/results. */
 const EVENT_RESULTS_PREVIEW = 20;
+/** Live results of our players within a festival's dates, before the series-name match (lib/festivalSeries.ts). */
+const SERIES_RESULTS_SCAN = 2000;
 const festivalResultInclude = {
   player: { select: { slug: true, nameEn: true, nameRu: true, photoUrl: true, flagEmoji: true } },
   event: { select: { slug: true } },
@@ -154,7 +157,9 @@ router.get("/:slug", asyncHandler(async (req: Request, res: Response) => {
           FROM "PlayerResult" WHERE "eventId" IN (${Prisma.join(eventIds)})
         ) ranked WHERE n <= ${EVENT_RESULTS_PREVIEW}`
     : [];
-  const [results, counts, posts] = await Promise.all([
+  const lastEventStart = festival.events.reduce<Date | null>((m, e) => (e.startDate && (!m || e.startDate > m) ? e.startDate : m), null);
+  const window = seriesWindow(festival, lastEventStart);
+  const [results, counts, posts, inWindow] = await Promise.all([
     topIds.length
       ? prisma.playerResult.findMany({
           where: { id: { in: topIds.map((r) => r.id) } },
@@ -171,7 +176,17 @@ router.get("/:slug", asyncHandler(async (req: Request, res: Response) => {
       take: 20,
       select: postSummarySelect,
     }),
+    // not linked to a schedule row: matched to the series by Hendon Mob series name + dates
+    window
+      ? prisma.playerResult.findMany({
+          where: { eventId: null, online: false, date: { gte: window.from, lte: window.to } },
+          orderBy: [{ date: "asc" }, { position: { sort: "asc", nulls: "last" } }, { id: "asc" }],
+          take: SERIES_RESULTS_SCAN,
+          include: festivalResultInclude,
+        })
+      : Promise.resolve([]),
   ]);
+  const seriesResults = inWindow.filter((r) => seriesMatches(r.seriesName, festival));
 
   // Results come ordered by place; regroup by the schedule's event order (stable, so places stay sorted inside).
   const order = new Map(eventIds.map((id, i) => [id, i]));
@@ -189,6 +204,7 @@ router.get("/:slug", asyncHandler(async (req: Request, res: Response) => {
     guaranteeUsd: festivalGuaranteeUsd(festival),
     events: festival.events.map((e) => ({ ...withPhase(e, tz, now), resultsTotal: totals.get(e.id) ?? 0 })),
     results: results.map(({ event, ...r }) => ({ ...r, eventSlug: event?.slug ?? null })),
+    seriesResults: seriesResults.map(({ event: _e, ...r }) => ({ ...r, eventSlug: null })),
     posts: posts.map((p) => toPostSummary(p)),
   });
 }));
