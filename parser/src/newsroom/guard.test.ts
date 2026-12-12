@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { assertAgentCommand, OPERATOR_COMMANDS } from "./guard";
 
 describe("assertAgentCommand", () => {
-  it.each(["posts hide", "posts update", "players merge", "players results-clear", "channels add", "channels remove", "media-sources update", "notion setup", "notion setup-feedback", "streams add", "streams update", "streams remove", "festivals remove", "media generate"])(
+  it.each(["posts hide", "posts update", "players merge", "players results-clear", "channels add", "channels remove", "media-sources update", "media-sources remove", "notion setup", "notion setup-feedback", "streams add", "streams update", "streams remove", "festivals remove", "media generate"])(
     "refuses operator command %s", (cmd) => {
       expect(() => assertAgentCommand(cmd, {})).toThrow(/operator command/);
     });

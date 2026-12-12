@@ -69,6 +69,7 @@ channels remove <username>   (operator: parser/bin/nr-admin; channels add too)
 media-sources list
 media-sources update <slug> --json '{...}'   (operator: parser/bin/nr-admin)
 media-sources upsert --json '{slug, name, xHandle?, avatarUrl?, description?, mode?}'   (operator: parser/bin/nr-admin; by slug; a media source followed on X only — TG channels go through channels add)
+media-sources remove <slug>   (operator: parser/bin/nr-admin; deletes the source with its hidden posts and subscriptions; refused while it has published posts (posts hide first) or a TG channel (channels remove first))
 streams list   (tracked Twitch/YouTube channels: kind, platform, live, last checked; note = problem, e.g. «handle not found»)
 streams add --json '{url, kind:"TOURNAMENT"|"STREAMER"|"PLAYER", lang?, displayName?, avatarUrl? (our CDN), playerSlug?, festivalSlug?}'   (operator: parser/bin/nr-admin)
 streams update <slug> --json '{kind?, lang?, displayName?, avatarUrl?, playerSlug?, festivalSlug?, active?}'   (operator: parser/bin/nr-admin)
@@ -356,6 +357,7 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "media-sources list": return api().get("/agent/media-sources");
     case "media-sources update": return api().patch(`/agent/media-sources/${enc(pos())}`, readJsonInput(flags));
     case "media-sources upsert": return api().post("/agent/media-sources", readJsonInput(flags));
+    case "media-sources remove": return api().del(`/agent/media-sources/${enc(pos())}`);
     case "streams list": return api().get("/agent/streams");
     case "streams add": return api().post("/agent/streams", readJsonInput(flags));
     case "streams update": return api().patch(`/agent/streams/${enc(pos())}`, readJsonInput(flags));

@@ -1,6 +1,6 @@
 ---
-description: Update a media source (TG media channel) — name, avatar, description, mode VERBATIM/REWRITE.
-argument-hint: "update <media> <what>"
+description: Update a media source (TG media channel or X account) — name, avatar, description, mode VERBATIM/REWRITE; remove one for good.
+argument-hint: "update <media> <what> | remove <media>"
 ---
 
 Аргументы: `$ARGUMENTS`. Прочитай `newsroom/guides/operator.md`. `<медиа>` — slug, имя или канал из `NR media-sources list` (несколько → спроси).
@@ -12,3 +12,6 @@ argument-hint: "update <media> <what>"
 - канал (`tgChannel`) здесь не меняется — это `/channel move`.
 
 Покажи «было → стало» (`NR media-sources list` до и после; описание в списке не показывается — для него покажи только новый текст).
+
+## remove <медиа>
+Удалить источник насовсем (X-аккаунт, который больше не читаем, или добавленный по ошибке). Покажи его из `NR media-sources list`, спроси подтверждение. Затем: `NRA media-sources update <slug> --json '{"active":false}'` (X-ридер перестаёт его читать) → его опубликованные посты — каждый `NRA posts hide <slug поста>` → `NRA media-sources remove <slug>`: удаляет источник, его скрытые посты (с лайками и комментариями) и подписки на него. С TG-каналом — сначала `/channel remove`. Отказ «published posts» — какой-то пост ещё не скрыт.

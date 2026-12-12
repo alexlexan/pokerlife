@@ -460,3 +460,29 @@ describe("/agent/media-sources (xHandle)", () => {
     expect(updated).toEqual({ xHandle: "wpt" });
   });
 });
+
+describe("DELETE /agent/media-sources/:slug", () => {
+  it("removes the source with its hidden posts and subscriptions", async () => {
+    const calls: string[] = [];
+    const r = await call({
+      "mediaSource.findUnique": { id: "m1", tgChannel: null },
+      "post.count": 0,
+      "post.deleteMany": (a: { where: { mediaSourceId: string } }) => { calls.push(`posts:${a.where.mediaSourceId}`); return { count: 2 }; },
+      "subscription.deleteMany": (a: { where: { mediaSourceId: string } }) => { calls.push(`subs:${a.where.mediaSourceId}`); return { count: 1 }; },
+      "mediaSource.delete": (a: { where: { id: string } }) => { calls.push(`source:${a.where.id}`); return {}; },
+    }, "/agent/media-sources/x-gone", { method: "DELETE", headers: AGENT });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ slug: "x-gone", removed: true, posts: 2, subscriptions: 1 });
+    expect(calls).toEqual(["posts:m1", "subs:m1", "source:m1"]);
+  });
+
+  it("refuses a source with published posts or a TG channel; unknown → 404", async () => {
+    const pub = await call({ "mediaSource.findUnique": { id: "m1", tgChannel: null }, "post.count": 3 }, "/agent/media-sources/x", { method: "DELETE", headers: AGENT });
+    expect(pub.status).toBe(409);
+    expect(pub.body.message).toMatch(/3 published posts/);
+    const tg = await call({ "mediaSource.findUnique": { id: "m1", tgChannel: "pokernews" } }, "/agent/media-sources/x", { method: "DELETE", headers: AGENT });
+    expect(tg.status).toBe(409);
+    expect(tg.body.message).toMatch(/channels remove/);
+    expect((await call({ "mediaSource.findUnique": null }, "/agent/media-sources/x", { method: "DELETE", headers: AGENT })).status).toBe(404);
+  });
+});
