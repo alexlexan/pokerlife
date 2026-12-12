@@ -56,6 +56,9 @@ if [ -d $LOCK ] && [ -n "$(find $LOCK -maxdepth 0 -mmin +180)" ]; then
   rm -rf $LOCK
 fi
 mkdir $LOCK 2>/dev/null || { echo "$(date '+%F %T') already running"; exit 0; }
+# until the full traps below: never leave our lock behind (launchctl stop / Ctrl-C while waiting for a release pass)
+trap 'rm -rf $LOCK' EXIT
+trap 'exit 143' INT TERM HUP
 
 # an hourly release pass (ops/run-release.sh, at :30, 45 min limit) may still be working: our lock already stops new
 # ones; wait up to 20 min for the current one to finish (its lock older than 60 min is a crashed pass)

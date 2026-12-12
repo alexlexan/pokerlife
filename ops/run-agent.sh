@@ -59,7 +59,7 @@ DEADLINE=$(( $(date +%s) + LIMIT_SEC ))
 /usr/bin/perl -e 'setpgrp(0, 0); exec @ARGV or die "exec: $!\n"' /usr/bin/caffeinate -ims claude -p "$TASK" --chrome \
   --setting-sources project --settings "$PWD/ops/newsroom-settings.json" --permission-mode dontAsk --output-format text >>"$LOG" 2>&1 &
 PGID=$!
-trap 'kill -TERM -$PGID 2>/dev/null; sleep 5; kill -KILL -$PGID 2>/dev/null; exit 143' INT TERM HUP
+trap 'kill $WATCHDOG $(pgrep -P $WATCHDOG) 2>/dev/null; kill -TERM -$PGID 2>/dev/null; sleep 5; kill -KILL -$PGID 2>/dev/null; exit 143' INT TERM HUP
 (
   while [ $(date +%s) -lt $DEADLINE ]; do sleep 30; done
   echo "$(date '+%F %T') time limit ${LIMIT_SEC}s reached (wall clock): stopping" >>"$LOG"

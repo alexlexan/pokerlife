@@ -8,9 +8,12 @@ const TEMP_FILE = /^nr-[^/]+\.(json|txt)$/;
 /**
  * Files younger than this belong to a session that may still be working: an operator command (`/post` keeps the owner's
  * text in nr-post-source-<id>.txt), an `ops/run-agent.sh` task or the hourly release — none of them holds the full run's
- * lock. Every session is capped at 2 h, so anything older is left over.
+ * lock. Agent sessions are capped at 2 h, so anything older is left over — except the owner's `/post` source text: an
+ * owner's chat session has no cap and the card may wait for him, so it is kept for POST_SOURCE_MIN_AGE_MS.
  */
 export const TMP_MIN_AGE_MS = 3 * 60 * 60 * 1000;
+export const POST_SOURCE_MIN_AGE_MS = 72 * 60 * 60 * 1000;
+const POST_SOURCE = /^nr-post-source-/;
 
 /**
  * Removes nr-*.json / nr-*.txt regular files and symlinks (the link, never its target) in `dir` that are older than
@@ -26,7 +29,8 @@ export function cleanTmp(dir = "/tmp", minAgeMs = TMP_MIN_AGE_MS, now = Date.now
     try {
       const st = fs.lstatSync(p);
       if (!st.isFile() && !st.isSymbolicLink()) continue;
-      if (minAgeMs > 0 && now - st.mtimeMs < minAgeMs) {
+      const minAge = minAgeMs > 0 && POST_SOURCE.test(name) ? Math.max(minAgeMs, POST_SOURCE_MIN_AGE_MS) : minAgeMs;
+      if (minAge > 0 && now - st.mtimeMs < minAge) {
         kept.push(name);
         continue;
       }
