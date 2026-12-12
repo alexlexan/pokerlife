@@ -404,9 +404,9 @@ describe("comments", () => {
     expectContract(
       commentReactResultSchema,
       await call(
-        { ...userUpsert, ...reactions, "comment.findUnique": commentRow({ userId: "u9" }), "commentReaction.deleteMany": { count: 0 }, "commentReaction.create": {} },
+        { ...userUpsert, ...reactions, "comment.findFirst": commentRow({ userId: "u9" }), "commentReaction.create": {} },
         "/comments/c2/reactions",
-        { method: "POST", auth: true, body: JSON.stringify({ emoji: "❤️" }) },
+        { method: "POST", auth: true, body: JSON.stringify({ emoji: "❤️", on: true }) },
       ),
     );
   });

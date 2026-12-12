@@ -250,20 +250,30 @@ commentsRouter.post("/:id/report", requireAuth, asyncHandler(async (req: AuthReq
   res.json({ reported: true });
 }));
 
-// POST /comments/:id/reactions { emoji } — toggles my reaction; returns the comment's reactions
+// POST /comments/:id/reactions { emoji, on } — sets my reaction to the wanted state (idempotent: a retry or a second
+// tab sending the same state changes nothing); returns the comment's reactions
 commentsRouter.post("/:id/reactions", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
   if (req.userBanned) {
     sendError(res, 403, "banned", "You are banned from commenting");
     return;
   }
-  const emoji = (req.body as { emoji?: unknown } | undefined)?.emoji;
-  if (!isCommentEmoji(emoji)) {
+  const body = (req.body ?? {}) as { emoji?: unknown; on?: unknown };
+  if (!isCommentEmoji(body.emoji)) {
     sendError(res, 400, "bad_emoji", "Unknown reaction");
     return;
   }
+  if (typeof body.on !== "boolean") {
+    sendError(res, 400, "invalid_body", "on must be true or false");
+    return;
+  }
+  const { emoji, on } = body;
   const commentId = req.params.id as string;
-  const comment = await prisma.comment.findUnique({ where: { id: commentId }, select: { userId: true, status: true } });
-  if (!comment || comment.status !== "VISIBLE") {
+  // Same visibility as GET /posts/:id/comments: a visible comment of a published post
+  const comment = await prisma.comment.findFirst({
+    where: { id: commentId, status: "VISIBLE", post: { published: true } },
+    select: { userId: true },
+  });
+  if (!comment) {
     sendError(res, 404, "not_found", "Comment not found");
     return;
   }
@@ -272,14 +282,21 @@ commentsRouter.post("/:id/reactions", requireAuth, asyncHandler(async (req: Auth
     return;
   }
   const key = { commentId, userId: req.userId!, emoji };
-  // 0 rows deleted = it was not there → put it; a parallel click that already put it (P2002) leaves it on
-  const removed = await prisma.commentReaction.deleteMany({ where: key });
-  if (!removed.count) {
+  if (on) {
     try {
       await prisma.commentReaction.create({ data: key });
     } catch (e) {
-      if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
+      const code = e instanceof Prisma.PrismaClientKnownRequestError ? e.code : null;
+      // P2003: the comment was deleted after the check above
+      if (code === "P2003") {
+        sendError(res, 404, "not_found", "Comment not found");
+        return;
+      }
+      // P2002: already on (a retry, another tab) — that is the wanted state
+      if (code !== "P2002") throw e;
     }
+  } else {
+    await prisma.commentReaction.deleteMany({ where: key });
   }
   const reactions = await loadReactions([commentId], req.userId);
   res.json({ reactions: reactions.get(commentId) ?? [] });

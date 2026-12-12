@@ -159,20 +159,35 @@ async function react(s: FakeSpec, body: unknown, auth = true) {
   return { status: res.status, body: await res.json() };
 }
 
-/** A visible comment of u9, and the reaction table as a list of rows the fake keeps in step. */
+/** The comment c1 as the database would find it: null when the query's status / post.published do not match. */
+function commentWhere(c: { userId: string; status: string; published: boolean } | null) {
+  return (a: { where: { id?: string; status?: string; post?: { published?: boolean } } }) =>
+    c && a.where.id === "c1"
+    && (a.where.status === undefined || a.where.status === c.status)
+    && (a.where.post?.published === undefined || a.where.post.published === c.published)
+      ? { userId: c.userId }
+      : null;
+}
+
+/** A visible comment of u9 on a published post, and the reaction table as a list of rows the fake keeps in step. */
 function reactionDb(rows: { commentId: string; userId: string; emoji: string }[], extra: FakeSpec = {}): FakeSpec {
   const matches = (w: { commentId?: unknown; userId?: unknown; emoji?: unknown }) => (r: (typeof rows)[number]) =>
     (w.commentId === undefined || (typeof w.commentId === "string" ? r.commentId === w.commentId : (w.commentId as { in: string[] }).in.includes(r.commentId)))
     && (w.userId === undefined || r.userId === w.userId)
     && (w.emoji === undefined || r.emoji === w.emoji);
   return {
-    "comment.findUnique": { userId: "u9", status: "VISIBLE" },
+    "comment.findFirst": commentWhere({ userId: "u9", status: "VISIBLE", published: true }),
     "commentReaction.deleteMany": (a: { where: Record<string, unknown> }) => {
       const gone = rows.filter(matches(a.where));
       gone.forEach((r) => rows.splice(rows.indexOf(r), 1));
       return { count: gone.length };
     },
-    "commentReaction.create": (a: { data: (typeof rows)[number] }) => { rows.push(a.data); return a.data; },
+    // the primary key (commentId, userId, emoji): a second identical row is a P2002, as in Postgres
+    "commentReaction.create": (a: { data: (typeof rows)[number] }) => {
+      if (rows.some(matches(a.data))) throw new Prisma.PrismaClientKnownRequestError("unique", { code: "P2002", clientVersion: "7" });
+      rows.push(a.data);
+      return a.data;
+    },
     "commentReaction.groupBy": (a: { where: Record<string, unknown> }) => {
       const groups = new Map<string, { commentId: string; emoji: string; _count: number }>();
       for (const r of rows.filter(matches(a.where))) {
@@ -187,15 +202,26 @@ function reactionDb(rows: { commentId: string; userId: string; emoji: string }[]
 }
 
 describe("POST /comments/:id/reactions", () => {
-  it("❤️ on someone else's comment → on; again → off", async () => {
+  const ON = { emoji: "❤️", on: true };
+  const OFF = { emoji: "❤️", on: false };
+  it("on: true puts my ❤️, on: false takes it back", async () => {
     const rows = [{ commentId: "c1", userId: "u2", emoji: "❤️" }];
-    const on = await react(reactionDb(rows), { emoji: "❤️" });
+    const on = await react(reactionDb(rows), ON);
     expect(on).toEqual({ status: 200, body: { reactions: [{ emoji: "❤️", count: 2, mine: true }] } });
-    const off = await react(reactionDb(rows), { emoji: "❤️" });
+    const off = await react(reactionDb(rows), OFF);
     expect(off).toEqual({ status: 200, body: { reactions: [{ emoji: "❤️", count: 1, mine: false }] } });
     rows.length = 0;
     rows.push({ commentId: "c1", userId: "u1", emoji: "❤️" });
-    expect((await react(reactionDb(rows), { emoji: "❤️" })).body).toEqual({ reactions: [] });
+    expect((await react(reactionDb(rows), OFF)).body).toEqual({ reactions: [] });
+  });
+  it("is idempotent: on twice stays on, off twice stays off (two tabs, a retry)", async () => {
+    const rows = [{ commentId: "c1", userId: "u2", emoji: "❤️" }];
+    await react(reactionDb(rows), ON);
+    const again = await react(reactionDb(rows), ON);
+    expect(again).toEqual({ status: 200, body: { reactions: [{ emoji: "❤️", count: 2, mine: true }] } });
+    await react(reactionDb(rows), OFF);
+    const offAgain = await react(reactionDb(rows), OFF);
+    expect(offAgain).toEqual({ status: 200, body: { reactions: [{ emoji: "❤️", count: 1, mine: false }] } });
   });
   it("a parallel click already created it (P2002) → the current state, no error", async () => {
     const rows: { commentId: string; userId: string; emoji: string }[] = [];
@@ -204,31 +230,52 @@ describe("POST /comments/:id/reactions", () => {
         rows.push(a.data); // the other request's row
         throw new Prisma.PrismaClientKnownRequestError("unique", { code: "P2002", clientVersion: "7" });
       },
-    }), { emoji: "❤️" });
+    }), ON);
     expect(r).toEqual({ status: 200, body: { reactions: [{ emoji: "❤️", count: 1, mine: true }] } });
   });
+  it("the comment was deleted between the check and the write (P2003) → 404", async () => {
+    const r = await react(reactionDb([], {
+      "commentReaction.create": () => {
+        throw new Prisma.PrismaClientKnownRequestError("fk", { code: "P2003", clientVersion: "7" });
+      },
+    }), ON);
+    expect(r.status).toBe(404);
+    expect(r.body.error).toBe("not_found");
+  });
   it("own comment → 403 own_comment", async () => {
-    const r = await react(reactionDb([], { "comment.findUnique": { userId: "u1", status: "VISIBLE" } }), { emoji: "❤️" });
+    const r = await react(reactionDb([], { "comment.findFirst": commentWhere({ userId: "u1", status: "VISIBLE", published: true }) }), ON);
     expect(r.status).toBe(403);
     expect(r.body.error).toBe("own_comment");
   });
   it("hidden or unknown comment → 404", async () => {
-    expect((await react(reactionDb([], { "comment.findUnique": { userId: "u9", status: "HIDDEN" } }), { emoji: "❤️" })).status).toBe(404);
-    expect((await react(reactionDb([], { "comment.findUnique": null }), { emoji: "❤️" })).status).toBe(404);
+    expect((await react(reactionDb([], { "comment.findFirst": commentWhere({ userId: "u9", status: "HIDDEN", published: true }) }), ON)).status).toBe(404);
+    expect((await react(reactionDb([], { "comment.findFirst": commentWhere(null) }), ON)).status).toBe(404);
+  });
+  it("a comment of an unpublished post → 404, like GET", async () => {
+    const r = await react(reactionDb([], { "comment.findFirst": commentWhere({ userId: "u9", status: "VISIBLE", published: false }) }), ON);
+    expect(r.status).toBe(404);
+    expect(r.body.error).toBe("not_found");
   });
   it("banned → 403 banned", async () => {
-    const r = await react(reactionDb([], { "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() } }), { emoji: "❤️" });
+    const r = await react(reactionDb([], { "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() } }), ON);
     expect(r.status).toBe(403);
     expect(r.body.error).toBe("banned");
   });
   it("guest → 401", async () => {
-    expect((await react(reactionDb([]), { emoji: "❤️" }, false)).status).toBe(401);
+    expect((await react(reactionDb([]), ON, false)).status).toBe(401);
   });
   it("an emoji outside the list → 400 bad_emoji", async () => {
-    for (const body of [{ emoji: "👍" }, {}, { emoji: ["❤️"] }]) {
+    for (const body of [{ emoji: "👍", on: true }, { on: true }, { emoji: ["❤️"], on: true }]) {
       const r = await react(reactionDb([]), body);
       expect(r.status).toBe(400);
       expect(r.body.error).toBe("bad_emoji");
+    }
+  });
+  it("no real boolean `on` (the old toggle body too) → 400 invalid_body", async () => {
+    for (const body of [{ emoji: "❤️" }, { emoji: "❤️", on: "false" }, { emoji: "❤️", on: 1 }]) {
+      const r = await react(reactionDb([]), body);
+      expect(r.status).toBe(400);
+      expect(r.body.error).toBe("invalid_body");
     }
   });
 });

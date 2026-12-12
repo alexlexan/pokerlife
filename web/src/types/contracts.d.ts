@@ -665,6 +665,7 @@ export type CommentReaction = {
 
 export type CommentReactBody = {
   emoji: "❤️";
+  on: boolean;
 };
 
 export type CommentReactResult = {

@@ -11,6 +11,12 @@ const PAGE_SIZE = 30;
 /** Prefix of every comments query of a post (the full key adds whether the viewer is signed in). */
 export const commentsKey = (postId: string) => ["comments", postId] as const;
 
+/**
+ * The full key: a signed-in viewer's list (with «mine» on reactions) and a guest's are cached apart, so signing in or
+ * out never shows the other one's data.
+ */
+export const commentsQueryKey = (postId: string, signedIn: boolean) => [...commentsKey(postId), signedIn] as const;
+
 export type CommentPages = InfiniteData<CommentsPage, string | undefined>;
 
 export const requireToken = (token: string | undefined): string => {
@@ -23,7 +29,7 @@ export const useComments = (postId: string) => {
   const token = useAccessToken();
 
   return useInfiniteQuery({
-    queryKey: [...commentsKey(postId), Boolean(token)],
+    queryKey: commentsQueryKey(postId, Boolean(token)),
     queryFn: ({ pageParam }) => {
       const params = new URLSearchParams({ limit: String(PAGE_SIZE) });
       if (pageParam) params.set("cursor", pageParam);

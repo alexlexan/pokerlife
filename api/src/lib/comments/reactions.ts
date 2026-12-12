@@ -1,5 +1,8 @@
 // Reactions on comments: the allowed emoji and how per-comment counts are put together.
 // More emoji later = one more entry in COMMENT_REACTIONS (no migration, no API change).
+import type { z } from "zod";
+// type-only: the contract imports COMMENT_REACTIONS from here, so a value import would be a cycle
+import type { commentReactionSchema } from "../../contracts/comments";
 
 /** Allowed reactions, in display order. ❤️ = «лайк». */
 export const COMMENT_REACTIONS = ["❤️"] as const;
@@ -9,7 +12,8 @@ export function isCommentEmoji(x: unknown): x is CommentEmoji {
   return typeof x === "string" && (COMMENT_REACTIONS as readonly string[]).includes(x);
 }
 
-export type CommentReactionDto = { emoji: CommentEmoji; count: number; mine: boolean };
+/** One entry of a comment's `reactions` — the contract's type, so the two cannot drift. */
+export type CommentReactionDto = z.infer<typeof commentReactionSchema>;
 
 /**
  * Per-comment reactions from one `commentReaction.groupBy({ by: ["commentId", "emoji"], _count: true })` and the
