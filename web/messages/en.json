@@ -222,6 +222,33 @@
       "predictions": "My predictions",
       "subscriptions": "Following"
     },
+    "invite": {
+      "eyebrow": "Invite friends",
+      "title": "10% of your friends' points — yours",
+      "text": "A friend signs in with your link, and you get 10% of every point they earn: check-ins and wins. Nothing is taken from your friend.",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "share": "Share:",
+      "shareText": "I'm predicting poker tournaments on PokerLife — join me",
+      "friends": "{count, plural, one {# friend} other {# friends}}"
+    },
+    "history": {
+      "title": "Points history",
+      "more": "Show more",
+      "empty": "No points activity yet.",
+      "checkin": "Daily check-in",
+      "quiz": "Quiz: 10 of 10",
+      "signup": "Sign-up bonus",
+      "stake": "Prediction: {outcome}",
+      "stakePlain": "Prediction",
+      "payout": "Prediction won",
+      "refund": "Refund: market voided",
+      "referral": "Referral: {name}",
+      "referralAnon": "Referral",
+      "adjust": "Adjustment",
+      "spend": "Spent",
+      "refSource": { "CHECKIN": "10% of a friend's check-in", "QUIZ": "10% of a friend's quiz", "PAYOUT": "10% of a friend's win" }
+    },
     "memberSince": "Member since {date}",
     "signInPrompt": "Sign in to set up your profile and follow your predictions and subscriptions.",
     "signIn": "Sign in with Google",
