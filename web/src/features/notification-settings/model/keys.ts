@@ -2,5 +2,7 @@
 export const NOTIFICATIONS_KEY = ["me", "notifications"] as const;
 /** GET /notifications/config — the server's channels (VAPID key, Telegram bot). */
 export const NOTIFICATIONS_CONFIG_KEY = ["notifications", "config"] as const;
-/** The «Подписки» tab's list (features/subscribe MY_FOLLOWS_KEY): a bell changed here refreshes it. */
-export const MY_FOLLOWS_KEY = ["me", "subscriptions"] as const;
+/** PATCH /me/notifications (the switches and the locale sync): concurrent patches settle into the cache once. */
+export const PATCH_NOTIFICATIONS_KEY = ["me", "notifications", "patch"] as const;
+/** localStorage: the session user id (session.user.id) that turned push on in this browser. */
+export const PUSH_OWNER_KEY = "pl-push-owner";
