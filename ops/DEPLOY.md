@@ -84,8 +84,8 @@ top-up: they are the hard ceiling if the code ever miscounts.
 - Browser push: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:<owner address>`). Generate the
   key pair once with `npx web-push generate-vapid-keys` and keep it: new keys void every browser subscription.
   The web reads the public key from `GET /notifications/config` (no rebuild).
-- `NOTIFY_CRON` — the dispatcher runs in the api by default (every minute). Exactly one api instance must run it: with
-  more than one replica set `NOTIFY_CRON=off` on all but one (like `STREAMS_CRON`).
+- `NOTIFY_CRON` — the dispatcher (every minute) is on by default; `off` disables it on this instance. It claims rows
+  atomically (`FOR UPDATE SKIP LOCKED`), so it is safe to run on several api instances — nothing is sent twice.
 - Check after setting: /me → «Отправить тестовое» in the «Уведомления» card (once a minute) shows per channel
   «отправлено / выключено / заблокировано / ошибка».
 
