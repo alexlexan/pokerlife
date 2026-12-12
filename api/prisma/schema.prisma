@@ -281,6 +281,8 @@ model Post {
   commentCount  Int          @default(0)
   /// Seen by the new-post scanner (lib/notify/detectors.ts): followers were notified (or the post was too old); null = not yet.
   notifiedAt    DateTime?
+  /// When the row was inserted (never written by any route; createdAt may carry the source/TG date): the new-post scanner's window.
+  insertedAt    DateTime     @default(now()) @db.Timestamptz(3)
   createdAt     DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime     @updatedAt
 
@@ -396,6 +398,9 @@ model Subscription {
   @@unique([userId, playerId])
   @@unique([userId, mediaSourceId])
   @@unique([userId, streamId])
+  @@index([playerId])
+  @@index([mediaSourceId])
+  @@index([streamId])
 }
 
 // ─── Streams ─────────────────────────────────────────────────────────────────

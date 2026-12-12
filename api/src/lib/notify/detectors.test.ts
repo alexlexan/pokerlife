@@ -130,12 +130,14 @@ describe("scanPosts", () => {
     const calls = db({
       "post.updateMany": (args: any) => { updates.push(args); return { count: 1 }; },
       "post.findMany": (args: any) => {
-        expect(args.where).toEqual({ published: true, notifiedAt: null, createdAt: { gte: ago(NEW_POST_MAX_AGE_MS) } });
+        // insertedAt, not createdAt: a delayed post carries its source date in createdAt
+        expect(args.where).toEqual({ published: true, notifiedAt: null, insertedAt: { gte: ago(NEW_POST_MAX_AGE_MS) } });
+        expect(args.orderBy).toEqual({ insertedAt: "asc" });
         return [post({ mediaSourceId: "m1" })];
       },
     }, [user("a"), user("b")], [{ userId: "a" }, { userId: "b" }, { userId: "a" }]);
     await scanPosts();
-    expect(updates[0]).toEqual({ where: { published: true, notifiedAt: null, createdAt: { lt: ago(NEW_POST_MAX_AGE_MS) } }, data: { notifiedAt: NOW } });
+    expect(updates[0]).toEqual({ where: { published: true, notifiedAt: null, insertedAt: { lt: ago(NEW_POST_MAX_AGE_MS) } }, data: { notifiedAt: NOW } });
     expect(calls.subsWhere[0]).toEqual({ notify: true, OR: [{ playerId: { in: ["pl1", "pl2"] } }, { mediaSourceId: "m1" }] });
     expect(calls.created.map((r) => [r.userId, r.dedupeKey, r.title, r.body, r.url])).toEqual([
       ["a", "post:p1", "Лекс выиграл", "Лекс", "https://pokerlife.ru/posts/lex-wins"],

@@ -8,7 +8,7 @@ import { bigResultText, newPostText, streamLiveText, type Locale } from "./texts
 const MIN = 60_000;
 /** A channel seen live this recently before going live again is the same session (flapping): no second notification. */
 export const LIVE_FLAP_MS = 30 * MIN;
-/** Older posts are marked notified without sending. */
+/** Posts inserted longer ago are marked notified without sending. */
 export const NEW_POST_MAX_AGE_MS = 6 * 60 * MIN;
 /** Results added longer ago are marked without sending. */
 export const RESULT_MAX_AGE_MS = 24 * 60 * MIN;
@@ -44,8 +44,9 @@ export async function notifyStreamsLive(events: WentLive[]): Promise<void> {
 export async function scanPosts(): Promise<void> {
   const now = new Date();
   const cutoff = new Date(now.getTime() - NEW_POST_MAX_AGE_MS);
-  await prisma.post.updateMany({ where: { published: true, notifiedAt: null, createdAt: { lt: cutoff } }, data: { notifiedAt: now } });
-  const where = { published: true, notifiedAt: null, createdAt: { gte: cutoff } };
+  await prisma.post.updateMany({ where: { published: true, notifiedAt: null, insertedAt: { lt: cutoff } }, data: { notifiedAt: now } });
+  // insertedAt: createdAt may be the source/TG date (a post imported late would look old)
+  const where = { published: true, notifiedAt: null, insertedAt: { gte: cutoff } };
   if (!notifyConfigured()) {
     const rows = await prisma.post.findMany({ where, select: { id: true }, take: SCAN_BATCH });
     if (rows.length) await prisma.post.updateMany({ where: { id: { in: rows.map((r) => r.id) }, notifiedAt: null }, data: { notifiedAt: now } });
@@ -53,7 +54,7 @@ export async function scanPosts(): Promise<void> {
   }
   const posts = await prisma.post.findMany({
     where,
-    orderBy: { createdAt: "asc" },
+    orderBy: { insertedAt: "asc" },
     take: SCAN_BATCH,
     select: {
       id: true, slug: true, title: true, titleEn: true, text: true, textEn: true, playerId: true, mediaSourceId: true,
