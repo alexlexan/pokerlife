@@ -152,11 +152,32 @@ export function createRateLimiter(opts: { limit: number; windowMs: number; now?:
   };
 }
 
-/** The client's IP: nginx sets X-Real-IP (nginx/nginx.conf); the API is only reachable through it in production. */
-export function clientIp(headers: Record<string, string | string[] | undefined>, socketIp: string | undefined): string {
-  const real = headers["x-real-ip"];
-  if (typeof real === "string" && real.trim()) return real.trim();
+/** A private / loopback socket address: the request came over the internal network, not the public ingress. */
+function isPrivateAddress(ip: string | undefined): boolean {
+  if (!ip) return false;
+  const v4 = ip.startsWith("::ffff:") ? ip.slice(7) : ip;
+  return /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/.test(v4)
+    || ip === "::1" || /^f[cd][0-9a-f]{2}:/i.test(ip) || /^fe80:/i.test(ip);
+}
+
+/**
+ * The client's IP for the per-IP limits. In prod there is no nginx of ours: the platform's ingress appends the
+ * visitor's address to X-Forwarded-For, so the trusted entry is the rightmost public one (internal load-balancer
+ * hops after it are private addresses and skipped) — anything left of it the client wrote itself (a random
+ * X-Real-IP / X-Forwarded-For per request used to dodge every limit). X-Real-IP is believed only from the internal network without X-Forwarded-For: the web server
+ * relaying its visitor's IP (web/src/lib/telegram-auth.ts, via API_INTERNAL_URL).
+ */
+export function clientIp(
+  headers: Record<string, string | string[] | undefined>,
+  socketIp: string | undefined,
+): string {
   const fwd = headers["x-forwarded-for"];
-  if (typeof fwd === "string" && fwd.trim()) return fwd.split(",")[0].trim();
-  return socketIp ?? "unknown";
+  const fwdList = (Array.isArray(fwd) ? fwd.join(",") : fwd ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (fwdList.length === 0) {
+    const real = headers["x-real-ip"];
+    if (isPrivateAddress(socketIp) && typeof real === "string" && real.trim()) return real.trim();
+    return socketIp ?? "unknown";
+  }
+  for (let i = fwdList.length - 1; i >= 0; i--) if (!isPrivateAddress(fwdList[i])) return fwdList[i];
+  return fwdList[0];
 }
