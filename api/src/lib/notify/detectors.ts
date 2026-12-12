@@ -22,19 +22,36 @@ const nameOf = (p: { nameEn: string; nameRu: string | null }, l: Locale) => (l =
 /** Streams the checker saw go offline → live; `prevLastLiveAt` = lastLiveAt before this check. */
 export type WentLive = { id: string; prevLastLiveAt: Date | null };
 
+/**
+ * A player's channels are one source: a player going live on Twitch and YouTube at once (or on a second platform while
+ * already live on the first) gets one notification — skipped when another of their channels outside this check is live
+ * or was within LIVE_FLAP_MS, and only the first of their channels in this check notifies.
+ */
 export async function notifyStreamsLive(events: WentLive[]): Promise<void> {
   const now = new Date();
-  const fresh = events.filter((e) => !e.prevLastLiveAt || now.getTime() - e.prevLastLiveAt.getTime() > LIVE_FLAP_MS);
+  const recent = (d: Date | null) => !!d && now.getTime() - d.getTime() <= LIVE_FLAP_MS;
+  const fresh = events.filter((e) => !recent(e.prevLastLiveAt));
   if (!fresh.length || !notifyConfigured()) return;
+  const inCheck = new Set(events.map((e) => e.id));
   const streams = await prisma.stream.findMany({
     where: { id: { in: fresh.map((e) => e.id) } },
-    select: { id: true, slug: true, channelName: true, title: true, startedAt: true, playerId: true, player: { select: { nameEn: true, nameRu: true } } },
+    select: {
+      id: true, slug: true, channelName: true, title: true, startedAt: true, playerId: true,
+      player: { select: { nameEn: true, nameRu: true, streams: { where: { active: true }, select: { id: true, isLive: true, lastLiveAt: true } } } },
+    },
   });
+  const playersDone = new Set<string>();
   for (const s of streams) {
+    if (s.playerId && s.player) {
+      if (playersDone.has(s.playerId)) continue;
+      playersDone.add(s.playerId);
+      const elsewhere = s.player.streams.some((o) => !inCheck.has(o.id) && (o.isLive || recent(o.lastLiveAt)));
+      if (elsewhere) continue;
+    }
     const userIds = await followers({ notify: true, OR: [{ streamId: s.id }, ...(s.playerId ? [{ playerId: s.playerId }] : [])] });
     const session = s.startedAt?.toISOString() ?? now.toISOString().slice(0, 10);
     await enqueue({
-      kind: "STREAM_LIVE", dedupeKey: `live:${s.id}:${session}`, userIds, topic: "streams", now,
+      kind: "STREAM_LIVE", dedupeKey: s.playerId ? `live:player:${s.playerId}:${session}` : `live:${s.id}:${session}`, userIds, topic: "streams", now,
       build: (l) => ({ ...streamLiveText(l, { name: s.player ? nameOf(s.player, l) : s.channelName, title: s.title }), path: `/streams/${s.slug}` }),
     });
   }
@@ -97,7 +114,7 @@ export async function scanResults(): Promise<void> {
     orderBy: { createdAt: "asc" },
     take: SCAN_BATCH,
     select: {
-      id: true, playerId: true, position: true, prizeUsd: true, date: true, tournamentName: true, seriesName: true,
+      id: true, playerId: true, externalId: true, position: true, prizeUsd: true, date: true, tournamentName: true, seriesName: true,
       event: { select: { nameEn: true, nameRu: true } }, player: { select: { slug: true, nameEn: true, nameRu: true } },
     },
   });
@@ -108,7 +125,8 @@ export async function scanResults(): Promise<void> {
       try {
         const userIds = await followers({ playerId: r.playerId });
         await enqueue({
-          kind: "BIG_RESULT", dedupeKey: `result:${r.id}`, userIds, topic: "bigResults", now,
+          // the Hendon Mob id survives a re-import of the row (a new id): no second notification
+          kind: "BIG_RESULT", dedupeKey: r.externalId ? `result:${r.playerId}:${r.externalId}` : `result:${r.id}`, userIds, topic: "bigResults", now,
           build: (l) => ({
             ...bigResultText(l, {
               player: nameOf(r.player, l), place: r.position, prizeUsd: r.prizeUsd,

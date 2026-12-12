@@ -11,6 +11,9 @@ export const SETTINGS_DEFAULTS = {
   quietFrom: 0, quietTo: 540, timezone: "Europe/Moscow", telegramBlockedAt: null as Date | null,
 };
 
+/** Rows per createMany (a popular player can have many followers). */
+const CHUNK = 1000;
+
 /** The block toggle a kind obeys (null = none, e.g. TEST). */
 export type Topic = "streams" | "news" | "bigResults";
 
@@ -52,7 +55,9 @@ export async function enqueue(o: {
       url: absoluteUrl(t.path, locale), sendAfter: quietSendAfter(now, s),
     }];
   });
-  if (!data.length) return 0;
-  const { count } = await prisma.notification.createMany({ data, skipDuplicates: true });
+  let count = 0;
+  for (let i = 0; i < data.length; i += CHUNK) {
+    count += (await prisma.notification.createMany({ data: data.slice(i, i + CHUNK), skipDuplicates: true })).count;
+  }
   return count;
 }

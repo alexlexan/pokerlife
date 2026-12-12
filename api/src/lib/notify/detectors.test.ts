@@ -71,6 +71,15 @@ describe("enqueue", () => {
     expect(calls.created[2]).toMatchObject({ title: "en", url: "https://pokerlife.ru/en/posts/x", sendAfter: new Date("2026-12-12T13:00:00Z") });
   });
 
+  it("writes in chunks of 1000 rows", async () => {
+    const many = Array.from({ length: 2500 }, (_, i) => user(`u${i}`));
+    const sizes: number[] = [];
+    db({ "notification.createMany": (args: any) => { sizes.push(args.data.length); return { count: args.data.length }; } }, many, []);
+    const n = await enqueue({ kind: "TEST", dedupeKey: "k", userIds: many.map((u) => u.id), topic: null, now: NOW, build: () => ({ title: "t", body: null, path: "/" }) });
+    expect(sizes).toEqual([1000, 1000, 500]);
+    expect(n).toBe(2500);
+  });
+
   it("nothing to do without recipients or without any channel configured", async () => {
     const calls = db({}, [user("a")], []);
     expect(await enqueue({ kind: "TEST", dedupeKey: "k", userIds: [], topic: null, now: NOW, build: () => ({ title: "t", body: null, path: "/" }) })).toBe(0);
@@ -85,14 +94,15 @@ describe("notifyStreamsLive", () => {
     id: "s1", slug: "twitch-lex", channelName: "lexpoker", title: "Turbo", startedAt: new Date("2026-12-12T11:58:00Z"),
     playerId: null, player: null, ...o,
   });
+  const lex = (streams: unknown[] = []) => ({ nameEn: "Lex", nameRu: "Лекс", streams: [{ id: "s1", isLive: true, lastLiveAt: NOW }, ...streams] });
 
   it("followers of the channel and of its player, with the bell on; dedupe per live session", async () => {
-    const calls = db({ "stream.findMany": [stream({ playerId: "p1", player: { nameEn: "Lex", nameRu: "Лекс" } })] }, [user("a"), user("b", {}, "en")], [{ userId: "a" }, { userId: "b" }]);
+    const calls = db({ "stream.findMany": [stream({ playerId: "p1", player: lex() })] }, [user("a"), user("b", {}, "en")], [{ userId: "a" }, { userId: "b" }]);
     await notifyStreamsLive([{ id: "s1", prevLastLiveAt: ago(DAY) }]);
     expect(calls.subsWhere[0]).toEqual({ notify: true, OR: [{ streamId: "s1" }, { playerId: "p1" }] });
     expect(calls.created).toHaveLength(2);
     expect(calls.created[0]).toMatchObject({
-      userId: "a", kind: "STREAM_LIVE", dedupeKey: "live:s1:2026-12-12T11:58:00.000Z", title: "🔴 Лекс в эфире", body: "Turbo",
+      userId: "a", kind: "STREAM_LIVE", dedupeKey: "live:player:p1:2026-12-12T11:58:00.000Z", title: "🔴 Лекс в эфире", body: "Turbo",
       url: "https://pokerlife.ru/streams/twitch-lex",
     });
     expect(calls.created[1]).toMatchObject({ title: "🔴 Lex is live", url: "https://pokerlife.ru/en/streams/twitch-lex" });
@@ -103,6 +113,24 @@ describe("notifyStreamsLive", () => {
     await notifyStreamsLive([{ id: "s1", prevLastLiveAt: null }]);
     expect(calls.subsWhere[0]).toEqual({ notify: true, OR: [{ streamId: "s1" }] });
     expect(calls.created[0]).toMatchObject({ dedupeKey: "live:s1:2026-12-12", title: "🔴 lexpoker в эфире" });
+  });
+
+  it("a player live on two platforms: one notification (same check → the first; already live elsewhere → none)", async () => {
+    const both = lex([{ id: "s2", isLive: true, lastLiveAt: NOW }]);
+    let calls = db({
+      "stream.findMany": [stream({ playerId: "p1", player: both }), stream({ id: "s2", slug: "youtube-lex", playerId: "p1", player: both })],
+    }, [user("a")], [{ userId: "a" }]);
+    await notifyStreamsLive([{ id: "s1", prevLastLiveAt: null }, { id: "s2", prevLastLiveAt: null }]);
+    expect(calls.created.map((r) => r.url)).toEqual(["https://pokerlife.ru/streams/twitch-lex"]);
+
+    calls = db({ "stream.findMany": [stream({ id: "s2", playerId: "p1", player: both })] }, [user("a")], [{ userId: "a" }]);
+    await notifyStreamsLive([{ id: "s2", prevLastLiveAt: null }]);
+    expect(calls.created).toEqual([]);
+
+    const recently = lex([{ id: "s2", isLive: false, lastLiveAt: ago(10 * MIN) }]);
+    calls = db({ "stream.findMany": [stream({ playerId: "p1", player: recently })] }, [user("a")], [{ userId: "a" }]);
+    await notifyStreamsLive([{ id: "s1", prevLastLiveAt: null }]);
+    expect(calls.created).toEqual([]);
   });
 
   it("live within the previous 30 min (a flapping stream): skipped", async () => {
@@ -195,7 +223,7 @@ describe("scanPosts", () => {
 
 describe("scanResults", () => {
   const result = (o: Record<string, unknown> = {}) => ({
-    id: "r1", playerId: "pl1", position: 1, prizeUsd: 50_000, date: ago(2 * DAY), tournamentName: "Main Event", seriesName: "EPT",
+    id: "r1", playerId: "pl1", externalId: null, position: 1, prizeUsd: 50_000, date: ago(2 * DAY), tournamentName: "Main Event", seriesName: "EPT",
     event: null, player: { slug: "lex", nameEn: "Lex", nameRu: "Лекс" }, ...o,
   });
 
@@ -207,7 +235,7 @@ describe("scanResults", () => {
         expect(args.where).toEqual({ notifiedAt: null, createdAt: { gte: ago(RESULT_MAX_AGE_MS) } });
         return [
           result(),
-          result({ id: "r2", position: 9, prizeUsd: 120_000 }),
+          result({ id: "r2", position: 9, prizeUsd: 120_000, externalId: "hm-77" }),
           result({ id: "r3", position: 9, prizeUsd: 99_000 }),
           result({ id: "r4", position: 1, date: ago(20 * DAY) }),
           result({ id: "r5", position: 2, date: null }),
@@ -217,7 +245,8 @@ describe("scanResults", () => {
     await scanResults();
     expect(updates[0]).toEqual({ where: { notifiedAt: null, createdAt: { lt: ago(RESULT_MAX_AGE_MS) } }, data: { notifiedAt: NOW } });
     expect(calls.subsWhere[0]).toEqual({ playerId: "pl1" });
-    expect(calls.created.map((r) => r.dedupeKey)).toEqual(["result:r1", "result:r2"]);
+    // a Hendon Mob id outlives a re-imported row: the key uses it when there is one
+    expect(calls.created.map((r) => r.dedupeKey)).toEqual(["result:r1", "result:pl1:hm-77"]);
     expect(calls.created[0].title.replace(/\s/g, " ")).toBe("🏆 Лекс: 1 место в Main Event — $50 000");
     expect(calls.created[0].url).toBe("https://pokerlife.ru/players/lex");
     expect(updates.at(-1)).toEqual({ where: { id: { in: ["r1", "r2", "r3", "r4", "r5"] }, notifiedAt: null }, data: { notifiedAt: NOW } });
