@@ -46,6 +46,51 @@
    - three-handed — «втроём»; cut the field — «выбил»; single session — «за один день».
    - outlasted N entries — «турнир собрал N входов», а не «обошёл N входов».
 
+## Обороты и сленг RU → EN
+Перенесено из уроков корректора (12.12): готовые соответствия, не калькируй.
+
+| RU | EN | не так |
+|---|---|---|
+| увенчал (вершина) / продолжает серию | caps / extends, continues | caps для продолжения |
+| букмекеры дают коэффициент X | bookmakers had him at X to win | bets were being taken at odds of |
+| уравнял чужой олл-ин | called X's shove | called off X's stack (это про свой стек) |
+| N-й по фишкам | Nth in chips | in Nth place in chip count |
+| лидирует по фишкам в X | holds the chip lead in X | leads X … in chips |
+| на стадии N столов, вылетел за N столов до конца | with N tables left | at N tables left |
+| в ночь с понедельника на вторник | overnight Monday into Tuesday | on the night from Monday to Tuesday |
+| в плюс, плюсанули | came out ahead, finished in profit | ended up a plus, cashed |
+| выйти в чистый плюс на X | turn a net profit of X | finish X in net profit |
+| турниры с браслетами WSOP | WSOP bracelet events | tournaments with WSOP bracelets |
+| ну ничего (смирение) | oh well | nothing special |
+| сделал на заказ | custom-made | made it to order |
+| продолжение удачных недель | the latest in a string of big weeks | a continuation of |
+| идёт баббл в турнире | the event is on the bubble | there is a bubble in |
+| бабл бой | the bubble boy | — |
+| призовую зону не объявили | payouts have not been announced | the money bubble |
+| достаётся и X (о критике) | X also gets criticized / has issues with X | X takes a hit |
+| оффлайн (турнир, версия) | live | offline |
+| играть через чек | check | play it through a check |
+| первое место в денежном рейтинге страны | first on the X all-time money list | the most in X all-time money list history |
+| кружки в Telegram | video messages | video circles |
+| выиграл в N раундах (по очкам) | won over N rounds | won in N rounds (= досрочно) |
+| в человеческое время | at a decent hour | humane |
+| по базе (по логике) | by the book, by X logic | database |
+| условия розыгрыша | To enter: | Conditions: |
+| в духе (о приёмах) | like | in the spirit of |
+| ушли в топ 60 | busted in the top 60 | just short of the top 60 |
+| останавливался рядом с финальным столом | came close to the final table | stopped right next to |
+| использовал N входов | fired N bullets | used N entries |
+| го болеть (призыв стримера) | come cheer me on | go root |
+| раскрутиться (с короткого стека) | run it up | spin it up |
+| запаковка, фишки запаковали | chips were bagged | the bagging of chips took place |
+| итмнуть | make the money, cash | ITM it |
+| профессионал X | poker pro X | Professional X |
+| хорошо посидели (сессия, стрим) | it was a fun session | had a good sit |
+| спортивный покер, спортивка | sports poker | the Sports tournament |
+| вступившие в силу решения суда | final court rulings | court rulings that have entered into force |
+| тянуть одеяло на себя | hog the spotlight | pull the blanket |
+| репост (просьба поддержать) | share | repost |
+
 ## EN-стиль (как PokerNews / Triton)
 - Покерный английский: pocket aces/kings, suited, doubled up, took home … for second, X bubbled (не «was the bubble»), trip fives, runner-runner flush, called off his stack, final table (не «the final»).
 - Артикль «an» перед суммами, которые читаются с гласной: an $8M, an $11.7M, an $18M.
