@@ -10,6 +10,9 @@ import { verifyQuiz } from "../lib/learn/quiz";
 import { quizAnswerSchema } from "../contracts/learn";
 import { checkin, checkinKey } from "../lib/points/checkin";
 import { effectiveStatus } from "../lib/points/market";
+import { Prisma } from "../generated/prisma/client";
+import { checkNickname, nicknameChangeAvailableAt } from "../lib/profile/nickname";
+import { USER_FACE, publicUser } from "../lib/profile/public-user";
 
 const router = Router();
 router.use(requireAuth);
@@ -91,6 +94,67 @@ router.get("/stakes", asyncHandler(async (req: AuthRequest, res) => {
       market: { ...s.market, status: effectiveStatus(s.market, now), closesAt: s.market.closesAt.toISOString() },
     })),
   });
+}));
+
+const PROFILE_SELECT = { ...USER_FACE, nicknameChangedAt: true, email: true, createdAt: true } as const;
+type ProfileRow = Prisma.UserGetPayload<{ select: typeof PROFILE_SELECT }>;
+
+function profileDto(u: ProfileRow, now: Date) {
+  return {
+    nickname: u.nickname,
+    ...publicUser(u),
+    hasCustomAvatar: u.avatarUrl !== null,
+    email: u.email,
+    memberSince: u.createdAt.toISOString(),
+    nicknameChangeAvailableAt: nicknameChangeAvailableAt(u.nicknameChangedAt, now)?.toISOString() ?? null,
+  };
+}
+
+// GET /me/profile — own nickname, public name/picture, when the nickname can change next
+router.get("/profile", asyncHandler(async (req: AuthRequest, res) => {
+  const u = await prisma.user.findUniqueOrThrow({ where: { id: req.userId! }, select: PROFILE_SELECT });
+  res.json(profileDto(u, new Date()));
+}));
+
+const nicknameBody = z.object({ nickname: z.string().max(100) });
+
+// PATCH /me/profile {nickname} — first set free, then once per 30 days; same value = no-op
+router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
+  const parsed = nicknameBody.safeParse(req.body);
+  if (!parsed.success) {
+    sendError(res, 400, "invalid_body", "nickname: string");
+    return;
+  }
+  const check = checkNickname(parsed.data.nickname);
+  if (!check.ok) {
+    sendError(res, 400, check.error, "Invalid nickname");
+    return;
+  }
+  const now = new Date();
+  const me = await prisma.user.findUniqueOrThrow({ where: { id: req.userId! }, select: PROFILE_SELECT });
+  if (me.nickname === check.nickname) {
+    res.json(profileDto(me, now));
+    return;
+  }
+  const opensAt = nicknameChangeAvailableAt(me.nicknameChangedAt, now);
+  if (opensAt) {
+    sendError(res, 429, "nickname_cooldown", `Next change after ${opensAt.toISOString()}`);
+    return;
+  }
+  try {
+    const u = await prisma.user.update({
+      where: { id: req.userId! },
+      data: { nickname: check.nickname, nicknameChangedAt: now },
+      select: PROFILE_SELECT,
+    });
+    res.json(profileDto(u, now));
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      sendError(res, 409, "nickname_taken", "Nickname is taken");
+      return;
+    }
+    throw e;
+  }
 }));
 
 export default router;

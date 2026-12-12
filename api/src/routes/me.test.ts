@@ -15,6 +15,8 @@ import { forgetUser } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { checkinSchema, myPointsSchema, myStakesSchema } from "../contracts/markets";
 import { quizResultSchema } from "../contracts/learn";
+import { myProfileSchema } from "../contracts/profile";
+import { Prisma } from "../generated/prisma/client";
 import { answerOf, pickQuiz } from "../lib/learn/quiz";
 import { QUIZ_DEALS } from "../lib/learn/quiz-deals";
 
@@ -167,5 +169,69 @@ describe("POST /me/quiz", () => {
   });
   it("needs sign-in", async () => {
     expect((await call({}, "/me/quiz", "POST", false, { answers: right })).status).toBe(401);
+  });
+});
+
+describe("/me/profile", () => {
+  const row = {
+    nickname: null, nicknameChangedAt: null, name: "Ann", avatarUrl: null, image: "https://g/p.jpg",
+    email: "a@b.c", createdAt: new Date("2026-11-01T10:00:00Z"),
+  };
+
+  it("GET returns the profile with the effective public name and picture", async () => {
+    const r = await call({ "user.findUniqueOrThrow": row }, "/me/profile");
+    expect(r.status).toBe(200);
+    expect(myProfileSchema.parse(r.body)).toEqual({
+      nickname: null, name: "Ann", image: "https://g/p.jpg", hasCustomAvatar: false, email: "a@b.c",
+      memberSince: "2026-11-01T10:00:00.000Z", nicknameChangeAvailableAt: null,
+    });
+  });
+
+  it("PATCH sets the first nickname (free) and stamps nicknameChangedAt", async () => {
+    let data: Record<string, unknown> | undefined;
+    const r = await call({
+      "user.findUniqueOrThrow": row,
+      "user.update": (a: { data: Record<string, unknown> }) => { data = a.data; return { ...row, nickname: "pokerfox", nicknameChangedAt: new Date() }; },
+    }, "/me/profile", "PATCH", true, { nickname: " PokerFox " });
+    expect(r.status).toBe(200);
+    expect(data?.nickname).toBe("pokerfox");
+    expect(data?.nicknameChangedAt).toBeDefined();
+    expect(r.body.nickname).toBe("pokerfox");
+  });
+
+  it("PATCH with the same nickname changes nothing and does not restart the cooldown", async () => {
+    let updated = false;
+    const r = await call({
+      "user.findUniqueOrThrow": { ...row, nickname: "pokerfox", nicknameChangedAt: new Date() },
+      "user.update": () => { updated = true; return row; },
+    }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
+    expect(r.status).toBe(200);
+    expect(updated).toBe(false);
+  });
+
+  it("PATCH rejects a bad nickname with its reason", async () => {
+    const r = await call({ "user.findUniqueOrThrow": row }, "/me/profile", "PATCH", true, { nickname: "7up" });
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe("must_start_with_letter");
+  });
+
+  it("PATCH inside the 30 days -> 429 with the date it opens", async () => {
+    const r = await call({ "user.findUniqueOrThrow": { ...row, nickname: "old_one", nicknameChangedAt: new Date() } },
+      "/me/profile", "PATCH", true, { nickname: "new_one" });
+    expect(r.status).toBe(429);
+    expect(r.body.error).toBe("nickname_cooldown");
+  });
+
+  it("PATCH with a taken nickname -> 409 nickname_taken", async () => {
+    const r = await call({
+      "user.findUniqueOrThrow": row,
+      "user.update": () => { throw new Prisma.PrismaClientKnownRequestError("dup", { code: "P2002", clientVersion: "7" }); },
+    }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
+    expect(r.status).toBe(409);
+    expect(r.body.error).toBe("nickname_taken");
+  });
+
+  it("needs a token", async () => {
+    expect((await call({}, "/me/profile", "GET", false)).status).toBe(401);
   });
 });
