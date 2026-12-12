@@ -3,12 +3,17 @@ import { pingLiveness, pollOutcome } from "./liveness";
 
 describe("pollOutcome", () => {
   it("ok when Telegram answered for at least one channel", () => {
-    expect(pollOutcome({ connected: true, channels: 5, failed: 2 })).toEqual({ ok: true, summary: "5 channels, 2 failed" });
+    expect(pollOutcome({ connected: true, channels: 5, failed: 2, active: 3, failedActive: 2 }).ok).toBe(true);
+    // one broken channel among quiet ones is in the log, not an outage
+    expect(pollOutcome({ connected: true, channels: 20, failed: 1, active: 0, failedActive: 0 }).ok).toBe(true);
+    expect(pollOutcome({ connected: true, channels: 20, failed: 0, active: 0 }).ok).toBe(true);
     expect(pollOutcome({ connected: false, channels: 0, failed: 0 }).ok).toBe(true);
   });
   it("fail when it could not connect or every channel failed", () => {
     expect(pollOutcome({ connected: false, channels: 5, failed: 0 }).ok).toBe(false);
     expect(pollOutcome({ connected: true, channels: 3, failed: 3 }).ok).toBe(false);
+    // Notion down: the two channels with news fail, eighteen quiet ones do not count
+    expect(pollOutcome({ connected: true, channels: 20, failed: 2, active: 2, failedActive: 2 }).ok).toBe(false);
   });
 });
 
