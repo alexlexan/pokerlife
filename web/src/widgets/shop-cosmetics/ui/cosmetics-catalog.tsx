@@ -2,23 +2,22 @@
 // web/src/widgets/shop-cosmetics/ui/cosmetics-catalog.tsx — /shop/profile: all 34 cosmetics (design vSeHaMmtJP).
 // Public: a guest sees the previews with an example nick; buying and equipping ask to sign in.
 import { useState } from "react";
+import { useSession } from "next-auth/react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/lib/format";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
-import { itemTitle, ladderBlocker, useMyShop, useShop } from "@/entities/shop";
+import { EQUIPPED_FIELD, itemTitle, ladderBlocker, useMyShop, useShop } from "@/entities/shop";
 import { useMyPoints } from "@/entities/points";
 import { useMyProfile } from "@/entities/viewer";
 import { CosmeticPreview, PREVIEW_NICK } from "@/entities/cosmetic";
 import { BuyButton, BuyDialog } from "@/features/buy-item";
 import { EquipButton } from "@/features/equip-cosmetic";
-import type { MyShop, ShopItem } from "@/types/api";
+import type { ShopItem } from "@/types/api";
 import { CosmeticTile } from "./cosmetic-tile";
 
 type Slot = NonNullable<ShopItem["slot"]>;
-
-const EQUIPPED_FIELD: Record<Slot, keyof MyShop["equipped"]> = { FRAME: "frame", NICK: "nick", BADGE: "badge" };
 
 const SECTIONS: { slot: Slot; title: string; note?: string; grid: string }[] = [
   { slot: "FRAME", title: "frames", grid: "grid-cols-2 sm:grid-cols-4 xl:grid-cols-8" },
@@ -30,6 +29,7 @@ export const CosmeticsCatalog = () => {
   const t = useTranslations("shop");
   const locale = useLocale();
   const format = useFormatter();
+  const { status } = useSession();
   const shop = useShop();
   const { data: me } = useMyShop();
   const { data: points } = useMyPoints();
@@ -38,6 +38,8 @@ export const CosmeticsCatalog = () => {
 
   const items = (shop.data?.items ?? []).filter((i) => i.category === "PROFILE");
   const balance = points?.points ?? me?.points ?? null;
+  // signed in (or the session is loading) but no balance yet / it failed: no live «Обменять»
+  const balanceUnknown = status !== "unauthenticated" && balance == null;
   const owned = new Set(me?.owned ?? []);
   const avatarUrl = profile?.image ?? null;
   const nickname = profile?.nickname ?? profile?.name ?? PREVIEW_NICK;
@@ -53,12 +55,20 @@ export const CosmeticsCatalog = () => {
         title={itemTitle(item, locale)}
         price={formatNumber(format, item.price)}
         equipped={equipped}
+        equippedLabel={t("card.equipped")}
         preview={<CosmeticPreview id={item.id} avatarUrl={avatarUrl} nickname={nickname} size="tile" />}
         action={
           isOwned ? (
             <EquipButton itemId={item.id} slot={slot} equipped={equipped} />
           ) : (
-            <BuyButton item={item} balance={balance} owned={false} lockedBy={prev ? itemTitle(prev, locale) : null} onBuy={setBuying} />
+            <BuyButton
+              item={item}
+              balance={balance}
+              balanceUnknown={balanceUnknown}
+              owned={false}
+              lockedBy={prev ? itemTitle(prev, locale) : null}
+              onBuy={setBuying}
+            />
           )
         }
       />
@@ -95,7 +105,7 @@ export const CosmeticsCatalog = () => {
         <div aria-hidden className="mt-10 h-[480px] animate-pulse rounded-[20px] bg-surface" />
       )}
 
-      <BuyDialog item={buying} balance={balance ?? 0} onClose={() => setBuying(null)} />
+      <BuyDialog item={buying} balance={balance} onClose={() => setBuying(null)} />
     </div>
   );
 };
