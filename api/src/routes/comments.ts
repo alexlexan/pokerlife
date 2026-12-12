@@ -17,8 +17,13 @@ const DAY_MS = 24 * 60 * 60_000;
 const DAILY_LIMIT = 50;
 /** The same text (case-insensitive) one account may post in 24 hours — the third copy is spam. */
 const DUPLICATE_LIMIT = 2;
-/** Reports from this many different users hide a comment until a moderator looks at it. */
+/** Reports from this many different established users hide a comment until a moderator looks at it. */
 const AUTO_HIDE_REPORTS = 3;
+/**
+ * Only accounts at least this old count toward the auto-hide: three fresh Google/Telegram sign-ups must not be able
+ * to hide any comment. Every report is still stored (and counted in reportCount) for the moderator.
+ */
+export const REPORTER_MIN_AGE_MS = 7 * DAY_MS;
 
 const commentSelect = {
   id: true,
@@ -211,7 +216,12 @@ commentsRouter.post("/:id/report", requireAuth, asyncHandler(async (req: AuthReq
         data: { reportCount: { increment: 1 } },
         select: { reportCount: true, postId: true },
       });
-      if (updated.reportCount >= AUTO_HIDE_REPORTS) {
+      const established = updated.reportCount >= AUTO_HIDE_REPORTS
+        ? await tx.commentReport.count({
+            where: { commentId, user: { createdAt: { lte: new Date(Date.now() - REPORTER_MIN_AGE_MS) } } },
+          })
+        : 0;
+      if (established >= AUTO_HIDE_REPORTS) {
         // Conditional update: only an actual VISIBLE → HIDDEN change moves the counter
         const hid = await tx.comment.updateMany({ where: { id: commentId, status: "VISIBLE" }, data: { status: "HIDDEN" } });
         if (hid.count) await bumpCommentCount(tx, updated.postId, "VISIBLE", "HIDDEN");
