@@ -1,4 +1,5 @@
 // api/src/routes/agent/channels.ts
+import { z } from "zod";
 import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
@@ -19,7 +20,18 @@ const channelMatch = (username: string) => ({ tgChannel: username });
  * movePosts: true → posts of the previous owner from this channel move to the new owner
  */
 router.post("/channels", asyncHandler(async (req, res) => {
-  const body = (req.body ?? {}) as { username?: string; playerSlug?: string; mediaSource?: Record<string, unknown>; movePosts?: boolean; tgChannelId?: string };
+  const shape = z.object({
+    username: z.string().optional(),
+    playerSlug: z.string().min(1).optional(),
+    mediaSource: z.record(z.string(), z.unknown()).optional(),
+    movePosts: z.boolean().optional(),
+    tgChannelId: z.string().optional(),
+  }).safeParse(req.body ?? {});
+  if (!shape.success) {
+    sendError(res, 400, "invalid_body", "username/playerSlug/tgChannelId: strings, mediaSource: an object, movePosts: a boolean");
+    return;
+  }
+  const body = shape.data;
   if (typeof body.username !== "string" || !body.username || (!body.playerSlug && !body.mediaSource) || (body.playerSlug && body.mediaSource)) {
     sendError(res, 400, "invalid_body", "username and exactly one of playerSlug / mediaSource are required");
     return;

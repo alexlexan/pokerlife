@@ -8,11 +8,14 @@ import { getConfig, setConfig, getTgChannels, getMediaChannels } from "./lib/api
 import { channelKey, migrateLegacyState } from "./lib/tgState";
 import { processChannelMessages } from "./telegram/process";
 import { runXPoll, xSettings } from "./x/run";
+import { serialTask } from "./lib/serialTask";
 
 /** Media download failures per `<channel>:<message id>` across polls (see telegram/process.ts). */
 const mediaFailures = new Map<string, number>();
 
 const TG_POLL_INTERVAL = 5 * 60 * 1000;
+/** How long SIGTERM waits for a running poll: under Docker's default 10 s stop grace (the API uses 8 s too). */
+const SHUTDOWN_WAIT_MS = 8_000;
 
 async function handleStory(msg: TgMessage, channelUsername: string): Promise<void> {
   if (!msg.rawBuffer) {
@@ -110,44 +113,46 @@ async function main() {
 
   await migrateLegacyState({ get: getConfig, set: setConfig });
 
-  await pollTelegram();
+  // Neither poll overlaps itself (lib/serialTask.ts): a slow Telegram connect must not start a second poll
+  // on the same read position — that would create the same Notion cards twice.
+  const tg = serialTask("tg", async () => {
+    console.log("[tg] Polling Telegram...");
+    await pollTelegram();
+  });
+  void tg.run();
+  const tgTimer = setInterval(() => void tg.run(), TG_POLL_INTERVAL);
 
-  setInterval(async () => {
-    try {
-      console.log("[tg] Polling Telegram...");
-      await pollTelegram();
-    } catch (err) {
-      console.error("[tg] Poll failed:", err);
-    }
-  }, TG_POLL_INTERVAL);
-
-  // X reader: off without X_BEARER_TOKEN; its own interval, never overlapping itself (src/x/run.ts)
+  // X reader: off without X_BEARER_TOKEN; its own interval (src/x/run.ts)
   const x = xSettings();
+  const xPoll = serialTask("x", runXPoll);
+  let xTimer: NodeJS.Timeout | undefined;
   if (x.token) {
-    let xBusy = false;
-    const pollXSafe = async () => {
-      if (xBusy) return;
-      xBusy = true;
-      try {
-        await runXPoll();
-      } catch (err) {
-        console.error("[x] Poll failed:", err);
-      } finally {
-        xBusy = false;
-      }
-    };
-    void pollXSafe();
-    setInterval(pollXSafe, x.intervalMs);
+    void xPoll.run();
+    xTimer = setInterval(() => void xPoll.run(), x.intervalMs);
     console.log(`✅ X poll every ${x.intervalMs / 60000}m, budget ${x.monthlyUnits} post reads/month`);
   }
 
   console.log(`✅ Running — TG poll every ${TG_POLL_INTERVAL / 60000}m`);
 
-  process.on("SIGTERM", async () => {
-    console.log("Shutting down...");
+  // A deploy sends SIGTERM: let a running poll finish (it saves the read position after each card), capped,
+  // so a restart does not recreate the cards between "card created" and "position saved".
+  let stopping = false;
+  const shutdown = async (signal: string) => {
+    if (stopping) return;
+    stopping = true;
+    console.log(`${signal}: waiting for running polls, then shutting down...`);
+    // no new poll may start while we wait: it would be cut between "card created" and "position saved"
+    clearInterval(tgTimer);
+    if (xTimer) clearInterval(xTimer);
+    tg.stop();
+    xPoll.stop();
+    const cap = new Promise((r) => setTimeout(r, SHUTDOWN_WAIT_MS));
+    await Promise.race([Promise.all([tg.idle(), xPoll.idle()]), cap]);
     await disconnectTelegram();
     process.exit(0);
-  });
+  };
+  process.on("SIGTERM", () => void shutdown("SIGTERM"));
+  process.on("SIGINT", () => void shutdown("SIGINT"));
 }
 
 main().catch((err) => {

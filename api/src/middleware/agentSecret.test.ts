@@ -1,6 +1,6 @@
 // api/src/middleware/agentSecret.test.ts
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { requireAgentSecret, editorMayAccess } from "./agentSecret";
+import { requireAgentSecret, editorMayAccess, adminOnly } from "./agentSecret";
 
 function run(header: string | undefined, method = "GET", path = "/players") {
   const req = { method, path, headers: header === undefined ? {} : { "x-agent-secret": header } } as never;
@@ -15,6 +15,7 @@ describe("requireAgentSecret", () => {
     process.env.AGENT_SECRET = "agent-secret-123";
     process.env.SYNC_SECRET = "sync-secret-456";
     delete process.env.AGENT_EDIT_SECRET;
+    delete process.env.AGENT_ADMIN_SECRET;
   });
 
   it("passes with the agent secret", () => {
@@ -54,6 +55,7 @@ describe("AGENT_EDIT_SECRET (editor role)", () => {
   beforeEach(() => {
     process.env.AGENT_SECRET = "agent-secret-123";
     process.env.AGENT_EDIT_SECRET = "edit-secret-789";
+    delete process.env.AGENT_ADMIN_SECRET;
   });
 
   it("passes the editor on its routes", () => {
@@ -113,4 +115,82 @@ describe("editorMayAccess", () => {
     ["PATCH", "/names"],
     ["DELETE", "/names/x"],
   ])("denies %s %s", (m, p) => expect(editorMayAccess(m, p)).toBe(false));
+});
+
+describe("AGENT_ADMIN_SECRET (operator, nr-admin)", () => {
+  beforeEach(() => {
+    process.env.AGENT_SECRET = "agent-secret-123";
+    process.env.AGENT_ADMIN_SECRET = "admin-secret-000";
+    delete process.env.AGENT_EDIT_SECRET;
+  });
+
+  it("the agent secret is 403 on an operator route", () => {
+    const { next, res } = run("agent-secret-123", "POST", "/players/merge");
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(403);
+  });
+
+  it("other spellings of an operator route are refused too (Express matches them case-insensitively, slash-tolerant)", () => {
+    for (const [m, p] of [["POST", "/players/merge/"], ["POST", "/Players/MERGE"], ["DELETE", "/players/x/results/"], ["PATCH", "/POSTS/abc/"], ["PUT", "/state/TG%3Ax"]]) {
+      const { next, res } = run("agent-secret-123", m, p);
+      expect(next, `${m} ${p}`).not.toHaveBeenCalled();
+      expect(res.status).toHaveBeenCalledWith(403);
+    }
+  });
+
+  it("the agent secret still does the agents' work", () => {
+    expect(run("agent-secret-123", "POST", "/players").next).toHaveBeenCalledOnce();
+    expect(run("agent-secret-123", "PATCH", "/posts/x/edit").next).toHaveBeenCalledOnce();
+  });
+
+  it("the admin secret reaches operator routes", () => {
+    expect(run("admin-secret-000", "POST", "/players/merge").next).toHaveBeenCalledOnce();
+    expect(run("admin-secret-000", "GET", "/players").next).toHaveBeenCalledOnce();
+  });
+
+  it("without AGENT_ADMIN_SECRET the agent secret keeps full access (rollout)", () => {
+    delete process.env.AGENT_ADMIN_SECRET;
+    expect(run("agent-secret-123", "POST", "/players/merge").next).toHaveBeenCalledOnce();
+  });
+});
+
+describe("adminOnly", () => {
+  it.each([
+    ["PATCH", "/posts/abc"],
+    ["POST", "/players/merge"],
+    ["DELETE", "/players/abc/results"],
+    ["POST", "/channels"],
+    ["DELETE", "/channels/abc"],
+    ["POST", "/media-sources"],
+    ["PATCH", "/media-sources/x"],
+    ["DELETE", "/media-sources/x"],
+    ["POST", "/streams"],
+    ["PATCH", "/streams/x"],
+    ["DELETE", "/streams/x"],
+    ["DELETE", "/festivals/x"],
+    ["POST", "/markets/m/resolve"],
+    ["POST", "/markets/m/void"],
+    ["POST", "/points/adjust"],
+    ["GET", "/points/check"],
+    ["PUT", "/state/tg%3Achannel"],
+    ["PUT", "/state/tg:channel"],
+  ])("operator-only: %s %s", (m, p) => expect(adminOnly(m, p)).toBe(true));
+
+  it.each([
+    ["PATCH", "/posts/abc/edit"],
+    ["POST", "/posts"],
+    ["POST", "/players"],
+    ["PATCH", "/players/abc"],
+    ["POST", "/players/abc/results"],
+    ["GET", "/media-sources"],
+    ["GET", "/streams"],
+    ["POST", "/festivals"],
+    ["PATCH", "/festivals/x"],
+    ["POST", "/markets"],
+    ["POST", "/markets/m/open"],
+    ["POST", "/markets/m/close"],
+    ["GET", "/state/tg%3Achannel"],
+    ["PUT", "/state/scout%3Ax"],
+    ["POST", "/media"],
+  ])("agents may: %s %s", (m, p) => expect(adminOnly(m, p)).toBe(false));
 });

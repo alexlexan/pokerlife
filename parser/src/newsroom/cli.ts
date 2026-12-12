@@ -608,6 +608,13 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
 }
 
 export function runCli(operator: boolean) {
+  // The operator secret reaches only nr-admin: the agents' CLI drops it from its env before anything runs,
+  // so no agent command (or a child process) can send it. The API refuses operator routes to AGENT_SECRET.
+  if (operator) process.env.NEWSROOM_OPERATOR = "1";
+  else {
+    delete process.env.AGENT_ADMIN_SECRET;
+    delete process.env.NEWSROOM_OPERATOR;
+  }
   run(process.argv.slice(2), { operator })
     .then((out) => {
       if (out !== undefined) process.stdout.write(`${JSON.stringify(out, null, 2)}\n`);

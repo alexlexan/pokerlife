@@ -15,7 +15,7 @@ vi.mock("../lib/s3", () => ({
   },
 }));
 
-import feedbackRouter, { feedbackLimiter, screenshotLimiter } from "./feedback";
+import feedbackRouter, { feedbackLimiter, screenshotDailyLimiter, screenshotLimiter } from "./feedback";
 import statsRouter, { resetSiteStatsCache } from "./stats";
 import { errorHandler } from "../middleware/errorHandler";
 import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
@@ -52,6 +52,7 @@ afterAll(() => new Promise<void>((r) => server.close(() => r())));
 beforeEach(() => {
   feedbackLimiter.reset();
   screenshotLimiter.reset();
+  screenshotDailyLimiter.reset();
   resetNotionFeedbackWarning();
   h.uploads = [];
   notionCalls = [];
@@ -266,6 +267,22 @@ describe("POST /feedback/screenshot", () => {
   it("rate limit: the 11th upload from one IP in 10 minutes → 429", async () => {
     for (let i = 0; i < 10; i++) expect((await upload(PNG, "image/png", "3.3.3.3")).status).toBe(201);
     expect((await upload(PNG, "image/png", "3.3.3.3")).status).toBe(429);
+  });
+
+  it("a random X-Real-IP per request from outside does not reset the limit", async () => {
+    const spoofed = (i: number) =>
+      fetch(`${base}/feedback/screenshot`, {
+        method: "POST",
+        headers: { "content-type": "image/png", "x-real-ip": `9.9.9.${i}`, "x-forwarded-for": `9.9.9.${i}, 4.4.4.4` },
+        body: PNG,
+      });
+    for (let i = 0; i < 10; i++) expect((await spoofed(i)).status).toBe(201);
+    expect((await spoofed(99)).status).toBe(429);
+  });
+
+  it("200 uploads a day from all IPs together → 429", async () => {
+    for (let i = 0; i < 200; i++) screenshotDailyLimiter.hit("all");
+    expect((await upload(PNG, "image/png", "5.5.5.5")).status).toBe(429);
   });
 });
 

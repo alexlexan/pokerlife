@@ -23,6 +23,7 @@ import notificationsRouter from "./routes/notifications";
 import authRouter from "./routes/auth";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
+import { warnIfNoAdminSecret } from "./middleware/agentSecret";
 import { startStreamsCron, stopStreamsCron } from "./jobs/streams-cron";
 import { startNotifyCron, stopNotifyCron } from "./jobs/notify-cron";
 import { gracefulShutdown, SHUTDOWN_TIMEOUT_MS } from "./lib/shutdown";
@@ -43,6 +44,7 @@ if (!apiJwtSecret()) {
   process.exit(1);
 }
 warnIfWeakApiJwtSecret();
+warnIfNoAdminSecret();
 
 const app = express();
 const PORT = process.env.PORT ?? 4000;

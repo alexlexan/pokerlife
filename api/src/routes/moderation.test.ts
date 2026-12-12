@@ -170,4 +170,23 @@ describe("POST /moderation/users/ban", () => {
     expect(none.body.error).toBe("invalid_body");
     expect((await ban({}, {})).status).toBe(400);
   });
+
+  it('banned: "false" (a string) → 400, nobody banned', async () => {
+    const update = writes();
+    const r = await ban({ "user.findUnique": { id: "u1" }, "user.update": update }, { userId: "u1", banned: "false" });
+    expect(r.status).toBe(400);
+    expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /moderation/comments/:id/hide", () => {
+  it('hidden: "false" (a string) → 400, nothing changed', async () => {
+    h.db = fakePrisma({});
+    const res = await fetch(`${base}/moderation/comments/c1/hide`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-sync-secret": "sync-secret" },
+      body: JSON.stringify({ hidden: "false" }),
+    });
+    expect(res.status).toBe(400);
+  });
 });

@@ -37,6 +37,12 @@ env:
   NAMESPACE: pokerlife
 
 jobs:
+  # Образ уезжает в прод сам (granite следит за тегом <env>-latest), поэтому сборка ждёт зелёных
+  # проверок: красный typecheck или тесты — образа нет.
+  verify:
+    name: Проверки
+    uses: ./.github/workflows/verify.yml
+
   plan:
     name: Что собираем
     runs-on: ubuntu-latest
@@ -80,7 +86,7 @@ jobs:
 
   build:
     name: ${{ matrix.app }} → ${{ needs.plan.outputs.environment }}
-    needs: plan
+    needs: [plan, verify]
     if: needs.plan.outputs.apps != '[]'
     runs-on: ubuntu-latest
     # Переменные окружения сборки (NEXT_PUBLIC_*) берутся из GitHub Environment с этим именем:

@@ -22,6 +22,12 @@ const router = Router();
 export const feedbackLimiter = createRateLimiter({ limit: 5, windowMs: 10 * 60_000 });
 /** Screenshot uploads per IP: 10 per 10 minutes (a visitor may pick another file). */
 export const screenshotLimiter = createRateLimiter({ limit: 10, windowMs: 10 * 60_000 });
+/**
+ * All screenshot uploads together: 200 a day (~1 GB at the 5 MB cap). Uploads need no sign-in, so even with honest
+ * per-IP counting many addresses could use the CDN as free image hosting; real bug reports are a few a day.
+ */
+export const screenshotDailyLimiter = createRateLimiter({ limit: 200, windowMs: 24 * 60 * 60_000 });
+const ALL = "all";
 
 const RATE_MESSAGE = "Too many messages — try again in a few minutes";
 
@@ -75,7 +81,7 @@ router.post(
   express.raw({ type: () => true, limit: SCREENSHOT_MAX_BYTES }),
   asyncHandler(async (req, res) => {
     const ip = clientIp(req.headers, req.socket.remoteAddress);
-    if (screenshotLimiter.blocked(ip)) {
+    if (screenshotLimiter.blocked(ip) || screenshotDailyLimiter.blocked(ALL)) {
       sendError(res, 429, "rate_limited", RATE_MESSAGE);
       return;
     }
@@ -94,6 +100,7 @@ router.post(
       return;
     }
     screenshotLimiter.hit(ip);
+    screenshotDailyLimiter.hit(ALL);
     const sha1 = createHash("sha1").update(buf).digest("hex");
     const url = await uploadBuffer(buf, `assets/feedback/${sha1}.${image.ext}`, image.contentType);
     res.status(201).json({ url });

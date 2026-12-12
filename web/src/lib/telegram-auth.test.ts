@@ -22,8 +22,10 @@ describe("telegramFields", () => {
 
 describe("visitorIp", () => {
   it("only x-real-ip (set by our proxy); x-forwarded-for is client-controlled and ignored", () => {
-    expect(visitorIp(new Headers({ "x-real-ip": " 1.2.3.4 ", "x-forwarded-for": "5.6.7.8" }))).toBe("1.2.3.4");
-    expect(visitorIp(new Headers({ "x-forwarded-for": "5.6.7.8, 10.0.0.1" }))).toBeNull();
+    // the ingress appended 5.6.7.8; what the client wrote (6.6.6.6, its own x-real-ip) is ignored
+    expect(visitorIp(new Headers({ "x-real-ip": "6.6.6.6", "x-forwarded-for": "6.6.6.6, 5.6.7.8" }))).toBe("5.6.7.8");
+    expect(visitorIp(new Headers({ "x-forwarded-for": "5.6.7.8, 10.0.0.1, 100.64.3.2" }))).toBe("5.6.7.8");
+    expect(visitorIp(new Headers({ "x-real-ip": " 1.2.3.4 " }))).toBe("1.2.3.4");
     expect(visitorIp(new Headers())).toBeNull();
   });
 });

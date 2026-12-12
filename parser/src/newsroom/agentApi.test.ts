@@ -107,4 +107,10 @@ describe("agentSecretFromEnv", () => {
   it("is empty when nothing is configured", () => {
     expect(agentSecretFromEnv({})).toBe("");
   });
+
+  it("nr-admin sends the operator secret when it is configured", () => {
+    expect(agentSecretFromEnv({ AGENT_SECRET: "full", AGENT_ADMIN_SECRET: "admin", NEWSROOM_OPERATOR: "1" })).toBe("admin");
+    expect(agentSecretFromEnv({ AGENT_SECRET: "full", NEWSROOM_OPERATOR: "1" })).toBe("full");
+    expect(agentSecretFromEnv({ AGENT_SECRET: "full", AGENT_ADMIN_SECRET: "admin" })).toBe("full");
+  });
 });

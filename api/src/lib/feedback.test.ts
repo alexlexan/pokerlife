@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { clientIp, createRateLimiter, sniffImage, validateFeedback } from "./feedback";
+import { clientIp, createRateLimiter, isPrivateAddress, sniffImage, validateFeedback } from "./feedback";
 
 describe("sniffImage", () => {
   it("recognises PNG, JPEG and WebP by their first bytes only", () => {
@@ -25,10 +25,28 @@ describe("createRateLimiter", () => {
   });
 });
 
+describe("isPrivateAddress", () => {
+  it.each(["10.1.2.3", "172.16.0.1", "192.168.1.1", "127.0.0.1", "169.254.1.1", "100.64.0.1", "100.127.255.1",
+    "::1", "fd12::1", "fe80::1", "febf::1", "::ffff:10.0.0.1", "10.0.0.1:5432", "[fd00::1]:80"])("private: %s", (ip) =>
+    expect(isPrivateAddress(ip)).toBe(true));
+  it.each(["5.6.7.8", "100.63.0.1", "100.128.0.1", "172.32.0.1", "2a00:1450::1", "[2a00::1]:443", "8.8.8.8:53"])("public: %s", (ip) =>
+    expect(isPrivateAddress(ip)).toBe(false));
+});
+
 describe("clientIp", () => {
-  it("X-Real-IP, then the first X-Forwarded-For, then the socket", () => {
-    expect(clientIp({ "x-real-ip": "1.2.3.4", "x-forwarded-for": "5.6.7.8" }, "::1")).toBe("1.2.3.4");
-    expect(clientIp({ "x-forwarded-for": "5.6.7.8, 10.0.0.1" }, "::1")).toBe("5.6.7.8");
+  it("behind the ingress: the entry it appended (rightmost), never what the client wrote", () => {
+    // the client sent X-Real-IP and its own X-Forwarded-For; the ingress appended the real address
+    expect(clientIp({ "x-real-ip": "6.6.6.6", "x-forwarded-for": "6.6.6.6, 5.6.7.8" }, "10.0.0.9")).toBe("5.6.7.8");
+    expect(clientIp({ "x-forwarded-for": "5.6.7.8" }, "10.0.0.9")).toBe("5.6.7.8");
+    // internal load-balancer hops after the ingress are skipped
+    expect(clientIp({ "x-forwarded-for": "6.6.6.6, 5.6.7.8, 10.1.1.1, 172.16.0.2" }, "10.0.0.9")).toBe("5.6.7.8");
+    expect(clientIp({ "x-forwarded-for": "10.1.1.1" }, "10.0.0.9")).toBe("10.1.1.1");
+  });
+
+  it("X-Real-IP only from the internal network without X-Forwarded-For (the web server relaying)", () => {
+    expect(clientIp({ "x-real-ip": "1.2.3.4" }, "10.0.0.5")).toBe("1.2.3.4");
+    expect(clientIp({ "x-real-ip": "1.2.3.4" }, "::ffff:172.20.0.3")).toBe("1.2.3.4");
+    expect(clientIp({ "x-real-ip": "1.2.3.4" }, "203.0.113.7")).toBe("203.0.113.7");
     expect(clientIp({}, "::1")).toBe("::1");
   });
 });

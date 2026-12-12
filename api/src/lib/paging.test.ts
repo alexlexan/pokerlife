@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { oneOf, parseCursor, parseLimit } from "./paging";
+import { afterDescNullsLast, oneOf, parseCursor, parseLimit } from "./paging";
 
 describe("parseLimit", () => {
   it("defaults, clamps and rejects junk", () => {
@@ -28,5 +28,17 @@ describe("oneOf", () => {
     expect(oneOf("finished", S)).toBeUndefined();
     expect(oneOf(["UPCOMING"], S)).toBeUndefined();
     expect(oneOf(undefined, S)).toBeUndefined();
+  });
+});
+
+describe("afterDescNullsLast", () => {
+  it("after a row with a value: smaller values, ties by id, then every NULL", () => {
+    expect(afterDescNullsLast("totalLive", 500, "p5", "asc")).toEqual({
+      OR: [{ totalLive: { lt: 500 } }, { totalLive: 500, id: { gt: "p5" } }, { totalLive: null }],
+    });
+  });
+
+  it("after a NULL row: only the NULLs further by id — never the top of the list again", () => {
+    expect(afterDescNullsLast("date", null, "r9", "desc")).toEqual({ date: null, id: { lt: "r9" } });
   });
 });

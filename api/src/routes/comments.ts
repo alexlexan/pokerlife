@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { Router, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
@@ -17,8 +18,13 @@ const DAY_MS = 24 * 60 * 60_000;
 const DAILY_LIMIT = 50;
 /** The same text (case-insensitive) one account may post in 24 hours — the third copy is spam. */
 const DUPLICATE_LIMIT = 2;
-/** Reports from this many different users hide a comment until a moderator looks at it. */
+/** Reports from this many different established users hide a comment until a moderator looks at it. */
 const AUTO_HIDE_REPORTS = 3;
+/**
+ * Only accounts at least this old count toward the auto-hide: three fresh Google/Telegram sign-ups must not be able
+ * to hide any comment. Every report is still stored (and counted in reportCount) for the moderator.
+ */
+export const REPORTER_MIN_AGE_MS = 7 * DAY_MS;
 
 const commentSelect = {
   id: true,
@@ -211,7 +217,12 @@ commentsRouter.post("/:id/report", requireAuth, asyncHandler(async (req: AuthReq
         data: { reportCount: { increment: 1 } },
         select: { reportCount: true, postId: true },
       });
-      if (updated.reportCount >= AUTO_HIDE_REPORTS) {
+      const established = updated.reportCount >= AUTO_HIDE_REPORTS
+        ? await tx.commentReport.count({
+            where: { commentId, user: { createdAt: { lte: new Date(Date.now() - REPORTER_MIN_AGE_MS) } } },
+          })
+        : 0;
+      if (established >= AUTO_HIDE_REPORTS) {
         // Conditional update: only an actual VISIBLE → HIDDEN change moves the counter
         const hid = await tx.comment.updateMany({ where: { id: commentId, status: "VISIBLE" }, data: { status: "HIDDEN" } });
         if (hid.count) await bumpCommentCount(tx, updated.postId, "VISIBLE", "HIDDEN");
@@ -230,7 +241,13 @@ moderationRouter.use(requireSyncSecret);
 
 // POST /moderation/comments/:id/hide { hidden: boolean }
 moderationRouter.post("/comments/:id/hide", asyncHandler(async (req, res) => {
-  const hidden = (req.body as { hidden?: unknown } | undefined)?.hidden !== false;
+  // a real boolean only: the string "false" must not hide a comment (no body / no field = hide, as before)
+  const parsed = z.object({ hidden: z.boolean().optional() }).safeParse(req.body ?? {});
+  if (!parsed.success) {
+    sendError(res, 400, "invalid_body", "hidden must be true or false");
+    return;
+  }
+  const hidden = parsed.data.hidden !== false;
   const id = req.params.id as string;
   const to: Status = hidden ? "HIDDEN" : "VISIBLE";
   const found = await prisma.$transaction(async (tx) => {
@@ -252,7 +269,13 @@ moderationRouter.post("/comments/:id/hide", asyncHandler(async (req, res) => {
 // POST /moderation/users/ban { email | userId | telegramUsername (with or without @), banned: boolean }
 // One identifier is enough (email, then userId, then telegramUsername); a Telegram-only user has no email.
 moderationRouter.post("/users/ban", asyncHandler(async (req, res) => {
-  const { email: rawEmail, userId: rawId, telegramUsername: rawTg, banned = true } = (req.body ?? {}) as {
+  // `banned` a real boolean only: the string "false" used to ban (any non-empty string is truthy)
+  const parsed = z.object({ banned: z.boolean().optional() }).passthrough().safeParse(req.body ?? {});
+  if (!parsed.success) {
+    sendError(res, 400, "invalid_body", "banned must be true or false");
+    return;
+  }
+  const { email: rawEmail, userId: rawId, telegramUsername: rawTg, banned = true } = parsed.data as {
     email?: unknown; userId?: unknown; telegramUsername?: unknown; banned?: boolean;
   };
   const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
