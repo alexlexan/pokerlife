@@ -35,3 +35,27 @@ export async function sendTelegram(token: string, chatId: string, m: Message): P
     return "error";
   }
 }
+
+const USERNAME_RETRY_MS = 10 * 60_000;
+let botUsername: { token: string; username: string | null; at: number } | null = null;
+
+/** The bot's @username (Bot API getMe, cached per token; a failure is retried after 10 min). Null when unknown. */
+export async function telegramBotUsername(token: string): Promise<string | null> {
+  const now = Date.now();
+  if (botUsername?.token === token && (botUsername.username || now - botUsername.at < USERNAME_RETRY_MS)) return botUsername.username;
+  let username: string | null = null;
+  try {
+    const r = await tgFetch(`https://api.telegram.org/bot${token}/getMe`, { signal: AbortSignal.timeout(3_000) });
+    const j = (await r.json()) as { ok?: boolean; result?: { username?: unknown } };
+    if (j.ok && typeof j.result?.username === "string") username = j.result.username;
+  } catch (e) {
+    console.warn("[notify] telegram getMe failed:", e instanceof Error ? e.message : e);
+  }
+  botUsername = { token, username, at: now };
+  return username;
+}
+
+/** For tests. */
+export function resetBotUsername() {
+  botUsername = null;
+}

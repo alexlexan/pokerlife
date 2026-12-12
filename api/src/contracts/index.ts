@@ -35,6 +35,10 @@ import { myCountsSchema, myMarketsSchema, myReferralsSchema, pointsHistoryEntryS
 import { followItemSchema, followKindSchema, myFollowsSchema, subscriptionNotifySchema } from "./follows";
 import { myProfileSchema } from "./profile";
 import { accountsSchema, telegramAuthSchema, telegramConfigSchema } from "./accounts";
+import {
+  channelResultSchema, myNotificationsSchema, notificationChannelsSchema, notificationLocaleSchema, notificationSettingsPatchSchema,
+  notificationSettingsSchema, notificationsConfigSchema, notificationTestSchema, pushDevicesSchema,
+} from "./notifications";
 import { feedbackCreatedSchema, feedbackScreenshotSchema, siteStatsSchema } from "./site";
 
 export const contracts: Record<string, z.ZodType> = {
@@ -119,6 +123,16 @@ export const contracts: Record<string, z.ZodType> = {
   FollowItem: followItemSchema,
   MyFollows: myFollowsSchema,
   SubscriptionNotify: subscriptionNotifySchema,
+
+  NotificationsConfig: notificationsConfigSchema,
+  NotificationLocale: notificationLocaleSchema,
+  NotificationSettings: notificationSettingsSchema,
+  NotificationChannels: notificationChannelsSchema,
+  MyNotifications: myNotificationsSchema,
+  NotificationSettingsPatch: notificationSettingsPatchSchema,
+  PushDevices: pushDevicesSchema,
+  ChannelResult: channelResultSchema,
+  NotificationTest: notificationTestSchema,
 
   QuizDeal: quizDealSchema,
   Quiz: quizSchema,

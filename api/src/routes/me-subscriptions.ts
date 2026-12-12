@@ -6,19 +6,11 @@ import { asyncHandler } from "../lib/asyncHandler";
 import type { AuthRequest } from "../middleware/auth";
 import { STALE_LIVE_MS } from "../lib/streams";
 import {
-  SUGGESTIONS_MAX, mediaTarget, pickSuggestions, playerTarget, sortFollows, streamTarget, withLastPosts,
+  MEDIA_FACE, PLAYER_FACE, STREAM_FACE, SUGGESTIONS_MAX, mediaTarget, pickSuggestions, playerTarget, sortFollows, streamTarget, withLastPosts,
   type FollowKind, type FollowTarget,
 } from "../lib/follows";
 
 const router = Router();
-
-const LIVE_COLS = { platform: true, isLive: true, lastChecked: true, viewerCount: true, lastLiveAt: true } as const;
-const PLAYER_FACE = {
-  id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true, totalLive: true,
-  streams: { where: { active: true }, select: LIVE_COLS },
-} as const;
-const STREAM_FACE = { id: true, slug: true, channelName: true, avatarUrl: true, active: true, ...LIVE_COLS } as const;
-const MEDIA_FACE = { id: true, slug: true, name: true, avatarUrl: true, tgChannel: true, xHandle: true } as const;
 
 /** Cards on the tab (filters and search run in the browser over all of them). */
 const FOLLOWS_MAX = 500;

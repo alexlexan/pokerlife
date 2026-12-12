@@ -19,6 +19,7 @@ import marketsRouter from "./routes/markets";
 import pointsRouter from "./routes/points";
 import learnRouter from "./routes/learn";
 import meRouter from "./routes/me";
+import notificationsRouter from "./routes/notifications";
 import authRouter from "./routes/auth";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
@@ -84,6 +85,7 @@ app.use("/markets", marketsRouter);
 app.use("/points", pointsRouter);
 app.use("/learn", learnRouter);
 app.use("/me", meRouter);
+app.use("/notifications", notificationsRouter);
 app.use("/auth", authRouter);
 
 app.use(notFoundHandler);

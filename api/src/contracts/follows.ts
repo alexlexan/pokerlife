@@ -18,7 +18,7 @@ export const followItemSchema = z.object({
   platform: platformSchema.nullable().describe("Streamers; players: their live channel's, else their first channel's"),
   prizeTotal: num.describe("Players: totalLive, USD"),
   lastPostAt: nullableDate.describe("Players / media: newest published post"),
-  lastLiveAt: nullableDate.describe("Streamers: when the checker last saw the channel live"),
+  lastLiveAt: nullableDate.describe("Streamers: when the checker last saw the channel live; players only in /me/notifications `streams` (their newest channel)"),
   hasStream: z.boolean().describe("Players: has an active channel («Игрок · Стример»); streamers: true"),
 });
 

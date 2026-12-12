@@ -20,13 +20,15 @@ import { AVATAR_MAX_BYTES, sniffImage } from "../lib/profile/avatar";
 import meActivityRouter from "./me-activity";
 import meSubscriptionsRouter from "./me-subscriptions";
 import meAccountsRouter from "./me-accounts";
+import meNotificationsRouter from "./me-notifications";
 
 const router = Router();
 router.use(requireAuth);
-// history, predictions, referrals, referrer, counts; the «Подписки» tab; linked accounts — behind the same requireAuth (one resolveUser per request)
+// history, predictions, referrals, referrer, counts; the «Подписки» tab; linked accounts; notifications — behind the same requireAuth (one resolveUser per request)
 router.use(meActivityRouter);
 router.use(meSubscriptionsRouter);
 router.use(meAccountsRouter);
+router.use(meNotificationsRouter);
 
 // GET /me/points — {points, inStakes, rank, checkinAvailable}; grants the signup bonus on first call
 router.get("/points", asyncHandler(async (req: AuthRequest, res) => {
