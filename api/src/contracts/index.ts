@@ -39,6 +39,7 @@ import {
   channelResultSchema, myNotificationsSchema, notificationChannelsSchema, notificationLocaleSchema, notificationSettingsPatchSchema,
   notificationSettingsSchema, notificationsConfigSchema, notificationTestSchema, pushDevicesSchema,
 } from "./notifications";
+import { buyBodySchema, buyResultSchema, equipBodySchema, myShopSchema, prizeBlockSchema, shopItemSchema, shopSchema } from "./shop";
 import { feedbackCreatedSchema, feedbackScreenshotSchema, siteStatsSchema } from "./site";
 
 export const contracts: Record<string, z.ZodType> = {
@@ -137,4 +138,12 @@ export const contracts: Record<string, z.ZodType> = {
   QuizDeal: quizDealSchema,
   Quiz: quizSchema,
   QuizResult: quizResultSchema,
+
+  ShopItem: shopItemSchema,
+  Shop: shopSchema,
+  PrizeBlock: prizeBlockSchema,
+  MyShop: myShopSchema,
+  BuyBody: buyBodySchema,
+  BuyResult: buyResultSchema,
+  EquipBody: equipBodySchema,
 };

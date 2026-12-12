@@ -1138,3 +1138,73 @@ export type QuizResult = {
   awarded: boolean;
   points: number;
 };
+
+export type ShopItem = {
+  id: string;
+  category: "TOURNEY" | "MERCH" | "PROFILE";
+  title: string;
+  titleEn: string;
+  price: number;
+  usd: number | null;
+  slot: "FRAME" | "NICK" | "BADGE" | null;
+  /** BADGE: place in the «Океан» ladder */
+  rank: number | null;
+  soon: boolean;
+  /** Prizes: monthly stock */
+  stock: number | null;
+  /** Prizes: left this month */
+  left: number | null;
+};
+
+export type Shop = {
+  /** YYYY-MM, Moscow time */
+  month: string;
+  items: ShopItem[];
+};
+
+export type PrizeBlock = "account_too_new";
+
+export type MyShop = {
+  points: number;
+  /** Catalog ids of owned cosmetics */
+  owned: string[];
+  equipped: {
+    frame: string | null;
+    nick: string | null;
+    badge: string | null;
+  };
+  /** Empty = may order a prize now */
+  prizeBlocks: PrizeBlock[];
+  /** Prize orders, newest first (20) */
+  orders: {
+    id: string;
+    itemId: string;
+    price: number;
+    status: "NEW" | "DONE" | "CANCELLED";
+    details: string | null;
+    note: string | null;
+    createdAt: string;
+  }[];
+};
+
+export type BuyBody = {
+  itemId: string;
+  requestId: string;
+  details?: string | null;
+};
+
+export type BuyResult = {
+  kind: "order";
+  orderId: string;
+  points: number;
+} | {
+  kind: "cosmetic";
+  itemId: string;
+  points: number;
+};
+
+export type EquipBody = {
+  slot: "FRAME" | "NICK" | "BADGE";
+  /** null = take off */
+  itemId: string | null;
+};

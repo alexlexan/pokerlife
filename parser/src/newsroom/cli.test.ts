@@ -604,6 +604,25 @@ describe("cli prediction markets wire", () => {
     await run(["points", "adjust", "a@b.c", "+5", "--note", "x"], { operator: true });
     expect(calls.find((x) => x.url === "http://api/agent/points/adjust")!.body).toEqual({ user: "a@b.c", delta: 5, note: "x" });
   });
+  it("shop orders passes the status filter", async () => {
+    const calls = stubFetch();
+    await run(["shop", "orders", "--status", "NEW"], { operator: true });
+    expect(calls.some((x) => x.url === "http://api/agent/shop/orders?status=NEW")).toBe(true);
+  });
+  it("shop done sends the note", async () => {
+    const calls = stubFetch();
+    await run(["shop", "done", "o1", "--note", "ticket sent"], { operator: true });
+    expect(calls.find((x) => x.url === "http://api/agent/shop/orders/o1/done")!.body).toEqual({ note: "ticket sent" });
+  });
+  it("shop cancel sends the note", async () => {
+    const calls = stubFetch();
+    await run(["shop", "cancel", "o1", "--note", "no tournament"], { operator: true });
+    expect(calls.find((x) => x.url === "http://api/agent/shop/orders/o1/cancel")!.body).toEqual({ note: "no tournament" });
+  });
+  it("shop commands are operator-only", async () => {
+    stubFetch();
+    await expect(run(["shop", "done", "o1", "--note", "x"], { operator: false })).rejects.toThrow(/operator command/);
+  });
   it("markets create adds createdBy from --agent", async () => {
     const calls = stubFetch();
     await run(["markets", "create", "--json", '{"kind":"WINNER","question":"Q","closesAt":"2027-01-01T00:00:00Z","outcomes":[{"label":"A"},{"label":"B"}]}', "--agent", "dev"], { operator: false });

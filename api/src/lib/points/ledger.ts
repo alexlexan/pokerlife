@@ -4,7 +4,7 @@ import type { Prisma, PointsReason } from "../../generated/prisma/client";
 // Ids here are UUIDs (raw insert) while other rows use cuid: nothing relies on the id format.
 import { HttpError } from "../httpError";
 
-export const SIGNUP_BONUS = 100;
+export const SIGNUP_BONUS = 15;
 export const CHECKIN_POINTS = 10;
 
 export type Tx = Prisma.TransactionClient;
@@ -43,7 +43,7 @@ export async function applyPoints(tx: Tx, c: PointsChange): Promise<boolean> {
   return true;
 }
 
-/** +100 once per user (lazy: called by every /me/* route and before a stake). */
+/** +15 once per user (lazy: called by every /me/* route and before a stake). */
 export function grantSignupBonus(tx: Tx, userId: string): Promise<boolean> {
   return applyPoints(tx, { userId, delta: SIGNUP_BONUS, reason: "SIGNUP", key: `signup:${userId}` });
 }

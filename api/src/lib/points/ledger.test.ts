@@ -63,3 +63,9 @@ describe("grantSignupBonus", () => {
     expect(calls[0].values).toEqual(expect.arrayContaining(["u7", SIGNUP_BONUS, "signup:u7"]));
   });
 });
+
+describe("SIGNUP_BONUS", () => {
+  it("is 15 (owner, 2026-12-12: small, so fresh accounts can't farm prizes)", () => {
+    expect(SIGNUP_BONUS).toBe(15);
+  });
+});

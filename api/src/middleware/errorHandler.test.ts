@@ -48,6 +48,16 @@ describe("errorHandler: body parser errors", () => {
 });
 
 describe("errorHandler: thrown errors", () => {
+  it("HttpError details go into the body when given", async () => {
+    const r = await call(throwing(new HttpError(403, "not_eligible", "No", { blocks: ["account_too_new"] })), { method: "GET" });
+    expect(r.body).toEqual({ error: "not_eligible", message: "No", details: { blocks: ["account_too_new"] } });
+  });
+
+  it("HttpError without details has no details key", async () => {
+    const r = await call(throwing(new HttpError(403, "not_eligible", "No")), { method: "GET" });
+    expect(r.body).toEqual({ error: "not_eligible", message: "No" });
+  });
+
   it("HttpError passes through with its status, code and message", async () => {
     const r = await call(throwing(new HttpError(422, "nope", "Nope, not that")), { method: "GET" });
     expect(r).toEqual({ status: 422, body: { error: "nope", message: "Nope, not that" } });

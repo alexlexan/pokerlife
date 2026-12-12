@@ -22,6 +22,7 @@ import meActivityRouter from "./me-activity";
 import meSubscriptionsRouter from "./me-subscriptions";
 import meAccountsRouter from "./me-accounts";
 import meNotificationsRouter from "./me-notifications";
+import meShopRouter from "./me-shop";
 
 const router = Router();
 router.use(requireAuth);
@@ -30,6 +31,7 @@ router.use(meActivityRouter);
 router.use(meSubscriptionsRouter);
 router.use(meAccountsRouter);
 router.use(meNotificationsRouter);
+router.use(meShopRouter);
 
 // GET /me/points — {points, inStakes, rank, checkinAvailable}; grants the signup bonus on first call
 router.get("/points", asyncHandler(async (req: AuthRequest, res) => {
