@@ -253,6 +253,19 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
   UnknownPlayers это свойство обязательное: без него запись решения падает, а не теряется молча — добавь его
   `nr-admin notion setup`. На сайт уходит как Post.title/titleEn или Post.untitled. Правила — `newsroom/guides/tg-titles.md`.
 
+## Токен оператора (`AGENT_ADMIN_SECRET`)
+
+Операторские команды (`OPERATOR_COMMANDS` в `parser/src/newsroom/guard.ts`) запрещает не только CLI агентов, но и API:
+с `AGENT_SECRET` маршруты из `adminOnly` (`api/src/middleware/agentSecret.ts`) отвечают 403 — слияние игроков, удаление
+результатов, каналы, медиаисточники, стримы, удаление фестивалей, `posts update/hide`, `markets resolve/void`,
+`points adjust/check`, запись `tg:*` в `/agent/state`. Их делает только `parser/bin/nr-admin`, который шлёт `AGENT_ADMIN_SECRET`;
+`parser/bin/nr` убирает эту переменную из своего окружения до запуска команды.
+
+- Значение — `openssl rand -hex 32`, в Environment api на granite **и** в env-файл цели на Mac (прод — `parser/.env.prod.local`).
+  Порядок: сначала granite (после перезапуска api понимает новый токен), потом Mac — иначе nr-admin получит 401.
+- Пока переменной нет на api, `AGENT_SECRET` по-прежнему может всё (в логе api при старте — предупреждение).
+- Не защищает от агента, прочитавшего env-файл: это держат запреты чтения `.env*` в настройках запусков.
+
 ## Узкий токен корректора (необязательно)
 
 `AGENT_SECRET` даёт CLI полный доступ к `/agent/*`. Для корректора есть узкий токен `AGENT_EDIT_SECRET`

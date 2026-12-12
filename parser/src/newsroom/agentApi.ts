@@ -69,10 +69,13 @@ export function createAgentApi(opts: { baseUrl: string; secret: string; fetchImp
 }
 
 /**
- * Which agent secret the CLI sends. `NEWSROOM_ROLE=editor` (the orchestrator sets it for the proofreader run)
- * picks the narrow AGENT_EDIT_SECRET when it is configured; otherwise the full AGENT_SECRET. Never printed.
+ * Which agent secret the CLI sends. nr-admin (`NEWSROOM_OPERATOR=1`, set by runCli(true)) sends AGENT_ADMIN_SECRET
+ * when it is configured — the API's operator-only routes need it. `NEWSROOM_ROLE=editor` (the orchestrator sets it
+ * for the proofreader run) picks the narrow AGENT_EDIT_SECRET when it is configured; otherwise the full AGENT_SECRET.
+ * Never printed.
  */
 export function agentSecretFromEnv(env: Record<string, string | undefined> = process.env): string {
+  if (env.NEWSROOM_OPERATOR === "1" && env.AGENT_ADMIN_SECRET) return env.AGENT_ADMIN_SECRET;
   if (env.NEWSROOM_ROLE === "editor" && env.AGENT_EDIT_SECRET) return env.AGENT_EDIT_SECRET;
   return env.AGENT_SECRET ?? "";
 }

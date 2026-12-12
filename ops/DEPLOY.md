@@ -49,7 +49,7 @@ belong here, once.
 
 **api:** `PORT=4000`, `STREAMS_CRON=on`, `FRONTEND_URL` (web public URL), `WEB_INTERNAL_URL=http://<web-private>:3000`,
 `DATABASE_URL=postgresql://admin:<password>@ultimate-twila.azoqwk.svc.novps.internal:16050/novpsdb`,
-`AGENT_SECRET`, optional `AGENT_EDIT_SECRET`, `MEDIA_HOSTS`, `NOTION_FEEDBACK_DB_ID`, `TWITCH_CLIENT_ID`,
+`AGENT_SECRET`, `AGENT_ADMIN_SECRET` (operator routes, ops/README.md), optional `AGENT_EDIT_SECRET`, `MEDIA_HOSTS`, `NOTION_FEEDBACK_DB_ID`, `TWITCH_CLIENT_ID`,
 `TWITCH_CLIENT_SECRET`, `YOUTUBE_API_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (notifications, below).
 
 **web:** `PORT=3000`, `AUTH_TRUST_HOST=true`, `NEXTAUTH_URL` (web public URL), `NEXT_PUBLIC_API_URL` (api public URL),
