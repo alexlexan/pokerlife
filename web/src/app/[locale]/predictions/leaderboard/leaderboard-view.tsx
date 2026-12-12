@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { LeaderRow } from "@/components/predictions/leader-row";
 import { Avatar } from "@/components/ui/avatar";
 import { Tile } from "@/components/ui/tile";
-import { useMyPoints } from "@/hooks/use-points";
+import { useMyPoints } from "@/entities/points";
 import { formatNumber } from "@/lib/format";
 import { leaderboardQuery } from "@/lib/queries";
 import { PAGE } from "@/lib/ui";

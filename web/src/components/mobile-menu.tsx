@@ -13,7 +13,7 @@ import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
 import { PointsChip } from "@/components/predictions/points-chip";
 import { ViewerAvatar, useMyProfile } from "@/entities/viewer";
 import { pill } from "@/components/ui/pill";
-import { useMyPoints } from "@/hooks/use-points";
+import { useMyPoints } from "@/entities/points";
 import { useIsDesktop } from "@/shared/lib";
 import { isNavActive } from "@/lib/derive";
 import { formatNumber } from "@/lib/format";
