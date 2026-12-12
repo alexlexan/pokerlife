@@ -3,7 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import type { Comment } from "@/types/api";
-import { Avatar } from "@/components/ui/avatar";
+import { UserAvatar, UserName, lookOf } from "@/entities/user";
 import { formatRelative } from "@/lib/format";
 import { useNow } from "@/shared/lib";
 import { DeleteCommentButton } from "./delete-comment-button";
@@ -26,10 +26,10 @@ export const CommentRow = ({ postId, comment, onReply }: CommentRowProps) => {
 
   return (
     <li className="flex gap-3">
-      <Avatar src={comment.user.image} name={name} className="size-8" />
+      <UserAvatar src={comment.user.image} name={name} look={lookOf(comment.user)} size={32} />
       <div className="min-w-0 flex-1">
         <p className="text-[13.5px] leading-snug break-words">
-          <b className="mr-1.5 font-semibold">{name}</b>
+          <UserName name={name} look={lookOf(comment.user)} className="mr-1.5 font-semibold" />
           {comment.isAuthor && (
             <span className="mr-1.5 inline-block rounded-full bg-brand/18 px-1.5 py-px align-[1px] text-2xs font-semibold tracking-wide text-brand uppercase">
               {t("author")}

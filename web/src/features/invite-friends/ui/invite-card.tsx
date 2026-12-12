@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { Coins } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { Avatar } from "@/components/ui/avatar";
+import { UserAvatar } from "@/entities/user";
 import { pill } from "@/components/ui/pill";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -65,7 +65,7 @@ export const InviteCard = ({ className }: InviteCardProps) => {
         <div className="mt-5 flex items-center gap-3 border-t border-line pt-5">
           <div className="flex -space-x-2.5">
             {data.friends.slice(0, 3).map((f, i) => (
-              <Avatar key={i} src={f.image} name={f.name ?? ""} className="size-8 ring-2 ring-surface" />
+              <UserAvatar key={i} src={f.image} name={f.name ?? ""} look={f.look} size={32} className="ring-2 ring-surface" />
             ))}
           </div>
           <span className="text-sm">{t("friends", { count: data.count })}</span>

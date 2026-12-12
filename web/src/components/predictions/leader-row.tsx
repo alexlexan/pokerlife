@@ -2,7 +2,7 @@
 
 import { Coins } from "lucide-react";
 import { useFormatter } from "next-intl";
-import { Avatar } from "@/components/ui/avatar";
+import { UserAvatar, UserName } from "@/entities/user";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Leader } from "@/types/api";
@@ -16,8 +16,8 @@ export function LeaderRow({ leader, me = false }: { leader: Leader; me?: boolean
       <span className={cn("num w-9 shrink-0 text-center text-base text-muted-foreground", leader.rank <= 3 && "text-live", me && "text-brand")}>
         {leader.rank}
       </span>
-      <Avatar src={leader.image} name={name} />
-      <span className="min-w-0 flex-1 truncate text-sm font-semibold">{name}</span>
+      <UserAvatar src={leader.image} name={name} look={leader.look} size={36} />
+      <UserName name={name} look={leader.look} className="flex-1 text-sm font-semibold" />
       <span className="flex shrink-0 items-center gap-1.5">
         <Coins className="size-4 text-live" />
         <span className="num text-base">{formatNumber(format, leader.points)}</span>

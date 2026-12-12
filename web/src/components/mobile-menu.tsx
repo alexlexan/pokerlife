@@ -11,7 +11,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
 import { PointsChip } from "@/widgets/points-chip";
-import { ViewerAvatar, useMyProfile } from "@/entities/user";
+import { UserName, ViewerAvatar, useMyProfile } from "@/entities/user";
 import { pill } from "@/components/ui/pill";
 import { useMyPoints } from "@/entities/points";
 import { useIsDesktop } from "@/shared/lib";
@@ -302,7 +302,7 @@ function Account({ onNavigate }: { onNavigate: () => void }) {
         <Link href="/me" onClick={onNavigate} aria-label={auth("profile")} className="flex shrink-0 items-center rounded-full">
           <ViewerAvatar size={40} />
         </Link>
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold">{profile?.name ?? user.name}</span>
+        <UserName name={profile?.name ?? user.name ?? ""} look={profile?.look} className="flex-1 text-sm font-semibold" />
         <button
           type="button"
           onClick={async () => {

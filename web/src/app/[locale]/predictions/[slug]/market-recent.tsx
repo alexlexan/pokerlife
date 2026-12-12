@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { Avatar } from "@/components/ui/avatar";
+import { UserAvatar, UserName, lookOf } from "@/entities/user";
 import { Tile } from "@/components/ui/tile";
 import { useNow } from "@/shared/lib";
 import { formatNumber, formatRelative } from "@/lib/format";
@@ -29,9 +29,9 @@ export function MarketRecent({ market }: { market: MarketDetail }) {
           const name = r.user?.name ?? "—";
           return (
             <li key={i} className="flex items-center gap-3 border-t border-ink/8 py-2.5 text-13 first:border-t-0">
-              <Avatar src={r.user?.image} name={name} className="size-7" />
+              <UserAvatar src={r.user?.image} name={name} look={lookOf(r.user)} size={28} />
               <span className="min-w-0 flex-1 truncate">
-                <b className="font-semibold">{name}</b>
+                <UserName name={name} look={lookOf(r.user)} className="max-w-full font-semibold" />
                 <span className="text-muted-foreground"> · {label(r.outcomeId)}</span>
               </span>
               <span className="num shrink-0 text-sm text-live">{formatNumber(format, r.amount)}</span>
