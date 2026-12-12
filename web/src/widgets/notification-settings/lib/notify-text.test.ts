@@ -77,5 +77,8 @@ describe("testResultLine", () => {
   it("joins both channels", () => {
     expect(testResultLine({ telegram: "ok", push: "off" }, t)).toBe("Telegram: отправлено · Браузер: выключено");
     expect(testResultLine({ telegram: "blocked", push: "error" }, t)).toBe("Telegram: заблокировано · Браузер: ошибка");
+    expect(testResultLine({ telegram: "ok", push: "error", pushError: "403: invalid JWT" }, t)).toBe(
+      "Telegram: отправлено · Браузер: ошибка (403: invalid JWT)",
+    );
   });
 });

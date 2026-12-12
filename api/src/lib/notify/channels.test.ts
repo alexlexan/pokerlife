@@ -46,7 +46,7 @@ describe("push", () => {
   const vapid = { publicKey: "pub", privateKey: "priv", subject: "mailto:a@b.c" };
   const sub = (id: string) => ({ id, endpoint: `https://push/${id}`, p256dh: "k", auth: "a" });
 
-  it("sends the JSON payload to every device with the VAPID details; 404/410/400/403/413 devices are reported gone, others failed", async () => {
+  it("sends the JSON payload to every device with the VAPID details; only 404/410 devices are gone, other errors fail with the push service's answer", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const calls: unknown[][] = [];
     const sender: PushSender = {
@@ -56,7 +56,7 @@ describe("push", () => {
         if (id === "gone") throw Object.assign(new Error("Gone"), { statusCode: 410 });
         if (id === "missing") throw Object.assign(new Error("Not found"), { statusCode: 404 });
         if (id === "bad") throw Object.assign(new Error("Bad"), { statusCode: 400 });
-        if (id === "denied") throw Object.assign(new Error("Forbidden"), { statusCode: 403 });
+        if (id === "denied") throw Object.assign(new Error("Received unexpected response code"), { statusCode: 403, body: "the key in the authorization header does not correspond to the sender ID" });
         if (id === "big") throw Object.assign(new Error("Too large"), { statusCode: 413 });
         if (id === "flaky") throw Object.assign(new Error("Server"), { statusCode: 500 });
         return { statusCode: 201 };
@@ -64,9 +64,21 @@ describe("push", () => {
     };
     setPushSender(sender);
     const r = await sendPush([sub("ok"), sub("gone"), sub("missing"), sub("bad"), sub("denied"), sub("big"), sub("flaky")], n, vapid);
-    expect(r).toEqual({ sent: 1, gone: ["gone", "missing", "bad", "denied", "big"], failed: 1 });
+    expect(r).toEqual({ sent: 1, gone: ["gone", "missing"], failed: 4, error: "400: Bad" });
     expect(calls[0][0]).toEqual({ endpoint: "https://push/ok", keys: { p256dh: "k", auth: "a" } });
     expect(JSON.parse(calls[0][1] as string)).toEqual({ title: n.title, body: n.body, url: n.url });
     expect(calls[0][2]).toMatchObject({ vapidDetails: vapid, timeout: 10_000 });
+  });
+
+  it("keeps the first failure's status and the push service's body (not the generic message) for the test send", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    setPushSender({
+      sendNotification: async () => {
+        throw Object.assign(new Error("Received unexpected response code"), { statusCode: 403, body: "  invalid JWT\n provided " });
+      },
+    });
+    expect(await sendPush([sub("a")], n, vapid)).toEqual({ sent: 0, gone: [], failed: 1, error: "403: invalid JWT provided" });
+    setPushSender({ sendNotification: async () => { throw new Error("socket hang up"); } });
+    expect(await sendPush([sub("a")], n, vapid)).toEqual({ sent: 0, gone: [], failed: 1, error: "error: socket hang up" });
   });
 });
