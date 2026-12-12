@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Coins } from "lucide-react";
+import { ChevronRight, Coins, ShoppingBag } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { goToSignIn } from "@/shared/api";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
@@ -15,7 +15,28 @@ import { useMyStakes } from "@/hooks/use-points";
 import { formatNumber } from "@/lib/format";
 import { marketQuestion, outcomeLabel } from "@/lib/markets";
 import { leaderboardQuery } from "@/lib/queries";
+import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
+
+type SpendOnLinkProps = { className?: string };
+
+/** «На что потратить» → /shop: the row under the balance (and under «Войти» for guests). */
+const SpendOnLink = ({ className }: SpendOnLinkProps) => {
+  const t = useTranslations("predictions");
+  return (
+    <Link
+      href="/shop"
+      className={cn("flex items-center gap-3 rounded-xl bg-surface-2 px-3.5 py-3 transition-colors hover:bg-surface-2/70", FOCUS_RING, className)}
+    >
+      <ShoppingBag aria-hidden className="size-5 shrink-0 text-brand-text" />
+      <span className="min-w-0 flex-1">
+        <b className="block text-13 font-semibold">{t("spendOn")}</b>
+        <span className="block text-xs text-muted-foreground">{t("spendOnSub")}</span>
+      </span>
+      <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+    </Link>
+  );
+};
 
 /** /predictions sidebar: balance + check-in, my last predictions, top 5 leaders. Guests see a sign-in button instead. */
 export function PredictionsAside() {
@@ -39,6 +60,7 @@ export function PredictionsAside() {
           <button type="button" className={cn(pill({ tone: "solid", size: "md" }), "w-full")} onClick={goToSignIn}>
             {t("signIn")}
           </button>
+          <SpendOnLink />
         </Tile>
       ) : (
         me && (
@@ -60,6 +82,7 @@ export function PredictionsAside() {
             >
               {me.checkinAvailable ? t("checkin") : t("checkinDone")}
             </button>
+            <SpendOnLink className="mt-3" />
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{t("pointsNote")}</p>
           </Tile>
         )
