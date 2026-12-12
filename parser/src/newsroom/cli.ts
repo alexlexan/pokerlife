@@ -86,7 +86,7 @@ markets resolve <slug> --winner <outcome id or label>   (operator: parser/bin/nr
 markets void <slug>   (operator: parser/bin/nr-admin; refunds every stake)
 points adjust <user id or email> <delta> --note '<why>'   (operator: parser/bin/nr-admin)
 points check   (operator: parser/bin/nr-admin; users whose balance differs from the ledger)
-shop orders [--status NEW|DONE|CANCELLED]   (operator: parser/bin/nr-admin; prize orders, oldest first)
+shop orders [--status NEW|DONE|CANCELLED]   (operator: parser/bin/nr-admin; prize orders, oldest first; default NEW)
 shop done <orderId> --note '<what was issued>'   (operator: parser/bin/nr-admin)
 shop cancel <orderId> --note '<why>'   (operator: parser/bin/nr-admin; refunds the points)
 media find [--player SLUG] [--festival SLUG] [--tag T] [--kind photo|generated] [--min-width PX] [--unused] [--since YYYY-MM-DD] [--url URL] [--limit N]   (ranked: unused first, then larger width, then newer; each item has usedCount, width, height)

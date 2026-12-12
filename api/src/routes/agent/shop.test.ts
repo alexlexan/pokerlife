@@ -38,7 +38,7 @@ describe("agent shop orders", () => {
     let data: unknown;
     h.db = fakePrisma({
       "shopOrder.findUnique": { id: "o1", status: "NEW", userId: "u1", price: 1500 },
-      "shopOrder.update": (a: { data: unknown }) => { data = a.data; return { id: "o1" }; },
+      "shopOrder.updateMany": (a: { data: unknown }) => { data = a.data; return { count: 1 }; },
     });
     const res = await fetch(`${base}/agent/shop/orders/o1/done`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ note: "GG ticket sent" }) });
     expect(res.status).toBe(200);
@@ -49,12 +49,40 @@ describe("agent shop orders", () => {
     const exec: { sql: string; values: unknown[] }[] = [];
     h.db = fakePrisma({
       "shopOrder.findUnique": { id: "o1", status: "NEW", userId: "u1", price: 1500 },
-      "shopOrder.update": { id: "o1" },
+      "shopOrder.updateMany": { count: 1 },
       "$executeRaw": (q: { sql: string; values: unknown[] }) => { exec.push(q); return 1; },
     });
     const res = await fetch(`${base}/agent/shop/orders/o1/cancel`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ note: "tournament cancelled" }) });
     expect(res.status).toBe(200);
     expect(exec.find((q) => q.sql.includes("INSERT INTO \"PointsEntry\""))!.values).toEqual(expect.arrayContaining([1500, "REFUND", "shop-refund:o1"]));
+  });
+
+  it("done loses a race: updateMany count 0 gives 409", async () => {
+    h.db = fakePrisma({
+      "shopOrder.findUnique": { id: "o1", status: "NEW", userId: "u1", price: 1500 },
+      "shopOrder.updateMany": { count: 0 },
+    });
+    const res = await fetch(`${base}/agent/shop/orders/o1/done`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ note: "x" }) });
+    expect(res.status).toBe(409);
+  });
+
+  it("cancel loses a race: 409 and no refund", async () => {
+    const exec: { sql: string }[] = [];
+    h.db = fakePrisma({
+      "shopOrder.findUnique": { id: "o1", status: "NEW", userId: "u1", price: 1500 },
+      "shopOrder.updateMany": { count: 0 },
+      "$executeRaw": (q: { sql: string }) => { exec.push(q); return 1; },
+    });
+    const res = await fetch(`${base}/agent/shop/orders/o1/cancel`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ note: "x" }) });
+    expect(res.status).toBe(409);
+    expect(exec.some((q) => q.sql.includes("INSERT INTO \"PointsEntry\""))).toBe(false);
+  });
+
+  it("defaults the list to NEW", async () => {
+    let where: unknown;
+    h.db = fakePrisma({ "shopOrder.findMany": (a: { where: unknown }) => { where = a.where; return []; } });
+    await fetch(`${base}/agent/shop/orders`);
+    expect(where).toEqual({ status: "NEW" });
   });
 
   it("refuses to touch a finished order", async () => {

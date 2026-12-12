@@ -737,6 +737,7 @@ model ShopOrder {
   /// Client UUID; the SPEND entry key is shop:<requestId>
   requestId String          @unique
   createdAt DateTime        @default(now())
+  /// When DONE or CANCELLED
   doneAt    DateTime?
 
   @@index([itemId, month])
