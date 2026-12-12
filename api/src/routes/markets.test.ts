@@ -64,7 +64,7 @@ describe("GET /markets", () => {
 
 describe("GET /markets/:slug", () => {
   it("detail with recent stakes", async () => {
-    const row = { ...marketRow, stakes: [{ outcomeId: "o1", amount: 5, createdAt: new Date(), user: { name: "Ann", image: null } }] };
+    const row = { ...marketRow, stakes: [{ outcomeId: "o1", amount: 5, createdAt: new Date(), user: { nickname: null, name: "Ann", avatarUrl: null, image: null } }] };
     const r = await call({ "market.findFirst": row }, "/markets/kto-vyigraet-main-event");
     expect(r.status).toBe(200);
     expect(marketDetailSchema.parse(r.body)).toEqual(r.body);
@@ -181,7 +181,7 @@ describe("GET /points/leaderboard", () => {
     expect(where).toMatchObject({ points: { gt: 0 }, bannedAt: null, stakes: { some: {} } });
   });
   it("ranks by balance", async () => {
-    const r = await call({ "user.findMany": [{ name: "A", image: null, points: 300 }, { name: "B", image: "https://i", points: 120 }] }, "/points/leaderboard");
+    const r = await call({ "user.findMany": [{ nickname: null, name: "A", avatarUrl: null, image: null, points: 300 }, { nickname: null, name: "B", avatarUrl: null, image: "https://i", points: 120 }] }, "/points/leaderboard");
     expect(leaderboardSchema.parse(r.body)).toEqual(r.body);
     expect(r.body.leaders.map((l: { rank: number }) => l.rank)).toEqual([1, 2]);
   });

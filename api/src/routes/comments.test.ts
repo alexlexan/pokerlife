@@ -47,7 +47,7 @@ function spec(counts: [number, number, number], extra: FakeSpec = {}): { spec: F
       "player.findMany": [],
       "comment.create": (args: { data: { text: string } }) => {
         created = args.data;
-        return { id: "c1", text: args.data.text, createdAt: new Date(), userId: "u1", user: { id: "u1", name: "Ann", image: null, playerId: null } };
+        return { id: "c1", text: args.data.text, createdAt: new Date(), userId: "u1", user: { id: "u1", nickname: null, name: "Ann", avatarUrl: null, image: null, playerId: null } };
       },
       "post.update": {},
       ...extra,
@@ -99,10 +99,17 @@ describe("POST /posts/:id/comments", () => {
   });
   it("a spam display name is not shown", async () => {
     const s = spec([0, 0, 0], {
-      "comment.create": { id: "c1", text: "ok", createdAt: new Date(), userId: "u1", user: { id: "u1", name: "Промокод t.me/x", image: null, playerId: null } },
+      "comment.create": { id: "c1", text: "ok", createdAt: new Date(), userId: "u1", user: { id: "u1", nickname: null, name: "Промокод t.me/x", avatarUrl: null, image: null, playerId: null } },
     });
     const r = await post(s.spec, "ok");
     expect(r.status).toBe(201);
     expect(r.body.user.name).toBe(null);
+  });
+  it("a nickname replaces the Google name", async () => {
+    const s = spec([0, 0, 0], {
+      "comment.create": { id: "c1", text: "ok", createdAt: new Date(), userId: "u1", user: { id: "u1", nickname: "pokerfox", name: "Иван", avatarUrl: "https://cdn/a.webp", image: null, playerId: null } },
+    });
+    const r = await post(s.spec, "ok");
+    expect(r.body.user).toEqual({ id: "u1", name: "pokerfox", image: "https://cdn/a.webp" });
   });
 });

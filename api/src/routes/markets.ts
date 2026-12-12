@@ -6,6 +6,7 @@ import { requireAuth, type AuthRequest } from "../middleware/auth";
 import { sendError } from "../lib/httpError";
 import { MARKET_SELECT, marketDto, statusWhere } from "../lib/points/market";
 import { MAX_STAKE, placeStake } from "../lib/points/stake";
+import { USER_FACE, publicUser } from "../lib/profile/public-user";
 
 const router = Router();
 
@@ -34,7 +35,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
     where: { slug: req.params.slug as string, status: { not: "DRAFT" } },
     select: {
       ...MARKET_SELECT,
-      stakes: { where: { user: { bannedAt: null } }, orderBy: { createdAt: "desc" }, take: 20, select: { outcomeId: true, amount: true, createdAt: true, user: { select: { name: true, image: true } } } },
+      stakes: { where: { user: { bannedAt: null } }, orderBy: { createdAt: "desc" }, take: 20, select: { outcomeId: true, amount: true, createdAt: true, user: { select: USER_FACE } } },
     },
   });
   if (!row) {
@@ -44,7 +45,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
   const { stakes, ...market } = row;
   res.json({
     ...marketDto(market, new Date()),
-    recent: stakes.map((s) => ({ outcomeId: s.outcomeId, amount: s.amount, createdAt: s.createdAt.toISOString(), user: s.user })),
+    recent: stakes.map((s) => ({ outcomeId: s.outcomeId, amount: s.amount, createdAt: s.createdAt.toISOString(), user: s.user ? publicUser(s.user) : null })),
   });
 }));
 

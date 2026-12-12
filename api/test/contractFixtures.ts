@@ -238,7 +238,7 @@ export function commentRow(over: Record<string, unknown> = {}) {
     status: "VISIBLE",
     reportCount: 0,
     createdAt: d("2026-11-30T11:00:00.000Z"),
-    user: { id: "u1", googleId: "g1", email: "a@b.c", name: "Ann", image: null, playerId: "pl1" },
+    user: { id: "u1", googleId: "g1", email: "a@b.c", nickname: null, name: "Ann", avatarUrl: null, image: null, playerId: "pl1" },
     ...over,
   };
 }
