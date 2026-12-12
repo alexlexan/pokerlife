@@ -176,7 +176,8 @@ const TRANSITIONS: Record<Status, Status[]> = {
   translated: ["published", "ready", "review", "rejected", "assigned", "written", "illustrated", "approved"],
   ready: ["published", "review", "rejected", "assigned", "written", "illustrated", "approved"],
   published: ["ready", "rejected"],
-  review: ["ready", "rejected", "approved", "found"],
+  // → draft: the owner approved a TG/X post the moderator (or the parser) escalated; /review, escalation.md
+  review: ["ready", "rejected", "approved", "found", "draft"],
   rejected: ["ready"],
 };
 const RETURN_FROM: Status[] = ["illustrated", "translated", "ready"];

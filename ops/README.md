@@ -63,7 +63,8 @@ By hand: `./ops/run-release.sh --force [--target local]`.
    The orchestrator's own `heartbeat --status start` (stage 0 of `/newsroom`) is then a no-op within this run.
    Then starts Chrome in the background (`open -ga "Google Chrome"`, 5 s for the extension to connect):
    the agents read sites through Claude in Chrome (`--chrome`).
-4. Runs `claude` under `caffeinate -i` (the Mac does not idle-sleep during a run) with a 2 h limit (see «Time limit»),
+4. Runs `claude` under `caffeinate -ims` (no idle sleep; on AC power no system sleep either, lid closed included) with a
+   2 h wall-clock limit (see «Time limit»),
    with `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` and `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` (see «Foreground subagents»).
 5. **`claude` exited 0** — that alone proves nothing (a run where every agent failed also exits 0). The script calls
    `parser/bin/nr heartbeat --from-run --since $RUN_START` with `NEWSROOM_ORCHESTRATOR=1` set only for that command
@@ -75,7 +76,10 @@ By hand: `./ops/run-release.sh --force [--target local]`.
      the editor) is red however much it wrote;
    - marker present: at least one successful content write (cards create/update/publish, posts edit,
      players/festivals/media writes) → `ok`; no writes → `ok` only if no write failed, otherwise `fail:nowork`.
-6. **`claude` exited non-zero** (124 = time limit, 143 = stopped) — `parser/bin/nr heartbeat --status fail:<code>`.
+6. **`claude` exited 124 (time limit) or 143 (stopped)** — `parser/bin/nr heartbeat --status fail:<code>`.
+   Any other non-zero exit is judged like step 5 (logged as `claude exited N`): `claude -p` sometimes exits 1 after a
+   finished run (`auto_mode_unchecked` for a refused Chrome `javascript_tool` call — 10 of 26 runs 5.12–12.12 were
+   marked `fail:1` after «Итоги»); a run that really died has no `done` marker and still ends `fail:incomplete`.
 
 ### Foreground subagents
 
@@ -135,19 +139,20 @@ not in the allow-list — the owner confirms each call in the chat).
 
 ## Time limit
 
-macOS has no `timeout`. With `gtimeout` (optional: `brew install coreutils`) the script runs
-`gtimeout -k 30 7200 caffeinate -i claude …` in the background and `wait`s for it: GNU timeout moves itself into a
-new process group (pgid = its pid) and signals that whole group (TERM after 2 h, KILL 30 s later; exit code 124).
-Without `gtimeout` a built-in watchdog does the same: `claude` runs in its own process group, after 2 h the group gets
-TERM, 30 s later KILL; the exit code is then 124.
+A built-in watchdog on the **wall clock**: `claude` runs in its own process group; every 30 s the watchdog compares
+`date +%s` with the deadline (start + 2 h; the hourly release: 45 min) and, once past it, sends the group TERM and
+KILL 30 s later; the exit code is then 124. A plain `sleep 7200` (and GNU `timeout`) counts only time the Mac is awake:
+night runs that the Mac slept through hung for 8–15 h (5.12–10.12) and the lock blocked the next slots. Now a run the Mac
+slept through is stopped within 30 s of waking past its deadline.
 
 Stopping a run (`launchctl stop ru.pokerlife.newsroom`, logout, Ctrl-C by hand): the script's TERM/INT/HUP trap sends
-TERM to the claude process group in both modes, waits up to 10 s, then KILLs it, and only then exits (143) and removes
+TERM to the claude process group, waits up to 10 s, then KILLs it, and only then exits (143) and removes
 the lock — so the next run never starts beside a claude that is still working.
 
 ## Sleep
 
-launchd does not wake the Mac. Slots missed while it sleeps are merged into **one** catch-up run on wake;
+During a run `caffeinate -ims` keeps the Mac awake on AC power (lid closed too); on battery macOS may still sleep, and
+the wall-clock limit then stops the run after wake. launchd does not wake the Mac. Slots missed while it sleeps are merged into **one** catch-up run on wake;
 the script skips that run if it is more than 75 min late. To get every slot, make the Mac wake itself
 shortly before the first one (the others happen while it is awake, or are skipped):
 

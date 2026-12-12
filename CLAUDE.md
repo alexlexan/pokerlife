@@ -12,7 +12,7 @@
   `parser/src/newsroom/preamble.test.ts`) — edit the source, never the copies.
 - `.claude/agents/*.md` — **steps**: which guides to read, which CLI commands to run, the report format.
 - `.claude/commands/*.md` — operator commands (`/newsroom` orchestrator, `/post`, `/player`, `/series`, `/channel`,
-  `/source`, `/media`, `/stream`); their shared rules — `newsroom/guides/operator.md`.
+  `/source`, `/media`, `/stream`, `/review` — the owner decides cards in review); their shared rules — `newsroom/guides/operator.md`.
 - `newsroom/sources/*.md` — one file per news site (header: kind/status/url); `newsroom/config.json` — run settings.
 - `ops/README.md` — the scheduled headless run (launchd → `ops/run-newsroom.sh`), permissions, heartbeat.
 - CLI: `parser/bin/nr <command>` — agents' only access to Notion and the API (help: run it without arguments);

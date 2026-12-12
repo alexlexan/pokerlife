@@ -129,35 +129,37 @@ export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 CMD=(claude -p "/newsroom" --chrome --setting-sources project --settings "$PWD/ops/newsroom-settings.json"
      --permission-mode dontAsk --output-format text)
 
-if command -v gtimeout >/dev/null 2>&1; then
-  # GNU timeout puts itself into a NEW process group (pgid = its pid) and signals that whole group on timeout
-  # (-k: KILL 30 s after TERM). That group is outside this script's, so a TERM sent to us would miss it: run it in the
-  # background, remember the group and `wait` (interruptible, so on_signal runs at once and stops the group).
-  gtimeout -k 30 $LIMIT_SEC /usr/bin/caffeinate -i "${CMD[@]}" >>"$LOG" 2>&1 &
-  PGID=$!
-  wait $PGID
-  code=$?
-  PGID=""
-else
-  # built-in watchdog: claude in its own process group (pgid = its pid), killed as a group after LIMIT_SEC
-  /usr/bin/perl -e 'setpgrp(0, 0); exec @ARGV or die "exec: $!\n"' /usr/bin/caffeinate -i "${CMD[@]}" >>"$LOG" 2>&1 &
-  PGID=$!
-  (
-    sleep $LIMIT_SEC
-    echo "$(date '+%F %T') time limit ${LIMIT_SEC}s reached: stopping the run" >>"$LOG"
-    touch $LOCK/timeout
-    kill -TERM -$PGID 2>/dev/null
-    sleep 30
-    kill -KILL -$PGID 2>/dev/null
-  ) &
-  WATCHDOG=$!
-  wait $PGID
-  code=$?
-  stop_watchdog
-  [ -e $LOCK/timeout ] && code=124
-  PGID=""
-fi
+# Watchdog on the WALL clock. `sleep N` counts only time the Mac is awake (macOS monotonic clock), so a 2 h `sleep`
+# never fired while the Mac slept mid-run: night runs hung for 8–15 h and blocked the next slots (5.12–10.12).
+# claude runs in its own process group (pgid = its pid); the watchdog checks the deadline every 30 s and takes the
+# whole group down (TERM, KILL 30 s later) — also right after a wake past the deadline.
+# caffeinate -ims: no idle/disk sleep, and no system sleep on AC power (lid closed included); on battery macOS may
+# still sleep — the wall-clock deadline bounds the run then.
+DEADLINE=$(( $(date +%s) + LIMIT_SEC ))
+/usr/bin/perl -e 'setpgrp(0, 0); exec @ARGV or die "exec: $!\n"' /usr/bin/caffeinate -ims "${CMD[@]}" >>"$LOG" 2>&1 &
+PGID=$!
+(
+  while [ $(date +%s) -lt $DEADLINE ]; do sleep 30; done
+  echo "$(date '+%F %T') time limit ${LIMIT_SEC}s reached (wall clock): stopping" >>"$LOG"
+  touch $LOCK/timeout
+  kill -TERM -$PGID 2>/dev/null
+  sleep 30
+  kill -KILL -$PGID 2>/dev/null
+) &
+WATCHDOG=$!
+wait $PGID
+code=$?
+stop_watchdog
+[ -e $LOCK/timeout ] && code=124
+PGID=""
 
+# claude -p can exit 1 at the very end of a finished run (e.g. «Auto mode could not check some actions … [auto_mode_unchecked]»
+# for a refused Chrome javascript call: 10 of 26 runs 5.12–12.12 were marked fail:1 that way after «Итоги»). Any exit
+# except a timeout/stop is judged by the run's own recorded progress: no `done` marker → fail:incomplete anyway.
+if [ $code -ne 0 ] && [ $code -ne 124 ] && [ $code -ne 143 ]; then
+  echo "$(date '+%F %T') claude exited $code: judging the run by its recorded progress" >>"$LOG"
+  code=0
+fi
 if [ $code -eq 0 ]; then
   # --from-run: the CLI itself decides from THIS run's recorded progress (exit 0 alone proves nothing): no
   # `heartbeat --status done` (the orchestrator's last command) → fail:incomplete; done → ok if some writes or no failed

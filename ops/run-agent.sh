@@ -51,7 +51,7 @@ LOG=ops/logs/agent-$TARGET-$(date +%Y%m%d-%H%M%S).log
 echo "log: $LOG"
 
 open -ga "Google Chrome"
-/usr/bin/caffeinate -i claude -p "$TASK" --chrome --setting-sources project --settings "$PWD/ops/newsroom-settings.json" \
+/usr/bin/caffeinate -ims claude -p "$TASK" --chrome --setting-sources project --settings "$PWD/ops/newsroom-settings.json" \
   --permission-mode dontAsk --output-format text >>"$LOG" 2>&1
 code=$?
 echo "$(date '+%F %T') exit $code" >>"$LOG"
