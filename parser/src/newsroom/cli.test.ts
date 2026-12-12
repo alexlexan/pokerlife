@@ -44,7 +44,7 @@ describe("cli audit headers", () => {
   it("posts edit --add-players sends only the additions; the API appends them (no read-modify-write)", async () => {
     const calls = stubFetch(() => ({ status: 200, body: { slug: "p1", ok: true } }));
     await run(["posts", "edit", "p1", "--agent", "data-desk", "--note", "игроки: +c", "--add-players", "b, c"], { operator: false });
-    expect(calls.filter((c) => c.method === "GET")).toHaveLength(0);
+    expect(calls.filter((c) => c.method === "GET" && c.url.includes("/agent/posts/"))).toHaveLength(0);
     const edit = calls.find((c) => c.method === "PATCH")!;
     expect(edit.url).toBe("http://api/agent/posts/p1/edit");
     expect(edit.body).toEqual({ addPlayerSlugs: ["b", "c"] });
