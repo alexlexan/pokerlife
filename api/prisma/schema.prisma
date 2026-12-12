@@ -53,6 +53,12 @@ model User {
   points        Int            @default(0)
   stakes        Stake[]
   pointsEntries PointsEntry[]
+  /// Equipped cosmetics (catalog ids from lib/shop/catalog.ts; must be in UserCosmetic). null = none.
+  frameId       String?
+  nickStyleId   String?
+  badgeId       String?
+  shopOrders    ShopOrder[]
+  cosmetics     UserCosmetic[]
   /// "ru" | "en": the language of notifications (sent by the web with the settings PATCH and the push subscription).
   locale        String         @default("ru")
   notificationSettings NotificationSettings?
@@ -680,7 +686,7 @@ model PointsEntry {
   user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   delta     Int
   reason    PointsReason
-  /// Idempotency: signup:<user> | checkin:<user>:<YYYY-MM-DD> | stake:<requestId> | settle:<stakeId> (PAYOUT or REFUND) | adjust:<uuid> | quiz:<user> | ref:<key of the earning> (ref:checkin:… / ref:quiz:<user>; a won prediction: ref:settle:<marketId>:<userId>, once per friend per market)
+  /// Idempotency: signup:<user> | checkin:<user>:<YYYY-MM-DD> | stake:<requestId> | settle:<stakeId> (PAYOUT or REFUND) | shop:<requestId> (SPEND) | shop-refund:<orderId> (REFUND) | adjust:<uuid> | quiz:<user> | ref:<key of the earning> (ref:checkin:… / ref:quiz:<user>; a won prediction: ref:settle:<marketId>:<userId>, once per friend per market)
   key       String       @unique
   marketId  String?
   note      String?
@@ -701,6 +707,50 @@ enum PointsReason {
   SPEND
   QUIZ
   REFERRAL
+}
+
+// ─── Points shop (docs/superpowers/plans/2026-12-12-points-shop-roadmap.md) ───
+
+enum ShopOrderStatus {
+  NEW
+  DONE
+  /// Refunded (REFUND entry shop-refund:<id>); frees the stock and the user's monthly slot
+  CANCELLED
+}
+
+/// A prize order (ticket/backing, merch). Cosmetics are not orders: they go straight to UserCosmetic.
+model ShopOrder {
+  id        String          @id @default(cuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Catalog id (lib/shop/catalog.ts)
+  itemId    String
+  /// Points paid (the price at the time)
+  price     Int
+  /// "YYYY-MM" in Moscow time (lib/shop/month.ts)
+  month     String
+  status    ShopOrderStatus @default(NEW)
+  /// From the user: room nickname / tournament wish
+  details   String?
+  /// From the operator: what was issued, or why cancelled
+  note      String?
+  /// Client UUID; the SPEND entry key is shop:<requestId>
+  requestId String          @unique
+  createdAt DateTime        @default(now())
+  doneAt    DateTime?
+
+  @@index([itemId, month])
+  @@index([userId, month])
+  @@index([status, createdAt])
+}
+
+model UserCosmetic {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemId    String
+  createdAt DateTime @default(now())
+
+  @@id([userId, itemId])
 }
 
 // ─── Notifications (my profile, part 5) ─────────────────────────────────────
