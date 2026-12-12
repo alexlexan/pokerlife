@@ -11,15 +11,19 @@ const widget = {
 };
 
 describe("telegramFields", () => {
+  it("adds nothing: a missing last_name stays missing (the hash covers exactly the sent fields)", () => {
+    expect("last_name" in telegramFields(widget)).toBe(false);
+  });
+
   it("drops NextAuth's own fields and non-string values", () => {
     expect(telegramFields({ ...widget, csrfToken: "x", callbackUrl: "/me", redirect: "false", redirectTo: "/", n: 5 })).toEqual(widget);
   });
 });
 
 describe("visitorIp", () => {
-  it("x-real-ip first, then the first hop of x-forwarded-for, else null", () => {
+  it("only x-real-ip (set by our proxy); x-forwarded-for is client-controlled and ignored", () => {
     expect(visitorIp(new Headers({ "x-real-ip": " 1.2.3.4 ", "x-forwarded-for": "5.6.7.8" }))).toBe("1.2.3.4");
-    expect(visitorIp(new Headers({ "x-forwarded-for": "5.6.7.8, 10.0.0.1" }))).toBe("5.6.7.8");
+    expect(visitorIp(new Headers({ "x-forwarded-for": "5.6.7.8, 10.0.0.1" }))).toBeNull();
     expect(visitorIp(new Headers())).toBeNull();
   });
 });
@@ -43,6 +47,11 @@ describe("telegramAuthorize", () => {
     expect(await telegramAuthorize(widget, null, "http://api", f)).toEqual({ id: "42", name: "Ann", image: null, username: null });
     const [, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect((init.headers as Record<string, string>)["X-Real-IP"]).toBeUndefined();
+  });
+
+  it("the user id comes from the API's answer, not from the posted fields", async () => {
+    const f = ok({ id: "777", name: "Ann", username: null, photoUrl: null });
+    expect((await telegramAuthorize(widget, null, "http://api", f))?.id).toBe("777");
   });
 
   it("null on an API error, a bad body or a network failure", async () => {

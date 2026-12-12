@@ -16,12 +16,12 @@ export function telegramFields(body: Record<string, unknown>): Record<string, st
   return out;
 }
 
-/** The visitor's IP as the edge passed it (x-real-ip, else the first x-forwarded-for hop), or null. */
+/**
+ * The visitor's IP as our proxy set it (x-real-ip), or null. Never the x-forwarded-for first hop: the client can
+ * write that one itself and so dodge the API's per-IP limit.
+ */
 export function visitorIp(headers: Headers): string | null {
-  const real = headers.get("x-real-ip")?.trim();
-  if (real) return real;
-  const first = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return first || null;
+  return headers.get("x-real-ip")?.trim() || null;
 }
 
 /**
