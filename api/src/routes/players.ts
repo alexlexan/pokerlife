@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireSyncSecret } from "../middleware/syncSecret";
 import { joinMonthLeaders, monthRangeUTC, pickFields } from "../lib/aggregates";
-import { parseCursor, parseLimit } from "../lib/paging";
+import { afterDescNullsLast, parseCursor, parseLimit } from "../lib/paging";
 import { Prisma } from "../generated/prisma/client";
 import { toPostSummary } from "../lib/postDto";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
@@ -38,11 +38,18 @@ function nameSearch(raw: unknown): Prisma.PlayerWhereInput | undefined {
 router.get("/", asyncHandler(async (req, res) => {
   const take = parseLimit(req.query.limit, 60, 200);
   const cursor = parseCursor(req.query.cursor);
+  // keyset paging by hand (lib/paging.ts afterDescNullsLast): totalLive is nullable
+  const from = cursor ? await prisma.player.findUnique({ where: { id: cursor }, select: { id: true, totalLive: true } }) : null;
+  if (cursor && !from) {
+    res.json([]);
+    return;
+  }
+  const search = nameSearch(req.query.q);
+  const after = from ? (afterDescNullsLast("totalLive", from.totalLive, from.id, "asc") as Prisma.PlayerWhereInput) : undefined;
   const players = await prisma.player.findMany({
-    where: nameSearch(req.query.q),
+    where: { AND: [search ?? {}, after ?? {}] },
     orderBy: [{ totalLive: { sort: "desc", nulls: "last" } }, { id: "asc" }],
     take,
-    ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
     select: PLAYER_LIST_SELECT,
   });
   const ids = players.map((p) => p.id);
@@ -292,11 +299,19 @@ router.get("/:slug/results", asyncHandler(async (req, res) => {
     return;
   }
   const cursor = parseCursor(req.query.cursor);
+  // keyset paging by hand (lib/paging.ts afterDescNullsLast): date is nullable
+  const from = cursor
+    ? await prisma.playerResult.findFirst({ where: { id: cursor, playerId: player.id }, select: { id: true, date: true } })
+    : null;
+  if (cursor && !from) {
+    res.json([]);
+    return;
+  }
+  const after = from ? (afterDescNullsLast("date", from.date, from.id, "desc") as Prisma.PlayerResultWhereInput) : {};
   const results = await prisma.playerResult.findMany({
-    where: { playerId: player.id, online: req.query.online === "true" },
+    where: { playerId: player.id, online: req.query.online === "true", ...after },
     orderBy: [{ date: { sort: "desc", nulls: "last" } }, { id: "desc" }],
     take: parseLimit(req.query.limit, 100, 500),
-    ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
   });
   res.json(results);
 }));

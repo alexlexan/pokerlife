@@ -3,13 +3,18 @@ name: Verify
 # Проверки на каждый push и PR: то, что должно быть зелёным до того, как образ уедет в реестр.
 # Три пакета независимы (у каждого свой package-lock.json), поэтому матрица, а не один job:
 # упавший web не прячет результат api, и каждый пакет виден в списке проверок отдельной строкой.
+# main проверяет build-image.yml (вызывает этот workflow через workflow_call и собирает образ только
+# после зелёных проверок), поэтому main здесь не в push — иначе на каждый merge проверки шли бы дважды.
 on:
   push:
-    branches: [main, "newsroom/**", "redesign/**"]
+    branches: ["newsroom/**", "redesign/**"]
   pull_request:
+  workflow_call:
 
+# github.workflow у вызванного workflow — имя вызывающего: проверки внутри сборки не отменяют
+# и не отменяются обычным Verify той же ветки.
 concurrency:
-  group: verify-${{ github.ref }}
+  group: verify-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
