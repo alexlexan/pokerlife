@@ -278,6 +278,7 @@
       "follow": "Follow",
       "bellOn": "Turn on notifications",
       "bellOff": "Turn off notifications",
+      "bell": "Notifications",
       "liveBadge": "LIVE",
       "showMore": "Show {count} more",
       "empty": "You don't follow anyone yet.",

@@ -13,14 +13,15 @@ export const NotifyBell = ({ subscriptionId, notify }: NotifyBellProps) => {
   const t = useTranslations("me.subscriptions");
   const toggle = useToggleNotify();
   const Icon = notify ? Bell : BellOff;
-  const label = notify ? t("bellOff") : t("bellOn");
+  const label = t("bell");
   return (
     <button
       type="button"
       onClick={() => toggle.mutate({ id: subscriptionId, notify: !notify })}
+      disabled={toggle.isPending}
       aria-pressed={notify}
       aria-label={label}
-      title={label}
+      title={notify ? t("bellOff") : t("bellOn")}
       className={cn(pill({ tone: "ghost", size: "sm" }), "w-[34px] px-0", notify ? "text-foreground" : "text-muted-foreground")}
     >
       <Icon className="size-4" aria-hidden />

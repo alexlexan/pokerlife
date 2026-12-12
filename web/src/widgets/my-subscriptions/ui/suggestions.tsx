@@ -14,7 +14,7 @@ type SuggestionsProps = {
   fresh: boolean;
 };
 
-/** «Вам может понравиться»: 5 cards from lg, 2 below. */
+/** «Вам может понравиться»: 5 cards from lg, 3 at md, 2 below. */
 export const Suggestions = ({ items, fresh }: SuggestionsProps) => {
   const t = useTranslations("me.subscriptions");
   return (
@@ -33,7 +33,7 @@ export const Suggestions = ({ items, fresh }: SuggestionsProps) => {
           <FollowCard
             key={`${item.kind}:${item.targetId}`}
             item={item}
-            className={i >= 2 ? "hidden lg:flex" : undefined}
+            className={i >= 3 ? "hidden lg:flex" : i >= 2 ? "hidden md:flex" : undefined}
             actions={<FollowButton target={followTarget(item)} className="w-full" />}
           />
         ))}

@@ -27,7 +27,6 @@ export const FollowButton = ({ target, assumeSubscribed = false, className }: Fo
       type="button"
       onClick={toggle}
       disabled={!subscriptions}
-      aria-pressed={on}
       title={on ? t("unfollow") : undefined}
       className={cn(pill({ tone: on ? "ghost" : "solid", size: "sm" }), "min-w-0", className)}
     >
