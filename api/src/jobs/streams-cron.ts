@@ -4,6 +4,7 @@ import { prisma } from "../lib/prisma";
 import { checkTwitchLive, twitchConfigured, twitchUsers } from "../lib/twitch";
 import { channelsById, latestVideoIds, liveStatus, resolveHandles, youtubeConfigured, type YoutubeVideoStatus } from "../lib/youtube";
 import { STALE_LIVE_MS, absorbHandleRow, handleDue } from "../lib/streams";
+import { notifyStreamsLive, type WentLive } from "../lib/notify/detectors";
 
 type Platform = "TWITCH" | "YOUTUBE";
 
@@ -63,16 +64,26 @@ async function pool<T, R>(items: T[], size: number, fn: (x: T) => Promise<R>): P
   return out;
 }
 
-type Row = { id: string; channelId: string; handle: string | null; channelName: string; avatarUrl: string | null; lastChecked: Date | null };
+type Row = {
+  id: string; channelId: string; handle: string | null; channelName: string; avatarUrl: string | null; lastChecked: Date | null;
+  /** Before this check: an offline → live transition notifies followers (lib/notify/detectors.ts). */
+  isLive: boolean; lastLiveAt: Date | null;
+};
 
-async function checkTwitch(rows: Row[]) {
+/** Collects the channels that went live in this check. */
+const wentLive = (out: WentLive[], r: Row, live: unknown) => {
+  if (live && !r.isLive) out.push({ id: r.id, prevLastLiveAt: r.lastLiveAt });
+};
+
+async function checkTwitch(rows: Row[], live: WentLive[]) {
   const now = new Date();
   const statuses = await checkTwitchLive(rows.map((r) => r.channelId));
   const byLogin = new Map(statuses.map((s) => [s.channelId, s]));
   for (const r of rows) {
     const s = byLogin.get(r.channelId);
-    const live = s?.isLive ? { title: s.title, viewerCount: s.viewerCount, thumbnailUrl: s.thumbnailUrl, videoId: null, startedAt: s.startedAt } : null;
-    await prisma.stream.updateMany({ where: { id: r.id }, data: liveData(live, now) });
+    const info = s?.isLive ? { title: s.title, viewerCount: s.viewerCount, thumbnailUrl: s.thumbnailUrl, videoId: null, startedAt: s.startedAt } : null;
+    await prisma.stream.updateMany({ where: { id: r.id }, data: liveData(info, now) });
+    wentLive(live, r, info);
   }
   // avatar (and display name, when the name is still the bare login) once per channel
   const missing = rows.filter((r) => !r.avatarUrl);
@@ -93,7 +104,7 @@ async function checkTwitch(rows: Row[]) {
   console.log(`[streams] twitch: ${statuses.filter((s) => s.isLive).length} live of ${rows.length}`);
 }
 
-async function checkYoutube(rows: Row[]) {
+async function checkYoutube(rows: Row[], went: WentLive[]) {
   const now = new Date();
   let units = 0;
 
@@ -166,6 +177,7 @@ async function checkYoutube(rows: Row[]) {
     const v = live.get(r.channelId);
     const info = v ? { title: v.title, viewerCount: v.viewerCount, thumbnailUrl: v.thumbnailUrl, videoId: v.videoId, startedAt: v.startedAt } : null;
     await prisma.stream.updateMany({ where: { id: r.id }, data: liveData(info, now) });
+    wentLive(went, r, info);
   }
   console.log(`[streams] youtube: ${live.size} live of ${ready.length}; ${ids.length} videos checked; quota units used: ${units}`);
 }
@@ -187,18 +199,24 @@ async function clearStaleLive(now: Date) {
 export async function checkStreams() {
   const streams = await prisma.stream.findMany({
     where: { active: true },
-    select: { id: true, platform: true, channelId: true, handle: true, channelName: true, avatarUrl: true, lastChecked: true },
+    select: {
+      id: true, platform: true, channelId: true, handle: true, channelName: true, avatarUrl: true, lastChecked: true,
+      isLive: true, lastLiveAt: true,
+    },
   });
+  const went: WentLive[] = [];
   const of = (p: Platform) => streams.filter((s) => s.platform === p);
   // one failing platform never stops the other
   if (of("TWITCH").length && platformReady("TWITCH")) {
-    await checkTwitch(of("TWITCH")).catch((e) => console.error("[streams] twitch check failed:", e));
+    await checkTwitch(of("TWITCH"), went).catch((e) => console.error("[streams] twitch check failed:", e));
   }
   if (of("YOUTUBE").length && platformReady("YOUTUBE")) {
-    await checkYoutube(of("YOUTUBE")).catch((e) => console.error("[streams] youtube check failed:", e));
+    await checkYoutube(of("YOUTUBE"), went).catch((e) => console.error("[streams] youtube check failed:", e));
   }
   // after both checks (whether they failed or not): a refreshed row is never stale
   await clearStaleLive(new Date());
+  // notifications never break the checker
+  if (went.length) await notifyStreamsLive(went).catch((e) => console.error("[streams] notify failed:", e));
 }
 
 /** The run in progress (a slow run must not overlap the next one; shutdown waits for it). */

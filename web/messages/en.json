@@ -382,6 +382,83 @@
       },
       "loadError": "Couldn't load your accounts.",
       "dismiss": "Dismiss"
+    },
+    "notifications": {
+      "eyebrow": "Notifications",
+      "title": "Where to send",
+      "loadError": "Couldn't load notification settings.",
+      "quiet": {
+        "on": "Quiet hours {range}",
+        "off": "Quiet hours off",
+        "edit": "change",
+        "done": "done",
+        "from": "from",
+        "to": "to",
+        "disable": "Off"
+      },
+      "channels": {
+        "browser": "In the browser",
+        "browserSub": "Push on this device",
+        "telegram": "In Telegram",
+        "telegramBot": "Bot @{bot}",
+        "telegramBotDefault": "PokerLife bot",
+        "email": "By email",
+        "emailSub": "Daily digest",
+        "soon": "Soon"
+      },
+      "hints": {
+        "pushUnsupported": "This browser doesn't support push notifications.",
+        "pushUnavailable": "Browser push isn't enabled on the site yet.",
+        "pushDenied": "Notifications are blocked in your browser settings — allow them for this site.",
+        "pushError": "Couldn't turn it on — please try again.",
+        "telegramUnavailable": "The bot isn't connected on the site yet.",
+        "telegramUnlinked": "Link Telegram in the «Accounts» block",
+        "telegramBlocked": "The bot is blocked — open it and press Start"
+      },
+      "streams": {
+        "title": "Streams",
+        "subtitle": "When a streamer goes live",
+        "all": "All streamers · {count}",
+        "empty": "Follow streamers — their streams will show up here."
+      },
+      "news": {
+        "title": "News",
+        "subtitle": "New posts from those you follow",
+        "all": "All subscriptions · {count}",
+        "empty": "Follow players and media — their posts will show up here."
+      },
+      "bigResults": {
+        "title": "Big scores and final tables of my players",
+        "subtitle": "Even if the player's posts are off — only when they finish top 3 or win $100,000+"
+      },
+      "meta": {
+        "player": "Player",
+        "streamer": "Streamer",
+        "media": "Media",
+        "platform": "{platform}",
+        "notifyOff": "notifications off",
+        "liveNow": "live now",
+        "wasLiveToday": "live today",
+        "wasLiveYesterday": "live yesterday",
+        "wasLiveDays": "{count, plural, one {live # day ago} other {live # days ago}}",
+        "postToday": "post today",
+        "postYesterday": "post yesterday",
+        "postDays": "{count, plural, one {post # day ago} other {post # days ago}}"
+      },
+      "test": {
+        "send": "Send a test",
+        "sending": "Sending…",
+        "telegram": "Telegram",
+        "push": "Browser",
+        "result": {
+          "ok": "sent",
+          "off": "off",
+          "blocked": "blocked",
+          "error": "error"
+        },
+        "tooMany": "Once a minute at most — try again a bit later.",
+        "failed": "Couldn't send — please try again."
+      }
     }
   },
   "theme": {

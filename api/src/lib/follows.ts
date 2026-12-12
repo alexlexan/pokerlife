@@ -5,6 +5,15 @@ export type FollowKind = "PLAYER" | "STREAMER" | "MEDIA";
 export type StreamPlatform = "TWITCH" | "YOUTUBE";
 export type Live = { viewers: number | null };
 
+/** Prisma selects of the card faces (GET /me/subscriptions, GET /me/notifications). */
+export const LIVE_COLS = { platform: true, isLive: true, lastChecked: true, viewerCount: true, lastLiveAt: true } as const;
+export const PLAYER_FACE = {
+  id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true, totalLive: true,
+  streams: { where: { active: true }, select: LIVE_COLS },
+} as const;
+export const STREAM_FACE = { id: true, slug: true, channelName: true, avatarUrl: true, active: true, ...LIVE_COLS } as const;
+export const MEDIA_FACE = { id: true, slug: true, name: true, avatarUrl: true, tgChannel: true, xHandle: true } as const;
+
 /** Live columns of a Stream row. */
 export type LiveCols = {
   platform: StreamPlatform;

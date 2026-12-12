@@ -1,11 +1,12 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { MyFollows, Subscription } from "@/types/api";
+import { MY_FOLLOWS_KEY } from "@/entities/follow";
 import { followersKey } from "@/entities/player";
 
 /** Optimistic cache writes of a subscribe / unsubscribe / bell click: the subscriptions list, a player's followers count, the tab list. */
 
-/** GET /me/subscriptions — the «Подписки» tab (cards + suggestions). */
-export const MY_FOLLOWS_KEY = ["me", "subscriptions"] as const;
+/** GET /me/subscriptions — the «Подписки» tab (the key lives in entities/follow). */
+export { MY_FOLLOWS_KEY };
 
 /** Shift a player's cached followers count (only if it is cached). */
 export const bumpFollowers = (qc: QueryClient, playerId: string, delta: number) => {

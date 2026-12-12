@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 
-const h = vi.hoisted(() => ({ db: {} as unknown }));
+const h = vi.hoisted(() => ({ db: {} as unknown, notifyStreamsLive: vi.fn(async (_e: unknown) => {}) }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
+vi.mock("../lib/notify/detectors", () => ({ notifyStreamsLive: h.notifyStreamsLive }));
 import { checkStreams, liveData, pickYoutubeLive, platformReady, staleLiveWhere, startStreamsCron, stopStreamsCron, streamsCronEnabled } from "./streams-cron";
 import type { YoutubeVideoStatus } from "../lib/youtube";
 import { resetTwitchToken } from "../lib/twitch";
@@ -158,6 +159,38 @@ describe("checkStreams (in-memory db, mocked fetch)", () => {
     expect(db.rows.find((r) => r.id === "old")).toMatchObject({ isLive: false, viewerCount: null });
     expect(db.rows.find((r) => r.id === "new")).toMatchObject({ isLive: true, viewerCount: 10 });
     expect(console.error).toHaveBeenCalled();
+  });
+
+  it("offline → live is handed to the notifier with the previous lastLiveAt; a channel already live is not", async () => {
+    vi.stubEnv("YOUTUBE_API_KEY", "");
+    const before = minutesAgo(90);
+    const db = fakeStreamDb([
+      { id: "a", platform: "TWITCH", channelId: "a", avatarUrl: "x", isLive: false, lastLiveAt: before },
+      { id: "b", platform: "TWITCH", channelId: "b", avatarUrl: "x", isLive: true, lastChecked: minutesAgo(3) },
+      { id: "c", platform: "TWITCH", channelId: "c", avatarUrl: "x", isLive: false },
+    ]);
+    h.db = db;
+    h.notifyStreamsLive.mockClear();
+    routes["id.twitch.tv/oauth2/token"] = () => json({ access_token: "t", expires_in: 3600 });
+    const live = (login: string) => ({ user_login: login, type: "live", title: "T", viewer_count: 5, thumbnail_url: "", started_at: new Date().toISOString() });
+    routes["api.twitch.tv/helix/streams"] = () => json({ data: [live("a"), live("b")] });
+    await checkStreams();
+    expect(db.rows.find((r) => r.id === "a")).toMatchObject({ isLive: true });
+    expect(h.notifyStreamsLive).toHaveBeenCalledTimes(1);
+    expect(h.notifyStreamsLive.mock.calls[0][0]).toEqual([{ id: "a", prevLastLiveAt: before }]);
+  });
+
+  it("a failing notifier never breaks the checker", async () => {
+    vi.stubEnv("YOUTUBE_API_KEY", "");
+    const db = fakeStreamDb([{ id: "a", platform: "TWITCH", channelId: "a", avatarUrl: "x" }]);
+    h.db = db;
+    h.notifyStreamsLive.mockRejectedValueOnce(new Error("outbox down"));
+    routes["id.twitch.tv/oauth2/token"] = () => json({ access_token: "t", expires_in: 3600 });
+    routes["api.twitch.tv/helix/streams"] = () =>
+      json({ data: [{ user_login: "a", type: "live", title: "T", viewer_count: 5, thumbnail_url: "", started_at: new Date().toISOString() }] });
+    await expect(checkStreams()).resolves.toBeUndefined();
+    expect(db.rows[0]).toMatchObject({ isLive: true });
+    expect(console.error).toHaveBeenCalledWith("[streams] notify failed:", expect.any(Error));
   });
 
   it("Twitch logins missing from the users response: one warning per run", async () => {

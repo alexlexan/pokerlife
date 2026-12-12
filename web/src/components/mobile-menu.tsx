@@ -3,6 +3,7 @@
 import { useId, useState, type ComponentType } from "react";
 import { BookOpen, Briefcase, ChevronRight, Coins, LogOut, Menu, TrendingUp, TriangleAlert, X } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
+import { releasePushDevice } from "@/features/notification-settings";
 import { goToSignIn } from "@/shared/api";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
@@ -303,7 +304,11 @@ function Account({ onNavigate }: { onNavigate: () => void }) {
         <span className="min-w-0 flex-1 truncate text-sm font-semibold">{profile?.name ?? user.name}</span>
         <button
           type="button"
-          onClick={() => signOut()}
+          onClick={async () => {
+            // this browser stops getting the signed-out user's push notifications
+            await releasePushDevice(session?.accessToken);
+            await signOut();
+          }}
           className={cn(pill({ tone: "ghost", size: "sm" }), "shrink-0")}
         >
           <LogOut aria-hidden className="size-4" />

@@ -2,6 +2,7 @@
 import { pill } from "@/components/ui/pill";
 
 import { useSession, signOut } from "next-auth/react";
+import { releasePushDevice } from "@/features/notification-settings";
 import { goToSignIn } from "@/shared/api";
 import { LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -20,7 +21,11 @@ export function AuthButton() {
           <ViewerAvatar className="size-7" />
         </Link>
         {/* below xl: no avatar and an icon instead of the word, so the header nav fits 768–1279px */}
-        <button type="button" className={cn(pill({ tone: "ghost", size: "sm" }), "max-xl:w-[34px] max-xl:px-0")} onClick={() => signOut()}>
+        <button type="button" className={cn(pill({ tone: "ghost", size: "sm" }), "max-xl:w-[34px] max-xl:px-0")} onClick={async () => {
+            // this browser stops getting the signed-out user's push notifications
+            await releasePushDevice(session?.accessToken);
+            await signOut();
+          }}>
           <LogOut aria-hidden className="size-4 xl:hidden" />
           <span className="max-xl:sr-only">{t("signOut")}</span>
         </button>

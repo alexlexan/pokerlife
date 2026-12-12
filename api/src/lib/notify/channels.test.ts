@@ -1,0 +1,72 @@
+// Channels: Telegram sendMessage (403 → blocked) and web-push (404/410 → the subscription is gone).
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { sendTelegram, setTelegramFetch, telegramText } from "./telegram";
+import { sendPush, setPushSender, type PushSender } from "./push";
+
+const n = { title: "🔴 <Lex> в эфире", body: "Turbo & co", url: "https://pokerlife.ru/streams/x" };
+
+afterEach(() => {
+  setTelegramFetch(null);
+  setPushSender(null);
+  vi.restoreAllMocks();
+});
+
+describe("telegram", () => {
+  it("HTML text: bold title, body, link; names escaped", () => {
+    expect(telegramText(n)).toBe("<b>🔴 &lt;Lex&gt; в эфире</b>\nTurbo &amp; co\n\nhttps://pokerlife.ru/streams/x");
+    expect(telegramText({ ...n, body: null })).toBe("<b>🔴 &lt;Lex&gt; в эфире</b>\n\nhttps://pokerlife.ru/streams/x");
+  });
+
+  it("posts sendMessage to the user's chat", async () => {
+    const f = vi.fn(async (..._a: unknown[]) => new Response(JSON.stringify({ ok: true }), { status: 200 }));
+    setTelegramFetch(f as unknown as typeof fetch);
+    expect(await sendTelegram("BOT", "777", n)).toBe("ok");
+    const [url, init] = f.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://api.telegram.org/botBOT/sendMessage");
+    expect(JSON.parse(init.body as string)).toEqual({
+      chat_id: "777", text: telegramText(n), parse_mode: "HTML", link_preview_options: { is_disabled: false, url: n.url },
+    });
+  });
+
+  it("403 (blocked) and 400 chat not found → blocked; 429/500/network → error", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const reply = (status: number, description = "") => async () => new Response(JSON.stringify({ ok: false, description }), { status });
+    setTelegramFetch(reply(403, "Forbidden: bot was blocked by the user") as unknown as typeof fetch);
+    expect(await sendTelegram("BOT", "1", n)).toBe("blocked");
+    setTelegramFetch(reply(400, "Bad Request: chat not found") as unknown as typeof fetch);
+    expect(await sendTelegram("BOT", "1", n)).toBe("blocked");
+    setTelegramFetch(reply(429, "Too Many Requests") as unknown as typeof fetch);
+    expect(await sendTelegram("BOT", "1", n)).toBe("error");
+    setTelegramFetch((async () => { throw new Error("ECONNRESET"); }) as unknown as typeof fetch);
+    expect(await sendTelegram("BOT", "1", n)).toBe("error");
+  });
+});
+
+describe("push", () => {
+  const vapid = { publicKey: "pub", privateKey: "priv", subject: "mailto:a@b.c" };
+  const sub = (id: string) => ({ id, endpoint: `https://push/${id}`, p256dh: "k", auth: "a" });
+
+  it("sends the JSON payload to every device with the VAPID details; 404/410/400/403/413 devices are reported gone, others failed", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const calls: unknown[][] = [];
+    const sender: PushSender = {
+      sendNotification: async (...args) => {
+        calls.push(args);
+        const id = (args[0] as { endpoint: string }).endpoint.split("/").pop();
+        if (id === "gone") throw Object.assign(new Error("Gone"), { statusCode: 410 });
+        if (id === "missing") throw Object.assign(new Error("Not found"), { statusCode: 404 });
+        if (id === "bad") throw Object.assign(new Error("Bad"), { statusCode: 400 });
+        if (id === "denied") throw Object.assign(new Error("Forbidden"), { statusCode: 403 });
+        if (id === "big") throw Object.assign(new Error("Too large"), { statusCode: 413 });
+        if (id === "flaky") throw Object.assign(new Error("Server"), { statusCode: 500 });
+        return { statusCode: 201 };
+      },
+    };
+    setPushSender(sender);
+    const r = await sendPush([sub("ok"), sub("gone"), sub("missing"), sub("bad"), sub("denied"), sub("big"), sub("flaky")], n, vapid);
+    expect(r).toEqual({ sent: 1, gone: ["gone", "missing", "bad", "denied", "big"], failed: 1 });
+    expect(calls[0][0]).toEqual({ endpoint: "https://push/ok", keys: { p256dh: "k", auth: "a" } });
+    expect(JSON.parse(calls[0][1] as string)).toEqual({ title: n.title, body: n.body, url: n.url });
+    expect(calls[0][2]).toMatchObject({ vapidDetails: vapid, timeout: 10_000 });
+  });
+});

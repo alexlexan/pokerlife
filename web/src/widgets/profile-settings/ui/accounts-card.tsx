@@ -60,7 +60,7 @@ export const AccountsCard = ({ telegramBotId, xEnabled }: AccountsCardProps) => 
   };
 
   return (
-    <Tile className="p-5 md:p-7">
+    <Tile id="accounts" className="scroll-mt-24 p-5 md:p-7">
       <h2 className="font-display text-xl font-bold tracking-tight">{t("title")}</h2>
       <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t("subtitle")}</p>
       {notice && (

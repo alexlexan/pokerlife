@@ -987,7 +987,7 @@ export type FollowItem = {
   prizeTotal: number | null;
   /** Players / media: newest published post */
   lastPostAt: string | null;
-  /** Streamers: when the checker last saw the channel live */
+  /** Streamers: when the checker last saw the channel live; players only in /me/notifications `streams` (their newest channel) */
   lastLiveAt: string | null;
   /** Players: has an active channel («Игрок · Стример»); streamers: true */
   hasStream: boolean;
@@ -1003,6 +1003,89 @@ export type MyFollows = {
 export type SubscriptionNotify = {
   id: string;
   notify: boolean;
+};
+
+export type NotificationsConfig = {
+  /** VAPID public key for PushManager.subscribe; null = browser push is off on the server */
+  vapidPublicKey: string | null;
+  /** The bot can send (TELEGRAM_BOT_TOKEN set) */
+  telegram: boolean;
+  /** The bot's @username without @ (getMe, cached); null when off or unknown */
+  telegramBot: string | null;
+};
+
+export type NotificationLocale = "ru" | "en";
+
+export type NotificationSettings = {
+  telegram: boolean;
+  push: boolean;
+  /** «Стримы»: a followed channel / player went live (bell per subscription) */
+  streams: boolean;
+  /** «Новости»: new posts of followed players / media (bell per subscription) */
+  news: boolean;
+  /** A followed player's top-3 or $100 000+ cash, even with the bell off */
+  bigResults: boolean;
+  /** Quiet hours start, minutes from local midnight (0..1439) */
+  quietFrom: number;
+  /** Quiet hours end (exclusive); equal to quietFrom = no quiet hours */
+  quietTo: number;
+  /** IANA zone the quiet hours are in */
+  timezone: string;
+  /** Language of the notifications (User.locale) */
+  locale: "ru" | "en";
+};
+
+export type NotificationChannels = {
+  telegram: {
+    /** The server has the bot */
+    available: boolean;
+    /** The user has Telegram linked (needed to receive) */
+    linked: boolean;
+    /** The user blocked the bot: `telegram` was switched off; switching it on clears this */
+    blocked: boolean;
+  };
+  push: {
+    /** The server has VAPID keys */
+    available: boolean;
+    /** Subscribed browsers of the user */
+    devices: number;
+  };
+};
+
+export type MyNotifications = {
+  settings: NotificationSettings;
+  channels: NotificationChannels;
+  /** Followed channels and players with an active channel: live first, then newest; `id` + `notify` = the bell (PATCH /subscriptions/:id) */
+  streams: FollowItem[];
+  /** Followed players and media, newest first */
+  news: FollowItem[];
+};
+
+export type NotificationSettingsPatch = {
+  telegram?: boolean;
+  push?: boolean;
+  streams?: boolean;
+  news?: boolean;
+  bigResults?: boolean;
+  quietFrom?: number;
+  quietTo?: number;
+  timezone?: string;
+  locale?: NotificationLocale;
+};
+
+export type PushDevices = {
+  /** Subscribed browsers of the user after the change */
+  devices: number;
+};
+
+/** off = not usable (server env, switch off, nothing linked / no device); blocked = bot blocked / devices gone */
+export type ChannelResult = "ok" | "off" | "blocked" | "error";
+
+export type NotificationTest = {
+  /** off = not usable (server env, switch off, nothing linked / no device); blocked = bot blocked / devices gone */
+  telegram: ChannelResult;
+  /** off = not usable (server env, switch off, nothing linked / no device); blocked = bot blocked / devices gone */
+  push: ChannelResult;
 };
 
 export type QuizDeal = {

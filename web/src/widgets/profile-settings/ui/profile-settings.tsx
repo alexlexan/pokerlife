@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { AccountsCard } from "./accounts-card";
 import { ProfileCard } from "./profile-card";
 
@@ -6,14 +7,17 @@ type ProfileSettingsProps = {
   telegramBotId: string | null;
   /** X_CLIENT_ID and X_CLIENT_SECRET are set: the X row shows. */
   xEnabled: boolean;
+  /** The right column: «Уведомления» (widgets/notification-settings, passed in by the page — widgets don't import each other). */
+  aside?: ReactNode;
 };
 
-/** Tab «Профиль»: the profile card and «Аккаунты» under it. Part 5 adds «Уведомления» in the right column. */
-export const ProfileSettings = ({ telegramBotId, xEnabled }: ProfileSettingsProps) => (
+/** Tab «Профиль»: the profile card and «Аккаунты» on the left, «Уведомления» on the right; one column on mobile. */
+export const ProfileSettings = ({ telegramBotId, xEnabled, aside }: ProfileSettingsProps) => (
   <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[420px_minmax(0,1fr)]">
     <div className="flex min-w-0 flex-col gap-5">
       <ProfileCard />
       <AccountsCard telegramBotId={telegramBotId} xEnabled={xEnabled} />
     </div>
+    {aside && <div className="min-w-0">{aside}</div>}
   </div>
 );
