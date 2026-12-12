@@ -6,9 +6,11 @@
  */
 export function serialTask(name: string, run: () => Promise<void>) {
   let current: Promise<void> | null = null;
+  let stopped = false;
   return {
-    /** Starts a run unless one is going; resolves when this run (or the skipped call) is done. Never throws. */
+    /** Starts a run unless one is going or the task is stopped; resolves when it is done. Never throws. */
     run(): Promise<void> {
+      if (stopped) return Promise.resolve();
       if (current) {
         console.log(`[${name}] previous poll still running, skipped`);
         return Promise.resolve();
@@ -17,6 +19,10 @@ export function serialTask(name: string, run: () => Promise<void>) {
         .catch((err) => console.error(`[${name}] Poll failed:`, err))
         .finally(() => { current = null; });
       return current;
+    },
+    /** No new runs from now on (shutdown); a run already going continues — await idle() for it. */
+    stop(): void {
+      stopped = true;
     },
     idle(): Promise<void> {
       return current ?? Promise.resolve();

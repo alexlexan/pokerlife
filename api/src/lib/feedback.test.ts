@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { clientIp, createRateLimiter, sniffImage, validateFeedback } from "./feedback";
+import { clientIp, createRateLimiter, isPrivateAddress, sniffImage, validateFeedback } from "./feedback";
 
 describe("sniffImage", () => {
   it("recognises PNG, JPEG and WebP by their first bytes only", () => {
@@ -23,6 +23,14 @@ describe("createRateLimiter", () => {
     t = 1001;
     expect(rl.blocked("a")).toBe(false);
   });
+});
+
+describe("isPrivateAddress", () => {
+  it.each(["10.1.2.3", "172.16.0.1", "192.168.1.1", "127.0.0.1", "169.254.1.1", "100.64.0.1", "100.127.255.1",
+    "::1", "fd12::1", "fe80::1", "febf::1", "::ffff:10.0.0.1", "10.0.0.1:5432", "[fd00::1]:80"])("private: %s", (ip) =>
+    expect(isPrivateAddress(ip)).toBe(true));
+  it.each(["5.6.7.8", "100.63.0.1", "100.128.0.1", "172.32.0.1", "2a00:1450::1", "[2a00::1]:443", "8.8.8.8:53"])("public: %s", (ip) =>
+    expect(isPrivateAddress(ip)).toBe(false));
 });
 
 describe("clientIp", () => {

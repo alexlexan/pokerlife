@@ -63,6 +63,14 @@ export function adminOnly(method: string, path: string): boolean {
   return false;
 }
 
+/**
+ * The path as Express routes it: case-insensitive, trailing slashes ignored (Express 5 defaults). adminOnly is a
+ * deny-list, so it must see `/Players/MERGE/` as `/players/merge` — otherwise that spelling reaches the handler.
+ */
+export function routePath(path: string): string {
+  return path.toLowerCase().replace(/\/+$/, "") || "/";
+}
+
 let warnedNoAdmin = false;
 /** Without AGENT_ADMIN_SECRET the old behaviour stays (AGENT_SECRET may do everything) — said once in the log. */
 export function warnIfNoAdminSecret(env: Record<string, string | undefined> = process.env): void {
@@ -85,7 +93,7 @@ export function requireAgentSecret(req: Request, res: Response, next: () => void
     return;
   }
   if (same(given, process.env.AGENT_SECRET)) {
-    if (process.env.AGENT_ADMIN_SECRET && adminOnly(req.method, req.path)) {
+    if (process.env.AGENT_ADMIN_SECRET && adminOnly(req.method, routePath(req.path))) {
       sendError(res, 403, "forbidden", "Operator-only: run it via parser/bin/nr-admin (needs AGENT_ADMIN_SECRET)");
       return;
     }

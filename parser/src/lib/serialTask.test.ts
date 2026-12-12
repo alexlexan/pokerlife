@@ -25,6 +25,14 @@ describe("serialTask", () => {
     err.mockRestore();
   });
 
+  it("after stop() no new run starts", async () => {
+    const fn = vi.fn(async () => {});
+    const t = serialTask("t", fn);
+    t.stop();
+    await t.run();
+    expect(fn).not.toHaveBeenCalled();
+  });
+
   it("idle waits for the current run", async () => {
     let done = false;
     const t = serialTask("t", async () => { await new Promise((r) => setTimeout(r, 5)); done = true; });

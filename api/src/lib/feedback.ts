@@ -152,12 +152,16 @@ export function createRateLimiter(opts: { limit: number; windowMs: number; now?:
   };
 }
 
-/** A private / loopback socket address: the request came over the internal network, not the public ingress. */
-function isPrivateAddress(ip: string | undefined): boolean {
-  if (!ip) return false;
-  const v4 = ip.startsWith("::ffff:") ? ip.slice(7) : ip;
-  return /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/.test(v4)
-    || ip === "::1" || /^f[cd][0-9a-f]{2}:/i.test(ip) || /^fe80:/i.test(ip);
+/** A private, loopback, link-local or CGNAT address (an internal hop, never a visitor). Strips a port / [v6] brackets. */
+export function isPrivateAddress(raw: string | undefined): boolean {
+  if (!raw) return false;
+  let ip = raw.trim();
+  const bracket = /^\[([^\]]+)\](?::\d+)?$/.exec(ip);
+  if (bracket) ip = bracket[1];
+  else if (/^\d+\.\d+\.\d+\.\d+:\d+$/.test(ip)) ip = ip.slice(0, ip.lastIndexOf(":"));
+  const v4 = ip.toLowerCase().startsWith("::ffff:") ? ip.slice(7) : ip;
+  if (/^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(v4)) return true;
+  return /^(::1|0:0:0:0:0:0:0:1)$/.test(ip) || /^f[cd][0-9a-f]{2}:/i.test(ip) || /^fe[89ab][0-9a-f]:/i.test(ip);
 }
 
 /**

@@ -130,6 +130,14 @@ describe("AGENT_ADMIN_SECRET (operator, nr-admin)", () => {
     expect(res.status).toHaveBeenCalledWith(403);
   });
 
+  it("other spellings of an operator route are refused too (Express matches them case-insensitively, slash-tolerant)", () => {
+    for (const [m, p] of [["POST", "/players/merge/"], ["POST", "/Players/MERGE"], ["DELETE", "/players/x/results/"], ["PATCH", "/POSTS/abc/"], ["PUT", "/state/TG%3Ax"]]) {
+      const { next, res } = run("agent-secret-123", m, p);
+      expect(next, `${m} ${p}`).not.toHaveBeenCalled();
+      expect(res.status).toHaveBeenCalledWith(403);
+    }
+  });
+
   it("the agent secret still does the agents' work", () => {
     expect(run("agent-secret-123", "POST", "/players").next).toHaveBeenCalledOnce();
     expect(run("agent-secret-123", "PATCH", "/posts/x/edit").next).toHaveBeenCalledOnce();

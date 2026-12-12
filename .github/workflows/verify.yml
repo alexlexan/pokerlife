@@ -13,9 +13,11 @@ on:
 
 # github.workflow у вызванного workflow — имя вызывающего: проверки внутри сборки не отменяют
 # и не отменяются обычным Verify той же ветки.
+# Отменять устаревший прогон — только у обычного Verify: внутри сборки (production и staging одной ветки
+# попадают в одну группу) отмена молча пропустила бы сборку другого окружения.
 concurrency:
   group: verify-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.workflow == 'Verify' }}
 
 jobs:
   verify:
