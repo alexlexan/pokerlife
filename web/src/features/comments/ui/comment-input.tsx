@@ -4,6 +4,7 @@ import { useImperativeHandle, useState, type KeyboardEvent, type Ref } from "rea
 import { useTranslations } from "next-intl";
 import { signIn, useSession } from "next-auth/react";
 import { Avatar } from "@/components/ui/avatar";
+import { ViewerAvatar } from "@/entities/viewer";
 import { cn } from "@/lib/utils";
 import { useAddComment } from "../api/use-comments";
 import { commentErrorKey } from "../model/comment-error";
@@ -80,7 +81,7 @@ export const CommentInput = ({ postId, ref, className }: CommentInputProps) => {
   return (
     <div className={cn("border-t border-ink/9 px-4 py-3", className)}>
       <div className="flex items-center gap-3">
-        <Avatar src={user?.image} name={user?.name ?? t("anonymous")} className="size-8" />
+        {user ? <ViewerAvatar className="size-8" /> : <Avatar name={t("anonymous")} className="size-8" />}
         {session ? (
           <textarea
             ref={areaRef}

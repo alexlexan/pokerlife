@@ -37,7 +37,10 @@ export const NicknameForm = () => {
           autoComplete="nickname"
           disabled={!!lockedUntil}
           aria-invalid={!!error}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            setValue(e.target.value);
+            if (save.isError) save.reset();
+          }}
         />
       </FormField>
       <div className="mt-4 flex items-center justify-between gap-3">

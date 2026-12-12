@@ -1,7 +1,17 @@
 import { RemoteImage } from "@/components/ui/remote-image";
 import { cn } from "@/lib/utils";
 
-export function Avatar({ src, name, className }: { src?: string | null; name: string; className?: string }) {
+export function Avatar({
+  src,
+  name,
+  className,
+  sizes = "64px",
+}: {
+  src?: string | null;
+  name: string;
+  className?: string;
+  sizes?: string;
+}) {
   const initials = name
     .split(" ")
     .slice(0, 2)
@@ -16,7 +26,7 @@ export function Avatar({ src, name, className }: { src?: string | null; name: st
       )}
     >
       {src ? (
-        <RemoteImage src={src} alt={name} fill sizes="64px" className="object-cover" />
+        <RemoteImage src={src} alt={name} fill sizes={sizes} className="object-cover" />
       ) : (
         initials
       )}

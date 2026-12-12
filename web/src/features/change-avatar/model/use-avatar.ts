@@ -13,6 +13,7 @@ const useOnProfile = () => {
   const qc = useQueryClient();
   return (profile: MyProfile) => {
     qc.setQueryData(MY_PROFILE_KEY, profile);
+    // deliberate: names/avatars show in many server lists; only active queries refetch
     void qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "me" });
   };
 };
@@ -26,7 +27,7 @@ export const useUploadAvatar = () => {
       // raw body, not JSON: apiFetchWithError forces Content-Type: application/json
       const res = await fetch(`${apiBase()}/me/avatar`, {
         method: "PUT",
-        headers: { "Content-Type": "image/webp", Authorization: `Bearer ${token}` },
+        headers: { "Content-Type": body.type || "image/webp", Authorization: `Bearer ${token}` },
         body,
       });
       if (!res.ok) {

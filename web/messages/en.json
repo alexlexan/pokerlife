@@ -229,7 +229,8 @@
       "upload": "Upload photo",
       "uploading": "Uploading…",
       "remove": "Remove",
-      "error": "Couldn't upload the photo. Use JPG, PNG or WebP."
+      "error": "This photo won't work: use JPG, PNG or WebP up to 1 MB.",
+      "errorGeneric": "Something went wrong. Please try again."
     },
     "nickname": {
       "label": "Nickname",

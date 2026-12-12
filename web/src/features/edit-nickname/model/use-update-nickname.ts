@@ -16,6 +16,7 @@ export const useUpdateNickname = () => {
     onSuccess: (profile) => {
       qc.setQueryData(MY_PROFILE_KEY, profile);
       // names in comments / leaderboard / stakes are server data: refetch what is on screen
+      // deliberate: names/avatars show in many server lists; only active queries refetch
       void qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "me" });
     },
   });

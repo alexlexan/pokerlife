@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { Camera } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ViewerAvatar, useMyProfile } from "@/entities/viewer";
+import { ApiError } from "@/lib/api";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import { useDeleteAvatar, useUploadAvatar } from "../model/use-avatar";
@@ -18,16 +19,19 @@ export const AvatarPicker = ({ className }: AvatarPickerProps) => {
   const upload = useUploadAvatar();
   const remove = useDeleteAvatar();
   const pick = () => input.current?.click();
+  const uploadFormatError = upload.error instanceof ApiError && (upload.error.status === 400 || upload.error.status === 413);
+  const errorKey = upload.isError ? (uploadFormatError ? "avatar.error" : "avatar.errorGeneric") : remove.isError ? "avatar.errorGeneric" : null;
 
   return (
     <div className={cn("flex items-center gap-5", className)}>
       <div className="relative shrink-0">
-        <ViewerAvatar className="size-26 text-2xl ring-[3px] ring-surface ring-offset-0 shadow-[0_0_0_5px_var(--accent-brand)]" />
+        <ViewerAvatar sizes="112px" className="size-26 text-2xl ring-[3px] ring-surface ring-offset-0 shadow-[0_0_0_5px_var(--accent-brand)]" />
         <button
           type="button"
           onClick={pick}
+          disabled={upload.isPending}
           aria-label={t("avatar.upload")}
-          className={cn("absolute -bottom-0.5 -right-0.5 grid size-9 place-items-center rounded-full bg-brand text-brand-foreground ring-[3px] ring-surface", FOCUS_RING)}
+          className={cn("absolute -bottom-0.5 -right-0.5 grid size-9 place-items-center rounded-full bg-brand text-brand-foreground ring-[3px] ring-surface", FOCUS_RING, "disabled:opacity-60")}
         >
           <Camera className="size-4.5" aria-hidden />
         </button>
@@ -39,12 +43,12 @@ export const AvatarPicker = ({ className }: AvatarPickerProps) => {
             {upload.isPending ? t("avatar.uploading") : t("avatar.upload")}
           </button>
           {profile?.hasCustomAvatar && (
-            <button type="button" onClick={() => remove.mutate()} disabled={remove.isPending} className="cursor-pointer text-muted-foreground">
+            <button type="button" onClick={() => remove.mutate()} disabled={remove.isPending} className="cursor-pointer text-muted-foreground disabled:opacity-60">
               {t("avatar.remove")}
             </button>
           )}
         </div>
-        {upload.isError && <span className="text-xs text-[#ff5a5a]">{t("avatar.error")}</span>}
+        {errorKey && <span className="text-xs text-[#ff5a5a]">{t(errorKey)}</span>}
       </div>
       <input
         ref={input}
