@@ -1,4 +1,4 @@
-// api/src/lib/shop/buy.ts — one purchase = one transaction under a shop-wide advisory lock (no overselling, no double prize).
+// api/src/lib/shop/buy.ts — one purchase = one transaction under a per-month advisory lock (no overselling, no double prize).
 import { prisma } from "../prisma";
 import { HttpError } from "../httpError";
 import { applyPoints } from "../points/ledger";
@@ -46,7 +46,7 @@ export async function buyItem(b: BuyInput): Promise<BuyResult> {
         data: { userId: b.userId, itemId: item.id, price: item.price, month, requestId: b.requestId, details: b.details ?? null },
         select: { id: true },
       });
-      if (!(await applyPoints(tx, { userId: b.userId, delta: -item.price, reason: "SPEND", key, note: item.id }))) throw duplicate();
+      if (!(await applyPoints(tx, { userId: b.userId, delta: -item.price, reason: "SPEND", key, note: item.id }))) throw duplicate(); // note = item id: retry detection above relies on it
       return { kind: "order", orderId: order.id, points: await balance() };
     }
 
@@ -55,7 +55,7 @@ export async function buyItem(b: BuyInput): Promise<BuyResult> {
     const needs = ladderBlock(item, owned);
     if (needs) throw new HttpError(409, "ladder_order", "Buy the previous badge first", { needs });
     await tx.userCosmetic.create({ data: { userId: b.userId, itemId: item.id } });
-    if (!(await applyPoints(tx, { userId: b.userId, delta: -item.price, reason: "SPEND", key, note: item.id }))) throw duplicate();
+    if (!(await applyPoints(tx, { userId: b.userId, delta: -item.price, reason: "SPEND", key, note: item.id }))) throw duplicate(); // note = item id: retry detection above relies on it
     return { kind: "cosmetic", itemId: item.id, points: await balance() };
   });
 }
