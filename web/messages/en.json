@@ -879,7 +879,7 @@
     "title": "Sign in to PokerLife",
     "subtitle": "Sign in to like, comment, follow players and make predictions.",
     "google": "Sign in with Google",
-    "or": "or",
+    "telegram": "Sign in with Telegram",
     "telegramFailed": "Couldn't sign in with Telegram — please try again.",
     "error": "Couldn't sign in — please try again."
   }

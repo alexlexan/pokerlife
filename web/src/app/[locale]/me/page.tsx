@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { fetchTelegramBotId } from "@/lib/telegram-config";
 import { ProfileSettings } from "@/widgets/profile-settings";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -11,8 +12,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MePage({ params }: Props) {
   setRequestLocale((await params).locale);
-  // runtime env (not NEXT_PUBLIC): set on the server, a restart is enough; unset hides the row
-  const telegramBot = process.env.TELEGRAM_BOT_USERNAME?.trim().replace(/^@/, "") || null;
+  // server-side: the api's bot id (its TELEGRAM_BOT_TOKEN) and the web's X keys (runtime env); unset hides the row
+  const telegramBotId = await fetchTelegramBotId();
   const xEnabled = !!(process.env.X_CLIENT_ID && process.env.X_CLIENT_SECRET);
-  return <ProfileSettings telegramBot={telegramBot} xEnabled={xEnabled} />;
+  return <ProfileSettings telegramBotId={telegramBotId} xEnabled={xEnabled} />;
 }

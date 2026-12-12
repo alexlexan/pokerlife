@@ -67,6 +67,7 @@ export type {
   StreamRelated,
   SubscriptionNotify,
   TelegramAuth,
+  TelegramConfig,
   TournamentEvent,
 } from "./contracts";
 

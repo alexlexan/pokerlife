@@ -3,22 +3,24 @@
 import { useTranslations } from "next-intl";
 import { pill } from "@/components/ui/pill";
 import { cn } from "@/lib/utils";
-import { TelegramLoginButton, type LinkProvider, type TelegramWidgetUser } from "@/features/link-accounts";
+import type { LinkProvider } from "@/features/link-accounts";
 import type { AccountKind } from "../lib/account-rows";
 
 type AccountActionProps = {
   kind: AccountKind;
   linked: boolean;
-  telegramBot: string | null;
   /** /api/link/x/start?return=… — a plain link: the X consent is a full-page redirect. */
   xStartHref: string;
   disabled: boolean;
-  onLinkTelegram: (user: TelegramWidgetUser) => void;
+  /** telegram-widget.js is loaded (the popup must open synchronously in the click). */
+  telegramReady: boolean;
+  /** Opens the Telegram popup (useTelegramLogin in the card). */
+  onLinkTelegram: () => void;
   onUnlink: (provider: LinkProvider) => void;
 };
 
-/** Right side of an account row: Google «Основной», «Отвязать», X «Привязать» or the Telegram widget. */
-export const AccountAction = ({ kind, linked, telegramBot, xStartHref, disabled, onLinkTelegram, onUnlink }: AccountActionProps) => {
+/** Right side of an account row: Google «Основной», «Отвязать», or «Привязать» (X: a link, Telegram: a popup). */
+export const AccountAction = ({ kind, linked, xStartHref, disabled, telegramReady, onLinkTelegram, onUnlink }: AccountActionProps) => {
   const t = useTranslations("me.accounts");
   if (kind === "google") {
     return (
@@ -41,5 +43,14 @@ export const AccountAction = ({ kind, linked, telegramBot, xStartHref, disabled,
       </a>
     );
   }
-  return telegramBot ? <TelegramLoginButton bot={telegramBot} onAuth={onLinkTelegram} size="medium" className="shrink-0" /> : null;
+  return (
+    <button
+      type="button"
+      className={pill({ tone: "solid", size: "sm" })}
+      disabled={disabled || !telegramReady}
+      onClick={onLinkTelegram}
+    >
+      {t("link")}
+    </button>
+  );
 };

@@ -14,6 +14,7 @@ import {
   errorCode,
   useAccounts,
   useLinkTelegram,
+  useTelegramLogin,
   useUnlink,
   type LinkProvider,
 } from "@/features/link-accounts";
@@ -21,8 +22,8 @@ import { accountRows, linkNotice, mePath, withoutLinkParams, type AccountKind, t
 import { AccountAction } from "./account-action";
 
 type AccountsCardProps = {
-  /** TELEGRAM_BOT_USERNAME, or null when Telegram isn't configured. */
-  telegramBot: string | null;
+  /** Telegram bot id from the API (GET /auth/telegram/config), or null when Telegram is off. */
+  telegramBotId: string | null;
   /** X_CLIENT_ID and X_CLIENT_SECRET are set. */
   xEnabled: boolean;
 };
@@ -34,13 +35,14 @@ const ICONS: Record<AccountKind, React.ReactNode> = {
 };
 
 /** «Аккаунты» on /me: the sign-in Google, Telegram (sign-in + bot) and X (shown on the profile). */
-export const AccountsCard = ({ telegramBot, xEnabled }: AccountsCardProps) => {
+export const AccountsCard = ({ telegramBotId, xEnabled }: AccountsCardProps) => {
   const t = useTranslations("me.accounts");
   const locale = useLocale();
   const params = useSearchParams();
   const { data, isError } = useAccounts();
   const linkTelegram = useLinkTelegram();
   const unlink = useUnlink();
+  const telegram = useTelegramLogin(telegramBotId);
   // the X callback's result arrives in the URL once: keep it in state, then drop it from the address bar
   const [notice, setNotice] = useState<Notice | null>(() => linkNotice(new URLSearchParams(params.toString())));
   useEffect(() => {
@@ -72,7 +74,7 @@ export const AccountsCard = ({ telegramBot, xEnabled }: AccountsCardProps) => {
       {isError && <p className="mt-4 text-sm text-muted-foreground">{t("loadError")}</p>}
       {data && (
         <ul className="mt-5 flex flex-col gap-2.5">
-          {accountRows(data, { telegramBot, xEnabled }).map((row) => (
+          {accountRows(data, { telegramBotId, xEnabled }).map((row) => (
             <AccountRow
               key={row.kind}
               icon={ICONS[row.kind]}
@@ -83,14 +85,18 @@ export const AccountsCard = ({ telegramBot, xEnabled }: AccountsCardProps) => {
                 <AccountAction
                   kind={row.kind}
                   linked={row.linked}
-                  telegramBot={telegramBot}
                   xStartHref={`/api/link/x/start?return=${encodeURIComponent(mePath(locale))}`}
                   disabled={busy}
-                  onLinkTelegram={(user) =>
-                    linkTelegram.mutate(user, {
-                      onSuccess: () => setNotice({ tone: "ok", key: "linked.telegram" }),
-                      onError: fail("telegram"),
-                    })
+                  telegramReady={telegram.ready}
+                  onLinkTelegram={() =>
+                    telegram.open((user) =>
+                      user
+                        ? linkTelegram.mutate(user, {
+                            onSuccess: () => setNotice({ tone: "ok", key: "linked.telegram" }),
+                            onError: fail("telegram"),
+                          })
+                        : setNotice({ tone: "error", key: "errors.cancelled" }),
+                    )
                   }
                   onUnlink={(provider) =>
                     unlink.mutate(provider, {

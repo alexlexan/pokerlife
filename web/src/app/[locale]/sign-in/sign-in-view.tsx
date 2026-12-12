@@ -6,31 +6,36 @@ import { useTranslations } from "next-intl";
 import { pill } from "@/components/ui/pill";
 import { Tile } from "@/components/ui/tile";
 import { cn } from "@/lib/utils";
-import { GoogleIcon, TelegramLoginButton, type TelegramWidgetUser } from "@/features/link-accounts";
+import { GoogleIcon, TelegramIcon, useTelegramLogin, type TelegramWidgetUser } from "@/features/link-accounts";
+import { safePath } from "@/shared/lib/safe-path";
 
 type SignInViewProps = {
-  /** Already a same-site path (page.tsx). */
+  /** Already a same-site path (page.tsx); checked again before navigating. */
   callbackUrl: string;
-  telegramBot: string | null;
+  /** Telegram bot id from the API, or null: no Telegram button. */
+  telegramBotId: string | null;
   /** NextAuth sent the visitor back with ?error= (pages.signIn in lib/auth.ts). */
   failed: boolean;
 };
 
-/** The widget's fields exactly as Telegram sent them (the hash covers them), as strings for the form body. */
+/** The popup's fields exactly as Telegram sent them (the hash covers them), as strings for the form body. */
 const widgetFields = (user: TelegramWidgetUser) =>
   Object.fromEntries(Object.entries(user).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => [k, String(v)]));
 
-export const SignInView = ({ callbackUrl, telegramBot, failed }: SignInViewProps) => {
+export const SignInView = ({ callbackUrl, telegramBotId, failed }: SignInViewProps) => {
   const t = useTranslations("signIn");
+  const telegram = useTelegramLogin(telegramBotId);
   const [error, setError] = useState<string | null>(failed ? t("error") : null);
   const [busy, setBusy] = useState(false);
+  const target = safePath(callbackUrl, "/");
 
-  const withTelegram = async (user: TelegramWidgetUser) => {
+  const withTelegram = async (user: TelegramWidgetUser | null) => {
+    if (!user) return; // the visitor closed the popup
     setBusy(true);
     setError(null);
-    const res = await signIn("telegram", { ...widgetFields(user), redirect: false, redirectTo: callbackUrl });
+    const res = await signIn("telegram", { ...widgetFields(user), redirect: false, redirectTo: target });
     if (res?.ok && !res.error) {
-      window.location.assign(callbackUrl);
+      window.location.assign(target);
       return;
     }
     setBusy(false);
@@ -45,20 +50,21 @@ export const SignInView = ({ callbackUrl, telegramBot, failed }: SignInViewProps
         type="button"
         className={cn(pill({ tone: "ghost" }), "mt-6 w-full")}
         disabled={busy}
-        onClick={() => void signIn("google", { redirectTo: callbackUrl })}
+        onClick={() => void signIn("google", { redirectTo: target })}
       >
         <GoogleIcon className="size-[18px]" />
         {t("google")}
       </button>
-      {telegramBot && (
-        <>
-          <div className="my-4 flex w-full items-center gap-3 text-xs text-muted-foreground">
-            <span className="h-px flex-1 bg-line" />
-            {t("or")}
-            <span className="h-px flex-1 bg-line" />
-          </div>
-          <TelegramLoginButton bot={telegramBot} onAuth={(u) => void withTelegram(u)} size="large" />
-        </>
+      {telegramBotId && (
+        <button
+          type="button"
+          className={cn(pill({ tone: "ghost" }), "mt-3 w-full")}
+          disabled={busy || !telegram.ready}
+          onClick={() => telegram.open((user) => void withTelegram(user))}
+        >
+          <TelegramIcon className="size-[18px]" />
+          {t("telegram")}
+        </button>
       )}
       {error && (
         <p role="alert" className="mt-4 text-sm text-destructive">

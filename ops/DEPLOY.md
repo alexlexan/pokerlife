@@ -65,11 +65,13 @@ shows they are free). Spend counters are the `x:usage:*` keys of the Config tabl
 top-up: they are the hard ceiling if the code ever miscounts.
 
 **Linked accounts (/me «Аккаунты»), all optional** — unset = the feature is hidden, nothing breaks:
-- api `TELEGRAM_BOT_TOKEN` — Telegram sign-in and linking (only the api checks the Login Widget signature).
-- web `TELEGRAM_BOT_USERNAME` (without @), `X_CLIENT_ID`, `X_CLIENT_SECRET` — runtime env read by the server, so a
-  restart is enough (no rebuild). The X callback is built from `NEXTAUTH_URL` (or `AUTH_URL`).
-- Telegram bot: in @BotFather `/newbot` (gives the token and the username), then `/setdomain` → the site's domain
-  (e.g. `pokerlife.ru`); the widget works only on that domain. The same bot later sends notifications.
+- api `TELEGRAM_BOT_TOKEN` — the only Telegram setting. The api checks the login signature and gives the web the
+  public bot id (`GET /auth/telegram/config`, the token's part before `:`); the web caches it for 5 minutes, so the
+  Telegram buttons appear within 5 minutes of setting the token (api restart, no web rebuild).
+- web `X_CLIENT_ID`, `X_CLIENT_SECRET` — runtime env read by the server, so a restart is enough (no rebuild). The X
+  callback is built from `NEXTAUTH_URL` (or `AUTH_URL`).
+- Telegram bot: in @BotFather `/newbot` (gives the token), then `/setdomain` → the site's domain (e.g.
+  `pokerlife.ru`); the login popup works only on that domain. The same bot later sends notifications.
 - X app (developer.x.com → the app → User authentication settings): App permissions **Read**, Type of App **Web App,
   Automated App or Bot** (confidential client), Callback URI `https://<domain>/api/link/x/callback`, Website URL
   `https://<domain>`. Keys and tokens → OAuth 2.0 Client ID and Client Secret → `X_CLIENT_ID`, `X_CLIENT_SECRET`.

@@ -3,7 +3,7 @@ import type { AccountsDto } from "@/types/api";
 
 export type AccountKind = "google" | "telegram" | "x";
 export type AccountRowState = { kind: AccountKind; linked: boolean; handle: string | null };
-export type AccountsConfig = { telegramBot: string | null; xEnabled: boolean };
+export type AccountsConfig = { telegramBotId: string | null; xEnabled: boolean };
 
 const at = (username: string | null) => (username ? `@${username}` : null);
 
@@ -15,7 +15,7 @@ export const accountRows = (a: AccountsDto, config: AccountsConfig): AccountRowS
   const rows: AccountRowState[] = [];
   if (a.google) rows.push({ kind: "google", linked: true, handle: a.google.email });
   if (a.telegram) rows.push({ kind: "telegram", linked: true, handle: at(a.telegram.username) ?? a.telegram.name });
-  else if (config.telegramBot) rows.push({ kind: "telegram", linked: false, handle: null });
+  else if (config.telegramBotId) rows.push({ kind: "telegram", linked: false, handle: null });
   if (a.x) rows.push({ kind: "x", linked: true, handle: at(a.x.username) });
   else if (config.xEnabled) rows.push({ kind: "x", linked: false, handle: null });
   return rows;

@@ -47,11 +47,13 @@
   - Google as today, with `provider: "google"`;
   - an old token without `provider` means google.
 - **Env**, all optional: when a value is missing the feature hides and nothing breaks.
-  - api: `TELEGRAM_BOT_TOKEN`.
-  - web runtime, not `NEXT_PUBLIC`: `TELEGRAM_BOT_USERNAME` (without @), `X_CLIENT_ID`, `X_CLIENT_SECRET`. The public base URL comes from `AUTH_URL || NEXTAUTH_URL`.
-  - Server components read them and pass `telegramBot: string | null` and `xEnabled: boolean` down as props.
+  - api: `TELEGRAM_BOT_TOKEN` — the only Telegram setting. Public `GET /auth/telegram/config` → `{botId}` (the token's part before `:`, null when unset).
+  - web runtime, not `NEXT_PUBLIC`: `X_CLIENT_ID`, `X_CLIENT_SECRET`. The public base URL comes from `AUTH_URL || NEXTAUTH_URL`.
+  - Server components read the bot id from the API (server fetch, revalidate 300 s) and the X env, and pass `telegramBotId: string | null` and `xEnabled: boolean` down as props.
   - Add them to `.env.example` and `ops/DEPLOY.md`. Never edit the owner-only `.env*` files.
-- **Sign-in page** `/[locale]/sign-in?callbackUrl=…`: «Войти через Google» button, plus the Telegram widget when the bot is configured; `noindex`.
+- **Telegram buttons are ours, not the embedded widget** (its `data-onauth` needs `eval`, which the CSP forbids): telegram-widget.js is loaded once, and a click calls `Telegram.Login.auth({bot_id, request_access: "write"}, cb)` (popup; `false` = cancelled).
+- **Return paths** (`callbackUrl`, X `return`): one helper, `safePath` in `shared/lib` — `new URL(raw, "http://x")` must keep that origin, raw starts with `/`, no control characters or `\`.
+- **Sign-in page** `/[locale]/sign-in?callbackUrl=…`: «Войти через Google» button, plus «Войти через Telegram» when the bot is configured; `noindex`.
   - Every `signIn("google")` call site (about 10, `grep -rn 'signIn("google")' web/src`) goes to it through one helper, `goToSignIn()` in `shared/api`.
   - The helper redirects to `/sign-in?callbackUrl=<current path>`, keeping the locale prefix.
   - Exception: when no Telegram bot is configured, the sign-in page itself just shows the single Google button. Keep it simple: no auto-redirect.
@@ -77,16 +79,16 @@
 - **Profile email:** `profile.email` becomes `string | null` in the contract. Feedback, the notion formatter and comment bans by email must handle null (ban by email simply won't find TG-only users).
 - **UI («Аккаунты» card, per the design):**
   - title «Аккаунты», subtitle «Входите любым из привязанных способов. Telegram нужен ещё и для уведомлений в бота.»;
-  - three rows: Google (email, «Основной» chip), Telegram (`@username` or the name, «Отвязать» / widget to link), X (`@username`, «Отвязать» / «Привязать»);
+  - three rows: Google (email, «Основной» chip), Telegram (`@username` or the name, «Отвязать» / «Привязать» opening the Telegram popup), X (`@username`, «Отвязать» / «Привязать»);
   - an unlinked row has a dashed border and the subtitle «Покажем ваш X в профиле» / «Вход и уведомления в бота»;
   - a green dot before a linked account's handle;
   - rows for unconfigured providers are hidden;
   - the card goes under `ProfileCard` in `widgets/profile-settings`;
   - after `?linked=x` / `?link_error=…`, show a one-line notice in the card and remove the param from the URL.
 - **FSD:**
-  - `features/link-accounts`: the api hooks `useAccounts`, `useLinkTelegram`, `useUnlink`, plus the `TelegramLoginButton` (script injection) and `AccountRow`;
+  - `features/link-accounts`: the api hooks `useAccounts`, `useLinkTelegram`, `useUnlink`, plus `useTelegramLogin(botId)` (loads telegram-widget.js once, opens the popup) and `AccountRow`;
   - `widgets/profile-settings` composes `AccountsCard`;
-  - the sign-in page lives in `app/[locale]/sign-in/` and uses `TelegramLoginButton` from `features/link-accounts`, with a `mode` that tells it what to do with the user data: callback prop `onAuth(user)`.
+  - the sign-in page lives in `app/[locale]/sign-in/` and uses `useTelegramLogin` from `features/link-accounts` and passes the user to `signIn("telegram")`.
 - «Выйти из аккаунта» / «Удалить аккаунт» from the design are **not** in this part.
 
 ## Tasks
