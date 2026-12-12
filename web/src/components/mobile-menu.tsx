@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ComponentType } from "react";
-import { BookOpen, Briefcase, ChevronRight, Coins, LogOut, Menu, ShoppingBag, TrendingUp, TriangleAlert, X } from "lucide-react";
+import { BookOpen, Briefcase, ChevronRight, LogOut, Menu, ShoppingBag, TrendingUp, TriangleAlert, X } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
 import { releasePushDevice } from "@/features/notification-settings";
 import { goToSignIn } from "@/shared/api";
@@ -13,7 +13,7 @@ import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
 import { PointsChip } from "@/widgets/points-chip";
 import { UserName, ViewerAvatar, useMyProfile } from "@/entities/user";
 import { pill } from "@/components/ui/pill";
-import { useMyPoints } from "@/entities/points";
+import { Coin, useMyPoints } from "@/entities/points";
 import { useIsDesktop } from "@/shared/lib";
 import { isNavActive } from "@/lib/derive";
 import { formatNumber } from "@/lib/format";
@@ -197,7 +197,7 @@ function Balance() {
   if (!session || !data) return <ChevronRight aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />;
   return (
     <span className="num flex h-[26px] shrink-0 items-center gap-1.5 rounded-full bg-surface-2 px-2.5 text-xs font-semibold">
-      <Coins aria-hidden className="size-3.5 text-live" />
+      <Coin className="size-3.5" />
       {formatNumber(format, data.points)}
     </span>
   );

@@ -1,13 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Coins } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { LeaderRow } from "@/components/predictions/leader-row";
 import { Tile } from "@/components/ui/tile";
-import { useMyPoints } from "@/entities/points";
+import { Coin, useMyPoints } from "@/entities/points";
 import { NO_LOOK, UserAvatar, UserName, useMyProfile } from "@/entities/user";
 import { formatNumber } from "@/lib/format";
 import { leaderboardQuery } from "@/lib/queries";
@@ -81,7 +80,7 @@ function PodiumTile({ leader }: { leader: Leader }) {
       <span className="num mt-2 text-sm text-live">#{leader.rank}</span>
       <UserName name={name} look={leader.look} className="w-full justify-center text-sm font-semibold md:text-base" />
       <span className="flex items-center gap-1.5">
-        <Coins className="size-4 text-live md:size-5" />
+        <Coin className="md:size-5" />
         <span className={cn("num text-lg md:text-2xl", first && "md:text-[30px]")}>{formatNumber(format, leader.points)}</span>
       </span>
     </Tile>

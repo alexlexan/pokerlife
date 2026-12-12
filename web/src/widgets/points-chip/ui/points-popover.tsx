@@ -9,7 +9,7 @@ import { pill } from "@/components/ui/pill";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Coin } from "@/entities/points";
-import { cosmeticsFrom, TicketProgressBar, ticketProgress, ticketsFrom, tooNewForPrizes, useMyShop, useShop } from "@/entities/shop";
+import { cosmeticsFrom, TicketProgressBar, ticketProgress, ticketsFrom, useShop } from "@/entities/shop";
 import { PopoverRow } from "./popover-row";
 
 export type PointsPopoverBodyProps = {
@@ -26,7 +26,6 @@ export const PointsPopoverBody = ({ points, checkinAvailable, onCheckin, pending
   const tp = useTranslations("predictions");
   const format = useFormatter();
   const { data: shop } = useShop();
-  const { data: me } = useMyShop();
   const items = shop?.items ?? [];
   const from = (n: number | null) => (n == null ? null : t("popover.from", { n: formatNumber(format, n) }));
   const progress = shop ? ticketProgress(items, points) : null;
@@ -91,7 +90,6 @@ export const PointsPopoverBody = ({ points, checkinAvailable, onCheckin, pending
       {progress && (
         <TicketProgressBar
           progress={progress}
-          locked={tooNewForPrizes(me?.prizeBlocks)}
           className="mt-4 rounded-[14px] border border-dashed border-ink/18 px-3.5 py-3"
         />
       )}

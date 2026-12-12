@@ -983,7 +983,6 @@
     "toTicket": "To a ${usd} ticket",
     "toTicketLeft": "{n} to go",
     "enoughForTicket": "Enough for a ${usd} ticket",
-    "ticketLocked": "Enough for a ${usd} ticket — redeem after 30 days on the site",
     "earn": {
       "title": "How to earn",
       "note": "Points can't be bought — only earned",
@@ -1029,7 +1028,6 @@
       "needsPrev": "“{prev}” first",
       "ticketLabel": "PokerLife · ticket",
       "ticketSub": "buy-in or backing",
-      "prizeLocked": "After 30 days on the site",
       "equipError": "Didn't work, try again"
     },
     "kinds": {

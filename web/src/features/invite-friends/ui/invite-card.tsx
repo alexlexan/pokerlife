@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Coins } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { UserAvatar } from "@/entities/user";
 import { pill } from "@/components/ui/pill";
@@ -10,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { useMyReferrals } from "../api/use-my-referrals";
 import { referralUrl, shareLinks } from "../lib/share-links";
 import { ShareIcons } from "./share-icons";
+import { Coin } from "@/entities/points";
 
 type InviteCardProps = { className?: string };
 
@@ -70,7 +70,7 @@ export const InviteCard = ({ className }: InviteCardProps) => {
           </div>
           <span className="text-sm">{t("friends", { count: data.count })}</span>
           <span className="ml-auto inline-flex items-center gap-1.5 font-display text-lg font-bold">
-            <Coins className="size-4 text-live" aria-hidden />+{formatNumber(format, data.earned)}
+            <Coin />+{formatNumber(format, data.earned)}
           </span>
         </div>
       )}

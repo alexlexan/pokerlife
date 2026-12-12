@@ -1,14 +1,13 @@
 "use client";
 // web/src/widgets/points-chip/ui/points-chip.tsx — the points chip of the header (and of the ☰ menu on phones).
 import { useRef, useState } from "react";
-import { Coins } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatNumber } from "@/lib/format";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
-import { useMyPoints } from "@/entities/points";
+import { Coin, useMyPoints } from "@/entities/points";
 import { useCheckin } from "@/features/daily-checkin";
 import { PointsPopoverBody } from "./points-popover";
 
@@ -75,7 +74,7 @@ export const PointsChip = ({ className, compact = false, popover = true }: Point
     return (
       <div className={chipClass}>
         <span className="flex items-center gap-1.5 pr-1.5 text-sm">
-          <Coins aria-hidden className="size-4 text-live" />
+          <Coin />
           <span className="sr-only">{tShop("chipLabel", { n: balance })}</span>
           <span aria-hidden className="num">{balance}</span>
         </span>
@@ -100,7 +99,7 @@ export const PointsChip = ({ className, compact = false, popover = true }: Point
           aria-label={tShop("chipLabel", { n: balance })}
           className={cn("flex cursor-pointer items-center gap-1.5 rounded-full pr-1.5 text-sm", FOCUS_RING)}
         >
-          <Coins aria-hidden className="size-4 text-live" />
+          <Coin />
           <span className="num">{balance}</span>
         </PopoverTrigger>
         {claim}

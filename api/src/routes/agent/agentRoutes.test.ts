@@ -237,6 +237,7 @@ describe("currency on festival/event writes", () => {
     let created: Record<string, unknown> | undefined;
     const r = await call({
       "festival.findUnique": null,
+      "config.findUnique": null,
       "festival.create": (a: { data: Record<string, unknown> }) => { created = a.data; return { id: "f1" }; },
     }, "/agent/festivals", {
       method: "POST", headers: AGENT,
@@ -513,5 +514,39 @@ describe("PATCH /agent/posts/:slug/edit addPlayerSlugs", () => {
     });
     expect(r.status).toBe(400);
     expect(r.body.message).toMatch(/player:ghost/);
+  });
+});
+
+describe("festival skip list (owner-removed series do not come back)", () => {
+  const festival = { slug: "cash-game-festival-batumi-eclipse-2027-03", nameEn: "Batumi Eclipse Poker Days", status: "UPCOMING" };
+  it("a new edition of a skipped series → 422 skipped, nothing created", async () => {
+    let created = false;
+    const r = await call({
+      "festival.findUnique": null,
+      "config.findUnique": { key: "newsroom:festivals-skip", value: "cash-game-festival-batumi-eclipse" },
+      "festival.create": () => { created = true; return {}; },
+    }, "/agent/festivals", { method: "POST", headers: AGENT, body: { festival } });
+    expect(r.status).toBe(422);
+    expect(r.body.error).toBe("skipped");
+    expect(created).toBe(false);
+  });
+  it("a cash-game festival by name → 422", async () => {
+    const r = await call({ "festival.findUnique": null, "config.findUnique": null }, "/agent/festivals", {
+      method: "POST", headers: AGENT, body: { festival: { slug: "x-2026-12", nameEn: "Cash Game Festival Tbilisi", status: "UPCOMING" } },
+    });
+    expect(r.status).toBe(422);
+  });
+  it("remove --skip adds the series stem to the list", async () => {
+    let written: unknown;
+    const r = await call({
+      "festival.findUnique": { id: "f1", _count: { posts: 0, events: 0, markets: 0 } },
+      "playerResult.count": 0,
+      "event.deleteMany": { count: 0 },
+      "festival.delete": {},
+      "config.findUnique": { key: "newsroom:festivals-skip", value: "a-series" },
+      "config.upsert": (a: { update: { value: string } }) => { written = a.update.value; return {}; },
+    }, "/agent/festivals/grand-bellagio-poker-festival-tbilisi-2026-12?skip=true", { method: "DELETE", headers: AGENT });
+    expect(r.status).toBe(200);
+    expect(written).toBe("a-series,grand-bellagio-poker-festival-tbilisi");
   });
 });

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, Coins } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { goToSignIn } from "@/shared/api";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
@@ -21,6 +21,7 @@ import { marketQuery } from "@/lib/queries";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import { MarketRecent } from "./market-recent";
+import { Coin } from "@/entities/points";
 
 /**
  * A market: question, every outcome (pick one to stake on), latest predictions, rules. The stake panel sits in a
@@ -65,7 +66,7 @@ export function MarketView({ slug }: { slug: string }) {
       <h1 className="mt-3 max-w-[820px] text-[28px] leading-[1.05] md:text-[44px]">{marketQuestion(m, locale)}</h1>
       <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-13 text-muted-foreground">
         <span className="flex items-center gap-1.5">
-          <Coins className="size-4 text-live" />
+          <Coin />
           <span className="num text-base text-foreground">{t("pool", { points: formatNumber(format, m.pool) })}</span>
         </span>
         <span>{t("predictionsCount", { count: m.predictions })}</span>

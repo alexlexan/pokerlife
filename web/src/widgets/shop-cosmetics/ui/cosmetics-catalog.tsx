@@ -19,9 +19,9 @@ import { CosmeticTile } from "./cosmetic-tile";
 type Slot = NonNullable<ShopItem["slot"]>;
 
 const SECTIONS: { slot: Slot; title: string; note?: string; grid: string }[] = [
-  { slot: "FRAME", title: "frames", grid: "grid-cols-2 sm:grid-cols-4 xl:grid-cols-8" },
-  { slot: "NICK", title: "nicks", note: "nicksNote", grid: "grid-cols-2 sm:grid-cols-4 xl:grid-cols-8" },
-  { slot: "BADGE", title: "ocean", note: "oceanNote", grid: "grid-cols-2 sm:grid-cols-5 xl:grid-cols-10" },
+  { slot: "FRAME", title: "frames", grid: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" },
+  { slot: "NICK", title: "nicks", note: "nicksNote", grid: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" },
+  { slot: "BADGE", title: "ocean", note: "oceanNote", grid: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" },
 ];
 
 export const CosmeticsCatalog = () => {
@@ -90,7 +90,7 @@ export const CosmeticsCatalog = () => {
               <h2 className="font-display text-xl tracking-[-0.02em] md:text-[22px]">{t(`catalog.${title}`)}</h2>
               {note && <p className="text-13 text-muted-foreground">{t(`catalog.${note}`)}</p>}
             </div>
-            <div className={cn("grid gap-3", grid)}>
+            <div className={cn("grid gap-x-3 gap-y-3 md:gap-x-4 md:gap-y-4", grid)}>
               {items.filter((i) => i.slot === slot).map((i) => tile(i, ++n, slot))}
             </div>
             {slot === "BADGE" && <p className="mt-4 text-xs text-muted-foreground">{t("catalog.credit")}</p>}

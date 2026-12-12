@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Coins, ShoppingBag } from "lucide-react";
+import { ChevronRight, ShoppingBag } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { goToSignIn } from "@/shared/api";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
@@ -9,7 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { LeaderRow } from "@/components/predictions/leader-row";
 import { pill } from "@/components/ui/pill";
 import { Tile } from "@/components/ui/tile";
-import { useMyPoints } from "@/entities/points";
+import { Coin, useMyPoints } from "@/entities/points";
 import { useCheckin } from "@/features/daily-checkin";
 import { useMyStakes } from "@/hooks/use-points";
 import { formatNumber } from "@/lib/format";
@@ -67,7 +67,7 @@ export function PredictionsAside() {
           <Tile className="p-5">
             <span className="eyebrow">{t("balance")}</span>
             <div className="mt-2 flex items-center gap-2.5">
-              <Coins className="size-7 text-live" />
+              <Coin className="size-7 border-[3px]" />
               <span className="num text-[44px] leading-none">{n(me.points)}</span>
             </div>
             <div className="mt-2 text-13 text-muted-foreground">

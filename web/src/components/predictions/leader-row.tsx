@@ -1,11 +1,11 @@
 "use client";
 
-import { Coins } from "lucide-react";
 import { useFormatter } from "next-intl";
 import { UserAvatar, UserName } from "@/entities/user";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Leader } from "@/types/api";
+import { Coin } from "@/entities/points";
 
 /** One leaderboard line: rank (amber for the podium), avatar, name, points. `me` = the signed-in user's own line. */
 export function LeaderRow({ leader, me = false }: { leader: Leader; me?: boolean }) {
@@ -19,7 +19,7 @@ export function LeaderRow({ leader, me = false }: { leader: Leader; me?: boolean
       <UserAvatar src={leader.image} name={name} look={leader.look} size={36} />
       <UserName name={name} look={leader.look} className="flex-1 text-sm font-semibold" />
       <span className="flex shrink-0 items-center gap-1.5">
-        <Coins className="size-4 text-live" />
+        <Coin />
         <span className="num text-base">{formatNumber(format, leader.points)}</span>
       </span>
     </li>

@@ -13,11 +13,9 @@ export type BalanceTileProps = {
   loading: boolean;
   guest: boolean;
   progress: TicketProgress | null;
-  /** account younger than 30 days: no «Хватает на билет» */
-  prizeBlocked: boolean;
 };
 
-export const BalanceTile = ({ balance, loading, guest, progress, prizeBlocked }: BalanceTileProps) => {
+export const BalanceTile = ({ balance, loading, guest, progress }: BalanceTileProps) => {
   const t = useTranslations("shop");
   const tAuth = useTranslations("auth");
   const format = useFormatter();
@@ -34,7 +32,7 @@ export const BalanceTile = ({ balance, loading, guest, progress, prizeBlocked }:
           {balance != null ? formatNumber(format, balance) : loading ? "…" : "—"}
         </p>
       )}
-      {!guest && balance != null && progress && <TicketProgressBar progress={progress} locked={prizeBlocked} className="mt-4" />}
+      {!guest && balance != null && progress && <TicketProgressBar progress={progress} className="mt-4" />}
     </Tile>
   );
 };
