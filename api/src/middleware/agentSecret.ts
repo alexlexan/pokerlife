@@ -55,7 +55,9 @@ export function adminOnly(method: string, path: string): boolean {
   const state = /^\/state\/([^/]+)$/.exec(path);
   if (state && method === "PUT") {
     try {
-      return decodeURIComponent(state[1]).startsWith("tg:");
+      const key = decodeURIComponent(state[1]);
+      // tg:* reading positions; the owner's festival skip list (only `festivals remove --skip` writes it)
+      return key.startsWith("tg:") || key === "newsroom:festivals-skip";
     } catch {
       return true;
     }
