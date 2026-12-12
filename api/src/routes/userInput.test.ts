@@ -50,15 +50,24 @@ async function call(spec: FakeSpec, path: string, init: { method?: string; body?
 }
 
 describe("POST /subscriptions", () => {
-  const db = { ...user, "player.findUnique": { id: "pl1" }, "mediaSource.findUnique": null, "subscription.create": { id: "s1" } };
+  const streams: Record<string, unknown> = { st1: { id: "st1", playerId: null }, st2: { id: "st2", playerId: "pl1" } };
+  const db = {
+    ...user,
+    "player.findUnique": { id: "pl1" },
+    "mediaSource.findUnique": null,
+    "stream.findUnique": (a: { where: { id: string } }) => streams[a.where.id] ?? null,
+    "subscription.create": { id: "s1" },
+  };
 
   it.each([
     ["no body", undefined],
     ["empty object", "{}"],
     ["both ids", JSON.stringify({ playerId: "pl1", mediaSourceId: "m1" })],
+    ["player + stream", JSON.stringify({ playerId: "pl1", streamId: "st1" })],
     ["a non-string id", JSON.stringify({ playerId: 5 })],
     ["an array id", JSON.stringify({ playerId: ["pl1"] })],
     ["an empty id", JSON.stringify({ playerId: "" })],
+    ["a null stream id", JSON.stringify({ streamId: null })],
   ])("%s → 400", async (_name, body) => {
     const r = await call(db, "/subscriptions", { method: "POST", body });
     expect(r.status).toBe(400);
@@ -68,11 +77,63 @@ describe("POST /subscriptions", () => {
   it("an unknown id → 404 (not a foreign-key 409)", async () => {
     const r = await call(db, "/subscriptions", { method: "POST", body: JSON.stringify({ mediaSourceId: "nope" }) });
     expect(r.status).toBe(404);
+    const s = await call(db, "/subscriptions", { method: "POST", body: JSON.stringify({ streamId: "nope" }) });
+    expect(s.status).toBe(404);
   });
 
   it("a known player → 201", async () => {
     const r = await call(db, "/subscriptions", { method: "POST", body: JSON.stringify({ playerId: "pl1" }) });
     expect(r.status).toBe(201);
+  });
+
+  it("a channel without a player → 201 with streamId", async () => {
+    let data: unknown;
+    const r = await call(
+      { ...db, "subscription.create": (a: { data: unknown }) => { data = a.data; return { id: "s2" }; } },
+      "/subscriptions",
+      { method: "POST", body: JSON.stringify({ streamId: "st1" }) },
+    );
+    expect(r.status).toBe(201);
+    expect(data).toEqual({ userId: "u1", streamId: "st1" });
+  });
+
+  it("a player's channel → 400 use_player (the player is followed instead)", async () => {
+    const r = await call(db, "/subscriptions", { method: "POST", body: JSON.stringify({ streamId: "st2" }) });
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe("use_player");
+  });
+});
+
+describe("PATCH /subscriptions/:id", () => {
+  it("switches the bell of my own subscription", async () => {
+    let args: unknown;
+    const r = await call(
+      { ...user, "subscription.updateMany": (a: unknown) => { args = a; return { count: 1 }; } },
+      "/subscriptions/s1",
+      { method: "PATCH", body: JSON.stringify({ notify: false }) },
+    );
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ id: "s1", notify: false });
+    expect(args).toEqual({ where: { id: "s1", userId: "u1" }, data: { notify: false } });
+  });
+
+  it("someone else's or an unknown subscription → 404", async () => {
+    const r = await call(
+      { ...user, "subscription.updateMany": { count: 0 } },
+      "/subscriptions/s9",
+      { method: "PATCH", body: JSON.stringify({ notify: true }) },
+    );
+    expect(r.status).toBe(404);
+  });
+
+  it.each([
+    ["no body", undefined],
+    ["a string", JSON.stringify({ notify: "no" })],
+    ["another key", JSON.stringify({ mute: true })],
+  ])("%s → 400", async (_name, body) => {
+    const r = await call({ ...user, "subscription.updateMany": { count: 1 } }, "/subscriptions/s1", { method: "PATCH", body });
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe("invalid_body");
   });
 });
 
