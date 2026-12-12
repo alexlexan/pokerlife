@@ -15,8 +15,10 @@ model User {
   email         String         @unique
   name          String?
   image         String?
-  /// Chosen on /me, shown instead of the Google name: lowercase a-z 0-9 _, 3–20, starts with a letter (lib/profile/nickname.ts).
-  nickname          String?        @unique
+  /// Chosen on /me, shown instead of the Google name as typed: letters, digits, space _ - ., 3–24, starts with a letter (lib/profile/nickname.ts).
+  nickname          String?
+  /// Uniqueness key of the nickname: lower case, ё → е, no spaces _ - . (see lib/profile/nickname.ts).
+  nicknameKey       String?        @unique
   /// When the nickname last changed; the next change is allowed 30 days later (the first set is free).
   nicknameChangedAt DateTime?
   /// Avatar uploaded on /me (our CDN); null = the Google picture in `image`.

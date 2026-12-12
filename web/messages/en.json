@@ -234,14 +234,14 @@
     },
     "nickname": {
       "label": "Nickname",
-      "hint": "Shown in comments and on the leaderboard. Latin letters, digits and _, 3–20 characters.",
+      "hint": "Shown in comments and on the leaderboard. Letters, digits, space and _ - . — 3 to 24 characters.",
       "cooldown": "You can change your nickname once every 30 days",
       "lockedUntil": "Next nickname change: {date}",
       "save": "Save",
       "errors": {
         "too_short": "Too short — at least 3 characters",
-        "too_long": "Too long — 20 characters max",
-        "bad_chars": "Latin letters, digits and _ only",
+        "too_long": "Too long — 24 characters max",
+        "bad_chars": "Letters, digits, space and _ - . only",
         "must_start_with_letter": "Must start with a letter",
         "reserved": "This nickname is reserved",
         "profane": "Please choose another nickname",

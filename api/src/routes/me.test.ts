@@ -201,13 +201,32 @@ describe("/me/profile", () => {
   it("PATCH sets the first nickname (free) and stamps nicknameChangedAt", async () => {
     let data: Record<string, unknown> | undefined;
     const r = await call({
-      "user.findUniqueOrThrow": readBack(row, { ...row, nickname: "pokerfox", nicknameChangedAt: new Date() }),
+      "user.findUniqueOrThrow": readBack(row, { ...row, nickname: "Иван Петров", nicknameChangedAt: new Date() }),
       "user.updateMany": (a: { data: Record<string, unknown> }) => { data = a.data; return { count: 1 }; },
-    }, "/me/profile", "PATCH", true, { nickname: " PokerFox " });
+    }, "/me/profile", "PATCH", true, { nickname: " Иван   Петров " });
     expect(r.status).toBe(200);
-    expect(data?.nickname).toBe("pokerfox");
+    expect(data?.nickname).toBe("Иван Петров");
+    expect(data?.nicknameKey).toBe("иванпетров");
     expect(data?.nicknameChangedAt).toBeDefined();
-    expect(r.body.nickname).toBe("pokerfox");
+    expect(r.body.nickname).toBe("Иван Петров");
+  });
+
+  it("PATCH that only changes case/separators works during the cooldown and does not restart it", async () => {
+    let data: Record<string, unknown> | undefined;
+    const changedAt = new Date();
+    const r = await call({
+      "user.findUniqueOrThrow": { ...row, nickname: "pokerfox", nicknameChangedAt: changedAt },
+      "user.update": (a: { data: Record<string, unknown> }) => {
+        data = a.data;
+        return { ...row, nickname: "Poker.Fox", nicknameChangedAt: changedAt };
+      },
+      "user.updateMany": () => { throw new Error("must not run the guarded change"); },
+    }, "/me/profile", "PATCH", true, { nickname: "Poker.Fox" });
+    expect(r.status).toBe(200);
+    expect(data).toEqual({ nickname: "Poker.Fox", nicknameKey: "pokerfox" });
+    expect(data && "nicknameChangedAt" in data).toBe(false);
+    expect(r.body.nickname).toBe("Poker.Fox");
+    expect(r.body.nicknameChangeAvailableAt).not.toBeNull();
   });
 
   it("PATCH with the same nickname changes nothing and does not restart the cooldown", async () => {
@@ -228,7 +247,7 @@ describe("/me/profile", () => {
 
   it("PATCH inside the 30 days -> 429 with the date it opens", async () => {
     const r = await call({ "user.findUniqueOrThrow": { ...row, nickname: "old_one", nicknameChangedAt: new Date() } },
-      "/me/profile", "PATCH", true, { nickname: "new_one" });
+      "/me/profile", "PATCH", true, { nickname: "New One" });
     expect(r.status).toBe(429);
     expect(r.body.error).toBe("nickname_cooldown");
   });

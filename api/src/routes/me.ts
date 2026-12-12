@@ -12,7 +12,7 @@ import { quizAnswerSchema } from "../contracts/learn";
 import { checkin, checkinKey } from "../lib/points/checkin";
 import { effectiveStatus } from "../lib/points/market";
 import { Prisma } from "../generated/prisma/client";
-import { checkNickname, nicknameChangeAvailableAt } from "../lib/profile/nickname";
+import { checkNickname, nicknameChangeAvailableAt, nicknameKey } from "../lib/profile/nickname";
 import { USER_FACE, publicUser } from "../lib/profile/public-user";
 import { s3Configured, uploadBuffer } from "../lib/s3";
 import { AVATAR_MAX_BYTES, sniffImage } from "../lib/profile/avatar";
@@ -121,7 +121,8 @@ router.get("/profile", asyncHandler(async (req: AuthRequest, res) => {
 
 const nicknameBody = z.object({ nickname: z.string().max(100) });
 
-// PATCH /me/profile {nickname} — first set free, then once per 30 days; same value = no-op
+// PATCH /me/profile {nickname} — first set free, then once per 30 days; same value = no-op;
+// the same key (only case/separators differ: «pokerfox» → «Poker.Fox») is allowed any time and keeps the cooldown
 router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
   if (req.userBanned) {
     sendError(res, 403, "banned", "Banned users cannot change their profile");
@@ -143,6 +144,15 @@ router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
     res.json(profileDto(me, now));
     return;
   }
+  if (me.nickname !== null && nicknameKey(me.nickname) === check.key) {
+    const u = await prisma.user.update({
+      where: { id: req.userId! },
+      data: { nickname: check.nickname, nicknameKey: check.key },
+      select: PROFILE_SELECT,
+    });
+    res.json(profileDto(u, now));
+    return;
+  }
   const opensAt = nicknameChangeAvailableAt(me.nicknameChangedAt, now);
   if (opensAt) {
     sendError(res, 429, "nickname_cooldown", `Next change after ${opensAt.toISOString()}`);
@@ -152,7 +162,7 @@ router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
     // conditional write: a concurrent change moves nicknameChangedAt, so only one of two racing requests matches
     const { count } = await prisma.user.updateMany({
       where: { id: req.userId!, nicknameChangedAt: me.nicknameChangedAt },
-      data: { nickname: check.nickname, nicknameChangedAt: now },
+      data: { nickname: check.nickname, nicknameKey: check.key, nicknameChangedAt: now },
     });
     if (count === 0) {
       sendError(res, 429, "nickname_cooldown", "Nickname was just changed");

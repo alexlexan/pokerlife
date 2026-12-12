@@ -96,6 +96,18 @@ describe("POST /posts/:id/comments", () => {
     const r = await post(spec([0, 0, 0], { "user.findMany": [{ nickname: "pokerfox", name: "Иван" }] }).spec, "@pokerfox спасибо");
     expect(r.status).toBe(201);
   });
+  it("a reply to a nickname with spaces, Cyrillic or separators is fine (the reply prefill «@Name »)", async () => {
+    const commenters = [
+      { nickname: "Иван Петров", name: "Ivan" },
+      { nickname: "Poker.Fox-7", name: "Ann" },
+      { nickname: "Ааааааааааааааааааааааа7", name: null },
+      { nickname: "Mike Иванов", name: null },
+    ];
+    for (const text of ["@Иван Петров спасибо", "@Poker.Fox-7 согласен", "@Ааааааааааааааааааааааа7 да", "@Mike Иванов +1"]) {
+      const r = await post(spec([0, 0, 0], { "user.findMany": commenters }).spec, text);
+      expect(r.status, text).toBe(201);
+    }
+  });
   it("tagging a player by nickname is fine", async () => {
     const players = [{ nameEn: "Anatoly Filatov", nameRu: "Анатолий Филатов", aliases: ["Philatov"], tgChannel: null }];
     const r = await post(spec([0, 0, 0], { "player.findMany": players }).spec, "@Philatov красавчик");
