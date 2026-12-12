@@ -201,6 +201,8 @@ export type PlayerStream = {
   thumbnailUrl: string | null;
   videoId: string | null;
   startedAt: string | null;
+  /** When the checker last saw the channel live (kept after it goes offline) */
+  lastLiveAt: string | null;
   createdAt: string;
   updatedAt: string;
 };

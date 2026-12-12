@@ -203,6 +203,7 @@ export function streamRow(over: Record<string, unknown> = {}) {
     videoId: null,
     startedAt: d("2026-12-01T08:00:00.000Z"),
     lastChecked: new Date(),
+    lastLiveAt: null,
     createdAt: d("2026-01-01T00:00:00.000Z"),
     updatedAt: d("2026-12-01T08:00:00.000Z"),
     player: { slug: "ivan-petrov", nameEn: "Ivan Petrov", nameRu: null, photoUrl: null, flagEmoji: "🇷🇺" },

@@ -15,10 +15,13 @@ export interface LiveInfo {
   startedAt: Date | null;
 }
 
-/** Row update for one stream: live → all live fields; offline → clear videoId/viewers/startedAt (title/thumbnail stay as last seen). */
+/**
+ * Row update for one stream: live → all live fields + lastLiveAt; offline → clear videoId/viewers/startedAt
+ * (title/thumbnail and lastLiveAt stay as last seen: «Был в эфире 3 дня назад» on the «Подписки» tab).
+ */
 export function liveData(live: LiveInfo | null, now: Date) {
   if (!live) return { isLive: false, videoId: null, viewerCount: null, startedAt: null, lastChecked: now };
-  return { isLive: true, ...live, lastChecked: now };
+  return { isLive: true, ...live, lastChecked: now, lastLiveAt: now };
 }
 
 /** Per channel, the live video with most viewers among its latest feed videos. */
