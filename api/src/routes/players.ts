@@ -9,6 +9,7 @@ import { toPostSummary } from "../lib/postDto";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
 import { checkChannelFields, syncPlayerStreams, toPublicStream } from "../lib/streams";
 import { sendError } from "../lib/httpError";
+import { mediaUrlError } from "../lib/mediaHosts";
 import { playerPageTags, revalidateWeb } from "../lib/revalidate";
 import { normalizeTgChannelField } from "../lib/tgChannel";
 
@@ -145,12 +146,29 @@ router.get("/media-channels", requireSyncSecret, asyncHandler(async (_req, res) 
 router.get("/x-accounts", requireSyncSecret, asyncHandler(async (_req, res) => {
   const [players, sources] = await Promise.all([
     prisma.player.findMany({ where: { xHandle: { not: null } }, select: { xHandle: true, slug: true }, orderBy: { xHandle: "asc" } }),
-    prisma.mediaSource.findMany({ where: { xHandle: { not: null }, active: true }, select: { xHandle: true, slug: true }, orderBy: { xHandle: "asc" } }),
+    prisma.mediaSource.findMany({ where: { xHandle: { not: null }, active: true }, select: { xHandle: true, slug: true, avatarUrl: true }, orderBy: { xHandle: "asc" } }),
   ]);
   res.json([
     ...players.map((p) => ({ handle: p.xHandle!, playerSlug: p.slug })),
-    ...sources.map((s) => ({ handle: s.xHandle!, mediaSourceSlug: s.slug })),
+    ...sources.map((s) => ({ handle: s.xHandle!, mediaSourceSlug: s.slug, ...(s.avatarUrl ? {} : { needsAvatar: true }) })),
   ]);
+}));
+
+// POST /players/x-accounts/avatar { mediaSourceSlug, avatarUrl } — the X reader gives a media source without an avatar
+// its X profile picture (stored on our CDN). Never replaces an avatar that is already set (by hand or earlier).
+router.post("/x-accounts/avatar", requireSyncSecret, asyncHandler(async (req, res) => {
+  const { mediaSourceSlug, avatarUrl } = (req.body ?? {}) as { mediaSourceSlug?: unknown; avatarUrl?: unknown };
+  if (typeof mediaSourceSlug !== "string" || typeof avatarUrl !== "string") {
+    sendError(res, 400, "invalid_body", "mediaSourceSlug and avatarUrl are required strings");
+    return;
+  }
+  const bad = mediaUrlError("avatarUrl", avatarUrl);
+  if (bad) {
+    sendError(res, 400, "invalid_body", bad);
+    return;
+  }
+  const { count } = await prisma.mediaSource.updateMany({ where: { slug: mediaSourceSlug, avatarUrl: null }, data: { avatarUrl } });
+  res.json({ mediaSourceSlug, updated: count === 1 });
 }));
 
 /**

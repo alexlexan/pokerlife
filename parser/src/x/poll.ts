@@ -6,6 +6,9 @@
 // - the spend is counted before anything else happens with the response and checked before every request; a request
 //   never asks for more posts than the budget has left (max_results), and below X's minimum page (10) the poll stops;
 // - account ids are looked up once and kept (x:user-ids): the search's "author" expansion would bill every author again;
+//   the same lookup brings the profile picture, which becomes the avatar of a media source that has none; a source
+//   whose id is already known is looked up again for its avatar, at most AVATAR_TRIES times (x:avatar-tried: handle →
+//   attempts; a failure, e.g. the api not deployed yet, leaves room for another try), never on every poll;
 // - the post id carded last (x:last-id) makes a repeated window (after a crash) create no duplicate cards.
 import { buildQueries } from "./query";
 import { allowance, dayKey, monthKey, USER_UNITS, type Usage } from "./budget";
@@ -16,6 +19,8 @@ export interface XAccount {
   handle: string;
   playerSlug?: string;
   mediaSourceSlug?: string;
+  /** A media source without an avatar: its X profile picture becomes one (setAvatar). */
+  needsAvatar?: boolean;
 }
 
 export interface XStore {
@@ -46,6 +51,8 @@ export interface PollDeps {
   /** Stores one media file in our S3 and returns its URL (throws on failure). */
   storeMedia(url: string, handle: string, name: string): Promise<string>;
   createCard(card: XCard): Promise<void>;
+  /** Makes an X profile picture the media source's avatar (throws on failure). Absent = avatars are not taken. */
+  setAvatar?(account: XAccount, imageUrl: string): Promise<void>;
   now?: () => Date;
   log?: (msg: string) => void;
 }
@@ -54,11 +61,14 @@ export const KEYS = {
   windowEnd: "x:window-end",
   lastId: "x:last-id",
   userIds: "x:user-ids",
+  avatarTried: "x:avatar-tried",
   month: (d: Date) => `x:usage:${monthKey(d)}`,
   day: (d: Date) => `x:usage:${dayKey(d)}`,
 } as const;
 
 export const MIN_PAGE = 10;
+/** Paid lookups per media source for its avatar, failures included. */
+export const AVATAR_TRIES = 3;
 export const MAX_PAGES_PER_QUERY = 5;
 export const FIRST_WINDOW_MS = 60 * 60 * 1000;
 export const MAX_CATCH_UP_MS = 24 * 60 * 60 * 1000;
@@ -96,21 +106,41 @@ export async function pollX(deps: PollDeps): Promise<PollResult> {
     await deps.store.set(KEYS.day(now), String(usage.today));
   };
 
-  // ── account ids (once per account) ───────────────────────────────────────
+  // ── account ids (once per account) and missing avatars (once per source) ─
   const ids: Record<string, string> = JSON.parse((await deps.store.get(KEYS.userIds)) || "{}");
-  const missing = deps.accounts.map((a) => a.handle).filter((h) => !ids[h]);
-  for (let i = 0; i < missing.length; i += 100) {
-    const batch = missing.slice(i, i + 100);
+  const tried: Record<string, number> = deps.setAvatar ? JSON.parse((await deps.store.get(KEYS.avatarTried)) || "{}") : {};
+  const wantsAvatar = (a: XAccount) => Boolean(deps.setAvatar && a.needsAvatar && (tried[a.handle] ?? 0) < AVATAR_TRIES);
+  const lookup = deps.accounts.filter((a) => !ids[a.handle] || wantsAvatar(a));
+  for (let i = 0; i < lookup.length; i += 100) {
+    const batch = lookup.slice(i, i + 100);
     if (left() < batch.length * USER_UNITS) {
-      log(`budget too low to look up ${missing.length - i} account id(s); they wait`);
+      log(`budget too low to look up ${lookup.length - i} account(s); they wait`);
       break;
     }
-    const users = await deps.api.usersByUsernames(batch);
+    const handles = batch.map((a) => a.handle);
+    const users = await deps.api.usersByUsernames(handles);
     await charge(users.length * USER_UNITS);
     for (const u of users) ids[u.username.toLowerCase()] = u.id;
-    const notFound = batch.filter((h) => !users.some((u) => u.username.toLowerCase() === h));
+    const notFound = handles.filter((h) => !users.some((u) => u.username.toLowerCase() === h));
     if (notFound.length) log(`not found on X: ${notFound.join(", ")}`);
     await deps.store.set(KEYS.userIds, JSON.stringify(ids));
+
+    for (const a of batch.filter(wantsAvatar)) {
+      const picture = users.find((u) => u.username.toLowerCase() === a.handle)?.profile_image_url;
+      if (!picture) {
+        tried[a.handle] = AVATAR_TRIES; // not on X or no picture: nothing to retry
+        continue;
+      }
+      try {
+        await deps.setAvatar!(a, picture);
+        tried[a.handle] = AVATAR_TRIES;
+        log(`avatar set for ${a.mediaSourceSlug ?? a.handle}`);
+      } catch (err) {
+        tried[a.handle] = (tried[a.handle] ?? 0) + 1;
+        log(`avatar of ${a.handle} failed (${tried[a.handle]}/${AVATAR_TRIES}): ${(err as Error).message}`);
+      }
+    }
+    if (deps.setAvatar) await deps.store.set(KEYS.avatarTried, JSON.stringify(tried));
   }
   const byId = new Map<string, XAccount>();
   for (const a of deps.accounts) if (ids[a.handle]) byId.set(ids[a.handle], a);

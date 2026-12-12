@@ -49,6 +49,17 @@ export interface XAccountEntry {
   handle: string;
   playerSlug?: string;
   mediaSourceSlug?: string;
+  needsAvatar?: boolean;
+}
+
+/** Sets a media source's avatar unless it already has one (POST /players/x-accounts/avatar). */
+export async function setXSourceAvatar(mediaSourceSlug: string, avatarUrl: string): Promise<void> {
+  const res = await fetch(`${API_URL}/players/x-accounts/avatar`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ mediaSourceSlug, avatarUrl }),
+  });
+  if (!res.ok) throw new Error(`setXSourceAvatar(${mediaSourceSlug}) failed: ${res.status} ${(await res.text()).slice(0, 200)}`);
 }
 
 /** Players with an X handle first, then active media sources with one (GET /players/x-accounts). */

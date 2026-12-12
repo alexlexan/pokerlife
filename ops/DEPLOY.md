@@ -61,7 +61,7 @@ browser sees are baked in at build time from the GitHub Environment (above) — 
 Optional X reader (`parser/src/x/`): `X_BEARER_TOKEN` (app bearer token from the X developer console; unset = off),
 `X_MONTHLY_BUDGET_USD` (default 50 — the reader stops when the month's post reads reach it, spread evenly per day),
 `X_POLL_MINUTES` (default 30), `X_BILL_MEDIA` (default 1: media objects counted as billed reads; 0 once the console
-shows they are free). Spend counters are the `x:usage:*` keys of the Config table. Buy console credits without auto
+shows they are free). Spend counters are the `x:usage:*` keys of the Config table. The reader also gives an X media source without an avatar its X profile picture (on our CDN, `assets/avatars/x/`; one paid user lookup, at most 3 tries per source — `x:avatar-tried`); an avatar set by hand is never replaced. Buy console credits without auto
 top-up: they are the hard ceiling if the code ever miscounts.
 
 Empty `SYNC_SECRET` / `AGENT_SECRET` / `REVALIDATE_SECRET` make the api reject those calls (fail closed) — never set
