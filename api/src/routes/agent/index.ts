@@ -11,6 +11,7 @@ import mediaSources from "./mediaSources";
 import streams from "./streams";
 import names from "./names";
 import markets from "./markets";
+import shop from "./shop";
 
 const router = Router();
 router.use(requireAgentSecret);
@@ -24,5 +25,6 @@ router.use(mediaSources);
 router.use(streams);
 router.use(names);
 router.use(markets);
+router.use(shop);
 
 export default router;
