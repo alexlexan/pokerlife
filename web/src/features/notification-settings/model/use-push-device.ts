@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
 import type { MyNotifications, NotificationLocale, PushDevices } from "@/types/api";
+import { mountAction, withTimeout } from "../lib/push-mount";
 import { sameKey, urlBase64ToUint8Array } from "../lib/push-key";
 import { NOTIFICATIONS_KEY } from "./keys";
+import { currentSubscription, deleteDevice, postDevice, pushOwner, pushSupported, setPushOwner } from "./push-browser";
 
 /**
  * This browser's push state: checking (before mount), unsupported (no service worker / Push API, e.g. iOS outside
@@ -15,26 +17,30 @@ import { NOTIFICATIONS_KEY } from "./keys";
 export type PushDeviceState = "checking" | "unsupported" | "unavailable" | "denied" | "on" | "off";
 
 const SW_URL = "/sw.js";
-
-const supported = () =>
-  typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-
-const currentSubscription = async (): Promise<PushSubscription | null> => {
-  const reg = await navigator.serviceWorker.getRegistration("/");
-  return (await reg?.pushManager.getSubscription()) ?? null;
-};
+/** A service worker that never activates must not leave the tile spinning. */
+const READY_TIMEOUT_MS = 10_000;
 
 /**
- * The «В браузере» tile: subscribes / unsubscribes THIS device (service worker /sw.js + PushManager) and tells the API
- * (POST / DELETE /me/push-subscriptions). An existing subscription is re-sent on mount: it moves to the signed-in user.
+ * The «В браузере» tile: subscribes / unsubscribes THIS device and tells the API (POST / DELETE /me/push-subscriptions).
+ * On mount a subscription this user made here is re-sent once (keeps the API in step) or renewed after a VAPID key
+ * change; one made by another user of this browser (pl-push-owner) shows as off and is left alone.
  */
 export const usePushDevice = (vapidKey: string | null | undefined, locale: NotificationLocale) => {
   const token = useAccessToken();
+  const userId = useSession().data?.user?.id ?? null;
   const qc = useQueryClient();
   const [support, setSupport] = useState<boolean | null>(null);
   const [permission, setPermission] = useState<NotificationPermission>("default");
   const [subscribed, setSubscribed] = useState(false);
   const [busy, setBusy] = useState(false);
+  // token and locale change on session refresh / focus: read them through refs so the mount check doesn't re-run
+  const tokenRef = useRef(token);
+  const localeRef = useRef(locale);
+  const posted = useRef(new Set<string>());
+  useEffect(() => {
+    tokenRef.current = token;
+    localeRef.current = locale;
+  }, [token, locale]);
 
   const setDevices = useCallback(
     ({ devices }: PushDevices) =>
@@ -46,59 +52,84 @@ export const usePushDevice = (vapidKey: string | null | undefined, locale: Notif
 
   const send = useCallback(
     async (sub: PushSubscription) => {
-      const { endpoint, keys } = sub.toJSON();
-      const body = { endpoint, keys: { p256dh: keys?.p256dh, auth: keys?.auth }, locale };
-      setDevices(await apiFetchWithError<PushDevices>("/me/push-subscriptions", token, { method: "POST", body: JSON.stringify(body) }));
+      setDevices(await postDevice(sub, tokenRef.current, localeRef.current));
+      if (userId) posted.current.add(`${sub.endpoint}|${userId}`);
     },
-    [token, locale, setDevices],
+    [setDevices, userId],
   );
+
+  const subscribe = useCallback(async (reg: ServiceWorkerRegistration, key: Uint8Array<ArrayBuffer>) => {
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    try {
+      await send(sub);
+    } catch (e) {
+      await sub.unsubscribe().catch(() => {});
+      throw e;
+    }
+    setPushOwner(userId);
+    return sub;
+  }, [send, userId]);
 
   useEffect(() => {
     let cancelled = false;
     const check = async () => {
-      if (!supported()) return setSupport(false);
+      if (!pushSupported()) return setSupport(false);
       const sub = await currentSubscription().catch(() => null);
       if (cancelled) return;
       setSupport(true);
       setPermission(Notification.permission);
-      setSubscribed(!!sub);
-      if (sub && token && vapidKey) send(sub).catch(() => {});
+      if (!vapidKey) return setSubscribed(!!sub);
+      const key = urlBase64ToUint8Array(vapidKey);
+      const action = mountAction({
+        hasSub: !!sub,
+        owner: pushOwner(),
+        userId,
+        keyMatches: !!sub && sameKey(sub.options.applicationServerKey, key),
+        permission: Notification.permission,
+      });
+      setSubscribed(action === "repost" || action === "resubscribe");
+      if (!sub || action === "off" || action === "wait" || action === "foreign") return;
+      if (action === "repost") {
+        if (tokenRef.current && !posted.current.has(`${sub.endpoint}|${userId}`)) await send(sub).catch(() => {});
+        return;
+      }
+      await sub.unsubscribe().catch(() => {});
+      if (action === "drop") return;
+      const reg = await navigator.serviceWorker.getRegistration("/");
+      const ok = reg && tokenRef.current ? await subscribe(reg, key).then(() => true, () => false) : false;
+      if (!cancelled) setSubscribed(ok);
     };
     void check();
     return () => {
       cancelled = true;
     };
-  }, [token, vapidKey, send]);
+  }, [vapidKey, userId, send, subscribe]);
 
   /** Ask permission, subscribe, register with the API. Resolves false when the user did not allow notifications. */
   const enable = useCallback(async (): Promise<boolean> => {
-    if (!vapidKey || !supported()) return false;
+    if (!vapidKey || !pushSupported()) return false;
     setBusy(true);
     try {
       const perm = await Notification.requestPermission();
       setPermission(perm);
       if (perm !== "granted") return false;
       await navigator.serviceWorker.register(SW_URL, { scope: "/" });
-      const reg = await navigator.serviceWorker.ready;
+      const reg = await withTimeout(navigator.serviceWorker.ready, READY_TIMEOUT_MS);
       const key = urlBase64ToUint8Array(vapidKey);
-      let sub = await reg.pushManager.getSubscription();
-      if (sub && !sameKey(sub.options.applicationServerKey, key)) {
-        await sub.unsubscribe();
-        sub = null;
-      }
-      sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-      try {
-        await send(sub);
-      } catch (e) {
-        await sub.unsubscribe().catch(() => {});
-        throw e;
+      const old = await reg.pushManager.getSubscription();
+      if (old && sameKey(old.options.applicationServerKey, key)) {
+        await send(old);
+        setPushOwner(userId);
+      } else {
+        await old?.unsubscribe();
+        await subscribe(reg, key);
       }
       setSubscribed(true);
       return true;
     } finally {
       setBusy(false);
     }
-  }, [vapidKey, send]);
+  }, [vapidKey, send, subscribe, userId]);
 
   /** Unsubscribe this device and drop it on the API. */
   const disable = useCallback(async () => {
@@ -106,16 +137,15 @@ export const usePushDevice = (vapidKey: string | null | undefined, locale: Notif
     try {
       const sub = await currentSubscription();
       setSubscribed(false);
+      setPushOwner(null);
       if (!sub) return;
       const { endpoint } = sub;
       await sub.unsubscribe();
-      setDevices(
-        await apiFetchWithError<PushDevices>("/me/push-subscriptions", token, { method: "DELETE", body: JSON.stringify({ endpoint }) }),
-      );
+      setDevices(await deleteDevice(endpoint, tokenRef.current));
     } finally {
       setBusy(false);
     }
-  }, [token, setDevices]);
+  }, [setDevices]);
 
   const state: PushDeviceState =
     support === null ? "checking"
