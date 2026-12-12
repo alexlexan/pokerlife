@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Coins } from "lucide-react";
+import { Check } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { formatNumber } from "@/lib/format";
@@ -8,6 +8,7 @@ import { outcomeLabel } from "@/lib/markets";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import type { MarketOutcome } from "@/types/api";
+import { Coin } from "@/entities/points";
 
 export type OutcomeState = "default" | "selected" | "won" | "lost";
 
@@ -60,7 +61,7 @@ export function OutcomeRow({
       </span>
       {stake != null && stake > 0 && (
         <span title={t("yourStake", { points: formatNumber(format, stake) })} className="relative flex shrink-0 items-center gap-1 rounded-full bg-live/15 px-2 py-0.5 text-xs-plus font-semibold text-live">
-          <Coins className="size-3" />
+          <Coin className="size-3" />
           {formatNumber(format, stake)}
         </span>
       )}

@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Coins } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { goToSignIn } from "@/shared/api";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { pill } from "@/components/ui/pill";
 import { useNow } from "@/shared/lib";
-import { useMyPoints } from "@/entities/points";
+import { Coin, useMyPoints } from "@/entities/points";
 import { usePlaceStake } from "@/hooks/use-points";
 import { ApiError } from "@/lib/api";
 import { formatNumber } from "@/lib/format";
@@ -81,7 +80,7 @@ export function StakePanel({ market, outcomeId, onPlaced }: { market: MarketDeta
       <label className="flex flex-col gap-2 text-13 font-semibold">
         {t("amount")}
         <span className="flex items-center gap-2.5 rounded-2xl border border-ink/12 bg-surface-2/60 px-4 py-2.5 focus-within:border-brand">
-          <Coins className="size-5 shrink-0 text-live" />
+          <Coin className="size-5" />
           <input
             type="number"
             inputMode="numeric"
