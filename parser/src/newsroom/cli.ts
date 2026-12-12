@@ -43,7 +43,7 @@ posts get <slug>
 posts check-translation <slug>   (the same check for a published post)
 posts list --missing-en [--limit N]   (published posts without EN text, oldest first)
 posts hide <slug>   (operator: parser/bin/nr-admin)
-posts edit <slug> --agent NAME --note TEXT --add-players a,b   (adds players to the post's current list; nothing else)
+posts edit <slug> --agent NAME --note TEXT --add-players a,b   (adds players to the post's current list, on the server — nothing else)
 posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn?,imageCredit?,mainPlayerSlug?,playerSlugs?,mediaUrls?,posterUrl?}'   (TG posts: title null = no headline, clears titleEn too; mediaUrls: WEB/DATA posts and TG posts without channel media (none, or an image we added); posterUrl: a cover for a TG post whose media is video only; our-CDN urls from media upload/find — a new image, with imageCredit)
 posts update <slug> --json '{...}'   (operator: parser/bin/nr-admin)
 lessons add --post SLUG --json '{section:"author"|"translator"|"translatorRu"|"headline", rule, bad, good}'   (translator = our EN, translatorRu = our RU translated from an English original (X posts); good = verbatim from the post's current RU/EN text; headline (TG posts): from its current title/titleEn, or «без заголовка» when the fix dropped it; commits lessons.md to git only on NEWSROOM_LESSONS_BRANCH, default main — elsewhere writes it uncommitted and says so)
@@ -267,17 +267,14 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
       const slug = pos();
       need(flags, "agent");
       need(flags, "note");
-      // --add-players: append to the post's current list (the CLI reads it) — an agent rebuilding the whole list
-      // from a card dropped players the post had (12.12, data-desk-players)
+      // --add-players: append to the post's current list — the API adds them in one transaction (addPlayerSlugs),
+      // so a parallel edit adding another player is not lost; an agent rebuilding the whole list from a card dropped
+      // players the post had (12.12, data-desk-players)
       if (flags["add-players"] !== undefined) {
         if (typeof flags["add-players"] !== "string" || !flags["add-players"].trim()) throw new Error("--add-players needs slugs: --add-players a,b");
         if (flags.json !== undefined || flags["json-file"] !== undefined) throw new Error("--add-players goes alone: no --json / --json-file");
         const add = flags["add-players"].split(",").map((s) => s.trim()).filter(Boolean);
-        const post = await api().get<{ playerSlugs?: string[] }>(`/agent/posts/${enc(slug)}`);
-        const current = post.playerSlugs ?? [];
-        const playerSlugs = [...current, ...add.filter((s) => !current.includes(s))];
-        if (playerSlugs.length === current.length) return { slug, playerSlugs, unchanged: true };
-        return api().patch(`/agent/posts/${enc(slug)}/edit`, { playerSlugs });
+        return api().patch(`/agent/posts/${enc(slug)}/edit`, { addPlayerSlugs: add });
       }
       return api().patch(`/agent/posts/${enc(slug)}/edit`, readJsonInput(flags));
     }

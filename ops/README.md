@@ -191,6 +191,17 @@ healthchecks.io then sees a start without a success, and the next scheduled run 
 A slot that does not end with a success ping within 2 h 30 min (run failed, timed out, skipped, or the Mac was asleep)
 raises an alert.
 
+## Парсер: сигнал, что жив
+
+TG-парсер на granite после каждого опроса Telegram (раз в 5 мин) пингует `PARSER_HEALTHCHECK_URL`
+(`parser/src/lib/liveness.ts`): успех — если подключился к Telegram и прочитал хотя бы один канал; `/fail` — не подключился
+(например, сессию отозвали), упали все каналы или опрос бросил ошибку (API недоступен). Без переменной — выключено.
+
+1. На https://healthchecks.io — отдельный check типа **Simple**, period **5 min**, grace **20 min** (подключение к Telegram
+   с повторами может идти до ~10 мин, и опрос в это время не пингует).
+2. Его ping URL — в Environment ресурса **parser** на granite: `PARSER_HEALTHCHECK_URL=https://hc-ping.com/<uuid>`.
+3. Уведомления (Telegram/почта) — там же. Нет пингов 25 мин или пришёл `/fail` → письмо: приём TG-постов встал.
+
 ## Разрешения для ночного запуска
 
 В headless-запуске (`dontAsk`) всё, чего нет в allow-list, запрещается молча. В `.claude/settings.json` →

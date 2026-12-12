@@ -1,5 +1,5 @@
 # Build stage
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -21,7 +21,7 @@ ENV NEXT_PUBLIC_PARTNERS_TELEGRAM=$NEXT_PUBLIC_PARTNERS_TELEGRAM
 RUN npm run build
 
 # Production stage — uses Next.js standalone output
-FROM node:20-alpine AS production
+FROM node:24-alpine AS production
 
 WORKDIR /app
 

@@ -41,6 +41,7 @@ function spec(counts: [number, number, number], extra: FakeSpec = {}): { spec: F
     created: () => created,
     spec: {
       "user.upsert": { id: "u1", role: "USER", bannedAt: null },
+      "$executeRaw": 1,
       "comment.count": () => counts[i++],
       "post.findFirst": { id: "p1", playerId: null },
       "user.findMany": [],
@@ -72,6 +73,17 @@ describe("POST /posts/:id/comments", () => {
     expect(r.status).toBe(201);
     expect(r.body.text).toBe("это п***** какой кулер");
     expect(s.created()).toMatchObject({ text: "это п***** какой кулер" });
+  });
+  it("counts the limits under a lock on the author's row (parallel posts queue up)", async () => {
+    const order: string[] = [];
+    const s = spec([0, 0, 0], {
+      "$executeRaw": (q: { sql: string; values: unknown[] }) => { order.push(q.sql); return 1; },
+    });
+    const count = s.spec["comment.count"] as () => number;
+    s.spec["comment.count"] = () => { order.push("count"); return count(); };
+    expect((await post(s.spec, "норм")).status).toBe(201);
+    expect(order[0]).toMatch(/FROM "User" WHERE id = \? FOR UPDATE/);
+    expect(order.slice(1)).toEqual(["count", "count", "count"]);
   });
   it("51st comment in a day → 429 daily_limit", async () => {
     const r = await post(spec([0, 50, 0]).spec, "норм");

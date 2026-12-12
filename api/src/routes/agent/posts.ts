@@ -19,6 +19,7 @@ async function resolveRefs(tx: Tx, refs: PostRefs) {
   const missing: string[] = [];
   const result: {
     playerIds?: string[];
+    addPlayerIds?: string[];
     playerId?: string | null;
     mediaSourceId?: string | null;
     festivalId?: string | null;
@@ -30,6 +31,12 @@ async function resolveRefs(tx: Tx, refs: PostRefs) {
     const found = new Map(players.map((p) => [p.slug, p.id]));
     refs.playerSlugs.forEach((s) => { if (!found.has(s)) missing.push(`player:${s}`); });
     result.playerIds = refs.playerSlugs.map((s) => found.get(s)).filter((id): id is string => !!id);
+  }
+  if (refs.addPlayerSlugs !== undefined) {
+    const players = await tx.player.findMany({ where: { slug: { in: refs.addPlayerSlugs } }, select: { id: true, slug: true } });
+    const found = new Map(players.map((p) => [p.slug, p.id]));
+    refs.addPlayerSlugs.forEach((s) => { if (!found.has(s)) missing.push(`player:${s}`); });
+    result.addPlayerIds = refs.addPlayerSlugs.map((s) => found.get(s)).filter((id): id is string => !!id);
   }
   const one = async (
     slug: string | null | undefined,
@@ -198,6 +205,10 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
     const before = await postPageTags(tx, existing.id);
     await tx.post.update({ where: { id: existing.id }, data: { ...parsed.data, ...relationData(resolved) } });
     await setPlayers(tx, existing.id, resolved.playerIds);
+    // additions only: the rows the post has stay (a parallel edit adding another player is not lost)
+    if (resolved.addPlayerIds?.length) {
+      await tx.postPlayer.createMany({ data: resolved.addPlayerIds.map((playerId) => ({ postId: existing.id, playerId })), skipDuplicates: true });
+    }
     return { status: 200 as const, id: existing.id, mediaBefore: [...(existing.mediaUrls ?? []), ...(existing.posterUrl ? [existing.posterUrl] : [])],
       mediaAfter: [...((parsed.data.mediaUrls as string[] | undefined) ?? existing.mediaUrls ?? []), ...(((parsed.data.posterUrl as string | undefined) ?? existing.posterUrl) ? [(parsed.data.posterUrl as string | undefined) ?? existing.posterUrl!] : [])], tags: [...before, ...(await postPageTags(tx, existing.id))] };
   });

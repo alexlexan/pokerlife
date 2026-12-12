@@ -56,7 +56,7 @@ belong here, once.
 `API_INTERNAL_URL=http://<api-private>:4000`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. The `NEXT_PUBLIC_*` that the
 browser sees are baked in at build time from the GitHub Environment (above) — changing them needs a rebuild.
 
-**parser:** `API_URL=http://<api-private>:4000`, `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `NOTION_DATABASE_ID`,
+**parser:** `API_URL=http://<api-private>:4000`, optional `PARSER_HEALTHCHECK_URL` (ops/README.md «Парсер: сигнал, что жив»), `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `NOTION_DATABASE_ID`,
 `TG_SESSION_INIT` (first start only; afterwards the session lives in the DB).
 Optional X reader (`parser/src/x/`): `X_BEARER_TOKEN` (app bearer token from the X developer console; unset = off),
 `X_MONTHLY_BUDGET_USD` (default 50 — the reader stops when the month's post reads reach it, spread evenly per day),

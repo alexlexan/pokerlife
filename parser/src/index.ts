@@ -9,6 +9,7 @@ import { channelKey, migrateLegacyState } from "./lib/tgState";
 import { processChannelMessages } from "./telegram/process";
 import { runXPoll, xSettings } from "./x/run";
 import { serialTask } from "./lib/serialTask";
+import { pingLiveness, pollOutcome, type PollOutcome } from "./lib/liveness";
 
 /** Media download failures per `<channel>:<message id>` across polls (see telegram/process.ts). */
 const mediaFailures = new Map<string, number>();
@@ -44,7 +45,7 @@ interface ChannelEntry {
   mediaSourceSlug?: string;
 }
 
-async function pollTelegram(): Promise<void> {
+async function pollTelegram(): Promise<PollOutcome> {
   const [playerChannels, mediaChannels] = await Promise.all([
     getTgChannels(),
     getMediaChannels(),
@@ -57,7 +58,7 @@ async function pollTelegram(): Promise<void> {
 
   if (channels.length === 0) {
     console.log("[tg] No channels configured (add tgChannel to a player or media source)");
-    return;
+    return pollOutcome({ connected: false, channels: 0, failed: 0 });
   }
 
   let client;
@@ -65,8 +66,10 @@ async function pollTelegram(): Promise<void> {
     client = await getTelegramClient();
   } catch (err) {
     console.error("[tg] Failed to connect:", err);
-    return;
+    return pollOutcome({ connected: false, channels: channels.length, failed: 0 });
   }
+
+  let failed = 0;
 
   for (const { username, playerSlug, mediaSourceSlug } of channels) {
     const key = channelKey(username);
@@ -102,10 +105,12 @@ async function pollTelegram(): Promise<void> {
       });
     } catch (err) {
       console.error(`[tg] Error processing @${username}:`, err);
+      failed++;
     }
   }
 
   await saveCurrentSession();
+  return pollOutcome({ connected: true, channels: channels.length, failed });
 }
 
 async function main() {
@@ -117,7 +122,15 @@ async function main() {
   // on the same read position — that would create the same Notion cards twice.
   const tg = serialTask("tg", async () => {
     console.log("[tg] Polling Telegram...");
-    await pollTelegram();
+    let outcome: PollOutcome;
+    try {
+      outcome = await pollTelegram();
+    } catch (err) {
+      await pingLiveness(process.env.PARSER_HEALTHCHECK_URL, { ok: false, summary: `poll threw: ${err instanceof Error ? err.message : err}` });
+      throw err;
+    }
+    if (!outcome.ok) console.error(`[tg] Poll failed: ${outcome.summary}`);
+    await pingLiveness(process.env.PARSER_HEALTHCHECK_URL, outcome);
   });
   void tg.run();
   const tgTimer = setInterval(() => void tg.run(), TG_POLL_INTERVAL);

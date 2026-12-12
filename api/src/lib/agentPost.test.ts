@@ -133,6 +133,13 @@ describe("publishedOnUpsert", () => {
 });
 
 describe("parsePostEdit", () => {
+  it("addPlayerSlugs: additions only, deduped; never together with the whole list", () => {
+    expect(parsePostEdit({ addPlayerSlugs: ["a", " b ", "a"] })).toEqual({ data: {}, refs: { addPlayerSlugs: ["a", "b"] } });
+    expect(parsePostEdit({ addPlayerSlugs: [] })).toHaveProperty("error");
+    expect(parsePostEdit({ addPlayerSlugs: ["a", 1] })).toHaveProperty("error");
+    expect(parsePostEdit({ addPlayerSlugs: ["a"], playerSlugs: ["b"] })).toHaveProperty("error");
+  });
+
   it("accepts text fields and players", () => {
     expect(parsePostEdit({ title: "A", textEn: "b", mainPlayerSlug: "x", playerSlugs: ["x", "y"] })).toEqual({
       data: { title: "A", textEn: "b", untitled: false }, refs: { mainPlayerSlug: "x", playerSlugs: ["x", "y"] },
