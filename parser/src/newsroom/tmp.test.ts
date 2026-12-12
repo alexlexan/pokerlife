@@ -38,4 +38,16 @@ describe("cleanTmp (`tmp clean`, stage 0)", () => {
     expect(res.removed).toEqual(["nr-old.json"]);
     expect(res.kept).toEqual(["nr-post-source-x.txt"]);
   });
+
+  it("keeps the owner's /post source text for 72 h (a chat session has no cap), then removes it", () => {
+    const d = mk();
+    const at = (h: number) => new Date(Date.now() - h * 60 * 60 * 1000);
+    fs.writeFileSync(path.join(d, "nr-post-source-a.txt"), "x");
+    fs.utimesSync(path.join(d, "nr-post-source-a.txt"), at(5), at(5));
+    fs.writeFileSync(path.join(d, "nr-post-source-b.txt"), "x");
+    fs.utimesSync(path.join(d, "nr-post-source-b.txt"), at(80), at(80));
+    const res = cleanTmp(d);
+    expect(res.removed).toEqual(["nr-post-source-b.txt"]);
+    expect(res.kept).toEqual(["nr-post-source-a.txt"]);
+  });
 });

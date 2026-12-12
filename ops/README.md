@@ -246,7 +246,7 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
 ## Узкий токен корректора (необязательно)
 
 `AGENT_SECRET` даёт CLI полный доступ к `/agent/*`. Для корректора есть узкий токен `AGENT_EDIT_SECRET`
-(защита в глубину): API пускает с ним только `GET /agent/posts*`, `GET /agent/recent`, `GET /agent/players`,
+(защита в глубину): API пускает с ним только `GET /agent/posts`, `GET /agent/posts/:slug`, `GET /agent/recent`, `GET /agent/players`,
 `GET /agent/names`, `GET /agent/names/find`, `POST /agent/names` (словарь имён), `PATCH /agent/posts/:slug/edit` и
 `GET/PUT /agent/state/` для ключей `scout:proofread`, `newsroom:lessons-log` и `newsroom:run-progress` (счётчик записей запуска);
 всё остальное — 403 `forbidden`.
@@ -265,9 +265,9 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
 
 - База создаётся один раз: `parser/bin/nr-admin notion setup-feedback` (оператор; создаёт базу под страницей
   `NOTION_DIGEST_PAGE_ID`, печатает id). Интеграция `NOTION_TOKEN` должна иметь доступ к этой странице.
-- Серверный `.env` (api): `NOTION_TOKEN`, `NOTION_FEEDBACK_DB_ID=<id>`; для скриншотов api нужны `S3_*`
+- Environment api на granite: `NOTION_TOKEN`, `NOTION_FEEDBACK_DB_ID=<id>`; для скриншотов api нужны `S3_*`
   (те же, что у parser). Без Notion-переменных отзывы остаются только в БД (в логе api одна строка об этом).
-- Серверный `.env` (web, на этапе сборки): `NEXT_PUBLIC_PARTNERS_EMAIL`, `NEXT_PUBLIC_PARTNERS_TELEGRAM` — блок
+- GitHub Environment (переменные сборки web, `.github/workflows/build-image.yml`): `NEXT_PUBLIC_PARTNERS_EMAIL`, `NEXT_PUBLIC_PARTNERS_TELEGRAM` — блок
   «Напрямую» на `/partners`; оба пустые = блока нет. После изменения — пересобрать web.
 - Лимиты: 5 сообщений и 10 скриншотов на IP за 10 минут (429), скрытое поле `website` отсекает ботов.
 
@@ -282,4 +282,6 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
 - [ ] (Необязательно) `AGENT_EDIT_SECRET` — узкий токен корректора, см. раздел выше.
 - [ ] `NOTION_FEEDBACK_DB_ID` (+ `NOTION_TOKEN` у api), `NEXT_PUBLIC_PARTNERS_EMAIL` / `NEXT_PUBLIC_PARTNERS_TELEGRAM` —
       см. «Обратная связь и заявки партнёров».
+- [ ] На Mac редакции установлены оба launchd-задания — полный запуск и ежечасный выпуск (`ops/launchd/*.plist`,
+      разделы выше); в `parser/.env.prod.local` есть `HEALTHCHECK_URL`, если нужны алерты о пропущенных запусках.
 - [ ] Бэкапы делает сервер (novps). Перед деплоем с миграцией — снимок в панели novps.

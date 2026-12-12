@@ -14,7 +14,8 @@
 - `.claude/commands/*.md` — operator commands (`/newsroom` orchestrator, `/post`, `/player`, `/series`, `/channel`,
   `/source`, `/media`, `/stream`, `/review` — the owner decides cards in review); their shared rules — `newsroom/guides/operator.md`.
 - `newsroom/sources/*.md` — one file per news site (header: kind/status/url); `newsroom/config.json` — run settings.
-- `ops/README.md` — the scheduled headless run (launchd → `ops/run-newsroom.sh`), permissions, heartbeat.
+- `ops/README.md` — the scheduled headless runs (launchd → `ops/run-newsroom.sh` 4×/day, `ops/run-release.sh` hourly),
+  permissions, heartbeat. On prod an agent step from an operator command runs only via `ops/run-agent.sh` (operator.md).
 - CLI: `parser/bin/nr <command>` — agents' only access to Notion and the API (help: run it without arguments);
   `parser/bin/nr-admin` — same commands plus operator-only ones (`parser/src/newsroom/guard.ts`), owner-confirmed.
 

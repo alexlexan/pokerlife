@@ -33,7 +33,7 @@ esac
 [ -f "parser/$ENV_FILE" ] || { echo "$(date '+%F %T') release: parser/$ENV_FILE is missing (target $TARGET)" >&2; exit 2; }
 export DOTENV_CONFIG_PATH=$ENV_FILE
 
-LIMIT_SEC=2700            # 45 min: a pass started at :30 ends before the next full run's slot + its 20 min wait
+LIMIT_SEC=2700            # 45 min, and never past the next hour's :20 (a full run waits for us until then) — see DEADLINE
 SLOT_MIN=30               # keep in sync with the plist
 MAX_LATE_MIN=20
 
@@ -46,8 +46,10 @@ if [ $FORCE -eq 0 ]; then
   fi
 fi
 
-# a full run does all of this itself: never beside it
-if [ -d ops/logs/.lock ]; then
+# a full run does all of this itself: never beside it. Its lock older than 3 h is left by a crashed run (run-newsroom.sh
+# removes it at its next slot) — do not skip hours because of it.
+full_run_active() { [ -d ops/logs/.lock ] && [ -z "$(find ops/logs/.lock -maxdepth 0 -mmin +180)" ]; }
+if full_run_active; then
   echo "$(date '+%F %T') release skip: a full newsroom run is in progress"
   exit 0
 fi
@@ -58,7 +60,7 @@ if [ -d $LOCK ] && [ -n "$(find $LOCK -maxdepth 0 -mmin +60)" ]; then
 fi
 mkdir $LOCK 2>/dev/null || { echo "$(date '+%F %T') release: already running"; exit 0; }
 # a full run that took its lock between the check above and ours: leave the work to it
-if [ -d ops/logs/.lock ]; then
+if full_run_active; then
   rm -rf $LOCK
   echo "$(date '+%F %T') release skip: a full newsroom run just started"
   exit 0
@@ -93,8 +95,18 @@ unset NEWSROOM_ORCHESTRATOR NEWSROOM_RUN_START
 NR=/Users/aleks/Documents/PokerLife/parser/bin/nr
 
 # Work check without claude: any unlocked card in a release status. `cards list` prints a JSON array; a card has "id".
-# A CLI error (api down) counts as no work — the next hour tries again.
-has_cards() { $NR cards list "$@" --limit 1 2>/dev/null | grep -q '"id"'; }
+# --limit 5: the CLI drops locked cards after the fetch, so a small limit may hide work behind cards a crashed agent
+# still holds. A CLI error (api down, bad token) is logged as such, not as «nothing to do» — there is no heartbeat here.
+CHECK_FAILED=0
+has_cards() {
+  local out
+  if ! out=$($NR cards list "$@" --limit 5 2>&1); then
+    CHECK_FAILED=1
+    echo "$(date '+%F %T') release: work check failed (cards list $*): $(echo "$out" | tail -n 1)"
+    return 1
+  fi
+  echo "$out" | grep -q '"id"'
+}
 work=""
 has_cards --status draft --flow tg && work="$work draft"
 has_cards --status approved && work="$work approved"
@@ -105,6 +117,7 @@ if $NR config show 2>/dev/null | grep -q '"publish": *true'; then
   has_cards --status ready && work="$work ready"
 fi
 if [ -z "$work" ]; then
+  [ $CHECK_FAILED -eq 1 ] && exit 1
   echo "$(date '+%F %T') release: nothing to do"
   exit 0
 fi
@@ -129,6 +142,9 @@ CMD=(claude -p "/newsroom release" --chrome --setting-sources project --settings
 # caffeinate -ims: no idle/disk sleep, and no system sleep on AC power (lid closed included); on battery macOS may
 # still sleep — the wall-clock deadline bounds the run then.
 DEADLINE=$(( $(date +%s) + LIMIT_SEC ))
+# the next hour's :20 — a full run at :00 waits for our lock only until then
+NEXT_20=$(( $(date +%s) / 3600 * 3600 + 3600 + 1200 ))
+[ $NEXT_20 -lt $DEADLINE ] && DEADLINE=$NEXT_20
 /usr/bin/perl -e 'setpgrp(0, 0); exec @ARGV or die "exec: $!\n"' /usr/bin/caffeinate -ims "${CMD[@]}" >>"$LOG" 2>&1 &
 PGID=$!
 (
