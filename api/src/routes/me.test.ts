@@ -95,11 +95,25 @@ describe("/me", () => {
       // 1st request: bonus insert 0 (had it), check-in insert 1; 2nd request: both 0
       $executeRaw: (a: { sql: string }) => (a.sql.includes("INSERT") ? (++inserts === 2 ? 1 : 0) : 1),
       "user.findUniqueOrThrow": { points: 110 },
+      "user.findUnique": null, // no inviter
     };
     const first = await call(spec, "/me/checkin", "POST");
     expect(checkinSchema.parse(first.body)).toEqual({ granted: true, points: 110 });
     const second = await call(spec, "/me/checkin", "POST");
     expect(second.body.granted).toBe(false);
+  });
+  it("POST /me/checkin credits 10% to the inviter (key ref:checkin:<user>:<day>)", async () => {
+    const inserts: unknown[][] = [];
+    const r = await call({
+      $executeRaw: (a: { sql: string; values: unknown[] }) => { if (a.sql.includes("INSERT")) inserts.push(a.values); return 1; },
+      "user.findUniqueOrThrow": { points: 110 },
+      "user.findUnique": { bannedAt: null, referredById: "inviter", referredBy: { bannedAt: null } },
+    }, "/me/checkin", "POST");
+    expect(r.body.granted).toBe(true);
+    const share = inserts.find((v) => v.includes(`ref:checkin:u1:${new Date().toISOString().slice(0, 10)}`));
+    expect(share).toBeTruthy();
+    expect(share).toContain("inviter");
+    expect(share).toContain(1);
   });
   it("POST /me/checkin banned → 403", async () => {
     const r = await call({ "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() } }, "/me/checkin", "POST");
@@ -141,6 +155,7 @@ describe("POST /me/quiz", () => {
     const r = await call({
       $executeRaw: (a: { sql: string; values: unknown[] }) => { calls.push(a); return 1; },
       "user.findUniqueOrThrow": { points: 120 },
+      "user.findUnique": null, // no inviter
     }, "/me/quiz", "POST", true, { answers: right });
     expect(r.status).toBe(200);
     expect(quizResultSchema.parse(r.body)).toEqual({ perfect: true, awarded: true, points: 120 });
@@ -148,6 +163,18 @@ describe("POST /me/quiz", () => {
     expect(quiz).toBeTruthy();
     expect(quiz!.values).toContain(10);
     expect(quiz!.values).toContain("QUIZ");
+  });
+  it("a perfect quiz credits 10% to the inviter (key ref:quiz:<user>)", async () => {
+    const inserts: unknown[][] = [];
+    const r = await call({
+      $executeRaw: (a: { sql: string; values: unknown[] }) => { if (a.sql.includes("INSERT")) inserts.push(a.values); return 1; },
+      "user.findUniqueOrThrow": { points: 120 },
+      "user.findUnique": { bannedAt: null, referredById: "inviter", referredBy: { bannedAt: null } },
+    }, "/me/quiz", "POST", true, { answers: right });
+    expect(r.body.awarded).toBe(true);
+    const share = inserts.find((v) => v.includes("ref:quiz:u1"));
+    expect(share).toBeTruthy();
+    expect(share).toContain("inviter");
   });
   it("bare base ids (not issued by GET /learn/quiz) are not a 10/10", async () => {
     const bare = QUIZ_DEALS.slice(0, 10).map((d) => ({ id: d.id, answer: answerOf(d) }));

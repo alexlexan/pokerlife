@@ -10,6 +10,7 @@ import { applyPoints, grantSignupBonus } from "../lib/points/ledger";
 import { verifyQuiz } from "../lib/learn/quiz";
 import { quizAnswerSchema } from "../contracts/learn";
 import { checkin, checkinKey } from "../lib/points/checkin";
+import { creditReferrer } from "../lib/points/referral";
 import { effectiveStatus } from "../lib/points/market";
 import { Prisma } from "../generated/prisma/client";
 import { checkNickname, nicknameChangeAvailableAt, nicknameKey } from "../lib/profile/nickname";
@@ -70,6 +71,7 @@ router.post("/quiz", asyncHandler(async (req: AuthRequest, res) => {
     const awarded = perfect
       ? await applyPoints(tx, { userId, delta: QUIZ_POINTS, reason: "QUIZ", key: `quiz:${userId}` })
       : false;
+    if (awarded) await creditReferrer(tx, { friendId: userId, earned: QUIZ_POINTS, source: "QUIZ", sourceKey: `quiz:${userId}` });
     const u = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { points: true } });
     return { perfect, awarded, points: u.points };
   });

@@ -3,6 +3,7 @@ import { prisma } from "../prisma";
 import { HttpError } from "../httpError";
 import { applyPoints } from "./ledger";
 import { computePayouts } from "./payouts";
+import { creditReferrer } from "./referral";
 
 export interface SettleResult {
   slug: string;
@@ -49,6 +50,7 @@ export async function settleMarket(slug: string, winner: string | null): Promise
       const s = computePayouts(stakes, winnerId);
       let paid = 0;
       let burned = s.burned;
+      const earnings: { friendId: string; earned: number; stakeId: string }[] = [];
       for (const st of stakes) {
         const p = s.payouts[st.id] ?? 0;
         await tx.stake.update({ where: { id: st.id }, data: { payout: st.userId ? p : 0 } });
@@ -60,6 +62,11 @@ export async function settleMarket(slug: string, winner: string | null): Promise
         // One key per stake in any mode, so a stake can never be paid twice.
         const applied = await applyPoints(tx, { userId: st.userId, delta: p, reason: s.refund ? "REFUND" : "PAYOUT", key: `settle:${st.id}`, marketId: m.id });
         if (applied) paid += p;
+        if (applied && !s.refund && p > st.amount) earnings.push({ friendId: st.userId, earned: p - st.amount, stakeId: st.id });
+      }
+      // Inviters' 10% of the winners' profit (lib/points/referral.ts); after the payouts, same user order.
+      for (const e of earnings.sort((a, b) => a.friendId.localeCompare(b.friendId))) {
+        await creditReferrer(tx, { friendId: e.friendId, earned: e.earned, source: "PAYOUT", sourceKey: `settle:${e.stakeId}`, marketId: m.id });
       }
       return { slug, status, stakes: stakes.length, paid, burned, refund: s.refund };
     },

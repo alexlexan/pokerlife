@@ -122,6 +122,7 @@ describe("status changes", () => {
       "market.findUnique": { id: "m1", status: "CLOSED", outcomes: [{ id: "o1", label: "Да", labelEn: "Yes" }, { id: "o2", label: "Нет", labelEn: null }] },
       "stake.findMany": [{ id: "s1", userId: "u1", outcomeId: "o1", amount: 10 }, { id: "s2", userId: "u2", outcomeId: "o2", amount: 30 }],
       "stake.update": {},
+      "user.findUnique": null, // no inviter
       $executeRaw: (a: { sql: string; values: unknown[] }) => { applied.push(a.values); return 1; },
       "market.updateMany": { count: 1 },
     }, "/agent/markets/m/resolve", "POST", { winner: "Да" });

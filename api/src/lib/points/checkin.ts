@@ -1,6 +1,7 @@
 // api/src/lib/points/checkin.ts — +10 once per UTC day.
 import { prisma } from "../prisma";
 import { applyPoints, CHECKIN_POINTS, grantSignupBonus } from "./ledger";
+import { creditReferrer } from "./referral";
 
 export const utcDay = (now: Date) => now.toISOString().slice(0, 10);
 export const checkinKey = (userId: string, now: Date) => `checkin:${userId}:${utcDay(now)}`;
@@ -8,7 +9,9 @@ export const checkinKey = (userId: string, now: Date) => `checkin:${userId}:${ut
 export async function checkin(userId: string, now: Date): Promise<{ granted: boolean; points: number }> {
   return prisma.$transaction(async (tx) => {
     await grantSignupBonus(tx, userId);
-    const granted = await applyPoints(tx, { userId, delta: CHECKIN_POINTS, reason: "CHECKIN", key: checkinKey(userId, now) });
+    const key = checkinKey(userId, now);
+    const granted = await applyPoints(tx, { userId, delta: CHECKIN_POINTS, reason: "CHECKIN", key });
+    if (granted) await creditReferrer(tx, { friendId: userId, earned: CHECKIN_POINTS, source: "CHECKIN", sourceKey: key });
     const u = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { points: true } });
     return { granted, points: u.points };
   });
