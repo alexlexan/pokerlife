@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import type { ShopItem } from "@/types/api";
-import { byCategory, featuredProfile, ticketProgress, buyErrorKey, itemTitle, ladderBlocker, FEATURED_PROFILE_IDS } from "./shop";
+import {
+  byCategory, featuredProfile, ticketProgress, buyErrorKey, itemTitle, ladderBlocker, FEATURED_PROFILE_IDS,
+  ticketsFrom, cosmeticsFrom, tooNewForPrizes, prizeLocked, EQUIPPED_FIELD,
+} from "./shop";
 import { ApiError } from "@/lib/api";
 
 const item = (x: Partial<ShopItem>): ShopItem => ({
@@ -76,5 +79,49 @@ describe("ladderBlocker", () => {
   });
   it("is null when the previous rank is missing from the catalog", () => {
     expect(ladderBlocker(ladder[2], [ladder[2]], new Set())).toBeNull();
+  });
+});
+
+describe("ticketsFrom", () => {
+  it("is the cheapest ticket with stock left that is not «soon»", () => {
+    const soon = item({ id: "ticket-1", usd: 1, price: 300, soon: true, stock: 10, left: 10 });
+    expect(ticketsFrom([soon, { ...t5, left: 0 }, t10, t25])).toBe(7500);
+    expect(ticketsFrom([t25, t5])).toBe(1500);
+  });
+  it("ignores other categories and is null when no ticket can be bought", () => {
+    expect(ticketsFrom([item({ id: "frame-neon", category: "PROFILE", price: 10 }), t10])).toBeNull();
+    expect(ticketsFrom([])).toBeNull();
+  });
+});
+
+describe("cosmeticsFrom", () => {
+  const cos = (id: string, slot: "FRAME" | "NICK" | "BADGE", price: number) => item({ id, category: "PROFILE", slot, price });
+  it("is the cheapest frame or badge, nick colours excluded", () => {
+    expect(cosmeticsFrom([cos("nick-pink", "NICK", 200), cos("frame-neon", "FRAME", 900), cos("ocean-shrimp", "BADGE", 500), t5])).toBe(500);
+  });
+  it("is null without frames and badges", () => {
+    expect(cosmeticsFrom([cos("nick-pink", "NICK", 200)])).toBeNull();
+  });
+});
+
+describe("tooNewForPrizes / prizeLocked", () => {
+  const frame = item({ id: "frame-neon", category: "PROFILE", slot: "FRAME" });
+  const cap = item({ id: "merch-cap", category: "MERCH" });
+  it("locks tickets and merch for an account younger than 30 days", () => {
+    expect(tooNewForPrizes(["account_too_new"])).toBe(true);
+    expect(prizeLocked(t5, ["account_too_new"])).toBe(true);
+    expect(prizeLocked(cap, ["account_too_new"])).toBe(true);
+  });
+  it("never locks cosmetics, nor anything without blocks or for a guest", () => {
+    expect(prizeLocked(frame, ["account_too_new"])).toBe(false);
+    expect(prizeLocked(t5, [])).toBe(false);
+    expect(prizeLocked(t5, undefined)).toBe(false);
+    expect(tooNewForPrizes(undefined)).toBe(false);
+  });
+});
+
+describe("EQUIPPED_FIELD", () => {
+  it("maps a slot to its «equipped» field", () => {
+    expect(EQUIPPED_FIELD).toEqual({ FRAME: "frame", NICK: "nick", BADGE: "badge" });
   });
 });

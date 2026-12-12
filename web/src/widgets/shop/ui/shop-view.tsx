@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { PAGE } from "@/lib/ui";
-import { ticketProgress, useMyShop, useShop } from "@/entities/shop";
+import { ticketProgress, tooNewForPrizes, useMyShop, useShop } from "@/entities/shop";
 import { useMyPoints } from "@/entities/points";
 import { useMyProfile } from "@/entities/viewer";
 import { PREVIEW_NICK } from "@/entities/cosmetic";
@@ -29,6 +29,8 @@ export const ShopView = () => {
 
   const items = shop.data?.items ?? [];
   const balance = points?.points ?? me?.points ?? null;
+  // signed in (or the session is loading) but no balance yet / it failed: no live «Обменять»
+  const balanceUnknown = status !== "unauthenticated" && balance == null;
   const owned = new Set(me?.owned ?? []);
   const orders = me?.orders ?? [];
   const viewer = { avatarUrl: profile?.image ?? null, nickname: profile?.nickname ?? profile?.name ?? PREVIEW_NICK };
@@ -46,6 +48,7 @@ export const ShopView = () => {
           loading={status === "loading" || meLoading || pointsLoading}
           guest={status === "unauthenticated"}
           progress={balance != null ? ticketProgress(items, balance) : null}
+          prizeBlocked={tooNewForPrizes(me?.prizeBlocks)}
         />
       </header>
 
@@ -57,7 +60,15 @@ export const ShopView = () => {
             counts={{ all: items.length, tourney: items.filter((i) => i.category === "TOURNEY").length, profile: items.filter((i) => i.category === "PROFILE").length }}
             ordersCount={orders.length}
           />
-          <ShopSections items={items} balance={balance} owned={owned} viewer={viewer} onBuy={setBuying} />
+          <ShopSections
+            items={items}
+            balance={balance}
+            balanceUnknown={balanceUnknown}
+            prizeBlocks={me?.prizeBlocks}
+            owned={owned}
+            viewer={viewer}
+            onBuy={setBuying}
+          />
         </>
       ) : shop.isError ? (
         <p role="status" className="mt-10 rounded-[20px] border border-ink/9 bg-surface p-6 text-15 text-muted-foreground">
@@ -71,7 +82,7 @@ export const ShopView = () => {
       <p className="mt-6 text-xs leading-relaxed text-muted-foreground">{t("rules")}</p>
       {orders.length > 0 && <MyOrders orders={orders} items={items} />}
 
-      <BuyDialog item={buying} balance={balance ?? 0} onClose={() => setBuying(null)} />
+      <BuyDialog item={buying} balance={balance} onClose={() => setBuying(null)} />
     </div>
   );
 };

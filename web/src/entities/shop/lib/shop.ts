@@ -1,5 +1,5 @@
 // web/src/entities/shop/lib/shop.ts — pure helpers for the points shop (catalog from GET /shop).
-import type { ShopItem } from "@/types/api";
+import type { MyShop, ShopItem } from "@/types/api";
 import { ApiError } from "@/lib/api";
 
 export type ShopCategory = ShopItem["category"];
@@ -22,6 +22,30 @@ export const ladderBlocker = (item: ShopItem, items: readonly ShopItem[], owned:
   const prev = items.find((i) => i.slot === "BADGE" && i.rank === item.rank! - 1);
   return prev && !owned.has(prev.id) ? prev : null;
 };
+
+type Slot = NonNullable<ShopItem["slot"]>;
+
+/** Which `MyShop.equipped` field a cosmetic slot fills. */
+export const EQUIPPED_FIELD: Record<Slot, keyof MyShop["equipped"]> = { FRAME: "frame", NICK: "nick", BADGE: "badge" };
+
+const minPrice = (items: readonly ShopItem[]): number | null => (items.length ? Math.min(...items.map((i) => i.price)) : null);
+
+/** «Билеты от N»: the cheapest ticket that can be bought now (not «soon», stock left). */
+export const ticketsFrom = (items: readonly ShopItem[]): number | null =>
+  minPrice(items.filter((i) => i.category === "TOURNEY" && !i.soon && (i.left ?? 0) > 0));
+
+/** «Рамки и значки от N»: the cheapest frame or «Океан» badge (nick colours are not in the title). */
+export const cosmeticsFrom = (items: readonly ShopItem[]): number | null =>
+  minPrice(items.filter((i) => i.category === "PROFILE" && i.slot !== "NICK"));
+
+type PrizeBlocks = readonly MyShop["prizeBlocks"][number][] | undefined;
+
+/** The account is younger than 30 days: tickets and merch are not for it yet. undefined = guest / not loaded. */
+export const tooNewForPrizes = (blocks: PrizeBlocks): boolean => !!blocks?.includes("account_too_new");
+
+/** This item can't be ordered yet because of the account age (cosmetics never are). */
+export const prizeLocked = (item: Pick<ShopItem, "category">, blocks: PrizeBlocks): boolean =>
+  item.category !== "PROFILE" && tooNewForPrizes(blocks);
 
 export type TicketProgress =
   | { kind: "short"; usd: number; missing: number; percent: number }

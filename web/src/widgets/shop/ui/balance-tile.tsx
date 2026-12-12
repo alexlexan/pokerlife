@@ -4,10 +4,8 @@ import { Tile } from "@/components/ui/tile";
 import { pill } from "@/components/ui/pill";
 import { formatNumber } from "@/lib/format";
 import { goToSignIn } from "@/shared/api";
-import type { TicketProgress } from "@/entities/shop";
+import { TicketProgressBar, type TicketProgress } from "@/entities/shop";
 import { Coin } from "@/entities/points";
-
-const BAR = { backgroundImage: "linear-gradient(90deg, var(--accent-brand), var(--live))" };
 
 export type BalanceTileProps = {
   /** null while it loads or when it failed to load */
@@ -15,9 +13,11 @@ export type BalanceTileProps = {
   loading: boolean;
   guest: boolean;
   progress: TicketProgress | null;
+  /** account younger than 30 days: no «Хватает на билет» */
+  prizeBlocked: boolean;
 };
 
-export const BalanceTile = ({ balance, loading, guest, progress }: BalanceTileProps) => {
+export const BalanceTile = ({ balance, loading, guest, progress, prizeBlocked }: BalanceTileProps) => {
   const t = useTranslations("shop");
   const tAuth = useTranslations("auth");
   const format = useFormatter();
@@ -34,20 +34,7 @@ export const BalanceTile = ({ balance, loading, guest, progress }: BalanceTilePr
           {balance != null ? formatNumber(format, balance) : loading ? "…" : "—"}
         </p>
       )}
-      {!guest && balance != null && progress?.kind === "short" && (
-        <div className="mt-4">
-          <div className="flex items-center justify-between text-13">
-            <span className="text-muted-foreground">{t("toTicket", { usd: progress.usd })}</span>
-            <b className="font-semibold">{t("toTicketLeft", { n: formatNumber(format, progress.missing) })}</b>
-          </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/9">
-            <div className="h-full rounded-full" style={{ ...BAR, width: `${progress.percent}%` }} />
-          </div>
-        </div>
-      )}
-      {!guest && balance != null && progress?.kind === "enough" && (
-        <p className="mt-4 text-13 font-semibold text-live-text">{t("enoughForTicket", { usd: progress.usd })}</p>
-      )}
+      {!guest && balance != null && progress && <TicketProgressBar progress={progress} locked={prizeBlocked} className="mt-4" />}
     </Tile>
   );
 };

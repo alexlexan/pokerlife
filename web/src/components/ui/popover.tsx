@@ -40,4 +40,9 @@ function PopoverContent({
   );
 }
 
-export { Popover, PopoverTrigger, PopoverContent };
+/** Names the popup (aria-labelledby); renders an <h2>. */
+function PopoverTitle(props: PopoverPrimitive.Title.Props) {
+  return <PopoverPrimitive.Title data-slot="popover-title" {...props} />;
+}
+
+export { Popover, PopoverTrigger, PopoverContent, PopoverTitle };

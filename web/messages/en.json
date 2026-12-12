@@ -972,6 +972,7 @@
     "toTicket": "To a ${usd} ticket",
     "toTicketLeft": "{n} to go",
     "enoughForTicket": "Enough for a ${usd} ticket",
+    "ticketLocked": "Enough for a ${usd} ticket — redeem after 30 days on the site",
     "earn": {
       "title": "How to earn",
       "note": "Points can't be bought — only earned",
@@ -1016,7 +1017,9 @@
       "unequip": "Take off",
       "needsPrev": "“{prev}” first",
       "ticketLabel": "PokerLife · ticket",
-      "ticketSub": "buy-in or backing"
+      "ticketSub": "buy-in or backing",
+      "prizeLocked": "After 30 days on the site",
+      "equipError": "Didn't work, try again"
     },
     "kinds": {
       "FRAME": "Frame",
@@ -1052,7 +1055,6 @@
     },
     "orders": {
       "title": "My orders",
-      "empty": "No orders yet",
       "NEW": "In progress",
       "DONE": "Issued",
       "CANCELLED": "Cancelled, points returned"
@@ -1092,7 +1094,8 @@
       "cosmetics": "Frames and badges",
       "from": "from {n}",
       "toShop": "To the shop",
-      "history": "Points history"
+      "history": "Points history",
+      "chipLabel": "Points: {n}"
     }
   }
 }

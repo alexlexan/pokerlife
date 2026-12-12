@@ -3,10 +3,10 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/lib/format";
-import { byCategory, featuredProfile, itemTitle, ladderBlocker } from "@/entities/shop";
+import { byCategory, featuredProfile, itemTitle, ladderBlocker, prizeLocked } from "@/entities/shop";
 import { lookKind } from "@/entities/cosmetic";
 import { BuyButton } from "@/features/buy-item";
-import type { ShopItem } from "@/types/api";
+import type { MyShop, ShopItem } from "@/types/api";
 import { CARD_ROW } from "./shop-card";
 import { RewardCard } from "./reward-card";
 import { ProfileCard } from "./profile-card";
@@ -15,12 +15,16 @@ import { SectionHead } from "./section-head";
 export type ShopSectionsProps = {
   items: readonly ShopItem[];
   balance: number | null;
+  /** signed in, balance not known yet: buy buttons stay disabled */
+  balanceUnknown: boolean;
+  /** MyShop.prizeBlocks; undefined for a guest */
+  prizeBlocks: MyShop["prizeBlocks"] | undefined;
   owned: ReadonlySet<string>;
   viewer: { avatarUrl: string | null; nickname: string };
   onBuy: (item: ShopItem) => void;
 };
 
-export const ShopSections = ({ items, balance, owned, viewer, onBuy }: ShopSectionsProps) => {
+export const ShopSections = ({ items, balance, balanceUnknown, prizeBlocks, owned, viewer, onBuy }: ShopSectionsProps) => {
   const t = useTranslations("shop");
   const locale = useLocale();
   const format = useFormatter();
@@ -32,7 +36,15 @@ export const ShopSections = ({ items, balance, owned, viewer, onBuy }: ShopSecti
     return prev ? itemTitle(prev, locale) : null;
   };
   const action = (item: ShopItem) => (
-    <BuyButton item={item} balance={balance} owned={owned.has(item.id)} lockedBy={lockedBy(item)} onBuy={onBuy} />
+    <BuyButton
+      item={item}
+      balance={balance}
+      balanceUnknown={balanceUnknown}
+      prizeBlocked={prizeLocked(item, prizeBlocks)}
+      owned={owned.has(item.id)}
+      lockedBy={lockedBy(item)}
+      onBuy={onBuy}
+    />
   );
   const reward = (item: ShopItem, sub: string) => (
     <RewardCard
