@@ -285,9 +285,15 @@ describe("players refresh-queue / HM refresh stamps", () => {
   }
 
   it("refresh-queue lists the players refreshed longest ago, never-refreshed first", async () => {
-    api({ a: "2026-12-01T00:00:00.000Z" });
+    api({ a: "2025-01-01T00:00:00.000Z" });
     const out = await run(["players", "refresh-queue", "--limit", "5"], { operator: false });
-    expect(out).toMatchObject({ limit: 5, players: [{ slug: "b", refreshedAt: null }, { slug: "a", refreshedAt: "2026-12-01T00:00:00.000Z" }], total: 2 });
+    expect(out).toMatchObject({ limit: 5, players: [{ slug: "b", refreshedAt: null }, { slug: "a", refreshedAt: "2025-01-01T00:00:00.000Z" }], total: 2 });
+  });
+
+  it("refresh-queue leaves out players refreshed within the last 30 days", async () => {
+    api({ a: new Date(Date.now() - 2 * 86_400_000).toISOString() });
+    const out = await run(["players", "refresh-queue"], { operator: false });
+    expect(out).toMatchObject({ everyDays: 30, players: [{ slug: "b" }], total: 1 });
   });
 
   it("players update with the HM summary stamps the player", async () => {
@@ -315,12 +321,13 @@ describe("players refresh-queue / HM refresh stamps", () => {
   });
 
   it("players refresh-failed stamps a failed attempt (pushes the player back in the queue), pruning the map", async () => {
-    const a = api({ gone: "2026-11-01T00:00:00.000Z", a: "2026-12-01T00:00:00.000Z" });
+    const a = api({ gone: "2025-11-01T00:00:00.000Z", a: "2025-12-01T00:00:00.000Z" });
     const out = await run(["players", "refresh-failed", "b", "--agent", "data-desk"], { operator: false });
     expect(out).toMatchObject({ slug: "b", failed: true });
-    expect(a.map()).toEqual({ a: "2026-12-01T00:00:00.000Z", b: { at: expect.any(String), failed: true } });
+    expect(a.map()).toEqual({ a: "2025-12-01T00:00:00.000Z", b: { at: expect.any(String), failed: true } });
+    // b failed just now: it is retried only after 7 days, so it leaves the queue
     const q = await run(["players", "refresh-queue"], { operator: false });
-    expect(q).toMatchObject({ players: [{ slug: "a" }, { slug: "b", lastFailed: true }] });
+    expect(q).toMatchObject({ players: [{ slug: "a" }], total: 1 });
   });
 
   it("players refresh-failed refuses a slug not in the index", async () => {

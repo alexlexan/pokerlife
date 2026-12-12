@@ -8,7 +8,7 @@ export const OPERATOR_COMMANDS = [
 ] as const;
 
 /** State keys that feed the owner's digest: agents must not forge them. */
-export const PROTECTED_STATE_KEYS = ["newsroom:lessons-log", "newsroom:last-run", "newsroom:run-progress", "newsroom:hm-refreshed", "newsroom:players-not-found"];
+export const PROTECTED_STATE_KEYS = ["newsroom:lessons-log", "newsroom:last-run", "newsroom:run-progress", "newsroom:hm-refreshed", "newsroom:players-not-found", "newsroom:hm-history-left"];
 
 export function assertAgentCommand(cmd: string, flags: Record<string, string | true>, positional: string[] = []): void {
   const op = (OPERATOR_COMMANDS as readonly string[]).includes(cmd)
@@ -23,6 +23,6 @@ export function assertAgentCommand(cmd: string, flags: Record<string, string | t
     throw new Error("scout:* keys are written only by `scout mark`");
   }
   if (cmd === "state set" && PROTECTED_STATE_KEYS.includes(positional[0] ?? "")) {
-    throw new Error(`${positional[0]} is written only by its own command (lessons add / heartbeat / the CLI's own write counter / players update with the Hendon Mob summary / players refresh-failed)`);
+    throw new Error(`${positional[0]} is written only by its own command (lessons add / heartbeat / the CLI's own write counter / players update with the Hendon Mob summary / players refresh-failed / players history-left)`);
   }
 }

@@ -8,6 +8,11 @@
 export const HM_REFRESH_KEY = "newsroom:hm-refreshed";
 /** Default number of players data-desk refreshes per run. */
 export const HM_REFRESH_LIMIT = 15;
+/** A refreshed player is due again after this many days (owner, 2026-12-12: «обновлять всех раз в месяц»). */
+export const HM_REFRESH_EVERY_DAYS = 30;
+/** A failed attempt (profile would not open) is retried sooner. */
+export const HM_RETRY_FAILED_DAYS = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
 const SUMMARY_FIELDS = ["totalLive", "bestCash", "hmAllTimeRank", "hmCountryRank", "gpiRank"];
 
 export interface IndexPlayer { slug: string; nameEn: string; hendonmobId: string | null; isActive: boolean }
@@ -62,10 +67,23 @@ export function markRefreshed(
   return out;
 }
 
-/** Players with a Hendon Mob id (active only unless includeInactive): never tried first, then the longest ago. */
-export function refreshQueue(index: IndexPlayer[], refreshed: RefreshedMap, opts: { limit: number; includeInactive?: boolean }): QueueItem[] {
+/**
+ * Players with a Hendon Mob id (active only unless includeInactive) that are due: never tried, refreshed
+ * HM_REFRESH_EVERY_DAYS+ ago, or failed HM_RETRY_FAILED_DAYS+ ago. Never tried first, then the longest ago.
+ * Without `now` every player is due (the old rotation).
+ */
+export function refreshQueue(
+  index: IndexPlayer[],
+  refreshed: RefreshedMap,
+  opts: { limit: number; includeInactive?: boolean; now?: Date },
+): QueueItem[] {
+  const due = (stamp: Stamp | undefined): boolean => {
+    if (!opts.now || stamp === undefined) return true;
+    const days = typeof stamp === "string" ? HM_REFRESH_EVERY_DAYS : HM_RETRY_FAILED_DAYS;
+    return opts.now.getTime() - Date.parse(stampTime(stamp)!) >= days * DAY_MS;
+  };
   return index
-    .filter((p) => p.hendonmobId && (opts.includeInactive || p.isActive))
+    .filter((p) => p.hendonmobId && (opts.includeInactive || p.isActive) && due(refreshed[p.slug]))
     .map((p): QueueItem => {
       const stamp = refreshed[p.slug];
       return {
