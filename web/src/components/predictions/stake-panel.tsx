@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Coins } from "lucide-react";
-import { signIn, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { goToSignIn } from "@/shared/api";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { pill } from "@/components/ui/pill";
@@ -34,7 +35,7 @@ export function StakePanel({ market, outcomeId, onPlaced }: { market: MarketDeta
   if (status === "loading") return <div className="h-64 animate-pulse rounded-2xl bg-surface-2" />;
   if (status === "unauthenticated") {
     return (
-      <button type="button" className={cn(pill({ tone: "solid", size: "md" }), "w-full")} onClick={() => signIn("google")}>
+      <button type="button" className={cn(pill({ tone: "solid", size: "md" }), "w-full")} onClick={goToSignIn}>
         {t("signIn")}
       </button>
     );

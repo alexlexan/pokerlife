@@ -2,7 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Coins } from "lucide-react";
-import { signIn, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { goToSignIn } from "@/shared/api";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { LeaderRow } from "@/components/predictions/leader-row";
@@ -33,7 +34,7 @@ export function PredictionsAside() {
       ) : status === "unauthenticated" ? (
         <Tile className="flex flex-col gap-4 p-5">
           <p className="text-sm text-muted-foreground">{t("pointsNote")}</p>
-          <button type="button" className={cn(pill({ tone: "solid", size: "md" }), "w-full")} onClick={() => signIn("google")}>
+          <button type="button" className={cn(pill({ tone: "solid", size: "md" }), "w-full")} onClick={goToSignIn}>
             {t("signIn")}
           </button>
         </Tile>

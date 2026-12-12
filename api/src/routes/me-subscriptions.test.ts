@@ -12,7 +12,7 @@ import meSubscriptionsRouter from "./me-subscriptions";
 import { requireAuth } from "../middleware/auth";
 import { errorHandler } from "../middleware/errorHandler";
 import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
-import { forgetUser } from "../lib/users";
+import { resetUserCache } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { myFollowsSchema } from "../contracts/follows";
 
@@ -44,7 +44,7 @@ const EMPTY: FakeSpec = {
 };
 
 async function call(spec: FakeSpec, auth = true) {
-  forgetUser("g-ms"); // resolveUser caches the user for a minute; each call scripts its own
+  resetUserCache(); // resolveUser caches the user for a minute; each call scripts its own
   h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt: null }, ...EMPTY, ...spec });
   const res = await fetch(`${base}/me/subscriptions`, { headers: auth ? { authorization: `Bearer ${token}` } : {} });
   return { status: res.status, body: await res.json() };

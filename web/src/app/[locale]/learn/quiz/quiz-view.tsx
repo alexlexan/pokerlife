@@ -9,7 +9,7 @@
 // Short screens (`short`, globals.css) get a one-row answer bar without card chips: the table shows the cards.
 // The flow is the pure reducer in lib/learn/quiz-state.ts; guests play too, a signed-in run goes to POST /me/quiz,
 // a guest's 10/10 waits in sessionStorage until a sign-in claims it, on any page (components/learn/quiz-claim.tsx).
-import { signIn } from "next-auth/react";
+import { goToSignIn } from "@/shared/api";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, type RefObject } from "react";
 import { CardChip } from "@/components/learn/card-chip";
@@ -445,7 +445,7 @@ function QuizDone({
         <div className="mt-6 flex flex-col items-center gap-3">
           <p className="text-sm text-ink">{t("signIn")}</p>
           <p className="max-w-[440px] text-13 text-muted-foreground">{t("guestWhy")}</p>
-          <button type="button" className={pill({ tone: "ghost", size: "sm" })} onClick={() => signIn("google")}>
+          <button type="button" className={pill({ tone: "ghost", size: "sm" })} onClick={goToSignIn}>
             {t("signInCta")}
           </button>
         </div>

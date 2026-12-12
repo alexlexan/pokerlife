@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { signIn, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { goToSignIn } from "@/shared/api";
 import { Chip } from "@/components/ui/chip";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { ViewToggle } from "@/components/ui/view-toggle";
@@ -27,7 +28,7 @@ export const FeedFilters = ({ filter, onFilter, view, onView }: FeedFiltersProps
 
   const onTab = (tab: string) => {
     if (tab === "following" && !session) {
-      void signIn("google");
+      goToSignIn();
       return;
     }
     onFilter({ category, favorites: tab === "following" });

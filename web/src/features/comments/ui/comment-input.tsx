@@ -2,7 +2,8 @@
 
 import { useImperativeHandle, useState, type KeyboardEvent, type Ref } from "react";
 import { useTranslations } from "next-intl";
-import { signIn, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { goToSignIn } from "@/shared/api";
 import { Avatar } from "@/components/ui/avatar";
 import { ViewerAvatar } from "@/entities/viewer";
 import { cn } from "@/lib/utils";
@@ -25,8 +26,6 @@ type CommentInputProps = {
 const MAX_HEIGHT = 96; // ~4 lines
 const MAX_LENGTH = 1000;
 
-const signInWithGoogle = () => void signIn("google");
-
 /** The viewer's avatar, a growing textarea and «Опубликовать»; a guest gets a sign-in prompt in its place. */
 export const CommentInput = ({ postId, ref, className }: CommentInputProps) => {
   const t = useTranslations("comments");
@@ -37,12 +36,12 @@ export const CommentInput = ({ postId, ref, className }: CommentInputProps) => {
 
   useImperativeHandle(ref, () => ({
     focus: () => {
-      if (!session) signInWithGoogle();
+      if (!session) goToSignIn();
       else areaRef.current?.focus();
     },
     prefill: (value) => {
       if (!session) {
-        signInWithGoogle();
+        goToSignIn();
         return;
       }
       setText(value);
@@ -102,7 +101,7 @@ export const CommentInput = ({ postId, ref, className }: CommentInputProps) => {
         ) : (
           <button
             type="button"
-            onClick={signInWithGoogle}
+            onClick={goToSignIn}
             className="min-w-0 flex-1 cursor-text truncate py-1.5 text-left text-sm text-muted-foreground"
           >
             {t("placeholder")}
@@ -110,7 +109,7 @@ export const CommentInput = ({ postId, ref, className }: CommentInputProps) => {
         )}
         <button
           type="button"
-          onClick={session ? submit : signInWithGoogle}
+          onClick={session ? submit : goToSignIn}
           disabled={Boolean(session) && (!trimmed || add.isPending)}
           className="shrink-0 cursor-pointer text-sm font-semibold text-brand transition-opacity disabled:cursor-default disabled:opacity-40"
         >

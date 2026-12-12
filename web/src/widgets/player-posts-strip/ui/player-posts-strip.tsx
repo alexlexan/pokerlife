@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { signIn, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { goToSignIn } from "@/shared/api";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Tile } from "@/components/ui/tile";
 import { useOpenPost } from "@/features/open-post";
@@ -37,7 +38,7 @@ export const PlayerPostsStrip = ({ className }: PlayerPostsStripProps) => {
 
   const onTab = (tab: string) => {
     if (tab === "mine" && !session) {
-      void signIn("google");
+      goToSignIn();
       return;
     }
     feed.setTab(tab as StripTab);

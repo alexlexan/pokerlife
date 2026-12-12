@@ -817,11 +817,46 @@ export type MyProfile = {
   /** Shown to others: uploaded avatar, else the Google picture */
   image: string | null;
   hasCustomAvatar: boolean;
-  email: string;
+  /** null for a Telegram-only user */
+  email: string | null;
   /** ISO date of registration */
   memberSince: string;
   /** ISO; null = the nickname can be changed now */
   nicknameChangeAvailableAt: string | null;
+};
+
+export type TelegramAuth = {
+  /** Telegram user id (decimal string): the API token's `sub` with provider telegram */
+  id: string;
+  /** first_name + last_name, trimmed */
+  name: string;
+  /** Without @ */
+  username: string | null;
+  photoUrl: string | null;
+};
+
+export type TelegramConfig = {
+  /** Numeric bot id (TELEGRAM_BOT_TOKEN before ':') for Telegram.Login.auth; null when Telegram is off */
+  botId: string | null;
+};
+
+export type AccountsDto = {
+  /** The sign-in Google account; null for a Telegram-only user (no unlink) */
+  google: {
+    email: string | null;
+  } | null;
+  /** Sign-in and the bot */
+  telegram: {
+    /** Without @ */
+    username: string | null;
+    /** The profile name (User.name) */
+    name: string | null;
+  } | null;
+  /** Shown on the profile only */
+  x: {
+    /** Without @ */
+    username: string | null;
+  } | null;
 };
 
 export type Checkin = {

@@ -53,10 +53,22 @@ export function verifyApiToken(token: string): ApiClaims | "invalid" {
       algorithms: ["HS256"],
       issuer: API_TOKEN_ISSUER,
       audience: API_TOKEN_AUDIENCE,
-    }) as jwt.JwtPayload & { email?: string | null; name?: string | null; picture?: string | null; id?: string };
+    }) as jwt.JwtPayload & {
+      email?: string | null; name?: string | null; picture?: string | null; id?: string; provider?: string; username?: string | null;
+    };
     const sub = payload.sub ?? payload.id;
     if (!sub) return "invalid";
-    return { sub, email: payload.email ?? null, name: payload.name ?? null, picture: payload.picture ?? null };
+    // tokens signed before the Telegram sign-in have no provider: they are Google; an unknown provider is refused
+    const provider = payload.provider ?? "google";
+    if (provider !== "google" && provider !== "telegram") return "invalid";
+    return {
+      sub,
+      provider,
+      email: payload.email ?? null,
+      name: payload.name ?? null,
+      picture: payload.picture ?? null,
+      username: typeof payload.username === "string" && payload.username ? payload.username : null,
+    };
   } catch {
     return "invalid";
   }

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, Coins } from "lucide-react";
-import { signIn, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { goToSignIn } from "@/shared/api";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { OutcomeRow, type OutcomeState } from "@/components/predictions/outcome-row";
@@ -95,7 +96,7 @@ export function MarketView({ slug }: { slug: string }) {
 
       {open && auth !== "loading" && (
         <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-40 px-4 pb-3 md:hidden">
-          <button type="button" className={cn(pill({ tone: "solid", size: "md" }), "h-12 w-full shadow-lg")} onClick={() => (auth === "authenticated" ? setSheet(true) : signIn("google"))}>
+          <button type="button" className={cn(pill({ tone: "solid", size: "md" }), "h-12 w-full shadow-lg")} onClick={() => (auth === "authenticated" ? setSheet(true) : goToSignIn())}>
             {auth === "authenticated" ? t("place", { points: "" }).trim() : t("signIn")}
           </button>
         </div>

@@ -11,8 +11,16 @@ datasource db {
 
 model User {
   id            String         @id @default(cuid())
-  googleId      String         @unique
-  email         String         @unique
+  /// Google account id; null for a Telegram-only user.
+  googleId      String?        @unique
+  /// From Google; null for a Telegram-only user.
+  email         String?        @unique
+  /// Telegram user id (decimal string) — sign-in and the bot; linked on /me (routes/me-accounts.ts).
+  telegramId        String?    @unique
+  telegramUsername  String?
+  /// X (Twitter) account, shown on the profile only (not a sign-in method).
+  xId               String?    @unique
+  xUsername         String?
   name          String?
   image         String?
   /// Chosen on /me, shown instead of the Google name as typed: letters, digits, space _ - ., 3–24, starts with a letter (lib/profile/nickname.ts).

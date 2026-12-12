@@ -64,6 +64,20 @@ Optional X reader (`parser/src/x/`): `X_BEARER_TOKEN` (app bearer token from the
 shows they are free). Spend counters are the `x:usage:*` keys of the Config table. The reader also gives an X media source without an avatar its X profile picture (on our CDN, `assets/avatars/x/`; one paid user lookup, at most 3 tries per source — `x:avatar-tried`); an avatar set by hand is never replaced. Buy console credits without auto
 top-up: they are the hard ceiling if the code ever miscounts.
 
+**Linked accounts (/me «Аккаунты»), all optional** — unset = the feature is hidden, nothing breaks:
+- api `TELEGRAM_BOT_TOKEN` — the only Telegram setting. The api checks the login signature and gives the web the
+  public bot id (`GET /auth/telegram/config`, the token's part before `:`); the web caches it for 5 minutes, so the
+  Telegram buttons appear within 5 minutes of setting the token (api restart, no web rebuild).
+- web `X_CLIENT_ID`, `X_CLIENT_SECRET` — runtime env read by the server, so a restart is enough (no rebuild). The X
+  callback is built from `NEXTAUTH_URL` (or `AUTH_URL`).
+- Telegram bot: in @BotFather `/newbot` (gives the token), then `/setdomain` → the site's domain (e.g.
+  `pokerlife.ru`); the login popup works only on that domain. The same bot later sends notifications.
+- X app (developer.x.com → the app → User authentication settings): App permissions **Read**, Type of App **Web App,
+  Automated App or Bot** (confidential client), Callback URI `https://<domain>/api/link/x/callback`, Website URL
+  `https://<domain>`. Keys and tokens → OAuth 2.0 Client ID and Client Secret → `X_CLIENT_ID`, `X_CLIENT_SECRET`.
+  When the domain changes (e.g. switching to pokerlife.ru), update the callback and `/setdomain` too.
+- The api rate-limits failed Telegram checks per visitor IP, which the web reads from the `X-Real-IP` request header.
+
 Empty `SYNC_SECRET` / `AGENT_SECRET` / `REVALIDATE_SECRET` make the api reject those calls (fail closed) — never set
 them to a guessable placeholder. Generate each with `openssl rand -base64 48`.
 
@@ -71,7 +85,8 @@ them to a guessable placeholder. Generate each with `openssl rand -base64 48`.
 
 Resource → Settings → Domain: `pokerlife.ru` + `www.pokerlife.ru` on web, `api.pokerlife.ru` on api; DNS as the
 dialog says. Then update `FRONTEND_URL`, `NEXTAUTH_URL`, `NEXT_PUBLIC_API_URL` (granite and the GitHub Environment),
-`NEXT_PUBLIC_SITE_HOSTS` (GitHub Environment), the Google OAuth redirect URI, and run the build for web.
+`NEXT_PUBLIC_SITE_HOSTS` (GitHub Environment), the Google OAuth redirect URI, the Telegram bot domain (`/setdomain`) and
+the X callback URI, and run the build for web.
 
 ## What nginx did that granite does not
 

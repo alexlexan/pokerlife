@@ -1,0 +1,10 @@
+/** What the Telegram Login Widget passes to its callback (https://core.telegram.org/widgets/login). */
+export type TelegramWidgetUser = {
+  id: number;
+  first_name: string;
+  last_name?: string;
+  username?: string;
+  photo_url?: string;
+  auth_date: number;
+  hash: string;
+};

@@ -23,7 +23,7 @@ vi.mock("../lib/users", async (importOriginal) => {
 import meRouter from "./me";
 import { errorHandler } from "../middleware/errorHandler";
 import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
-import { forgetUser } from "../lib/users";
+import { resetUserCache } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { checkinSchema, myPointsSchema, myStakesSchema } from "../contracts/markets";
 import { quizResultSchema } from "../contracts/learn";
@@ -51,7 +51,7 @@ beforeAll(async () => {
 afterAll(() => new Promise<void>((r) => server.close(() => r())));
 
 async function call(spec: FakeSpec, path: string, method = "GET", auth = true, body?: unknown) {
-  forgetUser("g-me"); // resolveUser caches the user for a minute; each call scripts its own
+  resetUserCache(); // resolveUser caches the user for a minute; each call scripts its own
   // check-in/quiz lock {user, inviter} first (lockWithInviter): no inviter and an empty lock answer by default
   h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt: null }, "user.findUnique": null, $queryRaw: [], ...spec });
   const res = await fetch(base + path, { method, headers: { ...(auth ? { authorization: `Bearer ${token}` } : {}), ...(body === undefined ? {} : { "content-type": "application/json" }) }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -352,7 +352,7 @@ describe("/me/profile", () => {
 });
 
 async function upload(spec: FakeSpec, body: Buffer, type = "image/webp", bannedAt: Date | null = null) {
-  forgetUser("g-me");
+  resetUserCache();
   h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt }, ...spec });
   const res = await fetch(base + "/me/avatar", { method: "PUT", headers: { authorization: `Bearer ${token}`, "content-type": type }, body });
   return { status: res.status, body: await res.json() };

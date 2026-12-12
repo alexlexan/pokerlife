@@ -12,7 +12,7 @@ import marketsRouter from "./markets";
 import pointsRouter from "./points";
 import { errorHandler } from "../middleware/errorHandler";
 import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
-import { forgetUser } from "../lib/users";
+import { resetUserCache } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { marketRow } from "../../test/contractFixtures";
 import { leaderboardSchema, marketDetailSchema, marketsPageSchema, stakePlacedSchema } from "../contracts/markets";
@@ -37,7 +37,7 @@ beforeAll(async () => {
 afterAll(() => new Promise<void>((r) => server.close(() => r())));
 
 async function call(spec: FakeSpec, path: string, init: { method?: string; body?: unknown; auth?: boolean } = {}) {
-  forgetUser("g-m"); // resolveUser caches the user for a minute; each call scripts its own
+  resetUserCache(); // resolveUser caches the user for a minute; each call scripts its own
   h.db = fakePrisma(spec);
   const res = await fetch(base + path, {
     method: init.method ?? "GET",

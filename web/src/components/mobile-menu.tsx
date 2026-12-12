@@ -2,7 +2,8 @@
 
 import { useId, useState, type ComponentType } from "react";
 import { BookOpen, Briefcase, ChevronRight, Coins, LogOut, Menu, TrendingUp, TriangleAlert, X } from "lucide-react";
-import { useSession, signIn, signOut } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
+import { goToSignIn } from "@/shared/api";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -285,7 +286,7 @@ function Account({ onNavigate }: { onNavigate: () => void }) {
     return (
       <button
         type="button"
-        onClick={() => signIn("google")}
+        onClick={goToSignIn}
         className={cn(pill({ tone: "solid" }), "mt-1 w-full")}
       >
         {auth("signIn")}
