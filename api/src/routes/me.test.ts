@@ -257,7 +257,7 @@ function readBack(first: unknown, then: unknown) {
 
 describe("/me/profile", () => {
   const row = {
-    nickname: null, nicknameChangedAt: null, name: "Ann", avatarUrl: null, image: "https://g/p.jpg",
+    nickname: null, nicknameChangedAt: null, name: "Ann", avatarUrl: null, image: "https://g/p.jpg", frameId: null, nickStyleId: null, badgeId: null,
     email: "a@b.c", createdAt: new Date("2026-11-01T10:00:00Z"),
   };
 
@@ -265,7 +265,7 @@ describe("/me/profile", () => {
     const r = await call({ "user.findUniqueOrThrow": row }, "/me/profile");
     expect(r.status).toBe(200);
     expect(myProfileSchema.parse(r.body)).toEqual({
-      nickname: null, name: "Ann", image: "https://g/p.jpg", hasCustomAvatar: false, email: "a@b.c",
+      nickname: null, name: "Ann", image: "https://g/p.jpg", look: { frame: null, nick: null, badge: null }, hasCustomAvatar: false, email: "a@b.c",
       memberSince: "2026-11-01T10:00:00.000Z", nicknameChangeAvailableAt: null,
     });
   });
@@ -363,7 +363,7 @@ async function upload(spec: FakeSpec, body: Buffer, type = "image/webp", bannedA
   return { status: res.status, body: await res.json() };
 }
 const WEBP = Buffer.concat([Buffer.from("RIFF"), Buffer.alloc(4), Buffer.from("WEBPVP8 "), Buffer.alloc(64)]);
-const avatarRow = { nickname: null, nicknameChangedAt: null, name: "Ann", avatarUrl: null, image: null, email: "a@b.c", createdAt: new Date("2026-11-01T10:00:00Z") };
+const avatarRow = { nickname: null, nicknameChangedAt: null, name: "Ann", avatarUrl: null, image: null, frameId: null, nickStyleId: null, badgeId: null, email: "a@b.c", createdAt: new Date("2026-11-01T10:00:00Z") };
 
 describe("/me/avatar", () => {
   it("PUT stores the image under avatars/<userId>/ and returns the profile", async () => {

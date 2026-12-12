@@ -50,6 +50,7 @@ export type {
   NotificationTest,
   NotificationsConfig,
   PushDevices,
+  UserLook,
   ChannelResult,
   Player,
   PlayerDetail,

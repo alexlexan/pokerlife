@@ -1,5 +1,6 @@
 // api/src/contracts/activity.ts — /me/predictions, /me/referrals, /me/points/history, /me/referrer (routes/me-activity.ts).
 import { z } from "zod";
+import { userLookSchema } from "./common";
 import { marketSchema, myStakeSchema } from "./markets";
 
 export const myMarketsSchema = z.object({
@@ -11,7 +12,7 @@ export const myReferralsSchema = z.object({
   code: z.string().describe("The link is /r/<code>"),
   count: z.int(),
   earned: z.int().describe("Sum of REFERRAL entries"),
-  friends: z.array(z.object({ name: z.string().nullable(), image: z.string().nullable() })).describe("Up to 5, newest first"),
+  friends: z.array(z.object({ name: z.string().nullable(), image: z.string().nullable(), look: userLookSchema })).describe("Up to 5, newest first"),
 });
 
 export const pointsReasonSchema = z.enum(["SIGNUP", "CHECKIN", "STAKE", "PAYOUT", "REFUND", "ADJUST", "SPEND", "QUIZ", "REFERRAL"]);

@@ -1,4 +1,4 @@
-// web/src/entities/viewer/lib/nickname.ts — same rules as api/src/lib/profile/nickname.ts (minus profanity, API-only).
+// web/src/entities/user/lib/nickname.ts — same rules as api/src/lib/profile/nickname.ts (minus profanity, API-only).
 export const NICKNAME_MAX = 24;
 
 const RESERVED = new Set([

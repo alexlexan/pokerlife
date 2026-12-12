@@ -4,7 +4,7 @@
 import { useRef } from "react";
 import { Camera } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { ViewerAvatar, useMyProfile } from "@/entities/viewer";
+import { UserName, ViewerAvatar, lookOf, useMyProfile } from "@/entities/user";
 import { ApiError } from "@/lib/api";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -25,7 +25,13 @@ export const AvatarPicker = ({ className }: AvatarPickerProps) => {
   return (
     <div className={cn("flex items-center gap-5", className)}>
       <div className="relative shrink-0">
-        <ViewerAvatar sizes="112px" className="size-26 text-2xl ring-[3px] ring-surface ring-offset-0 shadow-[0_0_0_5px_var(--accent-brand)]" />
+        {/* the brand ring only around a bare avatar: a worn frame is the ring */}
+        <ViewerAvatar
+          size={104}
+          sizes="112px"
+          avatarClassName="text-2xl"
+          className={cn(!lookOf(profile).frame && "ring-[3px] ring-surface ring-offset-0 shadow-[0_0_0_5px_var(--accent-brand)]")}
+        />
         <button
           type="button"
           onClick={pick}
@@ -38,7 +44,7 @@ export const AvatarPicker = ({ className }: AvatarPickerProps) => {
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         {/* a 24-letter name wraps (two lines at most) instead of widening the card on a phone */}
-        <span className="line-clamp-2 font-display text-xl font-bold tracking-tight break-words hyphens-auto md:text-2xl">{profile?.name ?? ""}</span>
+        <UserName wrap name={profile?.name ?? ""} look={profile?.look} badgeSize={20} className="line-clamp-2 font-display text-xl font-bold tracking-tight break-words hyphens-auto md:text-2xl" />
         <div className="flex gap-3.5 text-sm font-semibold">
           <button type="button" onClick={pick} disabled={upload.isPending} className="cursor-pointer text-brand disabled:opacity-60">
             {upload.isPending ? t("avatar.uploading") : t("avatar.upload")}

@@ -60,7 +60,7 @@ describe("GET /me/points/history", () => {
       "stake.findMany": [{ requestId: "req1", outcome: { label: "Негреану", labelEn: "Negreanu" } }],
       "user.findMany": (a: { select: Record<string, unknown> }) => {
         friendSelect = a.select;
-        return [{ id: "u2", nickname: "nutsman", name: "Иван", avatarUrl: null, image: null }];
+        return [{ id: "u2", nickname: "nutsman", name: "Иван", avatarUrl: null, image: null, frameId: null, nickStyleId: null, badgeId: null }];
       },
     }, "/me/points/history?limit=3");
     expect(r.status).toBe(200);
@@ -77,7 +77,7 @@ describe("GET /me/points/history", () => {
       "pointsEntry.findMany": (a: Record<string, unknown>) => { args = a; return entries; },
       "market.findMany": [{ id: "m1", slug: "wsop-me", question: "Q", questionEn: null }],
       "stake.findMany": [],
-      "user.findMany": [{ id: "u2", nickname: "nutsman", name: "Иван", avatarUrl: null, image: null }],
+      "user.findMany": [{ id: "u2", nickname: "nutsman", name: "Иван", avatarUrl: null, image: null, frameId: null, nickStyleId: null, badgeId: null }],
     }, "/me/points/history?limit=2&cursor=e9");
     const body = pointsHistorySchema.parse(r.body);
     expect(body.entries.map((e) => e.id)).toEqual(["e3", "e2"]);
@@ -169,10 +169,10 @@ describe("GET /me/referrals", () => {
       "pointsEntry.aggregate": { _sum: { delta: 312 } },
       "user.findMany": (a: { select: Record<string, unknown> }) => {
         friendSelect = a.select;
-        return [{ nickname: "nutsman", name: "Иван", avatarUrl: null, image: "https://g/1.jpg" }];
+        return [{ nickname: "nutsman", name: "Иван", avatarUrl: null, image: "https://g/1.jpg", frameId: null, nickStyleId: null, badgeId: null }];
       },
     }, "/me/referrals");
-    expect(myReferralsSchema.parse(r.body)).toEqual({ code: "k7f3m2ab", count: 4, earned: 312, friends: [{ name: "nutsman", image: "https://g/1.jpg" }] });
+    expect(myReferralsSchema.parse(r.body)).toEqual({ code: "k7f3m2ab", count: 4, earned: 312, friends: [{ name: "nutsman", image: "https://g/1.jpg", look: { frame: null, nick: null, badge: null } }] });
     expect("email" in friendSelect).toBe(false);
   });
   it("creates the code on the first visit", async () => {

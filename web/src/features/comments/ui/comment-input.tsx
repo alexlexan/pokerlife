@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import { goToSignIn } from "@/shared/api";
 import { Avatar } from "@/components/ui/avatar";
-import { ViewerAvatar } from "@/entities/viewer";
+import { ViewerAvatar } from "@/entities/user";
 import { cn } from "@/lib/utils";
 import { useAddComment } from "../api/use-comments";
 import { commentErrorKey } from "../model/comment-error";
@@ -80,7 +80,7 @@ export const CommentInput = ({ postId, ref, className }: CommentInputProps) => {
   return (
     <div className={cn("border-t border-ink/9 px-4 py-3", className)}>
       <div className="flex items-center gap-3">
-        {user ? <ViewerAvatar className="size-8" /> : <Avatar name={t("anonymous")} className="size-8" />}
+        {user ? <ViewerAvatar size={32} /> : <Avatar name={t("anonymous")} className="size-8" />}
         {session ? (
           <textarea
             ref={areaRef}

@@ -1,4 +1,4 @@
-// web/src/entities/cosmetic/ui/ocean-badge.tsx — a «Океан» rank emblem (design vSeHaMmtJP 25–34). size = outer px.
+// web/src/entities/user/ui/ocean-badge.tsx — a «Океан» rank emblem (design vSeHaMmtJP 25–34). size = outer px.
 import { cn } from "@/lib/utils";
 import { OCEAN_LOOKS } from "../lib/looks";
 

@@ -1,4 +1,4 @@
-// web/src/entities/viewer/api/use-my-profile.ts
+// web/src/entities/user/api/use-my-profile.ts
 "use client";
 
 import { useQuery } from "@tanstack/react-query";

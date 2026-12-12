@@ -5,9 +5,9 @@ import { useSession } from "next-auth/react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { LeaderRow } from "@/components/predictions/leader-row";
-import { Avatar } from "@/components/ui/avatar";
 import { Tile } from "@/components/ui/tile";
 import { Coin, useMyPoints } from "@/entities/points";
+import { NO_LOOK, UserAvatar, UserName, lookOf, useMyProfile } from "@/entities/user";
 import { formatNumber } from "@/lib/format";
 import { leaderboardQuery } from "@/lib/queries";
 import { PAGE } from "@/lib/ui";
@@ -20,6 +20,7 @@ export function LeaderboardView() {
   const { data } = useQuery(leaderboardQuery());
   const { data: me } = useMyPoints();
   const { data: session } = useSession();
+  const { data: profile } = useMyProfile();
   const leaders = data?.leaders ?? [];
   const podium = leaders.length >= 3 ? [leaders[1], leaders[0], leaders[2]] : leaders.slice(0, 3);
   const rest = leaders.slice(3);
@@ -52,7 +53,7 @@ export function LeaderboardView() {
               <LeaderRow key={l.rank} leader={l} />
             ))}
             {pinMe && me?.rank != null && (
-              <LeaderRow leader={{ rank: me.rank, name: t("you"), image: session?.user?.image ?? null, points: me.points }} me />
+              <LeaderRow leader={{ rank: me.rank, name: t("you"), image: profile?.image ?? session?.user?.image ?? null, look: profile?.look ?? NO_LOOK, points: me.points }} me />
             )}
           </ul>
         </Tile>
@@ -65,6 +66,7 @@ function PodiumTile({ leader }: { leader: Leader }) {
   const format = useFormatter();
   const first = leader.rank === 1;
   const name = leader.name ?? "—";
+  const ring = !lookOf(leader).frame && "ring-2 ring-live/70";
   return (
     <Tile
       className={cn(
@@ -72,9 +74,11 @@ function PodiumTile({ leader }: { leader: Leader }) {
         first && "bg-linear-to-b from-live/14 to-surface pb-7 md:py-8",
       )}
     >
-      <Avatar src={leader.image} name={name} className={cn("size-14 ring-2 ring-live/70 md:size-20", first && "size-16 md:size-24")} />
+      {/* one picture per breakpoint: a frame is drawn at a fixed px size; the amber ring only around a bare avatar */}
+      <UserAvatar src={leader.image} name={name} look={leader.look} size={first ? 64 : 56} className={cn("md:hidden", ring)} />
+      <UserAvatar src={leader.image} name={name} look={leader.look} size={first ? 96 : 80} className={cn("hidden md:grid", ring)} />
       <span className="num mt-2 text-sm text-live">#{leader.rank}</span>
-      <span className="w-full truncate text-sm font-semibold md:text-base">{name}</span>
+      <UserName name={name} look={leader.look} className="w-full justify-center text-sm font-semibold md:text-base" />
       <span className="flex items-center gap-1.5">
         <Coin className="md:size-5" />
         <span className={cn("num text-lg md:text-2xl", first && "md:text-[30px]")}>{formatNumber(format, leader.points)}</span>

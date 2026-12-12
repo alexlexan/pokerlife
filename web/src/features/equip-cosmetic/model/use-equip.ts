@@ -1,11 +1,14 @@
-// web/src/features/equip-cosmetic/model/use-equip.ts — POST /me/shop/equip (optimistic: my shop's «equipped»,
-// rolled back when the request fails).
+// web/src/features/equip-cosmetic/model/use-equip.ts — POST /me/shop/equip (optimistic: my shop's «equipped» and my
+// profile's look, both rolled back when the request fails; then every list showing my face refetches).
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
 import { EQUIPPED_FIELD, MY_SHOP_KEY } from "@/entities/shop";
-import { MY_PROFILE_KEY } from "@/entities/viewer";
-import type { EquipBody, MyShop } from "@/types/api";
+import { MY_PROFILE_KEY } from "@/entities/user";
+import type { EquipBody, MyProfile, MyShop } from "@/types/api";
+
+const FACE_QUERIES = new Set<unknown>(["comments", "leaderboard", "market"]);
+const isMyLook = (key: readonly unknown[]) => key[0] === "me" && (key[1] === "profile" || key[1] === "shop");
 
 export const useEquip = () => {
   const token = useAccessToken();
@@ -15,19 +18,27 @@ export const useEquip = () => {
       apiFetchWithError<{ ok: true }>("/me/shop/equip", token, { method: "POST", body: JSON.stringify(body) }),
     onMutate: async (body) => {
       // a refetch in flight would overwrite the optimistic value
-      await qc.cancelQueries({ queryKey: MY_SHOP_KEY });
-      const prev = qc.getQueryData<MyShop>(MY_SHOP_KEY);
+      await Promise.all([qc.cancelQueries({ queryKey: MY_SHOP_KEY }), qc.cancelQueries({ queryKey: MY_PROFILE_KEY })]);
+      const prevShop = qc.getQueryData<MyShop>(MY_SHOP_KEY);
+      const prevProfile = qc.getQueryData<MyProfile>(MY_PROFILE_KEY);
+      const field = EQUIPPED_FIELD[body.slot];
       qc.setQueryData<MyShop>(MY_SHOP_KEY, (old) =>
-        old ? { ...old, equipped: { ...old.equipped, [EQUIPPED_FIELD[body.slot]]: body.itemId } } : old,
+        old ? { ...old, equipped: { ...old.equipped, [field]: body.itemId } } : old,
       );
-      return { prev };
+      // the header / menu avatar and the comment input draw the viewer from the profile
+      qc.setQueryData<MyProfile>(MY_PROFILE_KEY, (old) =>
+        old ? { ...old, look: { ...old.look, [field]: body.itemId } } : old,
+      );
+      return { prevShop, prevProfile };
     },
     onError: (_e, _body, ctx) => {
-      if (ctx?.prev) qc.setQueryData(MY_SHOP_KEY, ctx.prev);
+      if (ctx?.prevShop) qc.setQueryData(MY_SHOP_KEY, ctx.prevShop);
+      if (ctx?.prevProfile) qc.setQueryData(MY_PROFILE_KEY, ctx.prevProfile);
     },
     onSettled: () => {
-      void qc.invalidateQueries({ queryKey: MY_SHOP_KEY });
-      void qc.invalidateQueries({ queryKey: MY_PROFILE_KEY });
+      // my face is server data in exactly these: ["comments", postId], ["leaderboard"], ["market", slug] (recent
+      // stakes), ["me", "profile"] and ["me", "shop"]; only active ones refetch, the rest go stale
+      void qc.invalidateQueries({ predicate: (q) => FACE_QUERIES.has(q.queryKey[0]) || isMyLook(q.queryKey) });
     },
   });
 };

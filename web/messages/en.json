@@ -227,6 +227,17 @@
         "predictions": "Predictions"
       }
     },
+    "appearance": {
+      "title": "Appearance",
+      "all": "All rewards →",
+      "frame": "Frame",
+      "nick": "Nickname",
+      "badge": "Badge",
+      "none": "None yet — <link>get one in the shop</link>",
+      "takeOff": "Take off",
+      "error": "That didn't work. Please try again.",
+      "loadError": "Couldn't load your rewards."
+    },
     "invite": {
       "eyebrow": "Invite friends",
       "title": "10% of your friends' points — yours",
@@ -965,6 +976,7 @@
     "error": "Couldn't sign in — please try again."
   },
   "shop": {
+    "badgeRank": "“Ocean” badge, rank {rank} of 10",
     "eyebrow": "PokerLife points · free, no money",
     "title": "Shop",
     "lead": "You earn points for what you already do on the site. Trade them for tournament tickets, PokerLife merch and profile looks. New rewards are coming.",

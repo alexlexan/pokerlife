@@ -4,7 +4,9 @@
  * A schema used inside another one by identity is emitted as a reference to its name.
  */
 import type { z } from "zod";
-import { eventStatusSchema, platformSchema, playerResultSchema, postCategorySchema, postOriginSchema, streamKindSchema } from "./common";
+import {
+  eventStatusSchema, platformSchema, playerResultSchema, postCategorySchema, postOriginSchema, streamKindSchema, userLookSchema,
+} from "./common";
 import { likeToggleSchema, postAuthorSchema, postFestivalSchema, postMediaSourceSchema, postSchema, postStatsSchema, postSummarySchema } from "./posts";
 import { monthPlayerSchema, playerDetailSchema, playerFollowersSchema, playerPostSchema, playerSchema, playersCountSchema, playerStreamSchema } from "./players";
 import {
@@ -49,6 +51,7 @@ export const contracts: Record<string, z.ZodType> = {
   PostCategory: postCategorySchema,
   PostOrigin: postOriginSchema,
   PlayerResult: playerResultSchema,
+  UserLook: userLookSchema,
 
   PostAuthor: postAuthorSchema,
   PostMediaSource: postMediaSourceSchema,

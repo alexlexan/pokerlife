@@ -25,14 +25,14 @@ describe("GET /points/leaderboard", () => {
   it("shows the nickname and uploaded avatar instead of the Google ones", async () => {
     h.db = fakePrisma({
       "user.findMany": [
-        { nickname: "pokerfox", name: "Иван Петров", avatarUrl: "https://cdn/a.webp", image: "https://g/1.jpg", points: 900 },
-        { nickname: null, name: "Анна", avatarUrl: null, image: "https://g/2.jpg", points: 500 },
+        { nickname: "pokerfox", name: "Иван Петров", avatarUrl: "https://cdn/a.webp", image: "https://g/1.jpg", frameId: "frame-neon", nickStyleId: "nick-gold", badgeId: null, points: 900 },
+        { nickname: null, name: "Анна", avatarUrl: null, image: "https://g/2.jpg", frameId: null, nickStyleId: null, badgeId: null, points: 500 },
       ],
     });
     const body = leaderboardSchema.parse(await (await fetch(`${base}/points/leaderboard`)).json());
     expect(body.leaders).toEqual([
-      { rank: 1, name: "pokerfox", image: "https://cdn/a.webp", points: 900 },
-      { rank: 2, name: "Анна", image: "https://g/2.jpg", points: 500 },
+      { rank: 1, name: "pokerfox", image: "https://cdn/a.webp", look: { frame: "frame-neon", nick: "nick-gold", badge: null }, points: 900 },
+      { rank: 2, name: "Анна", image: "https://g/2.jpg", look: { frame: null, nick: null, badge: null }, points: 500 },
     ]);
   });
 });

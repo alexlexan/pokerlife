@@ -4,7 +4,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/lib/format";
 import { byCategory, featuredProfile, itemTitle, ladderBlocker, prizeLocked } from "@/entities/shop";
-import { lookKind } from "@/entities/cosmetic";
+import { lookKind } from "@/entities/user";
 import { BuyButton } from "@/features/buy-item";
 import type { MyShop, ShopItem } from "@/types/api";
 import { CARD_ROW } from "./shop-card";

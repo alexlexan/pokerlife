@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { AuthButton } from "@/components/auth-button";
 import { MobileMenu } from "@/components/mobile-menu";
-import { ViewerAvatar } from "@/entities/viewer";
+import { ViewerAvatar } from "@/entities/user";
 import { PointsChip } from "@/widgets/points-chip";
 import { isNavActive } from "@/lib/derive";
 import { PAGE } from "@/lib/ui";
@@ -72,7 +72,7 @@ export function Header() {
           </div>
           {user && (
             <Link href="/me" aria-label={tAuth("profile")} className="mx-1 flex items-center rounded-full md:hidden">
-              <ViewerAvatar className="size-8" />
+              <ViewerAvatar size={32} />
             </Link>
           )}
           <MobileMenu />

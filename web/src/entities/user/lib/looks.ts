@@ -1,4 +1,4 @@
-// web/src/entities/cosmetic/lib/looks.ts — how every profile cosmetic looks (design vSeHaMmtJP). Ids = API lib/shop/catalog.ts.
+// web/src/entities/user/lib/looks.ts — how every profile cosmetic looks (design vSeHaMmtJP). Ids = API lib/shop/catalog.ts.
 export type Suit = "spade" | "heart" | "club" | "diamond";
 
 export type FrameLook =

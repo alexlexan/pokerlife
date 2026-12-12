@@ -7,7 +7,7 @@ import { goToSignIn } from "@/shared/api";
 import { LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ViewerAvatar } from "@/entities/viewer";
+import { ViewerAvatar } from "@/entities/user";
 import { cn } from "@/lib/utils";
 
 export function AuthButton() {
@@ -18,7 +18,7 @@ export function AuthButton() {
     return (
       <div className="flex items-center gap-2">
         <Link href="/me" aria-label={t("profile")} className="hidden items-center rounded-full xl:flex">
-          <ViewerAvatar className="size-7" />
+          <ViewerAvatar size={28} />
         </Link>
         {/* below xl: no avatar and an icon instead of the word, so the header nav fits 768–1279px */}
         <button type="button" className={cn(pill({ tone: "ghost", size: "sm" }), "max-xl:w-[34px] max-xl:px-0")} onClick={async () => {
