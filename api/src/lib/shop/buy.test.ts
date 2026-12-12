@@ -9,16 +9,23 @@ import { fakePrisma, type FakeSpec } from "../../../test/fakePrisma";
 const now = new Date("2026-12-20T12:00:00Z");
 const oldUser = { createdAt: new Date("2026-10-01T00:00:00Z"), points: 5000 };
 
-function db(spec: FakeSpec) {
+function db(spec: FakeSpec, insertResult = 1) {
   const exec: { sql: string; values: unknown[] }[] = [];
+  const calls: string[] = [];
+  const rec = <T,>(name: string, v: T) => () => { calls.push(name); return v; };
   h.db = fakePrisma({
-    "$executeRaw": (q: { sql: string; values: unknown[] }) => { exec.push(q); return 1; },
+    "$executeRaw": (q: { sql: string; values: unknown[] }) => {
+      exec.push(q);
+      calls.push(q.sql.includes("pg_advisory_xact_lock") ? "lock" : "sql");
+      return q.sql.includes("INSERT INTO \"PointsEntry\"") ? insertResult : 1;
+    },
+    "pointsEntry.findUnique": rec("findPrev", null),
     "user.findUniqueOrThrow": oldUser,
-    "shopOrder.count": 0,
+    "shopOrder.count": rec("count", 0),
     "userCosmetic.findMany": [],
     ...spec,
   });
-  return exec;
+  return Object.assign(exec, { calls });
 }
 
 describe("buyItem — prizes", () => {
@@ -30,6 +37,37 @@ describe("buyItem — prizes", () => {
     expect(created[0]).toMatchObject({ userId: "u1", itemId: "ticket-5", price: 1500, month: "2026-12", requestId: "r1", details: "nick: river_rat" });
     expect(exec.some((q) => q.sql.includes("pg_advisory_xact_lock"))).toBe(true);
     expect(exec.find((q) => q.sql.includes("INSERT INTO \"PointsEntry\""))!.values).toEqual(expect.arrayContaining([-1500, "SPEND", "shop:r1"]));
+  });
+
+  it("takes the lock before anything else", async () => {
+    const exec = db({ "shopOrder.create": { id: "o1" } });
+    await buyItem({ userId: "u1", itemId: "ticket-5", requestId: "r1", now });
+    expect(exec.calls.slice(0, 3)).toEqual(["lock", "findPrev", "count"]);
+  });
+
+  it("a retry of a bought prize returns the original order and charges nothing", async () => {
+    const exec = db({ "pointsEntry.findUnique": { userId: "u1", note: "ticket-5" }, "shopOrder.findUnique": { id: "o1" } });
+    const r = await buyItem({ userId: "u1", itemId: "ticket-5", requestId: "r1", now });
+    expect(r).toEqual({ kind: "order", orderId: "o1", points: 5000 });
+    expect(exec.some((q) => q.sql.includes("INSERT"))).toBe(false);
+  });
+
+  it("refuses a requestId already spent on another item", async () => {
+    db({ "pointsEntry.findUnique": { userId: "u1", note: "frame-neon" } });
+    await expect(buyItem({ userId: "u1", itemId: "ticket-5", requestId: "r1", now }))
+      .rejects.toMatchObject({ status: 409, code: "duplicate_request" });
+  });
+
+  it("refuses a requestId spent by another user", async () => {
+    db({ "pointsEntry.findUnique": { userId: "u2", note: "ticket-5" } });
+    await expect(buyItem({ userId: "u1", itemId: "ticket-5", requestId: "r1", now }))
+      .rejects.toMatchObject({ status: 409, code: "duplicate_request" });
+  });
+
+  it("rolls back when the ledger says the key was already applied", async () => {
+    db({ "shopOrder.create": { id: "o1" } }, 0);
+    await expect(buyItem({ userId: "u1", itemId: "ticket-5", requestId: "r1", now }))
+      .rejects.toMatchObject({ status: 409, code: "duplicate_request" });
   });
 
   it("refuses when not eligible, listing the reasons", async () => {
@@ -54,10 +92,18 @@ describe("buyItem — prizes", () => {
 describe("buyItem — cosmetics", () => {
   it("adds the item to the user's cosmetics", async () => {
     const owned: unknown[] = [];
-    db({ "userCosmetic.create": (a: { data: unknown }) => { owned.push(a.data); return a.data; } });
+    const exec = db({ "userCosmetic.create": (a: { data: unknown }) => { owned.push(a.data); return a.data; } });
     const r = await buyItem({ userId: "u1", itemId: "frame-neon", requestId: "r5", now });
     expect(r).toEqual({ kind: "cosmetic", itemId: "frame-neon", points: 5000 });
     expect(owned).toEqual([{ userId: "u1", itemId: "frame-neon" }]);
+    expect(exec.find((q) => q.sql.includes("INSERT INTO \"PointsEntry\""))!.values).toEqual(expect.arrayContaining([-400, "SPEND", "shop:r5"]));
+  });
+
+  it("a retry of a bought cosmetic returns the original result", async () => {
+    const exec = db({ "pointsEntry.findUnique": { userId: "u1", note: "frame-neon" }, "userCosmetic.findMany": [{ itemId: "frame-neon" }] });
+    const r = await buyItem({ userId: "u1", itemId: "frame-neon", requestId: "r5", now });
+    expect(r).toEqual({ kind: "cosmetic", itemId: "frame-neon", points: 5000 });
+    expect(exec.some((q) => q.sql.includes("INSERT"))).toBe(false);
   });
 
   it("refuses an item already owned", async () => {

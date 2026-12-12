@@ -18,9 +18,24 @@ export async function buyItem(b: BuyInput): Promise<BuyResult> {
   const month = prizeMonth(b.now);
 
   return prisma.$transaction(async (tx) => {
-    // Low volume: one lock for the whole shop keeps the stock check exact.
+    // One lock per shop month (stock is counted per month); cosmetics wait on it too, harmless at this volume.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`shop:${month}`}))`;
-    const user = await tx.user.findUniqueOrThrow({ where: { id: b.userId }, select: { createdAt: true, points: true } });
+    const key = `shop:${b.requestId}`;
+    const balance = async () => (await tx.user.findUniqueOrThrow({ where: { id: b.userId }, select: { points: true } })).points;
+    const duplicate = () => new HttpError(409, "duplicate_request", "Request id already used");
+
+    // The same request again: a network retry of a purchase that went through returns the original result;
+    // a requestId spent on something else must not get a free item.
+    const prev = await tx.pointsEntry.findUnique({ where: { key }, select: { userId: true, note: true } });
+    if (prev) {
+      if (prev.userId !== b.userId || prev.note !== item.id) throw duplicate();
+      if (!isPrize(item)) return { kind: "cosmetic", itemId: item.id, points: await balance() };
+      const order = await tx.shopOrder.findUnique({ where: { requestId: b.requestId }, select: { id: true } });
+      if (!order) throw duplicate();
+      return { kind: "order", orderId: order.id, points: await balance() };
+    }
+
+    const user = await tx.user.findUniqueOrThrow({ where: { id: b.userId }, select: { createdAt: true } });
 
     if (isPrize(item)) {
       const blocks = prizeBlocks({ createdAt: user.createdAt, now: b.now });
@@ -31,9 +46,8 @@ export async function buyItem(b: BuyInput): Promise<BuyResult> {
         data: { userId: b.userId, itemId: item.id, price: item.price, month, requestId: b.requestId, details: b.details ?? null },
         select: { id: true },
       });
-      await applyPoints(tx, { userId: b.userId, delta: -item.price, reason: "SPEND", key: `shop:${b.requestId}`, note: item.id });
-      const after = await tx.user.findUniqueOrThrow({ where: { id: b.userId }, select: { points: true } });
-      return { kind: "order", orderId: order.id, points: after.points };
+      if (!(await applyPoints(tx, { userId: b.userId, delta: -item.price, reason: "SPEND", key, note: item.id }))) throw duplicate();
+      return { kind: "order", orderId: order.id, points: await balance() };
     }
 
     const owned = new Set((await tx.userCosmetic.findMany({ where: { userId: b.userId }, select: { itemId: true } })).map((c) => c.itemId));
@@ -41,8 +55,7 @@ export async function buyItem(b: BuyInput): Promise<BuyResult> {
     const needs = ladderBlock(item, owned);
     if (needs) throw new HttpError(409, "ladder_order", "Buy the previous badge first", { needs });
     await tx.userCosmetic.create({ data: { userId: b.userId, itemId: item.id } });
-    await applyPoints(tx, { userId: b.userId, delta: -item.price, reason: "SPEND", key: `shop:${b.requestId}`, note: item.id });
-    const after = await tx.user.findUniqueOrThrow({ where: { id: b.userId }, select: { points: true } });
-    return { kind: "cosmetic", itemId: item.id, points: after.points };
+    if (!(await applyPoints(tx, { userId: b.userId, delta: -item.price, reason: "SPEND", key, note: item.id }))) throw duplicate();
+    return { kind: "cosmetic", itemId: item.id, points: await balance() };
   });
 }
