@@ -18,6 +18,8 @@ export type {
   FestivalDetail,
   FestivalEvent,
   FestivalResult,
+  FollowItem,
+  FollowKind,
   Leader,
   Leaderboard,
   LikeToggle,
@@ -29,6 +31,7 @@ export type {
   MarketsPage,
   MonthPlayer,
   MyCounts,
+  MyFollows,
   MyMarkets,
   MyPoints,
   MyProfile,
@@ -61,6 +64,7 @@ export type {
   StreamKind,
   StreamPlatform,
   StreamRelated,
+  SubscriptionNotify,
   TournamentEvent,
 } from "./contracts";
 

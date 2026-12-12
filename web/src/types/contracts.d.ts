@@ -921,6 +921,53 @@ export type ReferrerClaim = {
   reason: "unknown" | "self" | "already" | "cycle" | "too_late" | null;
 };
 
+export type FollowKind = "PLAYER" | "STREAMER" | "MEDIA";
+
+export type FollowItem = {
+  /** Subscription id (DELETE / PATCH /subscriptions/:id); null for a suggestion */
+  id: string | null;
+  /** STREAMER = a Twitch/YouTube channel without a player */
+  kind: "PLAYER" | "STREAMER" | "MEDIA";
+  /** Player | Stream | MediaSource id: POST /subscriptions {playerId|streamId|mediaSourceId} */
+  targetId: string;
+  slug: string;
+  /** Player nameEn | channel name | media name */
+  nameEn: string;
+  /** Players only */
+  nameRu: string | null;
+  avatarUrl: string | null;
+  /** /players/<slug> | /streams/<slug> | a media's t.me / x.com link; null when a media has none */
+  href: string | null;
+  /** The bell; false for a suggestion */
+  notify: boolean;
+  /** Live now (checker-confirmed within 10 min) */
+  live: {
+    viewers: number | null;
+  } | null;
+  /** Streamers; players: their live channel's, else their first channel's */
+  platform: StreamPlatform | null;
+  /** Players: totalLive, USD */
+  prizeTotal: number | null;
+  /** Players / media: newest published post */
+  lastPostAt: string | null;
+  /** Streamers: when the checker last saw the channel live */
+  lastLiveAt: string | null;
+  /** Players: has an active channel («Игрок · Стример»); streamers: true */
+  hasStream: boolean;
+};
+
+export type MyFollows = {
+  /** My subscriptions: live first, then the newest subscription */
+  items: FollowItem[];
+  /** ≤5 targets I don't follow: live channels, then players, then media by followers; ≤3 of a kind */
+  suggestions: FollowItem[];
+};
+
+export type SubscriptionNotify = {
+  id: string;
+  notify: boolean;
+};
+
 export type QuizDeal = {
   id: string;
   board: string[];

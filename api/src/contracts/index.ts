@@ -32,6 +32,7 @@ import {
 } from "./markets";
 import { quizDealSchema, quizResultSchema, quizSchema } from "./learn";
 import { myCountsSchema, myMarketsSchema, myReferralsSchema, pointsHistoryEntrySchema, pointsHistorySchema, referrerClaimSchema } from "./activity";
+import { followItemSchema, followKindSchema, myFollowsSchema, subscriptionNotifySchema } from "./follows";
 import { myProfileSchema } from "./profile";
 import { feedbackCreatedSchema, feedbackScreenshotSchema, siteStatsSchema } from "./site";
 
@@ -109,6 +110,11 @@ export const contracts: Record<string, z.ZodType> = {
   PointsHistory: pointsHistorySchema,
   PointsHistoryEntry: pointsHistoryEntrySchema,
   ReferrerClaim: referrerClaimSchema,
+
+  FollowKind: followKindSchema,
+  FollowItem: followItemSchema,
+  MyFollows: myFollowsSchema,
+  SubscriptionNotify: subscriptionNotifySchema,
 
   QuizDeal: quizDealSchema,
   Quiz: quizSchema,
