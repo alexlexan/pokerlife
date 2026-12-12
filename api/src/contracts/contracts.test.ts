@@ -376,7 +376,7 @@ describe("comments", () => {
 
   it("POST /posts/:id/comments, DELETE /comments/:id, POST /comments/:id/report", async () => {
     const created = await call(
-      { ...userUpsert, ...post, "comment.count": 0, "comment.create": commentRow(), "post.update": postRow() },
+      { ...userUpsert, ...post, "$executeRaw": 1, "comment.count": 0, "comment.create": commentRow(), "post.update": postRow() },
       "/posts/p1/comments",
       { method: "POST", auth: true, body: JSON.stringify({ text: "Nice!" }) },
     );

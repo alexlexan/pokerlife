@@ -486,3 +486,32 @@ describe("DELETE /agent/media-sources/:slug", () => {
     expect((await call({ "mediaSource.findUnique": null }, "/agent/media-sources/x", { method: "DELETE", headers: AGENT })).status).toBe(404);
   });
 });
+
+describe("PATCH /agent/posts/:slug/edit addPlayerSlugs", () => {
+  const postRow = {
+    id: "p1", slug: "p1", origin: "WEB", title: "T", mediaUrls: [], imageCredit: null, posterUrl: null,
+    player: null, players: [{ player: { slug: "a" } }], festival: null,
+  };
+  it("appends with skipDuplicates and never deletes the post's players", async () => {
+    const ops: string[] = [];
+    let created: unknown;
+    const r = await call({
+      "post.findUnique": postRow,
+      "player.findMany": [{ id: "id-b", slug: "b" }],
+      "post.update": postRow,
+      "postPlayer.deleteMany": () => { ops.push("deleteMany"); return { count: 0 }; },
+      "postPlayer.createMany": (a: unknown) => { ops.push("createMany"); created = a; return { count: 1 }; },
+    }, "/agent/posts/p1/edit", { method: "PATCH", headers: AGENT, body: { addPlayerSlugs: ["b"] } });
+    expect(r.status).toBe(200);
+    expect(ops).toEqual(["createMany"]);
+    expect(created).toEqual({ data: [{ postId: "p1", playerId: "id-b" }], skipDuplicates: true });
+  });
+
+  it("an unknown player → 400, nothing written", async () => {
+    const r = await call({ "post.findUnique": postRow, "player.findMany": [] }, "/agent/posts/p1/edit", {
+      method: "PATCH", headers: AGENT, body: { addPlayerSlugs: ["ghost"] },
+    });
+    expect(r.status).toBe(400);
+    expect(r.body.message).toMatch(/player:ghost/);
+  });
+});

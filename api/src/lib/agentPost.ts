@@ -31,6 +31,8 @@ const REF_FIELDS = {
 
 export interface PostRefs {
   playerSlugs?: string[];
+  /** posts edit: players added to the post's current list (no read-modify-write in the client, no lost update) */
+  addPlayerSlugs?: string[];
   mainPlayerSlug?: string | null;
   mediaSourceSlug?: string | null;
   festivalSlug?: string | null;
@@ -106,7 +108,7 @@ export function publishedOnUpsert(passed: boolean | undefined, existing: { publi
 }
 
 const EDIT_TEXT = ["title", "titleEn", "text", "textEn", "imageCredit"] as const;
-const EDIT_REFS = ["mainPlayerSlug", "playerSlugs"] as const;
+const EDIT_REFS = ["mainPlayerSlug", "playerSlugs", "addPlayerSlugs"] as const;
 /**
  * Re-illustrating a published post (photo-editor post mode, `/post photo <slug>`). TG posts: only a post without the
  * channel's own media (a cover we add — it always has an imageCredit; channel media never does), see checkEditForPost.
@@ -147,11 +149,15 @@ export function parsePostEdit(body: Record<string, unknown>): { data: Record<str
     } else if (k === "playerSlugs") {
       if (!Array.isArray(v) || v.some((s) => typeof s !== "string")) return { error: "playerSlugs must be an array of slugs" };
       refs.playerSlugs = v as string[];
+    } else if (k === "addPlayerSlugs") {
+      if (!Array.isArray(v) || !v.length || v.some((s) => typeof s !== "string" || !s.trim())) return { error: "addPlayerSlugs must be a non-empty array of slugs" };
+      refs.addPlayerSlugs = [...new Set((v as string[]).map((s) => s.trim()))];
     } else {
       return { error: `${k} cannot be edited here (allowed: ${[...EDIT_TEXT, ...EDIT_REFS, ...EDIT_MEDIA].join(", ")})` };
     }
   }
   if (!Object.keys(data).length && !Object.keys(refs).length && !mediaUrls && !posterUrl) return { error: "nothing to edit" };
+  if (refs.playerSlugs && refs.addPlayerSlugs) return { error: "playerSlugs (the whole list) and addPlayerSlugs (additions) cannot go together" };
   if ((mediaUrls || posterUrl) && !(typeof data.imageCredit === "string" && data.imageCredit.trim())) {
     return { error: `${mediaUrls ? "mediaUrls" : "posterUrl"} needs a non-empty imageCredit in the same edit (where the new image is from)` };
   }

@@ -130,26 +130,6 @@ postCommentsRouter.post("/:id/comments", requireAuth, asyncHandler(async (req: A
     sendError(res, 400, checked.error, COMMENT_ERROR_MESSAGES[checked.error]);
     return;
   }
-  const now = Date.now();
-  const [recent, today, copies] = await Promise.all([
-    prisma.comment.count({ where: { userId: req.userId!, createdAt: { gte: new Date(now - RATE_LIMIT.windowMs) } } }),
-    prisma.comment.count({ where: { userId: req.userId!, createdAt: { gte: new Date(now - DAY_MS) } } }),
-    prisma.comment.count({
-      where: { userId: req.userId!, createdAt: { gte: new Date(now - DAY_MS) }, text: { equals: checked.text, mode: "insensitive" } },
-    }),
-  ]);
-  if (recent >= RATE_LIMIT.count) {
-    sendError(res, 429, "rate_limited", "Too many comments — try again in a minute");
-    return;
-  }
-  if (today >= DAILY_LIMIT) {
-    sendError(res, 429, "daily_limit", COMMENT_ERROR_MESSAGES.daily_limit);
-    return;
-  }
-  if (copies >= DUPLICATE_LIMIT) {
-    sendError(res, 400, "duplicate", COMMENT_ERROR_MESSAGES.duplicate);
-    return;
-  }
   const post = await findPublishedPost(req.params.id as string, res);
   if (!post) return;
   if (checked.handles.length && !(await mentionsAllowed(post.id, checked.handles))) {
@@ -157,14 +137,34 @@ postCommentsRouter.post("/:id/comments", requireAuth, asyncHandler(async (req: A
     return;
   }
 
-  const comment = await prisma.$transaction(async (tx) => {
+  // The limits are counted and the comment created under a lock on the author's row: parallel requests of one user
+  // queue up, so 50 simultaneous POSTs can no longer all see "0 recent" and all pass.
+  const outcome = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT 1 FROM "User" WHERE id = ${req.userId!} FOR UPDATE`;
+    const now = Date.now();
+    const [recent, today, copies] = await Promise.all([
+      tx.comment.count({ where: { userId: req.userId!, createdAt: { gte: new Date(now - RATE_LIMIT.windowMs) } } }),
+      tx.comment.count({ where: { userId: req.userId!, createdAt: { gte: new Date(now - DAY_MS) } } }),
+      tx.comment.count({
+        where: { userId: req.userId!, createdAt: { gte: new Date(now - DAY_MS) }, text: { equals: checked.text, mode: "insensitive" } },
+      }),
+    ]);
+    if (recent >= RATE_LIMIT.count) return { ok: false as const, error: [429, "rate_limited", "Too many comments — try again in a minute"] as const };
+    if (today >= DAILY_LIMIT) return { ok: false as const, error: [429, "daily_limit", COMMENT_ERROR_MESSAGES.daily_limit] as const };
+    if (copies >= DUPLICATE_LIMIT) return { ok: false as const, error: [400, "duplicate", COMMENT_ERROR_MESSAGES.duplicate] as const };
     const created = await tx.comment.create({
       data: { postId: post.id, userId: req.userId!, text: checked.text },
       select: commentSelect,
     });
     await bumpCommentCount(tx, post.id, null, "VISIBLE");
-    return created;
+    return { ok: true as const, comment: created };
   });
+  if (!outcome.ok) {
+    const [status, code, message] = outcome.error;
+    sendError(res, status, code, message);
+    return;
+  }
+  const comment = outcome.comment;
   res.status(201).json(toDto(comment, req.userId, post.playerId));
 }));
 
