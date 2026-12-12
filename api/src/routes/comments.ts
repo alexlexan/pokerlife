@@ -257,13 +257,13 @@ moderationRouter.post("/users/ban", asyncHandler(async (req, res) => {
     sendError(res, 400, "invalid_body", "email required");
     return;
   }
-  const user = await prisma.user.findUnique({ where: { email }, select: { id: true, googleId: true } });
+  const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
   if (!user) {
     sendError(res, 404, "not_found", "User not found");
     return;
   }
   await prisma.user.update({ where: { id: user.id }, data: { bannedAt: banned ? new Date() : null } });
-  if (user.googleId) forgetUser(user.googleId);
+  forgetUser(user.id);
   res.json({ ok: true, banned });
 }));
 

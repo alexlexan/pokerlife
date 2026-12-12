@@ -34,7 +34,22 @@ describe("verifyApiToken", () => {
   });
 
   it("accepts a token signed with API_JWT_SECRET and the expected iss/aud", () => {
-    expect(verifyApiToken(sign("api-secret"))).toEqual({ sub: "g-1", email: "a@b.c", name: "A", picture: null });
+    expect(verifyApiToken(sign("api-secret"))).toEqual({
+      sub: "g-1", provider: "google", email: "a@b.c", name: "A", picture: null, username: null,
+    });
+  });
+
+  it("reads the provider and the Telegram username; an unknown provider means google", () => {
+    const tg = jwt.sign({ provider: "telegram", name: "Ann", picture: "https://t.me/a.jpg", username: "annlee" }, "api-secret", {
+      algorithm: "HS256", subject: "777000", expiresIn: "1h", issuer: API_TOKEN_ISSUER, audience: API_TOKEN_AUDIENCE,
+    });
+    expect(verifyApiToken(tg)).toEqual({
+      sub: "777000", provider: "telegram", email: null, name: "Ann", picture: "https://t.me/a.jpg", username: "annlee",
+    });
+    const odd = jwt.sign({ provider: "github" }, "api-secret", {
+      algorithm: "HS256", subject: "g-2", expiresIn: "1h", issuer: API_TOKEN_ISSUER, audience: API_TOKEN_AUDIENCE,
+    });
+    expect(verifyApiToken(odd)).toMatchObject({ sub: "g-2", provider: "google" });
   });
 
   it("rejects a token signed with another secret", () => {

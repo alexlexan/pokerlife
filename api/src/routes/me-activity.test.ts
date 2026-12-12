@@ -12,7 +12,7 @@ import meActivityRouter from "./me-activity";
 import { requireAuth } from "../middleware/auth";
 import { errorHandler } from "../middleware/errorHandler";
 import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
-import { forgetUser } from "../lib/users";
+import { resetUserCache } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { marketRow } from "../../test/contractFixtures";
 import { myCountsSchema, myMarketsSchema, myReferralsSchema, pointsHistorySchema } from "../contracts/activity";
@@ -36,7 +36,7 @@ beforeAll(async () => {
 afterAll(() => new Promise<void>((r) => server.close(() => r())));
 
 async function call(spec: FakeSpec, path: string, method = "GET", auth = true, body?: unknown) {
-  forgetUser("g-ma"); // resolveUser caches the user for a minute; each call scripts its own
+  resetUserCache(); // resolveUser caches the user for a minute; each call scripts its own
   h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt: null }, ...spec });
   const res = await fetch(base + path, {
     method,
