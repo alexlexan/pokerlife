@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import type { Subscription } from "@/types/api";
+import type { FollowItem, MyFollows, Subscription } from "@/types/api";
 import { followersKey } from "@/entities/player";
-import { addPendingSubscription, bumpFollowers, isPendingSubscription, removeSubscription } from "./cache";
+import { MY_FOLLOWS_KEY, addPendingSubscription, bumpFollowers, isPendingSubscription, removeSubscription, setFollowNotify } from "./cache";
 
 describe("followers", () => {
   it("bumps a cached count; nothing cached → nothing written", () => {
@@ -26,5 +26,30 @@ describe("followers", () => {
     expect(isPendingSubscription(subs[0])).toBe(true);
     removeSubscription(qc, subs[0].id);
     expect(qc.getQueryData(["subscriptions"])).toEqual([]);
+  });
+
+  it("pending subscription to a stream channel", () => {
+    const qc = new QueryClient();
+    qc.setQueryData<Subscription[]>(["subscriptions"], []);
+    addPendingSubscription(qc, { streamId: "st1" });
+    const [sub] = qc.getQueryData<Subscription[]>(["subscriptions"])!;
+    expect(sub).toMatchObject({ id: "pending:st1", streamId: "st1", playerId: null, mediaSourceId: null, notify: true });
+  });
+});
+
+const follow = (id: string, notify: boolean): FollowItem => ({
+  id, kind: "PLAYER", targetId: `pl-${id}`, slug: id, nameEn: id, nameRu: null, avatarUrl: null, href: null, notify,
+  live: null, platform: null, prizeTotal: null, lastPostAt: null, lastLiveAt: null, hasStream: false,
+});
+
+describe("the tab's bell", () => {
+  it("flips one subscription in the cached list; nothing cached → nothing written", () => {
+    const qc = new QueryClient();
+    qc.setQueryData<MyFollows>(MY_FOLLOWS_KEY, { items: [follow("s1", true), follow("s2", true)], suggestions: [] });
+    setFollowNotify(qc, "s2", false);
+    expect(qc.getQueryData<MyFollows>(MY_FOLLOWS_KEY)!.items.map((i) => i.notify)).toEqual([true, false]);
+    const empty = new QueryClient();
+    setFollowNotify(empty, "s1", false);
+    expect(empty.getQueryData(MY_FOLLOWS_KEY)).toBeUndefined();
   });
 });

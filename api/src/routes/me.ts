@@ -18,11 +18,13 @@ import { USER_FACE, publicUser } from "../lib/profile/public-user";
 import { s3Configured, uploadBuffer } from "../lib/s3";
 import { AVATAR_MAX_BYTES, sniffImage } from "../lib/profile/avatar";
 import meActivityRouter from "./me-activity";
+import meSubscriptionsRouter from "./me-subscriptions";
 
 const router = Router();
 router.use(requireAuth);
-// history, predictions, referrals, referrer, counts — behind the same requireAuth (one resolveUser per request)
+// history, predictions, referrals, referrer, counts; the «Подписки» tab — behind the same requireAuth (one resolveUser per request)
 router.use(meActivityRouter);
+router.use(meSubscriptionsRouter);
 
 // GET /me/points — {points, inStakes, rank, checkinAvailable}; grants the signup bonus on first call
 router.get("/points", asyncHandler(async (req: AuthRequest, res) => {

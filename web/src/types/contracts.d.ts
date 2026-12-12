@@ -201,6 +201,8 @@ export type PlayerStream = {
   thumbnailUrl: string | null;
   videoId: string | null;
   startedAt: string | null;
+  /** When the checker last saw the channel live (kept after it goes offline) */
+  lastLiveAt: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -608,6 +610,8 @@ export type StreamDetail = {
     nameRu: string | null;
     coverUrl: string | null;
   } | null;
+  /** Stream id: POST /subscriptions {streamId} follows a channel without a player */
+  id: string;
   related: StreamRelated | null;
   /** Latest posts of the series/player (≤3) */
   posts: PostSummary[];
@@ -862,6 +866,8 @@ export type Leaderboard = {
 export type MyCounts = {
   /** Markets with my stake that are OPEN or CLOSED (no result yet) */
   predictions: number;
+  /** All my subscriptions: players, streamers, media */
+  subscriptions: number;
 };
 
 export type MyMarkets = {
@@ -915,6 +921,53 @@ export type PointsHistoryEntry = {
 export type ReferrerClaim = {
   linked: boolean;
   reason: "unknown" | "self" | "already" | "cycle" | "too_late" | null;
+};
+
+export type FollowKind = "PLAYER" | "STREAMER" | "MEDIA";
+
+export type FollowItem = {
+  /** Subscription id (DELETE / PATCH /subscriptions/:id); null for a suggestion */
+  id: string | null;
+  /** STREAMER = a Twitch/YouTube channel without a player */
+  kind: "PLAYER" | "STREAMER" | "MEDIA";
+  /** Player | Stream | MediaSource id: POST /subscriptions {playerId|streamId|mediaSourceId} */
+  targetId: string;
+  slug: string;
+  /** Player nameEn | channel name | media name */
+  nameEn: string;
+  /** Players only */
+  nameRu: string | null;
+  avatarUrl: string | null;
+  /** /players/<slug> | /streams/<slug> | a media's t.me / x.com link; null when a media has none */
+  href: string | null;
+  /** The bell; false for a suggestion */
+  notify: boolean;
+  /** Live now (checker-confirmed within 10 min) */
+  live: {
+    viewers: number | null;
+  } | null;
+  /** Streamers; players: their live channel's, else their first channel's */
+  platform: StreamPlatform | null;
+  /** Players: totalLive, USD */
+  prizeTotal: number | null;
+  /** Players / media: newest published post */
+  lastPostAt: string | null;
+  /** Streamers: when the checker last saw the channel live */
+  lastLiveAt: string | null;
+  /** Players: has an active channel («Игрок · Стример»); streamers: true */
+  hasStream: boolean;
+};
+
+export type MyFollows = {
+  /** My subscriptions: live first, then the newest subscription */
+  items: FollowItem[];
+  /** ≤5 targets I don't follow: live channels, then players, then media by followers; ≤3 of a kind */
+  suggestions: FollowItem[];
+};
+
+export type SubscriptionNotify = {
+  id: string;
+  notify: boolean;
 };
 
 export type QuizDeal = {

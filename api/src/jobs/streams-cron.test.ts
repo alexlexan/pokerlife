@@ -13,12 +13,13 @@ const v = (videoId: string, channelId: string, status: YoutubeVideoStatus["statu
 
 describe("liveData", () => {
   const now = new Date("2026-12-01T12:00:00Z");
-  it("offline clears videoId, viewers and startedAt but keeps title/thumbnail", () => {
+  it("offline clears videoId, viewers and startedAt but keeps title/thumbnail and the last live time", () => {
     expect(liveData(null, now)).toEqual({ isLive: false, videoId: null, viewerCount: null, startedAt: null, lastChecked: now });
+    expect(liveData(null, now)).not.toHaveProperty("lastLiveAt");
   });
-  it("live writes every field", () => {
+  it("live writes every field and the last live time", () => {
     const live = { title: "T", viewerCount: 5, thumbnailUrl: "x", videoId: "v", startedAt: now };
-    expect(liveData(live, now)).toEqual({ isLive: true, ...live, lastChecked: now });
+    expect(liveData(live, now)).toEqual({ isLive: true, ...live, lastChecked: now, lastLiveAt: now });
   });
 });
 

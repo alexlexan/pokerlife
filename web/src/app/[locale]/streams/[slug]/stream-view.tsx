@@ -12,7 +12,7 @@ import { Tile } from "@/components/ui/tile";
 import { PostCard } from "@/widgets/posts-feed";
 import { useOpenPost } from "@/features/open-post";
 import { PlayerRow } from "@/entities/player";
-import { SubscribePlayerButton } from "@/features/subscribe";
+import { SubscribePlayerButton, SubscribeStreamButton } from "@/features/subscribe";
 import { LiveRow } from "@/components/streams/live-row";
 import { StreamEmbed } from "@/components/streams/stream-embed";
 import { useNow } from "@/shared/lib";
@@ -81,6 +81,7 @@ export function StreamView({ stream }: { stream: StreamDetail }) {
             >
               {t("openOn", { platform })}
             </a>
+            {!stream.player && <SubscribeStreamButton streamId={stream.id} />}
           </Tile>
           <a
             href={platformUrl(stream)}

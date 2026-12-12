@@ -82,6 +82,7 @@ export const playerStreamSchema = z.object({
   thumbnailUrl: str,
   videoId: str,
   startedAt: nullableDate,
+  lastLiveAt: nullableDate.describe("When the checker last saw the channel live (kept after it goes offline)"),
   createdAt: isoDate,
   updatedAt: isoDate,
 });

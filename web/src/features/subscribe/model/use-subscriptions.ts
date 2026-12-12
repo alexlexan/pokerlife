@@ -6,9 +6,9 @@ import { followersKey } from "@/entities/player";
 import type { PostsFilters } from "@/entities/post";
 import type { Subscription } from "@/types/api";
 import { useAccessToken } from "@/shared/api";
-import { addPendingSubscription, bumpFollowers, removeSubscription } from "./cache";
+import { MY_FOLLOWS_KEY, addPendingSubscription, bumpFollowers, removeSubscription } from "./cache";
 
-export type SubscriptionTarget = { playerId?: string; mediaSourceId?: string };
+export type SubscriptionTarget = { playerId?: string; mediaSourceId?: string; streamId?: string };
 
 const SUBSCRIPTIONS = ["subscriptions"] as const;
 
@@ -39,6 +39,9 @@ export const useToggleSubscription = () => {
   const settle = (playerId: string | null | undefined) => {
     void queryClient.invalidateQueries({ queryKey: SUBSCRIPTIONS });
     if (playerId) void queryClient.invalidateQueries({ queryKey: followersKey(playerId) });
+    // the «Подписки» tab and its badge
+    void queryClient.invalidateQueries({ queryKey: MY_FOLLOWS_KEY });
+    void queryClient.invalidateQueries({ queryKey: ["me", "counts"] });
     // The "following" feed is built from the subscriptions on the server: drop its cached pages, or the tab keeps
     // showing the old list until staleTime runs out.
     void queryClient.invalidateQueries({

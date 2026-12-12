@@ -272,6 +272,7 @@ model Post {
   @@index([published, category, createdAt(sort: Desc), id(sort: Desc)])
   @@index([playerId, published, createdAt(sort: Desc)])
   @@index([festivalId, published, createdAt(sort: Desc)])
+  @@index([mediaSourceId, published, createdAt(sort: Desc)])
 }
 
 /// A post can mention several players; it shows up on each of their profiles and feeds.
@@ -363,12 +364,19 @@ model Subscription {
   userId        String
   playerId      String?
   mediaSourceId String?
+  /// A Twitch/YouTube channel WITHOUT a player (a player's channel is followed through the player; POST → 400 use_player).
+  streamId      String?
+  /// The bell on the «Подписки» tab: notify about this target (read by the notifications sender, my-profile part 5).
+  notify        Boolean      @default(true)
+  createdAt     DateTime     @default(now())
   user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   player        Player?      @relation(fields: [playerId], references: [id], onDelete: Cascade)
   mediaSource   MediaSource? @relation(fields: [mediaSourceId], references: [id], onDelete: Cascade)
+  stream        Stream?      @relation(fields: [streamId], references: [id], onDelete: Cascade)
 
   @@unique([userId, playerId])
   @@unique([userId, mediaSourceId])
+  @@unique([userId, streamId])
 }
 
 // ─── Streams ─────────────────────────────────────────────────────────────────
@@ -406,6 +414,9 @@ model Stream {
   videoId      String?
   startedAt    DateTime? @db.Timestamptz(3)
   lastChecked  DateTime?
+  /// When the checker last saw the channel live (kept after it goes offline: «Был в эфире 3 дня назад»)
+  lastLiveAt   DateTime?
+  subscriptions Subscription[]
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 

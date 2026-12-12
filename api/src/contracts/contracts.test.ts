@@ -356,6 +356,7 @@ describe("streams", () => {
       "/streams/twitch-ivan",
     );
     expectContract(streamDetailSchema, body);
+    expect(body.id).toBe("s1");
     expect(body.related.player.rank).toBe(1);
   });
 });

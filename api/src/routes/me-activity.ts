@@ -155,11 +155,13 @@ router.post("/referrer", asyncHandler(async (req: AuthRequest, res) => {
 
 // GET /me/counts — numbers for the /me tab badges
 router.get("/counts", asyncHandler(async (req: AuthRequest, res) => {
-  // an OPEN market past closesAt still waits for its result, so OPEN + CLOSED needs no effectiveStatus
-  const predictions = await prisma.market.count({
-    where: { status: { in: ["OPEN", "CLOSED"] }, stakes: { some: { userId: req.userId! } } },
-  });
-  res.json({ predictions });
+  const userId = req.userId!;
+  const [predictions, subscriptions] = await Promise.all([
+    // an OPEN market past closesAt still waits for its result, so OPEN + CLOSED needs no effectiveStatus
+    prisma.market.count({ where: { status: { in: ["OPEN", "CLOSED"] }, stakes: { some: { userId } } } }),
+    prisma.subscription.count({ where: { userId } }),
+  ]);
+  res.json({ predictions, subscriptions });
 }));
 
 export default router;
