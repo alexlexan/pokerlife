@@ -21,6 +21,7 @@ export interface FakeStream {
   videoId: string | null;
   startedAt: Date | null;
   lastChecked: Date | null;
+  lastLiveAt: Date | null;
 }
 
 function matchValue(v: any, cond: any): boolean {
@@ -52,7 +53,7 @@ export function fakeStreamDb(initial: Partial<FakeStream>[] = []) {
   const make = (r: Partial<FakeStream>): FakeStream => ({
     id: `s${++seq}`, slug: `slug-${seq}`, kind: "PLAYER", platform: "YOUTUBE", channelId: `ch${seq}`, handle: null,
     channelName: `ch${seq}`, avatarUrl: null, lang: null, playerId: null, festivalId: null, active: true, isLive: false,
-    title: null, viewerCount: null, thumbnailUrl: null, videoId: null, startedAt: null, lastChecked: null, ...r,
+    title: null, viewerCount: null, thumbnailUrl: null, videoId: null, startedAt: null, lastChecked: null, lastLiveAt: null, ...r,
   });
   const rows: FakeStream[] = initial.map(make);
 
