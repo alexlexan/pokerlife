@@ -33,6 +33,7 @@
 | `реклама рума`, `промокод`, `пустышка`, `пустышка: только видео` | rejected | tg-moderator, publisher |
 | `дубль: <id или slug>` | rejected | editor, tg-moderator, publisher |
 | `вне охвата: <коротко>` | rejected | editor, tg-moderator, publisher |
+| `старое: <дата источника>`, `старое: анонс прошёл` | rejected | editor, tg-moderator, publisher (coverage.md «Свежесть») |
 | `REWRITE → <id новой карточки>` | rejected | tg-moderator |
 | `фото: <что не так>`, `нет картинки` | written (возврат) | publisher |
 | `перевод: <что>` | illustrated / approved (возврат) | publisher |
