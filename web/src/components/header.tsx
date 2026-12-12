@@ -71,7 +71,7 @@ export function Header() {
             <AuthButton />
           </div>
           {user && (
-            <Link href="/me" aria-label={tAuth("profile")} className="mx-1 rounded-full md:hidden">
+            <Link href="/me" aria-label={tAuth("profile")} className="mx-1 flex items-center rounded-full md:hidden">
               <ViewerAvatar className="size-8" />
             </Link>
           )}

@@ -15,7 +15,7 @@ export function AuthButton() {
   if (session?.user) {
     return (
       <div className="flex items-center gap-2">
-        <Link href="/me" aria-label={t("profile")} className="hidden rounded-full xl:block">
+        <Link href="/me" aria-label={t("profile")} className="hidden items-center rounded-full xl:flex">
           <ViewerAvatar className="size-7" />
         </Link>
         {/* below xl: no avatar and an icon instead of the word, so the header nav fits 768–1279px */}
