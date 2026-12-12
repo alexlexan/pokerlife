@@ -57,6 +57,16 @@ if [ -d $LOCK ] && [ -n "$(find $LOCK -maxdepth 0 -mmin +180)" ]; then
 fi
 mkdir $LOCK 2>/dev/null || { echo "$(date '+%F %T') already running"; exit 0; }
 
+# an hourly release pass (ops/run-release.sh, at :30, 45 min limit) may still be working: our lock already stops new
+# ones; wait up to 20 min for the current one to finish (its lock older than 60 min is a crashed pass)
+RELEASE_LOCK=ops/logs/.release-lock
+for _ in {1..120}; do
+  [ -d $RELEASE_LOCK ] || break
+  [ -n "$(find $RELEASE_LOCK -maxdepth 0 -mmin +60)" ] && break
+  sleep 10
+done
+[ -d $RELEASE_LOCK ] && echo "$(date '+%F %T') a release pass is still running after 20 min: starting anyway"
+
 LOG=ops/logs/newsroom-$TARGET-$(date +%Y%m%d-%H%M).log
 echo "$(date '+%F %T') target: $TARGET (parser/$ENV_FILE)" >>"$LOG"
 PGID=""

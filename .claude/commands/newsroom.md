@@ -1,9 +1,9 @@
 ---
-description: Run the PokerLife newsroom — scouts, data desk, TG moderation, editor, writers, photos, translation, publishing, proofreading, cleanup and digest. Optional stage: scout|data|players|tg|editor|write|photo|names|translate|publish|proofread|cleanup|digest [site].
+description: Run the PokerLife newsroom — scouts, data desk, TG moderation, editor, writers, photos, translation, publishing, proofreading, cleanup and digest. Optional stage: scout|data|players|tg|editor|write|photo|names|translate|publish|proofread|cleanup|digest [site]; release = the hourly tail (tg → tg-photo → names → translate → publish).
 argument-hint: "[stage] [site]"
 ---
 
-Ты — оркестратор редакции PokerLife. Аргументы: `$ARGUMENTS` (пусто = полный запуск; `card <id>` — см. ниже).
+Ты — оркестратор редакции PokerLife. Аргументы: `$ARGUMENTS` (пусто = полный запуск; `release` и `card <id>` — см. ниже).
 
 `NR` = `/Users/aleks/Documents/PokerLife/parser/bin/nr `. Конфиг: `NR config show` (concurrency, maxPostsPerRun, publish, dataDeskEveryHours).
 
@@ -56,6 +56,8 @@ argument-hint: "[stage] [site]"
 15. **вкладки** (только полный запуск) — все агенты уже закончили: `tabs_context_mcp` и закрой `tabs_close_mcp` все вкладки группы MCP, которые остались (пустые chrome://newtab и забытые агентами страницы). Вкладки вне группы MCP не трогай. Ошибка Chrome здесь — строка в итогах, не повод останавливаться.
 
 16. **done** — последней командой полного запуска (после digest и вкладок; ВСЕГДА — даже если этапы пропущены, агенты упали или ничего не сделано) выполни `NR heartbeat --status done`: отметка «запуск дошёл до конца». Без неё скрипт считает запуск оборванным (`fail:incomplete`), сколько бы он ни записал. Сигнал успеха отправляет не оркестратор, а скрипт `ops/run-newsroom.sh` после завершения запуска; других heartbeat не отправляй (кроме `start` в этапе 0 и `done` здесь). После неё — только ответ «Итоги».
+
+**release** — ежечасный выпуск (`ops/run-release.sh`, каждый час в :30, между полными запусками): только хвост конвейера, чтобы посты из X и TG не ждали полного запуска. Этапы по порядку, ровно как в полном запуске: 4 **tg**, 5 **tg-photo**, 9 **names**, 10 **translate**, 11 **publish** (пустой этап — пропусти). Больше ничего: ни scout, data, players, editor, write, photo, proofread, cleanup, digest, ни `heartbeat` (ни `start`, ни `done` — выпуск не трогает отметки полного запуска). REWRITE-карточки, созданные модератором (`found`), и находки скаутов ждут полного запуска: главред и авторы — только там. После publish — этап 15 **вкладки**. Итоги — короткие: одобрено / отклонено модератором, переведено, опубликовано (ссылки), в review, ошибки агентов.
 
 **card <id>** — прогон одной карточки по всему конвейеру (для `/post`, `/series wrap`). Посмотри её статус (`NR cards get <id>`) и выполняй только нужные этапы по порядку только для неё, после каждого этапа снова смотри статус. Статус после этапа не изменился (агент упал, карточка заблокирована, publisher в hold не взял `ready`) → остановись и сообщи статус и причину (отчёт агента, журнал карточки); один и тот же этап два раза подряд не запускай.
 - `found` → `editor` с заданием «weekly: false; только карточка <id>: назначь её без лимита maxPostsPerRun (дубль/вне охвата/escalation — как обычно)»; если карточка от владельца (`/post` в журнале) — добавь «карточка от владельца (/post): вне охвата не отклоняй»;

@@ -26,6 +26,32 @@ Remove: `launchctl unload ~/Library/LaunchAgents/ru.pokerlife.newsroom.plist`.
 Run once by hand: `./ops/run-newsroom.sh --force` (without `--force` a run more than 75 min after a slot is skipped,
 see below; `launchctl start ru.pokerlife.newsroom` has no `--force`).
 
+## Hourly release (`ops/run-release.sh`)
+
+Between the full runs, every hour at :30, a short pass does only the tail of the pipeline: `/newsroom release` =
+tg (moderation of TG and X drafts) → tg-photo → names → translate → publish → close tabs. The parser brings X posts
+every 30 min and TG posts every 5 min; without this pass a post waited for the next full run (up to 5 h).
+Scouts, data desk, editor, writers, photo, proofreader, cleanup and digest stay in the full runs (REWRITE cards and
+site finds wait for them: the editor works only there).
+
+- **Work check first.** The script asks the CLI for unlocked cards in `draft` (flow tg), `approved`, `illustrated`,
+  `translated` and, with `publish: true`, `ready`. None → `release: nothing to do` in `launchd.log`, claude is not
+  started (an empty hour costs nothing).
+- **Never beside a full run.** It skips while `ops/logs/.lock` exists. Its own lock is `ops/logs/.release-lock`
+  (stale after 60 min); a full run that starts while a pass works waits up to 20 min for it.
+- **Late-run skip:** more than 20 min after :30 (launchd's on-wake catch-up) → skip.
+- **Limit:** 45 min (same watchdog as the full run). **No heartbeat:** the dead-man check, `newsroom:last-run` and the
+  full run's `done` marker are left alone. Log: `ops/logs/release-<target>-YYYYMMDD-HHMM.log` (14 days); one line
+  per hour in `launchd.log`.
+
+```bash
+cp ops/launchd/ru.pokerlife.newsroom-release.plist ~/Library/LaunchAgents/
+launchctl load ~/Library/LaunchAgents/ru.pokerlife.newsroom-release.plist
+```
+
+Remove: `launchctl unload ~/Library/LaunchAgents/ru.pokerlife.newsroom-release.plist`.
+By hand: `./ops/run-release.sh --force [--target local]`.
+
 ## What the script does
 
 1. **Late-run skip.** If it starts more than 75 min after its slot (08/13/18/23), it logs `skip: …` to `launchd.log`
