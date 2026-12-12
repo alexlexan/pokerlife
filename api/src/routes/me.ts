@@ -1,5 +1,6 @@
 // api/src/routes/me.ts — the signed-in user's points: balance, daily check-in, own stakes.
-import { Router } from "express";
+import express, { Router } from "express";
+import { randomUUID } from "crypto";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireAuth, type AuthRequest } from "../middleware/auth";
@@ -13,6 +14,8 @@ import { effectiveStatus } from "../lib/points/market";
 import { Prisma } from "../generated/prisma/client";
 import { checkNickname, nicknameChangeAvailableAt } from "../lib/profile/nickname";
 import { USER_FACE, publicUser } from "../lib/profile/public-user";
+import { s3Configured, uploadBuffer } from "../lib/s3";
+import { AVATAR_MAX_BYTES, sniffImage } from "../lib/profile/avatar";
 
 const router = Router();
 router.use(requireAuth);
@@ -155,6 +158,33 @@ router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
     }
     throw e;
   }
+}));
+
+// PUT /me/avatar — raw image body (the web sends a 512² WebP); stored on our CDN
+router.put(
+  "/avatar",
+  express.raw({ type: ["image/webp", "image/png", "image/jpeg"], limit: AVATAR_MAX_BYTES }),
+  asyncHandler(async (req: AuthRequest, res) => {
+    if (!s3Configured()) {
+      sendError(res, 503, "uploads_off", "Uploads are not configured");
+      return;
+    }
+    const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    const kind = sniffImage(body);
+    if (!kind) {
+      sendError(res, 400, "bad_image", "Send a WebP, PNG or JPEG");
+      return;
+    }
+    const url = await uploadBuffer(body, `avatars/${req.userId}/${randomUUID()}.${kind.ext}`, kind.type);
+    const u = await prisma.user.update({ where: { id: req.userId! }, data: { avatarUrl: url }, select: PROFILE_SELECT });
+    res.json(profileDto(u, new Date()));
+  }),
+);
+
+// DELETE /me/avatar — back to the Google picture (the old file stays on the CDN)
+router.delete("/avatar", asyncHandler(async (req: AuthRequest, res) => {
+  const u = await prisma.user.update({ where: { id: req.userId! }, data: { avatarUrl: null }, select: PROFILE_SELECT });
+  res.json(profileDto(u, new Date()));
 }));
 
 export default router;

@@ -7,6 +7,11 @@ import jwt from "jsonwebtoken";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
+const s3 = vi.hoisted(() => ({ on: true, uploads: [] as { key: string; type: string }[] }));
+vi.mock("../lib/s3", () => ({
+  s3Configured: () => s3.on,
+  uploadBuffer: async (_b: Buffer, key: string, type: string) => { s3.uploads.push({ key, type }); return `https://cdn.test/${key}`; },
+}));
 
 import meRouter from "./me";
 import { errorHandler } from "../middleware/errorHandler";
@@ -233,5 +238,50 @@ describe("/me/profile", () => {
 
   it("needs a token", async () => {
     expect((await call({}, "/me/profile", "GET", false)).status).toBe(401);
+  });
+});
+
+async function upload(spec: FakeSpec, body: Buffer, type = "image/webp") {
+  forgetUser("g-me");
+  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt: null }, ...spec });
+  const res = await fetch(base + "/me/avatar", { method: "PUT", headers: { authorization: `Bearer ${token}`, "content-type": type }, body });
+  return { status: res.status, body: await res.json() };
+}
+const WEBP = Buffer.concat([Buffer.from("RIFF"), Buffer.alloc(4), Buffer.from("WEBPVP8 "), Buffer.alloc(64)]);
+const avatarRow = { nickname: null, nicknameChangedAt: null, name: "Ann", avatarUrl: null, image: null, email: "a@b.c", createdAt: new Date("2026-11-01T10:00:00Z") };
+
+describe("/me/avatar", () => {
+  it("PUT stores the image under avatars/<userId>/ and returns the profile", async () => {
+    s3.on = true; s3.uploads = [];
+    let saved: unknown;
+    const r = await upload({ "user.update": (a: { data: { avatarUrl: string } }) => { saved = a.data.avatarUrl; return { ...avatarRow, avatarUrl: a.data.avatarUrl }; } }, WEBP);
+    expect(r.status).toBe(200);
+    expect(s3.uploads[0].key).toMatch(/^avatars\/u1\/[0-9a-f-]{36}\.webp$/);
+    expect(s3.uploads[0].type).toBe("image/webp");
+    expect(saved).toBe(`https://cdn.test/${s3.uploads[0].key}`);
+    expect(r.body.hasCustomAvatar).toBe(true);
+  });
+  it("PUT rejects a non-image even if Content-Type says webp", async () => {
+    s3.on = true;
+    const r = await upload({}, Buffer.from("<svg/>"));
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe("bad_image");
+  });
+  it("PUT over 1 MB -> 413", async () => {
+    s3.on = true;
+    const r = await upload({}, Buffer.concat([WEBP, Buffer.alloc(1024 * 1024)]));
+    expect(r.status).toBe(413);
+  });
+  it("PUT without S3 -> 503", async () => {
+    s3.on = false;
+    const r = await upload({}, WEBP);
+    expect(r.status).toBe(503);
+  });
+  it("DELETE goes back to the Google picture", async () => {
+    let data: unknown;
+    const r = await call({ "user.update": (a: { data: unknown }) => { data = a.data; return { ...avatarRow, image: "https://g/p.jpg" }; } }, "/me/avatar", "DELETE");
+    expect(r.status).toBe(200);
+    expect(data).toEqual({ avatarUrl: null });
+    expect(r.body).toMatchObject({ hasCustomAvatar: false, image: "https://g/p.jpg" });
   });
 });
