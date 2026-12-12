@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { Router, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
@@ -240,7 +241,13 @@ moderationRouter.use(requireSyncSecret);
 
 // POST /moderation/comments/:id/hide { hidden: boolean }
 moderationRouter.post("/comments/:id/hide", asyncHandler(async (req, res) => {
-  const hidden = (req.body as { hidden?: unknown } | undefined)?.hidden !== false;
+  // a real boolean only: the string "false" must not hide a comment (no body / no field = hide, as before)
+  const parsed = z.object({ hidden: z.boolean().optional() }).safeParse(req.body ?? {});
+  if (!parsed.success) {
+    sendError(res, 400, "invalid_body", "hidden must be true or false");
+    return;
+  }
+  const hidden = parsed.data.hidden !== false;
   const id = req.params.id as string;
   const to: Status = hidden ? "HIDDEN" : "VISIBLE";
   const found = await prisma.$transaction(async (tx) => {
@@ -262,7 +269,13 @@ moderationRouter.post("/comments/:id/hide", asyncHandler(async (req, res) => {
 // POST /moderation/users/ban { email | userId | telegramUsername (with or without @), banned: boolean }
 // One identifier is enough (email, then userId, then telegramUsername); a Telegram-only user has no email.
 moderationRouter.post("/users/ban", asyncHandler(async (req, res) => {
-  const { email: rawEmail, userId: rawId, telegramUsername: rawTg, banned = true } = (req.body ?? {}) as {
+  // `banned` a real boolean only: the string "false" used to ban (any non-empty string is truthy)
+  const parsed = z.object({ banned: z.boolean().optional() }).passthrough().safeParse(req.body ?? {});
+  if (!parsed.success) {
+    sendError(res, 400, "invalid_body", "banned must be true or false");
+    return;
+  }
+  const { email: rawEmail, userId: rawId, telegramUsername: rawTg, banned = true } = parsed.data as {
     email?: unknown; userId?: unknown; telegramUsername?: unknown; banned?: boolean;
   };
   const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
