@@ -50,7 +50,7 @@ belong here, once.
 **api:** `PORT=4000`, `STREAMS_CRON=on`, `FRONTEND_URL` (web public URL), `WEB_INTERNAL_URL=http://<web-private>:3000`,
 `DATABASE_URL=postgresql://admin:<password>@ultimate-twila.azoqwk.svc.novps.internal:16050/novpsdb`,
 `AGENT_SECRET`, optional `AGENT_EDIT_SECRET`, `MEDIA_HOSTS`, `NOTION_FEEDBACK_DB_ID`, `TWITCH_CLIENT_ID`,
-`TWITCH_CLIENT_SECRET`, `YOUTUBE_API_KEY`.
+`TWITCH_CLIENT_SECRET`, `YOUTUBE_API_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (notifications, below).
 
 **web:** `PORT=3000`, `AUTH_TRUST_HOST=true`, `NEXTAUTH_URL` (web public URL), `NEXT_PUBLIC_API_URL` (api public URL),
 `API_INTERNAL_URL=http://<api-private>:4000`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. The `NEXT_PUBLIC_*` that the
@@ -77,6 +77,17 @@ top-up: they are the hard ceiling if the code ever miscounts.
   `https://<domain>`. Keys and tokens → OAuth 2.0 Client ID and Client Secret → `X_CLIENT_ID`, `X_CLIENT_SECRET`.
   When the domain changes (e.g. switching to pokerlife.ru), update the callback and `/setdomain` too.
 - The api rate-limits failed Telegram checks per visitor IP, which the web reads from the `X-Real-IP` request header.
+
+**Notifications (/me «Уведомления»), api only** — the web needs no new env; unset = that channel's tile is disabled:
+- Telegram: the same `TELEGRAM_BOT_TOKEN` bot. Linking asks for write access, so it can message every user who linked
+  Telegram; a user who blocked the bot gets their Telegram switch turned off.
+- Browser push: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:<owner address>`). Generate the
+  key pair once with `npx web-push generate-vapid-keys` and keep it: new keys void every browser subscription.
+  The web reads the public key from `GET /notifications/config` (no rebuild).
+- `NOTIFY_CRON` — the dispatcher runs in the api by default (every minute). Exactly one api instance must run it: with
+  more than one replica set `NOTIFY_CRON=off` on all but one (like `STREAMS_CRON`).
+- Check after setting: /me → «Отправить тестовое» in the «Уведомления» card (once a minute) shows per channel
+  «отправлено / выключено / заблокировано / ошибка».
 
 Empty `SYNC_SECRET` / `AGENT_SECRET` / `REVALIDATE_SECRET` make the api reject those calls (fail closed) — never set
 them to a guessable placeholder. Generate each with `openssl rand -base64 48`.
