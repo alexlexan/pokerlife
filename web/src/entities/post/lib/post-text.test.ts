@@ -56,13 +56,17 @@ describe("postSourceName", () => {
   const player = { id: "p", slug: "p", nameEn: "Sergey", nameRu: "Сергей", photoUrl: null };
   const mediaSource = { id: "m", slug: "m", name: "PokerNews", avatarUrl: null };
   it("prefers the player, Russian name on ru", () => {
-    expect(postSourceName({ player, mediaSource }, "ru")).toBe("Сергей");
-    expect(postSourceName({ player, mediaSource }, "en")).toBe("Sergey");
-    expect(postSourceName({ player: { ...player, nameRu: null }, mediaSource: null }, "ru")).toBe("Sergey");
+    expect(postSourceName({ origin: "TG", player, mediaSource }, "ru")).toBe("Сергей");
+    expect(postSourceName({ origin: "TG", player, mediaSource }, "en")).toBe("Sergey");
+    expect(postSourceName({ origin: "TG", player: { ...player, nameRu: null }, mediaSource: null }, "ru")).toBe("Sergey");
   });
   it("falls back to the media source, then the site", () => {
-    expect(postSourceName({ player: null, mediaSource }, "ru")).toBe("PokerNews");
-    expect(postSourceName({ player: null, mediaSource: null }, "ru")).toBe("PokerLife");
+    expect(postSourceName({ origin: "TG", player: null, mediaSource }, "ru")).toBe("PokerNews");
+    expect(postSourceName({ origin: "TG", player: null, mediaSource: null }, "ru")).toBe("PokerLife");
+  });
+  it("our articles are PokerLife's even when they name a player", () => {
+    expect(postSourceName({ origin: "WEB", player, mediaSource: null }, "ru")).toBe("PokerLife");
+    expect(postSourceName({ origin: "DATA", player, mediaSource: null }, "ru")).toBe("PokerLife");
   });
 });
 
@@ -136,8 +140,9 @@ describe("parseCredit", () => {
 
 describe("postSourceAvatar", () => {
   it("player photo, else media avatar, else our logo", async () => {
-    expect(postSourceAvatar({ player: { photoUrl: "p.jpg" }, mediaSource: null } as never)).toBe("p.jpg");
-    expect(postSourceAvatar({ player: null, mediaSource: { avatarUrl: "m.jpg" } } as never)).toBe("m.jpg");
-    expect(postSourceAvatar({ player: null, mediaSource: null } as never)).toBe(SITE_AVATAR);
+    expect(postSourceAvatar({ origin: "TG", player: { photoUrl: "p.jpg" }, mediaSource: null } as never)).toBe("p.jpg");
+    expect(postSourceAvatar({ origin: "TG", player: null, mediaSource: { avatarUrl: "m.jpg" } } as never)).toBe("m.jpg");
+    expect(postSourceAvatar({ origin: "TG", player: null, mediaSource: null } as never)).toBe(SITE_AVATAR);
+    expect(postSourceAvatar({ origin: "WEB", player: { photoUrl: "p.jpg" }, mediaSource: null } as never)).toBe(SITE_AVATAR);
   });
 });
