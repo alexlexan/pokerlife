@@ -54,6 +54,7 @@
 - Руки — покерной записью с мастью: сленг Адо, дд, ако, АКс → AQo, QQ, AKo, AKs; суффикс масти не теряй. «aces never lose to AK» → «aces never lose to AKs»
 - Румы и бренды пиши как бренд, а не капсом из русского текста (ПОКЕРОК = PokerOK); сокращения турниров румов раскрывай (БХ = Bounty Hunters). «Watch on the POKEROK channels» → «Watch on the PokerOK channels»
 - Хэштеги автора на русском переводи по смыслу латиницей, кириллицу в textEn не оставляй: #чтиво = #reading. «#чтиво» → «#reading»
+- Сленговое летел (под N) значит был в минусе на N: переводи was down N, а не was up. «I was up almost 7k over two days but ended up flat» → «I was down almost 7k over two days but ended up breaking even»
 
 ## Переводчик (RU)
 
