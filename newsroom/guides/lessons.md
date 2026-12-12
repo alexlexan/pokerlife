@@ -55,6 +55,7 @@
 - Румы и бренды пиши как бренд, а не капсом из русского текста (ПОКЕРОК = PokerOK); сокращения турниров румов раскрывай (БХ = Bounty Hunters). «Watch on the POKEROK channels» → «Watch on the PokerOK channels»
 - Хэштеги автора на русском переводи по смыслу латиницей, кириллицу в textEn не оставляй: #чтиво = #reading. «#чтиво» → «#reading»
 - Сленговое летел (под N) значит был в минусе на N: переводи was down N, а не was up. «I was up almost 7k over two days but ended up flat» → «I was down almost 7k over two days but ended up breaking even»
+- Похвала турнир топ по составу (выгодный состав) - не stacked field: в английском stacked значит сильный, неудобный состав; пиши the field is great. «The field in it is stacked, too» → «The field in it is great, too»
 
 ## Переводчик (RU)
 
