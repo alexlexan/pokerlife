@@ -12,7 +12,8 @@ export type AvatarFrameProps = { frameId: string | null; size: number; children:
 export const AvatarFrame = ({ frameId, size, children, className }: AvatarFrameProps) => {
   const look = frameId ? FRAME_LOOKS[frameId] : undefined;
   const box: CSSProperties = { width: size, height: size };
-  if (!look) return <div className={cn("relative shrink-0 overflow-hidden rounded-full", className)} style={box}>{children}</div>;
+  // no frame: an inline circle like a bare <Avatar>, so a user without a frame looks exactly as before frames existed
+  if (!look) return <span className={cn("relative inline-grid shrink-0 overflow-hidden rounded-full", className)} style={box}>{children}</span>;
 
   if (look.kind === "hex") {
     return (

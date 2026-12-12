@@ -965,6 +965,7 @@
     "error": "Couldn't sign in — please try again."
   },
   "shop": {
+    "badgeRank": "“Ocean” badge, rank {rank} of 10",
     "eyebrow": "PokerLife points · free, no money",
     "title": "Shop",
     "lead": "You earn points for what you already do on the site. Trade them for tournament tickets, PokerLife merch and profile looks. New rewards are coming.",

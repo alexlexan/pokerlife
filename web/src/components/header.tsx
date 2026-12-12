@@ -72,7 +72,7 @@ export function Header() {
           </div>
           {user && (
             <Link href="/me" aria-label={tAuth("profile")} className="mx-1 flex items-center rounded-full md:hidden">
-              <ViewerAvatar className="size-8" />
+              <ViewerAvatar size={32} />
             </Link>
           )}
           <MobileMenu />

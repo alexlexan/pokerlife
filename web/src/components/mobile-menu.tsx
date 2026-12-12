@@ -300,7 +300,7 @@ function Account({ onNavigate }: { onNavigate: () => void }) {
     <div className="mt-1 flex flex-col gap-3 rounded-2xl border border-line bg-surface-2 p-3">
       <div className="flex items-center gap-2.5">
         <Link href="/me" onClick={onNavigate} aria-label={auth("profile")} className="flex shrink-0 items-center rounded-full">
-          <ViewerAvatar className="size-10" />
+          <ViewerAvatar size={40} />
         </Link>
         <span className="min-w-0 flex-1 truncate text-sm font-semibold">{profile?.name ?? user.name}</span>
         <button

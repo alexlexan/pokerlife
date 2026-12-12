@@ -25,7 +25,13 @@ export const AvatarPicker = ({ className }: AvatarPickerProps) => {
   return (
     <div className={cn("flex items-center gap-5", className)}>
       <div className="relative shrink-0">
-        <ViewerAvatar sizes="112px" className="size-26 text-2xl ring-[3px] ring-surface ring-offset-0 shadow-[0_0_0_5px_var(--accent-brand)]" />
+        {/* the brand ring only around a bare avatar: a worn frame is the ring */}
+        <ViewerAvatar
+          size={104}
+          sizes="112px"
+          avatarClassName="text-2xl"
+          className={cn(!profile?.look.frame && "ring-[3px] ring-surface ring-offset-0 shadow-[0_0_0_5px_var(--accent-brand)]")}
+        />
         <button
           type="button"
           onClick={pick}

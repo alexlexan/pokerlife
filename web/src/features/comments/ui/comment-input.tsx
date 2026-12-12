@@ -80,7 +80,7 @@ export const CommentInput = ({ postId, ref, className }: CommentInputProps) => {
   return (
     <div className={cn("border-t border-ink/9 px-4 py-3", className)}>
       <div className="flex items-center gap-3">
-        {user ? <ViewerAvatar className="size-8" /> : <Avatar name={t("anonymous")} className="size-8" />}
+        {user ? <ViewerAvatar size={32} /> : <Avatar name={t("anonymous")} className="size-8" />}
         {session ? (
           <textarea
             ref={areaRef}
