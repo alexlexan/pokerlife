@@ -6,17 +6,21 @@ import fs from "fs";
 import path from "path";
 import { execFileSync } from "child_process";
 
-export interface Lesson { section: "author" | "translator" | "headline"; rule: string; bad: string; good: string }
+export interface Lesson { section: "author" | "translator" | "translatorRu" | "headline"; rule: string; bad: string; good: string }
 export interface LessonPost {
   text: string | null; textEn: string | null; published: boolean; origin: string;
   title?: string | null; titleEn?: string | null; untitled?: boolean;
 }
 /** `good` of a headline lesson whose fix was to drop the headline (the post is untitled now). */
 export const NO_HEADLINE = "без заголовка";
-const SECTIONS = ["author", "translator", "headline"] as const;
+const SECTIONS = ["author", "translator", "translatorRu", "headline"] as const;
 
 export const MAX_RULES_PER_SECTION = 60;
-const SECTION_HEADING = { author: "## Автор (RU)", translator: "## Переводчик (EN)", headline: "## Заголовки TG-постов" } as const;
+// translatorRu: OUR Russian translation of an English original (X posts, English channels) — the TG-origin post's RU
+// is ours there, unlike a Russian channel's verbatim text (author lessons stay refused for TG)
+const SECTION_HEADING = {
+  author: "## Автор (RU)", translator: "## Переводчик (EN)", translatorRu: "## Переводчик (RU)", headline: "## Заголовки TG-постов",
+} as const;
 export const LESSONS_FILE = path.resolve(__dirname, "../../../newsroom/guides/lessons.md");
 
 // Abbreviations with dots that are fine in a rule; removed before the domain checks.
@@ -48,7 +52,7 @@ function checkText(name: string, v: unknown, min: number, max: number): string {
 }
 
 export function validateLesson(raw: any, post: LessonPost): Lesson {
-  if (!(SECTIONS as readonly string[]).includes(raw?.section)) throw new Error('section must be "author", "translator" or "headline"');
+  if (!(SECTIONS as readonly string[]).includes(raw?.section)) throw new Error('section must be "author", "translator", "translatorRu" or "headline"');
   if (!post.published) throw new Error("lessons come only from published posts");
   if (raw.section === "author" && post.origin === "TG") throw new Error("author lessons cannot come from TG posts: their text is the channel's, not ours");
   if (raw.section === "headline" && post.origin !== "TG") throw new Error("headline lessons come from TG posts (the moderator's headlines)");
@@ -68,7 +72,7 @@ export function validateLesson(raw: any, post: LessonPost): Lesson {
     if (!titles.includes(lesson.good)) throw new Error(`good example not found in the post's title/titleEn: take it verbatim from the corrected headline (or «${NO_HEADLINE}» for a post left without one)`);
     return lesson;
   }
-  const haystack = ((lesson.section === "author" ? post.text : post.textEn) ?? "").normalize("NFKC");
+  const haystack = ((lesson.section === "translator" ? post.textEn : post.text) ?? "").normalize("NFKC");
   if (!haystack.includes(lesson.good)) throw new Error("good example not found in the post text: take it verbatim from the corrected post");
   return lesson;
 }

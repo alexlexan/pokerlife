@@ -44,7 +44,7 @@ posts list --missing-en [--limit N]   (published posts without EN text, oldest f
 posts hide <slug>   (operator: parser/bin/nr-admin)
 posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn?,imageCredit?,mainPlayerSlug?,playerSlugs?,mediaUrls?,posterUrl?}'   (TG posts: title null = no headline, clears titleEn too; mediaUrls: WEB/DATA posts and TG posts without channel media (none, or an image we added); posterUrl: a cover for a TG post whose media is video only; our-CDN urls from media upload/find — a new image, with imageCredit)
 posts update <slug> --json '{...}'   (operator: parser/bin/nr-admin)
-lessons add --post SLUG --json '{section:"author"|"translator"|"headline", rule, bad, good}'   (good = verbatim from the post's current RU/EN text; headline (TG posts): from its current title/titleEn, or «без заголовка» when the fix dropped it; commits lessons.md to git only on NEWSROOM_LESSONS_BRANCH, default main — elsewhere writes it uncommitted and says so)
+lessons add --post SLUG --json '{section:"author"|"translator"|"translatorRu"|"headline", rule, bad, good}'   (translator = our EN, translatorRu = our RU translated from an English original (X posts); good = verbatim from the post's current RU/EN text; headline (TG posts): from its current title/titleEn, or «без заголовка» when the fix dropped it; commits lessons.md to git only on NEWSROOM_LESSONS_BRANCH, default main — elsewhere writes it uncommitted and says so)
 players index
 players get <slug>   (public profile with results; no aliases/isActive/HM ranks — see players index)
 players upsert --json '{nameEn,...}'
