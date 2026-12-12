@@ -222,7 +222,10 @@
     "tabs": {
       "profile": "Profile",
       "predictions": "My predictions",
-      "subscriptions": "Following"
+      "subscriptions": "Following",
+      "short": {
+        "predictions": "Predictions"
+      }
     },
     "invite": {
       "eyebrow": "Invite friends",

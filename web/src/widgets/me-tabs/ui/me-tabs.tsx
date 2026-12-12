@@ -20,12 +20,19 @@ export const MeTabs = () => {
           href={tab.href}
           aria-current={tab.id === current ? "page" : undefined}
           className={cn(
-            "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors",
+            "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-sm sm:px-4 font-semibold transition-colors",
             FOCUS_RING_INSET,
             tab.id === current ? "bg-ink text-ground" : "text-muted-foreground hover:text-foreground",
           )}
         >
-          {t(tab.id)}
+          {t.has(`short.${tab.id}`) ? (
+            <>
+              <span className="sm:hidden">{t(`short.${tab.id}`)}</span>
+              <span className="hidden sm:inline">{t(tab.id)}</span>
+            </>
+          ) : (
+            t(tab.id)
+          )}
           {tab.count && !!counts?.[tab.count] && (
             <span
               className={cn(

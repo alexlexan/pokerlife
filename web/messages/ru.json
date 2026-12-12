@@ -222,7 +222,10 @@
     "tabs": {
       "profile": "Профиль",
       "predictions": "Мои прогнозы",
-      "subscriptions": "Подписки"
+      "subscriptions": "Подписки",
+      "short": {
+        "predictions": "Прогнозы"
+      }
     },
     "invite": {
       "eyebrow": "Приглашай друзей",
