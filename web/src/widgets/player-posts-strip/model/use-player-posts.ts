@@ -3,10 +3,13 @@
 import { useCallback, useMemo, useState } from "react";
 import { usePosts } from "@/entities/post";
 
-/** Players' own posts (all, or only the players the viewer follows) and `loadMore` for the next page. */
+/** all — the whole strip (players + X); players — only posts by players; mine — the accounts the viewer follows. */
+export type StripTab = "all" | "players" | "mine";
+
+/** The «Лента» strip's posts for the chosen tab and `loadMore` for the next page. */
 export const usePlayerPosts = () => {
-  const [mine, setMine] = useState(false);
-  const query = usePosts({ from: "players", favorites: mine });
+  const [tab, setTab] = useState<StripTab>("all");
+  const query = usePosts({ from: tab === "players" ? "players" : "social", favorites: tab === "mine" });
   const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = query;
   const posts = useMemo(() => data?.pages.flat() ?? [], [data]);
   const loadMore = useCallback(() => {
@@ -14,8 +17,8 @@ export const usePlayerPosts = () => {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return {
-    mine,
-    setMine,
+    tab,
+    setTab,
     posts,
     loadMore,
     isLoading: query.isLoading,

@@ -222,7 +222,7 @@
   "feed": {
     "inPost": "In this post",
     "sources": "Sources",
-    "title": "Feed",
+    "title": "News",
     "all": "All",
     "allPlayers": "All players",
     "readMore": "read more →",
@@ -254,9 +254,10 @@
     "openOnX": "Open on X",
     "photoCredit": "Photo: {source}",
     "illustrationCredit": "Illustration: {source}",
-    "playersTitle": "Players write",
+    "playersTitle": "Feed",
+    "stripPlayers": "Players",
     "playersMine": "Following",
-    "playersEmptyMine": "The players you follow haven't posted yet"
+    "playersEmptyMine": "Nothing from the accounts you follow yet"
   },
   "countdown": {
     "days": "days",

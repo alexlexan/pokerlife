@@ -44,7 +44,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     // The feed and the players' strip as they ask for them on first render (filters must match their query keys;
     // the key ignores the session).
     qc.prefetchInfiniteQuery(postsQuery({ category: undefined, favorites: false, from: "news" }, locale, undefined, revalidate(60, [TAG.posts, TAG.home]))),
-    qc.prefetchInfiniteQuery(postsQuery({ from: "players", favorites: false }, locale, undefined, revalidate(60, [TAG.posts, TAG.home]))),
+    qc.prefetchInfiniteQuery(postsQuery({ from: "social", favorites: false }, locale, undefined, revalidate(60, [TAG.posts, TAG.home]))),
   ]);
 
   return (
