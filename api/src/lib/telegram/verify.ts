@@ -14,7 +14,10 @@ export interface TelegramUser {
   authDate: number;
 }
 
-const MAX_AGE_SEC = 24 * 60 * 60;
+/** Sign-in (POST /auth/telegram) accepts widget data up to 24 h old, as Telegram suggests. */
+export const SIGN_IN_MAX_AGE_SEC = 24 * 60 * 60;
+/** Linking to a signed-in account (POST /me/accounts/telegram) wants fresh data: 10 min. */
+export const LINK_MAX_AGE_SEC = 10 * 60;
 const MAX_FUTURE_SEC = 5 * 60;
 
 /** Widget values arrive as strings or numbers (or booleans for flags); the check string uses their text. */
@@ -35,7 +38,12 @@ export const telegramBody = z
   .catchall(scalar);
 
 /** The checked user, or null when the hash, the age or the fields are wrong. */
-export function verifyTelegramAuth(data: Record<string, string>, botToken: string, now = Date.now()): TelegramUser | null {
+export function verifyTelegramAuth(
+  data: Record<string, string>,
+  botToken: string,
+  now = Date.now(),
+  maxAgeSec = SIGN_IN_MAX_AGE_SEC,
+): TelegramUser | null {
   const { hash, ...fields } = data;
   if (!botToken || !hash || !/^[0-9a-f]{64}$/i.test(hash) || !fields.id || !fields.auth_date) return null;
 
@@ -46,7 +54,7 @@ export function verifyTelegramAuth(data: Record<string, string>, botToken: strin
 
   const authDate = Number(fields.auth_date);
   const nowSec = Math.floor(now / 1000);
-  if (!Number.isFinite(authDate) || nowSec - authDate > MAX_AGE_SEC || authDate - nowSec > MAX_FUTURE_SEC) return null;
+  if (!Number.isFinite(authDate) || nowSec - authDate > maxAgeSec || authDate - nowSec > MAX_FUTURE_SEC) return null;
 
   return {
     id: fields.id,

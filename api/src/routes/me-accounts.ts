@@ -8,7 +8,7 @@ import { sendError } from "../lib/httpError";
 import { forgetUser } from "../lib/users";
 import type { AuthRequest } from "../middleware/auth";
 import { Prisma } from "../generated/prisma/client";
-import { telegramBody, telegramBotToken, verifyTelegramAuth } from "../lib/telegram/verify";
+import { LINK_MAX_AGE_SEC, telegramBody, telegramBotToken, verifyTelegramAuth } from "../lib/telegram/verify";
 import type { accountsSchema } from "../contracts/accounts";
 
 const router = Router();
@@ -75,7 +75,7 @@ router.post("/accounts/telegram", asyncHandler(async (req: AuthRequest, res) => 
     sendError(res, 400, "invalid_body", "Telegram Login Widget fields: id, first_name, auth_date, hash, …");
     return;
   }
-  const tg = verifyTelegramAuth(parsed.data, bot);
+  const tg = verifyTelegramAuth(parsed.data, bot, Date.now(), LINK_MAX_AGE_SEC);
   if (!tg) {
     sendError(res, 401, "invalid_telegram", "Telegram data failed the check or is too old");
     return;

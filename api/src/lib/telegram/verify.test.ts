@@ -46,6 +46,11 @@ describe("verifyTelegramAuth", () => {
     expect(verifyTelegramAuth(sign(base({ auth_date: String(nowSec - 86_400) })), BOT, NOW)).not.toBeNull();
   });
 
+  it("a shorter max age (linking: 10 min)", () => {
+    expect(verifyTelegramAuth(sign(base({ auth_date: String(nowSec - 601) })), BOT, NOW, 600)).toBeNull();
+    expect(verifyTelegramAuth(sign(base({ auth_date: String(nowSec - 600) })), BOT, NOW, 600)).not.toBeNull();
+  });
+
   it("more than 5 min in the future fails", () => {
     expect(verifyTelegramAuth(sign(base({ auth_date: String(nowSec + 301) })), BOT, NOW)).toBeNull();
     expect(verifyTelegramAuth(sign(base({ auth_date: String(nowSec + 300) })), BOT, NOW)).not.toBeNull();

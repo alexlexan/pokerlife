@@ -131,6 +131,12 @@ describe("POST /me/accounts/telegram", () => {
     expect(r.body.error).toBe("account_taken");
   });
 
+  it("widget data older than 10 minutes → 401 invalid_telegram (sign-in accepts 24 h)", async () => {
+    const r = await call({}, "/me/accounts/telegram", "POST", widget({ auth_date: Math.floor(Date.now() / 1000) - 11 * 60 }));
+    expect(r.status).toBe(401);
+    expect(r.body.error).toBe("invalid_telegram");
+  });
+
   it("bad data → 401 invalid_telegram; a bad body → 400; no bot → 503 telegram_off", async () => {
     expect((await call({}, "/me/accounts/telegram", "POST", { ...widget(), username: "evil" })).body.error).toBe("invalid_telegram");
     const bad = await call({}, "/me/accounts/telegram", "POST", { id: "x" });
