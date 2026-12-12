@@ -8,3 +8,12 @@ export const telegramAuthSchema = z.object({
   username: str.describe("Without @"),
   photoUrl: str,
 });
+
+export const accountsSchema = z.object({
+  google: z.object({ email: str }).nullable().describe("The sign-in Google account; null for a Telegram-only user (no unlink)"),
+  telegram: z
+    .object({ username: str.describe("Without @"), name: str.describe("The profile name (User.name)") })
+    .nullable()
+    .describe("Sign-in and the bot"),
+  x: z.object({ username: str.describe("Without @") }).nullable().describe("Shown on the profile only"),
+});

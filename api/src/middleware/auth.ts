@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { resolveUser, type ApiClaims } from "../lib/users";
+import { resolveUser, type ApiClaims, type AuthProvider } from "../lib/users";
 import { verifyApiToken } from "../lib/apiToken";
 import type { Role } from "../generated/prisma/client";
 import { sendError } from "../lib/httpError";
@@ -9,6 +9,8 @@ export interface AuthRequest extends Request {
   userId?: string;
   userRole?: Role;
   userBanned?: boolean;
+  /** How this session signed in (the token's provider). */
+  authProvider?: AuthProvider;
 }
 
 /** Bearer token from the web app (see web/src/lib/auth.ts), verified by lib/apiToken. */
@@ -23,6 +25,7 @@ async function attachUser(req: AuthRequest, claims: ApiClaims) {
   req.userId = user.id;
   req.userRole = user.role;
   req.userBanned = user.bannedAt !== null;
+  req.authProvider = claims.provider;
 }
 
 export async function optionalAuth(req: AuthRequest, _res: Response, next: NextFunction) {

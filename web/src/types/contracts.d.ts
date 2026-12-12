@@ -835,6 +835,25 @@ export type TelegramAuth = {
   photoUrl: string | null;
 };
 
+export type AccountsDto = {
+  /** The sign-in Google account; null for a Telegram-only user (no unlink) */
+  google: {
+    email: string | null;
+  } | null;
+  /** Sign-in and the bot */
+  telegram: {
+    /** Without @ */
+    username: string | null;
+    /** The profile name (User.name) */
+    name: string | null;
+  } | null;
+  /** Shown on the profile only */
+  x: {
+    /** Without @ */
+    username: string | null;
+  } | null;
+};
+
 export type Checkin = {
   granted: boolean;
   points: number;
