@@ -29,6 +29,7 @@ export type {
   MarketsPage,
   MonthPlayer,
   MyPoints,
+  MyProfile,
   MyStake,
   MyStakes,
   Player,
