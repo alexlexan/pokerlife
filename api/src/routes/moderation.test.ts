@@ -111,3 +111,63 @@ describe("POST /moderation/players/:slug/account", () => {
     expect(writes).toEqual([]);
   });
 });
+
+describe("POST /moderation/users/ban", () => {
+  async function ban(spec: FakeSpec, body: unknown) {
+    h.db = fakePrisma(spec);
+    const res = await fetch(`${base}/moderation/users/ban`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-sync-secret": "sync-secret" },
+      body: JSON.stringify(body),
+    });
+    return { status: res.status, body: await res.json() };
+  }
+  const writes = () => vi.fn((_a: unknown) => ({ id: "u1" }));
+
+  it("by email (trimmed), as before", async () => {
+    const find = vi.fn((_a: unknown) => ({ id: "u1" }));
+    const update = writes();
+    const r = await ban({ "user.findUnique": find, "user.update": update }, { email: " a@b.c " });
+    expect(r).toEqual({ status: 200, body: { ok: true, banned: true } });
+    expect(find.mock.calls[0][0]).toMatchObject({ where: { email: "a@b.c" } });
+    expect(update.mock.calls[0][0]).toMatchObject({ where: { id: "u1" }, data: { bannedAt: expect.any(Date) } });
+  });
+
+  it("by userId; unban", async () => {
+    const find = vi.fn((_a: unknown) => ({ id: "u7" }));
+    const update = writes();
+    const r = await ban({ "user.findUnique": find, "user.update": update }, { userId: "u7", banned: false });
+    expect(r).toEqual({ status: 200, body: { ok: true, banned: false } });
+    expect(find.mock.calls[0][0]).toMatchObject({ where: { id: "u7" } });
+    expect(update.mock.calls[0][0]).toMatchObject({ where: { id: "u7" }, data: { bannedAt: null } });
+  });
+
+  it("by Telegram username, with or without @, case-insensitive", async () => {
+    for (const name of ["@AnnLee", "annlee"]) {
+      const find = vi.fn((_a: unknown) => [{ id: "u9" }]);
+      const update = writes();
+      const r = await ban({ "user.findMany": find, "user.update": update }, { telegramUsername: name });
+      expect(r.status).toBe(200);
+      expect(find.mock.calls[0][0]).toMatchObject({ where: { telegramUsername: { equals: name.replace(/^@/, ""), mode: "insensitive" } } });
+      expect(update.mock.calls[0][0]).toMatchObject({ where: { id: "u9" } });
+    }
+  });
+
+  it("two accounts with that Telegram username → 409 ambiguous, nothing written", async () => {
+    const update = writes();
+    const r = await ban({ "user.findMany": [{ id: "u1" }, { id: "u2" }], "user.update": update }, { telegramUsername: "ann" });
+    expect(r.status).toBe(409);
+    expect(r.body.error).toBe("ambiguous");
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("unknown user → 404; nothing to find by → 400", async () => {
+    expect((await ban({ "user.findUnique": null }, { email: "x@y.z" })).status).toBe(404);
+    expect((await ban({ "user.findUnique": null }, { userId: "nope" })).status).toBe(404);
+    expect((await ban({ "user.findMany": [] }, { telegramUsername: "@nobody" })).status).toBe(404);
+    const none = await ban({}, { telegramUsername: "@" });
+    expect(none.status).toBe(400);
+    expect(none.body.error).toBe("invalid_body");
+    expect((await ban({}, {})).status).toBe(400);
+  });
+});

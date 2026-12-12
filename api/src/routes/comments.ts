@@ -249,15 +249,34 @@ moderationRouter.post("/comments/:id/hide", asyncHandler(async (req, res) => {
   res.json({ ok: true, hidden });
 }));
 
-// POST /moderation/users/ban { email, banned: boolean }
+// POST /moderation/users/ban { email | userId | telegramUsername (with or without @), banned: boolean }
+// One identifier is enough (email, then userId, then telegramUsername); a Telegram-only user has no email.
 moderationRouter.post("/users/ban", asyncHandler(async (req, res) => {
-  const { email: raw, banned = true } = (req.body ?? {}) as { email?: unknown; banned?: boolean };
-  const email = typeof raw === "string" ? raw.trim() : "";
-  if (!email) {
-    sendError(res, 400, "invalid_body", "email required");
+  const { email: rawEmail, userId: rawId, telegramUsername: rawTg, banned = true } = (req.body ?? {}) as {
+    email?: unknown; userId?: unknown; telegramUsername?: unknown; banned?: boolean;
+  };
+  const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const email = text(rawEmail);
+  const userId = text(rawId);
+  const tgUsername = text(rawTg).replace(/^@/, "");
+  if (!email && !userId && !tgUsername) {
+    sendError(res, 400, "invalid_body", "email, userId or telegramUsername required");
     return;
   }
-  const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+  let user: { id: string } | null;
+  if (email || userId) {
+    user = await prisma.user.findUnique({ where: email ? { email } : { id: userId }, select: { id: true } });
+  } else {
+    // not unique in the DB (Telegram usernames change hands): refuse to guess
+    const found = await prisma.user.findMany({
+      where: { telegramUsername: { equals: tgUsername, mode: "insensitive" } }, select: { id: true }, take: 2,
+    });
+    if (found.length > 1) {
+      sendError(res, 409, "ambiguous", "Several accounts have this Telegram username: ban by userId");
+      return;
+    }
+    user = found[0] ?? null;
+  }
   if (!user) {
     sendError(res, 404, "not_found", "User not found");
     return;
