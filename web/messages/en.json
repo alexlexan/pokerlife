@@ -257,7 +257,9 @@
         "CHECKIN": "10% of a friend's check-in",
         "QUIZ": "10% of a friend's quiz",
         "PAYOUT": "10% of a friend's win"
-      }
+      },
+      "shopSpend": "Redeemed: {item}",
+      "shopRefund": "Refund: {item}"
     },
     "predictions": {
       "balance": "Balance",
@@ -757,7 +759,9 @@
     "ofDayPool": "pool {count, number} {count, plural, one {point} other {points}}",
     "until": "until {date}",
     "more": "{count} more",
-    "makePrediction": "Make a prediction"
+    "makePrediction": "Make a prediction",
+    "spendOn": "What to spend on",
+    "spendOnSub": "Tournament tickets, frames, badges"
   },
   "learn": {
     "breadcrumb": "Breadcrumb",
@@ -959,5 +963,139 @@
     "telegram": "Sign in with Telegram",
     "telegramFailed": "Couldn't sign in with Telegram — please try again.",
     "error": "Couldn't sign in — please try again."
+  },
+  "shop": {
+    "eyebrow": "PokerLife points · free, no money",
+    "title": "Shop",
+    "lead": "You earn points for what you already do on the site. Trade them for tournament tickets, PokerLife merch and profile looks. New rewards are coming.",
+    "balance": "Your balance",
+    "toTicket": "To a ${usd} ticket",
+    "toTicketLeft": "{n} to go",
+    "enoughForTicket": "Enough for a ${usd} ticket",
+    "ticketLocked": "Enough for a ${usd} ticket — redeem after 30 days on the site",
+    "earn": {
+      "title": "How to earn",
+      "note": "Points can't be bought — only earned",
+      "daily": "Every day",
+      "dailySub": "“Claim” in the header",
+      "predict": "Call the result",
+      "predictSub": "Winners split the pool",
+      "pool": "pool",
+      "quiz": "Quiz",
+      "quizSub": "“Who won?”",
+      "invite": "Invite a friend",
+      "inviteSub": "From what they earn"
+    },
+    "tabs": {
+      "all": "All",
+      "tourney": "Tournaments",
+      "merch": "Merch",
+      "profile": "Profile",
+      "subs": "Subscriptions",
+      "soon": "soon"
+    },
+    "myOrders": "My orders",
+    "sections": {
+      "tourney": "Tournaments",
+      "tourneyNote": "We pay the buy-in of a tournament from the weekly list — the win is all yours",
+      "merch": "Merch",
+      "merchNote": "First batch in the works — prices are set, start saving",
+      "profile": "Profile",
+      "profileNote": "Everyone sees it — in comments, the leaderboard and on your page",
+      "profileAll": "All {n} →"
+    },
+    "card": {
+      "left": "{left} of {stock} left",
+      "soldOut": "Gone this month",
+      "tourneySub": "A tournament from the weekly list",
+      "buy": "Redeem",
+      "missing": "{n} to go",
+      "soon": "Soon",
+      "owned": "Owned",
+      "equipped": "Equipped",
+      "equip": "Equip",
+      "unequip": "Take off",
+      "needsPrev": "“{prev}” first",
+      "ticketLabel": "PokerLife · ticket",
+      "ticketSub": "buy-in or backing",
+      "prizeLocked": "After 30 days on the site",
+      "equipError": "Didn't work, try again"
+    },
+    "kinds": {
+      "FRAME": "Frame",
+      "NICK": "Nick",
+      "BADGE": "Nick badge"
+    },
+    "subs": {
+      "title": "Soon: subscriptions to poker services",
+      "text": "A month of a solver, tracker or school for points. The shop will grow — save up."
+    },
+    "rules": "Points can't be bought or cashed out. Prizes per month are limited, what's left is on the card; new ones arrive on the 1st. Prizes need an account older than 30 days. Tickets and backing are issued within 3 days.",
+    "loadError": "The shop didn't load right now. Try refreshing the page a bit later.",
+    "itemSub": {
+      "merch-tshirt": "Cotton, PokerLife print on the chest, sizes S–XXL",
+      "merch-cap": "Black, embroidered chip, one size",
+      "merch-hoodie": "Heavy cotton, print on the back, sizes S–XXL",
+      "frame-neon": "A thin pink ring with a glow",
+      "frame-spade": "Hearts, clubs and diamonds too — 500 each",
+      "ocean-shrimp": "First step of the “Ocean” — then fish, crab… shark",
+      "nick-pink": "Nick colour in comments, the leaderboard and the feed"
+    },
+    "buy": {
+      "title": "Redeem for “{item}”",
+      "price": "Price",
+      "after": "Left after",
+      "details": "Room nickname and tournament wish",
+      "detailsHint": "We'll message you in Telegram or by e-mail when it's issued",
+      "confirm": "Redeem for {price}",
+      "cancel": "Cancel",
+      "doneOrder": "Order placed. We'll issue it within 3 days — see “My orders”.",
+      "doneCosmetic": "Done! Equip it in the profile catalog.",
+      "close": "Close"
+    },
+    "orders": {
+      "title": "My orders",
+      "NEW": "In progress",
+      "DONE": "Issued",
+      "CANCELLED": "Cancelled, points returned"
+    },
+    "errors": {
+      "outOfStock": "This prize is gone this month",
+      "notEnoughPoints": "Not enough points",
+      "accountTooNew": "Prizes need an account older than 30 days",
+      "ladderOrder": "“Ocean” badges go in order",
+      "alreadyOwned": "Already owned",
+      "notAvailable": "Not available yet",
+      "banned": "Account blocked",
+      "generic": "Something went wrong. Try again"
+    },
+    "catalog": {
+      "title": "Profile rewards",
+      "lead": "Everything here costs points and only changes the look.",
+      "back": "← Shop",
+      "frames": "Avatar frames",
+      "nicks": "Nick colour",
+      "nicksNote": "in comments, the leaderboard and the feed",
+      "ocean": "Nick badge — “Ocean”",
+      "oceanNote": "each next one costs more, bought in order",
+      "credit": "“Ocean” icons: game-icons.net, CC BY 3.0"
+    },
+    "popover": {
+      "earn": "Earn",
+      "spend": "Spend",
+      "dailyDone": "Daily bonus claimed",
+      "title": "Your points",
+      "note": "Free points for being active. They can’t be bought or cashed out — only earned and spent.",
+      "dailySub": "The “Claim” button next to your balance",
+      "predictSub": "Winners split the market pool",
+      "ticketsSub": "$5–50 for a tournament from the weekly list",
+      "cosmeticsSub": "Avatar frame, nickname colour, “Ocean”",
+      "tickets": "Tournament tickets",
+      "cosmetics": "Frames and badges",
+      "from": "from {n}",
+      "toShop": "To the shop",
+      "history": "Points history",
+      "chipLabel": "Points: {n}"
+    }
   }
 }

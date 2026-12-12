@@ -90,6 +90,26 @@ describe("GET /me/points/history", () => {
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     });
   });
+  it("names the shop item of SPEND and shop REFUND entries; other entries have none", async () => {
+    let orderArgs: Record<string, unknown> = {};
+    const r = await call({
+      "pointsEntry.findMany": [
+        { id: "e4", delta: 1500, reason: "REFUND", key: "shop-refund:o1", note: "shop: no tournament", fromUserId: null, marketId: null, createdAt: new Date("2026-12-13T10:00:00Z") },
+        { id: "e3", delta: -1500, reason: "SPEND", key: "shop:r1", note: "ticket-5", fromUserId: null, marketId: null, createdAt: new Date("2026-12-12T10:00:00Z") },
+        { id: "e2", delta: 50, reason: "REFUND", key: "settle:s1", note: null, fromUserId: null, marketId: null, createdAt: new Date("2026-12-11T10:00:00Z") },
+        { id: "e1", delta: -300, reason: "SPEND", key: "shop:r0", note: "gone-item", fromUserId: null, marketId: null, createdAt: new Date("2026-12-10T10:00:00Z") },
+      ],
+      "shopOrder.findMany": (a: Record<string, unknown>) => { orderArgs = a; return [{ id: "o1", itemId: "ticket-5" }]; },
+      "market.findMany": [], "stake.findMany": [], "user.findMany": [],
+    }, "/me/points/history");
+    expect(r.status).toBe(200);
+    const body = pointsHistorySchema.parse(r.body);
+    const ticket = { id: "ticket-5", title: "Билет или бэкинг $5", titleEn: "Ticket or backing $5" };
+    expect(body.entries.map((e) => e.shopItem)).toEqual([ticket, ticket, null, null]);
+    expect(orderArgs).toMatchObject({ where: { id: { in: ["o1"] } } });
+    expect(Object.keys(r.body.entries[0])).not.toContain("key"); // raw key/note stay internal
+    expect(Object.keys(r.body.entries[0])).not.toContain("note");
+  });
   it("nextCursor is null on the last page", async () => {
     const r = await call({ "pointsEntry.findMany": [], "market.findMany": [], "stake.findMany": [], "user.findMany": [] }, "/me/points/history");
     expect(r.body).toEqual({ entries: [], nextCursor: null });

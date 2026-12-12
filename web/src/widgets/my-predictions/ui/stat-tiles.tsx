@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { StatTile } from "@/components/ui/stat-tile";
-import { useMyPoints } from "@/hooks/use-points";
+import { useMyPoints } from "@/entities/points";
 import { formatNumber } from "@/lib/format";
 import { useMyReferrals } from "@/features/invite-friends";
 import type { PredictionStats } from "../lib/stats";

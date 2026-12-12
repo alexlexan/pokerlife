@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ComponentType } from "react";
-import { BookOpen, Briefcase, ChevronRight, Coins, LogOut, Menu, TrendingUp, TriangleAlert, X } from "lucide-react";
+import { BookOpen, Briefcase, ChevronRight, Coins, LogOut, Menu, ShoppingBag, TrendingUp, TriangleAlert, X } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
 import { releasePushDevice } from "@/features/notification-settings";
 import { goToSignIn } from "@/shared/api";
@@ -10,10 +10,10 @@ import { useTheme } from "next-themes";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
-import { PointsChip } from "@/components/predictions/points-chip";
+import { PointsChip } from "@/widgets/points-chip";
 import { ViewerAvatar, useMyProfile } from "@/entities/viewer";
 import { pill } from "@/components/ui/pill";
-import { useMyPoints } from "@/hooks/use-points";
+import { useMyPoints } from "@/entities/points";
 import { useIsDesktop } from "@/shared/lib";
 import { isNavActive } from "@/lib/derive";
 import { formatNumber } from "@/lib/format";
@@ -276,9 +276,10 @@ function ThemeRow() {
   );
 }
 
-/** Signed in: avatar, name, «Выйти» and the balance chip with the daily +10. Guest: «Войти». */
+/** Signed in: avatar, name, «Выйти», the balance chip with the daily +10 and «В магазин». Guest: «Войти». */
 function Account({ onNavigate }: { onNavigate: () => void }) {
   const auth = useTranslations("auth");
+  const shop = useTranslations("shop.popover");
   const { data: session } = useSession();
   const { data: profile } = useMyProfile();
   const user = session?.user;
@@ -315,7 +316,14 @@ function Account({ onNavigate }: { onNavigate: () => void }) {
           {auth("signOut")}
         </button>
       </div>
-      <PointsChip className="w-fit" />
+      <PointsChip className="w-fit" popover={false} />
+      <Link href="/shop" onClick={onNavigate} className={cn(ROW, "-mx-1 -mt-1 text-sm font-medium")}>
+        <span className="grid size-8 shrink-0 place-items-center text-brand-text">
+          <ShoppingBag aria-hidden className="size-5" />
+        </span>
+        <span className="flex-1">{shop("toShop")}</span>
+        <ChevronRight aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />
+      </Link>
     </div>
   );
 }

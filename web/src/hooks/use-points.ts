@@ -2,36 +2,13 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
+import { MY_POINTS_KEY } from "@/entities/points";
 import { ApiError, apiFetchWithError } from "@/lib/api";
-import type { Checkin, MyPoints, MyStakes, StakePlaced } from "@/types/api";
+import type { MyPoints, MyStakes, StakePlaced } from "@/types/api";
 
 function useToken(): string | undefined {
   const { data: session } = useSession();
   return session?.accessToken;
-}
-
-export const MY_POINTS_KEY = ["me", "points"] as const;
-
-export function useMyPoints() {
-  const token = useToken();
-  return useQuery({
-    queryKey: MY_POINTS_KEY,
-    queryFn: () => apiFetchWithError<MyPoints>("/me/points", token, { cache: "no-store" }),
-    enabled: !!token,
-    staleTime: 30 * 1000,
-  });
-}
-
-export function useCheckin() {
-  const token = useToken();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: () => apiFetchWithError<Checkin>("/me/checkin", token, { method: "POST" }),
-    onSuccess: (r) => {
-      qc.setQueryData<MyPoints>(MY_POINTS_KEY, (old) => (old ? { ...old, points: r.points, checkinAvailable: false } : old));
-      void qc.invalidateQueries({ queryKey: MY_POINTS_KEY });
-    },
-  });
 }
 
 export function useMyStakes(market?: string) {

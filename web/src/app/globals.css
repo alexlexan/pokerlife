@@ -254,3 +254,8 @@
 .overflow-x-auto::-webkit-scrollbar {
   display: none;
 }
+
+/* Profile cosmetics (entities/cosmetic): spinning frames/badges and the gold nick shine. */
+@keyframes cosmetic-spin { to { transform: rotate(360deg); } }
+@keyframes cosmetic-shine { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+@media (prefers-reduced-motion: reduce) { .cosmetic-anim { animation: none !important; } }

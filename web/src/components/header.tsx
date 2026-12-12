@@ -9,7 +9,7 @@ import { LocaleSwitcher } from "@/components/locale-switcher";
 import { AuthButton } from "@/components/auth-button";
 import { MobileMenu } from "@/components/mobile-menu";
 import { ViewerAvatar } from "@/entities/viewer";
-import { PointsChip } from "@/components/predictions/points-chip";
+import { PointsChip } from "@/widgets/points-chip";
 import { isNavActive } from "@/lib/derive";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";

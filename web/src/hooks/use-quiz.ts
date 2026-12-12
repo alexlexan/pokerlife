@@ -7,7 +7,7 @@ import { useSession } from "next-auth/react";
 import { ApiError, apiFetch, apiFetchWithError } from "@/lib/api";
 import type { QuizState } from "@/lib/learn/quiz-state";
 import type { MyPoints, Quiz, QuizResult } from "@/types/api";
-import { MY_POINTS_KEY } from "./use-points";
+import { MY_POINTS_KEY } from "@/entities/points";
 
 type Answers = QuizState["answers"];
 

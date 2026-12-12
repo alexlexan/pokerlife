@@ -25,6 +25,8 @@ export const pointsHistoryEntrySchema = z.object({
   outcome: z.object({ label: z.string(), labelEn: z.string().nullable() }).nullable().describe("STAKE: the outcome staked on"),
   friend: z.object({ name: z.string().nullable() }).nullable().describe("REFERRAL: whose earning"),
   source: z.enum(["CHECKIN", "QUIZ", "PAYOUT"]).nullable().describe("REFERRAL: what the friend earned"),
+  shopItem: z.object({ id: z.string(), title: z.string(), titleEn: z.string() }).nullable()
+    .describe("SPEND / shop REFUND: the catalog item bought or refunded"),
 });
 
 export const pointsHistorySchema = z.object({
