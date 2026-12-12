@@ -50,7 +50,7 @@ describe("assertAgentCommand", () => {
 });
 
 describe("prediction markets", () => {
-  it.each(["markets resolve", "markets void", "points adjust", "points check"])("%s is operator-only", (cmd) => {
+  it.each(["markets resolve", "markets void", "points adjust", "points check", "shop orders", "shop done", "shop cancel"])("%s is operator-only", (cmd) => {
     expect(() => assertAgentCommand(cmd, {})).toThrow(/operator command/);
   });
   it.each(["markets list", "markets get", "markets create", "markets open", "markets close"])("%s is open to agents", (cmd) => {

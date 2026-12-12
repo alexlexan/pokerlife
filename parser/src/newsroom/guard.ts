@@ -5,6 +5,7 @@ export const OPERATOR_COMMANDS = [
   "channels add", "channels remove", "media-sources update", "media-sources upsert", "media-sources remove", "notion setup", "notion setup-feedback",
   "streams add", "streams update", "streams remove", "festivals remove", "tg info", "media backfill-dims", "media generate",
   "markets resolve", "markets void", "points adjust", "points check",
+  "shop orders", "shop done", "shop cancel",
 ] as const;
 
 /** State keys that feed the owner's digest: agents must not forge them. */
