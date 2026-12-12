@@ -36,8 +36,9 @@ export const AvatarPicker = ({ className }: AvatarPickerProps) => {
           <Camera className="size-4.5" aria-hidden />
         </button>
       </div>
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <span className="font-display text-2xl font-bold tracking-tight">{profile?.name ?? ""}</span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        {/* a 24-letter name wraps (two lines at most) instead of widening the card on a phone */}
+        <span className="line-clamp-2 font-display text-xl font-bold tracking-tight break-words hyphens-auto md:text-2xl">{profile?.name ?? ""}</span>
         <div className="flex gap-3.5 text-sm font-semibold">
           <button type="button" onClick={pick} disabled={upload.isPending} className="cursor-pointer text-brand disabled:opacity-60">
             {upload.isPending ? t("avatar.uploading") : t("avatar.upload")}

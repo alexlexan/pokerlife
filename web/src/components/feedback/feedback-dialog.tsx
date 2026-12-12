@@ -230,7 +230,7 @@ function FeedbackForm({ desktop, onDone }: { desktop: boolean; onDone: () => voi
           <p>
             {t("autoAttached")} <b className="font-semibold text-foreground">{shortPageUrl(ctx.pageUrl)}</b>
           </p>
-          <p>
+          <p className="[overflow-wrap:anywhere]">
             {ctx.browser} · {ctx.viewport.replace("x", "×")}
             {signedInAs && ` · ${t("signedInAs", { name: signedInAs })}`}
           </p>
