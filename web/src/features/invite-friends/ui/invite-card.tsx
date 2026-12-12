@@ -6,7 +6,6 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { pill } from "@/components/ui/pill";
 import { formatNumber } from "@/lib/format";
-import { SITE_URL } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { useMyReferrals } from "../api/use-my-referrals";
 import { referralUrl, shareLinks } from "../lib/share-links";
@@ -21,7 +20,8 @@ export const InviteCard = ({ className }: InviteCardProps) => {
   const { data, isError } = useMyReferrals();
   const field = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
-  const url = data ? referralUrl(data.code, SITE_URL, locale) : null;
+  // the link points at the site the user is on now (the card renders only in the browser: data comes after sign-in)
+  const url = data ? referralUrl(data.code, window.location.origin, locale) : null;
 
   const copy = (link: string) => {
     const select = () => field.current?.select();
