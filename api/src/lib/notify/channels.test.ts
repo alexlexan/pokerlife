@@ -46,7 +46,7 @@ describe("push", () => {
   const vapid = { publicKey: "pub", privateKey: "priv", subject: "mailto:a@b.c" };
   const sub = (id: string) => ({ id, endpoint: `https://push/${id}`, p256dh: "k", auth: "a" });
 
-  it("sends the JSON payload to every device with the VAPID details; 404/410 devices are reported gone, others failed", async () => {
+  it("sends the JSON payload to every device with the VAPID details; 404/410/400/403/413 devices are reported gone, others failed", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const calls: unknown[][] = [];
     const sender: PushSender = {
@@ -55,15 +55,18 @@ describe("push", () => {
         const id = (args[0] as { endpoint: string }).endpoint.split("/").pop();
         if (id === "gone") throw Object.assign(new Error("Gone"), { statusCode: 410 });
         if (id === "missing") throw Object.assign(new Error("Not found"), { statusCode: 404 });
+        if (id === "bad") throw Object.assign(new Error("Bad"), { statusCode: 400 });
+        if (id === "denied") throw Object.assign(new Error("Forbidden"), { statusCode: 403 });
+        if (id === "big") throw Object.assign(new Error("Too large"), { statusCode: 413 });
         if (id === "flaky") throw Object.assign(new Error("Server"), { statusCode: 500 });
         return { statusCode: 201 };
       },
     };
     setPushSender(sender);
-    const r = await sendPush([sub("ok"), sub("gone"), sub("missing"), sub("flaky")], n, vapid);
-    expect(r).toEqual({ sent: 1, gone: ["gone", "missing"], failed: 1 });
+    const r = await sendPush([sub("ok"), sub("gone"), sub("missing"), sub("bad"), sub("denied"), sub("big"), sub("flaky")], n, vapid);
+    expect(r).toEqual({ sent: 1, gone: ["gone", "missing", "bad", "denied", "big"], failed: 1 });
     expect(calls[0][0]).toEqual({ endpoint: "https://push/ok", keys: { p256dh: "k", auth: "a" } });
     expect(JSON.parse(calls[0][1] as string)).toEqual({ title: n.title, body: n.body, url: n.url });
-    expect(calls[0][2]).toMatchObject({ vapidDetails: vapid });
+    expect(calls[0][2]).toMatchObject({ vapidDetails: vapid, timeout: 10_000 });
   });
 });

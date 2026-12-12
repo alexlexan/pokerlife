@@ -175,7 +175,7 @@ describe("/me/push-subscriptions", () => {
 
   it("POST upserts by endpoint, moving it to this user; returns the device count", async () => {
     const upsert = vi.fn((_a: unknown) => ({}));
-    const r = await call({ "pushSubscription.upsert": upsert, "pushSubscription.count": 1 }, "/me/push-subscriptions", "POST", body);
+    const r = await call({ "pushSubscription.upsert": upsert, "pushSubscription.findMany": [], "pushSubscription.count": 1 }, "/me/push-subscriptions", "POST", body);
     expect(r.status).toBe(200);
     expect(exact(pushDevicesSchema, r.body)).toEqual({ devices: 1 });
     expect(upsert.mock.calls[0][0]).toMatchObject({
@@ -184,9 +184,20 @@ describe("/me/push-subscriptions", () => {
       update: { userId: "u1", p256dh: "BKey", auth: "auth" },
     });
   });
+  it("POST keeps at most 10 devices per user: the oldest beyond 10 are deleted", async () => {
+    const del = vi.fn((_a: unknown) => ({ count: 2 }));
+    const old = vi.fn((_a: any) => [{ id: "d11" }, { id: "d12" }]);
+    const r = await call(
+      { "pushSubscription.upsert": {}, "pushSubscription.findMany": old, "pushSubscription.deleteMany": del, "pushSubscription.count": 10 },
+      "/me/push-subscriptions", "POST", body,
+    );
+    expect(r.body).toEqual({ devices: 10 });
+    expect(old.mock.calls[0][0]).toMatchObject({ where: { userId: "u1" }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip: 10 });
+    expect(del.mock.calls[0][0]).toEqual({ where: { id: { in: ["d11", "d12"] } } });
+  });
   it("POST with a locale also stores it", async () => {
     const update = vi.fn((_a: unknown) => ({}));
-    await call({ "pushSubscription.upsert": {}, "pushSubscription.count": 1, "user.update": update }, "/me/push-subscriptions", "POST", { ...body, locale: "en" });
+    await call({ "pushSubscription.upsert": {}, "pushSubscription.findMany": [], "pushSubscription.count": 1, "user.update": update }, "/me/push-subscriptions", "POST", { ...body, locale: "en" });
     expect(update.mock.calls[0][0]).toMatchObject({ data: { locale: "en" } });
   });
   it.each([

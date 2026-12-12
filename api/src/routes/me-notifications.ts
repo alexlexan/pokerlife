@@ -145,11 +145,15 @@ const deviceBody = z.object({
   locale: z.enum(["ru", "en"]).optional(),
 });
 
+/** Browsers per user: a new one pushes out the oldest. */
+export const DEVICES_MAX = 10;
+
 const devicesDto = async (userId: string): Promise<z.infer<typeof pushDevicesSchema>> => ({
   devices: await prisma.pushSubscription.count({ where: { userId } }),
 });
 
-// POST /me/push-subscriptions {endpoint, keys: {p256dh, auth}, locale?} → {devices}; the endpoint moves to this user
+// POST /me/push-subscriptions {endpoint, keys: {p256dh, auth}, locale?} → {devices}; the endpoint moves to this user;
+// beyond DEVICES_MAX the oldest devices are dropped
 router.post("/push-subscriptions", asyncHandler(async (req: AuthRequest, res) => {
   const parsed = deviceBody.safeParse(req.body);
   if (!parsed.success) {
@@ -164,6 +168,10 @@ router.post("/push-subscriptions", asyncHandler(async (req: AuthRequest, res) =>
     create: { userId, endpoint, p256dh: keys.p256dh, auth: keys.auth, userAgent: ua },
     update: { userId, p256dh: keys.p256dh, auth: keys.auth, userAgent: ua },
   });
+  const extra = await prisma.pushSubscription.findMany({
+    where: { userId }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip: DEVICES_MAX, select: { id: true },
+  });
+  if (extra.length) await prisma.pushSubscription.deleteMany({ where: { id: { in: extra.map((d) => d.id) } } });
   if (locale) await prisma.user.update({ where: { id: userId }, data: { locale } });
   res.json(await devicesDto(userId));
 }));
