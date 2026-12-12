@@ -91,7 +91,6 @@ function FeedbackForm({ desktop, onDone }: { desktop: boolean; onDone: () => voi
       <div className="flex flex-col items-center gap-3 py-6 text-center" role="status">
         <CircleCheck className="size-12 text-brand" strokeWidth={1.5} />
         <Title className="font-display text-xl leading-tight">{t("successTitle")}</Title>
-        <Description className="max-w-[320px] text-sm text-muted-foreground">{t("successText")}</Description>
         <button type="button" onClick={onDone} className={cn(pill({ tone: "ghost" }), "mt-3")}>
           {t("close")}
         </button>
