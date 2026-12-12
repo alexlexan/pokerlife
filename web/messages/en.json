@@ -76,6 +76,8 @@
     "back": "← Players",
     "rank": "#{rank} in ranking",
     "earnings": "Live earnings",
+    "earningsTotal": "Total earnings",
+    "earningsSplit": "live {live} · online {online}",
     "best": "Best result",
     "cashes": "Cashes",
     "finals": "Final tables",

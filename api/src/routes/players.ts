@@ -12,6 +12,7 @@ import { sendError } from "../lib/httpError";
 import { mediaUrlError } from "../lib/mediaHosts";
 import { playerPageTags, revalidateWeb } from "../lib/revalidate";
 import { normalizeTgChannelField } from "../lib/tgChannel";
+import { playerTotals } from "../lib/playerTotals";
 
 const router = Router();
 
@@ -225,7 +226,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
   // only posts where the player is the main person; a mere mention does not put a post on their page
   const postWhere = { published: true, playerId: player.id };
   const live = { playerId: player.id, online: false };
-  const [posts, postsCount, resultsTotal, onlineResultsTotal, finalTablesTotal, bestResult, byYear, above] = await Promise.all([
+  const [posts, postsCount, resultsTotal, onlineResultsTotal, finalTablesTotal, bestResult, byYear, above, onlineSum] = await Promise.all([
     prisma.post.findMany({
       where: postWhere,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -236,8 +237,9 @@ router.get("/:slug", asyncHandler(async (req, res) => {
     prisma.playerResult.count({ where: live }),
     prisma.playerResult.count({ where: { playerId: player.id, online: true } }),
     prisma.playerResult.count({ where: { ...live, position: { gte: 1, lte: 9 } } }),
+    // best of ALL results: a player's biggest score is often online (GGMillion$, Venom) and Hendon Mob has no online
     prisma.playerResult.findFirst({
-      where: { ...live, prizeUsd: { gt: 0 } },
+      where: { playerId: player.id, prizeUsd: { gt: 0 } },
       orderBy: [{ prizeUsd: "desc" }, { id: "asc" }],
     }),
     prisma.$queryRaw<{ year: number; total: number }[]>`
@@ -246,11 +248,13 @@ router.get("/:slug", asyncHandler(async (req, res) => {
       WHERE "playerId" = ${player.id} AND "online" = false AND "date" IS NOT NULL
       GROUP BY 1 ORDER BY 1`,
     player.totalLive != null ? prisma.player.count({ where: { totalLive: { gt: player.totalLive } } }) : Promise.resolve(null),
+    prisma.playerResult.aggregate({ where: { playerId: player.id, online: true }, _sum: { prizeUsd: true } }),
   ]);
   const { _count, ...rest } = player;
   const now = new Date();
   res.json({
     ...rest,
+    ...playerTotals(rest, onlineSum._sum.prizeUsd, bestResult?.prizeUsd ?? null),
     // a live flag the checker has not confirmed for 10 min reads as offline; `lastChecked` stays internal (as on /streams)
     streams: rest.streams.map((s) => toPublicStream(s, now)),
     followersCount: _count.subscriptions,

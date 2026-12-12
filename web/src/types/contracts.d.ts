@@ -221,7 +221,9 @@ export type PlayerDetail = {
   /** The web links the Hendon Mob profile by it */
   hendonmobId: string | null;
   totalLive: number | null;
+  /** Online winnings in USD: the sum of online results or the stored value, whichever is larger */
   totalOnline: number | null;
+  /** Biggest single prize in USD, live or online: from results or the stored value, whichever is larger */
   bestCash: number | null;
   city: string | null;
   titles: number | null;
@@ -237,6 +239,7 @@ export type PlayerDetail = {
   resultsTotal: number;
   onlineResultsTotal: number;
   finalTablesTotal: number;
+  /** Biggest prize of all results, live or online */
   bestResult: PlayerResult | null;
   /** Live winnings per year in USD, ascending */
   earningsByYear: {

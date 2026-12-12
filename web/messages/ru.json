@@ -76,6 +76,8 @@
     "back": "← Игроки",
     "rank": "#{rank} в рейтинге",
     "earnings": "Призовые в лайве",
+    "earningsTotal": "Призовые всего",
+    "earningsSplit": "лайв {live} · онлайн {online}",
     "best": "Лучший результат",
     "cashes": "Кэши",
     "finals": "Финальные столы",

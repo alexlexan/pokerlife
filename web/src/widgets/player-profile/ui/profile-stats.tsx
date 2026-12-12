@@ -20,12 +20,14 @@ export const ProfileStats = ({ player, className }: ProfileStatsProps) => {
   const format = useFormatter();
   const followers = usePlayerFollowers(player, player.followersCount ?? 0);
   const posts = player.postsCount ?? player.posts.length;
+  // career earnings: live (Hendon Mob) + online (results); the API derives totalOnline from the player's online results
+  const total = (player.totalLive ?? 0) + (player.totalOnline ?? 0);
 
   const stats: Stat[] = [
     { value: String(posts), label: t("postsShort", { count: posts }) },
     { value: formatNumber(format, followers, { notation: "compact" }), label: t("followersShort", { count: followers }) },
     {
-      value: player.totalLive != null ? formatMoney(player.totalLive, "USD", locale, true) : "—",
+      value: total > 0 ? formatMoney(total, "USD", locale, true) : "—",
       label: t("earningsShort"),
       accent: true,
     },

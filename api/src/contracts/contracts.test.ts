@@ -225,6 +225,7 @@ describe("players", () => {
         "post.count": 2,
         "playerResult.count": 3,
         "playerResult.findFirst": resultRow(),
+        "playerResult.aggregate": { _sum: { prizeUsd: 250000 } },
         $queryRaw: [{ year: 2026, total: 108000 }],
         "player.count": 11,
       },
