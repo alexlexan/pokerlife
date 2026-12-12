@@ -11,10 +11,23 @@ import { USER_FACE, publicUser } from "../lib/profile/public-user";
 import { Prisma } from "../generated/prisma/client";
 import { canLinkReferrer } from "../lib/referral/claim";
 import { isRefCode, newRefCode } from "../lib/referral/code";
+import { itemById } from "../lib/shop/catalog";
 
 const router = Router();
 
 const REF_SOURCES = new Set(["CHECKIN", "QUIZ", "PAYOUT"]);
+
+const SHOP_SPEND = "shop:"; // SPEND key; note = item id (lib/shop/buy.ts)
+const SHOP_REFUND = "shop-refund:"; // REFUND key = shop-refund:<orderId> (routes/agent/shop.ts)
+
+/** The catalog item of a shop SPEND / REFUND entry; null for any other entry or an item no longer sold. */
+const shopItemOf = (key: string, note: string | null, orderItem: Map<string, string>) => {
+  const id = key.startsWith(SHOP_SPEND) ? note
+    : key.startsWith(SHOP_REFUND) ? orderItem.get(key.slice(SHOP_REFUND.length)) ?? null
+      : null;
+  const item = id ? itemById(id) : undefined;
+  return item ? { id: item.id, title: item.title, titleEn: item.titleEn } : null;
+};
 
 // GET /me/points/history?cursor=<entryId>&limit=20 — newest first
 router.get("/points/history", asyncHandler(async (req: AuthRequest, res) => {
@@ -31,11 +44,14 @@ router.get("/points/history", asyncHandler(async (req: AuthRequest, res) => {
   const marketIds = [...new Set(rows.map((r) => r.marketId).filter((x): x is string => !!x))];
   const requestIds = rows.filter((r) => r.reason === "STAKE" && r.key.startsWith("stake:")).map((r) => r.key.slice("stake:".length));
   const friendIds = [...new Set(rows.map((r) => r.fromUserId).filter((x): x is string => !!x))];
-  const [markets, stakes, friends] = await Promise.all([
+  const orderIds = rows.filter((r) => r.key.startsWith(SHOP_REFUND)).map((r) => r.key.slice(SHOP_REFUND.length));
+  const [markets, stakes, friends, orders] = await Promise.all([
     prisma.market.findMany({ where: { id: { in: marketIds } }, select: { id: true, slug: true, question: true, questionEn: true } }),
     prisma.stake.findMany({ where: { requestId: { in: requestIds } }, select: { requestId: true, outcome: { select: { label: true, labelEn: true } } } }),
     prisma.user.findMany({ where: { id: { in: friendIds } }, select: { id: true, ...USER_FACE } }),
+    orderIds.length ? prisma.shopOrder.findMany({ where: { id: { in: orderIds } }, select: { id: true, itemId: true } }) : [],
   ]);
+  const orderItem = new Map(orders.map((o) => [o.id, o.itemId]));
   const marketById = new Map(markets.map((m) => [m.id, { slug: m.slug, question: m.question, questionEn: m.questionEn }]));
   const outcomeByRequest = new Map(stakes.map((s) => [s.requestId, s.outcome]));
   const friendById = new Map(friends.map((f) => [f.id, { name: publicUser(f).name }]));
@@ -49,6 +65,7 @@ router.get("/points/history", asyncHandler(async (req: AuthRequest, res) => {
       outcome: r.reason === "STAKE" ? outcomeByRequest.get(r.key.slice("stake:".length)) ?? null : null,
       friend: r.reason === "REFERRAL" ? friendById.get(r.fromUserId ?? "") ?? { name: null } : null,
       source: r.reason === "REFERRAL" && r.note && REF_SOURCES.has(r.note) ? r.note : null,
+      shopItem: shopItemOf(r.key, r.note, orderItem),
     })),
     nextCursor: page.length > limit ? rows[rows.length - 1].id : null,
   });

@@ -951,6 +951,12 @@ export type PointsHistoryEntry = {
   } | null;
   /** REFERRAL: what the friend earned */
   source: "CHECKIN" | "QUIZ" | "PAYOUT" | null;
+  /** SPEND / shop REFUND: the catalog item bought or refunded */
+  shopItem: {
+    id: string;
+    title: string;
+    titleEn: string;
+  } | null;
 };
 
 export type ReferrerClaim = {
