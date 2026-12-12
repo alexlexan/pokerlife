@@ -57,4 +57,4 @@ model: opus
 
 ## Отчёт
 
-`{"id","title","words": N, "sourcesRead": N}`.
+`{"id","title","status":"written|review","reviewReason":"<если review>","words": N, "sourcesRead": N}`.
