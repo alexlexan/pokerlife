@@ -8,8 +8,8 @@ import { ladderBlock, prizeBlocks } from "./eligibility";
 
 export interface BuyInput { userId: string; itemId: string; requestId: string; details?: string | null; now: Date }
 export type BuyResult =
-  | { kind: "order"; orderId: string; points: number }
-  | { kind: "cosmetic"; itemId: string; points: number };
+  | { kind: "order"; orderId: string; points: number; replay?: true } // replay: internal, a retry of a purchase already made
+  | { kind: "cosmetic"; itemId: string; points: number; replay?: true };
 
 export async function buyItem(b: BuyInput): Promise<BuyResult> {
   const item = itemById(b.itemId);
@@ -29,10 +29,10 @@ export async function buyItem(b: BuyInput): Promise<BuyResult> {
     const prev = await tx.pointsEntry.findUnique({ where: { key }, select: { userId: true, note: true } });
     if (prev) {
       if (prev.userId !== b.userId || prev.note !== item.id) throw duplicate();
-      if (!isPrize(item)) return { kind: "cosmetic", itemId: item.id, points: await balance() };
+      if (!isPrize(item)) return { kind: "cosmetic", itemId: item.id, points: await balance(), replay: true };
       const order = await tx.shopOrder.findUnique({ where: { requestId: b.requestId }, select: { id: true } });
       if (!order) throw duplicate();
-      return { kind: "order", orderId: order.id, points: await balance() };
+      return { kind: "order", orderId: order.id, points: await balance(), replay: true };
     }
 
     const user = await tx.user.findUniqueOrThrow({ where: { id: b.userId }, select: { createdAt: true } });

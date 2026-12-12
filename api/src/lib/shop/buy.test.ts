@@ -48,7 +48,7 @@ describe("buyItem — prizes", () => {
   it("a retry of a bought prize returns the original order and charges nothing", async () => {
     const exec = db({ "pointsEntry.findUnique": { userId: "u1", note: "ticket-5" }, "shopOrder.findUnique": { id: "o1" } });
     const r = await buyItem({ userId: "u1", itemId: "ticket-5", requestId: "r1", now });
-    expect(r).toEqual({ kind: "order", orderId: "o1", points: 5000 });
+    expect(r).toEqual({ kind: "order", orderId: "o1", points: 5000, replay: true });
     expect(exec.some((q) => q.sql.includes("INSERT"))).toBe(false);
   });
 
@@ -102,7 +102,7 @@ describe("buyItem — cosmetics", () => {
   it("a retry of a bought cosmetic returns the original result", async () => {
     const exec = db({ "pointsEntry.findUnique": { userId: "u1", note: "frame-neon" }, "userCosmetic.findMany": [{ itemId: "frame-neon" }] });
     const r = await buyItem({ userId: "u1", itemId: "frame-neon", requestId: "r5", now });
-    expect(r).toEqual({ kind: "cosmetic", itemId: "frame-neon", points: 5000 });
+    expect(r).toEqual({ kind: "cosmetic", itemId: "frame-neon", points: 5000, replay: true });
     expect(exec.some((q) => q.sql.includes("INSERT"))).toBe(false);
   });
 

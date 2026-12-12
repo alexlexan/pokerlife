@@ -4,7 +4,7 @@ const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../prisma", () => ({ get prisma() { return h.db; } }));
 
 import { alertNewOrder, orderAlertMessage } from "./alert";
-import { setTelegramFetch } from "../notify/telegram";
+import { setTelegramFetch, telegramText } from "../notify/telegram";
 import { fakePrisma } from "../../../test/fakePrisma";
 
 afterEach(() => { setTelegramFetch(null); vi.unstubAllEnvs(); });
@@ -21,6 +21,9 @@ describe("orderAlertMessage", () => {
     expect(m.body).toContain("room nick: river_rat");
     expect(m.body).toContain("nr-admin shop done o1");
   });
+  it("escapes HTML in user-supplied details", () => {
+    expect(telegramText(orderAlertMessage({ ...order, details: "<b>x</b>" }))).toContain("&lt;b&gt;x&lt;/b&gt;");
+  });
 });
 
 describe("alertNewOrder", () => {
@@ -35,8 +38,13 @@ describe("alertNewOrder", () => {
 
   it("does nothing without a bot token", async () => {
     vi.stubEnv("TELEGRAM_BOT_TOKEN", "");
-    h.db = fakePrisma({});
+    const calls: string[] = [];
+    h.db = new Proxy({}, { get: (_t, k) => { calls.push(String(k)); return {}; } });
+    const fetchSpy = vi.fn();
+    setTelegramFetch(fetchSpy as unknown as typeof fetch);
     await expect(alertNewOrder("o1")).resolves.toBeUndefined();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(calls).toEqual([]);
   });
 
   it("never throws", async () => {

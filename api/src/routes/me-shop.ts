@@ -41,8 +41,9 @@ router.post("/shop/buy", asyncHandler(async (req: AuthRequest, res) => {
   if (!body.success) { sendError(res, 400, "invalid_body", "itemId and a UUID requestId required"); return; }
   try {
     const result = await buyItem({ userId: req.userId!, ...body.data, now: new Date() });
-    if (result.kind === "order") void alertNewOrder(result.orderId);
-    res.json(result);
+    const { replay, ...out } = result; // replay is internal; the response matches buyResultSchema
+    if (out.kind === "order" && !replay) void alertNewOrder(out.orderId);
+    res.json(out);
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") { sendError(res, 409, "duplicate_request", "Already processed"); return; }
     throw e;
@@ -54,6 +55,7 @@ router.post("/shop/equip", asyncHandler(async (req: AuthRequest, res) => {
   const body = equipBodySchema.safeParse(req.body);
   if (!body.success) { sendError(res, 400, "invalid_body", "slot and itemId (or null) required"); return; }
   const { slot, itemId } = body.data;
+  // Banned users may still equip items they already own (no points move) — intended.
   if (itemId !== null) {
     if (itemById(itemId)?.slot !== slot) { sendError(res, 400, "wrong_slot", "Item does not fit this slot"); return; }
     const own = await prisma.userCosmetic.findUnique({ where: { userId_itemId: { userId: req.userId!, itemId } }, select: { itemId: true } });

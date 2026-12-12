@@ -1,5 +1,5 @@
 // api/src/routes/me-shop.test.ts — /me/shop, /me/shop/buy, /me/shop/equip.
-import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach, afterAll } from "vitest";
 import type { AddressInfo } from "net";
 import type { Server } from "http";
 import express from "express";
@@ -17,6 +17,8 @@ import { requireAuth } from "../middleware/auth";
 import { errorHandler } from "../middleware/errorHandler";
 import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
 import { resetUserCache } from "../lib/users";
+import { Prisma } from "../generated/prisma/client";
+import { HttpError } from "../lib/httpError";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { myShopSchema, buyResultSchema } from "../contracts/shop";
 
@@ -61,7 +63,35 @@ describe("GET /me/shop", () => {
   });
 });
 
+beforeEach(() => { buy.fn.mockReset(); alert.fn.mockClear(); });
+
 describe("POST /me/shop/buy", () => {
+  const rid = "6f1c8c3e-1b1a-4b7e-9a51-2d8a3f1e9c20";
+  it("does not alert on a replayed order and strips the flag", async () => {
+    buy.fn.mockResolvedValueOnce({ kind: "order", orderId: "o9", points: 10, replay: true });
+    const r = await call({}, "/me/shop/buy", "POST", true, { itemId: "ticket-5", requestId: rid });
+    expect(buyResultSchema.parse(r.body)).toEqual({ kind: "order", orderId: "o9", points: 10 });
+    expect(r.body).not.toHaveProperty("replay");
+    expect(alert.fn).not.toHaveBeenCalled();
+  });
+  it("refuses a banned user without buying", async () => {
+    const r = await call({ "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() } }, "/me/shop/buy", "POST", true, { itemId: "frame-neon", requestId: rid });
+    expect(r.status).toBe(403);
+    expect(buy.fn).not.toHaveBeenCalled();
+  });
+  it("maps P2002 to 409 duplicate_request", async () => {
+    buy.fn.mockRejectedValueOnce(new Prisma.PrismaClientKnownRequestError("x", { code: "P2002", clientVersion: "7" }));
+    const r = await call({}, "/me/shop/buy", "POST", true, { itemId: "frame-neon", requestId: rid });
+    expect(r.status).toBe(409);
+    expect(r.body).toMatchObject({ error: "duplicate_request" });
+  });
+  it("passes HttpError details through", async () => {
+    buy.fn.mockRejectedValueOnce(new HttpError(403, "not_eligible", "x", { blocks: ["account_too_new"] }));
+    const r = await call({}, "/me/shop/buy", "POST", true, { itemId: "ticket-5", requestId: rid });
+    expect(r.status).toBe(403);
+    expect(JSON.stringify(r.body)).toContain("account_too_new");
+  });
+
   it("passes the body to buyItem and returns its result", async () => {
     buy.fn.mockResolvedValueOnce({ kind: "cosmetic", itemId: "frame-neon", points: 840 });
     const r = await call({}, "/me/shop/buy", "POST", true, { itemId: "frame-neon", requestId: "6f1c8c3e-1b1a-4b7e-9a51-2d8a3f1e9c11" });
