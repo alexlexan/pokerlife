@@ -835,6 +835,11 @@ export type TelegramAuth = {
   photoUrl: string | null;
 };
 
+export type TelegramConfig = {
+  /** Numeric bot id (TELEGRAM_BOT_TOKEN before ':') for Telegram.Login.auth; null when Telegram is off */
+  botId: string | null;
+};
+
 export type AccountsDto = {
   /** The sign-in Google account; null for a Telegram-only user (no unlink) */
   google: {

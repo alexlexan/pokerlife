@@ -76,3 +76,9 @@ export function telegramName(u: Pick<TelegramUser, "firstName" | "lastName">): s
 export function telegramBotToken(): string | null {
   return process.env.TELEGRAM_BOT_TOKEN?.trim() || null;
 }
+
+/** The bot's public numeric id — the token's part before ':' — or null when the token is unset or malformed. */
+export function telegramBotId(): string | null {
+  const m = /^(\d{1,20}):\S+$/.exec(telegramBotToken() ?? "");
+  return m ? m[1] : null;
+}

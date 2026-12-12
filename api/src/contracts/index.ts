@@ -34,7 +34,7 @@ import { quizDealSchema, quizResultSchema, quizSchema } from "./learn";
 import { myCountsSchema, myMarketsSchema, myReferralsSchema, pointsHistoryEntrySchema, pointsHistorySchema, referrerClaimSchema } from "./activity";
 import { followItemSchema, followKindSchema, myFollowsSchema, subscriptionNotifySchema } from "./follows";
 import { myProfileSchema } from "./profile";
-import { accountsSchema, telegramAuthSchema } from "./accounts";
+import { accountsSchema, telegramAuthSchema, telegramConfigSchema } from "./accounts";
 import { feedbackCreatedSchema, feedbackScreenshotSchema, siteStatsSchema } from "./site";
 
 export const contracts: Record<string, z.ZodType> = {
@@ -101,6 +101,7 @@ export const contracts: Record<string, z.ZodType> = {
   MyPoints: myPointsSchema,
   MyProfile: myProfileSchema,
   TelegramAuth: telegramAuthSchema,
+  TelegramConfig: telegramConfigSchema,
   AccountsDto: accountsSchema,
   Checkin: checkinSchema,
   MyStake: myStakeSchema,

@@ -9,6 +9,13 @@ export const telegramAuthSchema = z.object({
   photoUrl: str,
 });
 
+export const telegramConfigSchema = z.object({
+  botId: z
+    .string()
+    .nullable()
+    .describe("Numeric bot id (TELEGRAM_BOT_TOKEN before ':') for Telegram.Login.auth; null when Telegram is off"),
+});
+
 export const accountsSchema = z.object({
   google: z.object({ email: str }).nullable().describe("The sign-in Google account; null for a Telegram-only user (no unlink)"),
   telegram: z

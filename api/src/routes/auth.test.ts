@@ -85,13 +85,42 @@ describe("POST /auth/telegram", () => {
     const bad = { ...widget(), username: "evil" };
     // generous: visitors without X-Real-IP share one bucket, and the HMAC can't be brute-forced anyway
     for (let i = 0; i < 200; i++) expect((await post(bad, { "x-real-ip": "1.1.1.1" })).status).toBe(401);
-    const blocked = await post(widget(), { "x-real-ip": "1.1.1.1" });
+    const blocked = await post(bad, { "x-real-ip": "1.1.1.1" });
     expect(blocked.status).toBe(429);
     expect(blocked.body.error).toBe("rate_limited");
-    expect((await post(widget(), { "x-real-ip": "2.2.2.2" })).status).toBe(200);
+    expect((await post({ id: "x" }, { "x-real-ip": "1.1.1.1" })).status).toBe(429);
+    expect((await post(bad, { "x-real-ip": "2.2.2.2" })).status).toBe(401);
+  });
+
+  it("a valid signature is never blocked, even from an IP over the limit", async () => {
+    for (let i = 0; i < 200; i++) telegramAuthLimiter.hit("4.4.4.4");
+    const r = await post(widget(), { "x-real-ip": "4.4.4.4" });
+    expect(r.status).toBe(200);
+    expect(r.body.id).toBe("777000");
   });
 
   it("successful sign-ins do not count towards the limit", async () => {
     for (let i = 0; i < 25; i++) expect((await post(widget(), { "x-real-ip": "3.3.3.3" })).status).toBe(200);
+  });
+});
+
+async function getConfig() {
+  const res = await fetch(`${base}/auth/telegram/config`);
+  return { status: res.status, body: await res.json() };
+}
+
+describe("GET /auth/telegram/config", () => {
+  it("the numeric bot id (the token's part before ':'), never the secret", async () => {
+    const r = await getConfig();
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ botId: "123456" });
+    expect(JSON.stringify(r.body)).not.toContain("auth-test-bot");
+  });
+
+  it("no token, or a malformed one → botId null", async () => {
+    delete process.env.TELEGRAM_BOT_TOKEN;
+    expect((await getConfig()).body).toEqual({ botId: null });
+    process.env.TELEGRAM_BOT_TOKEN = "not-a-token";
+    expect((await getConfig()).body).toEqual({ botId: null });
   });
 });
