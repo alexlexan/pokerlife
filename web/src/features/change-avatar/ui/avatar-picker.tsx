@@ -4,7 +4,7 @@
 import { useRef } from "react";
 import { Camera } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { ViewerAvatar, useMyProfile } from "@/entities/viewer";
+import { ViewerAvatar, useMyProfile } from "@/entities/user";
 import { ApiError } from "@/lib/api";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";

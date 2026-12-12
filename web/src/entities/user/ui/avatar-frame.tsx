@@ -1,4 +1,4 @@
-// web/src/entities/cosmetic/ui/avatar-frame.tsx — an avatar wearing a frame (or none). Design vSeHaMmtJP 1–16.
+// web/src/entities/user/ui/avatar-frame.tsx — an avatar wearing a frame (or none). Design vSeHaMmtJP 1–16.
 import type { CSSProperties, ReactNode } from "react";
 import { Club, Diamond, Heart, Spade } from "lucide-react";
 import { cn } from "@/lib/utils";

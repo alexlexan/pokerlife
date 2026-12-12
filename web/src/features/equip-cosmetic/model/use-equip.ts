@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
 import { EQUIPPED_FIELD, MY_SHOP_KEY } from "@/entities/shop";
-import { MY_PROFILE_KEY } from "@/entities/viewer";
+import { MY_PROFILE_KEY } from "@/entities/user";
 import type { EquipBody, MyShop } from "@/types/api";
 
 export const useEquip = () => {

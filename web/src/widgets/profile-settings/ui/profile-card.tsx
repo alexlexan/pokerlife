@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Tile } from "@/components/ui/tile";
 import { AvatarPicker } from "@/features/change-avatar";
 import { NicknameForm } from "@/features/edit-nickname";
-import { useMyProfile } from "@/entities/viewer";
+import { useMyProfile } from "@/entities/user";
 
 export const ProfileCard = () => {
   const t = useTranslations("me");

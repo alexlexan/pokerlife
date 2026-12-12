@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiBase } from "@/lib/api-url";
 import { ApiError, apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
-import { MY_PROFILE_KEY } from "@/entities/viewer";
+import { MY_PROFILE_KEY } from "@/entities/user";
 import type { MyProfile } from "@/types/api";
 import { resizeAvatar } from "../lib/resize-avatar";
 

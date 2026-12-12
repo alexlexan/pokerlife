@@ -1,6 +1,6 @@
 // web/src/features/edit-nickname/lib/nickname-error.ts
 import { ApiError } from "@/lib/api";
-import type { NicknameError } from "@/entities/viewer";
+import type { NicknameError } from "@/entities/user";
 
 const RULES: NicknameError[] = ["too_short", "too_long", "bad_chars", "must_start_with_letter", "reserved", "profane"];
 

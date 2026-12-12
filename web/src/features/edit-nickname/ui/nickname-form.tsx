@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { FormField, INPUT_BOX } from "@/components/ui/form-field";
 import { pill } from "@/components/ui/pill";
-import { checkNickname, nicknameKey, NICKNAME_MAX, useMyProfile } from "@/entities/viewer";
+import { checkNickname, nicknameKey, NICKNAME_MAX, useMyProfile } from "@/entities/user";
 import { nicknameErrorKey } from "../lib/nickname-error";
 import { useUpdateNickname } from "../model/use-update-nickname";
 

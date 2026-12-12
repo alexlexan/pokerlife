@@ -1,4 +1,4 @@
-// web/src/entities/viewer/ui/viewer-avatar.tsx
+// web/src/entities/user/ui/viewer-avatar.tsx
 "use client";
 
 import { useSession } from "next-auth/react";

@@ -11,7 +11,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
 import { PointsChip } from "@/widgets/points-chip";
-import { ViewerAvatar, useMyProfile } from "@/entities/viewer";
+import { ViewerAvatar, useMyProfile } from "@/entities/user";
 import { pill } from "@/components/ui/pill";
 import { useMyPoints } from "@/entities/points";
 import { useIsDesktop } from "@/shared/lib";

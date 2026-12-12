@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { AuthButton } from "@/components/auth-button";
 import { MobileMenu } from "@/components/mobile-menu";
-import { ViewerAvatar } from "@/entities/viewer";
+import { ViewerAvatar } from "@/entities/user";
 import { PointsChip } from "@/widgets/points-chip";
 import { isNavActive } from "@/lib/derive";
 import { PAGE } from "@/lib/ui";

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
-import { CosmeticPreview } from "@/entities/cosmetic";
+import { CosmeticPreview } from "@/entities/user";
 import { ShopCard } from "./shop-card";
 
 export type ProfileCardProps = {

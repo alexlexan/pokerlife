@@ -7,7 +7,7 @@ import { goToSignIn } from "@/shared/api";
 import { LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ViewerAvatar } from "@/entities/viewer";
+import { ViewerAvatar } from "@/entities/user";
 import { cn } from "@/lib/utils";
 
 export function AuthButton() {

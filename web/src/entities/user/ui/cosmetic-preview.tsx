@@ -1,4 +1,4 @@
-// web/src/entities/cosmetic/ui/cosmetic-preview.tsx — preview of any cosmetic id on a card (avatar in a frame, nick, badge).
+// web/src/entities/user/ui/cosmetic-preview.tsx — preview of any cosmetic id on a card (avatar in a frame, nick, badge).
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { AvatarFrame } from "./avatar-frame";

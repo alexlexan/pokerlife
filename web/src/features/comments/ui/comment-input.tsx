@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import { goToSignIn } from "@/shared/api";
 import { Avatar } from "@/components/ui/avatar";
-import { ViewerAvatar } from "@/entities/viewer";
+import { ViewerAvatar } from "@/entities/user";
 import { cn } from "@/lib/utils";
 import { useAddComment } from "../api/use-comments";
 import { commentErrorKey } from "../model/comment-error";

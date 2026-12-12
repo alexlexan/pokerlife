@@ -1,4 +1,4 @@
-// web/src/entities/cosmetic/ui/styled-nick.tsx — a nickname in its bought style (design vSeHaMmtJP 17–24).
+// web/src/entities/user/ui/styled-nick.tsx — a nickname in its bought style (design vSeHaMmtJP 17–24).
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { NICK_LOOKS } from "../lib/looks";

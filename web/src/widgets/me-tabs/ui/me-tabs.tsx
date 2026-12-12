@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useMyCounts } from "@/entities/viewer";
+import { useMyCounts } from "@/entities/user";
 import { Link, usePathname } from "@/i18n/navigation";
 import { FOCUS_RING_INSET } from "@/lib/ui";
 import { cn } from "@/lib/utils";

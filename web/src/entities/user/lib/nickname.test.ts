@@ -1,4 +1,4 @@
-// web/src/entities/viewer/lib/nickname.test.ts
+// web/src/entities/user/lib/nickname.test.ts
 import { describe, it, expect } from "vitest";
 import { checkNickname, nicknameKey } from "./nickname";
 
