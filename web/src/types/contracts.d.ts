@@ -825,6 +825,16 @@ export type MyProfile = {
   nicknameChangeAvailableAt: string | null;
 };
 
+export type TelegramAuth = {
+  /** Telegram user id (decimal string): the API token's `sub` with provider telegram */
+  id: string;
+  /** first_name + last_name, trimmed */
+  name: string;
+  /** Without @ */
+  username: string | null;
+  photoUrl: string | null;
+};
+
 export type Checkin = {
   granted: boolean;
   points: number;

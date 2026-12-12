@@ -57,3 +57,13 @@ export function verifyTelegramAuth(data: Record<string, string>, botToken: strin
     authDate,
   };
 }
+
+/** «First Last», trimmed — the profile name of a Telegram sign-up. */
+export function telegramName(u: Pick<TelegramUser, "firstName" | "lastName">): string {
+  return [u.firstName, u.lastName].filter(Boolean).join(" ").trim();
+}
+
+/** TELEGRAM_BOT_TOKEN, or null when Telegram is off. */
+export function telegramBotToken(): string | null {
+  return process.env.TELEGRAM_BOT_TOKEN?.trim() || null;
+}
