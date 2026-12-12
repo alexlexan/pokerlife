@@ -3,7 +3,7 @@ import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { ServerMarkdownText } from "@/shared/ui/markdown/server";
-import { PostExtras, PostMedia, postHeadline, postSeoTitle, postSourceAvatar, postSourceName } from "@/entities/post";
+import { MediaFrame, PostExtras, PostMedia, postHeadline, postSeoTitle, postSourceAvatar, postSourceName } from "@/entities/post";
 import { SubscribeLink } from "@/features/subscribe";
 import { formatDate } from "@/lib/format";
 import type { Locale } from "@/lib/seo";
@@ -45,9 +45,9 @@ export async function PostPageView({ post, locale }: { post: Post; locale: Local
       </header>
 
       {post.mediaUrls.length > 0 && (
-        <div className="flex aspect-[4/3] max-h-[75vh] w-full items-center justify-center overflow-hidden bg-black">
+        <MediaFrame className="max-h-[75vh]">
           <PostMedia urls={post.mediaUrls} poster={post.posterUrl} alt={title || sourceName} fill />
-        </div>
+        </MediaFrame>
       )}
 
       <div className="px-4 pt-5 md:px-6">

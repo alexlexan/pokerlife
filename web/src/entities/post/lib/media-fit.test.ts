@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mediaFit } from "./media-fit";
+import { frameRatio, mediaFit } from "./media-fit";
 
 describe("mediaFit", () => {
   it("covers while the ratio is unknown", () => {
@@ -23,3 +23,18 @@ describe("mediaFit", () => {
   });
 });
 
+
+describe("frameRatio", () => {
+  it("falls back while the ratio is unknown", () => {
+    expect(frameRatio(null, 4 / 3)).toBe(4 / 3);
+    expect(frameRatio(NaN, 4 / 3)).toBe(4 / 3);
+  });
+  it("keeps the media's own ratio within the bounds", () => {
+    expect(frameRatio(16 / 9, 1)).toBe(16 / 9);
+    expect(frameRatio(1, 4 / 3)).toBe(1);
+  });
+  it("clamps very tall and very wide media", () => {
+    expect(frameRatio(9 / 16, 1)).toBe(4 / 5);
+    expect(frameRatio(3, 1)).toBe(1.91);
+  });
+});

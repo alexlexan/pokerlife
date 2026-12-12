@@ -1,6 +1,6 @@
 import { ChevronLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { PostExtras, PostMedia } from "@/entities/post";
+import { MediaFrame, PostExtras, PostMedia } from "@/entities/post";
 import { CommentInput, CommentList } from "@/features/comments";
 import { useSwipeNav } from "../model/use-swipe-nav";
 import { HeaderArrow } from "./nav-arrows";
@@ -41,8 +41,10 @@ export const PostSheetMobile = (props: PostSheetMobileProps) => {
         <PostHeader post={post} view={view} />
         {hasMedia && (
           // the media has its own horizontal swipe (several photos): a swipe that starts here never changes the post
-          <div data-swipe-ignore className="flex aspect-[4/5] max-h-[70vh] w-full items-center justify-center overflow-hidden bg-black">
-            <PostMedia urls={post.mediaUrls} poster={post.posterUrl} alt={view.title || view.sourceName} fill />
+          <div data-swipe-ignore>
+            <MediaFrame className="max-h-[70vh]">
+              <PostMedia urls={post.mediaUrls} poster={post.posterUrl} alt={view.title || view.sourceName} fill />
+            </MediaFrame>
           </div>
         )}
         <PostActions post={post} onComment={onComment} />
