@@ -73,6 +73,13 @@ function widget(o: Record<string, string | number> = {}) {
   return { ...fields, hash: createHmac("sha256", secret).update(check).digest("hex") };
 }
 
+/** The holder of a Telegram id as POST /me/accounts/telegram reads it: by default an empty Telegram-only account. */
+const holder = (o: Record<string, unknown> = {}, counts: Record<string, number> = {}) => ({
+  id: "u2", googleId: null, nickname: null, playerId: null, role: "USER", bannedAt: null,
+  _count: { likes: 0, subscriptions: 0, comments: 0, reports: 0, feedback: 0, stakes: 0, referrals: 0, pointsEntries: 0, ...counts },
+  ...o,
+});
+
 const dup = () => { throw new Prisma.PrismaClientKnownRequestError("dup", { code: "P2002", clientVersion: "7" }); };
 
 describe("GET /me/accounts", () => {
@@ -112,17 +119,53 @@ describe("POST /me/accounts/telegram", () => {
 
   it("already mine → the DTO, nothing written", async () => {
     const r = await call(
-      { "user.findUnique": { id: "u1" }, "user.findUniqueOrThrow": me({ telegramId: "777000", telegramUsername: "annlee" }) },
+      { "user.findUnique": holder({ id: "u1", googleId: "g-acc" }), "user.findUniqueOrThrow": me({ telegramId: "777000", telegramUsername: "annlee" }) },
       "/me/accounts/telegram", "POST", widget(),
     );
     expect(r.status).toBe(200);
     expect(r.body.telegram).toEqual({ username: "annlee", name: "Ann" });
   });
 
-  it("another user's Telegram → 409 account_taken", async () => {
-    const r = await call({ "user.findUnique": { id: "u2" } }, "/me/accounts/telegram", "POST", widget());
+  it("an empty Telegram-only account holding it is taken over: deleted, Telegram moves to me", async () => {
+    const ops: string[] = [];
+    const del = vi.fn((_a: unknown) => { ops.push("delete"); return { id: "u2" }; });
+    const update = vi.fn((_a: unknown) => { ops.push("update"); return me({ telegramId: "777000", telegramUsername: "annlee" }); });
+    const r = await call({ "user.findUnique": holder(), "user.delete": del, "user.update": update }, "/me/accounts/telegram", "POST", widget());
+    expect(r.status).toBe(200);
+    expect(parse(r.body).telegram).toEqual({ username: "annlee", name: "Ann" });
+    expect(del.mock.calls[0][0]).toMatchObject({ where: { id: "u2" } });
+    expect(update.mock.calls[0][0]).toMatchObject({ where: { id: "u1" }, data: { telegramId: "777000", telegramUsername: "annlee" } });
+    expect(ops).toEqual(["delete", "update"]); // the unique telegramId is freed first
+  });
+
+  it("the holder counts only non-SIGNUP points entries", async () => {
+    const r = await call({ "user.findUnique": (a: { select: { _count: { select: { pointsEntries: unknown } } } }) => {
+      expect(a.select._count.select.pointsEntries).toEqual({ where: { reason: { not: "SIGNUP" } } });
+      return holder();
+    }, "user.delete": { id: "u2" }, "user.update": me({ telegramId: "777000" }) }, "/me/accounts/telegram", "POST", widget());
+    expect(r.status).toBe(200);
+  });
+
+  it.each([
+    ["a comment", {}, { comments: 1 }],
+    ["a check-in", {}, { pointsEntries: 1 }],
+    ["a prediction", {}, { stakes: 1 }],
+    ["a subscription", {}, { subscriptions: 1 }],
+    ["a like", {}, { likes: 1 }],
+    ["a report", {}, { reports: 1 }],
+    ["feedback", {}, { feedback: 1 }],
+    ["an invited friend", {}, { referrals: 1 }],
+    ["a nickname", { nickname: "fox" }, {}],
+    ["Google", { googleId: "g-2" }, {}],
+    ["a player link", { playerId: "pl1" }, {}],
+    ["a ban", { bannedAt: new Date() }, {}],
+    ["a moderator role", { role: "ADMIN" }, {}],
+  ])("another user's Telegram with %s → 409 account_taken, nothing written", async (_what, o, counts) => {
+    const writes = vi.fn();
+    const r = await call({ "user.findUnique": holder(o, counts), "user.delete": writes, "user.update": writes }, "/me/accounts/telegram", "POST", widget());
     expect(r.status).toBe(409);
     expect(r.body.error).toBe("account_taken");
+    expect(writes).not.toHaveBeenCalled();
   });
 
   it("a race on the unique index → 409 account_taken", async () => {
@@ -180,6 +223,25 @@ describe("DELETE /me/accounts/telegram", () => {
     const r = await call({ "user.findUniqueOrThrow": me({ telegramId: "777000" }) }, "/me/accounts/telegram", "DELETE", undefined, telegramToken);
     expect(r.status).toBe(400);
     expect(r.body.error).toBe("current_login");
+  });
+
+  it("after unlinking, a Telegram session makes a new empty account — which linking again takes over", async () => {
+    const unlink = await call({ "user.findUniqueOrThrow": me({ telegramId: "777000" }), "user.update": me() }, "/me/accounts/telegram", "DELETE");
+    expect(unlink.status).toBe(200);
+
+    const upsert = vi.fn((_a: unknown) => ({ id: "u3", role: "USER", bannedAt: null, googleId: null, name: "Ann Lee", image: null }));
+    const tgOnly = me({ id: "u3", googleId: null, email: null, name: "Ann Lee", telegramId: "777000", telegramUsername: "annlee" });
+    const fresh = await call({ "user.upsert": upsert, "user.findUniqueOrThrow": tgOnly }, "/me/accounts", "GET", undefined, telegramToken);
+    expect(upsert.mock.calls[0][0]).toMatchObject({ where: { telegramId: "777000" }, create: { telegramId: "777000" } });
+    expect(fresh.body).toEqual({ google: null, telegram: { username: "annlee", name: "Ann Lee" }, x: null });
+
+    const del = vi.fn((_a: unknown) => ({ id: "u3" }));
+    const relink = await call(
+      { "user.findUnique": holder({ id: "u3" }), "user.delete": del, "user.update": me({ telegramId: "777000", telegramUsername: "annlee" }) },
+      "/me/accounts/telegram", "POST", widget(),
+    );
+    expect(relink.status).toBe(200);
+    expect(del.mock.calls[0][0]).toMatchObject({ where: { id: "u3" } });
   });
 
   it("nothing linked → the DTO as is", async () => {

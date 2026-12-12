@@ -1,5 +1,6 @@
 // api/src/routes/me-accounts.ts — the «Аккаунты» card on /me: linked Google / Telegram / X.
-// No automatic merges: an account linked to another user is 409 account_taken. Banned users may still link/unlink.
+// No merges: an account linked to another user is 409 account_taken — except an empty Telegram-only account
+// (isEmptyTelegramAccount), which linking replaces. Banned users may still link/unlink.
 import { Router, type Response } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/prisma";
@@ -28,29 +29,38 @@ function toDto(u: AccountRow): z.infer<typeof accountsSchema> {
 
 const loadDto = async (userId: string) => toDto(await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: SELECT }));
 
-const isUniqueViolation = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
+/** What decides whether the current holder of a Telegram id may be replaced (POST /me/accounts/telegram). */
+const HOLDER_SELECT = {
+  id: true, googleId: true, nickname: true, playerId: true, role: true, bannedAt: true,
+  _count: {
+    select: {
+      likes: true, subscriptions: true, comments: true, reports: true, feedback: true, stakes: true, referrals: true,
+      pointsEntries: { where: { reason: { not: "SIGNUP" } } },
+    },
+  },
+} as const satisfies Prisma.UserSelect;
+type Holder = Prisma.UserGetPayload<{ select: typeof HOLDER_SELECT }>;
 
 /**
- * Links `field = id` to the user: 409 when another user has it, the DTO as is when it's already this user's
- * (with `extra` refreshed), else writes it. Returns null after sending a 409.
+ * A Telegram-only account nobody would miss: no Google, nickname, player link, role or ban, and no activity
+ * (comments, likes, subscriptions, reports, feedback, predictions, invited friends, points beyond the signup bonus).
+ * Deleting it cascades only its SIGNUP points entries.
  */
-async function link(
-  res: Response,
-  userId: string,
-  field: "telegramId" | "xId",
-  id: string,
-  extra: Prisma.UserUpdateInput,
-  refreshWhenMine: boolean,
-) {
-  const where: Prisma.UserWhereUniqueInput = field === "telegramId" ? { telegramId: id } : { xId: id };
-  const owner = await prisma.user.findUnique({ where, select: { id: true } });
+export function isEmptyTelegramAccount(h: Holder): boolean {
+  return !h.googleId && !h.nickname && !h.playerId && h.role === "USER" && !h.bannedAt && Object.values(h._count).every((n) => n === 0);
+}
+
+const isUniqueViolation = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
+
+/** Links an X account to the user: 409 when another user has it, else writes it (refreshing the username). Null after a 409. */
+async function linkX(res: Response, userId: string, x: { id: string; username: string }) {
+  const owner = await prisma.user.findUnique({ where: { xId: x.id }, select: { id: true } });
   if (owner && owner.id !== userId) {
     sendError(res, 409, "account_taken", "This account is linked to another PokerLife user");
     return null;
   }
-  if (owner && !refreshWhenMine) return loadDto(userId);
   try {
-    return toDto(await prisma.user.update({ where: { id: userId }, data: { [field]: id, ...extra }, select: SELECT }));
+    return toDto(await prisma.user.update({ where: { id: userId }, data: { xId: x.id, xUsername: x.username }, select: SELECT }));
   } catch (e) {
     if (!isUniqueViolation(e)) throw e;
     sendError(res, 409, "account_taken", "This account is linked to another PokerLife user");
@@ -80,8 +90,29 @@ router.post("/accounts/telegram", asyncHandler(async (req: AuthRequest, res) => 
     sendError(res, 401, "invalid_telegram", "Telegram data failed the check or is too old");
     return;
   }
-  const dto = await link(res, req.userId!, "telegramId", tg.id, { telegramUsername: tg.username }, false);
-  if (dto) res.json(dto);
+  const userId = req.userId!;
+  const holder = await prisma.user.findUnique({ where: { telegramId: tg.id }, select: HOLDER_SELECT });
+  if (holder?.id === userId) {
+    res.json(await loadDto(userId));
+    return;
+  }
+  if (holder && !isEmptyTelegramAccount(holder)) {
+    sendError(res, 409, "account_taken", "This account is linked to another PokerLife user");
+    return;
+  }
+  try {
+    const row = await prisma.$transaction(async (tx) => {
+      // an empty Telegram-first sign-up (or the account a Telegram session made after an unlink): drop it, take its id
+      if (holder) await tx.user.delete({ where: { id: holder.id } });
+      return tx.user.update({ where: { id: userId }, data: { telegramId: tg.id, telegramUsername: tg.username }, select: SELECT });
+    });
+    if (holder) forgetUser(holder.id);
+    forgetUser(userId);
+    res.json(toDto(row));
+  } catch (e) {
+    if (!isUniqueViolation(e)) throw e;
+    sendError(res, 409, "account_taken", "This account is linked to another PokerLife user");
+  }
 }));
 
 // DELETE /me/accounts/telegram → the accounts DTO; 400 last_login when Telegram is the only sign-in,
@@ -147,7 +178,7 @@ router.post("/accounts/x", asyncHandler(async (req: AuthRequest, res) => {
     sendError(res, 502, "x_failed", "Could not read the X account");
     return;
   }
-  const dto = await link(res, req.userId!, "xId", x.id, { xUsername: x.username }, true);
+  const dto = await linkX(res, req.userId!, x);
   if (dto) res.json(dto);
 }));
 
