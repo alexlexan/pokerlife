@@ -28,6 +28,7 @@ export type {
   MarketStatus,
   MarketsPage,
   MonthPlayer,
+  MyCounts,
   MyMarkets,
   MyPoints,
   MyProfile,

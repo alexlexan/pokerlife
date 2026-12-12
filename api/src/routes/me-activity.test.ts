@@ -14,7 +14,7 @@ import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
 import { forgetUser } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { marketRow } from "../../test/contractFixtures";
-import { myMarketsSchema, myReferralsSchema, pointsHistorySchema } from "../contracts/activity";
+import { myCountsSchema, myMarketsSchema, myReferralsSchema, pointsHistorySchema } from "../contracts/activity";
 
 process.env.API_JWT_SECRET = "me-activity-test-secret";
 const token = jwt.sign({ sub: "g-ma", email: "a@b.c", name: "Ann" }, "me-activity-test-secret", {
@@ -166,6 +166,16 @@ describe("POST /me/referrer", () => {
   it("a malformed code → 400", async () => {
     const r = await call({}, "/me/referrer", "POST", true, { code: "x" });
     expect(r.status).toBe(400);
+  });
+});
+
+describe("GET /me/counts", () => {
+  it("counts my markets still waiting for a result", async () => {
+    let where: unknown;
+    const r = await call({ "market.count": (a: { where: unknown }) => { where = a.where; return 3; } }, "/me/counts");
+    expect(myCountsSchema.parse(r.body)).toEqual({ predictions: 3 });
+    expect(JSON.stringify(where)).toContain('"userId":"u1"');
+    expect(JSON.stringify(where)).toContain("OPEN");
   });
 });
 

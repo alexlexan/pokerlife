@@ -854,6 +854,11 @@ export type Leaderboard = {
   leaders: Leader[];
 };
 
+export type MyCounts = {
+  /** Markets with my stake that are OPEN or CLOSED (no result yet) */
+  predictions: number;
+};
+
 export type MyMarkets = {
   /** Markets the user has a stake in, newest stake first (50) */
   markets: Market[];

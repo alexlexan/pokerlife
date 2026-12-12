@@ -36,3 +36,7 @@ export const referrerClaimSchema = z.object({
   linked: z.boolean(),
   reason: z.enum(["unknown", "self", "already", "cycle", "too_late"]).nullable(),
 });
+
+export const myCountsSchema = z.object({
+  predictions: z.int().describe("Markets with my stake that are OPEN or CLOSED (no result yet)"),
+});
