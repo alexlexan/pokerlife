@@ -4,7 +4,7 @@
 
 Тип: P — игрок, M — медиа/тур/подкаст. «В базе» — slug игрока на проде, если он уже есть.
 
-## Активные (твит за последние 30 дней) — 112
+## Активные (твит за последние 30 дней) — 111
 
 | Хендл | Кто | Тип | Читателей | Дней с твита | В базе |
 |---|---|---|---|---|---|
@@ -23,7 +23,6 @@
 | [@PokerListings](https://x.com/PokerListings) | PokerListings | M | 22,3k | 24 |  |
 | [@jeffplatt](https://x.com/jeffplatt) | Jeff Platt | M | 20,3k | 0 |  |
 | [@PokerOrg](https://x.com/PokerOrg) | PokerOrg | M | 19,5k | 0 |  |
-| [@TheHendonMob](https://x.com/TheHendonMob) | The Hendon Mob | M | 16k | 0 |  |
 | [@PokerNightTV](https://x.com/PokerNightTV) | Poker Night in America | M | 15k | 22 |  |
 | [@GTOWizard](https://x.com/GTOWizard) | GTO Wizard | M | 11,5k | 0 |  |
 | [@BuffaloHanks](https://x.com/BuffaloHanks) | Hanks (CEO PokerGO) | M | 11,1k | 0 |  |
