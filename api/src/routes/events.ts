@@ -8,6 +8,23 @@ import { phase, phaseOrderSql, phaseSql, type Phase } from "../lib/phase";
 
 const router = Router();
 
+/** Slack around «now» for the date pre-filter: a venue day can start up to ±14 h from UTC — two days covers it. */
+const WINDOW_SLACK_MS = 2 * 86_400_000;
+
+/**
+ * A cheap superset of the rows that can be in `status`, on the indexed `startDate` (Event_startDate_idx), so the
+ * exact per-row phase (time zones, date-only values) is computed only for rows near the window, not for every event.
+ * A row without startDate keeps its stored status, so it always passes.
+ */
+function phaseWindowSql(status: Phase, now: Date): Prisma.Sql {
+  const lo = new Date(now.getTime() - WINDOW_SLACK_MS);
+  const hi = new Date(now.getTime() + WINDOW_SLACK_MS);
+  const end = Prisma.raw(`COALESCE(e."endDate", e."startDate")`);
+  if (status === "UPCOMING") return Prisma.sql`(e."startDate" IS NULL OR e."startDate" >= ${lo})`;
+  if (status === "ONGOING") return Prisma.sql`(e."startDate" IS NULL OR (e."startDate" <= ${hi} AND ${end} >= ${lo}))`;
+  return Prisma.sql`(e."startDate" IS NULL OR e."startDate" <= ${hi})`;
+}
+
 // GET /events?status=UPCOMING&limit=50 — events with their top 3; status derived from the dates in the zone of the
 // event's festival (lib/phase.ts), grouped by phase (UPCOMING, ONGOING, FINISHED): past events newest first, the
 // rest soonest first (phaseOrderSql)
@@ -23,6 +40,7 @@ router.get("/", asyncHandler(async (req, res) => {
     SELECT id, phase FROM (
       SELECT e.id, e."startDate", ${phaseSql("e", Prisma.sql`f."timezone"`, now)} AS phase
       FROM "Event" e LEFT JOIN "Festival" f ON f.id = e."festivalId"
+      ${status ? Prisma.sql`WHERE ${phaseWindowSql(status, now)}` : Prisma.empty}
       OFFSET 0 -- computed once per row: without the fence the WHERE below repeats the phase expression
     ) x
     ${status ? Prisma.sql`WHERE phase = ${status}` : Prisma.empty}

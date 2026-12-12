@@ -213,6 +213,7 @@ model Event {
   updatedAt  DateTime       @updatedAt
 
   @@index([festivalId, startDate])
+  @@index([startDate])
 }
 
 enum EventStatus {
