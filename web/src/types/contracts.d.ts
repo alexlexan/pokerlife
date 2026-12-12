@@ -817,7 +817,8 @@ export type MyProfile = {
   /** Shown to others: uploaded avatar, else the Google picture */
   image: string | null;
   hasCustomAvatar: boolean;
-  email: string;
+  /** null for a Telegram-only user */
+  email: string | null;
   /** ISO date of registration */
   memberSince: string;
   /** ISO; null = the nickname can be changed now */

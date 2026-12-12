@@ -44,7 +44,8 @@ export interface FeedbackForNotion {
   viewport: string | null;
   screenshotUrl: string | null;
   createdAt: Date;
-  user: { email: string; name: string | null } | null;
+  /** email is null for a Telegram-only user. */
+  user: { email: string | null; name: string | null } | null;
 }
 
 /** Notion caps one rich-text object at 2000 characters. */
@@ -63,7 +64,7 @@ export function buildFeedbackPage(fb: FeedbackForNotion, databaseId: string) {
   const text = (key: string, value: string | null | undefined) => (value ? { [key]: { rich_text: richText(value) } } : {});
   const url = (key: string, value: string | null) => (value ? { [key]: { url: value } } : {});
   const browser = [fb.userAgent, fb.viewport].filter(Boolean).join(" · ");
-  const user = fb.user ? (fb.user.name ? `${fb.user.name} <${fb.user.email}>` : fb.user.email) : null;
+  const user = !fb.user ? null : fb.user.name && fb.user.email ? `${fb.user.name} <${fb.user.email}>` : fb.user.name || fb.user.email;
   const paragraphs: string[] = [];
   for (let i = 0; i < fb.text.length; i += CHUNK) paragraphs.push(fb.text.slice(i, i + CHUNK));
 

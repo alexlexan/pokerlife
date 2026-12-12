@@ -41,6 +41,14 @@ describe("buildFeedbackPage", () => {
     expect(page.children[2]).toEqual({ object: "block", type: "image", image: { type: "external", external: { url: shot } } });
   });
 
+  it("user without an email (Telegram-only): just the name; neither → no property", () => {
+    const named = buildFeedbackPage(fb({ user: { email: null, name: "Ann" } }), "db").properties as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect(named["Пользователь"].rich_text[0].text.content).toBe("Ann");
+    const both = buildFeedbackPage(fb({ user: { email: "a@b.c", name: "Ann" } }), "db").properties as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect(both["Пользователь"].rich_text[0].text.content).toBe("Ann <a@b.c>");
+    expect(buildFeedbackPage(fb({ user: { email: null, name: null } }), "db").properties).not.toHaveProperty("Пользователь");
+  });
+
   it("title: the first non-empty line, cut to ~80 characters", () => {
     expect(feedbackTitle("\n  first line  \nsecond")).toBe("first line");
     const t = feedbackTitle("я".repeat(200));

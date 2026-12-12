@@ -263,7 +263,7 @@ moderationRouter.post("/users/ban", asyncHandler(async (req, res) => {
     return;
   }
   await prisma.user.update({ where: { id: user.id }, data: { bannedAt: banned ? new Date() : null } });
-  forgetUser(user.googleId);
+  if (user.googleId) forgetUser(user.googleId);
   res.json({ ok: true, banned });
 }));
 
