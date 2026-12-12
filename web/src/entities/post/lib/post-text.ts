@@ -93,6 +93,20 @@ export const postHeadline = (post: HeadlinePost, locale: string): { title: strin
   return { title, excerpt, body: lines.slice(first + 1).join("\n").trim() };
 };
 
+/**
+ * Title and excerpt of a post's card in a feed, strip or grid. A TG post (a channel's or one taken from X) reads like
+ * the original: no headline, the whole text as the excerpt; its headline is kept for the page title and SEO only
+ * (`postSeoTitle`). WEB/DATA cards: headline + excerpt, as `postHeadline`.
+ */
+export const postCardText = (post: HeadlinePost & Partial<Pick<Post, "origin">>, locale: string): { title: string; excerpt: string } => {
+  if (post.origin !== "TG") {
+    const { title, excerpt } = postHeadline(post, locale);
+    return { title, excerpt };
+  }
+  const text = postText(post, locale) ?? "";
+  return { title: "", excerpt: text.split("\n").map(stripMarkdown).filter(Boolean).join(" ") };
+};
+
 /** Length of the text part of an untitled post's page title. */
 const SEO_SNIPPET = 60;
 

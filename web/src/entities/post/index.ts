@@ -17,6 +17,7 @@ export { usePostView, type PostView } from "./model/use-post-view";
 export {
   isVideoUrl,
   postText,
+  postCardText,
   postHeadline,
   postSeoTitle,
   postSourceName,

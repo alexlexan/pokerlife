@@ -48,13 +48,13 @@ export const PostCardTall = ({ post, active, onExpand, eager }: PostCardTallProp
         </span>
       </header>
 
-      {view.title && (
+      {view.cardTitle && (
         <h3 className="mb-2 mt-4 line-clamp-3 text-[19px] leading-tight md:text-[22px]">
-          <PostLink slug={post.slug}>{view.title}</PostLink>
+          <PostLink slug={post.slug}>{view.cardTitle}</PostLink>
         </h3>
       )}
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        <p className={cn("text-15 leading-relaxed", view.title ? "text-ink/80" : "mt-4 text-foreground")}>{view.excerpt}</p>
+        <p className={cn("text-15 leading-relaxed", view.cardTitle ? "text-ink/80" : "mt-4 text-foreground")}>{view.cardExcerpt}</p>
         <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-surface from-60% to-transparent pt-10 text-13 font-semibold text-brand">
           {t("readMore")}
         </span>
