@@ -11,5 +11,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MePage({ params }: Props) {
   setRequestLocale((await params).locale);
-  return <ProfileSettings />;
+  // runtime env (not NEXT_PUBLIC): set on the server, a restart is enough; unset hides the row
+  const telegramBot = process.env.TELEGRAM_BOT_USERNAME?.trim().replace(/^@/, "") || null;
+  const xEnabled = !!(process.env.X_CLIENT_ID && process.env.X_CLIENT_SECRET);
+  return <ProfileSettings telegramBot={telegramBot} xEnabled={xEnabled} />;
 }
