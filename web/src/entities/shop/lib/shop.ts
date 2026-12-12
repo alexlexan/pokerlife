@@ -16,6 +16,13 @@ export const FEATURED_PROFILE_IDS = ["frame-neon", "frame-spade", "ocean-shrimp"
 export const featuredProfile = (items: readonly ShopItem[]): ShopItem[] =>
   FEATURED_PROFILE_IDS.map((id) => items.find((i) => i.id === id)).filter((i): i is ShopItem => !!i);
 
+/** «Океан» badges go in order: the previous rank to buy first while it is not owned, else null. */
+export const ladderBlocker = (item: ShopItem, items: readonly ShopItem[], owned: ReadonlySet<string>): ShopItem | null => {
+  if (item.slot !== "BADGE" || !item.rank || item.rank <= 1) return null;
+  const prev = items.find((i) => i.slot === "BADGE" && i.rank === item.rank! - 1);
+  return prev && !owned.has(prev.id) ? prev : null;
+};
+
 export type TicketProgress =
   | { kind: "short"; usd: number; missing: number; percent: number }
   | { kind: "enough"; usd: number };

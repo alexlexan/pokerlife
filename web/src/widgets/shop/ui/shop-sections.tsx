@@ -3,7 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/lib/format";
-import { byCategory, featuredProfile, itemTitle } from "@/entities/shop";
+import { byCategory, featuredProfile, itemTitle, ladderBlocker } from "@/entities/shop";
 import { lookKind } from "@/entities/cosmetic";
 import { BuyButton } from "@/features/buy-item";
 import type { ShopItem } from "@/types/api";
@@ -27,11 +27,9 @@ export const ShopSections = ({ items, balance, owned, viewer, onBuy }: ShopSecti
   const groups = byCategory(items);
   const price = (i: ShopItem) => formatNumber(format, i.price);
 
-  /** «Океан» badges go in order: the previous rank must be owned first. */
-  const lockedBy = (item: ShopItem): string | null => {
-    if (item.slot !== "BADGE" || !item.rank || item.rank <= 1) return null;
-    const prev = items.find((i) => i.slot === "BADGE" && i.rank === item.rank! - 1);
-    return prev && !owned.has(prev.id) ? itemTitle(prev, locale) : null;
+  const lockedBy = (item: ShopItem) => {
+    const prev = ladderBlocker(item, items, owned);
+    return prev ? itemTitle(prev, locale) : null;
   };
   const action = (item: ShopItem) => (
     <BuyButton item={item} balance={balance} owned={owned.has(item.id)} lockedBy={lockedBy(item)} onBuy={onBuy} />

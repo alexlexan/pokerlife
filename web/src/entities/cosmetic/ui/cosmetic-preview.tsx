@@ -1,5 +1,6 @@
 // web/src/entities/cosmetic/ui/cosmetic-preview.tsx — preview of any cosmetic id on a card (avatar in a frame, nick, badge).
 import { Avatar } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 import { AvatarFrame } from "./avatar-frame";
 import { StyledNick } from "./styled-nick";
 import { OceanBadge } from "./ocean-badge";
@@ -17,7 +18,11 @@ export const CosmeticPreview = ({ id, avatarUrl, nickname, size = "card" }: Cosm
       </AvatarFrame>
     );
   }
-  if (kind === "NICK") return <StyledNick styleId={id} className="font-display text-[22px] font-bold tracking-[-0.02em]">{nickname}</StyledNick>;
+  if (kind === "NICK") {
+    // a long nick (or the caps style) must not spill out of a narrow tile
+    const text = size === "card" ? "text-[22px]" : "text-base xl:text-sm";
+    return <StyledNick styleId={id} className={cn("block max-w-full truncate font-display font-bold", text)}>{nickname}</StyledNick>;
+  }
   if (kind === "BADGE") return <OceanBadge badgeId={id} size={size === "card" ? 64 : 56} pips={size === "tile"} />;
   return null;
 };

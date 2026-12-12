@@ -125,8 +125,8 @@ describe("pagesEntries", () => {
       [{ slug: "wsop", updatedAt: "2026-10-01", coverUrl: null }],
       [],
     );
-    // home, players, events, streams, partners, shop, 1 festival, 1 player — each in 2 languages (learn has its own sitemap)
-    expect(entries).toHaveLength(16);
+    // home, players, events, streams, partners, shop, shop/profile, 1 festival, 1 player — each in 2 languages (learn has its own sitemap)
+    expect(entries).toHaveLength(18);
     const player = entries.find((e) => e.url.endsWith("/players/ivey"))!;
     expect(player).toMatchObject({ lastModified: "2026-11-01", images: ["https://cdn/p.jpg"] });
     const fest = entries.find((e) => e.url.endsWith("/events/wsop"))!;

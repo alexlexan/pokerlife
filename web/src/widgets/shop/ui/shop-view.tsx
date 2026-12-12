@@ -8,6 +8,7 @@ import { PAGE } from "@/lib/ui";
 import { ticketProgress, useMyShop, useShop } from "@/entities/shop";
 import { useMyPoints } from "@/entities/points";
 import { useMyProfile } from "@/entities/viewer";
+import { PREVIEW_NICK } from "@/entities/cosmetic";
 import { BuyDialog } from "@/features/buy-item";
 import type { ShopItem } from "@/types/api";
 import { BalanceTile } from "./balance-tile";
@@ -16,9 +17,6 @@ import { ShopTabs } from "./shop-tabs";
 import { ShopSections } from "./shop-sections";
 import { SubsTeaser } from "./subs-teaser";
 import { MyOrders } from "./my-orders";
-
-/** Nickname in the cosmetic previews when nobody is signed in. */
-const EXAMPLE_NICK = "pokerfox";
 
 export const ShopView = () => {
   const t = useTranslations("shop");
@@ -33,7 +31,7 @@ export const ShopView = () => {
   const balance = points?.points ?? me?.points ?? null;
   const owned = new Set(me?.owned ?? []);
   const orders = me?.orders ?? [];
-  const viewer = { avatarUrl: profile?.image ?? null, nickname: profile?.nickname ?? profile?.name ?? EXAMPLE_NICK };
+  const viewer = { avatarUrl: profile?.image ?? null, nickname: profile?.nickname ?? profile?.name ?? PREVIEW_NICK };
 
   return (
     <div className={`${PAGE} pt-6 pb-16 md:pt-11`}>

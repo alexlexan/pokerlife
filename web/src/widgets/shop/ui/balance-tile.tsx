@@ -5,7 +5,7 @@ import { pill } from "@/components/ui/pill";
 import { formatNumber } from "@/lib/format";
 import { goToSignIn } from "@/shared/api";
 import type { TicketProgress } from "@/entities/shop";
-import { Coin } from "./shop-card";
+import { Coin } from "@/entities/points";
 
 const BAR = { backgroundImage: "linear-gradient(90deg, var(--accent-brand), var(--live))" };
 

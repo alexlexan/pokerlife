@@ -1,14 +1,7 @@
 // web/src/widgets/shop/ui/shop-card.tsx — the shell every shop card shares (design RewardCard / ProfileCard):
 // art on top (pink glow), title, sub, price with a coin and an action slot.
 import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
-
-/** The points coin next to a price or the balance. */
-export type CoinProps = { className?: string };
-
-export const Coin = ({ className }: CoinProps) => (
-  <span aria-hidden className={cn("inline-block size-4 shrink-0 rounded-full border-2 border-dashed border-ground/60 bg-live", className)} />
-);
+import { Coin } from "@/entities/points";
 
 const ART_GLOW = {
   backgroundImage: "radial-gradient(180px 120px at 30% 0%, color-mix(in srgb, var(--accent-brand) 26%, transparent), transparent 70%)",

@@ -66,3 +66,6 @@ export const OCEAN_LOOKS: Record<string, OceanLook> = {
 
 export const lookKind = (id: string): "FRAME" | "NICK" | "BADGE" | null =>
   id in FRAME_LOOKS ? "FRAME" : id in NICK_LOOKS ? "NICK" : id in OCEAN_LOOKS ? "BADGE" : null;
+
+/** Nickname in cosmetic previews when nobody is signed in. */
+export const PREVIEW_NICK = "pokerfox";

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { ShopItem } from "@/types/api";
-import { byCategory, featuredProfile, ticketProgress, buyErrorKey, itemTitle, FEATURED_PROFILE_IDS } from "./shop";
+import { byCategory, featuredProfile, ticketProgress, buyErrorKey, itemTitle, ladderBlocker, FEATURED_PROFILE_IDS } from "./shop";
 import { ApiError } from "@/lib/api";
 
 const item = (x: Partial<ShopItem>): ShopItem => ({
@@ -59,5 +59,22 @@ describe("itemTitle", () => {
   it("picks the title by locale", () => {
     expect(itemTitle(t5, "ru")).toBe("T");
     expect(itemTitle(t5, "en")).toBe("T-en");
+  });
+});
+
+describe("ladderBlocker", () => {
+  const badge = (rank: number) => item({ id: `ocean-${rank}`, category: "PROFILE", slot: "BADGE", rank });
+  const ladder = [badge(1), badge(2), badge(3)];
+  it("is the previous «Океан» rank while it is not owned", () => {
+    expect(ladderBlocker(ladder[2], ladder, new Set(["ocean-1"]))?.id).toBe("ocean-2");
+    expect(ladderBlocker(ladder[1], ladder, new Set())?.id).toBe("ocean-1");
+  });
+  it("is null once the previous rank is owned, for rank 1 and for non-badges", () => {
+    expect(ladderBlocker(ladder[1], ladder, new Set(["ocean-1"]))).toBeNull();
+    expect(ladderBlocker(ladder[0], ladder, new Set())).toBeNull();
+    expect(ladderBlocker(item({ id: "frame-neon", category: "PROFILE", slot: "FRAME" }), ladder, new Set())).toBeNull();
+  });
+  it("is null when the previous rank is missing from the catalog", () => {
+    expect(ladderBlocker(ladder[2], [ladder[2]], new Set())).toBeNull();
   });
 });

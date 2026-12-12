@@ -4,7 +4,7 @@ import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { itemTitle } from "@/entities/shop";
 import type { MyShop, ShopItem } from "@/types/api";
-import { Coin } from "./shop-card";
+import { Coin } from "@/entities/points";
 import { SectionHead } from "./section-head";
 
 const STATUS_TONE: Record<MyShop["orders"][number]["status"], string> = {
