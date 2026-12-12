@@ -13,6 +13,13 @@ vi.mock("../lib/s3", () => ({
   uploadBuffer: async (_b: Buffer, key: string, type: string) => { s3.uploads.push({ key, type }); return `https://cdn.test/${key}`; },
 }));
 
+// count resolveUser calls: /me/* (me-activity included) must authenticate once per request
+const users = vi.hoisted(() => ({ resolves: 0 }));
+vi.mock("../lib/users", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../lib/users")>();
+  return { ...actual, resolveUser: (c: Parameters<typeof actual.resolveUser>[0]) => { users.resolves++; return actual.resolveUser(c); } };
+});
+
 import meRouter from "./me";
 import { errorHandler } from "../middleware/errorHandler";
 import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
@@ -45,7 +52,8 @@ afterAll(() => new Promise<void>((r) => server.close(() => r())));
 
 async function call(spec: FakeSpec, path: string, method = "GET", auth = true, body?: unknown) {
   forgetUser("g-me"); // resolveUser caches the user for a minute; each call scripts its own
-  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt: null }, ...spec });
+  // check-in/quiz lock {user, inviter} first (lockWithInviter): no inviter and an empty lock answer by default
+  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt: null }, "user.findUnique": null, $queryRaw: [], ...spec });
   const res = await fetch(base + path, { method, headers: { ...(auth ? { authorization: `Bearer ${token}` } : {}), ...(body === undefined ? {} : { "content-type": "application/json" }) }, body: body === undefined ? undefined : JSON.stringify(body) });
   return { status: res.status, body: await res.json() };
 }
@@ -86,6 +94,12 @@ describe("/me", () => {
     expect(r.body.rank).toBeNull();
     expect(r.body.checkinAvailable).toBe(false);
   });
+  it("me-activity routes are served by meRouter and authenticate once per request", async () => {
+    users.resolves = 0;
+    const r = await call({ "market.count": 2 }, "/me/counts");
+    expect(r.body).toEqual({ predictions: 2 });
+    expect(users.resolves).toBe(1);
+  });
   it("GET /me/points needs sign-in", async () => {
     expect((await call({}, "/me/points", "GET", false)).status).toBe(401);
   });
@@ -114,6 +128,19 @@ describe("/me", () => {
     expect(share).toBeTruthy();
     expect(share).toContain("inviter");
     expect(share).toContain(1);
+  });
+  it("POST /me/checkin locks {user, inviter} in id order before the first balance write", async () => {
+    const log: { sql: string; values: unknown[] }[] = [];
+    await call({
+      $queryRaw: (sql: string, values: unknown[]) => { log.push({ sql, values }); return []; },
+      $executeRaw: (a: { sql: string; values: unknown[] }) => { log.push(a); return 1; },
+      "user.findUniqueOrThrow": { points: 110 },
+      "user.findUnique": { bannedAt: null, referredById: "inviter", referredBy: { bannedAt: null } },
+    }, "/me/checkin", "POST");
+    const lock = log.findIndex((c) => c.sql.includes('ORDER BY "id" FOR UPDATE'));
+    expect(lock).toBeGreaterThanOrEqual(0);
+    expect(lock).toBeLessThan(log.findIndex((c) => c.sql.includes("INSERT")));
+    expect([...(log[lock].values[0] as string[])].sort()).toEqual(["inviter", "u1"]);
   });
   it("POST /me/checkin banned → 403", async () => {
     const r = await call({ "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() } }, "/me/checkin", "POST");
@@ -175,6 +202,19 @@ describe("POST /me/quiz", () => {
     const share = inserts.find((v) => v.includes("ref:quiz:u1"));
     expect(share).toBeTruthy();
     expect(share).toContain("inviter");
+  });
+  it("locks {user, inviter} in id order before the first balance write", async () => {
+    const log: { sql: string; values: unknown[] }[] = [];
+    await call({
+      $queryRaw: (sql: string, values: unknown[]) => { log.push({ sql, values }); return []; },
+      $executeRaw: (a: { sql: string; values: unknown[] }) => { log.push(a); return 1; },
+      "user.findUniqueOrThrow": { points: 120 },
+      "user.findUnique": { bannedAt: null, referredById: "inviter", referredBy: { bannedAt: null } },
+    }, "/me/quiz", "POST", true, { answers: right });
+    const lock = log.findIndex((c) => c.sql.includes('ORDER BY "id" FOR UPDATE'));
+    expect(lock).toBeGreaterThanOrEqual(0);
+    expect(lock).toBeLessThan(log.findIndex((c) => c.sql.includes("INSERT")));
+    expect([...(log[lock].values[0] as string[])].sort()).toEqual(["inviter", "u1"]);
   });
   it("bare base ids (not issued by GET /learn/quiz) are not a 10/10", async () => {
     const bare = QUIZ_DEALS.slice(0, 10).map((d) => ({ id: d.id, answer: answerOf(d) }));

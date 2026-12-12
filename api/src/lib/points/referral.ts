@@ -10,16 +10,32 @@ export type ReferralSource = "CHECKIN" | "QUIZ" | "PAYOUT";
 
 export type EarningForReferral = {
   friendId: string;
-  /** Points the friend earned: the check-in/quiz delta, or a won stake's profit (payout − amount). */
+  /** Points the friend earned: the check-in/quiz delta, or the profit in a resolved market (Σ payouts − Σ stakes). */
   earned: number;
   source: ReferralSource;
-  /** Key of the friend's own ledger entry; the share uses `ref:<sourceKey>`, so it is written once. */
+  /** Key of the friend's own ledger entry (a settled market: `settle:<marketId>:<userId>`); the share uses `ref:<sourceKey>`, so it is written once. */
   sourceKey: string;
   marketId?: string | null;
 };
 
 /**
- * Call in the transaction that wrote the earning. Returns the points credited (0 = none: no inviter, a ban on
+ * Row-locks these users (FOR UPDATE) in one global order — by id — so transactions that write several balances
+ * (a payout + the inviter's share) never wait on each other in a cycle. Call before the first balance write.
+ */
+export async function lockUsers(tx: Tx, ids: Iterable<string | null | undefined>): Promise<void> {
+  const list = [...new Set([...ids].filter((x): x is string => !!x))].sort();
+  if (list.length === 0) return;
+  await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ANY(${list}) ORDER BY "id" FOR UPDATE`;
+}
+
+/** Locks the user and their inviter (if any) in id order: for a check-in or quiz that may credit the inviter. */
+export async function lockWithInviter(tx: Tx, userId: string): Promise<void> {
+  const u = await tx.user.findUnique({ where: { id: userId }, select: { referredById: true } });
+  await lockUsers(tx, [userId, u?.referredById]);
+}
+
+/**
+ * Call in the transaction that wrote the earning, after lockUsers/lockWithInviter. Returns the points credited (0 = none: no inviter, a ban on
  * either side, a share below 1, or the share was already written).
  */
 export async function creditReferrer(tx: Tx, e: EarningForReferral): Promise<number> {

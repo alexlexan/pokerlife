@@ -1,9 +1,10 @@
 // api/src/routes/me-activity.ts — tab «Мои прогнозы»: my markets, referrals, points history, referrer claim.
+// Mounted inside routes/me.ts, behind its requireAuth (so the user is resolved once per request).
 import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
-import { requireAuth, type AuthRequest } from "../middleware/auth";
+import type { AuthRequest } from "../middleware/auth";
 import { sendError } from "../lib/httpError";
 import { MARKET_SELECT, effectiveStatus, marketDto } from "../lib/points/market";
 import { USER_FACE, publicUser } from "../lib/profile/public-user";
@@ -12,7 +13,6 @@ import { canLinkReferrer } from "../lib/referral/claim";
 import { isRefCode, newRefCode } from "../lib/referral/code";
 
 const router = Router();
-router.use(requireAuth);
 
 const REF_SOURCES = new Set(["CHECKIN", "QUIZ", "PAYOUT"]);
 
@@ -20,13 +20,14 @@ const REF_SOURCES = new Set(["CHECKIN", "QUIZ", "PAYOUT"]);
 router.get("/points/history", asyncHandler(async (req: AuthRequest, res) => {
   const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 50);
   const cursor = typeof req.query.cursor === "string" && req.query.cursor ? req.query.cursor : undefined;
-  const rows = await prisma.pointsEntry.findMany({
+  const page = await prisma.pointsEntry.findMany({
     where: { userId: req.userId! },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: limit,
+    take: limit + 1, // the extra row only says whether there is a next page
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     select: { id: true, delta: true, reason: true, key: true, note: true, fromUserId: true, marketId: true, createdAt: true },
   });
+  const rows = page.slice(0, limit);
   const marketIds = [...new Set(rows.map((r) => r.marketId).filter((x): x is string => !!x))];
   const requestIds = rows.filter((r) => r.reason === "STAKE" && r.key.startsWith("stake:")).map((r) => r.key.slice("stake:".length));
   const friendIds = [...new Set(rows.map((r) => r.fromUserId).filter((x): x is string => !!x))];
@@ -49,36 +50,45 @@ router.get("/points/history", asyncHandler(async (req: AuthRequest, res) => {
       friend: r.reason === "REFERRAL" ? friendById.get(r.fromUserId ?? "") ?? { name: null } : null,
       source: r.reason === "REFERRAL" && r.note && REF_SOURCES.has(r.note) ? r.note : null,
     })),
-    nextCursor: rows.length === limit ? rows[rows.length - 1].id : null,
+    nextCursor: page.length > limit ? rows[rows.length - 1].id : null,
   });
 }));
 
-// GET /me/predictions — markets I staked in (cards) + my stakes in them
+// GET /me/predictions — the 50 markets I staked in last (cards) + all my stakes in them
 router.get("/predictions", asyncHandler(async (req: AuthRequest, res) => {
   const now = new Date();
-  const stakes = await prisma.stake.findMany({
-    where: { userId: req.userId! },
-    orderBy: { createdAt: "desc" },
-    take: 200,
-    select: {
-      id: true, amount: true, payout: true, createdAt: true, marketId: true,
-      outcome: { select: { id: true, label: true, labelEn: true } },
-      market: { select: { slug: true, question: true, questionEn: true, status: true, closesAt: true } },
-    },
+  const userId = req.userId!;
+  const recent = await prisma.stake.groupBy({
+    by: ["marketId"],
+    where: { userId },
+    _max: { createdAt: true },
+    orderBy: { _max: { createdAt: "desc" } },
+    take: 50,
   });
-  const ids = [...new Set(stakes.map((s) => s.marketId))].slice(0, 50);
-  const rows = await prisma.market.findMany({ where: { id: { in: ids } }, select: { ...MARKET_SELECT, id: true } });
+  const ids = recent.map((g) => g.marketId);
+  const [stakes, rows] = ids.length
+    ? await Promise.all([
+      prisma.stake.findMany({
+        where: { userId, marketId: { in: ids } },
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true, amount: true, payout: true, createdAt: true, marketId: true,
+          outcome: { select: { id: true, label: true, labelEn: true } },
+          market: { select: { slug: true, question: true, questionEn: true, status: true, closesAt: true } },
+        },
+      }),
+      prisma.market.findMany({ where: { id: { in: ids } }, select: { ...MARKET_SELECT, id: true } }),
+    ])
+    : [[], []];
   const order = new Map(ids.map((id, i) => [id, i]));
   rows.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
   res.json({
     markets: rows.map((r) => marketDto(r, now)),
-    stakes: stakes
-      .filter((s) => order.has(s.marketId))
-      .map(({ marketId: _m, ...s }) => ({
-        ...s,
-        createdAt: s.createdAt.toISOString(),
-        market: { ...s.market, status: effectiveStatus(s.market, now), closesAt: s.market.closesAt.toISOString() },
-      })),
+    stakes: stakes.map(({ marketId: _m, ...s }) => ({
+      ...s,
+      createdAt: s.createdAt.toISOString(),
+      market: { ...s.market, status: effectiveStatus(s.market, now), closesAt: s.market.closesAt.toISOString() },
+    })),
   });
 }));
 
@@ -133,8 +143,13 @@ router.post("/referrer", asyncHandler(async (req: AuthRequest, res) => {
     res.json({ linked: false, reason: check.reason });
     return;
   }
-  // referredById: null in the filter — two tabs claiming at once link once
-  const { count } = await prisma.user.updateMany({ where: { id: userId, referredById: null }, data: { referredById: inviter!.id, referredAt: now } });
+  // One atomic write: "IS NULL" — two tabs claiming at once link once; NOT EXISTS — two users claiming each other
+  // at once can't both win (a cycle), since the second UPDATE sees the first one's row.
+  const inviterId = inviter!.id;
+  const count = await prisma.$executeRaw`
+    UPDATE "User" SET "referredById" = ${inviterId}, "referredAt" = ${now}
+    WHERE "id" = ${userId} AND "referredById" IS NULL
+      AND NOT EXISTS (SELECT 1 FROM "User" WHERE "id" = ${inviterId} AND "referredById" = ${userId})`;
   res.json(count ? { linked: true, reason: null } : { linked: false, reason: "already" });
 }));
 

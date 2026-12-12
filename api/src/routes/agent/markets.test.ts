@@ -123,6 +123,7 @@ describe("status changes", () => {
       "stake.findMany": [{ id: "s1", userId: "u1", outcomeId: "o1", amount: 10 }, { id: "s2", userId: "u2", outcomeId: "o2", amount: 30 }],
       "stake.update": {},
       "user.findUnique": null, // no inviter
+      "user.findMany": [], $queryRaw: [], // settle locks stakers + inviters first
       $executeRaw: (a: { sql: string; values: unknown[] }) => { applied.push(a.values); return 1; },
       "market.updateMany": { count: 1 },
     }, "/agent/markets/m/resolve", "POST", { winner: "Да" });
@@ -138,6 +139,7 @@ describe("status changes", () => {
     ];
     const r = await call({
       "market.findUnique": market, "market.updateMany": { count: 1 }, "stake.findMany": stakes, "stake.update": {},
+      "user.findMany": [], $queryRaw: [], "user.findUnique": null,
       $executeRaw: 0, // every settle:<id> key was already applied
     }, "/agent/markets/m/resolve", "POST", { winner: "Да" });
     expect(r.body).toMatchObject({ paid: 0, burned: 20 });
@@ -158,7 +160,7 @@ describe("status changes", () => {
     const r = await call({
       "market.findUnique": { id: "m1", status: "OPEN", outcomes: [] },
       "stake.findMany": [{ id: "s1", userId: "u1", outcomeId: "o1", amount: 10 }],
-      "stake.update": {}, $executeRaw: 1, "market.updateMany": { count: 1 },
+      "stake.update": {}, $executeRaw: 1, "market.updateMany": { count: 1 }, "user.findMany": [], $queryRaw: [],
     }, "/agent/markets/m/void", "POST");
     expect(r.body).toMatchObject({ status: "VOID", paid: 10, refund: true });
   });

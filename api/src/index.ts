@@ -19,7 +19,6 @@ import marketsRouter from "./routes/markets";
 import pointsRouter from "./routes/points";
 import learnRouter from "./routes/learn";
 import meRouter from "./routes/me";
-import meActivityRouter from "./routes/me-activity";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
 import { startStreamsCron, stopStreamsCron } from "./jobs/streams-cron";
@@ -83,7 +82,6 @@ app.use("/markets", marketsRouter);
 app.use("/points", pointsRouter);
 app.use("/learn", learnRouter);
 app.use("/me", meRouter);
-app.use("/me", meActivityRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
