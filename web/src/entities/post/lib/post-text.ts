@@ -31,20 +31,31 @@ export const postText = (post: PostTexts, locale: string): string | null => {
   return (locale === "en" && post.excerptEn) || post.excerpt || null;
 };
 
-/** Avatar of our own posts (no player, no media source): the PokerLife logo. */
+/** Avatar of our own posts (articles, and any post with no player or media source): the PokerLife logo. */
 export const SITE_AVATAR = "/icons/icon-192.png";
 
+type SourcePost = Pick<Post, "origin" | "player" | "mediaSource">;
+
+/**
+ * Who wrote the post. Only a TG post has an outside author: the player's own channel, else a media channel.
+ * Our articles (WEB, DATA) are PokerLife's even when `player` is set — there it is the player the story is about.
+ */
+const postAuthor = (post: SourcePost) =>
+  post.origin !== "TG" ? null : post.player ? { player: post.player } : post.mediaSource ? { media: post.mediaSource } : null;
+
 /** Who the post is from, as an image: the player's photo, else the media source's avatar, else our logo. */
-export const postSourceAvatar = (post: Pick<Post, "player" | "mediaSource">): string | null => {
-  if (post.player) return post.player.photoUrl ?? null;
-  if (post.mediaSource) return post.mediaSource.avatarUrl ?? null;
+export const postSourceAvatar = (post: SourcePost): string | null => {
+  const author = postAuthor(post);
+  if (author?.player) return author.player.photoUrl ?? null;
+  if (author?.media) return author.media.avatarUrl ?? null;
   return SITE_AVATAR;
 };
 
 /** Who the post is from: the player (Russian name on ru), else the media source, else the site. */
-export const postSourceName = (post: Pick<Post, "player" | "mediaSource">, locale: string): string => {
-  if (post.player) return localName(post.player, locale);
-  return post.mediaSource?.name ?? "PokerLife";
+export const postSourceName = (post: SourcePost, locale: string): string => {
+  const author = postAuthor(post);
+  if (author?.player) return localName(author.player, locale);
+  return author?.media?.name ?? "PokerLife";
 };
 
 /** A first line longer than this is treated as a paragraph, not a headline. */
