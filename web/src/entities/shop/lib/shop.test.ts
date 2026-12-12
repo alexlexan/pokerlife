@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import type { ShopItem } from "@/types/api";
 import {
   byCategory, featuredProfile, ticketProgress, buyErrorKey, itemTitle, ladderBlocker, FEATURED_PROFILE_IDS,
-  ticketsFrom, cosmeticsFrom, tooNewForPrizes, prizeLocked, EQUIPPED_FIELD,
+  ticketsFrom, cosmeticsFrom, prizeLocked, EQUIPPED_FIELD,
 } from "./shop";
 import { ApiError } from "@/lib/api";
 
@@ -104,11 +104,10 @@ describe("cosmeticsFrom", () => {
   });
 });
 
-describe("tooNewForPrizes / prizeLocked", () => {
+describe("prizeLocked", () => {
   const frame = item({ id: "frame-neon", category: "PROFILE", slot: "FRAME" });
   const cap = item({ id: "merch-cap", category: "MERCH" });
   it("locks tickets and merch for an account younger than 30 days", () => {
-    expect(tooNewForPrizes(["account_too_new"])).toBe(true);
     expect(prizeLocked(t5, ["account_too_new"])).toBe(true);
     expect(prizeLocked(cap, ["account_too_new"])).toBe(true);
   });
@@ -116,7 +115,6 @@ describe("tooNewForPrizes / prizeLocked", () => {
     expect(prizeLocked(frame, ["account_too_new"])).toBe(false);
     expect(prizeLocked(t5, [])).toBe(false);
     expect(prizeLocked(t5, undefined)).toBe(false);
-    expect(tooNewForPrizes(undefined)).toBe(false);
   });
 });
 

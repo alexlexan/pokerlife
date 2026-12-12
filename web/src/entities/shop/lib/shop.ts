@@ -41,7 +41,7 @@ export const cosmeticsFrom = (items: readonly ShopItem[]): number | null =>
 type PrizeBlocks = readonly MyShop["prizeBlocks"][number][] | undefined;
 
 /** The account is younger than 30 days: tickets and merch are not for it yet. undefined = guest / not loaded. */
-export const tooNewForPrizes = (blocks: PrizeBlocks): boolean => !!blocks?.includes("account_too_new");
+const tooNewForPrizes = (blocks: PrizeBlocks): boolean => !!blocks?.includes("account_too_new");
 
 /** This item can't be ordered yet because of the account age (cosmetics never are). */
 export const prizeLocked = (item: Pick<ShopItem, "category">, blocks: PrizeBlocks): boolean =>

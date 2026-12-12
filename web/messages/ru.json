@@ -972,7 +972,6 @@
     "toTicket": "До билета ${usd}",
     "toTicketLeft": "ещё {n}",
     "enoughForTicket": "Хватает на билет ${usd}",
-    "ticketLocked": "Хватает на билет ${usd} — обменять можно через 30 дней на сайте",
     "earn": {
       "title": "Как заработать",
       "note": "Очки нельзя купить — только заработать",
@@ -1018,7 +1017,6 @@
       "needsPrev": "Сначала «{prev}»",
       "ticketLabel": "PokerLife · билет",
       "ticketSub": "бай-ин или бэкинг",
-      "prizeLocked": "Через 30 дней на сайте",
       "equipError": "Не получилось, попробуй ещё раз"
     },
     "kinds": {

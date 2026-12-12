@@ -28,20 +28,21 @@ export type ShopCardProps = {
 export const ShopCard = ({ art, tag, corner, title, sub, price, action, overlay }: ShopCardProps) => (
   <article className="relative flex w-[78%] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border border-ink/9 bg-surface md:w-auto">
     {overlay}
-    <div className="relative grid h-[150px] place-items-center overflow-hidden bg-surface-2" style={ART_GLOW}>
+    <div className="relative grid h-[150px] place-items-center overflow-hidden bg-surface-2 px-3" style={ART_GLOW}>
       {art}
       {tag && <span className="absolute top-2.5 left-2.5 rounded-full bg-ground/70 px-2 py-0.5 text-xs-plus font-semibold">{tag}</span>}
       {corner && <span className="absolute top-2.5 right-2.5 rounded-full bg-ground/70 px-2 py-0.5 text-xs-plus font-semibold">{corner}</span>}
     </div>
     <div className="flex flex-1 flex-col gap-1.5 px-4 pt-3.5 pb-4">
-      <h3 className="font-display text-base leading-tight tracking-[-0.02em]">{title}</h3>
+      <h3 className="font-display text-base leading-tight tracking-[-0.02em] break-words">{title}</h3>
       <p className="min-h-[35px] text-[12.5px] leading-snug text-muted-foreground">{sub}</p>
-      <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+      {/* a narrow grid cell (tablet, 4 columns): the action drops under the price instead of being cut off */}
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
         <span className="num inline-flex items-center gap-1.5 text-15">
           <Coin />
           {price}
         </span>
-        <div className="relative z-10">{action}</div>
+        <div className="relative z-10 ml-auto">{action}</div>
       </div>
     </div>
   </article>
