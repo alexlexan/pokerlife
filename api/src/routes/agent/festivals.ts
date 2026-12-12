@@ -9,6 +9,7 @@ import { changedFields, duplicateEventError, matchConflictError, matchEvents } f
 import { sendError } from "../../lib/httpError";
 import { festivalPageTags, revalidateWeb } from "../../lib/revalidate";
 import { canonicalTimezone, withPhase } from "../../lib/phase";
+import { FESTIVAL_SKIP_KEY, festivalSkipReason, festivalStem, parseSkipList } from "../../lib/festivalSkip";
 
 const router = Router();
 const STATUS = oneOf(["UPCOMING", "ONGOING", "FINISHED"] as const);
@@ -107,6 +108,11 @@ router.post("/festivals", asyncHandler(async (req, res) => {
     // Resolve + validate everything first (one query per table); writes happen only if all of it passes
     const existing = await tx.festival.findUnique({ where: { slug } });
     if (!existing && !f.data.nameEn) return { error: "festival.nameEn is required for a new festival" };
+    if (!existing) {
+      const skipRow = await tx.config.findUnique({ where: { key: FESTIVAL_SKIP_KEY } });
+      const skipped = festivalSkipReason(slug, f.data.nameEn as string, parseSkipList(skipRow?.value));
+      if (skipped) return { error: skipped, code: "skipped" as const };
+    }
     const rows = parsedEvents.length
       ? await tx.event.findMany({
           where: { OR: [{ externalId: { in: externalIds } }, { slug: { in: parsedEvents.map((e) => e.slug) } }] },
@@ -148,7 +154,9 @@ router.post("/festivals", asyncHandler(async (req, res) => {
     return { created: !existing, eventsUpserted: parsedEvents.length, eventsCreated: creates.length, eventsUpdated: updated };
   }, { timeout: 20_000, maxWait: 5_000 });
   if ("error" in outcome) {
-    sendError(res, 400, "invalid_body", outcome.error ?? "invalid request");
+    // 422 skipped: the series is out of the calendar by the owner's decision — not a malformed request
+    if ("code" in outcome && outcome.code === "skipped") sendError(res, 422, "skipped", outcome.error);
+    else sendError(res, 400, "invalid_body", outcome.error ?? "invalid request");
     return;
   }
   void revalidateWeb(festivalPageTags(slug));
@@ -191,12 +199,24 @@ router.delete("/festivals/:slug", asyncHandler(async (req, res) => {
     sendError(res, 409, "conflict", `festival has ${results} results, ${f._count.posts} posts and ${f._count.markets} markets: not removed`);
     return;
   }
-  await prisma.$transaction([
-    prisma.event.deleteMany({ where: { festivalId: f.id } }),
-    prisma.festival.delete({ where: { id: f.id } }),
-  ]);
+  // ?skip=true (`festivals remove --skip`): out of the calendar by the owner's decision — no edition of the series
+  // may be added again (lib/festivalSkip.ts); without it the series was only added by mistake (a wrong slug)
+  const skip = req.query.skip === "true";
+  await prisma.$transaction(async (tx) => {
+    await tx.event.deleteMany({ where: { festivalId: f.id } });
+    await tx.festival.delete({ where: { id: f.id } });
+    if (skip) {
+      const row = await tx.config.findUnique({ where: { key: FESTIVAL_SKIP_KEY } });
+      const list = parseSkipList(row?.value);
+      const stem = festivalStem(slug);
+      if (!list.includes(stem)) {
+        const value = [...list, stem].join(",");
+        await tx.config.upsert({ where: { key: FESTIVAL_SKIP_KEY }, create: { key: FESTIVAL_SKIP_KEY, value }, update: { value } });
+      }
+    }
+  });
   void revalidateWeb(festivalPageTags(slug));
-  res.json({ slug, removed: true, events: f._count.events });
+  res.json({ slug, removed: true, events: f._count.events, ...(skip ? { skipped: festivalStem(slug) } : {}) });
 }));
 
 // GET /agent/festivals?liveCoverage=true — for the orchestrator's live mode
