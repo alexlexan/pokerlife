@@ -58,10 +58,12 @@ export function verifyApiToken(token: string): ApiClaims | "invalid" {
     };
     const sub = payload.sub ?? payload.id;
     if (!sub) return "invalid";
+    // tokens signed before the Telegram sign-in have no provider: they are Google; an unknown provider is refused
+    const provider = payload.provider ?? "google";
+    if (provider !== "google" && provider !== "telegram") return "invalid";
     return {
       sub,
-      // tokens signed before the Telegram sign-in have no provider: they are Google
-      provider: payload.provider === "telegram" ? "telegram" : "google",
+      provider,
       email: payload.email ?? null,
       name: payload.name ?? null,
       picture: payload.picture ?? null,
