@@ -11,7 +11,7 @@ type GroupProps = { title: string; aside?: React.ReactNode; markets: Market[]; s
 const Group = ({ title, aside, markets, stakes }: GroupProps) => (
   <section>
     <div className="mb-4 flex items-baseline justify-between gap-3">
-      <h2 className="min-w-0 truncate font-display text-xl font-bold">{title}</h2>
+      <h2 className="min-w-0 break-words font-display text-xl font-bold">{title}</h2>
       {aside}
     </div>
     <div className="grid gap-4 md:grid-cols-2">
