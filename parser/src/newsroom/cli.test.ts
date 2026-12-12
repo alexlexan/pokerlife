@@ -341,6 +341,48 @@ describe("players refresh-queue / HM refresh stamps", () => {
   });
 });
 
+describe("players history-left", () => {
+  const KEY = "http://api/agent/state/newsroom%3Ahm-history-left";
+  function api(initial: Record<string, { note: string; at: string }> | null) {
+    let map = initial === null ? null : JSON.stringify(initial);
+    stubFetch((c) => {
+      if (c.url === KEY && c.method === "GET") return map === null ? { status: 404, body: {} } : { status: 200, body: { value: map } };
+      if (c.url === KEY && c.method === "PUT") { map = (c.body as { value: string }).value; return { status: 200, body: {} }; }
+      if (c.url === "http://api/agent/players" && c.method === "GET") return { status: 200, body: [{ slug: "a", nameEn: "A" }, { slug: "b", nameEn: "B" }] };
+      return { status: 200, body: { ok: true } };
+    });
+    return { map: () => (map === null ? null : JSON.parse(map)) };
+  }
+
+  it("lists nothing when the key is missing, then records and appends gaps", async () => {
+    const a = api(null);
+    expect(await run(["players", "history-left"], { operator: false })).toEqual({ players: [] });
+    await run(["players", "history-left", "a", "--note", "online: всё", "--agent", "data-desk"], { operator: false });
+    const out = await run(["players", "history-left", "a", "--note", "live: с 2026-11-01", "--agent", "data-desk"], { operator: false });
+    expect(out).toEqual({ slug: "a", note: "online: всё; live: с 2026-11-01" });
+    expect(a.map().a.note).toBe("online: всё; live: с 2026-11-01");
+  });
+  it("--replace sets the whole note, --done clears the player", async () => {
+    const a = api({ a: { note: "online: всё", at: "2026-12-01T00:00:00.000Z" }, gone: { note: "x", at: "2026-12-01T00:00:00.000Z" } });
+    await run(["players", "history-left", "a", "--note", "online: старше 2025-01-01", "--replace", "--agent", "data-desk"], { operator: false });
+    expect(Object.keys(a.map())).toEqual(["a"]);
+    expect(a.map().a.note).toBe("online: старше 2025-01-01");
+    expect(await run(["players", "history-left", "a", "--done", "--agent", "data-desk"], { operator: false })).toEqual({ slug: "a", done: true });
+    expect(a.map()).toEqual({});
+  });
+  it("refuses: a slug not in the index, no --agent, flags without a slug, neither --note nor --done", async () => {
+    api(null);
+    await expect(run(["players", "history-left", "zzz", "--note", "x", "--agent", "d"], { operator: false })).rejects.toThrow(/not in the players index/);
+    await expect(run(["players", "history-left", "a", "--note", "x"], { operator: false })).rejects.toThrow(/agent/);
+    await expect(run(["players", "history-left", "--done", "a", "--agent", "d"], { operator: false })).rejects.toThrow(/slug first/);
+    await expect(run(["players", "history-left", "a", "--agent", "d"], { operator: false })).rejects.toThrow(/--note/);
+  });
+  it("agents cannot write the key with state set", async () => {
+    api(null);
+    await expect(run(["state", "set", "newsroom:hm-history-left", "--value", "{}"], { operator: false })).rejects.toThrow(/written only by its own command/);
+  });
+});
+
 describe("names (name dictionary)", () => {
   it("names find sends each quoted name as its own ?q", async () => {
     const calls = stubFetch(() => ({ status: 200, body: [] }));

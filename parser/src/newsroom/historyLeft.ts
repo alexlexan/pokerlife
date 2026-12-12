@@ -26,10 +26,22 @@ export function parseHistoryLeft(raw: string | null): HistoryLeftMap {
   }
 }
 
-/** Records what is still missing for `slug` (replaces the previous note); drops slugs that left the index. */
-export function markHistoryLeft(map: HistoryLeftMap, slug: string, note: string, now: Date, indexSlugs?: string[]): HistoryLeftMap {
-  const clean = note.replace(/\s+/g, " ").trim();
-  if (!clean || clean.length > 300) throw new Error("--note must be 1–300 characters: what is still missing, e.g. «online: всё; live: до 2026-03-12»");
+const NOTE_MAX = 500;
+
+/**
+ * Records what is still missing for `slug`; drops slugs that left the index. By default the note is ADDED to the
+ * player's earlier one (a gap found later must not erase an older gap); `replace` — the whole list of what is left
+ * (step 8а after loading part of it).
+ */
+export function markHistoryLeft(
+  map: HistoryLeftMap, slug: string, note: string, now: Date, indexSlugs?: string[], opts: { replace?: boolean } = {},
+): HistoryLeftMap {
+  const add = note.replace(/\s+/g, " ").trim();
+  if (!add) throw new Error("--note must say what is still missing, e.g. «online: всё; live: до 2026-03-12»");
+  const old = opts.replace ? "" : map[slug]?.note ?? "";
+  const parts = [...old.split("; "), ...add.split("; ")].map((x) => x.trim()).filter(Boolean);
+  const clean = [...new Set(parts)].join("; ");
+  if (clean.length > NOTE_MAX) throw new Error(`the note would be over ${NOTE_MAX} characters: write the whole list shorter with --replace`);
   const keep = indexSlugs ? new Set([...indexSlugs, slug]) : undefined;
   const out: HistoryLeftMap = {};
   for (const [k, e] of Object.entries(map)) if (!keep || keep.has(k)) out[k] = e;

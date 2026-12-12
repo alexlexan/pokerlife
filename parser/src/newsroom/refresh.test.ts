@@ -24,6 +24,11 @@ describe("refreshQueue (data-desk step 5 budget)", () => {
     };
     expect(refreshQueue([p("a"), p("b"), p("c"), p("f"), p("g")], map, { limit: 10, now }).map((x) => x.slug)).toEqual(["g", "b", "c"]);
   });
+  it("exactly 30 days is due; a failed inactive player stays out without --all", () => {
+    const now = new Date("2026-12-31T00:00:00Z");
+    const map = { a: "2026-12-01T00:00:00.000Z", d: { at: "2026-12-01T00:00:00.000Z", failed: true as const } };
+    expect(refreshQueue([p("a"), p("d", { isActive: false })], map, { limit: 10, now }).map((x) => x.slug)).toEqual(["a"]);
+  });
   it("says when each was refreshed", () => {
     expect(refreshQueue(index, refreshed, { limit: 1 })[0]).toEqual({ slug: "f", nameEn: "f", hendonmobId: "hm-f", isActive: true, refreshedAt: null });
   });
