@@ -53,10 +53,11 @@ export const PlayerPostsStrip = ({ className }: PlayerPostsStripProps) => {
       )}
     >
       <div className={cn(PAGE, "mb-4 flex items-center justify-between gap-3")}>
-        <h2 id="players-strip-title" className="min-w-0 truncate text-[17px] md:text-xl">
+        <h2 id="players-strip-title" className="shrink-0 text-[17px] md:text-xl">
           {t("playersTitle")}
         </h2>
-        <div className="flex shrink-0 items-center gap-2">
+        {/* the tabs give way on the narrowest phones (they scroll), the short title never does */}
+        <div className="flex min-w-0 items-center gap-2">
           <SegmentedTabs
             className="rounded-full border border-line bg-surface p-0.5"
             value={feed.tab}
