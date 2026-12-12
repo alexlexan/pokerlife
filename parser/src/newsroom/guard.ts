@@ -8,7 +8,7 @@ export const OPERATOR_COMMANDS = [
 ] as const;
 
 /** State keys that feed the owner's digest: agents must not forge them. */
-export const PROTECTED_STATE_KEYS = ["newsroom:lessons-log", "newsroom:last-run", "newsroom:run-progress", "newsroom:hm-refreshed"];
+export const PROTECTED_STATE_KEYS = ["newsroom:lessons-log", "newsroom:last-run", "newsroom:run-progress", "newsroom:hm-refreshed", "newsroom:players-not-found"];
 
 export function assertAgentCommand(cmd: string, flags: Record<string, string | true>, positional: string[] = []): void {
   const op = (OPERATOR_COMMANDS as readonly string[]).includes(cmd)

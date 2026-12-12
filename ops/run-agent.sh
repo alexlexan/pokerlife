@@ -51,9 +51,26 @@ LOG=ops/logs/agent-$TARGET-$(date +%Y%m%d-%H%M%S).log
 echo "log: $LOG"
 
 open -ga "Google Chrome"
-/usr/bin/caffeinate -ims claude -p "$TASK" --chrome --setting-sources project --settings "$PWD/ops/newsroom-settings.json" \
-  --permission-mode dontAsk --output-format text >>"$LOG" 2>&1
+# 90 min wall-clock limit (same watchdog as ops/run-newsroom.sh: `sleep` alone does not count time the Mac sleeps).
+# From the owner's chat run this script in the background (Bash run_in_background) — a card through
+# writer → photo → translator → publisher takes longer than a foreground Bash call may wait (operator.md).
+LIMIT_SEC=5400
+DEADLINE=$(( $(date +%s) + LIMIT_SEC ))
+/usr/bin/perl -e 'setpgrp(0, 0); exec @ARGV or die "exec: $!\n"' /usr/bin/caffeinate -ims claude -p "$TASK" --chrome \
+  --setting-sources project --settings "$PWD/ops/newsroom-settings.json" --permission-mode dontAsk --output-format text >>"$LOG" 2>&1 &
+PGID=$!
+trap 'kill -TERM -$PGID 2>/dev/null; sleep 5; kill -KILL -$PGID 2>/dev/null; exit 143' INT TERM HUP
+(
+  while [ $(date +%s) -lt $DEADLINE ]; do sleep 30; done
+  echo "$(date '+%F %T') time limit ${LIMIT_SEC}s reached (wall clock): stopping" >>"$LOG"
+  kill -TERM -$PGID 2>/dev/null
+  sleep 30
+  kill -KILL -$PGID 2>/dev/null
+) &
+WATCHDOG=$!
+wait $PGID
 code=$?
+kill $WATCHDOG $(pgrep -P $WATCHDOG) 2>/dev/null
 echo "$(date '+%F %T') exit $code" >>"$LOG"
 tail -n 40 "$LOG"
 find ops/logs -name 'agent-*.log' -mtime +14 -delete

@@ -14,6 +14,7 @@ import { HM_REFRESH_KEY, HM_REFRESH_LIMIT, isHmRefresh, markRefreshed, parseRefr
 import { setupNotion, cleanupNotion, planSchemaPatch, setupFeedbackDb } from "./admin";
 import { buildDigest, writeDigest, parseLessonsLog, lessonsLeft, readExtraFile } from "./digest";
 import { heartbeat } from "./heartbeat";
+import { NOT_FOUND_KEY, NOT_FOUND_DAYS, parseNotFound, markNotFound, recentNotFound } from "./notFound";
 import { PROGRESS_KEY, isProgressWrite, parseProgress, recordProgress, resetProgress, statusFromRun, startedSince, markDone } from "./progress";
 import { uploadFromUrl, generateImage, backfillDims } from "./media";
 import { roleOf } from "./imageRules";
@@ -50,6 +51,7 @@ players upsert --json '{nameEn,...}'
 players update <slug> --json '{...}'   (an update/upsert carrying the Hendon Mob summary — totalLive, bestCash, hmAllTimeRank, hmCountryRank, gpiRank — stamps the player as refreshed)
 players refresh-queue [--limit N] [--all]   (players with a Hendon Mob id to refresh this run: never/longest-ago refreshed first; default 15; --all also inactive; lastFailed: the last attempt failed)
 players refresh-failed <slug> --agent NAME   (the Hendon Mob profile would not open: stamps a failed attempt, which moves the player to the back of the queue)
+players not-found [--add "<name>" --agent NAME]   (names searched on Hendon Mob and not found: listed for 30 days — skip them; --add stamps one after a failed search)
 players merge --keep SLUG --remove SLUG   (operator: parser/bin/nr-admin)
 players results-add <slug> --json '{"results":[...]}'
 players results-clear <slug> --source HENDONMOB|MANUAL   (operator: parser/bin/nr-admin)
@@ -98,7 +100,7 @@ notion setup [--plan]   (operator: parser/bin/nr-admin; --plan: read-only, shows
 notion setup-feedback   (operator: parser/bin/nr-admin; creates the site feedback database «Обратная связь» under NOTION_DIGEST_PAGE_ID's page → {databaseId, env}; put the id into the api's NOTION_FEEDBACK_DB_ID)
 notion cleanup [--dry-run] [--yes]   (--yes: operator, parser/bin/nr-admin)
 notion digest [--extra-file /tmp/nr-*]   (also shows the last run and lessons added since the previous digest, then clears that log; the extra file is deleted once the digest is written)
-tmp clean   (removes the agents' /tmp/nr-*.json and /tmp/nr-*.txt files from earlier runs; stage 0 of /newsroom)
+tmp clean   (removes the agents' /tmp/nr-*.json and /tmp/nr-*.txt files older than 3 h — younger ones may belong to a session still working; stage 0 of /newsroom)
 heartbeat [--status start|ok|fail:CODE]   (records newsroom:last-run {at,status}; pings HEALTHCHECK_URL if set; ok = default, only with NEWSROOM_ORCHESTRATOR=1; start resets newsroom:run-progress — a no-op when ops/run-newsroom.sh already started this run)
 heartbeat --status done   (the orchestrator's LAST command of a full run: marks that the run reached the end; idle = old alias)
 heartbeat --from-run --since EPOCH   (this run's progress, started at/after EPOCH: no done marker → fail:incomplete; done → ok if it has writes or no failed writes, else fail:nowork)`;
@@ -315,6 +317,17 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
       const { inIndex } = await stampRefresh(api(), slug, true);
       if (!inIndex) throw new Error(`${slug} is not in the players index (NR players index): nothing stamped`);
       return { slug, failed: true };
+    }
+    case "players not-found": {
+      const raw = await readState(api(), NOT_FOUND_KEY);
+      if (typeof flags.add === "string") {
+        need(flags, "agent");
+        const map = markNotFound(parseNotFound(raw), flags.add, new Date());
+        await api().put(`/agent/state/${enc(NOT_FOUND_KEY)}`, { value: JSON.stringify(map) });
+        return { added: flags.add.replace(/\s+/g, " ").trim(), days: NOT_FOUND_DAYS };
+      }
+      if (flags.add !== undefined) throw new Error('--add needs a name: players not-found --add "Gergo Nagy" --agent <name>');
+      return { days: NOT_FOUND_DAYS, names: recentNotFound(parseNotFound(raw), new Date()) };
     }
     case "players refresh-queue": {
       const limit = parseLimit(flags.limit) ?? HM_REFRESH_LIMIT;

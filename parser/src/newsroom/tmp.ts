@@ -5,8 +5,19 @@ import path from "path";
 /** What the agents and the orchestrator write: /tmp/nr-<name>-<id>.json, /tmp/nr-digest-extra.txt, /tmp/nr-post-source-<id>.txt. */
 const TEMP_FILE = /^nr-[^/]+\.(json|txt)$/;
 
-/** Removes nr-*.json / nr-*.txt regular files and symlinks (the link, never its target) in `dir`; directories are left alone. */
-export function cleanTmp(dir = "/tmp"): { removed: string[]; errors: string[] } {
+/**
+ * Files younger than this belong to a session that may still be working: an operator command (`/post` keeps the owner's
+ * text in nr-post-source-<id>.txt), an `ops/run-agent.sh` task or the hourly release — none of them holds the full run's
+ * lock. Every session is capped at 2 h, so anything older is left over.
+ */
+export const TMP_MIN_AGE_MS = 3 * 60 * 60 * 1000;
+
+/**
+ * Removes nr-*.json / nr-*.txt regular files and symlinks (the link, never its target) in `dir` that are older than
+ * `minAgeMs`; directories are left alone.
+ */
+export function cleanTmp(dir = "/tmp", minAgeMs = TMP_MIN_AGE_MS, now = Date.now()): { removed: string[]; kept: string[]; errors: string[] } {
+  const kept: string[] = [];
   const removed: string[] = [];
   const errors: string[] = [];
   for (const name of fs.readdirSync(dir)) {
@@ -15,11 +26,15 @@ export function cleanTmp(dir = "/tmp"): { removed: string[]; errors: string[] } 
     try {
       const st = fs.lstatSync(p);
       if (!st.isFile() && !st.isSymbolicLink()) continue;
+      if (minAgeMs > 0 && now - st.mtimeMs < minAgeMs) {
+        kept.push(name);
+        continue;
+      }
       fs.unlinkSync(p);
       removed.push(name);
     } catch (e) {
       errors.push(`${name}: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
-  return { removed, errors };
+  return { removed, kept, errors };
 }

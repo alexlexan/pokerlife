@@ -202,7 +202,7 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
 `"Bash(cd /Users/aleks/Documents/PokerLife/parser)"` и deny-правила вида `Bash(npm run -s newsroom -- …)` — удалены
 (они только косметика: операторские команды отсекает `guard.ts` в CLI).
 
-Временные файлы агентов стадия 0 чистит командой `NR tmp clean` (CLI сам удаляет `/tmp/nr-*.json` и `/tmp/nr-*.txt`,
+Временные файлы агентов стадия 0 чистит командой `NR tmp clean` (CLI сам удаляет `/tmp/nr-*.json` и `/tmp/nr-*.txt` старше 3 часов — свежие могут принадлежать идущей операторской сессии, run-agent или выпуску;
 включая `/tmp/nr-digest-extra.txt`; `notion digest` удаляет этот файл и сам после записи сводки). Правило
 `"Bash(rm -f /tmp/nr-*.json)"` в `.claude/settings.json` больше не нужно — его можно удалить (необязательно, оно безвредно).
 
