@@ -1,0 +1,61 @@
+import { describe, it, expect } from "vitest";
+import { checkinHistoryUpdates, predictionUpdates, type PastStake, type Pools } from "./history";
+
+const m = (status: PastStake["market"]["status"], winnerId: string | null, resolvedAt: string | null, festivalId: string | null = null) =>
+  ({ status, winnerId, resolvedAt: resolvedAt ? new Date(resolvedAt) : null, festivalId });
+const st = (marketId: string, outcomeId: string, amount: number, market: PastStake["market"], createdAt = "2026-12-01T10:00:00Z"): PastStake =>
+  ({ marketId, outcomeId, amount, createdAt: new Date(createdAt), market });
+const pools = (rows: [string, string, number][]): Pools => {
+  const p: Pools = new Map();
+  for (const [mk, o, n] of rows) p.set(mk, new Map([...(p.get(mk) ?? []), [o, n]]));
+  return p;
+};
+const get = (ups: ReturnType<typeof predictionUpdates>, key: string) => ups.find((u) => u.key === key);
+
+describe("predictionUpdates", () => {
+  it("nothing without stakes", () => {
+    expect(predictionUpdates([], new Map(), new Map())).toEqual([]);
+  });
+  it("wins, the best run in settlement order, specials; refunds and hedges handled", () => {
+    const stakes = [
+      st("m1", "a", 600, m("RESOLVED", "a", "2026-12-02T00:00:00Z")),         // win, big, share 600/700
+      st("m2", "a", 10, m("RESOLVED", "a", "2026-12-03T00:00:00Z")),          // win, share 10/300 < 5%
+      st("m3", "a", 10, m("RESOLVED", "b", "2026-12-04T00:00:00Z")),          // refund: nobody on b → skipped
+      st("m4", "a", 10, m("RESOLVED", "a", "2026-12-05T00:00:00Z")),          // hedge → loss
+      st("m4", "b", 10, m("RESOLVED", "a", "2026-12-05T00:00:00Z")),
+      st("m5", "a", 10, m("RESOLVED", "a", "2026-12-06T00:00:00Z")),          // win, run 1 again
+      st("m6", "a", 10, m("VOID", null, "2026-12-07T00:00:00Z")),             // void → skipped
+    ];
+    const p = pools([["m1", "a", 600], ["m1", "b", 100], ["m2", "a", 10], ["m2", "b", 290], ["m3", "a", 10],
+      ["m4", "a", 10], ["m4", "b", 10], ["m5", "a", 10], ["m5", "b", 10], ["m6", "a", 10]]);
+    const ups = predictionUpdates(stakes, p, new Map());
+    expect(get(ups, "first-stake")).toEqual({ key: "first-stake", set: 1 });
+    expect(get(ups, "bullseye")).toEqual({ key: "bullseye", set: 3 });
+    expect(get(ups, "sniper")).toEqual({ key: "sniper", set: 2, current: 1 });
+    expect(get(ups, "big-stake")).toEqual({ key: "big-stake", set: 1 });
+    expect(get(ups, "against-crowd")).toEqual({ key: "against-crowd", set: 1 });
+    expect(get(ups, "run-good")).toEqual({ key: "run-good", set: 1 });
+  });
+  it("whole festival needs every counted market of a festival with 2+; season = MSK calendar year", () => {
+    const f = (id: string, fest: string, at: string) => st(id, "a", 10, m("OPEN", null, null, fest), at);
+    const stakes = [
+      f("m1", "F1", "2026-03-01T00:00:00Z"), f("m2", "F1", "2026-03-02T00:00:00Z"),
+      f("m3", "F2", "2026-04-01T00:00:00Z"), f("m4", "F3", "2026-05-01T00:00:00Z"),
+      f("m5", "F4", "2026-06-01T00:00:00Z"), f("m6", "F5", "2026-12-31T21:30:00Z"), // 00:30 MSK Jan 1 2027
+    ];
+    const ups = predictionUpdates(stakes, new Map(), new Map([["F1", 2], ["F2", 3], ["F3", 1]]));
+    expect(get(ups, "whole-festival")).toEqual({ key: "whole-festival", set: 1 });
+    expect(get(ups, "whole-season")).toEqual({ key: "whole-season", set: 4 });
+  });
+});
+
+describe("checkinHistoryUpdates", () => {
+  it("best run, current run and mornings", () => {
+    const e = (day: string, at: string) => ({ key: `checkin:u1:${day}`, createdAt: new Date(at) });
+    expect(checkinHistoryUpdates([
+      e("2026-12-01", "2026-12-01T04:00:00Z"), e("2026-12-02", "2026-12-02T10:00:00Z"), e("2026-12-03", "2026-12-03T03:00:00Z"),
+      e("2026-12-05", "2026-12-05T12:00:00Z"), e("2026-12-06", "2026-12-06T12:00:00Z"),
+    ])).toEqual([{ key: "regular", set: 3, current: 2 }, { key: "early-bird", set: 2 }]);
+    expect(checkinHistoryUpdates([])).toEqual([]);
+  });
+});
