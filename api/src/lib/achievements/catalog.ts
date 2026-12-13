@@ -35,6 +35,10 @@ export interface Achievement {
   quest?: boolean;
   /** quests: marks counted per user per MSK date — well above real reading/watching, well below scripted farming */
   dailyCap?: number;
+  /** quests: the minimum time on the page for one mark (seconds) — the site waits this long before marking, and the
+   *  server earns the quest one mark slot per this much wall time (lib/quests/rules.ts paceTake), so a script can't
+   *  mark faster than a person reads or watches */
+  dwellSec?: number;
   /** shown as «скоро»: no button, no progress, not in the totals */
   soon?: boolean;
 }
@@ -83,7 +87,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     tiers: [t(5, 30)], icon: "rooster", rarity: "standard" },
   { key: "night-session", number: 11, section: "REGULARITY", title: "Ночная сессия", titleEn: "Night session",
     description: "Следи за финалкой онлайн после 2:00 МСК", descriptionEn: "Follow a final table online after 2 a.m. Moscow time",
-    tiers: [t(1, 10)], icon: "owl", rarity: "standard", quest: true, dailyCap: 1 },
+    tiers: [t(1, 10)], icon: "owl", rarity: "standard", quest: true, dailyCap: 1, dwellSec: 300 },
   { key: "anniversary", number: 12, section: "REGULARITY", title: "Год с нами", titleEn: "A year with us",
     description: "Год со дня регистрации", descriptionEn: "One year since you signed up",
     tiers: [t(1, 200)], icon: "party-popper", rarity: "standard" },
@@ -93,10 +97,10 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     tiers: [t(1, 20)], icon: "brain", rarity: "standard" },
   { key: "all-rules", number: 14, section: "LEARNING", title: "Все правила", titleEn: "All the rules",
     description: "Прочитай правила разных игр", descriptionEn: "Read the rules of different games",
-    tiers: [t(3, 10), t(10, 20), t(20, 40)], icon: "books", rarity: "standard", quest: true, dailyCap: 10 },
+    tiers: [t(3, 10), t(10, 20), t(20, 40)], icon: "books", rarity: "standard", quest: true, dailyCap: 10, dwellSec: 20 },
   { key: "glossary", number: 15, section: "LEARNING", title: "Словарь", titleEn: "Glossary",
     description: "Открывай термины в словаре", descriptionEn: "Open terms in the glossary",
-    tiers: [t(20, 10), t(100, 30)], icon: "magnifying-glass-tilted-left", rarity: "standard", quest: true, dailyCap: 40 },
+    tiers: [t(20, 10), t(100, 30)], icon: "magnifying-glass-tilted-left", rarity: "standard", quest: true, dailyCap: 40, dwellSec: 5 },
   { key: "mix-player", number: 16, section: "LEARNING", title: "Микс-игрок", titleEn: "Mixed games player",
     description: "Пройди квизы по трём разным играм", descriptionEn: "Pass quizzes on three different games",
     tiers: [t(3, 80)], icon: "joker", rarity: "standard", soon: true },
@@ -122,13 +126,13 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   // Сайт и серии
   { key: "reader", number: 23, section: "SITE", title: "Читатель", titleEn: "Reader",
     description: "Дочитай новости до конца", descriptionEn: "Read news posts to the end",
-    tiers: [t(20, 10), t(100, 20), t(500, 40)], icon: "newspaper", rarity: "standard", quest: true, dailyCap: 30 },
+    tiers: [t(20, 10), t(100, 20), t(500, 40)], icon: "newspaper", rarity: "standard", quest: true, dailyCap: 30, dwellSec: 15 },
   { key: "viewer", number: 24, section: "SITE", title: "Зритель", titleEn: "Viewer",
     description: "Смотри стримы на сайте", descriptionEn: "Watch streams on the site",
-    tiers: [t(5, 10), t(25, 30)], icon: "television", rarity: "standard", quest: true, dailyCap: 6 },
+    tiers: [t(5, 10), t(25, 30)], icon: "television", rarity: "standard", quest: true, dailyCap: 6, dwellSec: 120 },
   { key: "fan-live", number: 25, section: "SITE", title: "Болельщик", titleEn: "Supporter",
     description: "Следи за live-освещением серии три дня подряд", descriptionEn: "Follow a series' live coverage three days in a row",
-    tiers: [t(1, 20)], icon: "popcorn", rarity: "standard", quest: true, dailyCap: 3 },
+    tiers: [t(1, 20)], icon: "popcorn", rarity: "standard", quest: true, dailyCap: 3, dwellSec: 60 },
   // Особые
   { key: "first-1000", number: 26, section: "SPECIAL", title: "Первые 1000", titleEn: "First 1000",
     description: "Зарегистрировался среди первой тысячи. Потом не получить", descriptionEn: "Signed up among the first thousand. Can't be earned later",

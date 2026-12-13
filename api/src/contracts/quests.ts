@@ -12,18 +12,24 @@ export const questMarkSchema = z.object({
 
 export const questMarksBodySchema = z.object({ items: z.array(questMarkSchema).min(1).max(20) });
 
-export const questMarkStatusSchema = z.enum(["counted", "duplicate", "capped", "not_taken", "finished", "invalid", "not_live", "not_night"]);
+export const questMarkStatusSchema = z.enum([
+  "counted", "duplicate", "capped", "too_fast", "not_taken", "finished", "invalid", "not_live", "not_night",
+]);
 
 export const questMarkResultSchema = z.object({
   key: z.string(),
   ref: z.string(),
-  status: questMarkStatusSchema.describe("Final: the client never resends an answered mark. capped = over today's limit"),
+  status: questMarkStatusSchema.describe(
+    "Final except too_fast: the client never resends an answered mark. capped = over today's limit. " +
+    "too_fast = the quest's pace has no slot yet (one per dwellSec of wall time): keep the mark, resend after retryIn",
+  ),
   progress: z.int(),
   target: z.int().describe("The next tier's threshold (the last once all are reached)"),
   tier: z.int(),
   points: z.int().describe("Points credited by this batch for this quest (on its last counted mark)"),
   today: z.int().describe("Marks of this quest counted today (MSK date), after this batch"),
   dailyCap: z.int().describe("Today's limit of this quest (0: not a quest)"),
+  retryIn: z.int().describe("too_fast: seconds until the quest's next mark slot; 0 otherwise"),
 });
 
 export const questMarksResultSchema = z.object({ results: z.array(questMarkResultSchema) });
@@ -35,6 +41,7 @@ export const myQuestSchema = z.object({
   target: z.int(),
   today: z.int().describe("Marks counted today (MSK date)"),
   dailyCap: z.int().describe("Marks counted per day at most; today >= dailyCap = «на сегодня всё»"),
+  dwellSec: z.int().describe("Seconds on the page before the site marks it (the server's pace: one mark slot per dwellSec)"),
 });
 export const myQuestsSchema = z.object({ taken: z.array(myQuestSchema).describe("Taken quests: the site marks only these") });
 

@@ -1,5 +1,6 @@
 // api/src/lib/quests/marks.ts — POST /me/quests/marks: activity marks of taken quests → progress, tiers and points
-// (through lib/achievements/progress.ts applyUpdates: ledger reason ACHIEVEMENT). Every answer is final for the client.
+// (through lib/achievements/progress.ts applyUpdates: ledger reason ACHIEVEMENT). Every answer is final for the client
+// except `too_fast` (the quest's pace bucket is empty, rules.ts paceTake): the site keeps that mark and resends it later.
 // One short transaction per batch: lock the user row (5a lock order: the user first), read the quest rows and the refs
 // already stored, insert the new refs (the dedupe), update progress, then the day counter.
 import { Prisma } from "../../generated/prisma/client";
@@ -9,17 +10,23 @@ import { achievementByKey, maxTier } from "../achievements/catalog";
 import { applyUpdates, lockForAchievements } from "../achievements/progress";
 import { nextRow, type Row, type Update } from "../achievements/rows";
 import { refContext } from "./refs";
-import { DAILY_CAP, dedupeRef, fanStreak, isQuestKey, mskDayNumber, prevDay, questTarget, type QuestKey, type RefContext } from "./rules";
+import {
+  DAILY_CAP, DWELL_SEC, dedupeRef, fanStreak, isQuestKey, mskDayNumber, paceTake, paceWait, prevDay, questTarget,
+  type QuestKey, type RefContext,
+} from "./rules";
 
-export type MarkStatus = "counted" | "duplicate" | "capped" | "not_taken" | "finished" | "invalid" | "not_live" | "not_night";
+export type MarkStatus =
+  | "counted" | "duplicate" | "capped" | "too_fast" | "not_taken" | "finished" | "invalid" | "not_live" | "not_night";
 export type MarkIn = { key: string; ref: string };
 export type MarkOut = {
   key: string; ref: string; status: MarkStatus; progress: number; target: number; tier: number; points: number;
   /** marks of this quest counted today (MSK date), after this batch; `dailyCap` = its limit (0: not a quest) */
   today: number; dailyCap: number;
+  /** too_fast: seconds until the quest's next mark slot (0 for the other statuses) */
+  retryIn: number;
 };
 
-type QuestRow = Row & { key: string; takenAt: Date | null; markDay: number; markCount: number };
+type QuestRow = Row & { key: string; takenAt: Date | null; markDay: number; markCount: number; paceAt: Date | null };
 
 export async function applyMarks(userId: string, items: MarkIn[], now = new Date()): Promise<MarkOut[]> {
   const ctx = await refContext(items, now); // outside the transaction: memory, or one primary-key read
@@ -29,7 +36,7 @@ export async function applyMarks(userId: string, items: MarkIn[], now = new Date
 export async function applyMarksTx(tx: Tx, userId: string, items: MarkIn[], ctx: RefContext, now: Date): Promise<MarkOut[]> {
   const out: MarkOut[] = items.map((i) => ({
     key: i.key, ref: i.ref, status: "invalid", progress: 0, target: 0, tier: 0, points: 0,
-    today: 0, dailyCap: isQuestKey(i.key) ? DAILY_CAP[i.key] : 0,
+    today: 0, dailyCap: isQuestKey(i.key) ? DAILY_CAP[i.key] : 0, retryIn: 0,
   }));
   if (!(await lockForAchievements(tx, userId))) {
     for (const o of out) o.status = "not_taken";
@@ -39,13 +46,14 @@ export async function applyMarksTx(tx: Tx, userId: string, items: MarkIn[], ctx:
   const found: QuestRow[] = keys.length
     ? await tx.userAchievement.findMany({
         where: { userId, key: { in: keys } },
-        select: { key: true, progress: true, current: true, tier: true, takenAt: true, markDay: true, markCount: true },
+        select: { key: true, progress: true, current: true, tier: true, takenAt: true, markDay: true, markCount: true, paceAt: true },
       })
     : [];
   const rows = new Map(found.map((r) => [r.key, r]));
   const day = mskDayNumber(now);
   const usedToday = (r: QuestRow) => (r.markDay === day ? r.markCount : 0);
   const used = new Map(found.map((r) => [r.key, usedToday(r)]));
+  const pace = new Map(found.map((r) => [r.key, r.paceAt]));
   /** each quest's progress / tier / target: before the batch, then after it */
   const state = new Map<string, { progress: number; tier: number; target: number }>();
 
@@ -63,7 +71,8 @@ export async function applyMarksTx(tx: Tx, userId: string, items: MarkIn[], ctx:
     candidates.push({ i, key: it.key, dedupe: check.dedupe });
   });
 
-  // 2. refs counted before are duplicates and take no slot of the daily cap (the insert below stays the real dedupe)
+  // 2. refs counted before are duplicates and take no slot of the daily cap nor of the pace (the insert below stays
+  //    the real dedupe); over the cap → capped (final); no pace slot → too_fast (the site resends it later)
   const stored = candidates.length
     ? await tx.userQuestRef.findMany({
         where: { userId, OR: candidates.map((c) => ({ key: c.key, ref: c.dedupe })) },
@@ -76,6 +85,9 @@ export async function applyMarksTx(tx: Tx, userId: string, items: MarkIn[], ctx:
     const id = `${c.key}|${c.dedupe}`;
     if (seen.has(id)) { out[c.i].status = "duplicate"; continue; }
     if (used.get(c.key)! >= DAILY_CAP[c.key]) { out[c.i].status = "capped"; continue; }
+    const paced = paceTake(c.key, pace.get(c.key) ?? null, now);
+    if (!paced) { out[c.i].status = "too_fast"; continue; }
+    pace.set(c.key, paced);
     seen.add(id);
     used.set(c.key, used.get(c.key)! + 1);
     fresh.push(c);
@@ -91,7 +103,11 @@ export async function applyMarksTx(tx: Tx, userId: string, items: MarkIn[], ctx:
     const got = new Set(inserted.map((r) => `${r.key}|${r.ref}`));
     for (const f of fresh) {
       if (got.has(`${f.key}|${f.dedupe}`)) out[f.i].status = "counted";
-      else { out[f.i].status = "duplicate"; used.set(f.key, used.get(f.key)! - 1); }
+      else {
+        out[f.i].status = "duplicate"; // a race: give back the cap and pace slots
+        used.set(f.key, used.get(f.key)! - 1);
+        pace.set(f.key, new Date(pace.get(f.key)!.getTime() - DWELL_SEC[f.key] * 1000));
+      }
     }
   }
 
@@ -108,7 +124,10 @@ export async function applyMarksTx(tx: Tx, userId: string, items: MarkIn[], ctx:
     const finished = after.tier >= maxTier(a);
     await tx.userAchievement.update({
       where: { userId_key: { userId, key } },
-      data: { markDay: day, markCount: usedToday(row) + counted.length, ...(finished ? { takenAt: null } : {}) },
+      data: {
+        markDay: day, markCount: usedToday(row) + counted.length, paceAt: pace.get(key),
+        ...(finished ? { takenAt: null } : {}),
+      },
       select: { key: true },
     });
     if (finished) await tx.$executeRaw`DELETE FROM "UserQuestRef" WHERE "userId" = ${userId} AND "key" = ${key}`;
@@ -120,6 +139,7 @@ export async function applyMarksTx(tx: Tx, userId: string, items: MarkIn[], ctx:
   for (const o of out) {
     if (!isQuestKey(o.key)) continue;
     o.today = used.get(o.key) ?? 0;
+    if (o.status === "too_fast") o.retryIn = paceWait(o.key, pace.get(o.key) ?? null, now);
     const st = state.get(o.key);
     if (st) Object.assign(o, st);
   }

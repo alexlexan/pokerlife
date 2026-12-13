@@ -1338,13 +1338,13 @@ export type QuestMarksBody = {
   items: QuestMark[];
 };
 
-export type QuestMarkStatus = "counted" | "duplicate" | "capped" | "not_taken" | "finished" | "invalid" | "not_live" | "not_night";
+export type QuestMarkStatus = "counted" | "duplicate" | "capped" | "too_fast" | "not_taken" | "finished" | "invalid" | "not_live" | "not_night";
 
 export type QuestMarkResult = {
   key: string;
   ref: string;
-  /** Final: the client never resends an answered mark. capped = over today's limit */
-  status: "counted" | "duplicate" | "capped" | "not_taken" | "finished" | "invalid" | "not_live" | "not_night";
+  /** Final except too_fast: the client never resends an answered mark. capped = over today's limit. too_fast = the quest's pace has no slot yet (one per dwellSec of wall time): keep the mark, resend after retryIn */
+  status: "counted" | "duplicate" | "capped" | "too_fast" | "not_taken" | "finished" | "invalid" | "not_live" | "not_night";
   progress: number;
   /** The next tier's threshold (the last once all are reached) */
   target: number;
@@ -1355,6 +1355,8 @@ export type QuestMarkResult = {
   today: number;
   /** Today's limit of this quest (0: not a quest) */
   dailyCap: number;
+  /** too_fast: seconds until the quest's next mark slot; 0 otherwise */
+  retryIn: number;
 };
 
 export type QuestMarksResult = {
@@ -1370,6 +1372,8 @@ export type MyQuest = {
   today: number;
   /** Marks counted per day at most; today >= dailyCap = «на сегодня всё» */
   dailyCap: number;
+  /** Seconds on the page before the site marks it (the server's pace: one mark slot per dwellSec) */
+  dwellSec: number;
 };
 
 export type MyQuests = {

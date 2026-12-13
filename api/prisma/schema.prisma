@@ -798,6 +798,9 @@ model UserAchievement {
   markDay   Int       @default(0)
   /// Quests: marks counted on `markDay`.
   markCount Int       @default(0)
+  /// Quests: the pace bucket (lib/quests/rules.ts paceTake) — one mark slot per catalog `dwellSec` of wall time since
+  /// this moment, at most 3 banked. Set on the first «Взять»; kept across «Отказаться» / «Взять».
+  paceAt    DateTime?
   updatedAt DateTime  @updatedAt
 
   @@id([userId, key])

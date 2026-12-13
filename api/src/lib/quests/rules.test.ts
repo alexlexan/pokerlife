@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { QUEST_KEYS, achievementByKey } from "../achievements/catalog";
 import { GAME_SLUGS } from "./learn-refs";
-import { DAILY_CAP, dedupeRef, fanStreak, isNight, isQuestKey, mskDayNumber, prevDay, questTarget, type RefContext } from "./rules";
+import { DAILY_CAP, DWELL_SEC, PACE_BANK, dedupeRef, paceStart, paceTake, paceWait, fanStreak, isNight, isQuestKey, mskDayNumber, prevDay, questTarget, type RefContext } from "./rules";
 
 const ctx: RefContext = {
   posts: new Set(["p1"]),
@@ -40,6 +40,27 @@ describe("dedupeRef", () => {
   });
 });
 
+describe("dedupeRef — attacks with refs of another kind", () => {
+  it("a stream / festival / game / term id as a post, a post id as a stream: never counted", () => {
+    expect(dedupeRef("reader", "s1", ctx, day)).toEqual({ status: "invalid" });
+    expect(dedupeRef("reader", "f1", ctx, day)).toEqual({ status: "invalid" });
+    expect(dedupeRef("viewer", "p1", ctx, day)).toEqual({ status: "not_live" });
+    expect(dedupeRef("fan-live", "s1", ctx, day)).toEqual({ status: "not_live" });
+    expect(dedupeRef("all-rules", "nuts", ctx, day)).toEqual({ status: "invalid" });
+    expect(dedupeRef("glossary", "omaha", ctx, day)).toEqual({ status: "invalid" });
+  });
+  it("night: a festival id behind s:, a stream id behind f:, no prefix, an empty id, a nested prefix", () => {
+    for (const ref of ["s:f1", "f:s1", "s1", "s:", "f:", "s:s:s1", "S:s1"]) {
+      expect("status" in dedupeRef("night-session", ref, ctx, night)).toBe(true);
+    }
+  });
+  it("odd casing of a valid ref is another ref (ids and slugs are case-sensitive)", () => {
+    expect(dedupeRef("reader", "P1", ctx, day)).toEqual({ status: "invalid" });
+    expect(dedupeRef("all-rules", "Omaha", ctx, day)).toEqual({ status: "invalid" });
+    expect(dedupeRef("viewer", "S1", ctx, day)).toEqual({ status: "not_live" });
+  });
+});
+
 describe("helpers", () => {
   it("night hours and MSK days", () => {
     expect([new Date("2026-12-12T22:59:00Z"), new Date("2026-12-12T23:00:00Z"), new Date("2026-12-13T02:59:00Z")].map(isNight))
@@ -62,7 +83,67 @@ describe("helpers", () => {
     expect(isQuestKey("mix-player")).toBe(false);
     expect(isQuestKey("toString")).toBe(false);
   });
+  it("attack: night marks at 05:59:59.999 count, at 06:00:00 MSK they don't; 01:59:59 doesn't either", () => {
+    expect(dedupeRef("night-session", "s:s1", ctx, new Date("2026-12-13T02:59:59.999Z"))).toEqual({ dedupe: "2026-12-13" });
+    expect(dedupeRef("night-session", "s:s1", ctx, new Date("2026-12-13T03:00:00.000Z"))).toEqual({ status: "not_night" });
+    expect(dedupeRef("night-session", "s:s1", ctx, new Date("2026-12-12T22:59:59.999Z"))).toEqual({ status: "not_night" });
+  });
+  it("attack: the cap day turns at 00:00 MSK (21:00 UTC), not at UTC midnight", () => {
+    expect(mskDayNumber(new Date("2026-12-13T20:59:59.999Z"))).toBe(20261213);
+    expect(mskDayNumber(new Date("2026-12-13T21:00:00.000Z"))).toBe(20261214);
+  });
   it("«Все правила» ends at every game", () => {
     expect(achievementByKey("all-rules")!.tiers.at(-1)!.threshold).toBe(GAME_SLUGS.length);
+  });
+});
+
+describe("pace (token bucket in paceAt)", () => {
+  const t0 = new Date("2026-12-13T10:00:00Z");
+  const at = (s: number) => new Date(t0.getTime() + s * 1000);
+  it("dwell numbers live in the catalog: reader 15 s, viewer 120, fan-live 60, night 300, rules 20, glossary 5", () => {
+    expect(DWELL_SEC).toEqual({ reader: 15, viewer: 120, "fan-live": 60, "night-session": 300, "all-rules": 20, glossary: 5 });
+    expect(PACE_BANK).toBe(3);
+  });
+  it("a first take gives one slot; the next comes one dwell later", () => {
+    let p: Date | null = paceStart("reader", t0);
+    p = paceTake("reader", p, t0);
+    expect(p).not.toBeNull();
+    expect(paceTake("reader", p, at(14.9))).toBeNull();
+    expect(paceWait("reader", p, at(14.9))).toBe(1);
+    expect(paceWait("reader", p, at(1))).toBe(14);
+    p = paceTake("reader", p, at(15));
+    expect(p).not.toBeNull();
+  });
+  it("no paceAt yet (taken before the column existed) = one slot", () => {
+    const p = paceTake("reader", null, t0);
+    expect(p).not.toBeNull();
+    expect(paceTake("reader", p, t0)).toBeNull();
+  });
+  it("attack: a script burns at most the bank at once, then one mark per dwell", () => {
+    let p: Date | null = paceStart("glossary", t0);
+    const later = at(3600); // an hour idle: still only 3 banked
+    let n = 0;
+    for (let i = 0; i < 40; i++) {
+      const next = paceTake("glossary", p, later);
+      if (!next) break;
+      p = next;
+      n++;
+    }
+    expect(n).toBe(PACE_BANK);
+    // 40 marks a day need ≥ (40 − 3) × 5 s of wall time
+    let t = 3600;
+    while (n < 40) {
+      const next = paceTake("glossary", p, at(t));
+      if (next) { p = next; n++; } else t += 1;
+    }
+    expect(t - 3600).toBeGreaterThanOrEqual((40 - PACE_BANK) * 5);
+  });
+  it("an honest reader (a post every 15+ s, network jitter) never hits too_fast", () => {
+    let p: Date | null = paceStart("reader", t0);
+    for (let i = 1; i <= 30; i++) {
+      const jitter = i % 2 ? 0.9 : -0.9; // arrival times wobble around the 15 s dwell
+      p = paceTake("reader", p, at(i * 15.2 + jitter));
+      expect(p).not.toBeNull();
+    }
   });
 });

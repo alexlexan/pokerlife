@@ -8,7 +8,7 @@ import { setQuestTaken } from "./take";
 
 const now = new Date("2026-12-13T10:00:00Z");
 const row = (x: Record<string, unknown> = {}) =>
-  ({ key: "reader", progress: 12, current: 0, tier: 0, tierAt: null, takenAt: null, markDay: 0, markCount: 0, ...x });
+  ({ key: "reader", progress: 12, current: 0, tier: 0, tierAt: null, takenAt: null, markDay: 0, markCount: 0, paceAt: null, ...x });
 
 function db(spec: FakeSpec, flags = { achievementsAt: new Date(), bannedAt: null as Date | null }) {
   const saved: { create: Record<string, unknown>; update: Record<string, unknown> }[] = [];
@@ -31,16 +31,26 @@ describe("setQuestTaken", () => {
   it("take: takenAt = now; progress kept; the user row is locked before the write", async () => {
     const saved = db({ "userAchievement.findUnique": row() });
     const r = await setQuestTaken("u1", "reader", true, now);
-    expect(saved[0].update).toEqual({ takenAt: now });
-    expect(saved[0].create).toEqual({ userId: "u1", key: "reader", takenAt: now });
+    const pace = new Date(now.getTime() - 15_000); // one «Читатель» slot (dwell 15 s)
+    expect(saved[0].update).toEqual({ takenAt: now, paceAt: pace });
+    expect(saved[0].create).toEqual({ userId: "u1", key: "reader", takenAt: now, paceAt: pace });
     expect(r).toMatchObject({ row: { key: "reader", progress: 12, takenAt: now } });
     expect(saved.order).toEqual(["lock", "write"]);
   });
   it("taking again keeps the first takenAt", async () => {
     const first = new Date("2026-12-01T00:00:00Z");
-    const saved = db({ "userAchievement.findUnique": row({ takenAt: first }) });
+    const saved = db({ "userAchievement.findUnique": row({ takenAt: first, paceAt: first }) });
     await setQuestTaken("u1", "reader", true, now);
     expect(saved[0].update).toEqual({ takenAt: first });
+  });
+  it("attack: flooding drop/take never refills the pace bucket (paceAt is kept once set)", async () => {
+    const spent = new Date(now.getTime() + 30_000); // bucket ran dry: paceAt ahead of now
+    const dropped = db({ "userAchievement.findUnique": row({ takenAt: now, paceAt: spent }) });
+    await setQuestTaken("u1", "reader", false, now);
+    expect(dropped[0].update).toEqual({ takenAt: null });
+    const again = db({ "userAchievement.findUnique": row({ takenAt: null, paceAt: spent }) });
+    await setQuestTaken("u1", "reader", true, now);
+    expect(again[0].update).toEqual({ takenAt: now });
   });
   it("a finished quest can't be taken", async () => {
     db({ "userAchievement.findUnique": row({ tier: 3, progress: 500 }) });

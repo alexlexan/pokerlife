@@ -6,13 +6,16 @@ import type { RefContext } from "./rules";
 const now = new Date("2026-12-13T10:00:00Z"); // MSK 2026-12-13
 const ctx: RefContext = { posts: new Set(["p1", "p2", "p3"]), streams: new Map(), festivals: new Set(["f1"]), games: new Set(), terms: new Set() };
 const taken = new Date("2026-12-10T00:00:00Z");
+const idle = taken; // pace bucket full (3 slots banked)
+const sec = (s: number) => new Date(now.getTime() + s * 1000);
 const row = (key: string, x: Record<string, unknown> = {}) =>
-  ({ key, progress: 0, current: 0, tier: 0, takenAt: taken, markDay: 0, markCount: 0, ...x });
+  ({ key, progress: 0, current: 0, tier: 0, takenAt: taken, markDay: 0, markCount: 0, paceAt: idle, ...x });
 
 type Ref = { key: string; ref: string };
 function db(rows: unknown[], inserted: Ref[], spec: FakeSpec = {}, flags = { achievementsAt: new Date(), bannedAt: null }) {
   const order: string[] = [];
   const days: Record<string, unknown>[] = [];
+  const paces: unknown[] = [];
   const upserts: Record<string, unknown>[] = [];
   const deletes: unknown[][] = [];
   const ledger: string[] = [];
@@ -24,7 +27,12 @@ function db(rows: unknown[], inserted: Ref[], spec: FakeSpec = {}, flags = { ach
     },
     "userAchievement.findMany": () => { order.push("read"); return rows; },
     "userAchievement.upsert": (a: { update: Record<string, unknown> }) => { upserts.push(a.update); return {}; },
-    "userAchievement.update": (a: { data: Record<string, unknown> }) => { days.push(a.data); return { key: "x" }; },
+    "userAchievement.update": (a: { data: Record<string, unknown> }) => {
+      const { paceAt, ...rest } = a.data;
+      days.push(rest);
+      paces.push(paceAt);
+      return { key: "x" };
+    },
     "userQuestRef.findMany": [],
     $executeRaw: (a: { sql: string; values: unknown[] }) => {
       if (a.sql.includes('DELETE FROM "UserQuestRef"')) deletes.push(a.values);
@@ -34,7 +42,7 @@ function db(rows: unknown[], inserted: Ref[], spec: FakeSpec = {}, flags = { ach
     },
     ...spec,
   });
-  return { tx, order, days, upserts, deletes, ledger };
+  return { tx, order, days, paces, upserts, deletes, ledger };
 }
 
 describe("applyMarksTx", () => {
@@ -126,3 +134,73 @@ describe("applyMarksTx", () => {
     expect(d.order).toEqual(["lock"]);
   });
 });
+
+describe("applyMarksTx — pace (server-side minimum time per mark)", () => {
+  it("attack: a script sends 20 fresh posts at once → the bank (3) counts, the rest are too_fast with a retry hint", async () => {
+    const refs = Array.from({ length: 20 }, (_, i) => `q${i}`);
+    const many: RefContext = { ...ctx, posts: new Set(refs) };
+    const d = db([row("reader")], refs.slice(0, 3).map((ref) => ({ key: "reader", ref })));
+    const out = await applyMarksTx(d.tx, "u1", refs.map((ref) => ({ key: "reader", ref })), many, now);
+    expect(out.filter((o) => o.status === "counted")).toHaveLength(3);
+    expect(out.slice(3).every((o) => o.status === "too_fast")).toBe(true);
+    expect(out[3]).toMatchObject({ retryIn: 15, today: 3 });
+    expect(out[0].retryIn).toBe(0);
+    expect(d.days).toEqual([{ markDay: 20261213, markCount: 3 }]);
+    expect(d.paces).toEqual([now]); // empty: the next slot comes at now + 15 s
+  });
+  it("a bucket spent until now + 10 s: too_fast, nothing written; at that moment it counts", async () => {
+    const d = db([row("reader", { paceAt: sec(-5) })], []);
+    const out = await applyMarksTx(d.tx, "u1", [{ key: "reader", ref: "p1" }], ctx, now);
+    expect(out[0]).toMatchObject({ status: "too_fast", retryIn: 10 });
+    expect(d.order).toEqual(["lock", "read"]);
+    expect(d.days).toEqual([]);
+    const ok = db([row("reader", { paceAt: sec(-15) })], [{ key: "reader", ref: "p1" }]);
+    expect((await applyMarksTx(ok.tx, "u1", [{ key: "reader", ref: "p1" }], ctx, now))[0].status).toBe("counted");
+    expect(ok.paces).toEqual([now]);
+  });
+  it("duplicates, invalid refs and capped marks spend no pace slot", async () => {
+    const d = db([row("reader", { paceAt: sec(-15) })], [{ key: "reader", ref: "p3" }], {
+      "userQuestRef.findMany": [{ key: "reader", ref: "p1" }],
+    });
+    const out = await applyMarksTx(d.tx, "u1", [
+      { key: "reader", ref: "p1" }, { key: "reader", ref: "p9" }, { key: "reader", ref: "p3" }, { key: "reader", ref: "p2" },
+    ], ctx, now);
+    expect(out.map((o) => o.status)).toEqual(["duplicate", "invalid", "counted", "too_fast"]);
+    const full = db([row("reader", { paceAt: sec(-15), markDay: 20261213, markCount: 30 })], []);
+    expect((await applyMarksTx(full.tx, "u1", [{ key: "reader", ref: "p1" }], ctx, now))[0].status).toBe("capped"); // final, not too_fast
+  });
+  it("a race duplicate (the insert returned nothing) gives its pace slot back", async () => {
+    const d = db([row("reader", { paceAt: sec(-30) })], [{ key: "reader", ref: "p2" }]);
+    const out = await applyMarksTx(d.tx, "u1", [{ key: "reader", ref: "p1" }, { key: "reader", ref: "p2" }], ctx, now);
+    expect(out.map((o) => o.status)).toEqual(["duplicate", "counted"]);
+    expect(d.paces).toEqual([sec(-15)]); // one slot spent, one left
+  });
+  it("each quest has its own bucket: glossary every 5 s, viewer every 2 min", async () => {
+    const c: RefContext = { ...ctx, streams: new Map([["s1", 1], ["s2", 2]]), terms: new Set(["nuts", "kicker"]) };
+    const d = db([row("glossary", { paceAt: sec(-5) }), row("viewer", { paceAt: sec(-120) })],
+      [{ key: "glossary", ref: "nuts" }, { key: "viewer", ref: "s1@1" }]);
+    const out = await applyMarksTx(d.tx, "u1", [
+      { key: "glossary", ref: "nuts" }, { key: "glossary", ref: "kicker" }, { key: "viewer", ref: "s1" }, { key: "viewer", ref: "s2" },
+    ], c, now);
+    expect(out.map((o) => [o.status, o.retryIn])).toEqual([["counted", 0], ["too_fast", 5], ["counted", 0], ["too_fast", 120]]);
+  });
+  it("attack: night needs its server hour on top of the pace (05:59:59 counts, 06:00 doesn't)", async () => {
+    const at0559 = new Date("2026-12-13T02:59:59Z");
+    const at0600 = new Date("2026-12-13T03:00:00Z");
+    const c: RefContext = { ...ctx, streams: new Map([["s1", 1]]) };
+    const late = db([row("night-session")], []);
+    expect((await applyMarksTx(late.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at0600))[0].status).toBe("not_night");
+    const ok = db([row("night-session")], [{ key: "night-session", ref: "2026-12-13" }]);
+    expect((await applyMarksTx(ok.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at0559))[0].status).toBe("counted");
+  });
+  it("attack: a user id or extra fields in the items are ignored — the rows read are the caller's", async () => {
+    const d = db([row("reader")], [{ key: "reader", ref: "p1" }], {
+      "userAchievement.findMany": (a: { where: { userId: string } }) => { expect(a.where.userId).toBe("u1"); return [row("reader")]; },
+    });
+    const forged = { key: "reader", ref: "p1", userId: "u2" } as { key: string; ref: string };
+    const out = await applyMarksTx(d.tx, "u1", [forged], ctx, now);
+    expect(out[0]).toEqual(expect.objectContaining({ status: "counted" }));
+    expect(out[0]).not.toHaveProperty("userId");
+  });
+});
+
