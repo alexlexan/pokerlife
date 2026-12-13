@@ -41,7 +41,7 @@ export const AvatarPicker = ({ className, nameSlot }: AvatarPickerProps) => {
           onClick={pick}
           disabled={upload.isPending}
           aria-label={t("avatar.upload")}
-          className={cn("absolute -bottom-0.5 -right-0.5 grid size-9 place-items-center rounded-full bg-brand text-brand-foreground ring-[3px] ring-surface", FOCUS_RING, "disabled:opacity-60")}
+          className={cn("absolute -bottom-0.5 -right-0.5 z-10 grid size-9 place-items-center rounded-full bg-brand text-brand-foreground ring-[3px] ring-surface", FOCUS_RING, "disabled:opacity-60")}
         >
           <Camera className="size-4.5" aria-hidden />
         </button>
