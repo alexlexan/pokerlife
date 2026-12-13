@@ -1,0 +1,69 @@
+// api/src/lib/achievements/jobs.ts — the only scheduled achievement work (run daily by jobs/achievements-cron.ts):
+// «Год с нами» for users registered on this date in past years, «Чемпион месяца» for each finished MSK month.
+import { prisma } from "../prisma";
+import { prizeMonth } from "../shop/month";
+import { anniversaryReached, anniversaryWindows, championLevel, monthStartUtc, monthsToRun, nextMonth } from "./evaluate";
+import { applyUpdates, lockForAchievements } from "./progress";
+
+export const MONTH_CHAMPION_CONFIG = "achievements.monthChampion";
+const TOP = 100;
+
+/** Returns how many users got «Год с нами» now. Range scans on User(createdAt): ~2 days of sign-ups per past year. */
+export async function runAnniversaries(now: Date): Promise<number> {
+  const first = await prisma.user.findFirst({ orderBy: { createdAt: "asc" }, select: { createdAt: true } });
+  if (!first) return 0;
+  const windows = anniversaryWindows(now, first.createdAt);
+  if (windows.length === 0) return 0;
+  const users = await prisma.user.findMany({
+    where: {
+      OR: windows.map((w) => ({ createdAt: { gte: w.from, lt: w.to } })),
+      achievementsAt: { not: null }, // not counted yet = the backfill gives it
+      bannedAt: null,
+      achievements: { none: { key: "anniversary", tier: { gte: 1 } } },
+    },
+    select: { id: true, createdAt: true },
+  });
+  let n = 0;
+  for (const u of users) {
+    if (!anniversaryReached(u.createdAt, now)) continue;
+    const got = await prisma.$transaction(async (tx) => {
+      if (!(await lockForAchievements(tx, u.id))) return 0;
+      return (await applyUpdates(tx, u.id, [{ key: "anniversary", set: 1 }], now)).length;
+    });
+    if (got) n++;
+  }
+  return n;
+}
+
+/**
+ * Monthly ranking of MSK month M: Σ(payout − amount) of the user's stakes in markets RESOLVED in M (= their STAKE +
+ * PAYOUT/REFUND ledger entries of those markets), net > 0, not banned; ties → earlier sign-up. Top 100 get level
+ * 3 / 2 / 1 (#1 / top 10 / top 100), counted or not (the backfill never computes this key). Months already done are
+ * remembered in Config; a missed month is caught up on the next run.
+ */
+export async function runMonthChampions(now: Date): Promise<string[]> {
+  const last = (await prisma.config.findUnique({ where: { key: MONTH_CHAMPION_CONFIG }, select: { value: true } }))?.value ?? null;
+  const first = await prisma.market.findFirst({ where: { status: "RESOLVED", resolvedAt: { not: null } }, orderBy: { resolvedAt: "asc" }, select: { resolvedAt: true } });
+  if (!first?.resolvedAt) return [];
+  const months = monthsToRun(last, prizeMonth(first.resolvedAt), now);
+  for (const month of months) {
+    const from = monthStartUtc(month);
+    const to = monthStartUtc(nextMonth(month));
+    const ranked = await prisma.$queryRaw<{ userId: string; net: number }[]>`
+      SELECT s."userId", SUM(COALESCE(s."payout", 0) - s."amount")::int AS "net"
+      FROM "Stake" s JOIN "Market" m ON m."id" = s."marketId" JOIN "User" u ON u."id" = s."userId"
+      WHERE m."status" = 'RESOLVED' AND m."resolvedAt" >= ${from} AND m."resolvedAt" < ${to} AND u."bannedAt" IS NULL
+      GROUP BY s."userId", u."createdAt"
+      HAVING SUM(COALESCE(s."payout", 0) - s."amount") > 0
+      ORDER BY "net" DESC, u."createdAt" ASC
+      LIMIT ${TOP}`;
+    for (const [i, r] of ranked.entries()) {
+      await prisma.$transaction(async (tx) => {
+        if (!(await lockForAchievements(tx, r.userId, { evenUninitialised: true }))) return;
+        await applyUpdates(tx, r.userId, [{ key: "month-champion", set: championLevel(i + 1) }], now);
+      });
+    }
+    await prisma.config.upsert({ where: { key: MONTH_CHAMPION_CONFIG }, create: { key: MONTH_CHAMPION_CONFIG, value: month }, update: { value: month } });
+  }
+  return months;
+}
