@@ -76,9 +76,16 @@ describe("season, festival, champion, insider", () => {
 });
 
 describe("anniversary", () => {
-  it("is reached a calendar year after sign-up", () => {
-    expect(anniversaryReached(new Date("2025-12-13T10:00:00Z"), new Date("2026-12-13T09:59:00Z"))).toBe(false);
-    expect(anniversaryReached(new Date("2025-12-13T10:00:00Z"), new Date("2026-12-13T10:00:00Z"))).toBe(true);
+  it("is reached on the Moscow calendar date a year after the Moscow date of sign-up (not the exact instant)", () => {
+    const signup = new Date("2025-12-13T10:00:00Z"); // 13:00 MSK Dec 13
+    expect(anniversaryReached(signup, new Date("2026-12-12T20:59:00Z"))).toBe(false); // 23:59 MSK Dec 12
+    expect(anniversaryReached(signup, new Date("2026-12-12T21:00:00Z"))).toBe(true); // 00:00 MSK Dec 13
+    // signed up at 01:00 MSK Dec 14 (still Dec 13 in UTC): the anniversary is Dec 14 MSK
+    expect(anniversaryReached(new Date("2025-12-13T22:00:00Z"), new Date("2026-12-13T20:59:00Z"))).toBe(false);
+    expect(anniversaryReached(new Date("2025-12-13T22:00:00Z"), new Date("2026-12-13T21:10:00Z"))).toBe(true);
+    // 29 February → 1 March next year
+    expect(anniversaryReached(new Date("2028-02-29T09:00:00Z"), new Date("2029-02-28T12:00:00Z"))).toBe(false);
+    expect(anniversaryReached(new Date("2028-02-29T09:00:00Z"), new Date("2029-02-28T21:00:00Z"))).toBe(true);
   });
   it("windows cover the day before and the day, for every past year since the first user", () => {
     const now = new Date("2028-12-13T21:10:00Z"); // 00:10 MSK on Dec 14

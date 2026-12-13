@@ -33,12 +33,16 @@ describe("runAnniversaries", () => {
       "user.findFirst": { createdAt: new Date("2025-01-10T00:00:00Z") },
       "user.findMany": (a: { where: { OR: unknown[] } }) => {
         where = a.where;
-        return [{ id: "u1", createdAt: new Date("2025-12-13T08:00:00Z") }, { id: "u2", createdAt: new Date("2025-12-13T23:00:00Z") }];
+        return [
+          { id: "u1", createdAt: new Date("2025-12-13T08:00:00Z") }, // Dec 13 MSK: yesterday's anniversary (a missed run)
+          { id: "u2", createdAt: new Date("2025-12-13T23:00:00Z") }, // 02:00 MSK Dec 14: today's, not a day late
+          { id: "u3", createdAt: new Date("2025-12-14T21:30:00Z") }, // 00:30 MSK Dec 15: tomorrow
+        ];
       },
     });
-    expect(await runAnniversaries(new Date("2026-12-13T21:10:00Z"))).toBe(1);
+    expect(await runAnniversaries(new Date("2026-12-13T21:10:00Z"))).toBe(2); // 00:10 MSK Dec 14
     expect(where!.OR).toHaveLength(1);
-    expect(saved).toEqual([["u1", "anniversary", 1]]);
+    expect(saved).toEqual([["u1", "anniversary", 1], ["u2", "anniversary", 1]]);
   });
 });
 

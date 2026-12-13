@@ -67,15 +67,20 @@ export const championLevel = (rank: number): number => (rank === 1 ? 3 : rank <=
 export const insiderSteps = (u: { avatarUrl: string | null; nickname: string | null; telegramId: string | null }): number =>
   [u.avatarUrl, u.nickname, u.telegramId].filter(Boolean).length;
 
+/**
+ * «Год с нами» by Moscow calendar dates: reached once today's MSK date is on or after the MSK date of sign-up + 1 year
+ * (29 February → 1 March). Not the exact instant: the daily job runs at 00:10 MSK and must award on the day itself.
+ * Used by both the job and the backfill.
+ */
 export function anniversaryReached(createdAt: Date, now: Date): boolean {
-  const d = new Date(createdAt);
-  d.setUTCFullYear(d.getUTCFullYear() + 1);
-  return d.getTime() <= now.getTime();
+  const [y, m, d] = mskDate(createdAt).split("-").map(Number);
+  const due = new Date(Date.UTC(y + 1, m - 1, d)).toISOString().slice(0, 10);
+  return mskDate(now) >= due;
 }
 
 /**
  * Sign-up ranges whose anniversary may be today: for each past year k, [this MSK day − k years − 1 day, + 2 days).
- * The extra day catches a missed run and 29 February; the award is idempotent, and anniversaryReached() is exact.
+ * The extra day catches a missed run and 29 February; the award is idempotent, and anniversaryReached() decides.
  */
 export function anniversaryWindows(now: Date, firstUser: Date): { from: Date; to: Date }[] {
   const msk = new Date(now.getTime() + MSK_MS);

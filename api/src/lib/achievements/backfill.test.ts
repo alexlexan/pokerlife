@@ -56,6 +56,16 @@ describe("ensureAchievements", () => {
     expect(r.awards).toEqual(expect.arrayContaining(["ach:u1:first-1000:1", "ach:u1:anniversary:1", "ach:u1:soul:1", "ach:u1:insider:1"]));
     expect(r.marked()).toEqual({ achievementsAt: now });
   });
+  it("«Год с нами» by Moscow dates, the same rule as the daily job", async () => {
+    // signed up 02:00 MSK Dec 14 2025 (Dec 13 in UTC); at 00:10 MSK Dec 14 2026 it is reached, at 23:59 MSK Dec 13 not yet
+    const signup = { ...me, createdAt: new Date("2025-12-13T23:00:00Z") };
+    let r = db({}, signup);
+    await ensureAchievements("u1", new Date("2026-12-13T21:10:00Z"));
+    expect(r.awards).toContain("ach:u1:anniversary:1");
+    r = db({}, signup);
+    await ensureAchievements("u1", new Date("2026-12-13T20:59:00Z"));
+    expect(r.awards).not.toContain("ach:u1:anniversary:1");
+  });
   it("a banned user stays uncounted", async () => {
     const r = db({}, { ...me, bannedAt: new Date() });
     expect(await ensureAchievements("u1", now)).toBe(false);
