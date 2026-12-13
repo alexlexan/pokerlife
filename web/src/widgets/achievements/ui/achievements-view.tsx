@@ -12,7 +12,7 @@ import { AchievementsHeader } from "./achievements-header";
 export const AchievementsView = () => {
   const t = useTranslations("achievements");
   const catalog = useAchievements();
-  const { data: mine, isFetchedAfterMount, isSuccess } = useMyAchievements();
+  const { data: mine, isFetchedAfterMount, isSuccess, isError: mineError } = useMyAchievements();
   const showcase = useShowcase();
   const seenAt = useSeenAt(isSuccess && isFetchedAfterMount && !!catalog.data);
   const items = catalog.data?.items ?? [];
@@ -20,7 +20,12 @@ export const AchievementsView = () => {
   const byKey = new Map((mine?.items ?? []).map((i) => [i.key, i]));
   return (
     <div className={cn(PAGE, "pb-16 pt-6 md:pt-11")}>
-      <AchievementsHeader total={catalog.data?.total ?? items.length} earned={mine ? earnedCount(items, mine.items) : null} showcase={showcase} />
+      <AchievementsHeader
+        total={catalog.data?.total ?? items.length}
+        earned={mine ? earnedCount(items, mine.items) : null}
+        showcase={showcase}
+        progressError={mineError}
+      />
       {catalog.data ? (
         catalog.data.sections.map((section) => (
           <AchievementSection

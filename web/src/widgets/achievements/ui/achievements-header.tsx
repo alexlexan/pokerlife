@@ -26,9 +26,15 @@ const cameInApp = (): boolean => {
   }
 };
 
-export type AchievementsHeaderProps = { total: number; earned: number | null; showcase: ShowcaseItem[] };
+export type AchievementsHeaderProps = {
+  total: number;
+  earned: number | null;
+  showcase: ShowcaseItem[];
+  /** my progress failed to load (signed in): say so instead of showing nothing earned */
+  progressError: boolean;
+};
 
-export const AchievementsHeader = ({ total, earned, showcase }: AchievementsHeaderProps) => {
+export const AchievementsHeader = ({ total, earned, showcase, progressError }: AchievementsHeaderProps) => {
   const t = useTranslations("achievements");
   const router = useRouter();
   const { status } = useSession();
@@ -85,6 +91,10 @@ export const AchievementsHeader = ({ total, earned, showcase }: AchievementsHead
             </>
           )}
         </div>
+      ) : progressError ? (
+        <p role="status" className={cn(BOX, "text-13 text-muted-foreground md:max-w-[360px] md:flex-none")}>
+          {t("loadError")}
+        </p>
       ) : null}
     </div>
   );
