@@ -18,6 +18,15 @@
 
 ---
 
+## Owner amendments 2026-12-13 (override everything below)
+
+- **No GOAT in 5a.** Drop #28 everywhere: no `goat` catalog entry, no `goat` flag, no `GOAT_KEYS`, no GOAT step in `applyUpdates`, no GOAT tests, no `goat.svg`. 5a has **20** achievements; total of all tier points = **4 090**; `rarity: "special"` = #7, #26, #27. Wherever a task below says 21 / 4 690 / GOAT, read 20 / 4 090 / nothing.
+- **None of the 20 uses «Взять».** All 20 are counted from data the site already stores. The opt-in «Взять» quests are part 5b only (owner will re-discuss 5b before it starts) — do not build anything for them.
+- **Compact cards** (Doop `dcNNcTIh2C`, reworked by the owner's request): a 3-column grid (2 on tablet, 1 on mobile) of one-line cards, ~60px tall: medal 40px (ring by tier as in «Medal ring»), title + reward line («+40 / +100 / +300», font-display 11px, accent-2) on one row, a one-line muted description that ends with the thresholds («Угадай исходы · 10 / 50 / 200», ellipsis on overflow), a 4px progress bar under it while in progress, and on the right: «22 / 50» (counter), or «✓ получено» (green, all tiers done), or a muted «0 / 1» / «—» when locked. Header: title «Ачивки», lead, and a box «Получено N из 20» + the 3 showcase medals. Secret not earned: «Секретная ачивка» / «Откроется, когда получишь» / «???».
+- **Open questions answered** (owner accepted the recommendations): 1) the check-in day stays UTC; 2) hedge = loss; 3) `nr-admin feedback done <id>` also sets the Notion page to «Готово» (find how the feedback Notion mirror is written in `api`/`parser` and reuse it), BUG and DATA both count; 4) GOAT hidden (see above); 5) «Весь фестиваль» has no progress bar, 0/1 only; 6) backfill also runs in the background from `GET /me/points`; 7) «Первые 1000» by current `createdAt` rank is fine.
+
+---
+
 ## Decisions (keep them)
 
 **Scope**
