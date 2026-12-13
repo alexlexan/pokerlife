@@ -15,7 +15,8 @@ export type PastStake = {
 /** marketId → outcomeId → MarketOutcome.pool (final once the market closed). */
 export type Pools = Map<string, Map<string, number>>;
 
-export function predictionUpdates(stakes: PastStake[], pools: Pools, festivalTotals: Map<string, number>): Update[] {
+/** `now` picks the current season: «Весь сезон» earns its tier from the best year, then shows this season's count. */
+export function predictionUpdates(stakes: PastStake[], pools: Pools, festivalTotals: Map<string, number>, now: Date): Update[] {
   if (stakes.length === 0) return [];
   const byMarket = new Map<string, PastStake[]>();
   for (const s of stakes) byMarket.set(s.marketId, [...(byMarket.get(s.marketId) ?? []), s]);
@@ -54,7 +55,13 @@ export function predictionUpdates(stakes: PastStake[], pools: Pools, festivalTot
     festivalsByYear.set(y, (festivalsByYear.get(y) ?? new Set()).add(f));
   }
   const festival = [...marketsByFestival].some(([f, ms]) => wholeFestivalDone(ms.size, festivalTotals.get(f) ?? 0)) ? 1 : 0;
-  const season = Math.max(0, ...[...festivalsByYear.values()].map((x) => x.size));
+  const thisYear = mskYear(now);
+  const thisSeason = festivalsByYear.get(thisYear)?.size ?? 0;
+  const [bestYear, bestSeason] = [...festivalsByYear].map(([y, fs]) => [y, fs.size] as const)
+    .reduce((x, y) => (y[1] > x[1] ? y : x), [thisYear, thisSeason] as const);
+  // a better past season first (its tier is earned), then this season's count as the progress (Update.period)
+  const season: Update[] = bestYear !== thisYear ? [{ key: "whole-season", set: bestSeason, period: bestYear }] : [];
+  season.push({ key: "whole-season", set: thisSeason, period: thisYear });
 
   return [
     { key: "first-stake", set: 1 },
@@ -64,7 +71,7 @@ export function predictionUpdates(stakes: PastStake[], pools: Pools, festivalTot
     { key: "big-stake", set: big },
     { key: "run-good", set: lucky },
     { key: "whole-festival", set: festival },
-    { key: "whole-season", set: season },
+    ...season,
   ];
 }
 

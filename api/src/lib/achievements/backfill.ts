@@ -53,7 +53,7 @@ export async function ensureAchievements(userId: string, now = new Date()): Prom
     const festivalTotals = new Map(totals.filter((t) => t.festivalId).map((t) => [t.festivalId!, t._count._all]));
 
     const updates: Update[] = [
-      ...predictionUpdates(stakes, pools, festivalTotals),
+      ...predictionUpdates(stakes, pools, festivalTotals, now),
       ...checkinHistoryUpdates(checkins),
       { key: "anniversary", set: anniversaryReached(u.createdAt, now) ? 1 : 0 },
       { key: "quiz-master", set: quiz ? 1 : 0 },

@@ -25,4 +25,10 @@ describe("nextRow", () => {
   it("a tier already held is never reported again", () => {
     expect(nextRow(three, { progress: 10, current: 0, tier: 1 }, { key: "x", set: 10 }).newTiers).toEqual([]);
   });
+  it("period: a new period restarts progress from the update (current = the period), the earned tier stays", () => {
+    const one = { tiers: [{ threshold: 5, points: 120 }] };
+    expect(nextRow(one, { progress: 5, current: 2026, tier: 1 }, { key: "x", set: 1, period: 2027 })).toEqual({ row: { progress: 1, current: 2027, tier: 1 }, newTiers: [] });
+    expect(nextRow(one, { progress: 3, current: 2026, tier: 0 }, { key: "x", set: 2, period: 2026 }).row).toEqual({ progress: 3, current: 2026, tier: 0 });
+    expect(nextRow(one, { progress: 4, current: 2026, tier: 0 }, { key: "x", set: 5, period: 2026 })).toEqual({ row: { progress: 5, current: 2026, tier: 1 }, newTiers: [1] });
+  });
 });

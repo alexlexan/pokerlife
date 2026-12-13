@@ -1,7 +1,7 @@
 // api/src/lib/achievements/on-predictions.ts — stake placed (in placeStake's transaction) and market settled (in
 // settleMarket's transaction, after the payouts). Both are increments, so they share the action's transaction.
 import type { Tx } from "../points/ledger";
-import { marketResult, seasonStart, settleUpdates, wholeFestivalDone, winnerShare } from "./evaluate";
+import { marketResult, mskYear, seasonStart, settleUpdates, wholeFestivalDone, winnerShare } from "./evaluate";
 import { applyUpdates, loadRows, lockForAchievements, type Rows } from "./progress";
 import { EMPTY_ROW, type Update } from "./rows";
 
@@ -25,7 +25,8 @@ export async function onStakePlaced(tx: Tx, s: { userId: string; festivalId: str
       const r = await tx.$queryRaw<{ n: number }[]>`
         SELECT count(DISTINCT m."festivalId")::int AS "n" FROM "Stake" s JOIN "Market" m ON m."id" = s."marketId"
         WHERE s."userId" = ${s.userId} AND s."createdAt" >= ${seasonStart(s.now)} AND m."festivalId" IS NOT NULL AND m."status" <> 'VOID'`;
-      ups.push({ key: "whole-season", set: r[0]?.n ?? 0 });
+      // this season's festivals; a new season restarts the count (Update.period)
+      ups.push({ key: "whole-season", set: r[0]?.n ?? 0, period: mskYear(s.now) });
     }
   }
   await applyUpdates(tx, s.userId, ups, s.now, rows);

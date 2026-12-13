@@ -23,6 +23,16 @@ describe("onStakePlaced", () => {
     const { tx, saved } = db({ "market.count": 2, "stake.findMany": [{ marketId: "m1" }, { marketId: "m2" }] });
     await onStakePlaced(tx, { userId: "u1", festivalId: "F1", now });
     expect(saved.map((s) => s.key)).toEqual(["first-stake", "whole-festival", "whole-season"]);
+    expect(saved[2].update).toMatchObject({ progress: 5, current: 2026, tier: 1 }); // current = the season (MSK year)
+  });
+  it("whole season: a new season restarts the count from this season's festivals", async () => {
+    const { tx, saved } = db({
+      "market.count": 9, "stake.findMany": [{ marketId: "m1" }],
+      $queryRaw: (sql: string) => (sql.includes("FOR UPDATE") ? [{ achievementsAt: new Date(), bannedAt: null }] : [{ n: 1 }]),
+      "userAchievement.findMany": [{ key: "whole-season", progress: 4, current: 2025, tier: 0 }],
+    });
+    await onStakePlaced(tx, { userId: "u1", festivalId: "F1", now });
+    expect(saved.find((s) => s.key === "whole-season")!.update).toMatchObject({ progress: 1, current: 2026, tier: 0 });
   });
   it("no festival → only first stake; uninitialised user → nothing", async () => {
     const a = db({});

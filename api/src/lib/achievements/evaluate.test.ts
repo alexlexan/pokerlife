@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   anniversaryReached, anniversaryWindows, championLevel, checkinUpdates, insiderSteps, marketResult, monthsToRun,
-  mskDate, mskHour, seasonStart, settleUpdates, wholeFestivalDone, winnerShare,
+  mskDate, mskHour, seasonStart, settleUpdates, shownProgress, wholeFestivalDone, winnerShare,
 } from "./evaluate";
 
 describe("marketResult", () => {
@@ -110,5 +110,14 @@ describe("monthsToRun", () => {
     expect(monthsToRun(null, "2026-11", now)).toEqual(["2026-11", "2026-12", "2027-01"]);
     expect(monthsToRun("2026-12", "2026-11", now)).toEqual(["2027-01"]);
     expect(monthsToRun("2027-01", "2026-11", now)).toEqual([]);
+  });
+});
+
+describe("shownProgress", () => {
+  it("«Весь сезон» shows only the current season's count; other keys show progress", () => {
+    const now = new Date("2027-01-05T10:00:00Z");
+    expect(shownProgress("whole-season", { progress: 3, current: 2026 }, now)).toBe(0);
+    expect(shownProgress("whole-season", { progress: 2, current: 2027 }, now)).toBe(2);
+    expect(shownProgress("bullseye", { progress: 7, current: 0 }, now)).toBe(7);
   });
 });

@@ -46,6 +46,13 @@ export const mskDate = (d: Date): string => new Date(d.getTime() + MSK_MS).toISO
 export const seasonStart = (now: Date): Date => new Date(Date.UTC(mskYear(now), 0, 1) - MSK_MS);
 
 /**
+ * Progress to show: «Весь сезон» counts the current season only — its row keeps the season in `current`
+ * (Update.period), so a row from a past season shows 0 (its earned tier stays). Other keys show `progress`.
+ */
+export const shownProgress = (key: string, row: { progress: number; current: number }, now: Date): number =>
+  key === "whole-season" && row.current !== mskYear(now) ? 0 : row.progress;
+
+/**
  * A granted check-in. `yesterdayAt`: when the previous bonus day's entry was made (null = none).
  * «Ранняя пташка» counts Moscow mornings, not entries: the bonus day is UTC (resets at 03:00 MSK), so yesterday's bonus
  * taken at 00:00–03:00 MSK and today's before 08:00 MSK fall in one Moscow morning. Only yesterday's entry can share
