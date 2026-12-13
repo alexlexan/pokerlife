@@ -55,6 +55,10 @@ import {
   achievementMedalSchema, achievementSchema, achievementSectionSchema, achievementsSchema, achievementTierSchema,
   myAchievementSchema, myAchievementsSchema,
 } from "./achievements";
+import {
+  myQuestSchema, myQuestsSchema, questKeySchema, questMarkResultSchema, questMarkSchema, questMarksBodySchema,
+  questMarksResultSchema, questMarkStatusSchema, questToggleSchema,
+} from "./quests";
 
 export const contracts: Record<string, z.ZodType> = {
   EventStatus: eventStatusSchema,
@@ -172,4 +176,13 @@ export const contracts: Record<string, z.ZodType> = {
   Achievements: achievementsSchema,
   MyAchievement: myAchievementSchema,
   MyAchievements: myAchievementsSchema,
+  QuestKey: questKeySchema,
+  QuestMark: questMarkSchema,
+  QuestMarksBody: questMarksBodySchema,
+  QuestMarkStatus: questMarkStatusSchema,
+  QuestMarkResult: questMarkResultSchema,
+  QuestMarksResult: questMarksResultSchema,
+  MyQuest: myQuestSchema,
+  MyQuests: myQuestsSchema,
+  QuestToggle: questToggleSchema,
 };

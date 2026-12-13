@@ -17,7 +17,7 @@ router.get("/achievements", asyncHandler(async (req: AuthRequest, res) => {
   const [rows, user] = await Promise.all([
     prisma.userAchievement.findMany({
       where: { userId },
-      select: { key: true, progress: true, current: true, tier: true, tierAt: true },
+      select: { key: true, progress: true, current: true, tier: true, tierAt: true, takenAt: true, markDay: true, markCount: true },
     }),
     prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { createdAt: true } }),
   ]);

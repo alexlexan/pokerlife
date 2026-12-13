@@ -1254,7 +1254,7 @@ export type EquipBody = {
   itemId: string | null;
 };
 
-export type AchievementSection = "PREDICTIONS" | "REGULARITY" | "LEARNING" | "COMMUNITY" | "SPECIAL";
+export type AchievementSection = "PREDICTIONS" | "REGULARITY" | "LEARNING" | "COMMUNITY" | "SITE" | "SPECIAL";
 
 export type AchievementMedal = "locked" | "bronze" | "silver" | "gold" | "special";
 
@@ -1275,6 +1275,12 @@ export type Achievement = {
   icon: string;
   rarity: "standard" | "special";
   secret: boolean;
+  /** Opt-in quest: counted only after «Взять» */
+  quest: boolean;
+  /** «скоро»: not earnable yet, not in total */
+  soon: boolean;
+  /** Quests: marks counted per day (MSK date); null for the others */
+  dailyCap: number | null;
   /** null: a secret one not earned by this viewer */
   title: string | null;
   titleEn: string | null;
@@ -1284,6 +1290,7 @@ export type Achievement = {
 };
 
 export type Achievements = {
+  /** Earnable achievements (soon ones excluded) */
   total: number;
   totalPoints: number;
   sections: AchievementSection[];
@@ -1297,6 +1304,10 @@ export type MyAchievement = {
   /** Streaks (regular, sniper): the current run; whole-season: the season (MSK year) of progress */
   current: number;
   tier: number;
+  /** Quest taken («Взять» pressed, not dropped or finished) */
+  taken: boolean;
+  /** Quests: marks counted today (MSK date), against the catalog's dailyCap; 0 for the others */
+  today: number;
   medal: AchievementMedal;
   /** When the tier last went up */
   tierAt: string | null;
@@ -1313,4 +1324,63 @@ export type MyAchievements = {
   earned: number;
   /** When I signed up (ISO): the «Год с нами» countdown */
   registeredAt: string;
+};
+
+export type QuestKey = "reader" | "viewer" | "fan-live" | "night-session" | "all-rules" | "glossary";
+
+export type QuestMark = {
+  key: QuestKey;
+  /** post id | stream id | festival id | game slug | term slug; night-session: s:<streamId> | f:<festivalId> */
+  ref: string;
+};
+
+export type QuestMarksBody = {
+  items: QuestMark[];
+};
+
+export type QuestMarkStatus = "counted" | "duplicate" | "capped" | "too_fast" | "not_taken" | "finished" | "invalid" | "not_live" | "not_night" | "started";
+
+export type QuestMarkResult = {
+  key: string;
+  ref: string;
+  /** Final except too_fast: the client never resends an answered mark. capped = over today's limit. too_fast = the quest's pace has no slot yet (one per dwellSec of wall time), or a night-session mark came sooner than dwellSec after its start: keep the mark, resend after retryIn. started = night-session: the first mark of a ref this night, stored as its start; a mark of the same ref dwellSec later (same night) counts */
+  status: "counted" | "duplicate" | "capped" | "too_fast" | "not_taken" | "finished" | "invalid" | "not_live" | "not_night" | "started";
+  progress: number;
+  /** The next tier's threshold (the last once all are reached) */
+  target: number;
+  tier: number;
+  /** Points credited by this batch for this quest (on its last counted mark) */
+  points: number;
+  /** Marks of this quest counted today (MSK date), after this batch */
+  today: number;
+  /** Today's limit of this quest (0: not a quest) */
+  dailyCap: number;
+  /** too_fast: seconds until the quest's next mark slot; 0 otherwise */
+  retryIn: number;
+};
+
+export type QuestMarksResult = {
+  results: QuestMarkResult[];
+};
+
+export type MyQuest = {
+  key: QuestKey;
+  progress: number;
+  tier: number;
+  target: number;
+  /** Marks counted today (MSK date) */
+  today: number;
+  /** Marks counted per day at most; today >= dailyCap = «на сегодня всё» */
+  dailyCap: number;
+  /** Seconds on the page before the site marks it (the server's pace: one mark slot per dwellSec) */
+  dwellSec: number;
+};
+
+export type MyQuests = {
+  /** Taken quests: the site marks only these */
+  taken: MyQuest[];
+};
+
+export type QuestToggle = {
+  item: MyAchievement;
 };

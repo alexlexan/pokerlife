@@ -6,12 +6,14 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { TermView, type TermLink, type TermRead } from "@/components/learn/term-view";
 import { GLOSSARY, glossaryTerm } from "@/content/learn/glossary";
+import { QuestTrack, termTargets } from "@/features/quest-marks";
 import { routing } from "@/i18n/routing";
 import { letterOf } from "@/lib/learn/glossary-sort";
 import { ruleLinks, shownRu, termLink } from "@/lib/learn/glossary-links";
 import { termSeo } from "@/lib/learn/term-seo";
 import { pageMetadata } from "@/lib/page-metadata";
 import type { Locale } from "@/lib/seo";
+import { PAGE } from "@/lib/ui";
 
 type Props = { params: Promise<{ locale: string; term: string }> };
 export const dynamicParams = false;
@@ -51,16 +53,21 @@ export default async function TermPage({ params }: Props) {
     : (await ruleLinks(locale, term.rules ?? [], t("commonRules"))).map((r) => ({ href: r.href, title: r.label, text: r.text }));
 
   return (
-    <TermView
-      term={term}
-      locale={locale}
-      see={see}
-      reads={reads}
-      prev={link(GLOSSARY[i - 1])}
-      next={link(GLOSSARY[i + 1])}
-      letters={[...new Set(GLOSSARY.map((x) => letterOf(x.en)))]}
-      total={GLOSSARY.length}
-      home={tNav("home")}
-    />
+    <>
+      <TermView
+        term={term}
+        locale={locale}
+        see={see}
+        reads={reads}
+        prev={link(GLOSSARY[i - 1])}
+        next={link(GLOSSARY[i + 1])}
+        letters={[...new Set(GLOSSARY.map((x) => letterOf(x.en)))]}
+        total={GLOSSARY.length}
+        home={tNav("home")}
+      />
+      <div className={PAGE}>
+        <QuestTrack targets={termTargets(slug)} className="mb-10" />
+      </div>
+    </>
   );
 }

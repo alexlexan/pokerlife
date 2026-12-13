@@ -63,6 +63,7 @@ model User {
   /// Achievement rows are complete for this user (set by lib/achievements/backfill.ts); null = not counted yet, triggers skip them.
   achievementsAt DateTime?
   achievements   UserAchievement[]
+  questRefs      UserQuestRef[]
   /// "ru" | "en": the language of notifications (sent by the web with the settings PATCH and the push subscription).
   locale        String         @default("ru")
   notificationSettings NotificationSettings?
@@ -790,9 +791,32 @@ model UserAchievement {
   tier      Int       @default(0)
   /// When `tier` last went up (the page marks the ones newer than the previous visit).
   tierAt    DateTime?
+  /// Quests (catalog `quest: true`): when the user pressed «Взять»; null = not taken, dropped («Отказаться») or finished
+  /// (last tier reached). Marks count only while set (lib/quests/marks.ts).
+  takenAt   DateTime?
+  /// Quests: the MSK date (yyyymmdd) `markCount` belongs to — the per-day cap (catalog `dailyCap`).
+  markDay   Int       @default(0)
+  /// Quests: marks counted on `markDay`.
+  markCount Int       @default(0)
+  /// Quests: the pace bucket (lib/quests/rules.ts paceTake) — one mark slot per catalog `dwellSec` of wall time since
+  /// this moment, at most 3 banked. Set on the first «Взять»; kept across «Отказаться» / «Взять».
+  paceAt    DateTime?
   updatedAt DateTime  @updatedAt
 
   @@id([userId, key])
+}
+
+/// Refs already counted for a taken quest (lib/quests/marks.ts): the server-side dedupe. Written only while the quest is
+/// taken and not finished; deleted when it reaches its last tier. ref: post id | <streamId>@<startedAt ms> |
+/// <festivalId>:<YYYY-MM-DD> | <YYYY-MM-DD> (night) | game slug | term slug.
+model UserQuestRef {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key       String
+  ref       String
+  createdAt DateTime @default(now())
+
+  @@id([userId, key, ref])
 }
 
 // ─── Notifications (my profile, part 5) ─────────────────────────────────────

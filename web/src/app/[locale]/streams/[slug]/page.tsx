@@ -7,6 +7,8 @@ import { PLATFORM_NAME, localName } from "@/lib/derive";
 import { pageMetadata } from "@/lib/page-metadata";
 import { SITE_URL, absoluteUrl, metaDescription, type Locale } from "@/lib/seo";
 import { breadcrumbList, fetchDetail } from "@/lib/server-data";
+import { QuestTrack, streamTargets } from "@/features/quest-marks";
+import { PAGE } from "@/lib/ui";
 import { StreamView } from "./stream-view";
 
 interface Params {
@@ -97,6 +99,9 @@ export default async function StreamPage({ params }: Params) {
         ]}
       />
       <StreamView stream={s} />
+      <div className={PAGE}>
+        <QuestTrack targets={streamTargets(s.id, s.isLive, s.startedAt)} className="-mt-10 mb-10" />
+      </div>
     </>
   );
 }

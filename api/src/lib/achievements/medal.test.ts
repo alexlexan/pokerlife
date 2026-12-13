@@ -19,7 +19,7 @@ describe("pickShowcase", () => {
     expect(earnedIn(a("sniper"), 2)).toBe(160);
     expect(pickShowcase([
       { key: "first-word", tier: 1 }, { key: "bullseye", tier: 2 }, { key: "regular", tier: 3 },
-      { key: "first-1000", tier: 1 }, { key: "fan", tier: 0 }, { key: "night-session", tier: 1 },
+      { key: "first-1000", tier: 1 }, { key: "fan", tier: 0 }, { key: "goat", tier: 1 },
     ])).toEqual(["first-1000", "regular", "first-word"]);
   });
 });

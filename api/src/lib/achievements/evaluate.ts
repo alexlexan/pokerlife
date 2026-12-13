@@ -42,6 +42,8 @@ export const mskHour = (d: Date): number => new Date(d.getTime() + MSK_MS).getUT
 export const mskYear = (d: Date): number => new Date(d.getTime() + MSK_MS).getUTCFullYear();
 /** Moscow calendar date, YYYY-MM-DD. */
 export const mskDate = (d: Date): string => new Date(d.getTime() + MSK_MS).toISOString().slice(0, 10);
+/** MSK date as yyyymmdd (UserAchievement.markDay: the quests' daily cap). */
+export const mskDayNumber = (d: Date): number => Number(mskDate(d).replaceAll("-", ""));
 /** Season = calendar year in Moscow; its first instant. */
 export const seasonStart = (now: Date): Date => new Date(Date.UTC(mskYear(now), 0, 1) - MSK_MS);
 

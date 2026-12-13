@@ -5,6 +5,8 @@
  * - Detail (GET /posts/:slug): full text plus the viewer's `likedByMe`.
  */
 
+import type { Prisma } from "../generated/prisma/client";
+
 export type Lang = "ru" | "en";
 type CommentState = "VISIBLE" | "HIDDEN" | null;
 
@@ -145,6 +147,18 @@ export function toPostSummary<T extends PostRow>(p: T, lang?: Lang) {
  * channel id "x", message id = the post's id on X (slug tg-x-<id>). Their link back to the original.
  */
 export const X_CHANNEL_ID = "x";
+
+/**
+ * The news feed («Новости» on the home page, GET /posts?from=news): everything but the «Лента» strip — our articles and
+ * media TG channels, not players' own TG channels and not posts taken from X. Spells out the nulls: NOT over a nullable
+ * column would drop them. Also what «Читатель» counts (lib/quests/refs.ts). AND it with the other conditions.
+ */
+export const NEWS_FEED_WHERE: Prisma.PostWhereInput = {
+  OR: [
+    { origin: { not: "TG" } },
+    { playerId: null, OR: [{ tgChannelId: null }, { tgChannelId: { not: X_CHANNEL_ID } }] },
+  ],
+};
 export function xPostUrl(tgChannelId: string | null | undefined, tgMessageId: string | null | undefined): string | null {
   return tgChannelId === X_CHANNEL_ID && tgMessageId && /^\d+$/.test(tgMessageId) ? `https://x.com/i/status/${tgMessageId}` : null;
 }

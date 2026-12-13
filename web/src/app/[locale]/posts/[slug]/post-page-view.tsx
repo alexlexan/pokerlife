@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { ServerMarkdownText } from "@/shared/ui/markdown/server";
 import { MediaFrame, PostExtras, PostMedia, postHeadline, postSeoTitle, postSourceAvatar, postSourceName } from "@/entities/post";
+import { QuestTrack, postTargets } from "@/features/quest-marks";
 import { SubscribeLink } from "@/features/subscribe";
 import { formatDate } from "@/lib/format";
 import type { Locale } from "@/lib/seo";
@@ -68,6 +69,8 @@ export async function PostPageView({ post, locale }: { post: Post; locale: Local
           </>
         )}
         <PostExtras post={post} />
+        {/* «Читатель»: news-feed posts only (postTargets); a client island, nothing for a guest */}
+        <QuestTrack targets={postTargets(post)} className="mt-4" />
       </div>
 
       <PostEngagement post={post} />

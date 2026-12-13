@@ -1,6 +1,7 @@
 "use client";
 // /achievements (design dcNNcTIh2C desktop, whC6hHSmBT mobile): header, then the sections of compact cards.
 // The catalog comes from the server; my progress loads on the client (a guest sees the catalog only).
+import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,9 @@ export const AchievementsView = () => {
   const t = useTranslations("achievements");
   const catalog = useAchievements();
   const { data: mine, isFetchedAfterMount, isSuccess, isError: mineError } = useMyAchievements();
+  const { status } = useSession();
+  // a signed-in user's progress not here yet: quest cards wait instead of offering «Взять» for a quest already taken
+  const minePending = status === "loading" || (status === "authenticated" && !mine && !mineError);
   const showcase = useShowcase();
   const seenAt = useSeenAt(isSuccess && isFetchedAfterMount && !!catalog.data);
   const items = catalog.data?.items ?? [];
@@ -38,6 +42,7 @@ export const AchievementsView = () => {
             mine={byKey}
             seenAt={seenAt}
             anniversaryDays={anniversaryDays}
+            minePending={minePending}
           />
         ))
       ) : catalog.isError ? (

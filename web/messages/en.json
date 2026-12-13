@@ -234,14 +234,14 @@
       "nick": "Nickname",
       "badge": "Badge",
       "none": "None yet — <link>get one in the shop</link>",
-      "takeOff": "Take off",
+      "takeOff": "Remove",
       "error": "That didn't work. Please try again.",
       "loadError": "Couldn't load your rewards."
     },
     "invite": {
       "eyebrow": "Invite friends",
       "title": "10% of your friends' points — yours",
-      "text": "A friend signs in with your link, and you get 10% of every point they earn: check-ins and wins. Nothing is taken from your friend.",
+      "text": "A friend signs in with your link, and you get 10% of every point they earn: daily bonuses and wins. Nothing is taken from your friend.",
       "copy": "Copy",
       "copied": "Link copied",
       "error": "Could not load the link",
@@ -253,7 +253,7 @@
       "title": "Points history",
       "more": "Show more",
       "empty": "No points activity yet.",
-      "checkin": "Daily check-in",
+      "checkin": "Daily bonus",
       "quiz": "Quiz: 10 of 10",
       "signup": "Sign-up bonus",
       "stake": "Prediction: {outcome}",
@@ -265,7 +265,7 @@
       "adjust": "Adjustment",
       "spend": "Spent",
       "refSource": {
-        "CHECKIN": "10% of a friend's check-in",
+        "CHECKIN": "10% of a friend's daily bonus",
         "QUIZ": "10% of a friend's quiz",
         "PAYOUT": "10% of a friend's win"
       },
@@ -1005,7 +1005,7 @@
       "quiz": "Quiz",
       "quizSub": "“Who won?”",
       "invite": "Invite a friend",
-      "inviteSub": "From what they earn",
+      "inviteSub": "A cut of what they earn",
       "achievements": "Achievements",
       "achievementsSub": "Challenges → badges"
     },
@@ -1037,7 +1037,7 @@
       "owned": "Owned",
       "equipped": "Equipped",
       "equip": "Equip",
-      "unequip": "Take off",
+      "unequip": "Remove",
       "needsPrev": "“{prev}” first",
       "ticketLabel": "PokerLife · ticket",
       "ticketSub": "buy-in or backing",
@@ -1115,18 +1115,18 @@
       "tickets": "Tournament tickets",
       "cosmetics": "Frames and badges",
       "from": "from {n}",
-      "toShop": "To the shop",
+      "toShop": "Go to the shop",
       "history": "Points history",
       "chipLabel": "Points: {n}",
       "achievements": "Complete challenges",
-      "achievementsSub": "Challenges with profile badges",
+      "achievementsSub": "A profile badge for each",
       "achievementsValue": "badges"
     }
   },
   "achievements": {
     "title": "Achievements",
-    "lead": "Achievements can't be bought — only earned. The badge goes to your profile showcase, and every level gives points. Levels: <bronze>bronze</bronze> → <silver>silver</silver> → <gold>gold</gold>.",
-    "leadShort": "Earned only: a badge in your profile showcase and points for every level.",
+    "lead": "Achievements can't be bought — only earned. Each one puts a badge in your profile showcase, and every level pays points. Levels: <bronze>bronze</bronze> → <silver>silver</silver> → <gold>gold</gold>. Challenges with a <take>Join</take> button only count once you’ve joined them.",
+    "leadShort": "Earned, never bought: a badge for your profile showcase and points for every level. “Join” challenges count once you join them.",
     "description": "PokerLife challenges: predictions, the daily bonus, the quiz, comments and friends. Every level gives points and a profile badge.",
     "back": "← Back",
     "earned": "Earned",
@@ -1153,26 +1153,45 @@
         "noteShort": "the main source"
       },
       "REGULARITY": {
-        "title": "Regularity",
+        "title": "Consistency",
         "note": "for coming back",
         "noteShort": "for coming back"
       },
       "LEARNING": {
         "title": "Learning",
-        "note": "the «Who won?» quiz",
-        "noteShort": "the quiz"
+        "note": "quizzes, rules, glossary",
+        "noteShort": "quizzes, glossary"
       },
       "COMMUNITY": {
         "title": "Community",
         "note": "comments, friends, follows",
         "noteShort": "friends, follows"
       },
+      "SITE": {
+        "title": "Site and series",
+        "note": "read, watch, follow live",
+        "noteShort": "read, watch"
+      },
       "SPECIAL": {
         "title": "Special",
-        "note": "rare and forever",
+        "note": "rare, yours for good",
         "noteShort": "rare"
       }
     },
+    "limitNote": "Challenges you join have a daily limit — so people actually do them instead of farming.",
+    "take": "Join",
+    "drop": "Leave",
+    "soon": "soon",
+    "takeLabel": "Join the “{title}” challenge",
+    "dropLabel": "Leave the “{title}” challenge",
+    "dailyCap": "up to {cap} a day",
+    "today": "today {value} / {cap}",
+    "todayCapped": "Done for today — pick it up tomorrow",
     "loadError": "Couldn't load achievements."
+  },
+  "quests": {
+    "plate": "Counted toward “{title}” · {value} / {target}",
+    "platePoints": "+{points, plural, one {# point} other {# points}}",
+    "plateCapped": "Daily limit reached — pick it up tomorrow"
   }
 }
