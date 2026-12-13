@@ -1,5 +1,6 @@
 // api/src/lib/notionFeedback.ts — mirrors a saved Feedback row to the owner's Notion database (NOTION_FEEDBACK_DB_ID).
-// A minimal client: one POST https://api.notion.com/v1/pages, same Notion-Version as the parser
+// A minimal client: POST https://api.notion.com/v1/pages (new report) and PATCH /v1/pages/<id> (status, from
+// `nr-admin feedback done` → routes/agent/feedback.ts), same Notion-Version as the parser
 // (parser/src/newsroom/notion/http.ts). The database itself is created by `parser/bin/nr-admin notion setup-feedback`.
 
 export const NOTION_VERSION = "2022-06-28";
@@ -138,5 +139,35 @@ export async function createFeedbackPage(
   } catch (e) {
     console.error(`[feedback] Notion page for ${fb.id} failed: ${e instanceof Error ? e.message : String(e)}`);
     return null;
+  }
+}
+
+export type NotionStatusResult = "updated" | "not_configured" | "failed";
+
+/**
+ * Sets «Статус» of the report's Notion page (the page createFeedbackPage made). Needs only NOTION_TOKEN.
+ * Never throws: the DB is the source of truth, a Notion failure is logged and reported to the caller.
+ */
+export async function setFeedbackPageStatus(
+  pageId: string,
+  status: keyof typeof STATUS_LABELS,
+  deps: { env?: NodeJS.ProcessEnv; fetchImpl?: typeof fetch } = {},
+): Promise<NotionStatusResult> {
+  const token = (deps.env ?? process.env).NOTION_TOKEN;
+  if (!token) return "not_configured";
+  try {
+    const res = await (deps.fetchImpl ?? fetch)(`https://api.notion.com/v1/pages/${encodeURIComponent(pageId)}`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "Notion-Version": NOTION_VERSION },
+      body: JSON.stringify({ properties: { [FEEDBACK_PROPS.status]: { select: { name: STATUS_LABELS[status] } } } }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (res.ok) return "updated";
+    const body = (await res.json().catch(() => null)) as { message?: string } | null;
+    console.error(`[feedback] Notion status of page ${pageId} failed: ${res.status} ${body?.message ?? ""}`.trim());
+    return "failed";
+  } catch (e) {
+    console.error(`[feedback] Notion status of page ${pageId} failed: ${e instanceof Error ? e.message : String(e)}`);
+    return "failed";
   }
 }
