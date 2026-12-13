@@ -1125,8 +1125,8 @@
   },
   "achievements": {
     "title": "Achievements",
-    "lead": "Achievements can't be bought — only earned. The badge goes to your profile showcase, and every level gives points. Levels: <bronze>bronze</bronze> → <silver>silver</silver> → <gold>gold</gold>.",
-    "leadShort": "Earned only: a badge in your profile showcase and points for every level.",
+    "lead": "Achievements can't be bought — only earned. The badge goes to your profile showcase, and every level gives points. Levels: <bronze>bronze</bronze> → <silver>silver</silver> → <gold>gold</gold>. Challenges marked <take>Take</take> count only after you press it.",
+    "leadShort": "Earned only: a badge in your profile showcase and points for every level. «Take» — counted once you press it.",
     "description": "PokerLife challenges: predictions, the daily bonus, the quiz, comments and friends. Every level gives points and a profile badge.",
     "back": "← Back",
     "earned": "Earned",
@@ -1159,13 +1159,18 @@
       },
       "LEARNING": {
         "title": "Learning",
-        "note": "the «Who won?» quiz",
-        "noteShort": "the quiz"
+        "note": "quizzes, rules, glossary",
+        "noteShort": "quizzes, glossary"
       },
       "COMMUNITY": {
         "title": "Community",
         "note": "comments, friends, follows",
         "noteShort": "friends, follows"
+      },
+      "SITE": {
+        "title": "Site and series",
+        "note": "read, watch, follow live",
+        "noteShort": "read, watch"
       },
       "SPECIAL": {
         "title": "Special",
@@ -1173,6 +1178,20 @@
         "noteShort": "rare"
       }
     },
+    "limitNote": "Challenges with «Take» have a daily limit — so they get done, not farmed.",
+    "take": "Take",
+    "drop": "Drop",
+    "soon": "soon",
+    "takeLabel": "Take the challenge «{title}»",
+    "dropLabel": "Drop the challenge «{title}»",
+    "dailyCap": "up to {cap} a day",
+    "today": "today {value} / {cap}",
+    "todayCapped": "That's all for today — more tomorrow",
     "loadError": "Couldn't load achievements."
+  },
+  "quests": {
+    "plate": "Counted for «{title}» · {value} / {target}",
+    "platePoints": "+{points, plural, one {# point} other {# points}}",
+    "plateCapped": "Today's limit reached — it will count tomorrow"
   }
 }

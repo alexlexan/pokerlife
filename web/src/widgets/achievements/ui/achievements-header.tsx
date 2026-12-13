@@ -1,5 +1,5 @@
 "use client";
-// /achievements header (design dcNNcTIh2C / whC6hHSmBT): «← Назад», title, lead, and the box «Получено N из 20» + my
+// /achievements header (design dcNNcTIh2C / whC6hHSmBT): «← Назад», title, lead (+ the daily-limit note of quests), and the box «Получено N из 20» + my
 // showcase medals — or, for a guest, the sign-in prompt in the same place.
 import type { MouseEvent } from "react";
 import { useSession } from "next-auth/react";
@@ -58,8 +58,10 @@ export const AchievementsHeader = ({ total, earned, showcase, progressError }: A
             bronze: (c) => <b className="text-[#B87840] dark:text-[#E6B48A]">{c}</b>,
             silver: (c) => <b className="text-[#6B7785] dark:text-[#E8EEF5]">{c}</b>,
             gold: (c) => <b className="text-[#A87A12] dark:text-[#F7D774]">{c}</b>,
+            take: (c) => <span className="rounded-full bg-brand/14 px-2 py-px text-[10.5px] font-bold text-brand-text">{c}</span>,
           })}
         </p>
+        <p className="mt-1.5 max-w-[820px] text-xs leading-normal text-muted-foreground md:text-13">{t("limitNote")}</p>
       </div>
       {status === "unauthenticated" ? (
         <div className={cn(BOX, "flex items-center justify-between gap-4 md:max-w-[360px] md:flex-none")}>

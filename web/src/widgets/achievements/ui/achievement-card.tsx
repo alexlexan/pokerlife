@@ -1,12 +1,15 @@
 "use client";
 // One achievement, a compact row (design dcNNcTIh2C `.a`): medal (named by the tier reached), title + reward, description
 // with the thresholds, a «Новое» pill + accent border on a tier reached since the last visit, a 4px bar while in progress,
-// and on the right the counter / «через N дней» («Год с нами») / «✓ получено» / «—» / «???».
+// and on the right the counter / «через N дней» («Год с нами») / «✓ получено» / «—» / «???»; quests: the daily limit in
+// the description tail, today's count (or «на сегодня всё») while taken, and «Взять» / «N / M + Отказаться» / «скоро»
+// on the right (quest-side.tsx).
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { AchievementMedal, cardProgress, type CardProgress } from "@/entities/achievement";
+import { AchievementMedal, cardProgress, questState, questToday, type CardProgress } from "@/entities/achievement";
 import type { Achievement, MyAchievement } from "@/types/api";
+import { QuestSide, isQuestSide } from "./quest-side";
 
 export type AchievementCardProps = {
   item: Achievement;
@@ -25,14 +28,17 @@ export const AchievementCard = ({ item, mine, seenAt, countdown }: AchievementCa
   const title = (en ? item.titleEn : item.title) ?? t("secretTitle");
   const steps = item.tiers.map((s) => (s.label ? (en ? s.labelEn : s.label) : formatNumber(format, s.threshold)));
   const text = (en ? item.descriptionEn : item.description) ?? t("secretDescription");
-  const description = item.tiers.length > 1 ? `${text} · ${steps.join(" / ")}` : text;
+  const quest = questState(item, mine);
+  const today = questToday(item, mine);
+  const limit = item.quest && item.dailyCap ? t("dailyCap", { cap: item.dailyCap }) : null;
+  const description = [text, item.tiers.length > 1 ? steps.join(" / ") : null, limit].filter(Boolean).join(" · ");
   const reward = item.tiers.map((s) => `+${formatNumber(format, s.points)}`).join(" / ");
-  const dim = !p.started && !p.received;
+  const dim = (!p.started && !p.received) || quest === "soon";
   return (
     <li
       className={cn(
         "flex items-center gap-3 rounded-xl border border-ink/9 bg-surface px-3 py-2.5",
-        p.isNew && "border-brand/45",
+        (p.isNew || quest === "taken") && "border-brand/45",
       )}
     >
       <AchievementMedal icon={item.icon} medal={p.medal} size="md" label={t(`medal.${p.medal}`)} />
@@ -48,13 +54,22 @@ export const AchievementCard = ({ item, mine, seenAt, countdown }: AchievementCa
           )}
         </div>
         <p className={cn("mt-px line-clamp-2 text-xs leading-[1.35] text-muted-foreground", dim && "opacity-60")}>{description}</p>
+        {today && (
+          <p className="mt-0.5 text-[11px] font-semibold leading-[1.35] text-muted-foreground">
+            {today.capped ? t("todayCapped") : t("today", { value: today.today, cap: today.cap })}
+          </p>
+        )}
         {p.pct !== null && (
           <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-surface-2">
             <i className="block h-full rounded-full bg-linear-to-r from-brand to-live" style={{ width: `${Math.round(p.pct * 100)}%` }} />
           </div>
         )}
       </div>
-      <Side p={p} hidden={hidden} reached={p.tier > 0 ? steps[p.tier - 1] : null} countdown={countdown} />
+      {isQuestSide(quest) ? (
+        <QuestSide state={quest} questKey={item.key} title={title} count={p.count} />
+      ) : (
+        <Side p={p} hidden={hidden} reached={p.tier > 0 ? steps[p.tier - 1] : null} countdown={countdown} />
+      )}
     </li>
   );
 };
