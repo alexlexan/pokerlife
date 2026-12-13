@@ -89,6 +89,8 @@ points check   (operator: parser/bin/nr-admin; users whose balance differs from 
 shop orders [--status NEW|DONE|CANCELLED]   (operator: parser/bin/nr-admin; prize orders, oldest first; default NEW)
 shop done <orderId> --note '<what was issued>'   (operator: parser/bin/nr-admin)
 shop cancel <orderId> --note '<why>'   (operator: parser/bin/nr-admin; refunds the points)
+feedback list [--status NEW|IN_PROGRESS|DONE]   (operator: parser/bin/nr-admin; site reports, oldest first; default NEW)
+feedback done <feedbackId>   (operator: parser/bin/nr-admin; the problem is fixed: DB status DONE + its Notion page «Готово»; a BUG/DATA report counts for the author's «Багхантер»)
 media find [--player SLUG] [--festival SLUG] [--tag T] [--kind photo|generated] [--min-width PX] [--unused] [--since YYYY-MM-DD] [--url URL] [--limit N]   (ranked: unused first, then larger width, then newer; each item has usedCount, width, height)
 media patch <id> --json '{width?, height?, tags?, credit?, sourceUrl?, playerSlug?, festivalSlug?}'   (fix a library row: size, tags (replace), credit, source, player/festival link)
 media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag cover|portrait|avatar|post] [--kind photo|generated] [--allow-small]   (rejects images too small for the tag's role: post/cover ≥750 wide, landscape 1.2–2.4, portrait ≥500, avatar ≥200; --allow-small: operator override, parser/bin/nr-admin; the same url uploaded again updates its library row and merges tags → existed:true)
@@ -416,6 +418,8 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "shop orders": return api().get(`/agent/shop/orders${typeof flags.status === "string" ? `?status=${enc(flags.status)}` : ""}`);
     case "shop done": return api().post(`/agent/shop/orders/${enc(pos())}/done`, { note: need(flags, "note") });
     case "shop cancel": return api().post(`/agent/shop/orders/${enc(pos())}/cancel`, { note: need(flags, "note") });
+    case "feedback list": return api().get(`/agent/feedback${typeof flags.status === "string" ? `?status=${enc(flags.status)}` : ""}`);
+    case "feedback done": return api().post(`/agent/feedback/${enc(pos())}/done`, {});
 
     case "media find": return api().get(`/agent/media?${mediaFindQuery(flags)}`);
     case "media patch": return api().patch(`/agent/media/${enc(pos())}`, readJsonInput(flags));

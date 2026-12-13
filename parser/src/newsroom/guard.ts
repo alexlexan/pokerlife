@@ -6,6 +6,7 @@ export const OPERATOR_COMMANDS = [
   "streams add", "streams update", "streams remove", "festivals remove", "tg info", "media backfill-dims", "media generate",
   "markets resolve", "markets void", "points adjust", "points check",
   "shop orders", "shop done", "shop cancel",
+  "feedback list", "feedback done",
 ] as const;
 
 /** State keys that feed the owner's digest: agents must not forge them. */
