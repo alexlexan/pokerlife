@@ -1,16 +1,22 @@
 "use client";
 // One achievement, a compact row (design dcNNcTIh2C `.a`): medal (named by the tier reached), title + reward, description
 // with the thresholds, a «Новое» pill + accent border on a tier reached since the last visit, a 4px bar while in progress,
-// and on the right the counter / «✓ получено» / «—» / «???».
+// and on the right the counter / «через N дней» («Год с нами») / «✓ получено» / «—» / «???».
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AchievementMedal, cardProgress, type CardProgress } from "@/entities/achievement";
 import type { Achievement, MyAchievement } from "@/types/api";
 
-export type AchievementCardProps = { item: Achievement; mine: MyAchievement | undefined; seenAt: number | null };
+export type AchievementCardProps = {
+  item: Achievement;
+  mine: MyAchievement | undefined;
+  seenAt: number | null;
+  /** days left until it can be earned («Год с нами»), shown instead of the counter */
+  countdown: number | null;
+};
 
-export const AchievementCard = ({ item, mine, seenAt }: AchievementCardProps) => {
+export const AchievementCard = ({ item, mine, seenAt, countdown }: AchievementCardProps) => {
   const t = useTranslations("achievements");
   const en = useLocale() === "en";
   const format = useFormatter();
@@ -47,14 +53,14 @@ export const AchievementCard = ({ item, mine, seenAt }: AchievementCardProps) =>
           </div>
         )}
       </div>
-      <Side p={p} hidden={hidden} reached={p.tier > 0 ? steps[p.tier - 1] : null} />
+      <Side p={p} hidden={hidden} reached={p.tier > 0 ? steps[p.tier - 1] : null} countdown={countdown} />
     </li>
   );
 };
 
-type SideProps = { p: CardProgress; hidden: boolean; reached: string | null };
+type SideProps = { p: CardProgress; hidden: boolean; reached: string | null; countdown: number | null };
 
-const Side = ({ p, hidden, reached }: SideProps) => {
+const Side = ({ p, hidden, reached, countdown }: SideProps) => {
   const t = useTranslations("achievements");
   const format = useFormatter();
   const muted = "text-muted-foreground";
@@ -68,6 +74,7 @@ const Side = ({ p, hidden, reached }: SideProps) => {
     );
   }
   if (hidden) return <span className={cn(base, muted)}>???</span>;
+  if (countdown !== null) return <span className={cn(base, muted)}>{t("inDays", { days: countdown })}</span>;
   if (p.count) {
     return (
       <span className={cn(base, !p.started && muted)}>

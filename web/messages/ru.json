@@ -1139,6 +1139,7 @@
     "secretTitle": "Секретная ачивка",
     "secretDescription": "Откроется, когда получишь",
     "new": "Новое",
+    "inDays": "через {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
     "medal": {
       "locked": "не получено",
       "bronze": "бронза",

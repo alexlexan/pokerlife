@@ -46,4 +46,5 @@ export const myAchievementsSchema = z.object({
   revealed: z.array(achievementSchema).describe("Earned secret achievements, with their texts"),
   showcase: z.array(z.string()).max(3).describe("Keys for the /me showcase, best first"),
   earned: z.int().describe("Points earned from achievements"),
+  registeredAt: z.string().describe("When I signed up (ISO): the «Год с нами» countdown"),
 });

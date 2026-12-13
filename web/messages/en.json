@@ -1139,6 +1139,7 @@
     "secretTitle": "Secret achievement",
     "secretDescription": "Revealed once you earn it",
     "new": "New",
+    "inDays": "in {days, plural, one {# day} other {# days}}",
     "medal": {
       "locked": "not earned",
       "bronze": "bronze",

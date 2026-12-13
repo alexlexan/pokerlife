@@ -4,7 +4,8 @@
 import { useTranslations } from "next-intl";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
-import { earnedCount, useAchievements, useMyAchievements, useShowcase } from "@/entities/achievement";
+import { useNow } from "@/shared/lib";
+import { anniversaryDaysLeft, earnedCount, useAchievements, useMyAchievements, useShowcase } from "@/entities/achievement";
 import { useSeenAt } from "../model/use-seen-at";
 import { AchievementSection } from "./achievement-section";
 import { AchievementsHeader } from "./achievements-header";
@@ -18,6 +19,8 @@ export const AchievementsView = () => {
   const items = catalog.data?.items ?? [];
   const revealed = new Map((mine?.revealed ?? []).map((a) => [a.key, a]));
   const byKey = new Map((mine?.items ?? []).map((i) => [i.key, i]));
+  const now = useNow();
+  const anniversaryDays = mine && now !== null ? anniversaryDaysLeft(mine.registeredAt, now) : null;
   return (
     <div className={cn(PAGE, "pb-16 pt-6 md:pt-11")}>
       <AchievementsHeader
@@ -34,6 +37,7 @@ export const AchievementsView = () => {
             items={items.filter((a) => a.section === section).map((a) => revealed.get(a.key) ?? a)}
             mine={byKey}
             seenAt={seenAt}
+            anniversaryDays={anniversaryDays}
           />
         ))
       ) : catalog.isError ? (

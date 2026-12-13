@@ -39,7 +39,11 @@ beforeEach(() => { bf.ensureAchievements.mockReset(); bf.ensureAchievements.mock
 
 async function call(spec: FakeSpec, path: string, auth = true) {
   resetUserCache();
-  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt: null }, ...spec });
+  h.db = fakePrisma({
+    "user.upsert": { id: "u1", role: "USER", bannedAt: null },
+    "user.findUniqueOrThrow": { createdAt: new Date("2026-03-01T09:00:00Z") },
+    ...spec,
+  });
   const res = await fetch(base + path, { headers: auth ? { authorization: `Bearer ${token}` } : {} });
   return { status: res.status, body: await res.json() };
 }
@@ -68,6 +72,7 @@ describe("GET /me/achievements", () => {
     expect(body.revealed.map((a) => [a.key, a.title])).toEqual([["run-good", "Ран гуд"]]);
     expect(body.showcase).toEqual(["run-good", "bullseye"]);
     expect(body.earned).toBe(240);
+    expect(body.registeredAt).toBe("2026-03-01T09:00:00.000Z");
   });
   it("«Весь сезон» from a past season shows 0 progress; this season's shows its count", async () => {
     const year = new Date(Date.now() + 3 * 3600_000).getUTCFullYear();

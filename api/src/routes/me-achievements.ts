@@ -14,10 +14,13 @@ const router = Router();
 router.get("/achievements", asyncHandler(async (req: AuthRequest, res) => {
   const userId = req.userId!;
   if (!req.userBanned) await ensureAchievements(userId);
-  const rows = await prisma.userAchievement.findMany({
-    where: { userId },
-    select: { key: true, progress: true, current: true, tier: true, tierAt: true },
-  });
+  const [rows, user] = await Promise.all([
+    prisma.userAchievement.findMany({
+      where: { userId },
+      select: { key: true, progress: true, current: true, tier: true, tierAt: true },
+    }),
+    prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { createdAt: true } }),
+  ]);
   // a key no longer in the catalog is dropped
   const known = rows.flatMap((r) => {
     const a = achievementByKey(r.key);
@@ -29,6 +32,7 @@ router.get("/achievements", asyncHandler(async (req: AuthRequest, res) => {
     revealed: known.filter(({ r, a }) => a.secret && r.tier > 0).map(({ a }) => achievementDto(a, true)),
     showcase: pickShowcase(known.map(({ r }) => r)),
     earned: known.reduce((s, { r, a }) => s + earnedIn(a, r.tier), 0),
+    registeredAt: user.createdAt.toISOString(),
   });
 }));
 

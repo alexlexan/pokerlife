@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Achievement, MyAchievement } from "@/types/api";
-import { cardProgress, earnedCount, showcaseItems } from "./achievement";
+import { anniversaryDaysLeft, cardProgress, earnedCount, showcaseItems } from "./achievement";
 
 const tier = (threshold: number, points: number, label: string | null = null) => ({ threshold, points, label, labelEn: label });
 const a = (x: Partial<Achievement>): Achievement => ({
@@ -47,5 +47,23 @@ describe("earnedCount / showcaseItems", () => {
       { key: "run-good", icon: "four-leaf-clover", medal: "special", title: "Ран гуд" },
       { key: "bullseye", icon: "bullseye", medal: "bronze", title: "В точку" },
     ]);
+  });
+});
+
+describe("anniversaryDaysLeft", () => {
+  const at = (iso: string) => Date.parse(iso);
+  it("counts Moscow calendar days to the sign-up date + 1 year", () => {
+    expect(anniversaryDaysLeft("2026-03-01T09:00:00Z", at("2026-12-13T09:00:00Z"))).toBe(78);
+    // 22:30 UTC is already the next day in Moscow, for both dates
+    expect(anniversaryDaysLeft("2026-03-01T22:30:00Z", at("2026-12-13T22:30:00Z"))).toBe(78);
+    expect(anniversaryDaysLeft("2025-12-14T12:00:00Z", at("2026-12-13T20:59:00Z"))).toBe(1);
+  });
+  it("null on the day itself, after it, and on a bad date", () => {
+    expect(anniversaryDaysLeft("2025-12-14T12:00:00Z", at("2026-12-13T21:00:00Z"))).toBeNull();
+    expect(anniversaryDaysLeft("2024-01-01T00:00:00Z", at("2026-12-13T09:00:00Z"))).toBeNull();
+    expect(anniversaryDaysLeft("nope", at("2026-12-13T09:00:00Z"))).toBeNull();
+  });
+  it("29 February → 1 March", () => {
+    expect(anniversaryDaysLeft("2028-02-29T12:00:00Z", at("2029-02-28T12:00:00Z"))).toBe(1);
   });
 });

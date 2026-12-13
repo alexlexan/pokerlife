@@ -1311,4 +1311,6 @@ export type MyAchievements = {
   showcase: string[];
   /** Points earned from achievements */
   earned: number;
+  /** When I signed up (ISO): the «Год с нами» countdown */
+  registeredAt: string;
 };
