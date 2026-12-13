@@ -1,4 +1,4 @@
-// One section of /achievements: heading + note, a grid of compact cards (1 / 2 / 3 columns).
+// One section of /achievements: heading + note, a grid of compact cards (1 / 2 / 3 columns at base / md / xl).
 import { useTranslations } from "next-intl";
 import type { Achievement, AchievementSection as Section, MyAchievement } from "@/types/api";
 import { AchievementCard } from "./achievement-card";
@@ -22,7 +22,7 @@ export const AchievementSection = ({ section, items, mine, seenAt, anniversaryDa
         <span className="font-sans text-xs font-medium tracking-normal text-muted-foreground md:hidden">{t(`${section}.noteShort`)}</span>
         <span className="hidden font-sans text-[13.5px] font-medium tracking-normal text-muted-foreground md:inline">{t(`${section}.note`)}</span>
       </h2>
-      <ul className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
         {items.map((a) => (
           <AchievementCard
             key={a.key}

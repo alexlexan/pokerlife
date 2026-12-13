@@ -37,8 +37,9 @@ export const AchievementCard = ({ item, mine, seenAt, countdown }: AchievementCa
     >
       <AchievementMedal icon={item.icon} medal={p.medal} size="md" label={t(`medal.${p.medal}`)} />
       <div className="min-w-0 flex-1">
-        <div className={cn("flex items-baseline gap-2", dim && "opacity-60")}>
-          <b className="truncate text-[13.5px] font-bold">{title}</b>
+        {/* a narrow card: the reward wraps under the title instead of cutting it («Чемпион ме…») */}
+        <div className={cn("flex flex-wrap items-baseline gap-x-2", dim && "opacity-60")}>
+          <b className="min-w-0 text-[13.5px] font-bold break-words">{title}</b>
           <span className="shrink-0 whitespace-nowrap font-display text-[11px] font-semibold text-live-text">{reward}</span>
           {p.isNew && (
             <span className="shrink-0 self-center rounded-full bg-brand/14 px-1.5 py-px text-[10px] font-bold leading-[1.5] text-brand-text">
