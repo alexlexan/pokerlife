@@ -4,7 +4,7 @@ import { addMark, flushMarks, resultFor } from "./store";
 const mem = new Map<string, string>();
 const queue = () => JSON.parse(mem.get("pl:quest-marks:google:1") ?? "null") as { pending: unknown[]; sent: string[] };
 const reply = (status: number, body: unknown) => vi.fn(async () => new Response(JSON.stringify(body), { status }));
-const result = { key: "reader", ref: "p1", status: "counted", progress: 1, target: 20, tier: 0, points: 0, today: 1, dailyCap: 30 };
+const result = { key: "reader", ref: "p1", status: "counted", progress: 1, target: 20, tier: 0, points: 0, today: 1, dailyCap: 30, retryIn: 0 };
 
 beforeEach(() => {
   mem.clear();
@@ -33,6 +33,15 @@ describe("quest marks store", () => {
       expect((await flushMarks("google:1", "tok")).state).toBe("retry");
       expect(queue().pending).toHaveLength(1);
     }
+  });
+  it("too_fast: kept, and the next flush right away sends nothing (no tight loop)", async () => {
+    addMark("google:1", { key: "reader", ref: "p4" });
+    const f = reply(200, { results: [{ ...result, ref: "p4", status: "too_fast", retryIn: 9 }] });
+    vi.stubGlobal("fetch", f);
+    expect((await flushMarks("google:1", "tok")).state).toBe("sent");
+    expect(queue()).toMatchObject({ pending: [{ key: "reader", ref: "p4" }], sent: [] });
+    expect((await flushMarks("google:1", "tok")).state).toBe("idle");
+    expect(f).toHaveBeenCalledTimes(1);
   });
   it("400 / 403: dropped for good", async () => {
     addMark("google:1", { key: "reader", ref: "p3" });

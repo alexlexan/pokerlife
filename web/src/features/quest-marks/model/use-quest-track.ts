@@ -7,15 +7,15 @@ import { useMyQuests } from "@/entities/achievement";
 import { useAccessToken } from "@/shared/api";
 import { useSentinel } from "@/shared/lib";
 import { tokenAccount } from "../lib/account";
-import { activeTargets, type QuestTarget } from "../lib/targets";
+import { activeTargets, takenDwell, type QuestTarget } from "../lib/targets";
 import { DWELL_START, TICK_MS, dwellStep, type Dwell } from "./dwell";
 import { addMark } from "./store";
 
 export const useQuestTrack = (targets: QuestTarget[]) => {
   const account = tokenAccount(useAccessToken());
   const { data } = useMyQuests();
-  // a string, so a refetch with the same quests doesn't restart the timers
-  const takenKeys = (data?.taken ?? []).map((q) => q.key).sort().join(",");
+  // a string (key:dwell), so a refetch with the same quests doesn't restart the timers
+  const takenKeys = (data?.taken ?? []).map((q) => `${q.key}:${q.dwellSec}`).sort().join(",");
   const ids = targets.map((t) => `${t.key}|${t.ref}`).join(",");
   const list = useRef(targets);
   const idsRef = useRef(ids);
@@ -34,7 +34,10 @@ export const useQuestTrack = (targets: QuestTarget[]) => {
 
   useEffect(() => {
     if (!account || !takenKeys) return;
-    const taken = new Set(takenKeys.split(","));
+    const taken = takenDwell(takenKeys.split(",").map((s) => {
+      const [key, sec] = s.split(":");
+      return { key, dwellSec: Number(sec) };
+    }));
     const dwell = new Map<string, Dwell>();
     const done = new Set<string>();
     const timer = setInterval(() => {

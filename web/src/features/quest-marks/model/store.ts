@@ -43,10 +43,11 @@ let inFlight = false;
 
 export type FlushState = "idle" | "sent" | "retry";
 
-/** Sends one batch. `retry`: nothing was answered (offline, 401, 429, 5xx) — the batch stays queued. */
+/** Sends one batch of the marks due. `retry`: nothing was answered (offline, 401, 429, 5xx) — the batch stays queued;
+ *  a mark answered too_fast stays queued too, until its retry time (queue.ts settle). */
 export const flushMarks = async (account: string, token: string): Promise<{ state: FlushState; results: QuestMarkResult[] }> => {
   if (inFlight) return { state: "idle", results: [] };
-  const batch = nextBatch(rollDay(load(account), Date.now()));
+  const batch = nextBatch(rollDay(load(account), Date.now()), Date.now());
   if (batch.length === 0) return { state: "idle", results: [] };
   inFlight = true;
   try {
@@ -54,7 +55,7 @@ export const flushMarks = async (account: string, token: string): Promise<{ stat
       method: "POST",
       body: JSON.stringify({ items: batch.map(({ key, ref }) => ({ key, ref })) }),
     });
-    save(account, settle(load(account), batch));
+    save(account, settle(load(account), batch, r.results, Date.now()));
     for (const x of r.results) results.set(`${x.key}|${x.ref}`, x);
     version++;
     listeners.forEach((f) => f());

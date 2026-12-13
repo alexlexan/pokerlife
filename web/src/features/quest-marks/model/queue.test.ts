@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { EMPTY_QUEUE, MAX_BATCH, dropBatch, enqueue, mskDay, nextBatch, parseQueue, settle } from "./queue";
+import { EMPTY_QUEUE, MAX_BATCH, RETRY_MIN_MS, dropBatch, enqueue, mskDay, nextBatch, parseQueue, settle } from "./queue";
 
 const t0 = Date.parse("2026-12-13T10:00:00Z");
 const m = (ref: string) => ({ key: "reader", ref });
@@ -9,7 +9,7 @@ describe("queue", () => {
     let s = enqueue(EMPTY_QUEUE, m("p1"), t0);
     s = enqueue(s, m("p1"), t0 + 1);
     expect(s.pending.map((x) => x.ref)).toEqual(["p1"]);
-    s = settle(s, nextBatch(s));
+    s = settle(s, nextBatch(s, t0), [], t0);
     expect(s).toMatchObject({ day: "2026-12-13", sent: ["reader|p1"], pending: [] });
     expect(enqueue(s, m("p1"), t0 + 2).pending).toEqual([]);
   });
@@ -22,11 +22,25 @@ describe("queue", () => {
   it("batches of at most MAX_BATCH; settle and drop remove only the batch", () => {
     let s = EMPTY_QUEUE;
     for (let i = 0; i < 25; i++) s = enqueue(s, m(`p${i}`), t0);
-    const b = nextBatch(s);
+    const b = nextBatch(s, t0);
     expect(b).toHaveLength(MAX_BATCH);
-    expect(settle(s, b).pending).toHaveLength(5);
+    expect(settle(s, b, [], t0).pending).toHaveLength(5);
     expect(dropBatch(s, b)).toMatchObject({ sent: [], pending: expect.any(Array) });
     expect(dropBatch(s, b).pending).toHaveLength(5);
+  });
+  it("too_fast stays pending, not resent before retryIn (at least one timer flush); the rest settle", () => {
+    let s = enqueue(enqueue(EMPTY_QUEUE, m("p1"), t0), m("p2"), t0);
+    const r = (ref: string, status: string, retryIn = 0) => ({ key: "reader", ref, status, retryIn });
+    s = settle(s, nextBatch(s, t0), [r("p1", "counted"), r("p2", "too_fast", 7)], t0);
+    expect(s.sent).toEqual(["reader|p1"]);
+    expect(s.pending).toEqual([{ key: "reader", ref: "p2", at: t0, after: t0 + RETRY_MIN_MS }]);
+    expect(nextBatch(s, t0 + 1)).toEqual([]); // a new mark's flush doesn't resend it
+    expect(nextBatch(s, t0 + RETRY_MIN_MS).map((x) => x.ref)).toEqual(["p2"]);
+    expect(enqueue(s, m("p2"), t0 + 2).pending).toHaveLength(1); // not queued twice
+    const slow = settle(s, nextBatch(s, t0 + RETRY_MIN_MS), [r("p2", "too_fast", 120)], t0 + RETRY_MIN_MS);
+    expect(slow.pending[0].after).toBe(t0 + RETRY_MIN_MS + 120_000);
+    const done = settle(slow, nextBatch(slow, t0 + 200_000), [r("p2", "counted")], t0 + 200_000);
+    expect(done).toMatchObject({ pending: [], sent: ["reader|p1", "reader|p2"] });
   });
   it("MSK day and a safe parse", () => {
     expect(mskDay(Date.parse("2026-12-13T21:30:00Z"))).toBe("2026-12-14");
@@ -35,5 +49,7 @@ describe("queue", () => {
     expect(parseQueue(JSON.stringify({ day: 1 }))).toEqual(EMPTY_QUEUE);
     const ok = { day: "2026-12-13", sent: ["a|b"], pending: [{ key: "reader", ref: "p1", at: t0 }] };
     expect(parseQueue(JSON.stringify(ok))).toEqual(ok);
+    const later = { ...ok, pending: [{ key: "reader", ref: "p1", at: t0, after: t0 + 1 }, { key: "reader", ref: "p2", at: t0, after: "x" }] };
+    expect(parseQueue(JSON.stringify(later)).pending.map((x) => x.ref)).toEqual(["p1"]);
   });
 });
