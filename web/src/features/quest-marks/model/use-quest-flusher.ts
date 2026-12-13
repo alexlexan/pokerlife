@@ -1,11 +1,11 @@
 "use client";
 // Sends queued marks: on load (what the last visit left), right after a new mark, and every 20 s while the tab is
 // visible. After an answer my quests get the new counters at once (cards, plates, the trackers' list) and my
-// achievements and quests are refetched; points too when a tier paid.
+// achievements and quests are refetched; points and the points history («Ачивка: …» on /me) too when a tier paid.
 import { useEffect } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { MY_ACHIEVEMENTS_KEY, MY_QUESTS_KEY } from "@/entities/achievement";
-import { MY_POINTS_KEY } from "@/entities/points";
+import { MY_POINTS_HISTORY_KEY, MY_POINTS_KEY } from "@/entities/points";
 import { useAccessToken } from "@/shared/api";
 import type { MyQuests, QuestMarkResult } from "@/types/api";
 import { tokenAccount } from "../lib/account";
@@ -28,6 +28,16 @@ const applyResults = (old: MyQuests | undefined, results: QuestMarkResult[]): My
   };
 };
 
+/** After an answer: my achievements and quests; points and the points history when a tier paid. */
+export const refreshAfterMarks = (qc: QueryClient, results: readonly Pick<QuestMarkResult, "points">[]) => {
+  void qc.invalidateQueries({ queryKey: MY_ACHIEVEMENTS_KEY });
+  void qc.invalidateQueries({ queryKey: MY_QUESTS_KEY });
+  if (results.some((r) => r.points > 0)) {
+    void qc.invalidateQueries({ queryKey: MY_POINTS_KEY });
+    void qc.invalidateQueries({ queryKey: MY_POINTS_HISTORY_KEY });
+  }
+};
+
 export const useQuestFlusher = () => {
   const token = useAccessToken();
   const account = tokenAccount(token);
@@ -38,9 +48,7 @@ export const useQuestFlusher = () => {
       const { results } = await flushMarks(account, token);
       if (results.length === 0) return;
       qc.setQueryData<MyQuests>(MY_QUESTS_KEY, (old) => applyResults(old, results));
-      void qc.invalidateQueries({ queryKey: MY_ACHIEVEMENTS_KEY });
-      void qc.invalidateQueries({ queryKey: MY_QUESTS_KEY });
-      if (results.some((r) => r.points > 0)) void qc.invalidateQueries({ queryKey: MY_POINTS_KEY });
+      refreshAfterMarks(qc, results);
     };
     void run();
     const timer = setInterval(() => {

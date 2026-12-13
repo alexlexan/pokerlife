@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
-import { MY_POINTS_KEY } from "@/entities/points";
+import { MY_POINTS_HISTORY_KEY, MY_POINTS_KEY } from "@/entities/points";
 import { MY_SHOP_KEY, SHOP_KEY } from "@/entities/shop";
 import type { BuyBody, BuyResult, MyPoints, MyShop } from "@/types/api";
 
@@ -20,7 +20,7 @@ export const useBuyItem = () => {
       );
       void qc.invalidateQueries({ queryKey: MY_SHOP_KEY });
       void qc.invalidateQueries({ queryKey: SHOP_KEY });
-      void qc.invalidateQueries({ queryKey: ["me", "points-history"] });
+      void qc.invalidateQueries({ queryKey: MY_POINTS_HISTORY_KEY });
     },
     onError: () => {
       void qc.invalidateQueries({ queryKey: MY_POINTS_KEY });

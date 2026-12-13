@@ -6,6 +6,8 @@ import { useAccessToken } from "@/shared/api";
 import type { MyPoints } from "@/types/api";
 
 export const MY_POINTS_KEY = ["me", "points"] as const;
+/** The points history on /me (widgets/points-history adds the page size): invalidate after anything that pays. */
+export const MY_POINTS_HISTORY_KEY = ["me", "points-history"] as const;
 
 export const useMyPoints = () => {
   const token = useAccessToken();
