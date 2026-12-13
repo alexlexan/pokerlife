@@ -13,15 +13,28 @@ import { AchievementMedal, type ShowcaseItem } from "@/entities/achievement";
 const BOX = "rounded-[14px] border border-ink/9 bg-surface px-4 py-3.5";
 const LABEL = "block text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground";
 
+/** This page was reached by an in-app (client) navigation: the document was loaded for another path, so the previous
+ *  history entry is ours. */
+const cameInApp = (): boolean => {
+  if (window.history.length < 2) return false;
+  const [nav] = performance.getEntriesByType("navigation");
+  if (!nav) return false;
+  try {
+    return new URL(nav.name).pathname !== window.location.pathname;
+  } catch {
+    return false;
+  }
+};
+
 export type AchievementsHeaderProps = { total: number; earned: number | null; showcase: ShowcaseItem[] };
 
 export const AchievementsHeader = ({ total, earned, showcase }: AchievementsHeaderProps) => {
   const t = useTranslations("achievements");
   const router = useRouter();
   const { status } = useSession();
-  // back where the visitor came from on this site; a direct visit goes to the shop
+  // back where the visitor came from on this site; a direct visit (or a reload) goes to the shop
   const back = (e: MouseEvent) => {
-    if (window.history.length > 1 && document.referrer.startsWith(window.location.origin)) {
+    if (cameInApp()) {
       e.preventDefault();
       router.back();
     }
