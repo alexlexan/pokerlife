@@ -1,6 +1,6 @@
 "use client";
 // One achievement, a compact row (design dcNNcTIh2C `.a`): medal, title + reward, description with the thresholds,
-// a 4px bar while in progress, and on the right the counter / «✓ получено» / «—» / «???».
+// a «Новое» pill + accent border on a tier reached since the last visit, a 4px bar while in progress, and on the right the counter / «✓ получено» / «—» / «???».
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -33,7 +33,11 @@ export const AchievementCard = ({ item, mine, seenAt }: AchievementCardProps) =>
         <div className={cn("flex items-baseline gap-2", dim && "opacity-60")}>
           <b className="truncate text-[13.5px] font-bold">{title}</b>
           <span className="shrink-0 whitespace-nowrap font-display text-[11px] font-semibold text-live-text">{reward}</span>
-          {p.isNew && <span className="sr-only">{t("new")}</span>}
+          {p.isNew && (
+            <span className="shrink-0 self-center rounded-full bg-brand/14 px-1.5 py-px text-[10px] font-bold leading-[1.5] text-brand-text">
+              {t("new")}
+            </span>
+          )}
         </div>
         <p className={cn("mt-px line-clamp-2 text-xs leading-[1.35] text-muted-foreground", dim && "opacity-60")}>{description}</p>
         {p.pct !== null && (
