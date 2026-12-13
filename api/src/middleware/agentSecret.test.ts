@@ -175,6 +175,8 @@ describe("adminOnly", () => {
     ["PUT", "/state/tg%3Achannel"],
     ["PUT", "/state/tg:channel"],
     ["PUT", "/state/newsroom%3Afestivals-skip"],
+    ["GET", "/feedback"],
+    ["POST", "/feedback/f1/done"],
   ])("operator-only: %s %s", (m, p) => expect(adminOnly(m, p)).toBe(true));
 
   it.each([

@@ -51,6 +51,7 @@ export function adminOnly(method: string, path: string): boolean {
   if (method === "DELETE" && /^\/festivals\/[^/]+$/.test(path)) return true;
   if (method === "POST" && /^\/markets\/[^/]+\/(resolve|void)$/.test(path)) return true;
   if (path === "/points/adjust" || path === "/points/check") return true;
+  if (path === "/feedback" || /^\/feedback\/[^/]+\/done$/.test(path)) return true; // reports' contacts; DONE credits «Багхантер»
   // tg:* reading positions: the parser keeps them via /config (SYNC_SECRET); agents only read them
   const state = /^\/state\/([^/]+)$/.exec(path);
   if (state && method === "PUT") {
