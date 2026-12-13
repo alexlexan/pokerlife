@@ -1139,7 +1139,13 @@
     "secretTitle": "Secret achievement",
     "secretDescription": "Revealed once you earn it",
     "new": "New",
-    "showcase": "My achievements",
+    "medal": {
+      "locked": "not earned",
+      "bronze": "bronze",
+      "silver": "silver",
+      "gold": "gold",
+      "special": "special"
+    },
     "sections": {
       "PREDICTIONS": {
         "title": "Predictions",

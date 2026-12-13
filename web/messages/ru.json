@@ -1139,7 +1139,13 @@
     "secretTitle": "Секретная ачивка",
     "secretDescription": "Откроется, когда получишь",
     "new": "Новое",
-    "showcase": "Мои ачивки",
+    "medal": {
+      "locked": "не получено",
+      "bronze": "бронза",
+      "silver": "серебро",
+      "gold": "золото",
+      "special": "особая"
+    },
     "sections": {
       "PREDICTIONS": {
         "title": "Прогнозы",
