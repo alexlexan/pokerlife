@@ -11,6 +11,7 @@ import { Header } from "@/components/header";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { ReferralClaim } from "@/features/claim-referral";
+import { QuestMarksFlusher } from "@/features/quest-marks";
 import { FEED_VIEW_SCRIPT } from "@/features/feed-view";
 
 /**
@@ -132,6 +133,7 @@ export default async function LocaleLayout({
         <div aria-hidden className="app-grain" />
         <Providers messages={messages} locale={locale}>
           <ReferralClaim />
+          <QuestMarksFlusher />
           <Header />
           <main className="flex-1">{children}</main>
           {/* the footer keeps the bottom space for the mobile tab bar */}
