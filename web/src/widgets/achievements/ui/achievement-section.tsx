@@ -10,9 +10,11 @@ export type AchievementSectionProps = {
   seenAt: number | null;
   /** «Год с нами» countdown (days), null when not shown */
   anniversaryDays: number | null;
+  /** my progress is still loading */
+  minePending: boolean;
 };
 
-export const AchievementSection = ({ section, items, mine, seenAt, anniversaryDays }: AchievementSectionProps) => {
+export const AchievementSection = ({ section, items, mine, seenAt, anniversaryDays, minePending }: AchievementSectionProps) => {
   const t = useTranslations("achievements.sections");
   if (items.length === 0) return null;
   return (
@@ -30,6 +32,7 @@ export const AchievementSection = ({ section, items, mine, seenAt, anniversaryDa
             mine={mine.get(a.key)}
             seenAt={seenAt}
             countdown={a.key === "anniversary" ? anniversaryDays : null}
+            minePending={minePending}
           />
         ))}
       </ul>

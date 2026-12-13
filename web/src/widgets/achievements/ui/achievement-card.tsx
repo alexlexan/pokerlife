@@ -17,9 +17,11 @@ export type AchievementCardProps = {
   seenAt: number | null;
   /** days left until it can be earned («Год с нами»), shown instead of the counter */
   countdown: number | null;
+  /** my progress is still loading (quest cards show a placeholder instead of «Взять») */
+  minePending: boolean;
 };
 
-export const AchievementCard = ({ item, mine, seenAt, countdown }: AchievementCardProps) => {
+export const AchievementCard = ({ item, mine, seenAt, countdown, minePending }: AchievementCardProps) => {
   const t = useTranslations("achievements");
   const en = useLocale() === "en";
   const format = useFormatter();
@@ -66,7 +68,7 @@ export const AchievementCard = ({ item, mine, seenAt, countdown }: AchievementCa
         )}
       </div>
       {isQuestSide(quest) ? (
-        <QuestSide state={quest} questKey={item.key} title={title} count={p.count} />
+        <QuestSide state={quest} questKey={item.key} title={title} count={p.count} pending={minePending} />
       ) : (
         <Side p={p} hidden={hidden} reached={p.tier > 0 ? steps[p.tier - 1] : null} countdown={countdown} />
       )}
