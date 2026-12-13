@@ -119,13 +119,21 @@ describe("POST /me/quests/:key/take | drop", () => {
     expect((await call("POST", "/me/quests/reader/drop")).body.item).toMatchObject({ taken: false, progress: 3 });
     expect(tk.setQuestTaken).toHaveBeenLastCalledWith("u1", "reader", false);
     tk.setQuestTaken.mockResolvedValue({ error: "unknown_quest" });
-    expect((await call("POST", "/me/quests/bullseye/take")).status).toBe(404);
+    expect((await call("POST", "/me/quests/reader/take")).status).toBe(404);
     tk.setQuestTaken.mockResolvedValue({ error: "finished" });
     expect((await call("POST", "/me/quests/reader/take")).status).toBe(409);
     tk.setQuestTaken.mockResolvedValue({ error: "banned" });
     expect((await call("POST", "/me/quests/reader/take")).status).toBe(403);
     const banned = await call("POST", "/me/quests/reader/take", undefined, { "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() } });
     expect(banned.status).toBe(403);
+  });
+  it("a key that isn't a quest → 404 at once: no limiter slot, no backfill, no service call", async () => {
+    for (let i = 0; i < 35; i++) expect((await call("POST", "/me/quests/bullseye/take")).status).toBe(404);
+    expect((await call("POST", "/me/quests/mix-player/take")).status).toBe(404);
+    expect(bf.ensureAchievements).not.toHaveBeenCalled();
+    expect(tk.setQuestTaken).not.toHaveBeenCalled();
+    tk.setQuestTaken.mockResolvedValue({ row: row() });
+    expect((await call("POST", "/me/quests/reader/take")).status).toBe(200);
   });
   it("429 after 30 toggles an hour", async () => {
     tk.setQuestTaken.mockResolvedValue({ row: row() });

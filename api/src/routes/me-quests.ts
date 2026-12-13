@@ -61,10 +61,13 @@ router.post("/quests/marks", asyncHandler(async (req: AuthRequest, res) => {
 
 const toggle = (taken: boolean) => asyncHandler(async (req: AuthRequest, res) => {
   const userId = req.userId!;
+  const key = req.params.key as string;
+  // not a quest: answer at once, without a slot of the limiter or the 5a backfill
+  if (!isQuestKey(key)) { sendError(res, 404, "unknown_quest", "Not a quest"); return; }
   if (req.userBanned) { sendError(res, 403, "banned", "Banned users don't earn points"); return; }
   if (limited(toggleLimiter, userId, res)) return;
   await ensureAchievements(userId); // marks need a counted user (5a lock rule)
-  const r = await setQuestTaken(userId, req.params.key as string, taken);
+  const r = await setQuestTaken(userId, key, taken);
   if ("error" in r) {
     if (r.error === "unknown_quest") sendError(res, 404, "unknown_quest", "Not a quest");
     else if (r.error === "finished") sendError(res, 409, "finished", "Every tier is reached");
