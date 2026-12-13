@@ -138,6 +138,15 @@ describe("AGENT_ADMIN_SECRET (operator, nr-admin)", () => {
     }
   });
 
+  it("the agent secret is 403 on the shop orders (contacts, delivery), the admin secret passes", () => {
+    for (const [m, p] of [["GET", "/shop/orders"], ["POST", "/shop/orders/o1/done"], ["POST", "/shop/orders/o1/cancel"], ["GET", "/Shop/Orders/"]]) {
+      const { next, res } = run("agent-secret-123", m, p);
+      expect(next, `${m} ${p}`).not.toHaveBeenCalled();
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(run("admin-secret-000", m, p).next).toHaveBeenCalledOnce();
+    }
+  });
+
   it("the agent secret still does the agents' work", () => {
     expect(run("agent-secret-123", "POST", "/players").next).toHaveBeenCalledOnce();
     expect(run("agent-secret-123", "PATCH", "/posts/x/edit").next).toHaveBeenCalledOnce();
@@ -177,6 +186,9 @@ describe("adminOnly", () => {
     ["PUT", "/state/newsroom%3Afestivals-skip"],
     ["GET", "/feedback"],
     ["POST", "/feedback/f1/done"],
+    ["GET", "/shop/orders"],
+    ["POST", "/shop/orders/o1/done"],
+    ["POST", "/shop/orders/o1/cancel"],
   ])("operator-only: %s %s", (m, p) => expect(adminOnly(m, p)).toBe(true));
 
   it.each([
