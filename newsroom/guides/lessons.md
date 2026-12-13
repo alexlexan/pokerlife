@@ -59,6 +59,7 @@
 - Канал X выложил не переводи калькой The channel X posted: название канала само становится подлежащим. «The channel World Poker Deals posted the video of their argument» → «World Poker Deals posted the clip of their argument»
 - Русское (и не только) не переводи калькой and not only: пиши from X (and elsewhere) или X and other. «Asian (and not only) multi-accounts in all games» → «Multi-accounts from Asia (and elsewhere) in all games»
 - Кричать за кого-то (болеть) не переводи калькой shout for: пиши cheer X on. «coming to the table to shout for her» → «coming over to the table to cheer her on»
+- Плюсы чего-то (хорошее) не переводи калькой the pluses of: пиши the good part of или the upside. «That is where the pluses of the session ended» → «the good part of the session ended»
 
 ## Переводчик (RU)
 
