@@ -10,11 +10,12 @@ export const MY_ACHIEVEMENTS_KEY = ["me", "achievements"] as const;
 export const achievementsQuery = (init?: RequestInit) =>
   queryOptions({ queryKey: ACHIEVEMENTS_KEY, queryFn: () => apiFetch<Achievements>("/achievements", init), staleTime: 10 * 60 * 1000 });
 
-/** My progress; the first call also counts my past activity on the server. */
+/** My progress; the first call also counts my past activity on the server. staleTime 0: every mount refetches, so a page
+ *  never draws progress from before the last action (actions also invalidate MY_ACHIEVEMENTS_KEY). */
 export const myAchievementsQuery = (token: string | undefined) =>
   queryOptions({
     queryKey: MY_ACHIEVEMENTS_KEY,
     queryFn: () => apiFetchWithError<MyAchievements>("/me/achievements", token, { cache: "no-store" }),
     enabled: !!token,
-    staleTime: 30 * 1000,
+    staleTime: 0,
   });

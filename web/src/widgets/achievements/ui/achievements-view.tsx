@@ -12,9 +12,9 @@ import { AchievementsHeader } from "./achievements-header";
 export const AchievementsView = () => {
   const t = useTranslations("achievements");
   const catalog = useAchievements();
-  const { data: mine } = useMyAchievements();
+  const { data: mine, isFetchedAfterMount, isSuccess } = useMyAchievements();
   const showcase = useShowcase();
-  const seenAt = useSeenAt();
+  const seenAt = useSeenAt(isSuccess && isFetchedAfterMount && !!catalog.data);
   const items = catalog.data?.items ?? [];
   const revealed = new Map((mine?.revealed ?? []).map((a) => [a.key, a]));
   const byKey = new Map((mine?.items ?? []).map((i) => [i.key, i]));

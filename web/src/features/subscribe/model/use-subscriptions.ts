@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authApiFetch } from "@/lib/api";
+import { MY_ACHIEVEMENTS_KEY } from "@/entities/achievement";
 import { followersKey } from "@/entities/player";
 import type { PostsFilters } from "@/entities/post";
 import type { Subscription } from "@/types/api";
@@ -38,7 +39,11 @@ export const useToggleSubscription = () => {
 
   const settle = (playerId: string | null | undefined) => {
     void queryClient.invalidateQueries({ queryKey: SUBSCRIPTIONS });
-    if (playerId) void queryClient.invalidateQueries({ queryKey: followersKey(playerId) });
+    if (playerId) {
+      void queryClient.invalidateQueries({ queryKey: followersKey(playerId) });
+      // player follows count toward an achievement
+      void queryClient.invalidateQueries({ queryKey: MY_ACHIEVEMENTS_KEY });
+    }
     // the «Подписки» tab and its badge
     void queryClient.invalidateQueries({ queryKey: MY_FOLLOWS_KEY });
     void queryClient.invalidateQueries({ queryKey: ["me", "counts"] });
