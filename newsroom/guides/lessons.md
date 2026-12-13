@@ -57,6 +57,7 @@
 - Сленговое летел (под N) значит был в минусе на N: переводи was down N, а не was up. «I was up almost 7k over two days but ended up flat» → «I was down almost 7k over two days but ended up breaking even»
 - Похвала турнир топ по составу (выгодный состав) - не stacked field: в английском stacked значит сильный, неудобный состав; пиши the field is great. «The field in it is stacked, too» → «The field in it is great, too»
 - Канал X выложил не переводи калькой The channel X posted: название канала само становится подлежащим. «The channel World Poker Deals posted the video of their argument» → «World Poker Deals posted the clip of their argument»
+- Русское (и не только) не переводи калькой and not only: пиши from X (and elsewhere) или X and other. «Asian (and not only) multi-accounts in all games» → «Multi-accounts from Asia (and elsewhere) in all games»
 
 ## Переводчик (RU)
 
