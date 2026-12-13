@@ -657,7 +657,6 @@
     "sending": "Sending…",
     "close": "Close",
     "successTitle": "Thanks! We'll take a look and fix it.",
-    "successText": "Your message is in. We'll get in touch if we need details.",
     "errors": {
       "generic": "Couldn't send it. Check your connection and try again.",
       "rateLimited": "Too many messages in a row — try again in a few minutes.",
