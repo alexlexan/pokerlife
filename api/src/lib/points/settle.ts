@@ -4,6 +4,7 @@ import { HttpError } from "../httpError";
 import { applyPoints } from "./ledger";
 import { computePayouts } from "./payouts";
 import { creditReferrer, lockUsers } from "./referral";
+import { onMarketSettled } from "../achievements/on-predictions";
 
 export interface SettleResult {
   slug: string;
@@ -78,6 +79,8 @@ export async function settleMarket(slug: string, winner: string | null): Promise
           await creditReferrer(tx, { friendId, earned, source: "PAYOUT", sourceKey: `settle:${m.id}:${friendId}`, marketId: m.id });
         }
       }
+      // Achievements of the stakers (В точку, Снайпер, …): every staker is already locked above.
+      await onMarketSettled(tx, { stakes, winnerId, refund: s.refund, now: new Date() });
       return { slug, status, stakes: stakes.length, paid, burned, refund: s.refund };
     },
     { timeout: 60_000 },

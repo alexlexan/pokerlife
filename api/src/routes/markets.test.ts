@@ -7,6 +7,7 @@ import jwt from "jsonwebtoken";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
+vi.mock("../lib/achievements/on-predictions", () => ({ onStakePlaced: vi.fn(), onMarketSettled: vi.fn() }));
 
 import marketsRouter from "./markets";
 import pointsRouter from "./points";
@@ -48,7 +49,7 @@ async function call(spec: FakeSpec, path: string, init: { method?: string; body?
 }
 
 const user = { "user.upsert": { id: "u1", role: "USER", bannedAt: null } };
-const openMarket = { id: "m1", status: "OPEN", closesAt: new Date(Date.now() + 3_600_000) };
+const openMarket = { id: "m1", status: "OPEN", closesAt: new Date(Date.now() + 3_600_000), festivalId: null };
 
 describe("GET /markets", () => {
   it("returns the list in contract shape", async () => {
