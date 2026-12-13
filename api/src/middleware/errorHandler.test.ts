@@ -11,7 +11,8 @@ async function call(setup: (app: express.Express) => void, init: { method?: stri
   setup(app);
   app.use(notFoundHandler);
   app.use(errorHandler);
-  const server = app.listen(0);
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise((r) => server.once("listening", r));
   try {
     const { port } = server.address() as AddressInfo;
     const r = await fetch(`http://127.0.0.1:${port}${init.path ?? "/x"}`, {

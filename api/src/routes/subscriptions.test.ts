@@ -28,7 +28,9 @@ beforeAll(async () => {
   app.use(express.json());
   app.use("/subscriptions", subscriptionsRouter);
   app.use(errorHandler);
-  server = app.listen(0);
+  // loopback only, like the fetch below: on macOS a wildcard listen(0) can share its port with another process's
+  // 127.0.0.1 listener (local tools hold dozens), and the fetch then reaches that process («not found», a flaky run)
+  server = app.listen(0, "127.0.0.1");
   await new Promise((r) => server.once("listening", r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });

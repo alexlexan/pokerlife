@@ -34,7 +34,7 @@ beforeAll(async () => {
   app.use(express.json());
   app.use("/me", requireAuth, meShopRouter); // in the app it sits behind me.ts's requireAuth
   app.use(errorHandler);
-  server = app.listen(0);
+  server = app.listen(0, "127.0.0.1");
   await new Promise((r) => server.once("listening", r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
