@@ -56,6 +56,7 @@
 - Хэштеги автора на русском переводи по смыслу латиницей, кириллицу в textEn не оставляй: #чтиво = #reading. «#чтиво» → «#reading»
 - Сленговое летел (под N) значит был в минусе на N: переводи was down N, а не was up. «I was up almost 7k over two days but ended up flat» → «I was down almost 7k over two days but ended up breaking even»
 - Похвала турнир топ по составу (выгодный состав) - не stacked field: в английском stacked значит сильный, неудобный состав; пиши the field is great. «The field in it is stacked, too» → «The field in it is great, too»
+- Канал X выложил не переводи калькой The channel X posted: название канала само становится подлежащим. «The channel World Poker Deals posted the video of their argument» → «World Poker Deals posted the clip of their argument»
 
 ## Переводчик (RU)
 
