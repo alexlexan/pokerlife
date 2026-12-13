@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { activeTargets, festivalTargets, isNightMsk, postTargets, ruleTargets, streamTargets, takenDwell, termTargets } from "./targets";
+import { activeTargets, festivalTargets, isNightUtc, postTargets, ruleTargets, streamTargets, takenDwell, termTargets } from "./targets";
 
 const day = Date.parse("2026-12-13T10:00:00Z");
-const night = Date.parse("2026-12-12T23:30:00Z"); // 02:30 MSK
+const night = Date.parse("2026-12-13T02:30:00Z"); // 02:30 UTC
 
 describe("targets", () => {
   it("per page", () => {
@@ -21,13 +21,13 @@ describe("targets", () => {
     expect(postTargets({ id: "p2", origin: "TG", slug: "tg-ivan-1", player })).toEqual([]);
     expect(postTargets({ id: "p3", origin: "TG", slug: "tg-x-123", player: null })).toEqual([]);
   });
-  it("only taken quests, with the server's dwell; night ones only 02:00–06:00 MSK", () => {
+  it("only taken quests, with the server's dwell; night ones only 02:00–06:00 UTC", () => {
     const ts = streamTargets("s1", true, null);
     const both = takenDwell([{ key: "viewer", dwellSec: 120 }, { key: "night-session", dwellSec: 300 }]);
     expect(activeTargets(ts, takenDwell([{ key: "viewer", dwellSec: 120 }]), night).map((t) => [t.key, t.dwellMs])).toEqual([["viewer", 120_000]]);
     expect(activeTargets(ts, both, day).map((t) => t.key)).toEqual(["viewer"]);
     expect(activeTargets(ts, both, night).map((t) => [t.key, t.dwellMs])).toEqual([["viewer", 120_000], ["night-session", 300_000]]);
     expect(activeTargets(ts, new Map(), night)).toEqual([]);
-    expect([Date.parse("2026-12-12T22:59:00Z"), Date.parse("2026-12-13T03:00:00Z")].map(isNightMsk)).toEqual([false, false]);
+    expect(["01:59:59.999", "02:00:00", "05:59:59.999", "06:00:00"].map((t) => isNightUtc(Date.parse(`2026-12-13T${t}Z`)))).toEqual([false, true, true, false]);
   });
 });

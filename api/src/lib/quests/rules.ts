@@ -1,13 +1,13 @@
 // api/src/lib/quests/rules.ts — the rules of the opt-in quests (pure): which counted ref a mark stands for, the daily
-// caps, the night hours, the «Болельщик» streak. Times are the server's, Moscow = UTC+3 (as lib/achievements/evaluate.ts).
+// caps, the night hours, the «Болельщик» streak. Times are the server's, in UTC (as lib/achievements/evaluate.ts).
 import { ACHIEVEMENTS, type Achievement } from "../achievements/catalog";
-import { mskDate, mskDayNumber, mskHour } from "../achievements/evaluate";
+import { utcDate, utcDayNumber, utcHour } from "../achievements/evaluate";
 
-export { mskDayNumber };
+export { utcDayNumber };
 
 export type QuestKey = "reader" | "viewer" | "fan-live" | "night-session" | "all-rules" | "glossary";
 
-/** Marks counted per user per quest per MSK date: the catalog's `dailyCap` (one place: the card shows it too). */
+/** Marks counted per user per quest per UTC date: the catalog's `dailyCap` (one place: the card shows it too). */
 export const DAILY_CAP = Object.fromEntries(
   ACHIEVEMENTS.filter((a) => a.quest).map((a) => [a.key, a.dailyCap ?? 0]),
 ) as Record<QuestKey, number>;
@@ -41,9 +41,9 @@ export const paceWait = (key: QuestKey, paceAt: Date | null, now: Date): number 
 
 export const NIGHT_FROM = 2;
 export const NIGHT_TO = 6;
-/** «Ночная сессия»: 02:00–05:59 Moscow time, by the server clock. */
+/** «Ночная сессия»: 02:00–05:59 UTC, by the server clock. */
 export const isNight = (now: Date): boolean => {
-  const h = mskHour(now);
+  const h = utcHour(now);
   return h >= NIGHT_FROM && h < NIGHT_TO;
 };
 /** YYYY-MM-DD `n` days before `day`. */
@@ -70,15 +70,15 @@ export function dedupeRef(key: QuestKey, ref: string, ctx: RefContext, now: Date
     case "viewer": {
       if (!ctx.streams.has(ref)) return { status: "not_live" };
       const at = ctx.streams.get(ref);
-      return { dedupe: `${ref}@${at ?? mskDate(now)}` }; // one broadcast once
+      return { dedupe: `${ref}@${at ?? utcDate(now)}` }; // one broadcast once
     }
-    case "fan-live": return ctx.festivals.has(ref) ? { dedupe: `${ref}:${mskDate(now)}` } : { status: "not_live" };
+    case "fan-live": return ctx.festivals.has(ref) ? { dedupe: `${ref}:${utcDate(now)}` } : { status: "not_live" };
     case "night-session": {
       const [kind, id] = [ref.slice(0, 2), ref.slice(2)];
       if (kind !== "s:" && kind !== "f:") return { status: "invalid" };
       if (!isNight(now)) return { status: "not_night" };
       const live = kind === "s:" ? ctx.streams.has(id) : ctx.festivals.has(id);
-      return live ? { dedupe: mskDate(now) } : { status: "not_live" };
+      return live ? { dedupe: utcDate(now) } : { status: "not_live" };
     }
   }
 }
@@ -90,12 +90,12 @@ export const pendingRef = (ref: string): string => `pending:${ref}`;
 export type NightStep = { step: "start" } | { step: "wait"; retryIn: number } | { step: "count" };
 /** What a night mark (already checked: night now, live) does, given its pending start (null: none). */
 export function nightStep(pendingAt: Date | null, now: Date): NightStep {
-  if (!pendingAt || !isNight(pendingAt) || mskDate(pendingAt) !== mskDate(now) || pendingAt > now) return { step: "start" };
+  if (!pendingAt || !isNight(pendingAt) || utcDate(pendingAt) !== utcDate(now) || pendingAt > now) return { step: "start" };
   const left = DWELL_SEC["night-session"] * 1000 - (now.getTime() - pendingAt.getTime());
   return left > 0 ? { step: "wait", retryIn: Math.max(1, Math.ceil(left / 1000)) } : { step: "count" };
 }
 
-/** «Болельщик»: consecutive MSK dates of one festival ending today. */
+/** «Болельщик»: consecutive UTC dates of one festival ending today. */
 export const fanStreak = (yesterday: boolean, dayBefore: boolean): number => (yesterday ? (dayBefore ? 3 : 2) : 1);
 
 /** «N / M» target: the next tier's threshold, or the last one once every tier is reached. */

@@ -7,7 +7,7 @@ export const EMPTY_ROW: Row = { progress: 0, current: 0, tier: 0 };
 /**
  * set: a recomputed value — progress becomes max(old, set), so earned progress never goes down.
  * add: +n to the counter. current: the new running streak (regular, sniper).
- * period: progress counted within a period (only «Весь сезон»: the MSK year), stored in `current`. The one exception
+ * period: progress counted within a period (only «Весь сезон»: the UTC year), stored in `current`. The one exception
  * to «progress never goes down»: when the period differs from the stored one, progress restarts from this update
  * (base 0). The tier never goes down, so a past season's earned tier stays.
  */

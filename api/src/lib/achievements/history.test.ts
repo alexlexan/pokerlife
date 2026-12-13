@@ -37,16 +37,16 @@ describe("predictionUpdates", () => {
     expect(get(ups, "against-crowd")).toEqual({ key: "against-crowd", set: 1 });
     expect(get(ups, "run-good")).toEqual({ key: "run-good", set: 1 });
   });
-  it("whole festival needs every counted market of a festival with 2+; season = MSK calendar year", () => {
+  it("whole festival needs every counted market of a festival with 2+; season = UTC calendar year", () => {
     const f = (id: string, fest: string, at: string) => st(id, "a", 10, m("OPEN", null, null, fest), at);
     const stakes = [
       f("m1", "F1", "2026-03-01T00:00:00Z"), f("m2", "F1", "2026-03-02T00:00:00Z"),
       f("m3", "F2", "2026-04-01T00:00:00Z"), f("m4", "F3", "2026-05-01T00:00:00Z"),
-      f("m5", "F4", "2026-06-01T00:00:00Z"), f("m6", "F5", "2026-12-31T21:30:00Z"), // 00:30 MSK Jan 1 2027
+      f("m5", "F4", "2026-06-01T00:00:00Z"), f("m6", "F5", "2027-01-01T00:00:00Z"), f("m7", "F6", "2026-12-31T23:59:59Z"), // Jan 1 2027 vs Dec 31 2026
     ];
     const ups = predictionUpdates(stakes, new Map(), new Map([["F1", 2], ["F2", 3], ["F3", 1]]), NOW);
     expect(get(ups, "whole-festival")).toEqual({ key: "whole-festival", set: 1 });
-    expect(ups.filter((u) => u.key === "whole-season")).toEqual([{ key: "whole-season", set: 4, period: 2026 }]);
+    expect(ups.filter((u) => u.key === "whole-season")).toEqual([{ key: "whole-season", set: 5, period: 2026 }]);
   });
   it("season: a past year's 5 earns the tier, then progress is this season's count", () => {
     const f = (id: string, fest: string, at: string) => st(id, "a", 10, m("OPEN", null, null, fest), at);
@@ -73,11 +73,10 @@ describe("checkinHistoryUpdates", () => {
     ])).toEqual([{ key: "regular", set: 3, current: 2 }, { key: "early-bird", set: 2 }]);
     expect(checkinHistoryUpdates([])).toEqual([]);
   });
-  it("early mornings are distinct Moscow dates, not entries", () => {
+  it("early mornings: bonuses before 08:00 UTC, one per UTC date", () => {
     const e = (day: string, at: string) => ({ key: `checkin:u1:${day}`, createdAt: new Date(at) });
     expect(checkinHistoryUpdates([
-      e("2026-12-12", "2026-12-12T23:30:00Z"), e("2026-12-13", "2026-12-13T01:00:00Z"), // both on the morning of Dec 13 MSK
-      e("2026-12-14", "2026-12-14T02:00:00Z"),
-    ])).toEqual([{ key: "regular", set: 3, current: 3 }, { key: "early-bird", set: 2 }]);
+      e("2026-12-12", "2026-12-12T23:30:00Z"), e("2026-12-13", "2026-12-13T07:59:59Z"), e("2026-12-14", "2026-12-14T08:00:00Z"),
+    ])).toEqual([{ key: "regular", set: 3, current: 3 }, { key: "early-bird", set: 1 }]);
   });
 });

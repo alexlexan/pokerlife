@@ -52,14 +52,14 @@ describe("earnedCount / showcaseItems", () => {
 
 describe("anniversaryDaysLeft", () => {
   const at = (iso: string) => Date.parse(iso);
-  it("counts Moscow calendar days to the sign-up date + 1 year", () => {
+  it("counts UTC calendar days to the sign-up date + 1 year", () => {
     expect(anniversaryDaysLeft("2026-03-01T09:00:00Z", at("2026-12-13T09:00:00Z"))).toBe(78);
-    // 22:30 UTC is already the next day in Moscow, for both dates
-    expect(anniversaryDaysLeft("2026-03-01T22:30:00Z", at("2026-12-13T22:30:00Z"))).toBe(78);
-    expect(anniversaryDaysLeft("2025-12-14T12:00:00Z", at("2026-12-13T20:59:00Z"))).toBe(1);
+    // the hour doesn't matter, only the UTC dates
+    expect(anniversaryDaysLeft("2026-03-01T23:30:00Z", at("2026-12-13T00:00:00Z"))).toBe(78);
+    expect(anniversaryDaysLeft("2025-12-14T23:30:00Z", at("2026-12-13T23:59:59Z"))).toBe(1);
   });
   it("null on the day itself, after it, and on a bad date", () => {
-    expect(anniversaryDaysLeft("2025-12-14T12:00:00Z", at("2026-12-13T21:00:00Z"))).toBeNull();
+    expect(anniversaryDaysLeft("2025-12-14T23:30:00Z", at("2026-12-14T00:00:00Z"))).toBeNull();
     expect(anniversaryDaysLeft("2024-01-01T00:00:00Z", at("2026-12-13T09:00:00Z"))).toBeNull();
     expect(anniversaryDaysLeft("nope", at("2026-12-13T09:00:00Z"))).toBeNull();
   });

@@ -9,7 +9,7 @@ export type QuestTarget = {
   ref: string;
   /** also needs the end of the text seen (the sentinel) */
   sentinel?: boolean;
-  /** only 02:00–06:00 MSK («Ночная сессия»; the server re-checks with its own clock) */
+  /** only 02:00–06:00 UTC («Ночная сессия»; the server re-checks with its own clock) */
   night?: boolean;
   /** the client dedupe id when `key|ref` isn't enough («Зритель»: one per broadcast, `viewer|<id>@<startedAt>`) */
   id?: string;
@@ -20,7 +20,7 @@ export const postTargets = (post: NewsFeedPostFields & { id: string }): QuestTar
   isNewsFeedPost(post) ? [{ key: "reader", ref: post.id, sentinel: true }] : [];
 
 /** «Зритель» counts each broadcast once (the server: `<id>@<startedAt>`): the client dedupe id carries the start too,
- *  so a second broadcast of the channel on the same MSK day is sent. */
+ *  so a second broadcast of the channel on the same UTC day is sent. */
 export const streamTargets = (streamId: string, isLive: boolean, startedAt: string | null): QuestTarget[] =>
   isLive
     ? [
@@ -41,8 +41,8 @@ export const festivalTargets = (festivalId: string, status: string): QuestTarget
 export const ruleTargets = (game: string): QuestTarget[] => [{ key: "all-rules", ref: game }];
 export const termTargets = (term: string): QuestTarget[] => [{ key: "glossary", ref: term }];
 
-export const isNightMsk = (now: number): boolean => {
-  const h = new Date(now + 3 * 3600_000).getUTCHours();
+export const isNightUtc = (now: number): boolean => {
+  const h = new Date(now).getUTCHours();
   return h >= 2 && h < 6;
 };
 
@@ -55,7 +55,7 @@ export const activeTargets = (
 ): (QuestTarget & { dwellMs: number })[] =>
   targets.flatMap((t) => {
     const dwellMs = taken.get(t.key);
-    return dwellMs !== undefined && (!t.night || isNightMsk(now)) ? [{ ...t, dwellMs }] : [];
+    return dwellMs !== undefined && (!t.night || isNightUtc(now)) ? [{ ...t, dwellMs }] : [];
   });
 
 /** My taken quests → key → dwell in ms (GET /me/quests `dwellSec`). */

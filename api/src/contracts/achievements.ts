@@ -20,7 +20,7 @@ export const achievementSchema = z.object({
   secret: z.boolean(),
   quest: z.boolean().describe("Opt-in quest: counted only after «Взять»"),
   soon: z.boolean().describe("«скоро»: not earnable yet, not in total"),
-  dailyCap: z.int().nullable().describe("Quests: marks counted per day (MSK date); null for the others"),
+  dailyCap: z.int().nullable().describe("Quests: marks counted per day (UTC date); null for the others"),
   title: z.string().nullable().describe("null: a secret one not earned by this viewer"),
   titleEn: z.string().nullable(),
   description: z.string().nullable(),
@@ -38,10 +38,10 @@ export const achievementsSchema = z.object({
 export const myAchievementSchema = z.object({
   key: z.string(),
   progress: z.int().describe("whole-season: this season's count (0 when the row is from a past season)"),
-  current: z.int().describe("Streaks (regular, sniper): the current run; whole-season: the season (MSK year) of progress"),
+  current: z.int().describe("Streaks (regular, sniper): the current run; whole-season: the season (UTC year) of progress"),
   tier: z.int(),
   taken: z.boolean().describe("Quest taken («Взять» pressed, not dropped or finished)"),
-  today: z.int().describe("Quests: marks counted today (MSK date), against the catalog's dailyCap; 0 for the others"),
+  today: z.int().describe("Quests: marks counted today (UTC date), against the catalog's dailyCap; 0 for the others"),
   medal: achievementMedalSchema,
   tierAt: z.string().nullable().describe("When the tier last went up"),
 });

@@ -1,6 +1,6 @@
 // api/src/lib/achievements/dto.ts — the catalog and a user's rows as the API shows them (contracts/achievements.ts).
 import { ACHIEVEMENTS, COUNTED, SECTIONS, TOTAL_POINTS, type Achievement } from "./catalog";
-import { mskDayNumber, shownProgress } from "./evaluate";
+import { shownProgress, utcDayNumber } from "./evaluate";
 import { medalOf } from "./medal";
 
 /** `reveal` = show a secret one's texts (the viewer earned it). */
@@ -27,9 +27,9 @@ type StoredRow = {
   takenAt: Date | null; markDay: number; markCount: number;
 };
 
-/** Quest marks counted today (MSK date) — the daily cap's counter (lib/quests/marks.ts). */
+/** Quest marks counted today (UTC date) — the daily cap's counter (lib/quests/marks.ts). */
 export const marksToday = (r: Pick<StoredRow, "markDay" | "markCount">, now: Date): number =>
-  r.markDay === mskDayNumber(now) ? r.markCount : 0;
+  r.markDay === utcDayNumber(now) ? r.markCount : 0;
 
 /** One of my rows: the medal of its tier; «Весь сезон» shows only this season's progress (evaluate.ts shownProgress). */
 export const myRowDto = (a: Achievement, r: StoredRow, now: Date) => ({

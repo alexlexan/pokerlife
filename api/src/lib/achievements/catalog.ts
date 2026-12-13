@@ -33,7 +33,7 @@ export interface Achievement {
   secret?: boolean;
   /** an opt-in quest: counted only after «Взять» (lib/quests) */
   quest?: boolean;
-  /** quests: marks counted per user per MSK date — well above real reading/watching, well below scripted farming */
+  /** quests: marks counted per user per UTC date — well above real reading/watching, well below scripted farming */
   dailyCap?: number;
   /** quests: the minimum time on the page for one mark (seconds) — the site waits this long before marking, and the
    *  server earns the quest one mark slot per this much wall time (lib/quests/rules.ts paceTake), so a script can't
@@ -83,10 +83,10 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     description: "Забирай бонус дня несколько дней подряд", descriptionEn: "Claim the daily bonus several days in a row",
     tiers: [t(7, 20), t(30, 80), t(100, 300)], icon: "alarm-clock", rarity: "standard" },
   { key: "early-bird", number: 10, section: "REGULARITY", title: "Ранняя пташка", titleEn: "Early bird",
-    description: "Пять раз забери бонус дня до 8:00 МСК", descriptionEn: "Claim the daily bonus before 8 a.m. Moscow time on five days",
+    description: "Пять раз забери бонус дня до 8:00 UTC", descriptionEn: "Claim the daily bonus before 8:00 UTC on five days",
     tiers: [t(5, 30)], icon: "rooster", rarity: "standard" },
   { key: "night-session", number: 11, section: "REGULARITY", title: "Ночная сессия", titleEn: "Night session",
-    description: "Смотри эфир или репортаж с 2:00 до 6:00 МСК", descriptionEn: "Watch a stream or live coverage, 2–6 a.m. Moscow time",
+    description: "Смотри эфир или репортаж с 2:00 до 6:00 UTC", descriptionEn: "Watch a stream or live coverage, 2–6 a.m. UTC",
     tiers: [t(1, 10)], icon: "owl", rarity: "standard", quest: true, dailyCap: 1, dwellSec: 300 },
   { key: "anniversary", number: 12, section: "REGULARITY", title: "Год с нами", titleEn: "A year with us",
     description: "Год со дня регистрации", descriptionEn: "One year since you signed up",

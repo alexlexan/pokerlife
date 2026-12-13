@@ -29,7 +29,7 @@ export const questMarkResultSchema = z.object({
   target: z.int().describe("The next tier's threshold (the last once all are reached)"),
   tier: z.int(),
   points: z.int().describe("Points credited by this batch for this quest (on its last counted mark)"),
-  today: z.int().describe("Marks of this quest counted today (MSK date), after this batch"),
+  today: z.int().describe("Marks of this quest counted today (UTC date), after this batch"),
   dailyCap: z.int().describe("Today's limit of this quest (0: not a quest)"),
   retryIn: z.int().describe("too_fast: seconds until the quest's next mark slot; 0 otherwise"),
 });
@@ -41,7 +41,7 @@ export const myQuestSchema = z.object({
   progress: z.int(),
   tier: z.int(),
   target: z.int(),
-  today: z.int().describe("Marks counted today (MSK date)"),
+  today: z.int().describe("Marks counted today (UTC date)"),
   dailyCap: z.int().describe("Marks counted per day at most; today >= dailyCap = «на сегодня всё»"),
   dwellSec: z.int().describe("Seconds on the page before the site marks it (the server's pace: one mark slot per dwellSec)"),
 });

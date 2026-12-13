@@ -1279,7 +1279,7 @@ export type Achievement = {
   quest: boolean;
   /** «скоро»: not earnable yet, not in total */
   soon: boolean;
-  /** Quests: marks counted per day (MSK date); null for the others */
+  /** Quests: marks counted per day (UTC date); null for the others */
   dailyCap: number | null;
   /** null: a secret one not earned by this viewer */
   title: string | null;
@@ -1301,12 +1301,12 @@ export type MyAchievement = {
   key: string;
   /** whole-season: this season's count (0 when the row is from a past season) */
   progress: number;
-  /** Streaks (regular, sniper): the current run; whole-season: the season (MSK year) of progress */
+  /** Streaks (regular, sniper): the current run; whole-season: the season (UTC year) of progress */
   current: number;
   tier: number;
   /** Quest taken («Взять» pressed, not dropped or finished) */
   taken: boolean;
-  /** Quests: marks counted today (MSK date), against the catalog's dailyCap; 0 for the others */
+  /** Quests: marks counted today (UTC date), against the catalog's dailyCap; 0 for the others */
   today: number;
   medal: AchievementMedal;
   /** When the tier last went up */
@@ -1351,7 +1351,7 @@ export type QuestMarkResult = {
   tier: number;
   /** Points credited by this batch for this quest (on its last counted mark) */
   points: number;
-  /** Marks of this quest counted today (MSK date), after this batch */
+  /** Marks of this quest counted today (UTC date), after this batch */
   today: number;
   /** Today's limit of this quest (0: not a quest) */
   dailyCap: number;
@@ -1368,7 +1368,7 @@ export type MyQuest = {
   progress: number;
   tier: number;
   target: number;
-  /** Marks counted today (MSK date) */
+  /** Marks counted today (UTC date) */
   today: number;
   /** Marks counted per day at most; today >= dailyCap = «на сегодня всё» */
   dailyCap: number;

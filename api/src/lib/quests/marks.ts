@@ -12,7 +12,7 @@ import { applyUpdates, lockForAchievements } from "../achievements/progress";
 import { nextRow, type Row, type Update } from "../achievements/rows";
 import { refContext } from "./refs";
 import {
-  DAILY_CAP, DWELL_SEC, dedupeRef, fanStreak, isQuestKey, mskDayNumber, nightStep, paceTake, paceWait, pendingRef, prevDay, questTarget,
+  DAILY_CAP, DWELL_SEC, dedupeRef, fanStreak, isQuestKey, nightStep, paceTake, paceWait, pendingRef, prevDay, questTarget, utcDayNumber,
   type QuestKey, type RefContext,
 } from "./rules";
 
@@ -21,7 +21,7 @@ export type MarkStatus =
 export type MarkIn = { key: string; ref: string };
 export type MarkOut = {
   key: string; ref: string; status: MarkStatus; progress: number; target: number; tier: number; points: number;
-  /** marks of this quest counted today (MSK date), after this batch; `dailyCap` = its limit (0: not a quest) */
+  /** marks of this quest counted today (UTC date), after this batch; `dailyCap` = its limit (0: not a quest) */
   today: number; dailyCap: number;
   /** too_fast: seconds until the quest's next mark slot (0 for the other statuses) */
   retryIn: number;
@@ -51,7 +51,7 @@ export async function applyMarksTx(tx: Tx, userId: string, items: MarkIn[], ctx:
       })
     : [];
   const rows = new Map(found.map((r) => [r.key, r]));
-  const day = mskDayNumber(now);
+  const day = utcDayNumber(now);
   const usedToday = (r: QuestRow) => (r.markDay === day ? r.markCount : 0);
   const used = new Map(found.map((r) => [r.key, usedToday(r)]));
   const pace = new Map(found.map((r) => [r.key, r.paceAt]));

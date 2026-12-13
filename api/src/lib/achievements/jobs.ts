@@ -1,8 +1,7 @@
 // api/src/lib/achievements/jobs.ts — the only scheduled achievement work (run daily by jobs/achievements-cron.ts):
-// «Год с нами» for users registered on this date in past years, «Чемпион месяца» for each finished MSK month.
+// «Год с нами» for users registered on this date in past years, «Чемпион месяца» for each finished UTC month.
 import { prisma } from "../prisma";
-import { prizeMonth } from "../shop/month";
-import { anniversaryReached, anniversaryWindows, championLevel, monthStartUtc, monthsToRun, nextMonth } from "./evaluate";
+import { anniversaryReached, anniversaryWindows, championLevel, monthStartUtc, monthsToRun, nextMonth, utcMonth } from "./evaluate";
 import { applyUpdates, lockForAchievements } from "./progress";
 
 export const MONTH_CHAMPION_CONFIG = "achievements.monthChampion";
@@ -41,7 +40,7 @@ export async function runAnniversaries(now: Date): Promise<number> {
 }
 
 /**
- * Monthly ranking of MSK month M: Σ(payout − amount) of the user's stakes in markets RESOLVED in M (= their STAKE +
+ * Monthly ranking of UTC month M: Σ(payout − amount) of the user's stakes in markets RESOLVED in M (= their STAKE +
  * PAYOUT/REFUND ledger entries of those markets), net > 0, not banned; ties → earlier sign-up. Top 100 get level
  * 3 / 2 / 1 (#1 / top 10 / top 100), counted or not (the backfill never computes this key). Months already done are
  * remembered in Config; a missed month is caught up on the next run. A user whose write fails is logged and skipped
@@ -51,7 +50,7 @@ export async function runMonthChampions(now: Date): Promise<string[]> {
   const last = (await prisma.config.findUnique({ where: { key: MONTH_CHAMPION_CONFIG }, select: { value: true } }))?.value ?? null;
   const first = await prisma.market.findFirst({ where: { status: "RESOLVED", resolvedAt: { not: null } }, orderBy: { resolvedAt: "asc" }, select: { resolvedAt: true } });
   if (!first?.resolvedAt) return [];
-  const months = monthsToRun(last, prizeMonth(first.resolvedAt), now);
+  const months = monthsToRun(last, utcMonth(first.resolvedAt), now);
   for (const month of months) {
     const from = monthStartUtc(month);
     const to = monthStartUtc(nextMonth(month));

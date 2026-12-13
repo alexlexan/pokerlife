@@ -3,7 +3,7 @@ import { fakePrisma, type FakeSpec } from "../../../test/fakePrisma";
 import { applyMarksTx } from "./marks";
 import type { RefContext } from "./rules";
 
-const now = new Date("2026-12-13T10:00:00Z"); // MSK 2026-12-13
+const now = new Date("2026-12-13T10:00:00Z"); // UTC date 2026-12-13
 const ctx: RefContext = { posts: new Set(["p1", "p2", "p3"]), streams: new Map(), festivals: new Set(["f1"]), games: new Set(), terms: new Set() };
 const taken = new Date("2026-12-10T00:00:00Z");
 const idle = taken; // pace bucket full (3 slots banked)
@@ -117,7 +117,7 @@ describe("applyMarksTx", () => {
     const out = await applyMarksTx(d.tx, "u1", [{ key: "reader", ref: "p1" }], ctx, now);
     expect(out[0]).toMatchObject({ status: "finished", progress: 500, tier: 3, target: 500 });
   });
-  it("«Болельщик»: the third MSK date in a row of one festival", async () => {
+  it("«Болельщик»: the third UTC date in a row of one festival", async () => {
     const prev = (refs: string[]) => (a: { where: { ref?: unknown } }) =>
       a.where.ref ? refs.map((ref) => ({ key: "fan-live", ref })) : [];
     const d = db([row("fan-live")], [{ key: "fan-live", ref: "f1:2026-12-13" }], {
@@ -187,8 +187,8 @@ describe("applyMarksTx — pace (server-side minimum time per mark)", () => {
     expect(out.map((o) => [o.status, o.retryIn])).toEqual([["counted", 0], ["too_fast", 5], ["counted", 0], ["too_fast", 120]]);
   });
   it("attack: night needs its server hour on top of the pace (05:59:59 counts, 06:00 doesn't)", async () => {
-    const at0559 = new Date("2026-12-13T02:59:59Z");
-    const at0600 = new Date("2026-12-13T03:00:00Z");
+    const at0559 = new Date("2026-12-13T05:59:59Z");
+    const at0600 = new Date("2026-12-13T06:00:00Z");
     const c: RefContext = { ...ctx, streams: new Map([["s1", 1]]) };
     const late = db([row("night-session")], []);
     expect((await applyMarksTx(late.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at0600))[0].status).toBe("not_night");
@@ -198,7 +198,7 @@ describe("applyMarksTx — pace (server-side minimum time per mark)", () => {
     expect((await applyMarksTx(ok.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at0559))[0].status).toBe("counted");
   });
   describe("night: 5 minutes proven on the server (a pending start, then a mark dwellSec later)", () => {
-    const at = new Date("2026-12-12T23:30:00Z"); // 02:30 MSK
+    const at = new Date("2026-12-13T02:30:00Z"); // 02:30 UTC
     const c: RefContext = { ...ctx, streams: new Map([["s1", 1]]) };
     const pending = (ms: number, ref = "pending:s:s1") => ({ "userQuestRef.findMany": [{ key: "night-session", ref, createdAt: new Date(ms) }] });
     const starts = (d: ReturnType<typeof db>) => d.raw;
