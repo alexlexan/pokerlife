@@ -36,10 +36,10 @@ export const ShopView = () => {
 
   return (
     <div className={`${PAGE} pt-6 pb-16 md:pt-11`}>
-      <header className="grid gap-5 md:grid-cols-[1fr_380px] md:items-end md:gap-10">
+      <header className="grid gap-5 md:grid-cols-[1fr_300px] md:items-end md:gap-6 lg:grid-cols-[1fr_380px] lg:gap-10">
         <div>
           <p className="eyebrow">{t("eyebrow")}</p>
-          <h1 className="mt-2 text-[40px] leading-none md:mt-3 md:text-[64px]">{t("title")}</h1>
+          <h1 className="mt-2 text-[40px] leading-none md:mt-3 md:text-[52px] lg:text-[64px]">{t("title")}</h1>
           <p className="mt-4 hidden max-w-[600px] text-15 leading-relaxed text-muted-foreground md:block">{t("lead")}</p>
         </div>
         <BalanceTile

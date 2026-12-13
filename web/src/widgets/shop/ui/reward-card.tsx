@@ -37,7 +37,7 @@ export const RewardCard = ({ kind, usd, title, sub, price, stock, soon, ticketLa
       <>
         {kind === "ticket" ? (
           <div
-            className="mt-3.5 flex h-[90px] w-[170px] max-w-[88%] -rotate-4 flex-col items-center justify-center rounded-xl text-white"
+            className="mt-3.5 flex h-[90px] w-[170px] max-w-[80%] -rotate-4 flex-col items-center justify-center rounded-xl text-white"
             style={TICKET}
           >
             <span className="text-[9px] font-bold tracking-[0.16em] uppercase opacity-75">{ticketLabel}</span>
