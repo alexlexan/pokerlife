@@ -1,6 +1,6 @@
 "use client";
 // web/src/widgets/shop/ui/earn-tiles.tsx — «Как заработать»: 5 tiles (desktop row, mobile list); the fifth, «Ачивки», is
-// highlighted (design arHZBVq5K_) and shows the catalog size.
+// highlighted (design arHZBVq5K_) and shows the catalog size (just «→» until the catalog loads).
 import type { ReactNode } from "react";
 import { CalendarCheck, GraduationCap, Medal, Target, UserRoundPlus, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -37,7 +37,8 @@ export const EarnTiles = () => {
     amount ??
     (key === "achievements" ? (
       <>
-        {ach?.total ?? ""} <span className="text-xs opacity-70">→</span>
+        {ach && `${ach.total} `}
+        <span className="text-xs opacity-70">→</span>
       </>
     ) : (
       t("pool")
