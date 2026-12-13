@@ -46,7 +46,7 @@ export const useQuestTrack = (targets: QuestTarget[]) => {
       const t = (track.current = trackFor(track.current, ids));
       const visible = document.visibilityState === "visible";
       for (const x of trackTick(t, activeTargets(list.current, taken, now), now, visible, seenFor.current === ids)) {
-        addMark(account, { key: x.key, ref: x.ref });
+        addMark(account, { key: x.key, ref: x.ref, ...(x.id ? { id: x.id } : {}) });
       }
     }, TICK_MS);
     return () => clearInterval(timer);

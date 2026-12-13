@@ -11,16 +11,20 @@ export type QuestTarget = {
   sentinel?: boolean;
   /** only 02:00–06:00 MSK («Ночная сессия»; the server re-checks with its own clock) */
   night?: boolean;
+  /** the client dedupe id when `key|ref` isn't enough («Зритель»: one per broadcast, `viewer|<id>@<startedAt>`) */
+  id?: string;
 };
 
 /** «Читатель»: only a post the news feed shows (owner's rule; the server re-checks with NEWS_FEED_WHERE). */
 export const postTargets = (post: NewsFeedPostFields & { id: string }): QuestTarget[] =>
   isNewsFeedPost(post) ? [{ key: "reader", ref: post.id, sentinel: true }] : [];
 
-export const streamTargets = (streamId: string, isLive: boolean): QuestTarget[] =>
+/** «Зритель» counts each broadcast once (the server: `<id>@<startedAt>`): the client dedupe id carries the start too,
+ *  so a second broadcast of the channel on the same MSK day is sent. */
+export const streamTargets = (streamId: string, isLive: boolean, startedAt: string | null): QuestTarget[] =>
   isLive
     ? [
-        { key: "viewer", ref: streamId },
+        { key: "viewer", ref: streamId, ...(startedAt ? { id: `viewer|${streamId}@${startedAt}` } : {}) },
         { key: "night-session", ref: `s:${streamId}`, night: true },
       ]
     : [];

@@ -100,7 +100,7 @@ export default async function StreamPage({ params }: Params) {
       />
       <StreamView stream={s} />
       <div className={PAGE}>
-        <QuestTrack targets={streamTargets(s.id, s.isLive)} className="-mt-10 mb-10" />
+        <QuestTrack targets={streamTargets(s.id, s.isLive, s.startedAt)} className="-mt-10 mb-10" />
       </div>
     </>
   );

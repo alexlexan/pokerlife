@@ -10,12 +10,14 @@ const PENDING_TTL_MS = 3 * 86_400_000;
 export const RETRY_MIN_MS = 20_000;
 const MSK_MS = 3 * 3600_000;
 
-/** `after`: not before this moment (ms) — a too_fast answer. */
-export type QuestMark = { key: string; ref: string; at: number; after?: number };
+/** `after`: not before this moment (ms) — a too_fast answer. `id`: the dedupe id when `key|ref` isn't enough
+ *  (targets.ts; only `key` and `ref` go to the server). */
+export type QuestMark = { key: string; ref: string; at: number; after?: number; id?: string };
+export type MarkIn = { key: string; ref: string; id?: string };
 export type QueueState = { day: string; sent: string[]; pending: QuestMark[] };
 export const EMPTY_QUEUE: QueueState = { day: "", sent: [], pending: [] };
 
-const idOf = (m: { key: string; ref: string }) => `${m.key}|${m.ref}`;
+export const idOf = (m: MarkIn): string => m.id ?? `${m.key}|${m.ref}`;
 export const mskDay = (now: number): string => new Date(now + MSK_MS).toISOString().slice(0, 10);
 
 /** A new MSK day forgets `sent`; marks older than 3 days are dropped. */
@@ -25,11 +27,11 @@ export const rollDay = (s: QueueState, now: number): QueueState => {
   return s.day === day && pending.length === s.pending.length ? s : { day, sent: s.day === day ? s.sent : [], pending };
 };
 
-export const enqueue = (s: QueueState, m: { key: string; ref: string }, now: number): QueueState => {
+export const enqueue = (s: QueueState, m: MarkIn, now: number): QueueState => {
   const r = rollDay(s, now);
   const id = idOf(m);
   if (r.sent.includes(id) || r.pending.some((p) => idOf(p) === id)) return r;
-  return { ...r, pending: [...r.pending, { key: m.key, ref: m.ref, at: now }].slice(-MAX_PENDING) };
+  return { ...r, pending: [...r.pending, { key: m.key, ref: m.ref, at: now, ...(m.id ? { id: m.id } : {}) }].slice(-MAX_PENDING) };
 };
 
 /** Up to MAX_BATCH marks due now (a too_fast one waits for its `after`). */
@@ -37,16 +39,19 @@ export const nextBatch = (s: QueueState, now: number): QuestMark[] =>
   s.pending.filter((m) => (m.after ?? 0) <= now).slice(0, MAX_BATCH);
 
 /** The server answered the batch: every status is final, so it moves to `sent` — except `too_fast`, which stays
- *  pending until `retryIn` (at least RETRY_MIN_MS) has passed. */
+ *  pending until `retryIn` (at least RETRY_MIN_MS) has passed. Results come in the batch's order (matched by index,
+ *  checked by key and ref), so two marks of one `key|ref` with different ids settle apart. */
 export const settle = (
   s: QueueState,
   batch: QuestMark[],
   results: readonly { key: string; ref: string; status: string; retryIn: number }[],
   now: number,
 ): QueueState => {
-  const later = new Map(
-    results.filter((r) => r.status === "too_fast").map((r) => [idOf(r), now + Math.max(RETRY_MIN_MS, r.retryIn * 1000)]),
-  );
+  const later = new Map<string, number>();
+  batch.forEach((m, i) => {
+    const r = results[i]?.key === m.key && results[i]?.ref === m.ref ? results[i] : results.find((x) => x.key === m.key && x.ref === m.ref);
+    if (r?.status === "too_fast") later.set(idOf(m), now + Math.max(RETRY_MIN_MS, r.retryIn * 1000));
+  });
   const done = new Set(batch.map(idOf).filter((id) => !later.has(id)));
   return {
     ...s,
@@ -63,7 +68,8 @@ export const dropBatch = (s: QueueState, batch: QuestMark[]): QueueState => {
 
 const isMark = (x: unknown): x is QuestMark =>
   !!x && typeof (x as QuestMark).key === "string" && typeof (x as QuestMark).ref === "string" && typeof (x as QuestMark).at === "number" &&
-  ((x as QuestMark).after === undefined || typeof (x as QuestMark).after === "number");
+  ((x as QuestMark).after === undefined || typeof (x as QuestMark).after === "number") &&
+  ((x as QuestMark).id === undefined || typeof (x as QuestMark).id === "string");
 
 export const parseQueue = (raw: string | null): QueueState => {
   try {

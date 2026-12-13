@@ -3,7 +3,7 @@
 // in the queue and goes with the next flush (timer) or the next visit.
 import { ApiError, apiFetchWithError } from "@/lib/api";
 import type { QuestMarkResult, QuestMarksResult } from "@/types/api";
-import { dropBatch, enqueue, nextBatch, parseQueue, rollDay, settle, type QueueState } from "./queue";
+import { dropBatch, enqueue, nextBatch, parseQueue, rollDay, settle, type MarkIn, type QueueState } from "./queue";
 
 /** Fired after a mark is queued: the flusher sends it at once. */
 export const MARK_EVENT = "pl:quest-mark";
@@ -24,7 +24,7 @@ const save = (account: string, s: QueueState) => {
   }
 };
 
-export const addMark = (account: string, m: { key: string; ref: string }) => {
+export const addMark = (account: string, m: MarkIn) => {
   save(account, enqueue(load(account), m, Date.now()));
   window.dispatchEvent(new Event(MARK_EVENT));
 };

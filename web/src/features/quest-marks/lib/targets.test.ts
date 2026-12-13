@@ -7,8 +7,9 @@ const night = Date.parse("2026-12-12T23:30:00Z"); // 02:30 MSK
 describe("targets", () => {
   it("per page", () => {
     expect(postTargets({ id: "p1", origin: "WEB", slug: "a", player: null })).toEqual([{ key: "reader", ref: "p1", sentinel: true }]);
-    expect(streamTargets("s1", false)).toEqual([]);
-    expect(streamTargets("s1", true).map((t) => [t.key, t.ref])).toEqual([["viewer", "s1"], ["night-session", "s:s1"]]);
+    expect(streamTargets("s1", false, null)).toEqual([]);
+    expect(streamTargets("s1", true, null).map((t) => [t.key, t.ref, t.id])).toEqual([["viewer", "s1", undefined], ["night-session", "s:s1", undefined]]);
+    expect(streamTargets("s1", true, "2026-12-13T01:00:00Z")[0]).toEqual({ key: "viewer", ref: "s1", id: "viewer|s1@2026-12-13T01:00:00Z" });
     expect(festivalTargets("f1", "UPCOMING")).toEqual([]);
     expect(festivalTargets("f1", "ONGOING").map((t) => [t.key, t.ref])).toEqual([["fan-live", "f1"], ["night-session", "f:f1"]]);
     expect(ruleTargets("omaha")[0]).toMatchObject({ key: "all-rules", ref: "omaha" });
@@ -21,7 +22,7 @@ describe("targets", () => {
     expect(postTargets({ id: "p3", origin: "TG", slug: "tg-x-123", player: null })).toEqual([]);
   });
   it("only taken quests, with the server's dwell; night ones only 02:00–06:00 MSK", () => {
-    const ts = streamTargets("s1", true);
+    const ts = streamTargets("s1", true, null);
     const both = takenDwell([{ key: "viewer", dwellSec: 120 }, { key: "night-session", dwellSec: 300 }]);
     expect(activeTargets(ts, takenDwell([{ key: "viewer", dwellSec: 120 }]), night).map((t) => [t.key, t.dwellMs])).toEqual([["viewer", 120_000]]);
     expect(activeTargets(ts, both, day).map((t) => t.key)).toEqual(["viewer"]);

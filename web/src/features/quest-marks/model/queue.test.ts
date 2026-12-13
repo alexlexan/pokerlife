@@ -53,3 +53,23 @@ describe("queue", () => {
     expect(parseQueue(JSON.stringify(later)).pending.map((x) => x.ref)).toEqual(["p1"]);
   });
 });
+
+describe("queue ids («Зритель»: one per broadcast)", () => {
+  const v = (startedAt: string) => ({ key: "viewer", ref: "s1", id: `viewer|s1@${startedAt}` });
+  it("a second broadcast of the same channel on the same MSK day is queued and sent; only key and ref are the mark", () => {
+    let s = enqueue(EMPTY_QUEUE, v("01:00"), t0);
+    s = settle(s, nextBatch(s, t0), [{ key: "viewer", ref: "s1", status: "counted", retryIn: 0 }], t0);
+    expect(s.sent).toEqual(["viewer|s1@01:00"]);
+    expect(enqueue(s, v("01:00"), t0 + 1).pending).toEqual([]);
+    s = enqueue(s, v("09:00"), t0 + 2);
+    expect(s.pending).toEqual([{ key: "viewer", ref: "s1", at: t0 + 2, id: "viewer|s1@09:00" }]);
+    expect(parseQueue(JSON.stringify(s))).toEqual(s);
+  });
+  it("two marks of one key|ref settle by their place in the batch", () => {
+    let s = enqueue(enqueue(EMPTY_QUEUE, v("01:00"), t0), v("09:00"), t0);
+    const r = (status: string, retryIn = 0) => ({ key: "viewer", ref: "s1", status, retryIn });
+    s = settle(s, nextBatch(s, t0), [r("counted"), r("too_fast", 60)], t0);
+    expect(s.sent).toEqual(["viewer|s1@01:00"]);
+    expect(s.pending).toEqual([{ key: "viewer", ref: "s1", at: t0, id: "viewer|s1@09:00", after: t0 + 60_000 }]);
+  });
+});
