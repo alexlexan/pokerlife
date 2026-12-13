@@ -46,14 +46,14 @@ export const EarnTiles = () => {
   return (
     <section className="mt-10">
       <SectionHead title={t("title")} note={t("note")} />
-      <ul className="grid gap-2.5 md:grid-cols-5 md:gap-3">
+      <ul className="grid gap-2.5 sm:grid-cols-2 md:gap-3 lg:grid-cols-3 xl:grid-cols-5">
         {EARN.map(({ key, icon: Icon, amount, href, highlight }) => {
           const body: ReactNode = (
             <>
               <span className="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-brand/14 text-brand-text">
                 <Icon aria-hidden className="size-[18px]" />
               </span>
-              <span className="min-w-0 flex-1">
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 <b className="block text-13 font-semibold">{t(key)}</b>
                 <span className="block text-xs text-muted-foreground">{t(`${key}Sub`)}</span>
               </span>
