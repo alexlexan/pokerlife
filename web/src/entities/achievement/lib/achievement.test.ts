@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Achievement, MyAchievement } from "@/types/api";
-import { anniversaryDaysLeft, cardProgress, earnedCount, showcaseItems } from "./achievement";
+import { anniversaryDaysLeft, cardProgress, earnedCount, questState, questToday, showcaseItems } from "./achievement";
 
 const tier = (threshold: number, points: number, label: string | null = null) => ({ threshold, points, label, labelEn: label });
 const a = (x: Partial<Achievement>): Achievement => ({
@@ -65,5 +65,28 @@ describe("anniversaryDaysLeft", () => {
   });
   it("29 February → 1 March", () => {
     expect(anniversaryDaysLeft("2028-02-29T12:00:00Z", at("2029-02-28T12:00:00Z"))).toBe(1);
+  });
+});
+
+describe("questState", () => {
+  it("not a quest → null; soon; take; taken; done at the last tier", () => {
+    expect(questState(a({}), undefined)).toBeNull();
+    expect(questState(a({ soon: true }), undefined)).toBe("soon");
+    const q = a({ key: "reader", quest: true });
+    expect(questState(q, undefined)).toBe("take");
+    expect(questState(q, mine({ key: "reader", progress: 30, tier: 1, taken: false }))).toBe("take");
+    expect(questState(q, mine({ key: "reader", progress: 30, tier: 1, taken: true }))).toBe("taken");
+    expect(questState(q, mine({ key: "reader", progress: 500, tier: 3, taken: false }))).toBe("done");
+  });
+});
+
+describe("questToday", () => {
+  const q = a({ key: "reader", quest: true, dailyCap: 30, tiers: [tier(20, 10), tier(100, 20), tier(500, 40)] });
+  it("only a taken quest with marks today; capped at the limit", () => {
+    expect(questToday(q, mine({ key: "reader", taken: true, today: 0 }))).toBeNull();
+    expect(questToday(q, mine({ key: "reader", taken: false, today: 4 }))).toBeNull();
+    expect(questToday(a({}), mine({ taken: true, today: 4 }))).toBeNull();
+    expect(questToday(q, mine({ key: "reader", taken: true, today: 12 }))).toEqual({ today: 12, cap: 30, capped: false });
+    expect(questToday(q, mine({ key: "reader", taken: true, today: 30 }))).toEqual({ today: 30, cap: 30, capped: true });
   });
 });

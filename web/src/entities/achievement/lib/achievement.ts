@@ -37,6 +37,24 @@ export const cardProgress = (a: Achievement, mine: MyAchievement | undefined, se
   };
 };
 
+/** A card's quest side: «Взять», «N / M + Отказаться», finished (as any achievement), «скоро»; null = not a quest. */
+export type QuestState = "take" | "taken" | "done" | "soon" | null;
+
+export const questState = (a: Achievement, mine: MyAchievement | undefined): QuestState => {
+  if (a.soon) return "soon";
+  if (!a.quest) return null;
+  if ((mine?.tier ?? 0) >= a.tiers.length) return "done";
+  return mine?.taken ? "taken" : "take";
+};
+
+/** Today's marks of a taken quest against its daily limit: null when not taken or nothing counted today and not capped. */
+export type QuestToday = { today: number; cap: number; capped: boolean };
+
+export const questToday = (a: Achievement, mine: MyAchievement | undefined): QuestToday | null => {
+  if (questState(a, mine) !== "taken" || !a.dailyCap || !mine || mine.today <= 0) return null;
+  return { today: Math.min(mine.today, a.dailyCap), cap: a.dailyCap, capped: mine.today >= a.dailyCap };
+};
+
 /** «Получено N»: catalog achievements with at least one tier. */
 export const earnedCount = (catalog: Achievement[], items: MyAchievement[]): number => {
   const keys = new Set(catalog.map((a) => a.key));
