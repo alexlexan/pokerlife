@@ -54,8 +54,8 @@ export async function applyMarksTx(tx: Tx, userId: string, items: MarkIn[], ctx:
     const a = achievementByKey(it.key)!;
     const row = rows.get(it.key);
     if (row) Object.assign(out[i], { progress: row.progress, tier: row.tier, target: questTarget(a, row.tier) });
+    if (row && row.tier >= maxTier(a)) { out[i].status = "finished"; return; } // finishing clears takenAt
     if (!row || !row.takenAt) { out[i].status = "not_taken"; return; }
-    if (row.tier >= maxTier(a)) { out[i].status = "finished"; return; }
     const check = dedupeRef(it.key, it.ref, ctx, now);
     if ("status" in check) { out[i].status = check.status; return; }
     candidates.push({ i, key: it.key, dedupe: check.dedupe });

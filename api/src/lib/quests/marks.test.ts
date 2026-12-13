@@ -88,6 +88,11 @@ describe("applyMarksTx", () => {
     const out = await applyMarksTx(d.tx, "u1", [{ key: "reader", ref: "p1" }, { key: "viewer", ref: "s1" }], ctx, now);
     expect(out.map((o) => o.status)).toEqual(["not_taken", "finished"]);
   });
+  it("a finished quest (takenAt cleared at the last tier) answers finished, not not_taken", async () => {
+    const d = db([row("reader", { takenAt: null, tier: 3, progress: 500 })], []);
+    const out = await applyMarksTx(d.tx, "u1", [{ key: "reader", ref: "p1" }], ctx, now);
+    expect(out[0]).toMatchObject({ status: "finished", progress: 500, tier: 3, target: 500 });
+  });
   it("«Болельщик»: the third MSK date in a row of one festival", async () => {
     const prev = (refs: string[]) => (a: { where: { ref?: unknown } }) =>
       a.where.ref ? refs.map((ref) => ({ key: "fan-live", ref })) : [];
