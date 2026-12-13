@@ -43,6 +43,7 @@ export async function applyUpdates(tx: Tx, userId: string, updates: Update[], no
   for (const u of updates) {
     const a = achievementByKey(u.key);
     if (!a) throw new Error(`applyUpdates: unknown achievement ${u.key}`);
+    if (a.soon) throw new Error(`applyUpdates: ${u.key} is not earnable yet`);
     const before = rows.get(u.key)!;
     const { row, newTiers } = nextRow(a, before, u);
     if (sameRow(before, row)) continue;

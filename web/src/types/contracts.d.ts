@@ -1254,7 +1254,7 @@ export type EquipBody = {
   itemId: string | null;
 };
 
-export type AchievementSection = "PREDICTIONS" | "REGULARITY" | "LEARNING" | "COMMUNITY" | "SPECIAL";
+export type AchievementSection = "PREDICTIONS" | "REGULARITY" | "LEARNING" | "COMMUNITY" | "SITE" | "SPECIAL";
 
 export type AchievementMedal = "locked" | "bronze" | "silver" | "gold" | "special";
 
@@ -1275,6 +1275,12 @@ export type Achievement = {
   icon: string;
   rarity: "standard" | "special";
   secret: boolean;
+  /** Opt-in quest: counted only after «Взять» */
+  quest: boolean;
+  /** «скоро»: not earnable yet, not in total */
+  soon: boolean;
+  /** Quests: marks counted per day (MSK date); null for the others */
+  dailyCap: number | null;
   /** null: a secret one not earned by this viewer */
   title: string | null;
   titleEn: string | null;
@@ -1284,6 +1290,7 @@ export type Achievement = {
 };
 
 export type Achievements = {
+  /** Earnable achievements (soon ones excluded) */
   total: number;
   totalPoints: number;
   sections: AchievementSection[];
@@ -1297,6 +1304,10 @@ export type MyAchievement = {
   /** Streaks (regular, sniper): the current run; whole-season: the season (MSK year) of progress */
   current: number;
   tier: number;
+  /** Quest taken («Взять» pressed, not dropped or finished) */
+  taken: boolean;
+  /** Quests: marks counted today (MSK date), against the catalog's dailyCap; 0 for the others */
+  today: number;
   medal: AchievementMedal;
   /** When the tier last went up */
   tierAt: string | null;

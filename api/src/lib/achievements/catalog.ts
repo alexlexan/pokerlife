@@ -1,8 +1,8 @@
-// api/src/lib/achievements/catalog.ts — every achievement (part 5a: 20 of the design's 28; #28 GOAT is not in 5a). Code, not a table.
-// Design: Doop «§ 8 Очки» dcNNcTIh2C; `number` = the card's number there. Part 5b (11, 14–16, 23–25) adds entries
-// here plus one trigger call each — nothing else changes.
+// api/src/lib/achievements/catalog.ts — every achievement of the design (27; #28 GOAT is hidden). Code, not a table.
+// Design: Doop «§ 8 Очки» dcNNcTIh2C; `number` = the card's number there. 5a: computed from stored data;
+// 5b: opt-in quests (quest: true) counted from activity marks (lib/quests); «Микс-игрок» soon.
 
-export type AchievementSection = "PREDICTIONS" | "REGULARITY" | "LEARNING" | "COMMUNITY" | "SPECIAL";
+export type AchievementSection = "PREDICTIONS" | "REGULARITY" | "LEARNING" | "COMMUNITY" | "SITE" | "SPECIAL";
 export type AchievementRarity = "standard" | "special";
 
 export interface AchievementTier {
@@ -31,9 +31,15 @@ export interface Achievement {
   rarity: AchievementRarity;
   /** title and description hidden until earned */
   secret?: boolean;
+  /** an opt-in quest: counted only after «Взять» (lib/quests) */
+  quest?: boolean;
+  /** quests: marks counted per user per MSK date — well above real reading/watching, well below scripted farming */
+  dailyCap?: number;
+  /** shown as «скоро»: no button, no progress, not in the totals */
+  soon?: boolean;
 }
 
-export const SECTIONS: readonly AchievementSection[] = ["PREDICTIONS", "REGULARITY", "LEARNING", "COMMUNITY", "SPECIAL"];
+export const SECTIONS: readonly AchievementSection[] = ["PREDICTIONS", "REGULARITY", "LEARNING", "COMMUNITY", "SITE", "SPECIAL"];
 
 const t = (threshold: number, points: number): AchievementTier => ({ threshold, points });
 
@@ -75,6 +81,9 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   { key: "early-bird", number: 10, section: "REGULARITY", title: "Ранняя пташка", titleEn: "Early bird",
     description: "Забери бонус дня до 8:00 по МСК пять раз", descriptionEn: "Claim the daily bonus before 8:00 Moscow time five times",
     tiers: [t(5, 30)], icon: "rooster", rarity: "standard" },
+  { key: "night-session", number: 11, section: "REGULARITY", title: "Ночная сессия", titleEn: "Night session",
+    description: "Следи за финалкой онлайн после 2:00 МСК", descriptionEn: "Follow a final table online after 2 a.m. Moscow time",
+    tiers: [t(1, 10)], icon: "owl", rarity: "standard", quest: true, dailyCap: 1 },
   { key: "anniversary", number: 12, section: "REGULARITY", title: "Год с нами", titleEn: "A year with us",
     description: "Год со дня регистрации", descriptionEn: "One year since you signed up",
     tiers: [t(1, 200)], icon: "party-popper", rarity: "standard" },
@@ -82,6 +91,15 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   { key: "quiz-master", number: 13, section: "LEARNING", title: "Знаток", titleEn: "Expert",
     description: "Пройди квиз «Кто выиграл?» без ошибок", descriptionEn: "Finish the «Who won?» quiz with no mistakes",
     tiers: [t(1, 20)], icon: "brain", rarity: "standard" },
+  { key: "all-rules", number: 14, section: "LEARNING", title: "Все правила", titleEn: "All the rules",
+    description: "Прочитай правила разных игр", descriptionEn: "Read the rules of different games",
+    tiers: [t(3, 10), t(10, 20), t(20, 40)], icon: "books", rarity: "standard", quest: true, dailyCap: 10 },
+  { key: "glossary", number: 15, section: "LEARNING", title: "Словарь", titleEn: "Glossary",
+    description: "Открывай термины в словаре", descriptionEn: "Open terms in the glossary",
+    tiers: [t(20, 10), t(100, 30)], icon: "magnifying-glass-tilted-left", rarity: "standard", quest: true, dailyCap: 40 },
+  { key: "mix-player", number: 16, section: "LEARNING", title: "Микс-игрок", titleEn: "Mixed games player",
+    description: "Пройди квизы по трём разным играм", descriptionEn: "Pass quizzes on three different games",
+    tiers: [t(3, 80)], icon: "joker", rarity: "standard", soon: true },
   // Сообщество
   { key: "first-word", number: 17, section: "COMMUNITY", title: "Первое слово", titleEn: "First word",
     description: "Оставь первый комментарий", descriptionEn: "Post your first comment",
@@ -101,6 +119,16 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   { key: "bughunter", number: 22, section: "COMMUNITY", title: "Багхантер", titleEn: "Bug hunter",
     description: "Сообщи о проблеме, которую мы потом исправили", descriptionEn: "Report a problem that we then fixed",
     tiers: [t(1, 60), t(5, 200)], icon: "bug", rarity: "standard" },
+  // Сайт и серии
+  { key: "reader", number: 23, section: "SITE", title: "Читатель", titleEn: "Reader",
+    description: "Дочитай новости до конца", descriptionEn: "Read news posts to the end",
+    tiers: [t(20, 10), t(100, 20), t(500, 40)], icon: "newspaper", rarity: "standard", quest: true, dailyCap: 30 },
+  { key: "viewer", number: 24, section: "SITE", title: "Зритель", titleEn: "Viewer",
+    description: "Смотри стримы на сайте", descriptionEn: "Watch streams on the site",
+    tiers: [t(5, 10), t(25, 30)], icon: "television", rarity: "standard", quest: true, dailyCap: 6 },
+  { key: "fan-live", number: 25, section: "SITE", title: "Болельщик", titleEn: "Supporter",
+    description: "Следи за live-освещением серии три дня подряд", descriptionEn: "Follow a series' live coverage three days in a row",
+    tiers: [t(1, 20)], icon: "popcorn", rarity: "standard", quest: true, dailyCap: 3 },
   // Особые
   { key: "first-1000", number: 26, section: "SPECIAL", title: "Первые 1000", titleEn: "First 1000",
     description: "Зарегистрировался среди первой тысячи. Потом не получить", descriptionEn: "Signed up among the first thousand. Can't be earned later",
@@ -113,4 +141,8 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
 const BY_KEY = new Map(ACHIEVEMENTS.map((a) => [a.key, a]));
 export const achievementByKey = (key: string): Achievement | undefined => BY_KEY.get(key);
 export const maxTier = (a: Pick<Achievement, "tiers">): number => a.tiers.length;
-export const TOTAL_POINTS = ACHIEVEMENTS.reduce((s, a) => s + a.tiers.reduce((n, x) => n + x.points, 0), 0);
+/** Earnable now (everything but «скоро»): the page's «Получено N из M» and the points total. */
+export const COUNTED: readonly Achievement[] = ACHIEVEMENTS.filter((a) => !a.soon);
+/** Opt-in quests, catalog order. */
+export const QUEST_KEYS: readonly string[] = ACHIEVEMENTS.filter((a) => a.quest).map((a) => a.key);
+export const TOTAL_POINTS = COUNTED.reduce((s, a) => s + a.tiers.reduce((n, x) => n + x.points, 0), 0);

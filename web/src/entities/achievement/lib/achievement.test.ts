@@ -4,10 +4,10 @@ import { anniversaryDaysLeft, cardProgress, earnedCount, showcaseItems } from ".
 
 const tier = (threshold: number, points: number, label: string | null = null) => ({ threshold, points, label, labelEn: label });
 const a = (x: Partial<Achievement>): Achievement => ({
-  key: "bullseye", number: 2, section: "PREDICTIONS", icon: "bullseye", rarity: "standard", secret: false,
+  key: "bullseye", number: 2, section: "PREDICTIONS", icon: "bullseye", rarity: "standard", secret: false, quest: false, soon: false, dailyCap: null,
   title: "В точку", titleEn: "Bullseye", description: "d", descriptionEn: "d", tiers: [tier(10, 40), tier(50, 100), tier(200, 300)], ...x,
 });
-const mine = (x: Partial<MyAchievement>): MyAchievement => ({ key: "bullseye", progress: 0, current: 0, tier: 0, medal: "locked", tierAt: null, ...x });
+const mine = (x: Partial<MyAchievement>): MyAchievement => ({ key: "bullseye", progress: 0, current: 0, tier: 0, taken: false, today: 0, medal: "locked", tierAt: null, ...x });
 
 describe("cardProgress", () => {
   it("counts to the next tier, with a bar while in progress", () => {
