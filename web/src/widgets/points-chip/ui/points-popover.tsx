@@ -49,7 +49,6 @@ export const PointsPopoverBody = ({ points, checkinAvailable, onCheckin, pending
           <span className="text-xs text-muted-foreground">{t("popover.dailyDone")}</span>
         )}
       </div>
-      <p className="mt-3 text-13 leading-relaxed text-muted-foreground">{t("popover.note")}</p>
 
       <h3 className="mt-5 font-display text-base font-bold">{t("popover.earn")}</h3>
       <div className="mt-2.5 flex flex-col gap-2">
