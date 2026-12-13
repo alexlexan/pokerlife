@@ -26,7 +26,7 @@ const EARN: Earn[] = [
   { key: "achievements", icon: Medal, amount: null, href: "/achievements", highlight: true },
 ];
 
-const TILE = "flex items-center gap-3 rounded-[14px] border border-ink/9 bg-surface p-3.5";
+const TILE = "flex h-full items-center gap-3 rounded-[14px] border border-ink/9 bg-surface p-3.5";
 const HIGHLIGHT =
   "border-brand bg-brand/10 shadow-[0_0_22px_-2px_color-mix(in_srgb,var(--accent-brand)_45%,transparent)] hover:border-brand";
 
