@@ -66,6 +66,28 @@ describe("runMonthChampions", () => {
     expect(raw.find((s) => s.includes("GROUP BY"))).toContain('"bannedAt" IS NULL');
     expect(MONTH_CHAMPION_CONFIG).toBe("achievements.monthChampion");
   });
+  it("one failing user is logged and skipped; the others get theirs and the month is still recorded", async () => {
+    let stored: unknown;
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { saved } = db({
+      "config.findUnique": { value: "2026-11" },
+      "market.findFirst": { resolvedAt: new Date("2026-11-05T00:00:00Z") },
+      $queryRaw: (sql: string, values: unknown[]) => {
+        if (sql.includes("FOR UPDATE")) {
+          if (values[0] === "bad") throw new Error("lock timeout");
+          return [{ achievementsAt: new Date(), bannedAt: null }];
+        }
+        if (sql.includes("GROUP BY")) return [{ userId: "bad", net: 900 }, { userId: "ok", net: 50 }];
+        return [];
+      },
+      "config.upsert": (a: { update: unknown }) => { stored = a.update; return {}; },
+    });
+    expect(await runMonthChampions(new Date("2027-01-01T00:30:00Z"))).toEqual(["2026-12"]);
+    expect(saved).toEqual([["ok", "month-champion", 2]]);
+    expect(stored).toEqual({ value: "2026-12" });
+    expect(err).toHaveBeenCalledWith(expect.stringContaining("bad"), expect.anything());
+    err.mockRestore();
+  });
   it("nothing to do in the same month", async () => {
     db({ "config.findUnique": { value: "2026-12" }, "market.findFirst": { resolvedAt: new Date("2026-11-05T00:00:00Z") } });
     expect(await runMonthChampions(new Date("2027-01-31T20:00:00Z"))).toEqual([]);

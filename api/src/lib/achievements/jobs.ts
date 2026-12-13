@@ -39,7 +39,8 @@ export async function runAnniversaries(now: Date): Promise<number> {
  * Monthly ranking of MSK month M: Σ(payout − amount) of the user's stakes in markets RESOLVED in M (= their STAKE +
  * PAYOUT/REFUND ledger entries of those markets), net > 0, not banned; ties → earlier sign-up. Top 100 get level
  * 3 / 2 / 1 (#1 / top 10 / top 100), counted or not (the backfill never computes this key). Months already done are
- * remembered in Config; a missed month is caught up on the next run.
+ * remembered in Config; a missed month is caught up on the next run. A user whose write fails is logged and skipped
+ * (the month is recorded anyway, so it is not retried: an operator re-run would need the Config value moved back).
  */
 export async function runMonthChampions(now: Date): Promise<string[]> {
   const last = (await prisma.config.findUnique({ where: { key: MONTH_CHAMPION_CONFIG }, select: { value: true } }))?.value ?? null;
@@ -58,10 +59,15 @@ export async function runMonthChampions(now: Date): Promise<string[]> {
       ORDER BY "net" DESC, u."createdAt" ASC
       LIMIT ${TOP}`;
     for (const [i, r] of ranked.entries()) {
-      await prisma.$transaction(async (tx) => {
-        if (!(await lockForAchievements(tx, r.userId, { evenUninitialised: true }))) return;
-        await applyUpdates(tx, r.userId, [{ key: "month-champion", set: championLevel(i + 1) }], now);
-      });
+      // one user's failure (a lock timeout…) must not hold the month back: logged, skipped, the month still recorded
+      try {
+        await prisma.$transaction(async (tx) => {
+          if (!(await lockForAchievements(tx, r.userId, { evenUninitialised: true }))) return;
+          await applyUpdates(tx, r.userId, [{ key: "month-champion", set: championLevel(i + 1) }], now);
+        });
+      } catch (e) {
+        console.error(`[achievements] month-champion ${month} for user ${r.userId} failed:`, e);
+      }
     }
     await prisma.config.upsert({ where: { key: MONTH_CHAMPION_CONFIG }, create: { key: MONTH_CHAMPION_CONFIG, value: month }, update: { value: month } });
   }
