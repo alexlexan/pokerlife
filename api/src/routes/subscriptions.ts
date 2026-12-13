@@ -5,6 +5,8 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireAuth, AuthRequest } from "../middleware/auth";
 import { sendError } from "../lib/httpError";
+import { recount } from "../lib/achievements/recount";
+import { lockUsers } from "../lib/points/referral";
 
 const router = Router();
 
@@ -63,7 +65,17 @@ router.post("/", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
     }
   }
 
-  const sub = await prisma.subscription.create({ data: { userId: req.userId!, ...target } });
+  const data = { userId: req.userId!, ...target };
+  const sub = "playerId" in target
+    ? await prisma.$transaction(async (tx) => {
+      // lock the follower first (the insert's KEY SHARE on it, then the recount's FOR UPDATE, would deadlock two
+      // parallel follows of one user), then «Фанат» counts the new subscription
+      await lockUsers(tx, [req.userId!]);
+      const created = await tx.subscription.create({ data });
+      await recount(tx, "fan", req.userId!);
+      return created;
+    })
+    : await prisma.subscription.create({ data });
   res.status(201).json(sub);
 }));
 

@@ -9,6 +9,8 @@ const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
 const daily = vi.hoisted(() => ({ onCheckin: vi.fn(), onQuizPassed: vi.fn(), onCommentCreated: vi.fn() }));
 vi.mock("../lib/achievements/on-daily", () => daily);
+const rc = vi.hoisted(() => ({ recount: vi.fn() }));
+vi.mock("../lib/achievements/recount", () => rc);
 const s3 = vi.hoisted(() => ({ on: true, uploads: [] as { key: string; type: string }[], deleted: [] as string[] }));
 vi.mock("../lib/s3", () => ({
   s3Configured: () => s3.on,
@@ -311,6 +313,21 @@ describe("/me/profile", () => {
     expect(r.body.nicknameChangeAvailableAt).not.toBeNull();
   });
 
+  it("PATCH that sets a nickname recounts «Свой человек» in the same transaction, after locking the user", async () => {
+    rc.recount.mockClear();
+    const order: string[] = [];
+    await call({
+      $queryRaw: (sql: string) => { if (sql.includes("FOR UPDATE")) order.push("lock"); return []; },
+      "user.findUniqueOrThrow": row,
+      "user.updateMany": () => { order.push("update"); return { count: 1 }; },
+    }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
+    expect(order).toEqual(["lock", "update"]);
+    expect(rc.recount).toHaveBeenCalledWith(expect.anything(), "insider", "u1");
+    rc.recount.mockClear();
+    await call({ "user.findUniqueOrThrow": row, "user.updateMany": () => ({ count: 0 }) }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
+    expect(rc.recount).not.toHaveBeenCalled(); // lost the race: nothing changed
+  });
+
   it("PATCH with the same nickname changes nothing and does not restart the cooldown", async () => {
     let updated = false;
     const r = await call({
@@ -368,7 +385,7 @@ describe("/me/profile", () => {
 
 async function upload(spec: FakeSpec, body: Buffer, type = "image/webp", bannedAt: Date | null = null) {
   resetUserCache();
-  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt }, "user.findUnique": { avatarUrl: null }, ...spec });
+  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt }, "user.findUnique": { avatarUrl: null }, $queryRaw: [], ...spec });
   const res = await fetch(base + "/me/avatar", { method: "PUT", headers: { authorization: `Bearer ${token}`, "content-type": type }, body });
   return { status: res.status, body: await res.json() };
 }
@@ -377,7 +394,7 @@ const avatarRow = { nickname: null, nicknameChangedAt: null, name: "Ann", avatar
 
 describe("/me/avatar", () => {
   it("PUT stores the image under avatars/<userId>/ and returns the profile", async () => {
-    s3.on = true; s3.uploads = [];
+    s3.on = true; s3.uploads = []; rc.recount.mockClear();
     let saved: unknown;
     const r = await upload({ "user.update": (a: { data: { avatarUrl: string } }) => { saved = a.data.avatarUrl; return { ...avatarRow, avatarUrl: a.data.avatarUrl }; } }, WEBP);
     expect(r.status).toBe(200);
@@ -385,6 +402,7 @@ describe("/me/avatar", () => {
     expect(s3.uploads[0].type).toBe("image/webp");
     expect(saved).toBe(`https://cdn.test/${s3.uploads[0].key}`);
     expect(r.body.hasCustomAvatar).toBe(true);
+    expect(rc.recount).toHaveBeenCalledWith(expect.anything(), "insider", "u1");
   });
   it("PUT by a banned user -> 403 banned", async () => {
     s3.on = true;

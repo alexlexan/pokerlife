@@ -11,6 +11,7 @@ import type { AuthRequest } from "../middleware/auth";
 import { Prisma } from "../generated/prisma/client";
 import { LINK_MAX_AGE_SEC, telegramBody, telegramBotToken, verifyTelegramAuth } from "../lib/telegram/verify";
 import type { accountsSchema } from "../contracts/accounts";
+import { recount } from "../lib/achievements/recount";
 
 const router = Router();
 
@@ -104,7 +105,9 @@ router.post("/accounts/telegram", asyncHandler(async (req: AuthRequest, res) => 
     const row = await prisma.$transaction(async (tx) => {
       // an empty Telegram-first sign-up (or the account a Telegram session made after an unlink): drop it, take its id
       if (holder) await tx.user.delete({ where: { id: holder.id } });
-      return tx.user.update({ where: { id: userId }, data: { telegramId: tg.id, telegramUsername: tg.username }, select: SELECT });
+      const linked = await tx.user.update({ where: { id: userId }, data: { telegramId: tg.id, telegramUsername: tg.username }, select: SELECT });
+      await recount(tx, "insider", userId); // «Свой человек»: the update above already holds this user's row
+      return linked;
     });
     if (holder) forgetUser(holder.id);
     forgetUser(userId);

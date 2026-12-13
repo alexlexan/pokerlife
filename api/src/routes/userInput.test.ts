@@ -7,6 +7,7 @@ import jwt from "jsonwebtoken";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
+vi.mock("../lib/achievements/recount", () => ({ recount: vi.fn() })); // tested in subscriptions.test.ts
 
 import postsRouter from "./posts";
 import subscriptionsRouter from "./subscriptions";
@@ -82,7 +83,7 @@ describe("POST /subscriptions", () => {
   });
 
   it("a known player → 201", async () => {
-    const r = await call(db, "/subscriptions", { method: "POST", body: JSON.stringify({ playerId: "pl1" }) });
+    const r = await call({ ...db, $queryRaw: [] }, "/subscriptions", { method: "POST", body: JSON.stringify({ playerId: "pl1" }) });
     expect(r.status).toBe(201);
   });
 

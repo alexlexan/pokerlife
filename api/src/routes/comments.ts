@@ -12,6 +12,8 @@ import { sendError } from "../lib/httpError";
 import { USER_FACE, publicUser } from "../lib/profile/public-user";
 import { type CommentReactionDto, isCommentEmoji, summarize } from "../lib/comments/reactions";
 import { onCommentCreated } from "../lib/achievements/on-daily";
+import { recount } from "../lib/achievements/recount";
+import { lockUsers } from "../lib/points/referral";
 
 const PAGE_SIZE = 30;
 const RATE_LIMIT = { count: 5, windowMs: 60_000 };
@@ -284,18 +286,25 @@ commentsRouter.post("/:id/reactions", requireAuth, asyncHandler(async (req: Auth
     return;
   }
   const key = { commentId, userId: req.userId!, emoji };
+  const authorId = comment.userId;
   if (on) {
     try {
-      await prisma.commentReaction.create({ data: key });
+      await prisma.$transaction(async (tx) => {
+        // Both rows in id order first: the insert below takes KEY SHARE on the reactor's row and the recount takes
+        // FOR UPDATE on the author's — two people liking each other at once must not deadlock.
+        await lockUsers(tx, [req.userId!, authorId]);
+        // skipDuplicates (ON CONFLICT DO NOTHING): already on (a retry, another tab) is the wanted state, and a
+        // unique violation would abort the transaction
+        const { count } = await tx.commentReaction.createMany({ data: [key], skipDuplicates: true });
+        if (count > 0) await recount(tx, "soul", authorId); // «Душа компании» of the author
+      });
     } catch (e) {
-      const code = e instanceof Prisma.PrismaClientKnownRequestError ? e.code : null;
       // P2003: the comment was deleted after the check above
-      if (code === "P2003") {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2003") {
         sendError(res, 404, "not_found", "Comment not found");
         return;
       }
-      // P2002: already on (a retry, another tab) — that is the wanted state
-      if (code !== "P2002") throw e;
+      throw e;
     }
   } else {
     await prisma.commentReaction.deleteMany({ where: key });

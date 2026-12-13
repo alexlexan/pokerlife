@@ -8,6 +8,8 @@ import { createHash, createHmac } from "crypto";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
+const rc = vi.hoisted(() => ({ recount: vi.fn() }));
+vi.mock("../lib/achievements/recount", () => rc);
 
 import meAccountsRouter, { setXFetch } from "./me-accounts";
 import { requireAuth } from "../middleware/auth";
@@ -115,6 +117,18 @@ describe("POST /me/accounts/telegram", () => {
     expect(r.status).toBe(200);
     expect(parse(r.body)).toEqual({ google: { email: "a@b.c" }, telegram: { username: "annlee", name: "Ann" }, x: null });
     expect(update.mock.calls[0][0]).toMatchObject({ where: { id: "u1" }, data: { telegramId: "777000", telegramUsername: "annlee" } });
+  });
+
+  it("linking recounts «Свой человек» in the link's transaction; already mine doesn't", async () => {
+    rc.recount.mockClear();
+    await call({ "user.findUnique": null, "user.update": me({ telegramId: "777000", telegramUsername: "annlee" }) }, "/me/accounts/telegram", "POST", widget());
+    expect(rc.recount).toHaveBeenCalledWith(expect.anything(), "insider", "u1");
+    rc.recount.mockClear();
+    await call(
+      { "user.findUnique": holder({ id: "u1", googleId: "g-acc" }), "user.findUniqueOrThrow": me({ telegramId: "777000", telegramUsername: "annlee" }) },
+      "/me/accounts/telegram", "POST", widget(),
+    );
+    expect(rc.recount).not.toHaveBeenCalled();
   });
 
   it("already mine → the DTO, nothing written", async () => {

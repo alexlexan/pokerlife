@@ -10,8 +10,9 @@ import { applyPoints, grantSignupBonus } from "../lib/points/ledger";
 import { verifyQuiz } from "../lib/learn/quiz";
 import { quizAnswerSchema } from "../contracts/learn";
 import { checkin, checkinKey } from "../lib/points/checkin";
-import { creditReferrer, lockWithInviter } from "../lib/points/referral";
+import { creditReferrer, lockUsers, lockWithInviter } from "../lib/points/referral";
 import { onQuizPassed } from "../lib/achievements/on-daily";
+import { recount } from "../lib/achievements/recount";
 import { effectiveStatus } from "../lib/points/market";
 import { Prisma } from "../generated/prisma/client";
 import { checkNickname, nicknameChangeAvailableAt, nicknameKey } from "../lib/profile/nickname";
@@ -162,10 +163,11 @@ router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
     return;
   }
   if (me.nickname !== null && nicknameKey(me.nickname) === check.key) {
-    const u = await prisma.user.update({
-      where: { id: req.userId! },
-      data: { nickname: check.nickname, nicknameKey: check.key },
-      select: PROFILE_SELECT,
+    const u = await prisma.$transaction(async (tx) => {
+      await lockUsers(tx, [req.userId!]);
+      const row = await tx.user.update({ where: { id: req.userId! }, data: { nickname: check.nickname, nicknameKey: check.key }, select: PROFILE_SELECT });
+      await recount(tx, "insider", req.userId!); // «Свой человек»
+      return row;
     });
     res.json(profileDto(u, now));
     return;
@@ -176,16 +178,21 @@ router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
     return;
   }
   try {
-    // conditional write: a concurrent change moves nicknameChangedAt, so only one of two racing requests matches
-    const { count } = await prisma.user.updateMany({
-      where: { id: req.userId!, nicknameChangedAt: me.nicknameChangedAt },
-      data: { nickname: check.nickname, nicknameKey: check.key, nicknameChangedAt: now },
+    const u = await prisma.$transaction(async (tx) => {
+      await lockUsers(tx, [req.userId!]);
+      // conditional write: a concurrent change moves nicknameChangedAt, so only one of two racing requests matches
+      const { count } = await tx.user.updateMany({
+        where: { id: req.userId!, nicknameChangedAt: me.nicknameChangedAt },
+        data: { nickname: check.nickname, nicknameKey: check.key, nicknameChangedAt: now },
+      });
+      if (count === 0) return null;
+      await recount(tx, "insider", req.userId!); // «Свой человек»
+      return tx.user.findUniqueOrThrow({ where: { id: req.userId! }, select: PROFILE_SELECT });
     });
-    if (count === 0) {
+    if (!u) {
       sendError(res, 429, "nickname_cooldown", "Nickname was just changed");
       return;
     }
-    const u = await prisma.user.findUniqueOrThrow({ where: { id: req.userId! }, select: PROFILE_SELECT });
     res.json(profileDto(u, now));
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
@@ -226,7 +233,12 @@ router.put(
     // a new key every time (the CDN caches by URL); the previous file is deleted once the new one is saved
     const before = await prisma.user.findUnique({ where: { id: req.userId! }, select: { avatarUrl: true } });
     const url = await uploadBuffer(body, `avatars/${req.userId}/${randomUUID()}.${kind.ext}`, kind.type);
-    const u = await prisma.user.update({ where: { id: req.userId! }, data: { avatarUrl: url }, select: PROFILE_SELECT });
+    const u = await prisma.$transaction(async (tx) => {
+      await lockUsers(tx, [req.userId!]);
+      const row = await tx.user.update({ where: { id: req.userId! }, data: { avatarUrl: url }, select: PROFILE_SELECT });
+      await recount(tx, "insider", req.userId!); // «Свой человек»
+      return row;
+    });
     const old = ownKeyOf(before?.avatarUrl, `avatars/${req.userId}/`);
     if (old) void deleteKey(old);
     res.json(profileDto(u, new Date()));
