@@ -22,8 +22,7 @@ export type PointsChipProps = {
 
 /**
  * Balance (opens the points popover, design Chd2C9loUs) + «Забрать +10» while today's daily bonus is open. Nothing for
- * guests. `compact` (header md–lg, where space is tight): only the bonus button, and only while it is open — «+10» next
- * to the tablet nav; on phones the chip is in the ☰ menu (mobile-menu.tsx) with `popover={false}`.
+ * guests. `compact` (header md–lg, where space is tight): the same chip, the bonus button just says «+10»; on phones the chip is in the ☰ menu (mobile-menu.tsx) with `popover={false}`.
  */
 export const PointsChip = ({ className, compact = false, popover = true }: PointsChipProps) => {
   const t = useTranslations("predictions");
@@ -37,22 +36,6 @@ export const PointsChip = ({ className, compact = false, popover = true }: Point
   const checkinRef = useRef<HTMLButtonElement>(null);
   if (!session || !data) return null;
 
-  if (compact) {
-    if (!data.checkinAvailable) return null;
-    return (
-      <button
-        type="button"
-        aria-label={t("checkin")}
-        disabled={checkin.isPending}
-        onClick={() => checkin.mutate()}
-        className={cn("h-[34px] shrink-0 whitespace-nowrap px-3", CHECKIN, FOCUS_RING, className)}
-      >
-        <span aria-hidden className="sm:hidden md:inline">+10</span>
-        <span aria-hidden className="hidden sm:inline md:hidden">{t("checkin")}</span>
-      </button>
-    );
-  }
-
   const balance = formatNumber(format, data.points);
   const claim = data.checkinAvailable && (
     <button
@@ -65,7 +48,7 @@ export const PointsChip = ({ className, compact = false, popover = true }: Point
       }}
       className={cn("h-7 px-2.5", CHECKIN, FOCUS_RING)}
     >
-      {t("checkin")}
+      {compact ? "+10" : t("checkin")}
     </button>
   );
   const chipClass = cn("flex h-9 items-center gap-1 rounded-full border border-ink/9 bg-surface pl-2.5 pr-1", className);

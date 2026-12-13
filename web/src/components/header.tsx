@@ -65,8 +65,8 @@ export function Header() {
           </div>
           <LocaleSwitcher />
           <PointsChip className="mx-1 hidden lg:flex" />
-          {/* md–lg: just the daily +10 while it is open */}
-          <PointsChip compact className="hidden md:block lg:hidden" />
+          {/* md–lg: the same chip with a short «+10» bonus button */}
+          <PointsChip compact className="hidden md:flex lg:hidden" />
           <div className={cn(user && "hidden md:block")}>
             <AuthButton />
           </div>
