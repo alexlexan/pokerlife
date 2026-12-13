@@ -8,7 +8,7 @@ import { applyUpdates, lockForAchievements } from "./progress";
 export const MONTH_CHAMPION_CONFIG = "achievements.monthChampion";
 const TOP = 100;
 
-/** Returns how many users got «Год с нами» now. Range scans on User(createdAt): ~2 days of sign-ups per past year. */
+/** Returns how many users got «Год с нами» now. Range scans on User(createdAt): ~9 days of sign-ups per past year (anniversaryWindows). */
 export async function runAnniversaries(now: Date): Promise<number> {
   const first = await prisma.user.findFirst({ orderBy: { createdAt: "asc" }, select: { createdAt: true } });
   if (!first) return 0;

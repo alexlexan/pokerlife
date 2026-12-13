@@ -87,13 +87,19 @@ describe("anniversary", () => {
     expect(anniversaryReached(new Date("2028-02-29T09:00:00Z"), new Date("2029-02-28T12:00:00Z"))).toBe(false);
     expect(anniversaryReached(new Date("2028-02-29T09:00:00Z"), new Date("2029-02-28T21:00:00Z"))).toBe(true);
   });
-  it("windows cover the day before and the day, for every past year since the first user", () => {
+  it("windows cover the day, 7 missed days before it and one more (29 February), for every past year since the first user", () => {
     const now = new Date("2028-12-13T21:10:00Z"); // 00:10 MSK on Dec 14
     const w = anniversaryWindows(now, new Date("2026-03-01T00:00:00Z"));
     expect(w.map((x) => [x.from.toISOString(), x.to.toISOString()])).toEqual([
-      ["2027-12-12T21:00:00.000Z", "2027-12-14T21:00:00.000Z"],
-      ["2026-12-12T21:00:00.000Z", "2026-12-14T21:00:00.000Z"],
+      ["2027-12-05T21:00:00.000Z", "2027-12-14T21:00:00.000Z"],
+      ["2026-12-05T21:00:00.000Z", "2026-12-14T21:00:00.000Z"],
     ]);
+    // the job was down Mar 1–7 2029: on Mar 8 a 29 February 2028 sign-up is still in the window
+    const leap = anniversaryWindows(new Date("2029-03-07T21:10:00Z"), new Date("2028-01-01T00:00:00Z"));
+    expect(leap).toHaveLength(1);
+    const feb29 = new Date("2028-02-29T09:00:00Z");
+    expect(feb29 >= leap[0].from && feb29 < leap[0].to).toBe(true);
+    expect(anniversaryReached(feb29, new Date("2029-03-07T21:10:00Z"))).toBe(true);
     expect(anniversaryWindows(now, new Date("2028-01-01T00:00:00Z"))).toEqual([]);
   });
 });

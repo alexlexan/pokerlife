@@ -78,9 +78,13 @@ export function anniversaryReached(createdAt: Date, now: Date): boolean {
   return mskDate(now) >= due;
 }
 
+/** Days of daily-job downtime the anniversary windows still catch up. */
+export const ANNIVERSARY_MISSED_DAYS = 7;
+
 /**
- * Sign-up ranges whose anniversary may be today: for each past year k, [this MSK day − k years − 1 day, + 2 days).
- * The extra day catches a missed run and 29 February; the award is idempotent, and anniversaryReached() decides.
+ * Sign-up ranges whose anniversary may be due now: for each past year k, this MSK day − k years, the
+ * ANNIVERSARY_MISSED_DAYS before it (runs missed while the job was down) and one more day (29 February → 1 March).
+ * The award is idempotent and anniversaryReached() decides; the backfill doesn't need windows (it checks any past date).
  */
 export function anniversaryWindows(now: Date, firstUser: Date): { from: Date; to: Date }[] {
   const msk = new Date(now.getTime() + MSK_MS);
@@ -88,7 +92,7 @@ export function anniversaryWindows(now: Date, firstUser: Date): { from: Date; to
   for (let k = 1; ; k++) {
     const day = Date.UTC(msk.getUTCFullYear() - k, msk.getUTCMonth(), msk.getUTCDate()) - MSK_MS;
     if (day + DAY_MS <= firstUser.getTime()) break;
-    out.push({ from: new Date(day - DAY_MS), to: new Date(day + DAY_MS) });
+    out.push({ from: new Date(day - (ANNIVERSARY_MISSED_DAYS + 1) * DAY_MS), to: new Date(day + DAY_MS) });
   }
   return out;
 }
