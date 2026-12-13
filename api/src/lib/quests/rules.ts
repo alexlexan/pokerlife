@@ -23,8 +23,9 @@ export const PACE_BANK = 3;
 /**
  * Server-side pace, a token bucket kept in one timestamp per quest row (`UserAchievement.paceAt`, GCRA style): the
  * quest earns one slot per `dwellSec` of wall time, at most PACE_BANK banked; slots now = (now − paceAt) / dwell.
- * Taking a quest for the first time sets paceAt = now − dwell (one slot); dropping and taking again keep it, so
- * take/drop never refills the bucket. Returns the new paceAt after spending one slot, or null when none is left.
+ * Taking a quest for the first time sets paceAt = now (no slot: the first mark needs one full dwell after «Взять», as
+ * the site's tracker starts counting only then, so a script can't take and mark at once); dropping and taking again
+ * keep it, so take/drop never refills the bucket. A row with no paceAt (taken before the column existed) has one slot. Returns the new paceAt after spending one slot, or null when none is left.
  */
 export function paceTake(key: QuestKey, paceAt: Date | null, now: Date): Date | null {
   const d = DWELL_SEC[key] * 1000;
@@ -32,8 +33,8 @@ export function paceTake(key: QuestKey, paceAt: Date | null, now: Date): Date | 
   if (now.getTime() - at < d) return null;
   return new Date(Math.max(at, now.getTime() - PACE_BANK * d) + d);
 }
-/** paceAt for a quest taken the first time: one slot. */
-export const paceStart = (key: QuestKey, now: Date): Date => new Date(now.getTime() - DWELL_SEC[key] * 1000);
+/** paceAt for a quest taken the first time: no slot yet, the first one comes a dwell later. */
+export const paceStart = (now: Date): Date => new Date(now.getTime());
 /** Seconds until the next slot (≥ 1): `too_fast` marks tell the site when to resend. */
 export const paceWait = (key: QuestKey, paceAt: Date | null, now: Date): number =>
   paceAt ? Math.max(1, Math.ceil((paceAt.getTime() + DWELL_SEC[key] * 1000 - now.getTime()) / 1000)) : 1;

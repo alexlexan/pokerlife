@@ -31,7 +31,7 @@ describe("setQuestTaken", () => {
   it("take: takenAt = now; progress kept; the user row is locked before the write", async () => {
     const saved = db({ "userAchievement.findUnique": row() });
     const r = await setQuestTaken("u1", "reader", true, now);
-    const pace = new Date(now.getTime() - 15_000); // one «Читатель» slot (dwell 15 s)
+    const pace = now; // an empty bucket: the first «Читатель» slot comes 15 s (one dwell) after the take
     expect(saved[0].update).toEqual({ takenAt: now, paceAt: pace });
     expect(saved[0].create).toEqual({ userId: "u1", key: "reader", takenAt: now, paceAt: pace });
     expect(r).toMatchObject({ row: { key: "reader", progress: 12, takenAt: now } });

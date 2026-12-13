@@ -1,6 +1,6 @@
 // api/src/lib/quests/take.ts — «Взять» / «Отказаться». Only `takenAt` changes: progress and tiers stay, so a quest taken
 // again continues. A finished quest (last tier) can't be taken. The caller runs ensureAchievements() first.
-// The pace bucket (`paceAt`, rules.ts paceTake) starts with one slot on the first take and is never reset after:
+// The pace bucket (`paceAt`, rules.ts paceTake) starts empty on the first take (the first slot comes one dwell later) and is never reset after:
 // flooding take/drop gains no slots.
 import { prisma } from "../prisma";
 import { achievementByKey, maxTier } from "../achievements/catalog";
@@ -28,7 +28,7 @@ export async function setQuestTaken(userId: string, key: string, taken: boolean,
     }
     if (taken && row && row.tier >= maxTier(a)) return { error: "finished" };
     const takenAt = taken ? (row?.takenAt ?? now) : null;
-    const pace = taken && !row?.paceAt ? { paceAt: paceStart(key, now) } : {};
+    const pace = taken && !row?.paceAt ? { paceAt: paceStart(now) } : {};
     const saved = await tx.userAchievement.upsert({
       where: { userId_key: { userId, key } },
       create: { userId, key, takenAt, ...pace },

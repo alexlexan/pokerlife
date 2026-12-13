@@ -104,15 +104,25 @@ describe("pace (token bucket in paceAt)", () => {
     expect(DWELL_SEC).toEqual({ reader: 15, viewer: 120, "fan-live": 60, "night-session": 300, "all-rules": 20, glossary: 5 });
     expect(PACE_BANK).toBe(3);
   });
-  it("a first take gives one slot; the next comes one dwell later", () => {
-    let p: Date | null = paceStart("reader", t0);
-    p = paceTake("reader", p, t0);
-    expect(p).not.toBeNull();
+  it("a first take gives no slot: the first mark needs one full dwell after «Взять»", () => {
+    let p: Date | null = paceStart(t0);
+    expect(paceTake("reader", p, t0)).toBeNull();
     expect(paceTake("reader", p, at(14.9))).toBeNull();
-    expect(paceWait("reader", p, at(14.9))).toBe(1);
     expect(paceWait("reader", p, at(1))).toBe(14);
     p = paceTake("reader", p, at(15));
     expect(p).not.toBeNull();
+    expect(paceTake("reader", p, at(29.9))).toBeNull();
+    expect(paceWait("reader", p, at(29.9))).toBe(1);
+    p = paceTake("reader", p, at(30));
+    expect(p).not.toBeNull();
+  });
+  it("attack: «Ночная сессия» taken at 02:00 can't be marked before 02:05", () => {
+    const two = new Date("2026-12-12T23:00:00Z"); // 02:00 MSK
+    const p = paceStart(two);
+    expect(paceTake("night-session", p, two)).toBeNull();
+    expect(paceTake("night-session", p, new Date(two.getTime() + 299_000))).toBeNull();
+    expect(paceWait("night-session", p, two)).toBe(300);
+    expect(paceTake("night-session", p, new Date(two.getTime() + 300_000))).not.toBeNull();
   });
   it("no paceAt yet (taken before the column existed) = one slot", () => {
     const p = paceTake("reader", null, t0);
@@ -120,7 +130,7 @@ describe("pace (token bucket in paceAt)", () => {
     expect(paceTake("reader", p, t0)).toBeNull();
   });
   it("attack: a script burns at most the bank at once, then one mark per dwell", () => {
-    let p: Date | null = paceStart("glossary", t0);
+    let p: Date | null = paceStart(t0);
     const later = at(3600); // an hour idle: still only 3 banked
     let n = 0;
     for (let i = 0; i < 40; i++) {
@@ -139,10 +149,11 @@ describe("pace (token bucket in paceAt)", () => {
     expect(t - 3600).toBeGreaterThanOrEqual((40 - PACE_BANK) * 5);
   });
   it("an honest reader (a post every 15+ s, network jitter) never hits too_fast", () => {
-    let p: Date | null = paceStart("reader", t0);
+    let p: Date | null = paceStart(t0);
     for (let i = 1; i <= 30; i++) {
       const jitter = i % 2 ? 0.9 : -0.9; // arrival times wobble around the 15 s dwell
-      p = paceTake("reader", p, at(i * 15.2 + jitter));
+      // the tracker starts once the take is seen (≈1 s after «Взять»), so marks arrive at 1 s + i × 15.2 s ± jitter
+      p = paceTake("reader", p, at(1 + i * 15.2 + jitter));
       expect(p).not.toBeNull();
     }
   });
