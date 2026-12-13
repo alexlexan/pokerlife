@@ -46,19 +46,23 @@ export async function applyUpdates(tx: Tx, userId: string, updates: Update[], no
     const before = rows.get(u.key)!;
     const { row, newTiers } = nextRow(a, before, u);
     if (sameRow(before, row)) continue;
-    const tierAt = newTiers.length ? { tierAt: now } : {};
+    // A tier counts as reached now only if its points were credited now (the ledger key is unique: an entry that is
+    // already there means it was reached before, so no new tierAt and no «reached» for it).
+    const credited: number[] = [];
+    for (const tier of newTiers) {
+      const paid = await applyPoints(tx, {
+        userId, delta: a.tiers[tier - 1].points, reason: "ACHIEVEMENT", key: `ach:${userId}:${u.key}:${tier}`, note: `${u.key}:${tier}`,
+      });
+      if (paid) credited.push(tier);
+    }
+    const tierAt = credited.length ? { tierAt: now } : {};
     await tx.userAchievement.upsert({
       where: { userId_key: { userId, key: u.key } },
       create: { userId, key: u.key, progress: row.progress, current: row.current, tier: row.tier, ...tierAt },
       update: { progress: row.progress, current: row.current, tier: row.tier, ...tierAt },
     });
     rows.set(u.key, row);
-    for (const tier of newTiers) {
-      await applyPoints(tx, {
-        userId, delta: a.tiers[tier - 1].points, reason: "ACHIEVEMENT", key: `ach:${userId}:${u.key}:${tier}`, note: `${u.key}:${tier}`,
-      });
-      reached.push({ key: u.key, tier });
-    }
+    for (const tier of credited) reached.push({ key: u.key, tier });
   }
   return reached;
 }

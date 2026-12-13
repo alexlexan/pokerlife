@@ -62,6 +62,27 @@ describe("applyUpdates", () => {
     await applyUpdates(tx, "u1", [{ key: "sniper", set: 3, current: 3 }], now, known);
     expect(upserts[0].update).toMatchObject({ progress: 3, current: 3, tier: 1 });
   });
+  it("a tier whose ledger entry already exists is not reached again and keeps its tierAt", async () => {
+    const upserts: Saved[] = [];
+    const tx = fakePrisma({
+      "userAchievement.findMany": [],
+      "userAchievement.upsert": (a: Saved) => { upserts.push(a); return {}; },
+      $executeRaw: (a: { sql: string; values: unknown[] }) => (a.sql.includes("INSERT") && a.values.includes("ach:u1:bullseye:1") ? 0 : 1),
+    });
+    const reached = await applyUpdates(tx, "u1", [{ key: "bullseye", set: 60 }], now);
+    expect(reached).toEqual([{ key: "bullseye", tier: 2 }]);
+    expect(upserts[0].update).toMatchObject({ progress: 60, tier: 2, tierAt: now });
+    const none: Saved[] = [];
+    const tx2 = fakePrisma({
+      "userAchievement.findMany": [],
+      "userAchievement.upsert": (a: Saved) => { none.push(a); return {}; },
+      $executeRaw: 0,
+    });
+    expect(await applyUpdates(tx2, "u1", [{ key: "fan", set: 10 }], now)).toEqual([]);
+    expect(none[0].update).toMatchObject({ progress: 10, tier: 1 });
+    expect(none[0].update).not.toHaveProperty("tierAt");
+    expect(none[0].create).not.toHaveProperty("tierAt");
+  });
   it("throws on a key that is not in the catalog", async () => {
     await expect(applyUpdates(db().tx, "u1", [{ key: "night-session", set: 1 }], now)).rejects.toThrow(/unknown achievement/);
   });
