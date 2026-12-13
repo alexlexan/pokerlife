@@ -2,7 +2,7 @@
 // «✓ Засчитано в «Читатель» · 12 / 20» (+ «+10 очков» when a tier paid) — one small line once the server counted this
 // page's mark, so only for users who took the quest; «Лимит на сегодня — завтра можно продолжить» when it answered `capped`.
 // Nothing for any other answer. The live region is always mounted (empty), so screen readers announce what appears in
-// it.
+// it; the catalog (quest titles) is fetched only when a «counted» line is to be shown — not for guests or untaken quests.
 import { useSyncExternalStore } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useAchievements } from "@/entities/achievement";
@@ -25,7 +25,7 @@ export const QuestPlate = ({ targets, className }: QuestPlateProps) => {
     const r = resultFor(x.key, x.ref);
     return r && (r.status === "counted" || r.status === "capped") ? [r] : [];
   });
-  const { data: catalog } = useAchievements();
+  const { data: catalog } = useAchievements(results.some((r) => r.status === "counted"));
   // a counted line needs the quest's title: it waits for the catalog
   const shown = results.filter((r) => r.status === "capped" || catalog);
   return (

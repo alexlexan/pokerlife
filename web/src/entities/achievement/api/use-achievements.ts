@@ -6,7 +6,8 @@ import { useAccessToken } from "@/shared/api";
 import { showcaseItems, type ShowcaseItem } from "../lib/achievement";
 import { achievementsQuery, myAchievementsQuery, myQuestsQuery } from "./queries";
 
-export const useAchievements = () => useQuery(achievementsQuery());
+/** `enabled: false` — a page that may not need it (the quest plate) skips the fetch. */
+export const useAchievements = (enabled = true) => useQuery({ ...achievementsQuery(), enabled });
 
 /** Waits for the session: disabled for a guest. */
 export const useMyAchievements = () => useQuery(myAchievementsQuery(useAccessToken()));
