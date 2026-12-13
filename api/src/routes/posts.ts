@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireAuth, optionalAuth, AuthRequest } from "../middleware/auth";
 import { Prisma, PostCategory } from "../generated/prisma/client";
-import { X_CHANNEL_ID, parseIds, parseLang, postDetailSelect, postSummarySelect, toPostDetail, toPostSummary } from "../lib/postDto";
+import { NEWS_FEED_WHERE, X_CHANNEL_ID, parseIds, parseLang, postDetailSelect, postSummarySelect, toPostDetail, toPostSummary } from "../lib/postDto";
 import { NEWS_MAX, SITEMAP_CACHE_CONTROL, SITEMAP_CHUNK, chunkIndex, newsSelect, parseLimit, parseSince, sitemapSelect, toSitemapItem } from "../lib/sitemap";
 import { sendError } from "../lib/httpError";
 import { parseCursor } from "../lib/paging";
@@ -40,7 +40,7 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
   // The home page splits posts in two: the «Лента» strip (short social posts) and «Новости» (the news feed).
   // from=social — the strip: players' own TG channels and everything taken from X (players and media accounts);
   // from=players — the strip's «Игроки» tab: only posts whose author is a player; from=news — everything else
-  // (our articles, media TG channels). `news` spells out the nulls: NOT over a nullable column would drop them.
+  // (our articles, media TG channels) — lib/postDto.ts NEWS_FEED_WHERE.
   const from = req.query.from;
   const fromFilter: Prisma.PostWhereInput =
     from === "social"
@@ -48,12 +48,7 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
       : from === "players"
         ? { origin: "TG", playerId: { not: null } }
         : from === "news"
-          ? {
-              OR: [
-                { origin: { not: "TG" } },
-                { playerId: null, OR: [{ tgChannelId: null }, { tgChannelId: { not: X_CHANNEL_ID } }] },
-              ],
-            }
+          ? NEWS_FEED_WHERE
           : {};
 
   const take = Math.max(1, Math.min(parseInt(String(limit), 10) || 20, 50));
