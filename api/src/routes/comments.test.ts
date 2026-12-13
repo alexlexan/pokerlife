@@ -12,6 +12,12 @@ const daily = vi.hoisted(() => ({ onCheckin: vi.fn(), onQuizPassed: vi.fn(), onC
 vi.mock("../lib/achievements/on-daily", () => daily);
 const rc = vi.hoisted(() => ({ recount: vi.fn() }));
 vi.mock("../lib/achievements/recount", () => rc);
+// one more emoji than the site has, so a non-❤️ reaction can be tested (❤️ stays first = the like)
+vi.mock("../lib/comments/reactions", async (orig) => {
+  const real = await orig<typeof import("../lib/comments/reactions")>();
+  const list = [...real.COMMENT_REACTIONS, "🔥"];
+  return { ...real, COMMENT_REACTIONS: list, isCommentEmoji: (x: unknown) => typeof x === "string" && list.includes(x) };
+});
 
 import { commentsRouter, postCommentsRouter } from "./comments";
 import { errorHandler } from "../middleware/errorHandler";
@@ -256,6 +262,16 @@ describe("POST /comments/:id/reactions", () => {
     await react(reactionDb(rows), ON);
     await react(reactionDb(rows), OFF);
     expect(rc.recount).toHaveBeenCalledTimes(1);
+  });
+  it("another emoji locks only the reactor and doesn't recount the author", async () => {
+    rc.recount.mockClear();
+    const locks: unknown[][] = [];
+    const rows: { commentId: string; userId: string; emoji: string }[] = [];
+    const r = await react(reactionDb(rows, { $queryRaw: (sql: string, values: unknown[]) => { if (sql.includes("FOR UPDATE")) locks.push(values[0] as unknown[]); return []; } }), { emoji: "🔥", on: true });
+    expect(r.status).toBe(200);
+    expect(rows).toEqual([{ commentId: "c1", userId: "u1", emoji: "🔥" }]);
+    expect(locks).toEqual([["u1"]]);
+    expect(rc.recount).not.toHaveBeenCalled();
   });
   it("the comment was deleted between the check and the write (P2003) → 404", async () => {
     const r = await react(reactionDb([], {
