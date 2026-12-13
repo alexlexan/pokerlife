@@ -23,24 +23,26 @@
   - the API returns `today` and `dailyCap` per taken quest (from `markDay` / `markCount`) so the web never guesses; a mark rejected by the cap gets the final status `capped`;
   - a short note under the page lead: «У заданий с «Взять» есть дневной лимит — чтобы их делали, а не накручивали»;
   - RU + EN.
-- **Open questions answered** (owner accepted the recommendations): 1) only news-feed posts (above); 2) «Словарь» = term page, 5 s; 3) «Ночная сессия» = any live stream / live-coverage festival page 02:00–06:00 MSK; 4) «Зритель» counts each broadcast (channel + start); 5) caps reader 30, viewer 6, fan-live 3, night 1, rules 10, glossary 40; 6) the server clock decides — a late night mark doesn't count.
+- **Open questions answered** (owner accepted the recommendations): 1) only news-feed posts (above); 2) «Словарь» = term page, 5 s; 3) «Ночная сессия» = any live stream / live-coverage festival page 02:00–06:00 UTC (was MSK; 2026-12-13 owner: UTC everywhere); 4) «Зритель» counts each broadcast (channel + start); 5) caps reader 30, viewer 6, fan-live 3, night 1, rules 10, glossary 40; 6) the server clock decides — a late night mark doesn't count.
 - **Layout:** pages and cards per Doop `dcNNcTIh2C` (desktop 1280, real layout) and `whC6hHSmBT` (mobile 390); check responsive widths 390/640/768/900/1024/1280 like 5a's final pass.
 
 ---
 
 ## Decisions (keep them)
 
+- **2026-12-13 owner: UTC everywhere.** The site is international: every time rule of achievements and quests is UTC, like the daily bonus day — day boundaries (daily caps `markDay`, «Болельщик» days, «Ранняя пташка» dates, «Год с нами» dates and its 7-day window, «Весь сезон» year, «Чемпион месяца» month, the client queue day), the hours («Ранняя пташка» before 08:00 UTC, «Ночная сессия» 02:00–06:00 UTC) and the daily job (00:10 UTC). Texts say «UTC». The code listings in the tasks below predate this and still show MSK; the code is the source.
+
 **Scope and catalog**
 
 | # | key | section | RU / EN title | rule | tiers → points | icon |
 |---|---|---|---|---|---|---|
-| 11 | `night-session` | REGULARITY | Ночная сессия / Night session | 5 min on a live stream page or a live-coverage festival page between 02:00 and 06:00 MSK; one per MSK date | 1 → 10 | `owl` |
+| 11 | `night-session` | REGULARITY | Ночная сессия / Night session | 5 min on a live stream page or a live-coverage festival page between 02:00 and 06:00 UTC; one per UTC date | 1 → 10 | `owl` |
 | 14 | `all-rules` | LEARNING | Все правила / All the rules | a game rules page `/learn/<game>` ≥ 20 s; each game once | 3/10/20 → 10/20/40 (20 = `GAME_SLUGS.length`) | `books` |
 | 15 | `glossary` | LEARNING | Словарь / Glossary | a term page `/learn/glossary/<term>` ≥ 5 s; each term once | 20/100 → 10/30 | `magnifying-glass-tilted-left` |
 | 16 | `mix-player` | LEARNING | Микс-игрок / Mixed games player | **soon**: no button, no tracking, not in the totals | 3 → 80 | `joker` |
 | 23 | `reader` | SITE | Читатель / Reader | a published post: its end visible + ≥ 15 s visible on the post (page or modal); each post once | 20/100/500 → 10/20/40 | `newspaper` |
 | 24 | `viewer` | SITE | Зритель / Viewer | a live stream page visible ≥ 2 min; each broadcast (channel + `startedAt`) once | 5/25 → 10/30 | `television` |
-| 25 | `fan-live` | SITE | Болельщик / Supporter | a festival page with live coverage on (and ONGOING) visible ≥ 1 min on 3 consecutive MSK dates of the same festival | 1 → 20 | `popcorn` |
+| 25 | `fan-live` | SITE | Болельщик / Supporter | a festival page with live coverage on (and ONGOING) visible ≥ 1 min on 3 consecutive UTC dates of the same festival | 1 → 20 | `popcorn` |
 
 - Section order: Прогнозы, Регулярность, Обучение, Сообщество, **Сайт и серии** (`SITE`, new), Особые. Notes: «Обучение» = «квизы, правила, словарь» (short «квизы, словарь»), «Сайт и серии» = «читать, смотреть, болеть» (short «читать, смотреть»).
 - Points: 4 090 (5a) + 250 = **4 340**. Counted achievements: **26** («Получено N из 26»). The catalog has 27 entries.
@@ -56,17 +58,17 @@
 
 **Storage (why it lives on `UserAchievement`)**
 - `takenAt DateTime?` on `UserAchievement`: the quest already has exactly one row per user for its progress. `GET /me/achievements` already reads those rows, so `taken` comes for free, and «Отказаться» = null keeps the progress on the same row. A separate «taken» table would need a second read on every mark and every page load, for the same cardinality.
-- `markDay Int` (MSK date as `yyyymmdd`) and `markCount Int`: the daily cap. They are read in the same row read the mark already does, so the cap costs no `count(*)` query.
+- `markDay Int` (UTC date as `yyyymmdd`) and `markCount Int`: the daily cap. They are read in the same row read the mark already does, so the cap costs no `count(*)` query.
 - `UserQuestRef (userId, key, ref, createdAt)`, `@@id([userId, key, ref])`, FK cascade: one row per counted ref. It is the server-side dedupe (`INSERT … ON CONFLICT DO NOTHING RETURNING`), and for «Болельщик» the previous days are looked up by the same primary key. `createdAt` is kept for audits of suspicious farming. No other index.
 
 **Marks**
 - Plain `fetch` to `POST /me/quests/marks` with `{items: [{key, ref}]}` (1–20 items; `ref` ≤ 80 chars, `[A-Za-z0-9:_-]`). Refs: post id, stream id, festival id, game slug, term slug; night: `s:<streamId>` or `f:<festivalId>`.
 - **No `navigator.sendBeacon`, no unload handlers.** The localStorage queue `pl:quest-marks:<session user id>` is flushed at once after a mark (event), every 20 s while the tab is visible, and on the next page load. Pending marks older than 3 days are dropped. The queue keeps ≤ 100 pending.
-- Client dedupe: the queue keeps the `key|ref` ids sent today (MSK date), so a reread or reload never resends. Server dedupe: the table. Every server status is final (the client never retries an answered mark) except `too_fast`: that mark stays pending with `after = now + max(20 s, retryIn)` and is resent by a later timer flush (never by the flush right after a new mark). Only a network error, 401, 429 or 5xx leaves the batch pending. A 400 or 403 drops it.
+- Client dedupe: the queue keeps the `key|ref` ids sent today (UTC date), so a reread or reload never resends. Server dedupe: the table. Every server status is final (the client never retries an answered mark) except `too_fast`: that mark stays pending with `after = now + max(20 s, retryIn)` and is resent by a later timer flush (never by the flush right after a new mark). Only a network error, 401, 429 or 5xx leaves the batch pending. A 400 or 403 drops it.
 - Only taken quests are tracked. The tracker reads `GET /me/quests` (staleTime 5 min, no refetch on focus). Guests, and users who haven't taken that quest, send nothing.
 - **Server statuses:** `counted`, `duplicate`, `capped`, `too_fast` (pace, below; retry later), `not_taken`, `finished`, `invalid` (unknown key or ref, unpublished post), `not_live`, `not_night`. Results carry `progress`, `target` (next tier's threshold, or the last), `tier`, `points` (points credited by this batch), `retryIn` (too_fast: seconds to the next slot).
-- **Daily caps (per user per quest per MSK date):** reader 30, viewer 6, fan-live 3, night-session 1, all-rules 10, glossary 40. They sit far above real reading and watching and well below scripted farming.
-- **The server decides time:** «Ночная сессия» is accepted only when the server's MSK hour is 02–05. «Болельщик» uses the server's MSK date. A mark queued before 06:00 and flushed later is `not_night`. That is rare, because a mark is flushed at once.
+- **Daily caps (per user per quest per UTC date):** reader 30, viewer 6, fan-live 3, night-session 1, all-rules 10, glossary 40. They sit far above real reading and watching and well below scripted farming.
+- **The server decides time:** «Ночная сессия» is accepted only when the server's UTC hour is 02–05. «Болельщик» uses the server's UTC date. A mark queued before 06:00 and flushed later is `not_night`. That is rare, because a mark is flushed at once.
 - **Ref checks, cheap:**
   - Live streams (`isLive && active`, with `startedAt`) and live-coverage festivals (`liveCoverage` and phase ONGOING via `lib/phase.ts`) come from one 60-second in-memory snapshot per process: 2 queries a minute in total, not per request.
   - Posts: `findMany({ id in, published })` by primary key, behind a 10-minute positive cache (≤ 20 000 ids).

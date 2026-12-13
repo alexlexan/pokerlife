@@ -10,7 +10,7 @@
 - **Event-driven.** Each trigger updates only its keys for only the users it touches, inside the transaction of the action when the update is an increment (stake, settlement, check-in, quiz, comment), or in a short transaction right after the action when it is a recount (❤️, follows, profile, bug report). Triggers skip users with `achievementsAt = null`.
 - **Lazy backfill** (`ensureAchievements`): the first `GET /me/achievements` (and, in the background, the first `GET /me/points` — the header chip calls it on every visit) computes all 20 data-driven keys for that one user with bounded indexed queries, stores them, credits points for tiers already reached and sets `achievementsAt`. No full-table backfill.
 - **Points:** every tier reached = `applyPoints` with the new reason `ACHIEVEMENT`, key `ach:<userId>:<key>:<tier>` (unique → never paid twice). No `creditReferrer` call: the inviter's 10% is only for check-ins, the quiz and prediction profit (`lib/points/referral.ts` `ReferralSource`).
-- **Two scheduled jobs** in one in-process cron (`api/src/jobs/achievements-cron.ts`, node-cron like `notify-cron.ts`/`streams-cron.ts`), daily 00:10 Moscow: «Год с нами» for users registered on this day in earlier years (range scans on a new `User.createdAt` index), and «Чемпион месяца» for every finished MSK month not processed yet (one grouped query per month, ≤ 100 winners).
+- **Two scheduled jobs** in one in-process cron (`api/src/jobs/achievements-cron.ts`, node-cron like `notify-cron.ts`/`streams-cron.ts`), daily 00:10 UTC (was Moscow; 2026-12-13 owner: UTC everywhere): «Год с нами» for users registered on this day in earlier years (range scans on a new `User.createdAt` index), and «Чемпион месяца» for every finished MSK month not processed yet (one grouped query per month, ≤ 100 winners).
 - **API:** `GET /achievements` (public catalog), `GET /me/achievements` (my rows + medal per row + revealed secrets + showcase + earned points), history entries get `achievement`. Operator: `nr-admin feedback list | done <id>` (the only way a report becomes «исправлено»).
 - **Web (FSD):** `entities/achievement` (queries, medal, showcase, card progress), `widgets/achievements` (the page), `app/[locale]/achievements`, showcase slot in `features/change-avatar`, shop tile, popover row, history text.
 
@@ -30,6 +30,8 @@
 
 ## Decisions (keep them)
 
+- **2026-12-13 owner: UTC everywhere.** The site is international: every time rule of achievements and quests is UTC, like the daily bonus day — day boundaries (daily caps `markDay`, «Болельщик» days, «Ранняя пташка» dates, «Год с нами» dates and its 7-day window, «Весь сезон» year, «Чемпион месяца» month, the client queue day), the hours («Ранняя пташка» before 08:00 UTC, «Ночная сессия» 02:00–06:00 UTC) and the daily job (00:10 UTC). Texts say «UTC». The code listings in the tasks below predate this and still show MSK; the code is the source.
+
 **Scope**
 - 21 achievements, design numbers 1–10, 12, 13, 17–22, 26–28. The 7 of part 5b (11 «Ночная сессия», 14 «Все правила», 15 «Словарь», 16 «Микс-игрок», 23 «Читатель», 24 «Зритель», 25 «Болельщик») are not in the catalog and not shown anywhere — no locked placeholders, no «Сайт и серии» section. The page header counts the catalog: «Ачивки — 21 задание». The display number keeps the design numbering (gaps are fine).
 - Sections and order: Прогнозы, Регулярность, Обучение, Сообщество, Особые. «Обучение» has only «Знаток» in 5a.
@@ -46,9 +48,9 @@
 | 5 | `big-stake` | a win with ≥ 500 points staked in that market (sum of my stakes) | 1 → 60 | settlement |
 | 6 | `whole-festival` | stakes on every counted market of one festival with ≥ 2 counted markets (counted = OPEN, CLOSED, RESOLVED) | 1 → 100 | stake |
 | 7 | `month-champion` | place in the monthly prediction ranking: top-100 / top-10 / #1 (progress = level 1/2/3) | 40/100/300 | monthly job |
-| 8 | `whole-season` | stakes in 5 different festivals within one season = **calendar year, Moscow time**, by stake date (markets not voided) | 5 → 120 | stake |
+| 8 | `whole-season` | stakes in 5 different festivals within one season = **calendar year, UTC**, by stake date (markets not voided) | 5 → 120 | stake |
 | 9 | `regular` | daily bonus on consecutive **check-in days** (the bonus day is the UTC day of `checkin:<user>:<YYYY-MM-DD>`) | 7/30/100 → 20/80/300 | check-in |
-| 10 | `early-bird` | daily bonus claimed before 08:00 Moscow time (entry `createdAt`), 5 times | 5 → 30 | check-in |
+| 10 | `early-bird` | daily bonus claimed before 08:00 UTC (entry `createdAt`), 5 times | 5 → 30 | check-in |
 | 12 | `anniversary` | one year since `User.createdAt` | 1 → 200 | daily job (+ backfill) |
 | 13 | `quiz-master` | a 10/10 run of «Кто выиграл?» (`verifyQuiz` is true only with zero mistakes; the `quiz:<user>` ledger entry exists only after one) | 1 → 20 | quiz |
 | 17 | `first-word` | a visible comment | 1 → 10 | comment |
@@ -63,7 +65,7 @@
 
 - **A «win»** = a RESOLVED market where all my stakes are on the winning outcome. A **hedge** (stakes on the winner and on another outcome) is a loss: it does not count as a win and breaks the streak (otherwise staking on every outcome farms «В точку» and «Снайпер»). A market that refunds (VOID, or nobody backed the winner — `computePayouts().refund`) is neither a win nor a loss.
 - **Pool share** = winning outcome's pool / total pool, from the market's stakes at settlement (no stake can be added after close).
-- **Monthly ranking** (no monthly ranking existed — the leaderboard is all-time balance, `routes/points.ts`): for MSK month M, per user Σ(`Stake.payout` − `Stake.amount`) over markets RESOLVED with `resolvedAt` in M (the same sum as the user's STAKE + PAYOUT/REFUND ledger entries of those markets); only users with net > 0, not banned; order net desc, then earlier `User.createdAt`; top 100. The job writes it for every ranked user, initialised or not (backfill never computes this key).
+- **Monthly ranking** (no monthly ranking existed — the leaderboard is all-time balance, `routes/points.ts`): for UTC month M, per user Σ(`Stake.payout` − `Stake.amount`) over markets RESOLVED with `resolvedAt` in M (the same sum as the user's STAKE + PAYOUT/REFUND ledger entries of those markets); only users with net > 0, not banned; order net desc, then earlier `User.createdAt`; top 100. The job writes it for every ranked user, initialised or not (backfill never computes this key).
 - **Earned is earned:** progress and tiers never go down (unlike, unfollow, avatar removed, comment hidden later). Counts that are recomputed take `max(old, new)`.
 - **Banned users** get nothing: triggers, recounts, jobs and backfill skip them (no progress, no points). Nothing is retroactive after an unban until the next trigger.
 - **Reactions from self** can't exist (403 `own_comment`) and are excluded in the count anyway; **hidden comments** don't count at recount time.
