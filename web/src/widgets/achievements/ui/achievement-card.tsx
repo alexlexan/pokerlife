@@ -57,8 +57,8 @@ const Side = ({ p, hidden, reached }: SideProps) => {
   if (p.received) {
     return (
       <span className={cn(base, "text-[11px] text-emerald-600 dark:text-[#7BD88F]")}>
-        ✓<span className="hidden md:inline"> {t("received")}</span>
-        <span className="sr-only md:hidden"> {t("received")}</span>
+        <span aria-hidden>✓</span>
+        <span className="sr-only md:not-sr-only md:ml-1">{t("received")}</span>
       </span>
     );
   }
