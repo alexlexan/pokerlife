@@ -68,6 +68,20 @@ describe("applyMarksTx", () => {
     expect(out.map((o) => o.today)).toEqual([30, 30, 30]);
     expect(d.days).toEqual([{ markDay: 20261213, markCount: 30 }]);
   });
+  it("every result of a quest carries the state after the batch: counted, duplicate and capped alike", async () => {
+    const d = db([row("reader", { progress: 19, markDay: 20261213, markCount: 28 })], [{ key: "reader", ref: "p2" }, { key: "reader", ref: "p3" }], {
+      "userQuestRef.findMany": [{ key: "reader", ref: "p1" }],
+    });
+    const out = await applyMarksTx(d.tx, "u1", [
+      { key: "reader", ref: "p1" }, { key: "reader", ref: "p2" }, { key: "reader", ref: "p3" }, { key: "reader", ref: "p9" },
+    ], ctx, now);
+    expect(out.map((o) => o.status)).toEqual(["duplicate", "counted", "counted", "invalid"]);
+    for (const o of out) expect(o).toMatchObject({ progress: 21, tier: 1, target: 100, today: 30, dailyCap: 30 });
+    const capped = db([row("reader", { progress: 19, markDay: 20261213, markCount: 29 })], [{ key: "reader", ref: "p2" }]);
+    const o2 = await applyMarksTx(capped.tx, "u1", [{ key: "reader", ref: "p2" }, { key: "reader", ref: "p3" }], ctx, now);
+    expect(o2.map((o) => o.status)).toEqual(["counted", "capped"]);
+    for (const o of o2) expect(o).toMatchObject({ progress: 20, tier: 1, target: 100, today: 30 });
+  });
   it("the daily cap counts today's marks only", async () => {
     const full = db([row("reader", { markDay: 20261213, markCount: 30 })], []);
     expect((await applyMarksTx(full.tx, "u1", [{ key: "reader", ref: "p1" }], ctx, now))[0]).toMatchObject({ status: "capped", today: 30, dailyCap: 30 });

@@ -46,6 +46,8 @@ export async function applyMarksTx(tx: Tx, userId: string, items: MarkIn[], ctx:
   const day = mskDayNumber(now);
   const usedToday = (r: QuestRow) => (r.markDay === day ? r.markCount : 0);
   const used = new Map(found.map((r) => [r.key, usedToday(r)]));
+  /** each quest's progress / tier / target: before the batch, then after it */
+  const state = new Map<string, { progress: number; tier: number; target: number }>();
 
   // 1. what each mark stands for
   const candidates: { i: number; key: QuestKey; dedupe: string }[] = [];
@@ -53,7 +55,7 @@ export async function applyMarksTx(tx: Tx, userId: string, items: MarkIn[], ctx:
     if (!isQuestKey(it.key)) return; // invalid
     const a = achievementByKey(it.key)!;
     const row = rows.get(it.key);
-    if (row) Object.assign(out[i], { progress: row.progress, tier: row.tier, target: questTarget(a, row.tier) });
+    if (row) state.set(it.key, { progress: row.progress, tier: row.tier, target: questTarget(a, row.tier) });
     if (row && row.tier >= maxTier(a)) { out[i].status = "finished"; return; } // finishing clears takenAt
     if (!row || !row.takenAt) { out[i].status = "not_taken"; return; }
     const check = dedupeRef(it.key, it.ref, ctx, now);
@@ -111,10 +113,16 @@ export async function applyMarksTx(tx: Tx, userId: string, items: MarkIn[], ctx:
     });
     if (finished) await tx.$executeRaw`DELETE FROM "UserQuestRef" WHERE "userId" = ${userId} AND "key" = ${key}`;
     const points = reached.reduce((s, r) => s + a.tiers[r.tier - 1].points, 0);
-    for (const f of counted) Object.assign(out[f.i], { progress: after.progress, tier: after.tier, target: questTarget(a, after.tier) });
+    state.set(key, { progress: after.progress, tier: after.tier, target: questTarget(a, after.tier) });
     out[counted[counted.length - 1].i].points = points;
   }
-  for (const o of out) if (isQuestKey(o.key)) o.today = used.get(o.key) ?? 0;
+  // every result of a quest carries its state after the batch (counted, duplicate, capped alike)
+  for (const o of out) {
+    if (!isQuestKey(o.key)) continue;
+    o.today = used.get(o.key) ?? 0;
+    const st = state.get(o.key);
+    if (st) Object.assign(o, st);
+  }
   return out;
 }
 
