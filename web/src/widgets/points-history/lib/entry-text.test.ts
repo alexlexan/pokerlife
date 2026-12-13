@@ -3,7 +3,7 @@ import type { PointsHistoryEntry } from "@/types/api";
 import { entryText } from "./entry-text";
 
 const e = (x: Partial<PointsHistoryEntry>): PointsHistoryEntry => ({
-  id: "1", delta: 10, reason: "CHECKIN", createdAt: "2026-12-12T10:00:00Z", market: null, outcome: null, friend: null, source: null, shopItem: null, ...x,
+  id: "1", delta: 10, reason: "CHECKIN", createdAt: "2026-12-12T10:00:00Z", market: null, outcome: null, friend: null, source: null, shopItem: null, achievement: null, ...x,
 });
 const market = { slug: "m", question: "Кто выиграет?", questionEn: "Who wins?" };
 

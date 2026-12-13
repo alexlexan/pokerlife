@@ -11,6 +11,8 @@ const daily = vi.hoisted(() => ({ onCheckin: vi.fn(), onQuizPassed: vi.fn(), onC
 vi.mock("../lib/achievements/on-daily", () => daily);
 const rc = vi.hoisted(() => ({ recount: vi.fn() }));
 vi.mock("../lib/achievements/recount", () => rc);
+const bf = vi.hoisted(() => ({ ensureAchievements: vi.fn().mockResolvedValue(false) }));
+vi.mock("../lib/achievements/backfill", () => bf);
 const s3 = vi.hoisted(() => ({ on: true, uploads: [] as { key: string; type: string }[], deleted: [] as string[] }));
 vi.mock("../lib/s3", () => ({
   s3Configured: () => s3.on,
@@ -79,6 +81,27 @@ describe("/me", () => {
     }, "/me/points");
     expect(r.status).toBe(200);
     expect(myPointsSchema.parse(r.body)).toEqual({ points: 140, inStakes: 30, rank: 3, checkinAvailable: true });
+  });
+  it("GET /me/points counts my achievements in the background (not for a banned user; a failure is only logged)", async () => {
+    const spec: FakeSpec = {
+      $executeRaw: 0, "user.findUniqueOrThrow": { points: 140 }, "stake.aggregate": { _sum: { amount: 0 } },
+      "user.count": 0, "pointsEntry.findUnique": null, "stake.count": 0,
+    };
+    bf.ensureAchievements.mockReset();
+    bf.ensureAchievements.mockResolvedValue(true);
+    expect((await call(spec, "/me/points")).status).toBe(200);
+    expect(bf.ensureAchievements).toHaveBeenCalledWith("u1");
+    bf.ensureAchievements.mockReset();
+    await call({ ...spec, "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() } }, "/me/points");
+    expect(bf.ensureAchievements).not.toHaveBeenCalled();
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    bf.ensureAchievements.mockRejectedValue(new Error("lock timeout"));
+    expect((await call(spec, "/me/points")).status).toBe(200);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(err).toHaveBeenCalled();
+    err.mockRestore();
+    bf.ensureAchievements.mockReset();
+    bf.ensureAchievements.mockResolvedValue(false);
   });
   it("GET /me/points: no stakes → no rank; ranking counts only users with stakes", async () => {
     let where: unknown;

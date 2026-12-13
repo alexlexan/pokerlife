@@ -12,6 +12,7 @@ import { Prisma } from "../generated/prisma/client";
 import { canLinkReferrer } from "../lib/referral/claim";
 import { isRefCode, newRefCode } from "../lib/referral/code";
 import { itemById } from "../lib/shop/catalog";
+import { achievementByKey } from "../lib/achievements/catalog";
 
 const router = Router();
 
@@ -27,6 +28,15 @@ const shopItemOf = (key: string, note: string | null, orderItem: Map<string, str
       : null;
   const item = id ? itemById(id) : undefined;
   return item ? { id: item.id, title: item.title, titleEn: item.titleEn } : null;
+};
+
+const ACH = "ach:"; // ACHIEVEMENT key = ach:<userId>:<achievement key>:<tier> (lib/achievements/progress.ts)
+
+/** The achievement of an ACHIEVEMENT entry; null for any other entry or a key no longer in the catalog. */
+const achievementOf = (key: string) => {
+  if (!key.startsWith(ACH)) return null;
+  const a = achievementByKey(key.split(":")[2] ?? "");
+  return a ? { key: a.key, title: a.title, titleEn: a.titleEn } : null;
 };
 
 // GET /me/points/history?cursor=<entryId>&limit=20 — newest first
@@ -66,6 +76,7 @@ router.get("/points/history", asyncHandler(async (req: AuthRequest, res) => {
       friend: r.reason === "REFERRAL" ? friendById.get(r.fromUserId ?? "") ?? { name: null } : null,
       source: r.reason === "REFERRAL" && r.note && REF_SOURCES.has(r.note) ? r.note : null,
       shopItem: shopItemOf(r.key, r.note, orderItem),
+      achievement: achievementOf(r.key),
     })),
     nextCursor: page.length > limit ? rows[rows.length - 1].id : null,
   });

@@ -25,15 +25,18 @@ import meSubscriptionsRouter from "./me-subscriptions";
 import meAccountsRouter from "./me-accounts";
 import meNotificationsRouter from "./me-notifications";
 import meShopRouter from "./me-shop";
+import meAchievementsRouter from "./me-achievements";
+import { ensureAchievements } from "../lib/achievements/backfill";
 
 const router = Router();
 router.use(requireAuth);
-// history, predictions, referrals, referrer, counts; the «Подписки» tab; linked accounts; notifications — behind the same requireAuth (one resolveUser per request)
+// history, predictions, referrals, referrer, counts; the «Подписки» tab; linked accounts; notifications; shop; achievements — behind the same requireAuth (one resolveUser per request)
 router.use(meActivityRouter);
 router.use(meSubscriptionsRouter);
 router.use(meAccountsRouter);
 router.use(meNotificationsRouter);
 router.use(meShopRouter);
+router.use(meAchievementsRouter);
 
 // GET /me/points — {points, inStakes, rank, checkinAvailable}; grants the signup bonus on first call
 router.get("/points", asyncHandler(async (req: AuthRequest, res) => {
@@ -50,6 +53,9 @@ router.get("/points", asyncHandler(async (req: AuthRequest, res) => {
     prisma.pointsEntry.findUnique({ where: { key: checkinKey(userId, now) }, select: { id: true } }),
     prisma.stake.count({ where: { userId } }),
   ]);
+  // the header chip calls this on every visit: count the user's achievements once, in the background (one PK read
+  // for a user already counted — lib/achievements/backfill.ts)
+  if (!req.userBanned) void ensureAchievements(userId).catch((e) => console.error("[achievements] backfill failed:", e));
   res.json({ points, inStakes: open._sum.amount ?? 0, rank: points > 0 && mine > 0 && !req.userBanned ? above + 1 : null, checkinAvailable: !today && !req.userBanned });
 }));
 

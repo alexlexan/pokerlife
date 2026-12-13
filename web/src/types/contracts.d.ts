@@ -966,7 +966,7 @@ export type PointsHistory = {
 export type PointsHistoryEntry = {
   id: string;
   delta: number;
-  reason: "SIGNUP" | "CHECKIN" | "STAKE" | "PAYOUT" | "REFUND" | "ADJUST" | "SPEND" | "QUIZ" | "REFERRAL";
+  reason: "SIGNUP" | "CHECKIN" | "STAKE" | "PAYOUT" | "REFUND" | "ADJUST" | "SPEND" | "QUIZ" | "REFERRAL" | "ACHIEVEMENT";
   createdAt: string;
   market: {
     slug: string;
@@ -987,6 +987,12 @@ export type PointsHistoryEntry = {
   /** SPEND / shop REFUND: the catalog item bought or refunded */
   shopItem: {
     id: string;
+    title: string;
+    titleEn: string;
+  } | null;
+  /** ACHIEVEMENT: which achievement */
+  achievement: {
+    key: string;
     title: string;
     titleEn: string;
   } | null;
@@ -1246,4 +1252,63 @@ export type EquipBody = {
   slot: "FRAME" | "NICK" | "BADGE";
   /** null = take off */
   itemId: string | null;
+};
+
+export type AchievementSection = "PREDICTIONS" | "REGULARITY" | "LEARNING" | "COMMUNITY" | "SPECIAL";
+
+export type AchievementMedal = "locked" | "bronze" | "silver" | "gold" | "special";
+
+export type AchievementTier = {
+  threshold: number;
+  points: number;
+  /** Shown instead of the threshold (month-champion: «топ-100») */
+  label: string | null;
+  labelEn: string | null;
+};
+
+export type Achievement = {
+  key: string;
+  /** The design's card number (gaps = part 5b) */
+  number: number;
+  section: AchievementSection;
+  /** fluent-emoji name: /icons/achievements/<icon>.svg */
+  icon: string;
+  rarity: "standard" | "special";
+  secret: boolean;
+  /** null: a secret one not earned by this viewer */
+  title: string | null;
+  titleEn: string | null;
+  description: string | null;
+  descriptionEn: string | null;
+  tiers: AchievementTier[];
+};
+
+export type Achievements = {
+  total: number;
+  totalPoints: number;
+  sections: AchievementSection[];
+  items: Achievement[];
+};
+
+export type MyAchievement = {
+  key: string;
+  /** whole-season: this season's count (0 when the row is from a past season) */
+  progress: number;
+  /** Streaks (regular, sniper): the current run; whole-season: the season (MSK year) of progress */
+  current: number;
+  tier: number;
+  medal: AchievementMedal;
+  /** When the tier last went up */
+  tierAt: string | null;
+};
+
+export type MyAchievements = {
+  /** Only achievements with progress; absent = 0 */
+  items: MyAchievement[];
+  /** Earned secret achievements, with their texts */
+  revealed: Achievement[];
+  /** Keys for the /me showcase, best first */
+  showcase: string[];
+  /** Points earned from achievements */
+  earned: number;
 };

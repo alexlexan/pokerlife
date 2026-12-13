@@ -15,7 +15,7 @@ export const myReferralsSchema = z.object({
   friends: z.array(z.object({ name: z.string().nullable(), image: z.string().nullable(), look: userLookSchema })).describe("Up to 5, newest first"),
 });
 
-export const pointsReasonSchema = z.enum(["SIGNUP", "CHECKIN", "STAKE", "PAYOUT", "REFUND", "ADJUST", "SPEND", "QUIZ", "REFERRAL"]);
+export const pointsReasonSchema = z.enum(["SIGNUP", "CHECKIN", "STAKE", "PAYOUT", "REFUND", "ADJUST", "SPEND", "QUIZ", "REFERRAL", "ACHIEVEMENT"]);
 
 export const pointsHistoryEntrySchema = z.object({
   id: z.string(),
@@ -28,6 +28,8 @@ export const pointsHistoryEntrySchema = z.object({
   source: z.enum(["CHECKIN", "QUIZ", "PAYOUT"]).nullable().describe("REFERRAL: what the friend earned"),
   shopItem: z.object({ id: z.string(), title: z.string(), titleEn: z.string() }).nullable()
     .describe("SPEND / shop REFUND: the catalog item bought or refunded"),
+  achievement: z.object({ key: z.string(), title: z.string(), titleEn: z.string() }).nullable()
+    .describe("ACHIEVEMENT: which achievement"),
 });
 
 export const pointsHistorySchema = z.object({

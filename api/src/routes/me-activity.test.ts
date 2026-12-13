@@ -68,8 +68,21 @@ describe("GET /me/points/history", () => {
     expect(body.entries[0]).toMatchObject({ reason: "REFERRAL", friend: { name: "nutsman" }, source: "CHECKIN", market: null });
     expect(body.entries[1]).toMatchObject({ reason: "PAYOUT", market: { slug: "wsop-me" }, outcome: null });
     expect(body.entries[2]).toMatchObject({ reason: "STAKE", outcome: { label: "Негреану" } });
+    expect(body.entries.map((e) => e.achievement)).toEqual([null, null, null]);
     expect(body.nextCursor).toBeNull(); // exactly `limit` rows: no extra one, so no next page
     expect("email" in friendSelect).toBe(false);
+  });
+  it("an ACHIEVEMENT entry names its achievement; a key no longer in the catalog → null", async () => {
+    const r = await call({
+      "pointsEntry.findMany": [
+        { id: "a2", delta: 20, reason: "ACHIEVEMENT", key: "ach:u1:soul:1", note: "soul:1", fromUserId: null, marketId: null, createdAt: new Date("2026-12-13T10:00:00Z") },
+        { id: "a1", delta: 600, reason: "ACHIEVEMENT", key: "ach:u1:goat:1", note: "goat:1", fromUserId: null, marketId: null, createdAt: new Date("2026-12-12T10:00:00Z") },
+      ],
+      "market.findMany": [], "stake.findMany": [], "user.findMany": [], "shopOrder.findMany": [],
+    }, "/me/points/history?limit=2");
+    const body = pointsHistorySchema.parse(r.body);
+    expect(body.entries[0]).toMatchObject({ reason: "ACHIEVEMENT", achievement: { key: "soul", title: "Душа компании", titleEn: "Life of the party" }, shopItem: null });
+    expect(body.entries[1].achievement).toBeNull();
   });
   it("fetches limit + 1 after the cursor and returns limit; nextCursor = the last returned row", async () => {
     let args: Record<string, unknown> = {};
