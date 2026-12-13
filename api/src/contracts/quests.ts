@@ -13,7 +13,7 @@ export const questMarkSchema = z.object({
 export const questMarksBodySchema = z.object({ items: z.array(questMarkSchema).min(1).max(20) });
 
 export const questMarkStatusSchema = z.enum([
-  "counted", "duplicate", "capped", "too_fast", "not_taken", "finished", "invalid", "not_live", "not_night",
+  "counted", "duplicate", "capped", "too_fast", "not_taken", "finished", "invalid", "not_live", "not_night", "started",
 ]);
 
 export const questMarkResultSchema = z.object({
@@ -21,7 +21,9 @@ export const questMarkResultSchema = z.object({
   ref: z.string(),
   status: questMarkStatusSchema.describe(
     "Final except too_fast: the client never resends an answered mark. capped = over today's limit. " +
-    "too_fast = the quest's pace has no slot yet (one per dwellSec of wall time): keep the mark, resend after retryIn",
+    "too_fast = the quest's pace has no slot yet (one per dwellSec of wall time), or a night-session mark came sooner " +
+    "than dwellSec after its start: keep the mark, resend after retryIn. started = night-session: the first mark of a " +
+    "ref this night, stored as its start; a mark of the same ref dwellSec later (same night) counts",
   ),
   progress: z.int(),
   target: z.int().describe("The next tier's threshold (the last once all are reached)"),

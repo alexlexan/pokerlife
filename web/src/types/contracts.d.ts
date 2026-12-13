@@ -1338,13 +1338,13 @@ export type QuestMarksBody = {
   items: QuestMark[];
 };
 
-export type QuestMarkStatus = "counted" | "duplicate" | "capped" | "too_fast" | "not_taken" | "finished" | "invalid" | "not_live" | "not_night";
+export type QuestMarkStatus = "counted" | "duplicate" | "capped" | "too_fast" | "not_taken" | "finished" | "invalid" | "not_live" | "not_night" | "started";
 
 export type QuestMarkResult = {
   key: string;
   ref: string;
-  /** Final except too_fast: the client never resends an answered mark. capped = over today's limit. too_fast = the quest's pace has no slot yet (one per dwellSec of wall time): keep the mark, resend after retryIn */
-  status: "counted" | "duplicate" | "capped" | "too_fast" | "not_taken" | "finished" | "invalid" | "not_live" | "not_night";
+  /** Final except too_fast: the client never resends an answered mark. capped = over today's limit. too_fast = the quest's pace has no slot yet (one per dwellSec of wall time), or a night-session mark came sooner than dwellSec after its start: keep the mark, resend after retryIn. started = night-session: the first mark of a ref this night, stored as its start; a mark of the same ref dwellSec later (same night) counts */
+  status: "counted" | "duplicate" | "capped" | "too_fast" | "not_taken" | "finished" | "invalid" | "not_live" | "not_night" | "started";
   progress: number;
   /** The next tier's threshold (the last once all are reached) */
   target: number;

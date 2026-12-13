@@ -83,6 +83,18 @@ export function dedupeRef(key: QuestKey, ref: string, ctx: RefContext, now: Date
   }
 }
 
+/** «Ночная сессия» proves its time on the page on the server: the first mark of a ref this night is stored as a pending
+ *  UserQuestRef (`pending:<ref>`, its createdAt = the start) and answered `started`; a mark of the same ref at least
+ *  dwellSec later, the same night, counts. Pending rows go with the quest's refs when it finishes. */
+export const pendingRef = (ref: string): string => `pending:${ref}`;
+export type NightStep = { step: "start" } | { step: "wait"; retryIn: number } | { step: "count" };
+/** What a night mark (already checked: night now, live) does, given its pending start (null: none). */
+export function nightStep(pendingAt: Date | null, now: Date): NightStep {
+  if (!pendingAt || !isNight(pendingAt) || mskDate(pendingAt) !== mskDate(now) || pendingAt > now) return { step: "start" };
+  const left = DWELL_SEC["night-session"] * 1000 - (now.getTime() - pendingAt.getTime());
+  return left > 0 ? { step: "wait", retryIn: Math.max(1, Math.ceil(left / 1000)) } : { step: "count" };
+}
+
 /** «Болельщик»: consecutive MSK dates of one festival ending today. */
 export const fanStreak = (yesterday: boolean, dayBefore: boolean): number => (yesterday ? (dayBefore ? 3 : 2) : 1);
 

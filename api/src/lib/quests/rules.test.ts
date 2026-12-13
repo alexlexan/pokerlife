@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { QUEST_KEYS, achievementByKey } from "../achievements/catalog";
 import { GAME_SLUGS } from "./learn-refs";
-import { DAILY_CAP, DWELL_SEC, PACE_BANK, dedupeRef, paceStart, paceTake, paceWait, fanStreak, isNight, isQuestKey, mskDayNumber, prevDay, questTarget, type RefContext } from "./rules";
+import { DAILY_CAP, DWELL_SEC, PACE_BANK, dedupeRef, nightStep, pendingRef, paceStart, paceTake, paceWait, fanStreak, isNight, isQuestKey, mskDayNumber, prevDay, questTarget, type RefContext } from "./rules";
 
 const ctx: RefContext = {
   posts: new Set(["p1"]),
@@ -156,5 +156,23 @@ describe("pace (token bucket in paceAt)", () => {
       p = paceTake("reader", p, at(1 + i * 15.2 + jitter));
       expect(p).not.toBeNull();
     }
+  });
+});
+
+describe("nightStep («Ночная сессия»: a pending start, then a mark 5 minutes later)", () => {
+  const at = new Date("2026-12-12T23:30:00Z"); // 02:30 MSK
+  const ago = (s: number) => new Date(at.getTime() - s * 1000);
+  it("no start, a start from another night or from the day before the window → start", () => {
+    expect(pendingRef("s:s1")).toBe("pending:s:s1");
+    expect(nightStep(null, at)).toEqual({ step: "start" });
+    expect(nightStep(ago(86_400), at)).toEqual({ step: "start" });
+    expect(nightStep(ago(3600), at)).toEqual({ step: "start" }); // 01:30 MSK: before the window
+    expect(nightStep(new Date(at.getTime() + 1000), at)).toEqual({ step: "start" }); // a start in the future
+  });
+  it("sooner than dwellSec → wait with the seconds left; dwellSec or later the same night → count", () => {
+    expect(nightStep(ago(1), at)).toEqual({ step: "wait", retryIn: 299 });
+    expect(nightStep(ago(299.5), at)).toEqual({ step: "wait", retryIn: 1 });
+    expect(nightStep(ago(300), at)).toEqual({ step: "count" });
+    expect(nightStep(ago(1800), at)).toEqual({ step: "count" });
   });
 });

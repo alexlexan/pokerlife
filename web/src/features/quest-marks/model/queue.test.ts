@@ -73,3 +73,14 @@ describe("queue ids («Зритель»: one per broadcast)", () => {
     expect(s.pending).toEqual([{ key: "viewer", ref: "s1", at: t0, id: "viewer|s1@09:00", after: t0 + 60_000 }]);
   });
 });
+
+describe("queue: night start and final mark", () => {
+  it("the start (`started`, final) and the final mark of one ref are queued and sent apart", () => {
+    const start = { key: "night-session", ref: "s:s1", id: "night-session|s:s1#start" };
+    let s = enqueue(EMPTY_QUEUE, start, t0);
+    s = settle(s, nextBatch(s, t0), [{ key: "night-session", ref: "s:s1", status: "started", retryIn: 0 }], t0);
+    expect(s).toMatchObject({ sent: ["night-session|s:s1#start"], pending: [] });
+    s = enqueue(s, { key: "night-session", ref: "s:s1" }, t0 + 300_000);
+    expect(nextBatch(s, t0 + 300_000)).toEqual([{ key: "night-session", ref: "s:s1", at: t0 + 300_000 }]);
+  });
+});

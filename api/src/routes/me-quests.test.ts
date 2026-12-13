@@ -88,6 +88,13 @@ describe("POST /me/quests/marks", () => {
     expect(mk.applyMarks).toHaveBeenCalledWith("u1", [{ key: "reader", ref: "p1" }]);
     expect(questMarksResultSchema.parse(r.body).results[0]).toMatchObject({ status: "counted", today: 3, dailyCap: 30 });
   });
+  it("night-session: the start answers `started`, the mark sent too soon after it too_fast with retryIn (the contract)", async () => {
+    const base = { key: "night-session", ref: "s:s1", progress: 0, target: 1, tier: 0, points: 0, today: 0, dailyCap: 1 };
+    mk.applyMarks.mockResolvedValue([{ ...base, status: "started", retryIn: 0 }, { ...base, status: "too_fast", retryIn: 300 }]);
+    const r = await call("POST", "/me/quests/marks", { items: [{ key: "night-session", ref: "s:s1" }, { key: "night-session", ref: "s:s1" }] });
+    expect(r.status).toBe(200);
+    expect(questMarksResultSchema.parse(r.body).results.map((x) => [x.status, x.retryIn])).toEqual([["started", 0], ["too_fast", 300]]);
+  });
   it("400 on a bad body: unknown key, bad ref, more than 20 items", async () => {
     expect((await call("POST", "/me/quests/marks", { items: [{ key: "goat", ref: "x" }] })).status).toBe(400);
     expect((await call("POST", "/me/quests/marks", { items: [{ key: "reader", ref: "p 1" }] })).status).toBe(400);

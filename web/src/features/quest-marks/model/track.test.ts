@@ -28,3 +28,14 @@ describe("trackFor / trackTick", () => {
     expect(trackTick(t, [r], 3000, true, true)).toEqual([r]);
   });
 });
+
+describe("night targets («Ночная сессия»)", () => {
+  const night = { key: "night-session" as const, ref: "s:s1", night: true, dwellMs: 2000 };
+  it("a start mark at once (its own dedupe id), the final mark after the dwell", () => {
+    const t = trackFor(null, "night-session|s:s1");
+    expect(trackTick(t, [night], 0, true, false)).toEqual([{ key: "night-session", ref: "s:s1", night: true, id: "night-session|s:s1#start" }]);
+    expect(trackTick(t, [night], 1000, true, false)).toEqual([]);
+    expect(trackTick(t, [night], 2000, true, false)).toEqual([night]);
+    expect(trackTick(t, [night], 3000, true, false)).toEqual([]);
+  });
+});

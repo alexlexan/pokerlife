@@ -19,6 +19,7 @@ function db(rows: unknown[], inserted: Ref[], spec: FakeSpec = {}, flags = { ach
   const upserts: Record<string, unknown>[] = [];
   const deletes: unknown[][] = [];
   const ledger: string[] = [];
+  const raw: unknown[][] = [];
   const tx = fakePrisma({
     $queryRaw: (sql: string) => {
       if (sql.includes("FOR UPDATE")) { order.push("lock"); return [flags]; }
@@ -36,13 +37,14 @@ function db(rows: unknown[], inserted: Ref[], spec: FakeSpec = {}, flags = { ach
     "userQuestRef.findMany": [],
     $executeRaw: (a: { sql: string; values: unknown[] }) => {
       if (a.sql.includes('DELETE FROM "UserQuestRef"')) deletes.push(a.values);
+      if (a.sql.includes('INSERT INTO "UserQuestRef"')) raw.push(a.values.flatMap((v) => (v as { values?: unknown[] })?.values ?? [v]));
       const k = a.values.find((v) => typeof v === "string" && v.startsWith("ach:"));
       if (a.sql.includes('INSERT INTO "PointsEntry"') && typeof k === "string") ledger.push(k);
       return 1;
     },
     ...spec,
   });
-  return { tx, order, days, paces, upserts, deletes, ledger };
+  return { tx, order, days, paces, upserts, deletes, ledger, raw };
 }
 
 describe("applyMarksTx", () => {
@@ -69,7 +71,7 @@ describe("applyMarksTx", () => {
   });
   it("a ref already stored doesn't take a slot of the daily cap", async () => {
     const d = db([row("reader", { markDay: 20261213, markCount: 29 })], [{ key: "reader", ref: "p2" }], {
-      "userQuestRef.findMany": [{ key: "reader", ref: "p1" }],
+      "userQuestRef.findMany": [{ key: "reader", ref: "p1", createdAt: taken }],
     });
     const out = await applyMarksTx(d.tx, "u1", [{ key: "reader", ref: "p1" }, { key: "reader", ref: "p2" }, { key: "reader", ref: "p3" }], ctx, now);
     expect(out.map((o) => o.status)).toEqual(["duplicate", "counted", "capped"]);
@@ -78,7 +80,7 @@ describe("applyMarksTx", () => {
   });
   it("every result of a quest carries the state after the batch: counted, duplicate and capped alike", async () => {
     const d = db([row("reader", { progress: 19, markDay: 20261213, markCount: 28 })], [{ key: "reader", ref: "p2" }, { key: "reader", ref: "p3" }], {
-      "userQuestRef.findMany": [{ key: "reader", ref: "p1" }],
+      "userQuestRef.findMany": [{ key: "reader", ref: "p1", createdAt: taken }],
     });
     const out = await applyMarksTx(d.tx, "u1", [
       { key: "reader", ref: "p1" }, { key: "reader", ref: "p2" }, { key: "reader", ref: "p3" }, { key: "reader", ref: "p9" },
@@ -160,7 +162,7 @@ describe("applyMarksTx — pace (server-side minimum time per mark)", () => {
   });
   it("duplicates, invalid refs and capped marks spend no pace slot", async () => {
     const d = db([row("reader", { paceAt: sec(-15) })], [{ key: "reader", ref: "p3" }], {
-      "userQuestRef.findMany": [{ key: "reader", ref: "p1" }],
+      "userQuestRef.findMany": [{ key: "reader", ref: "p1", createdAt: taken }],
     });
     const out = await applyMarksTx(d.tx, "u1", [
       { key: "reader", ref: "p1" }, { key: "reader", ref: "p9" }, { key: "reader", ref: "p3" }, { key: "reader", ref: "p2" },
@@ -190,8 +192,45 @@ describe("applyMarksTx — pace (server-side minimum time per mark)", () => {
     const c: RefContext = { ...ctx, streams: new Map([["s1", 1]]) };
     const late = db([row("night-session")], []);
     expect((await applyMarksTx(late.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at0600))[0].status).toBe("not_night");
-    const ok = db([row("night-session")], [{ key: "night-session", ref: "2026-12-13" }]);
+    const ok = db([row("night-session")], [{ key: "night-session", ref: "2026-12-13" }], {
+      "userQuestRef.findMany": [{ key: "night-session", ref: "pending:s:s1", createdAt: new Date(at0559.getTime() - 300_000) }],
+    });
     expect((await applyMarksTx(ok.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at0559))[0].status).toBe("counted");
+  });
+  describe("night: 5 minutes proven on the server (a pending start, then a mark dwellSec later)", () => {
+    const at = new Date("2026-12-12T23:30:00Z"); // 02:30 MSK
+    const c: RefContext = { ...ctx, streams: new Map([["s1", 1]]) };
+    const pending = (ms: number, ref = "pending:s:s1") => ({ "userQuestRef.findMany": [{ key: "night-session", ref, createdAt: new Date(ms) }] });
+    const starts = (d: ReturnType<typeof db>) => d.raw;
+    it("the first mark only starts: a pending row, `started`, no count, no cap or pace slot", async () => {
+      const d = db([row("night-session")], []);
+      const out = await applyMarksTx(d.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at);
+      expect(out[0]).toMatchObject({ status: "started", progress: 0, today: 0, points: 0, retryIn: 0 });
+      expect(starts(d)).toEqual([["u1", "night-session", "pending:s:s1", at]]);
+      expect(d.days).toEqual([]);
+    });
+    it("a mark sooner than 5 minutes after the start is too_fast with the time left; 5 minutes later it counts", async () => {
+      const early = db([row("night-session")], [], pending(at.getTime() - 200_000));
+      const out = await applyMarksTx(early.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at);
+      expect(out[0]).toMatchObject({ status: "too_fast", retryIn: 100 });
+      expect(starts(early)).toEqual([]);
+      const ok = db([row("night-session")], [{ key: "night-session", ref: "2026-12-13" }], pending(at.getTime() - 300_000));
+      const done = await applyMarksTx(ok.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at);
+      expect(done[0]).toMatchObject({ status: "counted", progress: 1, points: 10 });
+      expect(ok.deletes).toEqual([["u1", "night-session"]]); // finished: its refs, the pending one too, go
+    });
+    it("attack: start and finish in one batch — the second is too_fast for the full dwell", async () => {
+      const d = db([row("night-session")], []);
+      const out = await applyMarksTx(d.tx, "u1", [{ key: "night-session", ref: "s:s1" }, { key: "night-session", ref: "s:s1" }], c, at);
+      expect(out.map((o) => [o.status, o.retryIn])).toEqual([["started", 0], ["too_fast", 300]]);
+    });
+    it("attack: a start from another night, or another ref's start, doesn't count — it starts again", async () => {
+      const old = db([row("night-session")], [], pending(at.getTime() - 86_400_000));
+      expect((await applyMarksTx(old.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at))[0].status).toBe("started");
+      expect(starts(old)).toEqual([["u1", "night-session", "pending:s:s1", at]]);
+      const other = db([row("night-session")], [], pending(at.getTime() - 600_000, "pending:f:f1"));
+      expect((await applyMarksTx(other.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at))[0].status).toBe("started");
+    });
   });
   it("attack: a user id or extra fields in the items are ignored — the rows read are the caller's", async () => {
     const d = db([row("reader")], [{ key: "reader", ref: "p1" }], {
