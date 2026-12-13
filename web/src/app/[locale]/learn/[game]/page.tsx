@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LearnPageView } from "@/components/learn/learn-page-view";
 import { JsonLd } from "@/components/seo/json-ld";
+import { QuestTrack, ruleTargets } from "@/features/quest-marks";
+import { PAGE } from "@/lib/ui";
 import { GAME_SLUGS, loadPage, loadTiles } from "@/content/learn/registry";
 import { learnArticle, learnBreadcrumb } from "@/lib/learn/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -54,6 +56,9 @@ export default async function GamePage({ params }: Props) {
         ]}
       />
       <LearnPageView page={page} related={related} />
+      <div className={PAGE}>
+        <QuestTrack targets={ruleTargets(game)} className="mb-10" />
+      </div>
     </>
   );
 }

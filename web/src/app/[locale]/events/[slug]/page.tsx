@@ -7,6 +7,8 @@ import { formatDateRange, formatMoney } from "@/lib/format";
 import { OG_LOCALE, SITE_NAME, absoluteUrl, alternates, metaDescription, type Locale } from "@/lib/seo";
 import { apiFetch } from "@/lib/api";
 import { breadcrumbList, fetchDetail, localName, revalidate } from "@/lib/server-data";
+import { QuestTrack, festivalTargets } from "@/features/quest-marks";
+import { PAGE } from "@/lib/ui";
 import { FestivalView } from "./festival-view";
 
 interface Params {
@@ -117,6 +119,9 @@ export default async function FestivalPage({ params }: Params) {
         ]}
       />
       <FestivalView festival={f} markets={markets} locale={locale} />
+      <div className={PAGE}>
+        <QuestTrack targets={festivalTargets(f.id, f.status)} className="mb-10" />
+      </div>
     </>
   );
 }

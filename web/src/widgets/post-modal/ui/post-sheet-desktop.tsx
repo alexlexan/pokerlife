@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PostExtras, PostMedia } from "@/entities/post";
 import { CommentInput, CommentList } from "@/features/comments";
+import { QuestTrack, postTargets } from "@/features/quest-marks";
 import { cn } from "@/lib/utils";
 import { OverlayArrow } from "./nav-arrows";
 import { PostActions } from "./post-actions";
@@ -55,6 +56,7 @@ export const PostSheetDesktop = (props: PostSheetProps) => {
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
             <PostBody view={view} />
             {full && <PostExtras post={full} />}
+            <QuestTrack targets={postTargets(post)} className="mt-4" />
             <div className={cn((view.title || view.body) && "mt-5 border-t border-ink/9 pt-5")}>
               <CommentList postId={post.id} query={comments} onReply={onReply} />
             </div>

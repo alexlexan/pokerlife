@@ -2,6 +2,7 @@ import { ChevronLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { MediaFrame, PostExtras, PostMedia } from "@/entities/post";
 import { CommentInput, CommentList } from "@/features/comments";
+import { QuestTrack, postTargets } from "@/features/quest-marks";
 import { useSwipeNav } from "../model/use-swipe-nav";
 import { HeaderArrow } from "./nav-arrows";
 import { PostActions } from "./post-actions";
@@ -51,6 +52,7 @@ export const PostSheetMobile = (props: PostSheetMobileProps) => {
         <div className="px-4 pb-3">
           <PostBody view={view} gap="mt-1.5" />
           {full && <PostExtras post={full} />}
+          <QuestTrack targets={postTargets(post)} className="mt-4" />
           <p className="eyebrow mt-2 text-muted-foreground">{date}</p>
         </div>
         <div className="px-4 pb-6">
