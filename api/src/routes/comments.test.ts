@@ -8,6 +8,8 @@ import jwt from "jsonwebtoken";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
+const daily = vi.hoisted(() => ({ onCheckin: vi.fn(), onQuizPassed: vi.fn(), onCommentCreated: vi.fn() }));
+vi.mock("../lib/achievements/on-daily", () => daily);
 
 import { commentsRouter, postCommentsRouter } from "./comments";
 import { errorHandler } from "../middleware/errorHandler";
@@ -88,6 +90,13 @@ describe("POST /posts/:id/comments", () => {
     expect((await post(s.spec, "норм")).status).toBe(201);
     expect(order[0]).toMatch(/FROM "User" WHERE id = \? FOR UPDATE/);
     expect(order.slice(1)).toEqual(["count", "count", "count"]);
+  });
+  it("a created comment calls onCommentCreated (in the transaction); a rejected one doesn't", async () => {
+    daily.onCommentCreated.mockClear();
+    expect((await post(spec([0, 50, 0]).spec, "норм")).status).toBe(429);
+    expect(daily.onCommentCreated).not.toHaveBeenCalled();
+    expect((await post(spec([0, 0, 0]).spec, "норм")).status).toBe(201);
+    expect(daily.onCommentCreated).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ userId: expect.any(String) }));
   });
   it("51st comment in a day → 429 daily_limit", async () => {
     const r = await post(spec([0, 50, 0]).spec, "норм");

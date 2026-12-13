@@ -12,6 +12,8 @@ import { z } from "zod";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
+// achievement hooks have their own tests
+vi.mock("../lib/achievements/on-daily", () => ({ onCheckin: vi.fn(), onQuizPassed: vi.fn(), onCommentCreated: vi.fn() }));
 
 import playersRouter from "../routes/players";
 import postsRouter from "../routes/posts";

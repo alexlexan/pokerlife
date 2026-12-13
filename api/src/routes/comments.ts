@@ -11,6 +11,7 @@ import { Prisma } from "../generated/prisma/client";
 import { sendError } from "../lib/httpError";
 import { USER_FACE, publicUser } from "../lib/profile/public-user";
 import { type CommentReactionDto, isCommentEmoji, summarize } from "../lib/comments/reactions";
+import { onCommentCreated } from "../lib/achievements/on-daily";
 
 const PAGE_SIZE = 30;
 const RATE_LIMIT = { count: 5, windowMs: 60_000 };
@@ -172,6 +173,7 @@ postCommentsRouter.post("/:id/comments", requireAuth, asyncHandler(async (req: A
       select: commentSelect,
     });
     await bumpCommentCount(tx, post.id, null, "VISIBLE");
+    await onCommentCreated(tx, { userId: req.userId!, now: new Date() }); // «Первое слово»: the author's row is locked above
     return { ok: true as const, comment: created };
   });
   if (!outcome.ok) {

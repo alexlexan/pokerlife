@@ -28,10 +28,11 @@ export async function lockUsers(tx: Tx, ids: Iterable<string | null | undefined>
   await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ANY(${list}) ORDER BY "id" FOR UPDATE`;
 }
 
-/** Locks the user and their inviter (if any) in id order: for a check-in or quiz that may credit the inviter. */
-export async function lockWithInviter(tx: Tx, userId: string): Promise<void> {
+/** Locks the user and their inviter (if any) in id order: for a check-in or quiz that may credit the inviter. Returns the inviter id. */
+export async function lockWithInviter(tx: Tx, userId: string): Promise<string | null> {
   const u = await tx.user.findUnique({ where: { id: userId }, select: { referredById: true } });
   await lockUsers(tx, [userId, u?.referredById]);
+  return u?.referredById ?? null;
 }
 
 /**

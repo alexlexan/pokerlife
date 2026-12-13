@@ -7,6 +7,8 @@ import jwt from "jsonwebtoken";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
+const daily = vi.hoisted(() => ({ onCheckin: vi.fn(), onQuizPassed: vi.fn(), onCommentCreated: vi.fn() }));
+vi.mock("../lib/achievements/on-daily", () => daily);
 const s3 = vi.hoisted(() => ({ on: true, uploads: [] as { key: string; type: string }[], deleted: [] as string[] }));
 vi.mock("../lib/s3", () => ({
   s3Configured: () => s3.on,
@@ -220,6 +222,14 @@ describe("POST /me/quiz", () => {
     expect(lock).toBeGreaterThanOrEqual(0);
     expect(lock).toBeLessThan(log.findIndex((c) => c.sql.includes("INSERT")));
     expect([...(log[lock].values[0] as string[])].sort()).toEqual(["inviter", "u1"]);
+  });
+  it("a perfect quiz calls onQuizPassed; an imperfect one doesn't", async () => {
+    daily.onQuizPassed.mockClear();
+    const wrong = right.map((a, i) => (i === 0 ? { ...a, answer: a.answer === 0 ? (1 as const) : (0 as const) } : a));
+    await call({ $executeRaw: 0, "user.findUniqueOrThrow": { points: 120 } }, "/me/quiz", "POST", true, { answers: wrong });
+    expect(daily.onQuizPassed).not.toHaveBeenCalled();
+    await call({ $executeRaw: 1, "user.findUniqueOrThrow": { points: 120 }, "user.findUnique": null }, "/me/quiz", "POST", true, { answers: right });
+    expect(daily.onQuizPassed).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ userId: "u1" }));
   });
   it("bare base ids (not issued by GET /learn/quiz) are not a 10/10", async () => {
     const bare = QUIZ_DEALS.slice(0, 10).map((d) => ({ id: d.id, answer: answerOf(d) }));
