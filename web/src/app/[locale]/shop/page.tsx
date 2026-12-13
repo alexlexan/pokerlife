@@ -5,6 +5,7 @@ import { makeQueryClient } from "@/lib/query-client";
 import { pageMetadata } from "@/lib/page-metadata";
 import { revalidate } from "@/lib/server-data";
 import type { Locale } from "@/lib/seo";
+import { achievementsQuery } from "@/entities/achievement";
 import { shopQuery } from "@/entities/shop";
 import { ShopView } from "@/widgets/shop";
 
@@ -20,7 +21,7 @@ export default async function ShopPage({ params }: Props) {
   setRequestLocale((await params).locale);
   const qc = makeQueryClient();
   // prefetchQuery never throws; the client retries on failure
-  await qc.prefetchQuery(shopQuery(revalidate(60)));
+  await Promise.all([qc.prefetchQuery(shopQuery(revalidate(60))), qc.prefetchQuery(achievementsQuery(revalidate(600)))]);
   return (
     <HydrationBoundary state={dehydrate(qc)}>
       <ShopView />

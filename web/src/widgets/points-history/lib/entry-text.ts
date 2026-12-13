@@ -23,6 +23,8 @@ export const entryText = (e: PointsHistoryEntry, locale: string): EntryText => {
         title: e.friend?.name ? ["referral", { name: e.friend.name }] : ["referralAnon"],
         sub: e.source ? [`refSource.${e.source}`] : null,
       };
+    case "ACHIEVEMENT":
+      return { title: e.achievement ? ["achievement", { title: pick(e.achievement.title, e.achievement.titleEn, locale) }] : ["achievementPlain"], sub: null };
     case "CHECKIN":
       return { title: ["checkin"], sub: null };
     case "QUIZ":

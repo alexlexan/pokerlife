@@ -35,4 +35,10 @@ describe("entryText", () => {
     expect(entryText(e({ reason: "REFUND", delta: 1500, shopItem: item }), "en")).toEqual({ title: ["shopRefund", { item: "Ticket or backing $5" }], sub: null });
     expect(entryText(e({ reason: "SPEND" }), "ru").title).toEqual(["spend"]);
   });
+  it("achievement names it", () => {
+    const achievement = { key: "soul", title: "Душа компании", titleEn: "Life of the party" };
+    expect(entryText(e({ reason: "ACHIEVEMENT", delta: 20, achievement }), "en")).toEqual({ title: ["achievement", { title: "Life of the party" }], sub: null });
+    expect(entryText(e({ reason: "ACHIEVEMENT", delta: 20, achievement }), "ru")).toEqual({ title: ["achievement", { title: "Душа компании" }], sub: null });
+    expect(entryText(e({ reason: "ACHIEVEMENT", delta: 20 }), "ru")).toEqual({ title: ["achievementPlain"], sub: null });
+  });
 });

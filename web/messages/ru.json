@@ -270,7 +270,9 @@
         "PAYOUT": "10% от выигрыша друга"
       },
       "shopSpend": "Обмен: {item}",
-      "shopRefund": "Возврат: {item}"
+      "shopRefund": "Возврат: {item}",
+      "achievement": "Ачивка: {title}",
+      "achievementPlain": "Ачивка"
     },
     "predictions": {
       "balance": "Баланс",
@@ -1004,7 +1006,9 @@
       "quiz": "Квиз",
       "quizSub": "«Кто выиграл?»",
       "invite": "Позови друга",
-      "inviteSub": "С его заработка"
+      "inviteSub": "С его заработка",
+      "achievements": "Ачивки",
+      "achievementsSub": "Задания → значки"
     },
     "tabs": {
       "all": "Все",
@@ -1114,7 +1118,10 @@
       "from": "от {n}",
       "toShop": "В магазин",
       "history": "История очков",
-      "chipLabel": "Очки: {n}"
+      "chipLabel": "Очки: {n}",
+      "achievements": "Выполняй задания",
+      "achievementsSub": "Задания со значками на профиль",
+      "achievementsValue": "ачивки"
     }
   },
   "achievements": {

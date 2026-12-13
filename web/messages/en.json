@@ -270,7 +270,9 @@
         "PAYOUT": "10% of a friend's win"
       },
       "shopSpend": "Redeemed: {item}",
-      "shopRefund": "Refund: {item}"
+      "shopRefund": "Refund: {item}",
+      "achievement": "Achievement: {title}",
+      "achievementPlain": "Achievement"
     },
     "predictions": {
       "balance": "Balance",
@@ -1004,7 +1006,9 @@
       "quiz": "Quiz",
       "quizSub": "“Who won?”",
       "invite": "Invite a friend",
-      "inviteSub": "From what they earn"
+      "inviteSub": "From what they earn",
+      "achievements": "Achievements",
+      "achievementsSub": "Challenges → badges"
     },
     "tabs": {
       "all": "All",
@@ -1114,7 +1118,10 @@
       "from": "from {n}",
       "toShop": "To the shop",
       "history": "Points history",
-      "chipLabel": "Points: {n}"
+      "chipLabel": "Points: {n}",
+      "achievements": "Complete challenges",
+      "achievementsSub": "Challenges with profile badges",
+      "achievementsValue": "badges"
     }
   },
   "achievements": {
