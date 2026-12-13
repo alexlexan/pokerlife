@@ -26,11 +26,16 @@ export async function runAnniversaries(now: Date): Promise<number> {
   let n = 0;
   for (const u of users) {
     if (!anniversaryReached(u.createdAt, now)) continue;
-    const got = await prisma.$transaction(async (tx) => {
-      if (!(await lockForAchievements(tx, u.id))) return 0;
-      return (await applyUpdates(tx, u.id, [{ key: "anniversary", set: 1 }], now)).length;
-    });
-    if (got) n++;
+    // one user's failure (a lock timeout…) must not stop the others: logged, skipped, retried by the next run's window
+    try {
+      const got = await prisma.$transaction(async (tx) => {
+        if (!(await lockForAchievements(tx, u.id))) return 0;
+        return (await applyUpdates(tx, u.id, [{ key: "anniversary", set: 1 }], now)).length;
+      });
+      if (got) n++;
+    } catch (e) {
+      console.error(`[achievements] anniversary for user ${u.id} failed:`, e);
+    }
   }
   return n;
 }

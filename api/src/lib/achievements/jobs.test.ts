@@ -44,6 +44,27 @@ describe("runAnniversaries", () => {
     expect(where!.OR).toHaveLength(1);
     expect(saved).toEqual([["u1", "anniversary", 1], ["u2", "anniversary", 1]]);
   });
+  it("one failing user is logged and skipped; the others still get theirs", async () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { saved } = db({
+      "user.findFirst": { createdAt: new Date("2025-01-10T00:00:00Z") },
+      "user.findMany": [
+        { id: "bad", createdAt: new Date("2025-12-13T08:00:00Z") },
+        { id: "ok", createdAt: new Date("2025-12-13T09:00:00Z") },
+      ],
+      $queryRaw: (sql: string, values: unknown[]) => {
+        if (sql.includes("FOR UPDATE")) {
+          if (values[0] === "bad") throw new Error("lock timeout");
+          return [{ achievementsAt: new Date(), bannedAt: null }];
+        }
+        return [];
+      },
+    });
+    expect(await runAnniversaries(new Date("2026-12-13T21:10:00Z"))).toBe(1);
+    expect(saved).toEqual([["ok", "anniversary", 1]]);
+    expect(err).toHaveBeenCalledWith(expect.stringContaining("bad"), expect.anything());
+    err.mockRestore();
+  });
 });
 
 describe("runMonthChampions", () => {
