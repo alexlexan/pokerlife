@@ -3,6 +3,8 @@ import { describe, it, expect, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../prisma", () => ({ get prisma() { return h.db; } }));
+const ach = vi.hoisted(() => ({ fn: vi.fn() }));
+vi.mock("../achievements/on-predictions", () => ({ onMarketSettled: ach.fn }));
 
 import { settleMarket } from "./settle";
 import { computePayouts } from "./payouts";
@@ -113,5 +115,17 @@ describe("settleMarket referral shares", () => {
     expect(lock).toBeLessThan(firstInsert);
     expect(log[lock].sql).toContain('FROM "User"');
     expect([...(log[lock].values[0] as string[])].sort()).toEqual(["u1", "u2", "u3", "u9"]);
+  });
+});
+
+describe("settleMarket achievements", () => {
+  it("passes the stakes, the winner and refund to onMarketSettled", async () => {
+    ach.fn.mockClear();
+    db({});
+    await settleMarket("m", "o1");
+    expect(ach.fn).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ winnerId: "o1", refund: false, stakes: expect.any(Array) }));
+    db({});
+    await settleMarket("m", null);
+    expect(ach.fn).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ winnerId: null, refund: true }));
   });
 });

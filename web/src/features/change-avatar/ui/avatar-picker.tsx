@@ -1,7 +1,7 @@
 // web/src/features/change-avatar/ui/avatar-picker.tsx
 "use client";
 
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { Camera } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { UserName, ViewerAvatar, lookOf, useMyProfile } from "@/entities/user";
@@ -10,9 +10,13 @@ import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import { useDeleteAvatar, useUploadAvatar } from "../model/use-avatar";
 
-type AvatarPickerProps = { className?: string };
+type AvatarPickerProps = {
+  className?: string;
+  /** shown under the name (the /me achievements showcase, passed by the widget) */
+  nameSlot?: ReactNode;
+};
 
-export const AvatarPicker = ({ className }: AvatarPickerProps) => {
+export const AvatarPicker = ({ className, nameSlot }: AvatarPickerProps) => {
   const t = useTranslations("me");
   const input = useRef<HTMLInputElement>(null);
   const { data: profile } = useMyProfile();
@@ -37,7 +41,7 @@ export const AvatarPicker = ({ className }: AvatarPickerProps) => {
           onClick={pick}
           disabled={upload.isPending}
           aria-label={t("avatar.upload")}
-          className={cn("absolute -bottom-0.5 -right-0.5 grid size-9 place-items-center rounded-full bg-brand text-brand-foreground ring-[3px] ring-surface", FOCUS_RING, "disabled:opacity-60")}
+          className={cn("absolute -bottom-0.5 -right-0.5 z-10 grid size-9 place-items-center rounded-full bg-brand text-brand-foreground ring-[3px] ring-surface", FOCUS_RING, "disabled:opacity-60")}
         >
           <Camera className="size-4.5" aria-hidden />
         </button>
@@ -45,6 +49,7 @@ export const AvatarPicker = ({ className }: AvatarPickerProps) => {
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         {/* a 24-letter name wraps (two lines at most) instead of widening the card on a phone */}
         <UserName wrap name={profile?.name ?? ""} look={profile?.look} badgeSize={20} className="line-clamp-2 font-display text-xl font-bold tracking-tight break-words hyphens-auto md:text-2xl" />
+        {nameSlot}
         <div className="flex gap-3.5 text-sm font-semibold">
           <button type="button" onClick={pick} disabled={upload.isPending} className="cursor-pointer text-brand disabled:opacity-60">
             {upload.isPending ? t("avatar.uploading") : t("avatar.upload")}

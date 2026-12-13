@@ -10,7 +10,9 @@ import { applyPoints, grantSignupBonus } from "../lib/points/ledger";
 import { verifyQuiz } from "../lib/learn/quiz";
 import { quizAnswerSchema } from "../contracts/learn";
 import { checkin, checkinKey } from "../lib/points/checkin";
-import { creditReferrer, lockWithInviter } from "../lib/points/referral";
+import { creditReferrer, lockUsers, lockWithInviter } from "../lib/points/referral";
+import { onQuizPassed } from "../lib/achievements/on-daily";
+import { recount } from "../lib/achievements/recount";
 import { effectiveStatus } from "../lib/points/market";
 import { Prisma } from "../generated/prisma/client";
 import { checkNickname, nicknameChangeAvailableAt, nicknameKey } from "../lib/profile/nickname";
@@ -23,15 +25,18 @@ import meSubscriptionsRouter from "./me-subscriptions";
 import meAccountsRouter from "./me-accounts";
 import meNotificationsRouter from "./me-notifications";
 import meShopRouter from "./me-shop";
+import meAchievementsRouter from "./me-achievements";
+import { ensureAchievements } from "../lib/achievements/backfill";
 
 const router = Router();
 router.use(requireAuth);
-// history, predictions, referrals, referrer, counts; the «Подписки» tab; linked accounts; notifications — behind the same requireAuth (one resolveUser per request)
+// history, predictions, referrals, referrer, counts; the «Подписки» tab; linked accounts; notifications; shop; achievements — behind the same requireAuth (one resolveUser per request)
 router.use(meActivityRouter);
 router.use(meSubscriptionsRouter);
 router.use(meAccountsRouter);
 router.use(meNotificationsRouter);
 router.use(meShopRouter);
+router.use(meAchievementsRouter);
 
 // GET /me/points — {points, inStakes, rank, checkinAvailable}; grants the signup bonus on first call
 router.get("/points", asyncHandler(async (req: AuthRequest, res) => {
@@ -48,6 +53,9 @@ router.get("/points", asyncHandler(async (req: AuthRequest, res) => {
     prisma.pointsEntry.findUnique({ where: { key: checkinKey(userId, now) }, select: { id: true } }),
     prisma.stake.count({ where: { userId } }),
   ]);
+  // the header chip calls this on every visit: count the user's achievements once, in the background (one PK read
+  // for a user already counted — lib/achievements/backfill.ts)
+  if (!req.userBanned) void ensureAchievements(userId).catch((e) => console.error("[achievements] backfill failed:", e));
   res.json({ points, inStakes: open._sum.amount ?? 0, rank: points > 0 && mine > 0 && !req.userBanned ? above + 1 : null, checkinAvailable: !today && !req.userBanned });
 }));
 
@@ -85,6 +93,7 @@ router.post("/quiz", asyncHandler(async (req: AuthRequest, res) => {
       ? await applyPoints(tx, { userId, delta: QUIZ_POINTS, reason: "QUIZ", key: `quiz:${userId}` })
       : false;
     if (awarded) await creditReferrer(tx, { friendId: userId, earned: QUIZ_POINTS, source: "QUIZ", sourceKey: `quiz:${userId}` });
+    if (perfect) await onQuizPassed(tx, { userId, now: new Date() });
     const u = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { points: true } });
     return { perfect, awarded, points: u.points };
   });
@@ -160,10 +169,11 @@ router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
     return;
   }
   if (me.nickname !== null && nicknameKey(me.nickname) === check.key) {
-    const u = await prisma.user.update({
-      where: { id: req.userId! },
-      data: { nickname: check.nickname, nicknameKey: check.key },
-      select: PROFILE_SELECT,
+    const u = await prisma.$transaction(async (tx) => {
+      await lockUsers(tx, [req.userId!]);
+      const row = await tx.user.update({ where: { id: req.userId! }, data: { nickname: check.nickname, nicknameKey: check.key }, select: PROFILE_SELECT });
+      await recount(tx, "insider", req.userId!); // «Свой человек»
+      return row;
     });
     res.json(profileDto(u, now));
     return;
@@ -174,16 +184,21 @@ router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
     return;
   }
   try {
-    // conditional write: a concurrent change moves nicknameChangedAt, so only one of two racing requests matches
-    const { count } = await prisma.user.updateMany({
-      where: { id: req.userId!, nicknameChangedAt: me.nicknameChangedAt },
-      data: { nickname: check.nickname, nicknameKey: check.key, nicknameChangedAt: now },
+    const u = await prisma.$transaction(async (tx) => {
+      await lockUsers(tx, [req.userId!]);
+      // conditional write: a concurrent change moves nicknameChangedAt, so only one of two racing requests matches
+      const { count } = await tx.user.updateMany({
+        where: { id: req.userId!, nicknameChangedAt: me.nicknameChangedAt },
+        data: { nickname: check.nickname, nicknameKey: check.key, nicknameChangedAt: now },
+      });
+      if (count === 0) return null;
+      await recount(tx, "insider", req.userId!); // «Свой человек»
+      return tx.user.findUniqueOrThrow({ where: { id: req.userId! }, select: PROFILE_SELECT });
     });
-    if (count === 0) {
+    if (!u) {
       sendError(res, 429, "nickname_cooldown", "Nickname was just changed");
       return;
     }
-    const u = await prisma.user.findUniqueOrThrow({ where: { id: req.userId! }, select: PROFILE_SELECT });
     res.json(profileDto(u, now));
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
@@ -223,8 +238,20 @@ router.put(
     avatarLimiter.hit(req.userId!);
     // a new key every time (the CDN caches by URL); the previous file is deleted once the new one is saved
     const before = await prisma.user.findUnique({ where: { id: req.userId! }, select: { avatarUrl: true } });
-    const url = await uploadBuffer(body, `avatars/${req.userId}/${randomUUID()}.${kind.ext}`, kind.type);
-    const u = await prisma.user.update({ where: { id: req.userId! }, data: { avatarUrl: url }, select: PROFILE_SELECT });
+    const key = `avatars/${req.userId}/${randomUUID()}.${kind.ext}`;
+    const url = await uploadBuffer(body, key, kind.type);
+    let u;
+    try {
+      u = await prisma.$transaction(async (tx) => {
+        await lockUsers(tx, [req.userId!]);
+        const row = await tx.user.update({ where: { id: req.userId! }, data: { avatarUrl: url }, select: PROFILE_SELECT });
+        await recount(tx, "insider", req.userId!); // «Свой человек»
+        return row;
+      });
+    } catch (e) {
+      void deleteKey(key); // not saved: the new file would be an orphan on the CDN (the previous avatar stays)
+      throw e;
+    }
     const old = ownKeyOf(before?.avatarUrl, `avatars/${req.userId}/`);
     if (old) void deleteKey(old);
     res.json(profileDto(u, new Date()));

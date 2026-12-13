@@ -5,6 +5,11 @@
  */
 export type {
   AccountsDto,
+  Achievement,
+  AchievementMedal,
+  AchievementSection,
+  AchievementTier,
+  Achievements,
   BuyBody,
   BuyResult,
   Checkin,
@@ -37,6 +42,8 @@ export type {
   MarketStatus,
   MarketsPage,
   MonthPlayer,
+  MyAchievement,
+  MyAchievements,
   MyCounts,
   MyFollows,
   MyMarkets,

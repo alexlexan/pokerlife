@@ -3,6 +3,7 @@
 import { useInfiniteQuery, useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { apiFetchWithError } from "@/lib/api";
 import type { Comment, CommentDeleted, CommentReported, CommentsPage } from "@/types/api";
+import { MY_ACHIEVEMENTS_KEY } from "@/entities/achievement";
 import { bumpComments } from "@/entities/post";
 import { useAccessToken } from "@/shared/api";
 
@@ -56,7 +57,10 @@ export const useAddComment = (postId: string) => {
     // The counters move at once (card, modal, page); a rejected comment takes the +1 back.
     onMutate: () => bumpComments(queryClient, postId, 1),
     onError: () => bumpComments(queryClient, postId, -1),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: commentsKey(postId) }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: MY_ACHIEVEMENTS_KEY });
+      return queryClient.invalidateQueries({ queryKey: commentsKey(postId) });
+    },
   });
 };
 

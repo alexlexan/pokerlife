@@ -6,6 +6,7 @@ import express from "express";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../../lib/prisma", () => ({ get prisma() { return h.db; } }));
+vi.mock("../../lib/achievements/on-predictions", () => ({ onStakePlaced: vi.fn(), onMarketSettled: vi.fn() }));
 
 import agentRouter from "./index";
 import { errorHandler } from "../../middleware/errorHandler";

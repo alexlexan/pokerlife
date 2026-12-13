@@ -1,0 +1,63 @@
+import { describe, it, expect } from "vitest";
+import { fakePrisma, type FakeSpec } from "../../../test/fakePrisma";
+import { onCheckin, onCommentCreated, onQuizPassed } from "./on-daily";
+
+const now = new Date("2026-12-13T04:00:00Z"); // 07:00 MSK
+function db(spec: FakeSpec, active: Record<string, boolean> = { u1: true, inv: true }) {
+  const saved: [string, string, Record<string, unknown>][] = [];
+  const tx = fakePrisma({
+    $queryRaw: (_sql: string, values: unknown[]) => [{ achievementsAt: active[values[0] as string] ? new Date() : null, bannedAt: null }],
+    "userAchievement.findMany": [],
+    "userAchievement.upsert": (a: { where: { userId_key: { userId: string; key: string } }; update: Record<string, unknown> }) => {
+      saved.push([a.where.userId_key.userId, a.where.userId_key.key, a.update]);
+      return {};
+    },
+    $executeRaw: 1,
+    ...spec,
+  });
+  return { tx, saved };
+}
+
+describe("onCheckin", () => {
+  it("extends the run after yesterday's bonus and counts an early morning", async () => {
+    const { tx, saved } = db({
+      "userAchievement.findMany": [{ key: "regular", progress: 6, current: 6, tier: 0 }],
+      "pointsEntry.findUnique": { createdAt: new Date("2026-12-12T10:00:00Z") },
+    });
+    await onCheckin(tx, { userId: "u1", inviterId: null, yesterdayKey: "checkin:u1:2026-12-12", now });
+    expect(saved.map(([, k, u]) => [k, u.progress, u.current])).toEqual([["regular", 7, 7], ["early-bird", 1, 0]]);
+  });
+  it("the friend's third bonus day counts for the inviter", async () => {
+    const { tx, saved } = db({ "pointsEntry.findUnique": null, "pointsEntry.count": 3 });
+    await onCheckin(tx, { userId: "u1", inviterId: "inv", yesterdayKey: "k", now });
+    expect(saved.filter(([u]) => u === "inv").map(([, k, u]) => [k, u.progress])).toEqual([["recruiter", 1]]);
+  });
+  it("not on the fourth; an uninitialised friend still counts for an initialised inviter", async () => {
+    const a = db({ "pointsEntry.findUnique": null, "pointsEntry.count": 4 });
+    await onCheckin(a.tx, { userId: "u1", inviterId: "inv", yesterdayKey: "k", now });
+    expect(a.saved.filter(([u]) => u === "inv")).toEqual([]);
+    const b = db({ "pointsEntry.findUnique": null, "pointsEntry.count": 3 }, { u1: false, inv: true });
+    await onCheckin(b.tx, { userId: "u1", inviterId: "inv", yesterdayKey: "k", now });
+    expect(b.saved.map(([u, k]) => [u, k])).toEqual([["inv", "recruiter"]]);
+  });
+});
+
+describe("onCheckin early bird", () => {
+  it("a second bonus in the same Moscow morning is not a second early morning", async () => {
+    const { tx, saved } = db({
+      "userAchievement.findMany": [{ key: "regular", progress: 1, current: 1, tier: 0 }],
+      "pointsEntry.findUnique": { createdAt: new Date("2026-12-12T22:00:00Z") }, // 01:00 MSK Dec 13
+    });
+    await onCheckin(tx, { userId: "u1", inviterId: null, yesterdayKey: "checkin:u1:2026-12-12", now });
+    expect(saved.map(([, k]) => k)).toEqual(["regular"]);
+  });
+});
+
+describe("quiz and comment", () => {
+  it("set their single tier once", async () => {
+    const { tx, saved } = db({});
+    await onQuizPassed(tx, { userId: "u1", now });
+    await onCommentCreated(tx, { userId: "u1", now });
+    expect(saved.map(([, k]) => k)).toEqual(["quiz-master", "first-word"]);
+  });
+});

@@ -623,6 +623,20 @@ describe("cli prediction markets wire", () => {
     stubFetch();
     await expect(run(["shop", "done", "o1", "--note", "x"], { operator: false })).rejects.toThrow(/operator command/);
   });
+  it("feedback list passes the status filter", async () => {
+    const calls = stubFetch();
+    await run(["feedback", "list", "--status", "IN_PROGRESS"], { operator: true });
+    expect(calls.some((x) => x.url === "http://api/agent/feedback?status=IN_PROGRESS")).toBe(true);
+  });
+  it("feedback done posts to the report", async () => {
+    const calls = stubFetch();
+    await run(["feedback", "done", "f1"], { operator: true });
+    expect(calls.some((x) => x.url === "http://api/agent/feedback/f1/done" && x.method === "POST")).toBe(true);
+  });
+  it("feedback commands are operator-only", async () => {
+    stubFetch();
+    await expect(run(["feedback", "done", "f1"], { operator: false })).rejects.toThrow(/operator command/);
+  });
   it("markets create adds createdBy from --agent", async () => {
     const calls = stubFetch();
     await run(["markets", "create", "--json", '{"kind":"WINNER","question":"Q","closesAt":"2027-01-01T00:00:00Z","outcomes":[{"label":"A"},{"label":"B"}]}', "--agent", "dev"], { operator: false });

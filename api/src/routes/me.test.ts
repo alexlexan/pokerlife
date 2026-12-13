@@ -7,6 +7,12 @@ import jwt from "jsonwebtoken";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
+const daily = vi.hoisted(() => ({ onCheckin: vi.fn(), onQuizPassed: vi.fn(), onCommentCreated: vi.fn() }));
+vi.mock("../lib/achievements/on-daily", () => daily);
+const rc = vi.hoisted(() => ({ recount: vi.fn() }));
+vi.mock("../lib/achievements/recount", () => rc);
+const bf = vi.hoisted(() => ({ ensureAchievements: vi.fn().mockResolvedValue(false) }));
+vi.mock("../lib/achievements/backfill", () => bf);
 const s3 = vi.hoisted(() => ({ on: true, uploads: [] as { key: string; type: string }[], deleted: [] as string[] }));
 vi.mock("../lib/s3", () => ({
   s3Configured: () => s3.on,
@@ -75,6 +81,27 @@ describe("/me", () => {
     }, "/me/points");
     expect(r.status).toBe(200);
     expect(myPointsSchema.parse(r.body)).toEqual({ points: 140, inStakes: 30, rank: 3, checkinAvailable: true });
+  });
+  it("GET /me/points counts my achievements in the background (not for a banned user; a failure is only logged)", async () => {
+    const spec: FakeSpec = {
+      $executeRaw: 0, "user.findUniqueOrThrow": { points: 140 }, "stake.aggregate": { _sum: { amount: 0 } },
+      "user.count": 0, "pointsEntry.findUnique": null, "stake.count": 0,
+    };
+    bf.ensureAchievements.mockReset();
+    bf.ensureAchievements.mockResolvedValue(true);
+    expect((await call(spec, "/me/points")).status).toBe(200);
+    expect(bf.ensureAchievements).toHaveBeenCalledWith("u1");
+    bf.ensureAchievements.mockReset();
+    await call({ ...spec, "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() } }, "/me/points");
+    expect(bf.ensureAchievements).not.toHaveBeenCalled();
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    bf.ensureAchievements.mockRejectedValue(new Error("lock timeout"));
+    expect((await call(spec, "/me/points")).status).toBe(200);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(err).toHaveBeenCalled();
+    err.mockRestore();
+    bf.ensureAchievements.mockReset();
+    bf.ensureAchievements.mockResolvedValue(false);
   });
   it("GET /me/points: no stakes → no rank; ranking counts only users with stakes", async () => {
     let where: unknown;
@@ -221,6 +248,14 @@ describe("POST /me/quiz", () => {
     expect(lock).toBeLessThan(log.findIndex((c) => c.sql.includes("INSERT")));
     expect([...(log[lock].values[0] as string[])].sort()).toEqual(["inviter", "u1"]);
   });
+  it("a perfect quiz calls onQuizPassed; an imperfect one doesn't", async () => {
+    daily.onQuizPassed.mockClear();
+    const wrong = right.map((a, i) => (i === 0 ? { ...a, answer: a.answer === 0 ? (1 as const) : (0 as const) } : a));
+    await call({ $executeRaw: 0, "user.findUniqueOrThrow": { points: 120 } }, "/me/quiz", "POST", true, { answers: wrong });
+    expect(daily.onQuizPassed).not.toHaveBeenCalled();
+    await call({ $executeRaw: 1, "user.findUniqueOrThrow": { points: 120 }, "user.findUnique": null }, "/me/quiz", "POST", true, { answers: right });
+    expect(daily.onQuizPassed).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ userId: "u1" }));
+  });
   it("bare base ids (not issued by GET /learn/quiz) are not a 10/10", async () => {
     const bare = QUIZ_DEALS.slice(0, 10).map((d) => ({ id: d.id, answer: answerOf(d) }));
     const r = await call({ $executeRaw: 0, "user.findUniqueOrThrow": { points: 120 } }, "/me/quiz", "POST", true, { answers: bare });
@@ -301,6 +336,21 @@ describe("/me/profile", () => {
     expect(r.body.nicknameChangeAvailableAt).not.toBeNull();
   });
 
+  it("PATCH that sets a nickname recounts «Свой человек» in the same transaction, after locking the user", async () => {
+    rc.recount.mockClear();
+    const order: string[] = [];
+    await call({
+      $queryRaw: (sql: string) => { if (sql.includes("FOR UPDATE")) order.push("lock"); return []; },
+      "user.findUniqueOrThrow": row,
+      "user.updateMany": () => { order.push("update"); return { count: 1 }; },
+    }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
+    expect(order).toEqual(["lock", "update"]);
+    expect(rc.recount).toHaveBeenCalledWith(expect.anything(), "insider", "u1");
+    rc.recount.mockClear();
+    await call({ "user.findUniqueOrThrow": row, "user.updateMany": () => ({ count: 0 }) }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
+    expect(rc.recount).not.toHaveBeenCalled(); // lost the race: nothing changed
+  });
+
   it("PATCH with the same nickname changes nothing and does not restart the cooldown", async () => {
     let updated = false;
     const r = await call({
@@ -358,7 +408,7 @@ describe("/me/profile", () => {
 
 async function upload(spec: FakeSpec, body: Buffer, type = "image/webp", bannedAt: Date | null = null) {
   resetUserCache();
-  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt }, "user.findUnique": { avatarUrl: null }, ...spec });
+  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt }, "user.findUnique": { avatarUrl: null }, $queryRaw: [], ...spec });
   const res = await fetch(base + "/me/avatar", { method: "PUT", headers: { authorization: `Bearer ${token}`, "content-type": type }, body });
   return { status: res.status, body: await res.json() };
 }
@@ -367,7 +417,7 @@ const avatarRow = { nickname: null, nicknameChangedAt: null, name: "Ann", avatar
 
 describe("/me/avatar", () => {
   it("PUT stores the image under avatars/<userId>/ and returns the profile", async () => {
-    s3.on = true; s3.uploads = [];
+    s3.on = true; s3.uploads = []; rc.recount.mockClear();
     let saved: unknown;
     const r = await upload({ "user.update": (a: { data: { avatarUrl: string } }) => { saved = a.data.avatarUrl; return { ...avatarRow, avatarUrl: a.data.avatarUrl }; } }, WEBP);
     expect(r.status).toBe(200);
@@ -375,6 +425,7 @@ describe("/me/avatar", () => {
     expect(s3.uploads[0].type).toBe("image/webp");
     expect(saved).toBe(`https://cdn.test/${s3.uploads[0].key}`);
     expect(r.body.hasCustomAvatar).toBe(true);
+    expect(rc.recount).toHaveBeenCalledWith(expect.anything(), "insider", "u1");
   });
   it("PUT by a banned user -> 403 banned", async () => {
     s3.on = true;
@@ -416,6 +467,16 @@ describe("/me/avatar", () => {
     await upload(prev("https://lh3.googleusercontent.com/a.jpg"), WEBP);
     await new Promise((r) => setTimeout(r, 0));
     expect(s3.deleted).toEqual(["avatars/u1/old.webp"]);
+  });
+  it("PUT: the profile write fails after the upload -> the new file is deleted, the old one kept", async () => {
+    s3.on = true; s3.uploads = []; s3.deleted = [];
+    avatarLimiter.reset();
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const r = await upload({ "user.findUnique": { avatarUrl: "https://cdn.test/avatars/u1/old.webp" }, "user.update": () => { throw new Error("db down"); } }, WEBP);
+    err.mockRestore();
+    expect(r.status).toBe(500);
+    await new Promise((res) => setTimeout(res, 0));
+    expect(s3.deleted).toEqual([s3.uploads[0].key]);
   });
   it("PUT: the 11th change within an hour -> 429", async () => {
     s3.on = true;

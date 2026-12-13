@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { buildFeedbackPage, createFeedbackPage, feedbackTitle, resetNotionFeedbackWarning, type FeedbackForNotion } from "./notionFeedback";
+import { buildFeedbackPage, createFeedbackPage, feedbackTitle, resetNotionFeedbackWarning, setFeedbackPageStatus, type FeedbackForNotion } from "./notionFeedback";
 
 const fb = (over: Partial<FeedbackForNotion> = {}): FeedbackForNotion => ({
   id: "fb1", kind: "PARTNER", status: "NEW", text: "Проводим Baltic Poker Festival\nхотим анонс", contact: "@baltic_poker",
@@ -82,5 +82,29 @@ describe("createFeedbackPage", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const f = vi.fn(async () => new Response(JSON.stringify({ message: "Could not find database" }), { status: 404 }));
     expect(await createFeedbackPage(fb(), { env: { NOTION_TOKEN: "t", NOTION_FEEDBACK_DB_ID: "d" }, fetchImpl: f as unknown as typeof fetch })).toBeNull();
+  });
+});
+
+describe("setFeedbackPageStatus", () => {
+  it("PATCHes /v1/pages/<id> with the «Статус» select", async () => {
+    const f = vi.fn(async () => new Response(JSON.stringify({ id: "page-9" }), { status: 200 }));
+    expect(await setFeedbackPageStatus("page-9", "DONE", { env: { NOTION_TOKEN: "secret_t" }, fetchImpl: f as unknown as typeof fetch })).toBe("updated");
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.notion.com/v1/pages/page-9");
+    expect(init.method).toBe("PATCH");
+    expect(init.headers).toMatchObject({ Authorization: "Bearer secret_t", "Notion-Version": "2022-06-28" });
+    expect(JSON.parse(String(init.body))).toEqual({ properties: { "Статус": { select: { name: "Готово" } } } });
+  });
+  it("no token → not_configured; a Notion error or a network failure → failed (logged), never throws", async () => {
+    const f = vi.fn();
+    expect(await setFeedbackPageStatus("p", "DONE", { env: {}, fetchImpl: f })).toBe("not_configured");
+    expect(f).not.toHaveBeenCalled();
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const bad = vi.fn(async () => new Response(JSON.stringify({ message: "no access" }), { status: 404 }));
+    expect(await setFeedbackPageStatus("p", "DONE", { env: { NOTION_TOKEN: "t" }, fetchImpl: bad as unknown as typeof fetch })).toBe("failed");
+    const down = vi.fn(async () => { throw new Error("offline"); });
+    expect(await setFeedbackPageStatus("p", "DONE", { env: { NOTION_TOKEN: "t" }, fetchImpl: down as unknown as typeof fetch })).toBe("failed");
+    expect(log).toHaveBeenCalledTimes(2);
+    log.mockRestore();
   });
 });

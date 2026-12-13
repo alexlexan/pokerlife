@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiBase } from "@/lib/api-url";
 import { ApiError, apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
+import { MY_ACHIEVEMENTS_KEY } from "@/entities/achievement";
 import { MY_PROFILE_KEY } from "@/entities/user";
 import type { MyProfile } from "@/types/api";
 import { resizeAvatar } from "../lib/resize-avatar";
@@ -15,6 +16,8 @@ const useOnProfile = () => {
     qc.setQueryData(MY_PROFILE_KEY, profile);
     // deliberate: names/avatars show in many server lists; only active queries refetch
     void qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "me" });
+    // the profile achievement (and the /me showcase) — a "me" key, so the line above skips it
+    void qc.invalidateQueries({ queryKey: MY_ACHIEVEMENTS_KEY });
   };
 };
 

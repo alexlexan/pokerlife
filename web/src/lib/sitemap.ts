@@ -222,6 +222,7 @@ export function pagesEntries(players: SitemapPlayer[], festivals: SitemapFestiva
     ...localizedEntries("/partners", undefined, { changeFrequency: "monthly", priority: 0.3 }),
     ...localizedEntries("/shop", undefined, { changeFrequency: "daily", priority: 0.4 }),
     ...localizedEntries("/shop/profile", undefined, { changeFrequency: "weekly", priority: 0.3 }),
+    ...localizedEntries("/achievements", undefined, { changeFrequency: "weekly", priority: 0.3 }),
     // no lastmod: a stream page changes with every broadcast, not with an edit
     ...streams.flatMap((s) => localizedEntries(`/streams/${s.slug}`, undefined, { changeFrequency: "daily", priority: 0.4 })),
     ...players.flatMap((p) =>

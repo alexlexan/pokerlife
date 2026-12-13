@@ -51,6 +51,10 @@ import {
 } from "./notifications";
 import { buyBodySchema, buyResultSchema, equipBodySchema, myShopSchema, prizeBlockSchema, shopItemSchema, shopSchema } from "./shop";
 import { feedbackCreatedSchema, feedbackScreenshotSchema, siteStatsSchema } from "./site";
+import {
+  achievementMedalSchema, achievementSchema, achievementSectionSchema, achievementsSchema, achievementTierSchema,
+  myAchievementSchema, myAchievementsSchema,
+} from "./achievements";
 
 export const contracts: Record<string, z.ZodType> = {
   EventStatus: eventStatusSchema,
@@ -160,4 +164,12 @@ export const contracts: Record<string, z.ZodType> = {
   BuyBody: buyBodySchema,
   BuyResult: buyResultSchema,
   EquipBody: equipBodySchema,
+
+  AchievementSection: achievementSectionSchema,
+  AchievementMedal: achievementMedalSchema,
+  AchievementTier: achievementTierSchema,
+  Achievement: achievementSchema,
+  Achievements: achievementsSchema,
+  MyAchievement: myAchievementSchema,
+  MyAchievements: myAchievementsSchema,
 };

@@ -12,6 +12,9 @@ import { z } from "zod";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
+// achievement hooks have their own tests
+vi.mock("../lib/achievements/on-daily", () => ({ onCheckin: vi.fn(), onQuizPassed: vi.fn(), onCommentCreated: vi.fn() }));
+vi.mock("../lib/achievements/recount", () => ({ recount: vi.fn() }));
 
 import playersRouter from "../routes/players";
 import postsRouter from "../routes/posts";
@@ -404,7 +407,7 @@ describe("comments", () => {
     expectContract(
       commentReactResultSchema,
       await call(
-        { ...userUpsert, ...reactions, "comment.findFirst": commentRow({ userId: "u9" }), "commentReaction.create": {} },
+        { ...userUpsert, ...reactions, "comment.findFirst": commentRow({ userId: "u9" }), "commentReaction.createMany": { count: 1 }, $queryRaw: [] },
         "/comments/c2/reactions",
         { method: "POST", auth: true, body: JSON.stringify({ emoji: "❤️", on: true }) },
       ),

@@ -8,6 +8,16 @@ import jwt from "jsonwebtoken";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
+const daily = vi.hoisted(() => ({ onCheckin: vi.fn(), onQuizPassed: vi.fn(), onCommentCreated: vi.fn() }));
+vi.mock("../lib/achievements/on-daily", () => daily);
+const rc = vi.hoisted(() => ({ recount: vi.fn() }));
+vi.mock("../lib/achievements/recount", () => rc);
+// one more emoji than the site has, so a non-❤️ reaction can be tested (❤️ stays first = the like)
+vi.mock("../lib/comments/reactions", async (orig) => {
+  const real = await orig<typeof import("../lib/comments/reactions")>();
+  const list = [...real.COMMENT_REACTIONS, "🔥"];
+  return { ...real, COMMENT_REACTIONS: list, isCommentEmoji: (x: unknown) => typeof x === "string" && list.includes(x) };
+});
 
 import { commentsRouter, postCommentsRouter } from "./comments";
 import { errorHandler } from "../middleware/errorHandler";
@@ -88,6 +98,13 @@ describe("POST /posts/:id/comments", () => {
     expect((await post(s.spec, "норм")).status).toBe(201);
     expect(order[0]).toMatch(/FROM "User" WHERE id = \? FOR UPDATE/);
     expect(order.slice(1)).toEqual(["count", "count", "count"]);
+  });
+  it("a created comment calls onCommentCreated (in the transaction); a rejected one doesn't", async () => {
+    daily.onCommentCreated.mockClear();
+    expect((await post(spec([0, 50, 0]).spec, "норм")).status).toBe(429);
+    expect(daily.onCommentCreated).not.toHaveBeenCalled();
+    expect((await post(spec([0, 0, 0]).spec, "норм")).status).toBe(201);
+    expect(daily.onCommentCreated).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ userId: expect.any(String) }));
   });
   it("51st comment in a day → 429 daily_limit", async () => {
     const r = await post(spec([0, 50, 0]).spec, "норм");
@@ -182,12 +199,13 @@ function reactionDb(rows: { commentId: string; userId: string; emoji: string }[]
       gone.forEach((r) => rows.splice(rows.indexOf(r), 1));
       return { count: gone.length };
     },
-    // the primary key (commentId, userId, emoji): a second identical row is a P2002, as in Postgres
-    "commentReaction.create": (a: { data: (typeof rows)[number] }) => {
-      if (rows.some(matches(a.data))) throw new Prisma.PrismaClientKnownRequestError("unique", { code: "P2002", clientVersion: "7" });
-      rows.push(a.data);
-      return a.data;
+    // the primary key (commentId, userId, emoji): skipDuplicates = ON CONFLICT DO NOTHING, as in Postgres
+    "commentReaction.createMany": (a: { data: (typeof rows)[number][] }) => {
+      const fresh = a.data.filter((d) => !rows.some(matches(d)));
+      rows.push(...fresh);
+      return { count: fresh.length };
     },
+    $queryRaw: [], // lockUsers
     "commentReaction.groupBy": (a: { where: Record<string, unknown> }) => {
       const groups = new Map<string, { commentId: string; emoji: string; _count: number }>();
       for (const r of rows.filter(matches(a.where))) {
@@ -223,19 +241,41 @@ describe("POST /comments/:id/reactions", () => {
     const offAgain = await react(reactionDb(rows), OFF);
     expect(offAgain).toEqual({ status: 200, body: { reactions: [{ emoji: "❤️", count: 1, mine: false }] } });
   });
-  it("a parallel click already created it (P2002) → the current state, no error", async () => {
+  it("a parallel click already created it (conflict skipped) → the current state, no error", async () => {
     const rows: { commentId: string; userId: string; emoji: string }[] = [];
     const r = await react(reactionDb(rows, {
-      "commentReaction.create": (a: { data: (typeof rows)[number] }) => {
-        rows.push(a.data); // the other request's row
-        throw new Prisma.PrismaClientKnownRequestError("unique", { code: "P2002", clientVersion: "7" });
+      "commentReaction.createMany": (a: { data: (typeof rows)[number][] }) => {
+        rows.push(...a.data); // the other request's row
+        return { count: 0 };
       },
     }), ON);
     expect(r).toEqual({ status: 200, body: { reactions: [{ emoji: "❤️", count: 1, mine: true }] } });
   });
+  it("a new ❤️ recounts the author's «Душа компании» after locking both users in id order; a repeat or off doesn't", async () => {
+    rc.recount.mockClear();
+    const locks: unknown[][] = [];
+    const rows: { commentId: string; userId: string; emoji: string }[] = [];
+    await react(reactionDb(rows, { $queryRaw: (sql: string, values: unknown[]) => { if (sql.includes("FOR UPDATE")) locks.push(values[0] as unknown[]); return []; } }), ON);
+    expect(locks).toEqual([["u1", "u9"]]);
+    expect(rc.recount).toHaveBeenCalledTimes(1);
+    expect(rc.recount).toHaveBeenCalledWith(expect.anything(), "soul", "u9");
+    await react(reactionDb(rows), ON);
+    await react(reactionDb(rows), OFF);
+    expect(rc.recount).toHaveBeenCalledTimes(1);
+  });
+  it("another emoji locks only the reactor and doesn't recount the author", async () => {
+    rc.recount.mockClear();
+    const locks: unknown[][] = [];
+    const rows: { commentId: string; userId: string; emoji: string }[] = [];
+    const r = await react(reactionDb(rows, { $queryRaw: (sql: string, values: unknown[]) => { if (sql.includes("FOR UPDATE")) locks.push(values[0] as unknown[]); return []; } }), { emoji: "🔥", on: true });
+    expect(r.status).toBe(200);
+    expect(rows).toEqual([{ commentId: "c1", userId: "u1", emoji: "🔥" }]);
+    expect(locks).toEqual([["u1"]]);
+    expect(rc.recount).not.toHaveBeenCalled();
+  });
   it("the comment was deleted between the check and the write (P2003) → 404", async () => {
     const r = await react(reactionDb([], {
-      "commentReaction.create": () => {
+      "commentReaction.createMany": () => {
         throw new Prisma.PrismaClientKnownRequestError("fk", { code: "P2003", clientVersion: "7" });
       },
     }), ON);

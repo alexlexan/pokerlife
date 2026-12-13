@@ -18,7 +18,7 @@ export default async function MeLayout({ children, params }: Props) {
   return (
     <div className={cn(PAGE, "pb-16 pt-6 md:pt-10")}>
       <span className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{t("eyebrow")}</span>
-      <div className="mt-2.5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="mt-2.5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <h1 className="font-display text-[26px] font-bold leading-none tracking-tight md:text-[44px]">{t("title")}</h1>
         {session && <MeTabs />}
       </div>

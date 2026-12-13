@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react";
 import { ApiError, apiFetch, apiFetchWithError } from "@/lib/api";
 import type { QuizState } from "@/lib/learn/quiz-state";
 import type { MyPoints, Quiz, QuizResult } from "@/types/api";
+import { MY_ACHIEVEMENTS_KEY } from "@/entities/achievement";
 import { MY_POINTS_KEY } from "@/entities/points";
 
 type Answers = QuizState["answers"];
@@ -39,6 +40,7 @@ export function useSubmitQuiz() {
     onSuccess: (r) => {
       qc.setQueryData<MyPoints>(MY_POINTS_KEY, (old) => (old ? { ...old, points: r.points } : old));
       void qc.invalidateQueries({ queryKey: MY_POINTS_KEY });
+      void qc.invalidateQueries({ queryKey: MY_ACHIEVEMENTS_KEY });
     },
   });
   const errorStatus = m.error ? statusOf(m.error) : null;

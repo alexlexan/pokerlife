@@ -270,7 +270,9 @@
         "PAYOUT": "10% от выигрыша друга"
       },
       "shopSpend": "Обмен: {item}",
-      "shopRefund": "Возврат: {item}"
+      "shopRefund": "Возврат: {item}",
+      "achievement": "Ачивка: {title}",
+      "achievementPlain": "Ачивка"
     },
     "predictions": {
       "balance": "Баланс",
@@ -1004,7 +1006,9 @@
       "quiz": "Квиз",
       "quizSub": "«Кто выиграл?»",
       "invite": "Позови друга",
-      "inviteSub": "С его заработка"
+      "inviteSub": "С его заработка",
+      "achievements": "Ачивки",
+      "achievementsSub": "Задания → значки"
     },
     "tabs": {
       "all": "Все",
@@ -1114,7 +1118,62 @@
       "from": "от {n}",
       "toShop": "В магазин",
       "history": "История очков",
-      "chipLabel": "Очки: {n}"
+      "chipLabel": "Очки: {n}",
+      "achievements": "Выполняй задания",
+      "achievementsSub": "Задания со значками на профиль",
+      "achievementsValue": "ачивки"
     }
+  },
+  "achievements": {
+    "title": "Ачивки",
+    "lead": "Ачивки не продаются — только заслужить. Значок попадает на витрину профиля, а за каждый уровень — очки. Уровни: <bronze>бронза</bronze> → <silver>серебро</silver> → <gold>золото</gold>.",
+    "leadShort": "Только заслужить: значок на витрине профиля и очки за каждый уровень.",
+    "description": "Задания PokerLife: прогнозы, бонус дня, квиз, комментарии и друзья. За каждый уровень — очки и значок на профиль.",
+    "back": "← Назад",
+    "earned": "Получено",
+    "earnedOf": "из {total}",
+    "showcaseLabel": "Витрина",
+    "signInPrompt": "Войди, чтобы видеть свой прогресс и получать очки за ачивки.",
+    "signIn": "Войти",
+    "received": "получено",
+    "secretTitle": "Секретная ачивка",
+    "secretDescription": "Откроется, когда получишь",
+    "new": "Новое",
+    "inDays": "через {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+    "medal": {
+      "locked": "не получено",
+      "bronze": "бронза",
+      "silver": "серебро",
+      "gold": "золото",
+      "special": "особая"
+    },
+    "sections": {
+      "PREDICTIONS": {
+        "title": "Прогнозы",
+        "note": "главный источник ачивок",
+        "noteShort": "главный источник"
+      },
+      "REGULARITY": {
+        "title": "Регулярность",
+        "note": "за то, что возвращаешься",
+        "noteShort": "за возвращения"
+      },
+      "LEARNING": {
+        "title": "Обучение",
+        "note": "квиз «Кто выиграл?»",
+        "noteShort": "квиз"
+      },
+      "COMMUNITY": {
+        "title": "Сообщество",
+        "note": "комментарии, друзья, подписки",
+        "noteShort": "друзья, подписки"
+      },
+      "SPECIAL": {
+        "title": "Особые",
+        "note": "редкие и навсегда",
+        "noteShort": "редкие"
+      }
+    },
+    "loadError": "Не удалось загрузить ачивки."
   }
 }

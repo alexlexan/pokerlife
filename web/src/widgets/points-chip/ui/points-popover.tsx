@@ -1,7 +1,7 @@
 "use client";
 // web/src/widgets/points-chip/ui/points-popover.tsx — the card under the header chip (design Chd2C9loUs):
 // balance + daily bonus, how to earn, what to spend on (prices from GET /shop), progress to a ticket, shop + history.
-import { CalendarCheck, Sparkles, Target, Ticket } from "lucide-react";
+import { CalendarCheck, Medal, Sparkles, Target, Ticket } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { PopoverTitle } from "@/components/ui/popover";
@@ -61,6 +61,15 @@ export const PointsPopoverBody = ({ points, checkinAvailable, onCheckin, pending
           sub={t("popover.predictSub")}
           value={t("earn.pool")}
           href="/predictions"
+          onNavigate={onNavigate}
+        />
+        <PopoverRow
+          icon={Medal}
+          tone="earn"
+          title={t("popover.achievements")}
+          sub={t("popover.achievementsSub")}
+          value={t("popover.achievementsValue")}
+          href="/achievements"
           onNavigate={onNavigate}
         />
       </div>

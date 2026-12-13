@@ -12,6 +12,7 @@ import streams from "./streams";
 import names from "./names";
 import markets from "./markets";
 import shop from "./shop";
+import feedback from "./feedback";
 
 const router = Router();
 router.use(requireAgentSecret);
@@ -26,5 +27,6 @@ router.use(streams);
 router.use(names);
 router.use(markets);
 router.use(shop);
+router.use(feedback);
 
 export default router;

@@ -10,7 +10,10 @@ import { requireSyncSecret } from "../middleware/syncSecret";
 import { Prisma } from "../generated/prisma/client";
 import { sendError } from "../lib/httpError";
 import { USER_FACE, publicUser } from "../lib/profile/public-user";
-import { type CommentReactionDto, isCommentEmoji, summarize } from "../lib/comments/reactions";
+import { COMMENT_REACTIONS, type CommentReactionDto, isCommentEmoji, summarize } from "../lib/comments/reactions";
+import { onCommentCreated } from "../lib/achievements/on-daily";
+import { recount } from "../lib/achievements/recount";
+import { lockUsers } from "../lib/points/referral";
 
 const PAGE_SIZE = 30;
 const RATE_LIMIT = { count: 5, windowMs: 60_000 };
@@ -172,6 +175,7 @@ postCommentsRouter.post("/:id/comments", requireAuth, asyncHandler(async (req: A
       select: commentSelect,
     });
     await bumpCommentCount(tx, post.id, null, "VISIBLE");
+    await onCommentCreated(tx, { userId: req.userId!, now: new Date() }); // «Первое слово»: the author's row is locked above
     return { ok: true as const, comment: created };
   });
   if (!outcome.ok) {
@@ -282,18 +286,28 @@ commentsRouter.post("/:id/reactions", requireAuth, asyncHandler(async (req: Auth
     return;
   }
   const key = { commentId, userId: req.userId!, emoji };
+  const authorId = comment.userId;
+  // only ❤️ counts for the author's «Душа компании» (lib/achievements/counters.ts countSoul)
+  const like = emoji === COMMENT_REACTIONS[0];
   if (on) {
     try {
-      await prisma.commentReaction.create({ data: key });
+      await prisma.$transaction(async (tx) => {
+        // The insert below takes KEY SHARE on the reactor's row; for ❤️ the recount also takes FOR UPDATE on the
+        // author's — so then both rows in id order first: two people liking each other at once must not deadlock.
+        // Another emoji touches only the reactor's row, so it locks only that one.
+        await lockUsers(tx, like ? [req.userId!, authorId] : [req.userId!]);
+        // skipDuplicates (ON CONFLICT DO NOTHING): already on (a retry, another tab) is the wanted state, and a
+        // unique violation would abort the transaction
+        const { count } = await tx.commentReaction.createMany({ data: [key], skipDuplicates: true });
+        if (count > 0 && like) await recount(tx, "soul", authorId); // «Душа компании» of the author
+      });
     } catch (e) {
-      const code = e instanceof Prisma.PrismaClientKnownRequestError ? e.code : null;
       // P2003: the comment was deleted after the check above
-      if (code === "P2003") {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2003") {
         sendError(res, 404, "not_found", "Comment not found");
         return;
       }
-      // P2002: already on (a retry, another tab) — that is the wanted state
-      if (code !== "P2002") throw e;
+      throw e;
     }
   } else {
     await prisma.commentReaction.deleteMany({ where: key });

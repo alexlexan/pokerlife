@@ -1,0 +1,91 @@
+// api/src/lib/achievements/history.ts — backfill: progress from a user's past stakes and check-ins (pure; queries in backfill.ts).
+import type { MarketStatus } from "../../generated/prisma/client";
+import { BIG_STAKE, CROWD_SHARE, EARLY_HOUR, LUCKY_SHARE, marketResult, mskDate, mskHour, mskYear, wholeFestivalDone } from "./evaluate";
+import type { Update } from "./rows";
+
+const DAY_MS = 86_400_000;
+
+export type PastStake = {
+  marketId: string;
+  outcomeId: string;
+  amount: number;
+  createdAt: Date;
+  market: { status: MarketStatus; winnerId: string | null; resolvedAt: Date | null; festivalId: string | null };
+};
+/** marketId → outcomeId → MarketOutcome.pool (final once the market closed). */
+export type Pools = Map<string, Map<string, number>>;
+
+/** `now` picks the current season: «Весь сезон» earns its tier from the best year, then shows this season's count. */
+export function predictionUpdates(stakes: PastStake[], pools: Pools, festivalTotals: Map<string, number>, now: Date): Update[] {
+  if (stakes.length === 0) return [];
+  const byMarket = new Map<string, PastStake[]>();
+  for (const s of stakes) byMarket.set(s.marketId, [...(byMarket.get(s.marketId) ?? []), s]);
+  const settled = [...byMarket.values()]
+    .filter((l) => l[0].market.status === "RESOLVED" && l[0].market.winnerId && l[0].market.resolvedAt)
+    .sort((x, y) => x[0].market.resolvedAt!.getTime() - y[0].market.resolvedAt!.getTime() || (x[0].marketId < y[0].marketId ? -1 : 1));
+
+  let wins = 0, run = 0, best = 0, crowd = 0, lucky = 0, big = 0;
+  for (const lines of settled) {
+    const { winnerId } = lines[0].market;
+    const pool = pools.get(lines[0].marketId) ?? new Map<string, number>();
+    const total = [...pool.values()].reduce((n, x) => n + x, 0);
+    const onWinner = pool.get(winnerId!) ?? 0;
+    const result = marketResult(lines, winnerId, onWinner === 0); // nobody on the winner = refund
+    if (result === null) continue;
+    if (result === "LOSS") {
+      run = 0;
+      continue;
+    }
+    wins++;
+    run++;
+    best = Math.max(best, run);
+    const share = onWinner / total;
+    if (share < CROWD_SHARE) crowd = 1;
+    if (share < LUCKY_SHARE) lucky = 1;
+    if (lines.reduce((n, l) => n + l.amount, 0) >= BIG_STAKE) big = 1;
+  }
+
+  const marketsByFestival = new Map<string, Set<string>>();
+  const festivalsByYear = new Map<number, Set<string>>();
+  for (const s of stakes) {
+    const f = s.market.festivalId;
+    if (!f || s.market.status === "VOID" || s.market.status === "DRAFT") continue;
+    marketsByFestival.set(f, (marketsByFestival.get(f) ?? new Set()).add(s.marketId));
+    const y = mskYear(s.createdAt);
+    festivalsByYear.set(y, (festivalsByYear.get(y) ?? new Set()).add(f));
+  }
+  const festival = [...marketsByFestival].some(([f, ms]) => wholeFestivalDone(ms.size, festivalTotals.get(f) ?? 0)) ? 1 : 0;
+  const thisYear = mskYear(now);
+  const thisSeason = festivalsByYear.get(thisYear)?.size ?? 0;
+  const [bestYear, bestSeason] = [...festivalsByYear].map(([y, fs]) => [y, fs.size] as const)
+    .reduce((x, y) => (y[1] > x[1] ? y : x), [thisYear, thisSeason] as const);
+  // a better past season first (its tier is earned), then this season's count as the progress (Update.period)
+  const season: Update[] = bestYear !== thisYear ? [{ key: "whole-season", set: bestSeason, period: bestYear }] : [];
+  season.push({ key: "whole-season", set: thisSeason, period: thisYear });
+
+  return [
+    { key: "first-stake", set: 1 },
+    { key: "bullseye", set: wins },
+    { key: "sniper", set: best, current: run },
+    { key: "against-crowd", set: crowd },
+    { key: "big-stake", set: big },
+    { key: "run-good", set: lucky },
+    { key: "whole-festival", set: festival },
+    ...season,
+  ];
+}
+
+/** CHECKIN entries (key checkin:<user>:<YYYY-MM-DD>): best and current run of bonus days, Moscow dates with a bonus before 08:00 MSK. */
+export function checkinHistoryUpdates(entries: { key: string; createdAt: Date }[]): Update[] {
+  if (entries.length === 0) return [];
+  const days = [...new Set(entries.map((e) => Date.parse(`${e.key.slice(-10)}T00:00:00Z`)))].sort((x, y) => x - y);
+  let run = 0, best = 0, prev = Number.NaN;
+  for (const d of days) {
+    run = d - prev === DAY_MS ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = d;
+  }
+  // distinct Moscow dates: two bonus days can fall in one Moscow morning (see checkinUpdates)
+  const early = new Set(entries.filter((e) => mskHour(e.createdAt) < EARLY_HOUR).map((e) => mskDate(e.createdAt))).size;
+  return [{ key: "regular", set: best, current: run }, { key: "early-bird", set: early }];
+}

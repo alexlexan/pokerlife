@@ -18,6 +18,7 @@ import statsRouter from "./routes/stats";
 import marketsRouter from "./routes/markets";
 import pointsRouter from "./routes/points";
 import shopRouter from "./routes/shop";
+import achievementsRouter from "./routes/achievements";
 import learnRouter from "./routes/learn";
 import meRouter from "./routes/me";
 import notificationsRouter from "./routes/notifications";
@@ -27,6 +28,7 @@ import { requestLog } from "./middleware/requestLog";
 import { warnIfNoAdminSecret } from "./middleware/agentSecret";
 import { startStreamsCron, stopStreamsCron } from "./jobs/streams-cron";
 import { startNotifyCron, stopNotifyCron } from "./jobs/notify-cron";
+import { startAchievementsCron, stopAchievementsCron } from "./jobs/achievements-cron";
 import { gracefulShutdown, SHUTDOWN_TIMEOUT_MS } from "./lib/shutdown";
 import { prisma, pool } from "./lib/prisma";
 import { apiJwtSecret, warnIfWeakApiJwtSecret } from "./lib/apiToken";
@@ -87,6 +89,7 @@ app.use("/stats", statsRouter);
 app.use("/markets", marketsRouter);
 app.use("/points", pointsRouter);
 app.use("/shop", shopRouter);
+app.use("/achievements", achievementsRouter);
 app.use("/learn", learnRouter);
 app.use("/me", meRouter);
 app.use("/notifications", notificationsRouter);
@@ -99,9 +102,10 @@ const server = app.listen(PORT, () => {
   console.log(`API running on http://localhost:${PORT}`);
   startStreamsCron();
   startNotifyCron();
+  startAchievementsCron();
 });
 
-// Graceful shutdown: stop taking requests and the crons (streams, notifications), wait for in-flight work (≤ 8 s, inside Docker's 10 s grace), then close the DB.
+// Graceful shutdown: stop taking requests and the crons (streams, notifications, achievements), wait for in-flight work (≤ 8 s, inside Docker's 10 s grace), then close the DB.
 let shuttingDown = false;
 async function shutdown(signal: string) {
   if (shuttingDown) return;
@@ -114,7 +118,7 @@ async function shutdown(signal: string) {
         server.closeIdleConnections(); // keep-alive sockets with no request would hold close() open
       }),
     stopJobs: async () => {
-      await Promise.all([stopStreamsCron(), stopNotifyCron()]);
+      await Promise.all([stopStreamsCron(), stopNotifyCron(), stopAchievementsCron()]);
     },
     disconnect: async () => {
       await prisma.$disconnect();
