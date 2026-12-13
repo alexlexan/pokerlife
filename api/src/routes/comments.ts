@@ -10,6 +10,7 @@ import { requireSyncSecret } from "../middleware/syncSecret";
 import { Prisma } from "../generated/prisma/client";
 import { sendError } from "../lib/httpError";
 import { USER_FACE, publicUser } from "../lib/profile/public-user";
+import { type CommentReactionDto, isCommentEmoji, summarize } from "../lib/comments/reactions";
 
 const PAGE_SIZE = 30;
 const RATE_LIMIT = { count: 5, windowMs: 60_000 };
@@ -45,7 +46,7 @@ async function bumpCommentCount(tx: Tx, postId: string, from: Status | null, to:
   if (delta) await tx.post.update({ where: { id: postId }, data: { commentCount: { increment: delta } } });
 }
 
-function toDto(c: CommentRow, viewerId: string | undefined, postPlayerId: string | null) {
+function toDto(c: CommentRow, viewerId: string | undefined, postPlayerId: string | null, reactions: CommentReactionDto[]) {
   return {
     id: c.id,
     text: c.text,
@@ -53,7 +54,20 @@ function toDto(c: CommentRow, viewerId: string | undefined, postPlayerId: string
     isAuthor: postPlayerId !== null && c.user.playerId === postPlayerId,
     isMine: viewerId === c.userId,
     user: { id: c.user.id, ...publicUser(c.user) },
+    reactions,
   };
+}
+
+/** Reactions of these comments: one indexed groupBy, plus the viewer's own rows when signed in. */
+async function loadReactions(ids: string[], viewerId: string | undefined) {
+  if (!ids.length) return new Map<string, CommentReactionDto[]>();
+  const [groups, mine] = await Promise.all([
+    prisma.commentReaction.groupBy({ by: ["commentId", "emoji"], where: { commentId: { in: ids } }, _count: true }),
+    viewerId
+      ? prisma.commentReaction.findMany({ where: { userId: viewerId, commentId: { in: ids } }, select: { commentId: true, emoji: true } })
+      : [],
+  ]);
+  return summarize(groups, mine, ids);
 }
 
 async function findPublishedPost(id: string, res: Response) {
@@ -112,8 +126,9 @@ postCommentsRouter.get("/:id/comments", optionalAuth, asyncHandler(async (req: A
     prisma.comment.count({ where }),
   ]);
   const page = rows.slice(0, take);
+  const reactions = await loadReactions(page.map((c) => c.id), req.userId);
   res.json({
-    items: page.map((c) => toDto(c, req.userId, post.playerId)),
+    items: page.map((c) => toDto(c, req.userId, post.playerId, reactions.get(c.id) ?? [])),
     nextCursor: rows.length > take ? page[page.length - 1].id : null,
     total,
   });
@@ -165,7 +180,7 @@ postCommentsRouter.post("/:id/comments", requireAuth, asyncHandler(async (req: A
     return;
   }
   const comment = outcome.comment;
-  res.status(201).json(toDto(comment, req.userId, post.playerId));
+  res.status(201).json(toDto(comment, req.userId, post.playerId, []));
 }));
 
 // ── /comments/:id ───────────────────────────────────────────────────────────
@@ -233,6 +248,58 @@ commentsRouter.post("/:id/report", requireAuth, asyncHandler(async (req: AuthReq
     if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
   }
   res.json({ reported: true });
+}));
+
+// POST /comments/:id/reactions { emoji, on } — sets my reaction to the wanted state (idempotent: a retry or a second
+// tab sending the same state changes nothing); returns the comment's reactions
+commentsRouter.post("/:id/reactions", requireAuth, asyncHandler(async (req: AuthRequest, res) => {
+  if (req.userBanned) {
+    sendError(res, 403, "banned", "You are banned from commenting");
+    return;
+  }
+  const body = (req.body ?? {}) as { emoji?: unknown; on?: unknown };
+  if (!isCommentEmoji(body.emoji)) {
+    sendError(res, 400, "bad_emoji", "Unknown reaction");
+    return;
+  }
+  if (typeof body.on !== "boolean") {
+    sendError(res, 400, "invalid_body", "on must be true or false");
+    return;
+  }
+  const { emoji, on } = body;
+  const commentId = req.params.id as string;
+  // Same visibility as GET /posts/:id/comments: a visible comment of a published post
+  const comment = await prisma.comment.findFirst({
+    where: { id: commentId, status: "VISIBLE", post: { published: true } },
+    select: { userId: true },
+  });
+  if (!comment) {
+    sendError(res, 404, "not_found", "Comment not found");
+    return;
+  }
+  if (comment.userId === req.userId) {
+    sendError(res, 403, "own_comment", "You cannot react to your own comment");
+    return;
+  }
+  const key = { commentId, userId: req.userId!, emoji };
+  if (on) {
+    try {
+      await prisma.commentReaction.create({ data: key });
+    } catch (e) {
+      const code = e instanceof Prisma.PrismaClientKnownRequestError ? e.code : null;
+      // P2003: the comment was deleted after the check above
+      if (code === "P2003") {
+        sendError(res, 404, "not_found", "Comment not found");
+        return;
+      }
+      // P2002: already on (a retry, another tab) — that is the wanted state
+      if (code !== "P2002") throw e;
+    }
+  } else {
+    await prisma.commentReaction.deleteMany({ where: key });
+  }
+  const reactions = await loadReactions([commentId], req.userId);
+  res.json({ reactions: reactions.get(commentId) ?? [] });
 }));
 
 // ── /moderation (x-sync-secret, until the admin panel exists) ───────────────

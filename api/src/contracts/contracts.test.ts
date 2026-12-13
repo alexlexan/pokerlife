@@ -43,7 +43,7 @@ import { quizSchema } from "./learn";
 import { festivalDetailSchema, festivalResultSchema, festivalSchema } from "./festivals";
 import { eventDetailSchema, eventSchema } from "./events";
 import { streamDetailSchema, streamSchema } from "./streams";
-import { commentDeletedSchema, commentReportedSchema, commentSchema, commentsPageSchema } from "./comments";
+import { commentDeletedSchema, commentReactResultSchema, commentReportedSchema, commentSchema, commentsPageSchema } from "./comments";
 import {
   newsSitemapPostSchema,
   sitemapChunkSchema,
@@ -363,18 +363,23 @@ describe("streams", () => {
 
 describe("comments", () => {
   const post = { "post.findFirst": { id: "p1", playerId: "pl1" } };
+  const reactions = {
+    "commentReaction.groupBy": [{ commentId: "c2", emoji: "❤️", _count: 3 }],
+    "commentReaction.findMany": [{ commentId: "c2", emoji: "❤️" }],
+  };
 
   it("GET /posts/:id/comments", async () => {
     const body = await call(
-      { ...userUpsert, ...post, "comment.findMany": [commentRow(), commentRow({ id: "c2", userId: "u2", user: { ...commentRow().user, id: "u2", playerId: null } })], "comment.count": 2 },
+      { ...userUpsert, ...post, "comment.findMany": [commentRow(), commentRow({ id: "c2", userId: "u2", user: { ...commentRow().user, id: "u2", playerId: null } })], "comment.count": 2, ...reactions },
       "/posts/p1/comments",
       { auth: true },
     );
     expectContract(commentsPageSchema, body);
     expect(body.items.map((c: { isMine: boolean; isAuthor: boolean }) => [c.isMine, c.isAuthor])).toEqual([[true, true], [false, false]]);
+    expect(body.items[1].reactions).toEqual([{ emoji: "❤️", count: 3, mine: true }]);
   });
 
-  it("POST /posts/:id/comments, DELETE /comments/:id, POST /comments/:id/report", async () => {
+  it("POST /posts/:id/comments, DELETE /comments/:id, POST /comments/:id/report and /reactions", async () => {
     const created = await call(
       { ...userUpsert, ...post, "$executeRaw": 1, "comment.count": 0, "comment.create": commentRow(), "post.update": postRow() },
       "/posts/p1/comments",
@@ -394,6 +399,14 @@ describe("comments", () => {
         { ...userUpsert, "comment.findUnique": commentRow({ userId: "u9" }), "commentReport.create": {}, "comment.update": commentRow({ reportCount: 1 }) },
         "/comments/c1/report",
         { method: "POST", auth: true },
+      ),
+    );
+    expectContract(
+      commentReactResultSchema,
+      await call(
+        { ...userUpsert, ...reactions, "comment.findFirst": commentRow({ userId: "u9" }), "commentReaction.create": {} },
+        "/comments/c2/reactions",
+        { method: "POST", auth: true, body: JSON.stringify({ emoji: "❤️", on: true }) },
       ),
     );
   });

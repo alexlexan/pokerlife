@@ -6,6 +6,7 @@ import type { Comment } from "@/types/api";
 import { UserAvatar, UserName, lookOf } from "@/entities/user";
 import { formatRelative } from "@/lib/format";
 import { useNow } from "@/shared/lib";
+import { CommentReactions } from "./comment-reactions";
 import { DeleteCommentButton } from "./delete-comment-button";
 import { ReportCommentButton } from "./report-comment-button";
 
@@ -15,7 +16,7 @@ type CommentRowProps = {
   onReply: (name: string) => void;
 };
 
-/** One comment: avatar, name (+ «автор» badge), text, age, reply and delete (own) / report (others'). */
+/** One comment: avatar, name (+ «автор» badge), text, age, ❤️, reply and delete (own) / report (others'). */
 export const CommentRow = ({ postId, comment, onReply }: CommentRowProps) => {
   const t = useTranslations("comments");
   const tFeed = useTranslations("feed");
@@ -39,6 +40,7 @@ export const CommentRow = ({ postId, comment, onReply }: CommentRowProps) => {
         </p>
         <div className="mt-1 flex items-center gap-3.5 text-xs text-muted-foreground">
           {now !== null && <span>{formatRelative(format, comment.createdAt, now, tFeed("justNow"))}</span>}
+          <CommentReactions postId={postId} comment={comment} />
           <button
             type="button"
             onClick={() => onReply(name)}
