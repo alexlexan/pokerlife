@@ -1118,7 +1118,48 @@
     }
   },
   "achievements": {
+    "title": "Achievements",
+    "lead": "Achievements can't be bought — only earned. The badge goes to your profile showcase, and every level gives points. Levels: <bronze>bronze</bronze> → <silver>silver</silver> → <gold>gold</gold>.",
+    "leadShort": "Earned only: a badge in your profile showcase and points for every level.",
+    "description": "PokerLife challenges: predictions, the daily bonus, the quiz, comments and friends. Every level gives points and a profile badge.",
+    "back": "← Back",
+    "earned": "Earned",
+    "earnedOf": "of {total}",
+    "showcaseLabel": "Showcase",
+    "signInPrompt": "Sign in to see your progress and earn points for achievements.",
+    "signIn": "Sign in",
+    "received": "earned",
+    "secretTitle": "Secret achievement",
+    "secretDescription": "Revealed once you earn it",
+    "new": "New",
     "showcase": "My achievements",
-    "secretTitle": "Secret achievement"
+    "sections": {
+      "PREDICTIONS": {
+        "title": "Predictions",
+        "note": "the main source of achievements",
+        "noteShort": "the main source"
+      },
+      "REGULARITY": {
+        "title": "Regularity",
+        "note": "for coming back",
+        "noteShort": "for coming back"
+      },
+      "LEARNING": {
+        "title": "Learning",
+        "note": "the «Who won?» quiz",
+        "noteShort": "the quiz"
+      },
+      "COMMUNITY": {
+        "title": "Community",
+        "note": "comments, friends, follows",
+        "noteShort": "friends, follows"
+      },
+      "SPECIAL": {
+        "title": "Special",
+        "note": "rare and forever",
+        "noteShort": "rare"
+      }
+    },
+    "loadError": "Couldn't load achievements."
   }
 }
