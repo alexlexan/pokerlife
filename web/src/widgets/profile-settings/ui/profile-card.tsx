@@ -6,6 +6,7 @@ import { AchievementShowcase } from "@/entities/achievement";
 import { AvatarPicker } from "@/features/change-avatar";
 import { NicknameForm } from "@/features/edit-nickname";
 import { useMyProfile } from "@/entities/user";
+import { formatMonthName } from "@/lib/format";
 
 export const ProfileCard = () => {
   const t = useTranslations("me");
@@ -16,7 +17,9 @@ export const ProfileCard = () => {
       <AvatarPicker nameSlot={<AchievementShowcase />} />
       {profile && (
         <p className="mt-3 text-sm text-muted-foreground">
-          {t("memberSince", { date: format.dateTime(new Date(profile.memberSince), { month: "long", year: "numeric" }) })}
+          {t("memberSince", {
+            date: `${formatMonthName(format, profile.memberSince.slice(0, 7), true)} ${profile.memberSince.slice(0, 4)}`,
+          })}
         </p>
       )}
       <div className="my-6 h-px bg-line" />
