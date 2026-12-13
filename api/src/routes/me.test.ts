@@ -445,6 +445,16 @@ describe("/me/avatar", () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(s3.deleted).toEqual(["avatars/u1/old.webp"]);
   });
+  it("PUT: the profile write fails after the upload -> the new file is deleted, the old one kept", async () => {
+    s3.on = true; s3.uploads = []; s3.deleted = [];
+    avatarLimiter.reset();
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const r = await upload({ "user.findUnique": { avatarUrl: "https://cdn.test/avatars/u1/old.webp" }, "user.update": () => { throw new Error("db down"); } }, WEBP);
+    err.mockRestore();
+    expect(r.status).toBe(500);
+    await new Promise((res) => setTimeout(res, 0));
+    expect(s3.deleted).toEqual([s3.uploads[0].key]);
+  });
   it("PUT: the 11th change within an hour -> 429", async () => {
     s3.on = true;
     avatarLimiter.reset();

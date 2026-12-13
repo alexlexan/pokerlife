@@ -232,13 +232,20 @@ router.put(
     avatarLimiter.hit(req.userId!);
     // a new key every time (the CDN caches by URL); the previous file is deleted once the new one is saved
     const before = await prisma.user.findUnique({ where: { id: req.userId! }, select: { avatarUrl: true } });
-    const url = await uploadBuffer(body, `avatars/${req.userId}/${randomUUID()}.${kind.ext}`, kind.type);
-    const u = await prisma.$transaction(async (tx) => {
-      await lockUsers(tx, [req.userId!]);
-      const row = await tx.user.update({ where: { id: req.userId! }, data: { avatarUrl: url }, select: PROFILE_SELECT });
-      await recount(tx, "insider", req.userId!); // «Свой человек»
-      return row;
-    });
+    const key = `avatars/${req.userId}/${randomUUID()}.${kind.ext}`;
+    const url = await uploadBuffer(body, key, kind.type);
+    let u;
+    try {
+      u = await prisma.$transaction(async (tx) => {
+        await lockUsers(tx, [req.userId!]);
+        const row = await tx.user.update({ where: { id: req.userId! }, data: { avatarUrl: url }, select: PROFILE_SELECT });
+        await recount(tx, "insider", req.userId!); // «Свой человек»
+        return row;
+      });
+    } catch (e) {
+      void deleteKey(key); // not saved: the new file would be an orphan on the CDN (the previous avatar stays)
+      throw e;
+    }
     const old = ownKeyOf(before?.avatarUrl, `avatars/${req.userId}/`);
     if (old) void deleteKey(old);
     res.json(profileDto(u, new Date()));
