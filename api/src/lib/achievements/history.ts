@@ -1,6 +1,6 @@
 // api/src/lib/achievements/history.ts — backfill: progress from a user's past stakes and check-ins (pure; queries in backfill.ts).
 import type { MarketStatus } from "../../generated/prisma/client";
-import { BIG_STAKE, CROWD_SHARE, EARLY_HOUR, LUCKY_SHARE, marketResult, mskHour, mskYear, wholeFestivalDone } from "./evaluate";
+import { BIG_STAKE, CROWD_SHARE, EARLY_HOUR, LUCKY_SHARE, marketResult, mskDate, mskHour, mskYear, wholeFestivalDone } from "./evaluate";
 import type { Update } from "./rows";
 
 const DAY_MS = 86_400_000;
@@ -68,7 +68,7 @@ export function predictionUpdates(stakes: PastStake[], pools: Pools, festivalTot
   ];
 }
 
-/** CHECKIN entries (key checkin:<user>:<YYYY-MM-DD>): best and current run of bonus days, mornings before 08:00 MSK. */
+/** CHECKIN entries (key checkin:<user>:<YYYY-MM-DD>): best and current run of bonus days, Moscow dates with a bonus before 08:00 MSK. */
 export function checkinHistoryUpdates(entries: { key: string; createdAt: Date }[]): Update[] {
   if (entries.length === 0) return [];
   const days = [...new Set(entries.map((e) => Date.parse(`${e.key.slice(-10)}T00:00:00Z`)))].sort((x, y) => x - y);
@@ -78,6 +78,7 @@ export function checkinHistoryUpdates(entries: { key: string; createdAt: Date }[
     best = Math.max(best, run);
     prev = d;
   }
-  const early = entries.filter((e) => mskHour(e.createdAt) < EARLY_HOUR).length;
+  // distinct Moscow dates: two bonus days can fall in one Moscow morning (see checkinUpdates)
+  const early = new Set(entries.filter((e) => mskHour(e.createdAt) < EARLY_HOUR).map((e) => mskDate(e.createdAt))).size;
   return [{ key: "regular", set: best, current: run }, { key: "early-bird", set: early }];
 }

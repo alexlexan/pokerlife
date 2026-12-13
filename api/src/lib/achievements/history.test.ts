@@ -58,4 +58,11 @@ describe("checkinHistoryUpdates", () => {
     ])).toEqual([{ key: "regular", set: 3, current: 2 }, { key: "early-bird", set: 2 }]);
     expect(checkinHistoryUpdates([])).toEqual([]);
   });
+  it("early mornings are distinct Moscow dates, not entries", () => {
+    const e = (day: string, at: string) => ({ key: `checkin:u1:${day}`, createdAt: new Date(at) });
+    expect(checkinHistoryUpdates([
+      e("2026-12-12", "2026-12-12T23:30:00Z"), e("2026-12-13", "2026-12-13T01:00:00Z"), // both on the morning of Dec 13 MSK
+      e("2026-12-14", "2026-12-14T02:00:00Z"),
+    ])).toEqual([{ key: "regular", set: 3, current: 3 }, { key: "early-bird", set: 2 }]);
+  });
 });

@@ -40,14 +40,22 @@ export function settleUpdates(f: { result: MarketResult; staked: number; share: 
 
 export const mskHour = (d: Date): number => new Date(d.getTime() + MSK_MS).getUTCHours();
 export const mskYear = (d: Date): number => new Date(d.getTime() + MSK_MS).getUTCFullYear();
+/** Moscow calendar date, YYYY-MM-DD. */
+export const mskDate = (d: Date): string => new Date(d.getTime() + MSK_MS).toISOString().slice(0, 10);
 /** Season = calendar year in Moscow; its first instant. */
 export const seasonStart = (now: Date): Date => new Date(Date.UTC(mskYear(now), 0, 1) - MSK_MS);
 
-/** A granted check-in. `yesterdayDone`: the previous bonus day's entry exists. */
-export function checkinUpdates(o: { yesterdayDone: boolean; regularCurrent: number; at: Date }): Update[] {
-  const run = o.yesterdayDone ? o.regularCurrent + 1 : 1;
+/**
+ * A granted check-in. `yesterdayAt`: when the previous bonus day's entry was made (null = none).
+ * «Ранняя пташка» counts Moscow mornings, not entries: the bonus day is UTC (resets at 03:00 MSK), so yesterday's bonus
+ * taken at 00:00–03:00 MSK and today's before 08:00 MSK fall in one Moscow morning. Only yesterday's entry can share
+ * today's Moscow date, so it is the only one to compare with.
+ */
+export function checkinUpdates(o: { yesterdayAt: Date | null; regularCurrent: number; at: Date }): Update[] {
+  const run = o.yesterdayAt ? o.regularCurrent + 1 : 1;
   const ups: Update[] = [{ key: "regular", set: run, current: run }];
-  if (mskHour(o.at) < EARLY_HOUR) ups.push({ key: "early-bird", add: 1 });
+  const sameMorning = o.yesterdayAt !== null && mskDate(o.yesterdayAt) === mskDate(o.at);
+  if (mskHour(o.at) < EARLY_HOUR && !sameMorning) ups.push({ key: "early-bird", add: 1 });
   return ups;
 }
 

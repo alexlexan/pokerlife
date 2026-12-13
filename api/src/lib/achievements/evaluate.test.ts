@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   anniversaryReached, anniversaryWindows, championLevel, checkinUpdates, insiderSteps, marketResult, monthsToRun,
-  mskHour, seasonStart, settleUpdates, wholeFestivalDone, winnerShare,
+  mskDate, mskHour, seasonStart, settleUpdates, wholeFestivalDone, winnerShare,
 } from "./evaluate";
 
 describe("marketResult", () => {
@@ -36,10 +36,21 @@ describe("settleUpdates", () => {
 
 describe("check-in", () => {
   it("extends the run after yesterday, restarts otherwise; counts mornings before 08:00 MSK", () => {
-    expect(checkinUpdates({ yesterdayDone: true, regularCurrent: 6, at: new Date("2026-12-13T04:59:00Z") })).toEqual([
+    expect(checkinUpdates({ yesterdayAt: new Date("2026-12-12T10:00:00Z"), regularCurrent: 6, at: new Date("2026-12-13T04:59:00Z") })).toEqual([
       { key: "regular", set: 7, current: 7 }, { key: "early-bird", add: 1 },
     ]);
-    expect(checkinUpdates({ yesterdayDone: false, regularCurrent: 6, at: new Date("2026-12-13T05:00:00Z") })).toEqual([{ key: "regular", set: 1, current: 1 }]);
+    expect(checkinUpdates({ yesterdayAt: null, regularCurrent: 6, at: new Date("2026-12-13T05:00:00Z") })).toEqual([{ key: "regular", set: 1, current: 1 }]);
+  });
+  it("two bonus days in one Moscow morning count as one early morning", () => {
+    // 23:30 UTC Dec 12 = 02:30 MSK Dec 13 (bonus day Dec 12), then 01:00 UTC Dec 13 = 04:00 MSK Dec 13 (bonus day Dec 13)
+    expect(checkinUpdates({ yesterdayAt: new Date("2026-12-12T23:30:00Z"), regularCurrent: 1, at: new Date("2026-12-13T01:00:00Z") })).toEqual([
+      { key: "regular", set: 2, current: 2 },
+    ]);
+    // yesterday's bonus at 23:30 MSK Dec 12 is another Moscow date: today's 04:00 MSK counts
+    expect(checkinUpdates({ yesterdayAt: new Date("2026-12-12T20:30:00Z"), regularCurrent: 1, at: new Date("2026-12-13T01:00:00Z") })).toEqual([
+      { key: "regular", set: 2, current: 2 }, { key: "early-bird", add: 1 },
+    ]);
+    expect(mskDate(new Date("2026-12-12T21:00:00Z"))).toBe("2026-12-13");
   });
   it("mskHour is UTC+3", () => {
     expect(mskHour(new Date("2026-12-13T21:30:00Z"))).toBe(0);

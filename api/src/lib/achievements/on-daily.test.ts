@@ -22,7 +22,7 @@ describe("onCheckin", () => {
   it("extends the run after yesterday's bonus and counts an early morning", async () => {
     const { tx, saved } = db({
       "userAchievement.findMany": [{ key: "regular", progress: 6, current: 6, tier: 0 }],
-      "pointsEntry.findUnique": { id: "y" },
+      "pointsEntry.findUnique": { createdAt: new Date("2026-12-12T10:00:00Z") },
     });
     await onCheckin(tx, { userId: "u1", inviterId: null, yesterdayKey: "checkin:u1:2026-12-12", now });
     expect(saved.map(([, k, u]) => [k, u.progress, u.current])).toEqual([["regular", 7, 7], ["early-bird", 1, 0]]);
@@ -39,6 +39,17 @@ describe("onCheckin", () => {
     const b = db({ "pointsEntry.findUnique": null, "pointsEntry.count": 3 }, { u1: false, inv: true });
     await onCheckin(b.tx, { userId: "u1", inviterId: "inv", yesterdayKey: "k", now });
     expect(b.saved.map(([u, k]) => [u, k])).toEqual([["inv", "recruiter"]]);
+  });
+});
+
+describe("onCheckin early bird", () => {
+  it("a second bonus in the same Moscow morning is not a second early morning", async () => {
+    const { tx, saved } = db({
+      "userAchievement.findMany": [{ key: "regular", progress: 1, current: 1, tier: 0 }],
+      "pointsEntry.findUnique": { createdAt: new Date("2026-12-12T22:00:00Z") }, // 01:00 MSK Dec 13
+    });
+    await onCheckin(tx, { userId: "u1", inviterId: null, yesterdayKey: "checkin:u1:2026-12-12", now });
+    expect(saved.map(([, k]) => k)).toEqual(["regular"]);
   });
 });
 

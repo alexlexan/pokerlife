@@ -8,8 +8,9 @@ import { applyUpdates, loadRows, lockForAchievements } from "./progress";
 export async function onCheckin(tx: Tx, c: { userId: string; inviterId: string | null; yesterdayKey: string; now: Date }): Promise<void> {
   if (await lockForAchievements(tx, c.userId)) {
     const rows = await loadRows(tx, c.userId, ["regular", "early-bird"]);
-    const yesterday = await tx.pointsEntry.findUnique({ where: { key: c.yesterdayKey }, select: { id: true } });
-    await applyUpdates(tx, c.userId, checkinUpdates({ yesterdayDone: !!yesterday, regularCurrent: rows.get("regular")!.current, at: c.now }), c.now, rows);
+    const yesterday = await tx.pointsEntry.findUnique({ where: { key: c.yesterdayKey }, select: { createdAt: true } });
+    const ups = checkinUpdates({ yesterdayAt: yesterday?.createdAt ?? null, regularCurrent: rows.get("regular")!.current, at: c.now });
+    await applyUpdates(tx, c.userId, ups, c.now, rows);
   }
   if (!c.inviterId) return;
   // exactly the friend's RECRUIT_DAYS-th bonus day: one +1 per friend, ever (check-ins are once a day)
