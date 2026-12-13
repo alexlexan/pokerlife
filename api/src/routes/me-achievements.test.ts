@@ -50,8 +50,8 @@ async function call(spec: FakeSpec, path: string, auth = true) {
 
 /** quest columns: not taken, no marks */
 const q = { takenAt: null, markDay: 0, markCount: 0 };
-/** today's MSK date as yyyymmdd (UserAchievement.markDay) */
-const mskToday = () => Number(new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10).replaceAll("-", ""));
+/** today's UTC date as yyyymmdd (UserAchievement.markDay) */
+const utcToday = () => Number(new Date().toISOString().slice(0, 10).replaceAll("-", ""));
 
 describe("GET /me/achievements", () => {
   it("counts me first, then returns rows with medals, revealed secrets, showcase and points", async () => {
@@ -80,7 +80,7 @@ describe("GET /me/achievements", () => {
     expect(body.registeredAt).toBe("2026-03-01T09:00:00.000Z");
   });
   it("«Весь сезон» from a past season shows 0 progress; this season's shows its count", async () => {
-    const year = new Date(Date.now() + 3 * 3600_000).getUTCFullYear();
+    const year = new Date().getUTCFullYear();
     const r = await call({
       "userAchievement.findMany": [
         { key: "whole-season", progress: 3, current: year - 1, tier: 0, tierAt: null, ...q },
@@ -92,7 +92,7 @@ describe("GET /me/achievements", () => {
   });
   it("a taken quest says so, with today's marks (only today's count)", async () => {
     const r = await call({ "userAchievement.findMany": [
-      { key: "reader", progress: 12, current: 0, tier: 0, tierAt: null, takenAt: new Date(), markDay: mskToday(), markCount: 7 },
+      { key: "reader", progress: 12, current: 0, tier: 0, tierAt: null, takenAt: new Date(), markDay: utcToday(), markCount: 7 },
       { key: "viewer", progress: 2, current: 0, tier: 0, tierAt: null, takenAt: new Date(), markDay: 20200101, markCount: 6 },
     ] }, "/me/achievements");
     expect(r.body.items[0]).toMatchObject({ key: "reader", progress: 12, taken: true, today: 7, medal: "locked" });

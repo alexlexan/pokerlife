@@ -78,20 +78,19 @@ export const showcaseItems = (
   });
 };
 
-const MSK_MS = 3 * 3600_000;
 const DAY_MS = 24 * 3600_000;
-/** Midnight (as UTC ms) of the Moscow calendar date of `ms`. */
-const mskDay = (ms: number): number => Math.floor((ms + MSK_MS) / DAY_MS) * DAY_MS;
+/** Midnight (UTC ms) of the UTC calendar date of `ms`. */
+const utcDay = (ms: number): number => Math.floor(ms / DAY_MS) * DAY_MS;
 
 /**
- * «Год с нами» countdown: whole days from today's Moscow date to the Moscow date of sign-up + 1 year (29 February →
+ * «Год с нами» countdown: whole days from today's UTC date to the UTC date of sign-up + 1 year (29 February →
  * 1 March), as the API awards it; null once that day has come (the award lands with the daily job) or on a bad date.
  */
 export const anniversaryDaysLeft = (registeredAt: string, now: number): number | null => {
   const signup = Date.parse(registeredAt);
   if (Number.isNaN(signup)) return null;
-  const d = new Date(mskDay(signup));
+  const d = new Date(utcDay(signup));
   const due = Date.UTC(d.getUTCFullYear() + 1, d.getUTCMonth(), d.getUTCDate());
-  const left = Math.round((due - mskDay(now)) / DAY_MS);
+  const left = Math.round((due - utcDay(now)) / DAY_MS);
   return left > 0 ? left : null;
 };

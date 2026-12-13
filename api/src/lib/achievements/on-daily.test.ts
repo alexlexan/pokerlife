@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { fakePrisma, type FakeSpec } from "../../../test/fakePrisma";
 import { onCheckin, onCommentCreated, onQuizPassed } from "./on-daily";
 
-const now = new Date("2026-12-13T04:00:00Z"); // 07:00 MSK
+const now = new Date("2026-12-13T07:00:00Z"); // before 08:00 UTC
 function db(spec: FakeSpec, active: Record<string, boolean> = { u1: true, inv: true }) {
   const saved: [string, string, Record<string, unknown>][] = [];
   const tx = fakePrisma({
@@ -43,12 +43,12 @@ describe("onCheckin", () => {
 });
 
 describe("onCheckin early bird", () => {
-  it("a second bonus in the same Moscow morning is not a second early morning", async () => {
+  it("a bonus at 08:00 UTC or later is not an early morning", async () => {
     const { tx, saved } = db({
       "userAchievement.findMany": [{ key: "regular", progress: 1, current: 1, tier: 0 }],
-      "pointsEntry.findUnique": { createdAt: new Date("2026-12-12T22:00:00Z") }, // 01:00 MSK Dec 13
+      "pointsEntry.findUnique": { createdAt: new Date("2026-12-12T23:00:00Z") },
     });
-    await onCheckin(tx, { userId: "u1", inviterId: null, yesterdayKey: "checkin:u1:2026-12-12", now });
+    await onCheckin(tx, { userId: "u1", inviterId: null, yesterdayKey: "checkin:u1:2026-12-12", now: new Date("2026-12-13T08:00:00Z") });
     expect(saved.map(([, k]) => k)).toEqual(["regular"]);
   });
 });

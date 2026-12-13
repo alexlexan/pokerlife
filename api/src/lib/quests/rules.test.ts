@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { QUEST_KEYS, achievementByKey } from "../achievements/catalog";
 import { GAME_SLUGS } from "./learn-refs";
-import { DAILY_CAP, DWELL_SEC, PACE_BANK, dedupeRef, nightStep, pendingRef, paceStart, paceTake, paceWait, fanStreak, isNight, isQuestKey, mskDayNumber, prevDay, questTarget, type RefContext } from "./rules";
+import { DAILY_CAP, DWELL_SEC, PACE_BANK, dedupeRef, nightStep, pendingRef, paceStart, paceTake, paceWait, fanStreak, isNight, isQuestKey, prevDay, questTarget, utcDayNumber, type RefContext } from "./rules";
 
 const ctx: RefContext = {
   posts: new Set(["p1"]),
@@ -10,8 +10,8 @@ const ctx: RefContext = {
   games: new Set(["omaha"]),
   terms: new Set(["nuts"]),
 };
-const day = new Date("2026-12-13T10:00:00Z"); // 13:00 MSK
-const night = new Date("2026-12-12T23:30:00Z"); // 02:30 MSK, Dec 13
+const day = new Date("2026-12-13T10:00:00Z");
+const night = new Date("2026-12-13T02:30:00Z");
 
 describe("dedupeRef", () => {
   it("reader, rules, terms: the ref itself when it exists", () => {
@@ -20,23 +20,24 @@ describe("dedupeRef", () => {
     expect(dedupeRef("all-rules", "omaha", ctx, day)).toEqual({ dedupe: "omaha" });
     expect(dedupeRef("glossary", "kicker", ctx, day)).toEqual({ status: "invalid" });
   });
-  it("viewer: one count per broadcast (channel + start); no start → per MSK date", () => {
+  it("viewer: one count per broadcast (channel + start); no start → per UTC date", () => {
     expect(dedupeRef("viewer", "s1", ctx, day)).toEqual({ dedupe: "s1@1765000000000" });
     expect(dedupeRef("viewer", "s2", ctx, day)).toEqual({ dedupe: "s2@2026-12-13" });
     expect(dedupeRef("viewer", "s3", ctx, day)).toEqual({ status: "not_live" });
   });
-  it("fan-live: festival + MSK date", () => {
+  it("fan-live: festival + UTC date", () => {
     expect(dedupeRef("fan-live", "f1", ctx, day)).toEqual({ dedupe: "f1:2026-12-13" });
-    expect(dedupeRef("fan-live", "f1", ctx, new Date("2026-12-12T21:30:00Z"))).toEqual({ dedupe: "f1:2026-12-13" }); // 00:30 MSK
+    expect(dedupeRef("fan-live", "f1", ctx, new Date("2026-12-13T23:59:59.999Z"))).toEqual({ dedupe: "f1:2026-12-13" });
+    expect(dedupeRef("fan-live", "f1", ctx, new Date("2026-12-14T00:00:00Z"))).toEqual({ dedupe: "f1:2026-12-14" });
     expect(dedupeRef("fan-live", "f2", ctx, day)).toEqual({ status: "not_live" });
   });
-  it("night: 02:00–06:00 MSK on a live stream or festival; one per MSK date", () => {
+  it("night: 02:00–06:00 UTC on a live stream or festival; one per UTC date", () => {
     expect(dedupeRef("night-session", "s:s1", ctx, night)).toEqual({ dedupe: "2026-12-13" });
     expect(dedupeRef("night-session", "f:f1", ctx, night)).toEqual({ dedupe: "2026-12-13" });
     expect(dedupeRef("night-session", "s:s1", ctx, day)).toEqual({ status: "not_night" });
     expect(dedupeRef("night-session", "f:f9", ctx, night)).toEqual({ status: "not_live" });
     expect(dedupeRef("night-session", "x:s1", ctx, night)).toEqual({ status: "invalid" });
-    expect(dedupeRef("night-session", "s:s1", ctx, new Date("2026-12-13T03:00:00Z"))).toEqual({ status: "not_night" }); // 06:00
+    expect(dedupeRef("night-session", "s:s1", ctx, new Date("2026-12-13T06:00:00Z"))).toEqual({ status: "not_night" }); // 06:00
   });
 });
 
@@ -62,10 +63,10 @@ describe("dedupeRef — attacks with refs of another kind", () => {
 });
 
 describe("helpers", () => {
-  it("night hours and MSK days", () => {
-    expect([new Date("2026-12-12T22:59:00Z"), new Date("2026-12-12T23:00:00Z"), new Date("2026-12-13T02:59:00Z")].map(isNight))
+  it("night hours and UTC days", () => {
+    expect([new Date("2026-12-13T01:59:00Z"), new Date("2026-12-13T02:00:00Z"), new Date("2026-12-13T05:59:00Z")].map(isNight))
       .toEqual([false, true, true]);
-    expect(mskDayNumber(new Date("2026-12-31T21:30:00Z"))).toBe(20270101);
+    expect(utcDayNumber(new Date("2026-12-31T23:30:00Z"))).toBe(20261231);
     expect(prevDay("2026-03-01", 1)).toBe("2026-02-28");
     expect(prevDay("2026-01-01", 2)).toBe("2025-12-30");
   });
@@ -83,14 +84,14 @@ describe("helpers", () => {
     expect(isQuestKey("mix-player")).toBe(false);
     expect(isQuestKey("toString")).toBe(false);
   });
-  it("attack: night marks at 05:59:59.999 count, at 06:00:00 MSK they don't; 01:59:59 doesn't either", () => {
-    expect(dedupeRef("night-session", "s:s1", ctx, new Date("2026-12-13T02:59:59.999Z"))).toEqual({ dedupe: "2026-12-13" });
-    expect(dedupeRef("night-session", "s:s1", ctx, new Date("2026-12-13T03:00:00.000Z"))).toEqual({ status: "not_night" });
-    expect(dedupeRef("night-session", "s:s1", ctx, new Date("2026-12-12T22:59:59.999Z"))).toEqual({ status: "not_night" });
+  it("attack: night marks at 05:59:59.999 count, at 06:00:00 UTC they don't; 01:59:59 doesn't either", () => {
+    expect(dedupeRef("night-session", "s:s1", ctx, new Date("2026-12-13T05:59:59.999Z"))).toEqual({ dedupe: "2026-12-13" });
+    expect(dedupeRef("night-session", "s:s1", ctx, new Date("2026-12-13T06:00:00.000Z"))).toEqual({ status: "not_night" });
+    expect(dedupeRef("night-session", "s:s1", ctx, new Date("2026-12-13T01:59:59.999Z"))).toEqual({ status: "not_night" });
   });
-  it("attack: the cap day turns at 00:00 MSK (21:00 UTC), not at UTC midnight", () => {
-    expect(mskDayNumber(new Date("2026-12-13T20:59:59.999Z"))).toBe(20261213);
-    expect(mskDayNumber(new Date("2026-12-13T21:00:00.000Z"))).toBe(20261214);
+  it("attack: the cap day turns at 00:00 UTC", () => {
+    expect(utcDayNumber(new Date("2026-12-13T23:59:59.999Z"))).toBe(20261213);
+    expect(utcDayNumber(new Date("2026-12-14T00:00:00.000Z"))).toBe(20261214);
   });
   it("«Все правила» ends at every game", () => {
     expect(achievementByKey("all-rules")!.tiers.at(-1)!.threshold).toBe(GAME_SLUGS.length);
@@ -117,7 +118,7 @@ describe("pace (token bucket in paceAt)", () => {
     expect(p).not.toBeNull();
   });
   it("attack: «Ночная сессия» taken at 02:00 can't be marked before 02:05", () => {
-    const two = new Date("2026-12-12T23:00:00Z"); // 02:00 MSK
+    const two = new Date("2026-12-13T02:00:00Z");
     const p = paceStart(two);
     expect(paceTake("night-session", p, two)).toBeNull();
     expect(paceTake("night-session", p, new Date(two.getTime() + 299_000))).toBeNull();
@@ -160,13 +161,13 @@ describe("pace (token bucket in paceAt)", () => {
 });
 
 describe("nightStep («Ночная сессия»: a pending start, then a mark 5 minutes later)", () => {
-  const at = new Date("2026-12-12T23:30:00Z"); // 02:30 MSK
+  const at = new Date("2026-12-13T02:30:00Z");
   const ago = (s: number) => new Date(at.getTime() - s * 1000);
   it("no start, a start from another night or from the day before the window → start", () => {
     expect(pendingRef("s:s1")).toBe("pending:s:s1");
     expect(nightStep(null, at)).toEqual({ step: "start" });
     expect(nightStep(ago(86_400), at)).toEqual({ step: "start" });
-    expect(nightStep(ago(3600), at)).toEqual({ step: "start" }); // 01:30 MSK: before the window
+    expect(nightStep(ago(3600), at)).toEqual({ step: "start" }); // 01:30: before the window
     expect(nightStep(new Date(at.getTime() + 1000), at)).toEqual({ step: "start" }); // a start in the future
   });
   it("sooner than dwellSec → wait with the seconds left; dwellSec or later the same night → count", () => {

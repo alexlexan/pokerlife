@@ -60,14 +60,14 @@ async function call(method: string, path: string, body?: unknown, spec: FakeSpec
   return { status: res.status, body: await res.json() };
 }
 
-const mskToday = () => Number(new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10).replaceAll("-", ""));
+const utcToday = () => Number(new Date().toISOString().slice(0, 10).replaceAll("-", ""));
 const row = (x: Record<string, unknown> = {}) =>
   ({ key: "reader", progress: 0, current: 0, tier: 0, tierAt: null, takenAt: null, markDay: 0, markCount: 0, ...x });
 
 describe("GET /me/quests", () => {
   it("my taken quests with the next target, today's marks and the daily cap", async () => {
     const r = await call("GET", "/me/quests", undefined, { "userAchievement.findMany": [
-      { key: "reader", progress: 12, tier: 0, markDay: mskToday(), markCount: 7 },
+      { key: "reader", progress: 12, tier: 0, markDay: utcToday(), markCount: 7 },
       { key: "viewer", progress: 6, tier: 1, markDay: 20200101, markCount: 6 },
     ] });
     expect(myQuestsSchema.parse(r.body)).toEqual({ taken: [
@@ -171,7 +171,7 @@ describe("POST /me/quests/:key/take | drop", () => {
   it("counts me first, then takes; returns my row", async () => {
     const order: string[] = [];
     bf.ensureAchievements.mockImplementation(async () => { order.push("ensure"); return false; });
-    tk.setQuestTaken.mockImplementation(async () => { order.push("take"); return { row: row({ takenAt: new Date(), markDay: mskToday(), markCount: 4 }) }; });
+    tk.setQuestTaken.mockImplementation(async () => { order.push("take"); return { row: row({ takenAt: new Date(), markDay: utcToday(), markCount: 4 }) }; });
     const r = await call("POST", "/me/quests/reader/take");
     expect(bf.ensureAchievements).toHaveBeenCalledWith("u1");
     expect(tk.setQuestTaken).toHaveBeenCalledWith("u1", "reader", true);

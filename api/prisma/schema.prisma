@@ -794,7 +794,7 @@ model UserAchievement {
   /// Quests (catalog `quest: true`): when the user pressed «Взять»; null = not taken, dropped («Отказаться») or finished
   /// (last tier reached). Marks count only while set (lib/quests/marks.ts).
   takenAt   DateTime?
-  /// Quests: the MSK date (yyyymmdd) `markCount` belongs to — the per-day cap (catalog `dailyCap`).
+  /// Quests: the UTC date (yyyymmdd) `markCount` belongs to — the per-day cap (catalog `dailyCap`).
   markDay   Int       @default(0)
   /// Quests: marks counted on `markDay`.
   markCount Int       @default(0)

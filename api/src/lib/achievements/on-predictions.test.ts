@@ -23,7 +23,7 @@ describe("onStakePlaced", () => {
     const { tx, saved } = db({ "market.count": 2, "stake.findMany": [{ marketId: "m1" }, { marketId: "m2" }] });
     await onStakePlaced(tx, { userId: "u1", festivalId: "F1", now });
     expect(saved.map((s) => s.key)).toEqual(["first-stake", "whole-festival", "whole-season"]);
-    expect(saved[2].update).toMatchObject({ progress: 5, current: 2026, tier: 1 }); // current = the season (MSK year)
+    expect(saved[2].update).toMatchObject({ progress: 5, current: 2026, tier: 1 }); // current = the season (UTC year)
   });
   it("whole season: a new season restarts the count from this season's festivals", async () => {
     const { tx, saved } = db({

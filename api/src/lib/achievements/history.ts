@@ -1,6 +1,6 @@
 // api/src/lib/achievements/history.ts — backfill: progress from a user's past stakes and check-ins (pure; queries in backfill.ts).
 import type { MarketStatus } from "../../generated/prisma/client";
-import { BIG_STAKE, CROWD_SHARE, EARLY_HOUR, LUCKY_SHARE, marketResult, mskDate, mskHour, mskYear, wholeFestivalDone } from "./evaluate";
+import { BIG_STAKE, CROWD_SHARE, EARLY_HOUR, LUCKY_SHARE, marketResult, utcDate, utcHour, utcYear, wholeFestivalDone } from "./evaluate";
 import type { Update } from "./rows";
 
 const DAY_MS = 86_400_000;
@@ -51,11 +51,11 @@ export function predictionUpdates(stakes: PastStake[], pools: Pools, festivalTot
     const f = s.market.festivalId;
     if (!f || s.market.status === "VOID" || s.market.status === "DRAFT") continue;
     marketsByFestival.set(f, (marketsByFestival.get(f) ?? new Set()).add(s.marketId));
-    const y = mskYear(s.createdAt);
+    const y = utcYear(s.createdAt);
     festivalsByYear.set(y, (festivalsByYear.get(y) ?? new Set()).add(f));
   }
   const festival = [...marketsByFestival].some(([f, ms]) => wholeFestivalDone(ms.size, festivalTotals.get(f) ?? 0)) ? 1 : 0;
-  const thisYear = mskYear(now);
+  const thisYear = utcYear(now);
   const thisSeason = festivalsByYear.get(thisYear)?.size ?? 0;
   const [bestYear, bestSeason] = [...festivalsByYear].map(([y, fs]) => [y, fs.size] as const)
     .reduce((x, y) => (y[1] > x[1] ? y : x), [thisYear, thisSeason] as const);
@@ -75,7 +75,7 @@ export function predictionUpdates(stakes: PastStake[], pools: Pools, festivalTot
   ];
 }
 
-/** CHECKIN entries (key checkin:<user>:<YYYY-MM-DD>): best and current run of bonus days, Moscow dates with a bonus before 08:00 MSK. */
+/** CHECKIN entries (key checkin:<user>:<YYYY-MM-DD>): best and current run of bonus days, UTC dates with a bonus before 08:00 UTC. */
 export function checkinHistoryUpdates(entries: { key: string; createdAt: Date }[]): Update[] {
   if (entries.length === 0) return [];
   const days = [...new Set(entries.map((e) => Date.parse(`${e.key.slice(-10)}T00:00:00Z`)))].sort((x, y) => x - y);
@@ -85,7 +85,7 @@ export function checkinHistoryUpdates(entries: { key: string; createdAt: Date }[
     best = Math.max(best, run);
     prev = d;
   }
-  // distinct Moscow dates: two bonus days can fall in one Moscow morning (see checkinUpdates)
-  const early = new Set(entries.filter((e) => mskHour(e.createdAt) < EARLY_HOUR).map((e) => mskDate(e.createdAt))).size;
+  // distinct UTC dates (the bonus day is one per UTC date anyway)
+  const early = new Set(entries.filter((e) => utcHour(e.createdAt) < EARLY_HOUR).map((e) => utcDate(e.createdAt))).size;
   return [{ key: "regular", set: best, current: run }, { key: "early-bird", set: early }];
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { EMPTY_QUEUE, MAX_BATCH, RETRY_MIN_MS, dropBatch, enqueue, mskDay, nextBatch, parseQueue, settle } from "./queue";
+import { EMPTY_QUEUE, MAX_BATCH, RETRY_MIN_MS, dropBatch, enqueue, nextBatch, parseQueue, settle, utcDay } from "./queue";
 
 const t0 = Date.parse("2026-12-13T10:00:00Z");
 const m = (ref: string) => ({ key: "reader", ref });
@@ -13,7 +13,7 @@ describe("queue", () => {
     expect(s).toMatchObject({ day: "2026-12-13", sent: ["reader|p1"], pending: [] });
     expect(enqueue(s, m("p1"), t0 + 2).pending).toEqual([]);
   });
-  it("a new MSK day forgets what was sent and drops marks older than 3 days", () => {
+  it("a new UTC day forgets what was sent and drops marks older than 3 days", () => {
     const s = { day: "2026-12-10", sent: ["reader|p1"], pending: [{ ...m("old"), at: t0 - 4 * 86_400_000 }, { ...m("p2"), at: t0 - 3600_000 }] };
     const r = enqueue(s, m("p1"), t0);
     expect(r.day).toBe("2026-12-13");
@@ -42,8 +42,9 @@ describe("queue", () => {
     const done = settle(slow, nextBatch(slow, t0 + 200_000), [r("p2", "counted")], t0 + 200_000);
     expect(done).toMatchObject({ pending: [], sent: ["reader|p1", "reader|p2"] });
   });
-  it("MSK day and a safe parse", () => {
-    expect(mskDay(Date.parse("2026-12-13T21:30:00Z"))).toBe("2026-12-14");
+  it("UTC day and a safe parse", () => {
+    expect(utcDay(Date.parse("2026-12-13T23:59:59.999Z"))).toBe("2026-12-13");
+    expect(utcDay(Date.parse("2026-12-14T00:00:00Z"))).toBe("2026-12-14");
     expect(parseQueue(null)).toEqual(EMPTY_QUEUE);
     expect(parseQueue("{bad")).toEqual(EMPTY_QUEUE);
     expect(parseQueue(JSON.stringify({ day: 1 }))).toEqual(EMPTY_QUEUE);
@@ -56,7 +57,7 @@ describe("queue", () => {
 
 describe("queue ids («Зритель»: one per broadcast)", () => {
   const v = (startedAt: string) => ({ key: "viewer", ref: "s1", id: `viewer|s1@${startedAt}` });
-  it("a second broadcast of the same channel on the same MSK day is queued and sent; only key and ref are the mark", () => {
+  it("a second broadcast of the same channel on the same UTC day is queued and sent; only key and ref are the mark", () => {
     let s = enqueue(EMPTY_QUEUE, v("01:00"), t0);
     s = settle(s, nextBatch(s, t0), [{ key: "viewer", ref: "s1", status: "counted", retryIn: 0 }], t0);
     expect(s.sent).toEqual(["viewer|s1@01:00"]);

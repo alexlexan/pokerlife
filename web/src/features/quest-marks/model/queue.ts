@@ -1,5 +1,5 @@
 // web/src/features/quest-marks/model/queue.ts — the localStorage retry queue of quest marks (pure). `sent`: ids sent
-// today (MSK date) — the client-side dedupe, so a reread never resends (the server dedupes forever anyway).
+// today (UTC date) — the client-side dedupe, so a reread never resends (the server dedupes forever anyway).
 // A mark answered `too_fast` (the server's pace: one mark slot per quest dwell) stays pending with `after`: it isn't
 // sent again before then, not even by the flush right after a new mark — no tight loop.
 export const MAX_BATCH = 20;
@@ -8,7 +8,6 @@ const MAX_SENT = 500;
 const PENDING_TTL_MS = 3 * 86_400_000;
 /** A too_fast mark waits at least one timer flush (use-quest-flusher.ts FLUSH_MS) before it is resent. */
 export const RETRY_MIN_MS = 20_000;
-const MSK_MS = 3 * 3600_000;
 
 /** `after`: not before this moment (ms) — a too_fast answer. `id`: the dedupe id when `key|ref` isn't enough
  *  (targets.ts; only `key` and `ref` go to the server). */
@@ -18,12 +17,12 @@ export type QueueState = { day: string; sent: string[]; pending: QuestMark[] };
 export const EMPTY_QUEUE: QueueState = { day: "", sent: [], pending: [] };
 
 export const idOf = (m: MarkIn): string => m.id ?? `${m.key}|${m.ref}`;
-export const mskDay = (now: number): string => new Date(now + MSK_MS).toISOString().slice(0, 10);
+export const utcDay = (now: number): string => new Date(now).toISOString().slice(0, 10);
 
-/** A new MSK day forgets `sent`; marks older than 3 days are dropped. */
+/** A new UTC day forgets `sent`; marks older than 3 days are dropped. */
 export const rollDay = (s: QueueState, now: number): QueueState => {
   const pending = s.pending.filter((m) => now - m.at < PENDING_TTL_MS);
-  const day = mskDay(now);
+  const day = utcDay(now);
   return s.day === day && pending.length === s.pending.length ? s : { day, sent: s.day === day ? s.sent : [], pending };
 };
 

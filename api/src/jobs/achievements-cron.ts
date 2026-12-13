@@ -1,4 +1,4 @@
-// api/src/jobs/achievements-cron.ts — daily at 00:10 Moscow: «Год с нами» and «Чемпион месяца» (lib/achievements/jobs.ts).
+// api/src/jobs/achievements-cron.ts — daily at 00:10 UTC: «Год с нами» and «Чемпион месяца» (lib/achievements/jobs.ts).
 // Everything else about achievements is event-driven. Idempotent (ledger keys + max), so an overlap or a rerun is harmless.
 import cron from "node-cron";
 import { runAnniversaries, runMonthChampions } from "../lib/achievements/jobs";
@@ -27,8 +27,8 @@ export function startAchievementsCron() {
     return;
   }
   void tick(); // catch up after a deploy
-  task = cron.schedule("10 0 * * *", () => void tick(), { timezone: "Europe/Moscow" });
-  console.log("[achievements] Cron started (daily 00:10 MSK)");
+  task = cron.schedule("10 0 * * *", () => void tick(), { timezone: "UTC" });
+  console.log("[achievements] Cron started (daily 00:10 UTC)");
 }
 
 export async function stopAchievementsCron(): Promise<void> {
