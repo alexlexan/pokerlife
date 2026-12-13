@@ -90,7 +90,7 @@ shop orders [--status NEW|DONE|CANCELLED]   (operator: parser/bin/nr-admin; priz
 shop done <orderId> --note '<what was issued>'   (operator: parser/bin/nr-admin)
 shop cancel <orderId> --note '<why>'   (operator: parser/bin/nr-admin; refunds the points)
 feedback list [--status NEW|IN_PROGRESS|DONE]   (operator: parser/bin/nr-admin; site reports, oldest first; default NEW)
-feedback done <feedbackId>   (operator: parser/bin/nr-admin; the problem is fixed: DB status DONE + its Notion page «Готово»; a BUG/DATA report counts for the author's «Багхантер»)
+feedback done <feedbackId>   (operator: parser/bin/nr-admin; the problem is fixed: DB status DONE + its Notion page «Готово»; a BUG/DATA report counts for the author's «Багхантер»; on an already DONE report it only retries Notion → already: true — run it again after notion: failed)
 media find [--player SLUG] [--festival SLUG] [--tag T] [--kind photo|generated] [--min-width PX] [--unused] [--since YYYY-MM-DD] [--url URL] [--limit N]   (ranked: unused first, then larger width, then newer; each item has usedCount, width, height)
 media patch <id> --json '{width?, height?, tags?, credit?, sourceUrl?, playerSlug?, festivalSlug?}'   (fix a library row: size, tags (replace), credit, source, player/festival link)
 media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag cover|portrait|avatar|post] [--kind photo|generated] [--allow-small]   (rejects images too small for the tag's role: post/cover ≥750 wide, landscape 1.2–2.4, portrait ≥500, avatar ≥200; --allow-small: operator override, parser/bin/nr-admin; the same url uploaded again updates its library row and merges tags → existed:true)

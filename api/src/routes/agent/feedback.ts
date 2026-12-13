@@ -29,14 +29,20 @@ router.get("/feedback", asyncHandler(async (req, res) => {
   res.json({ feedback });
 }));
 
-// POST /agent/feedback/:id/done — the problem is fixed → {id, status: "DONE", notion: updated | not_mirrored | not_configured | failed}
+// POST /agent/feedback/:id/done — the problem is fixed → {id, status: "DONE", notion: updated | not_mirrored | not_configured | failed}.
+// Already DONE: with a Notion page → only the page status is retried ({…, already: true}); without one → 409.
 router.post("/feedback/:id/done", asyncHandler(async (req, res) => {
   const fb = await prisma.feedback.findUnique({
     where: { id: req.params.id as string },
     select: { id: true, status: true, kind: true, userId: true, notionPageId: true },
   });
   if (!fb) { sendError(res, 404, "not_found", "Feedback not found"); return; }
-  if (fb.status === "DONE") { sendError(res, 409, "already_done", "Already DONE"); return; }
+  if (fb.status === "DONE") {
+    // A repeat after a Notion failure: the DB part (and «Багхантер») is done, only retry the page's «Готово»
+    if (!fb.notionPageId) { sendError(res, 409, "already_done", "Already DONE"); return; }
+    res.json({ id: fb.id, status: "DONE", notion: await setFeedbackPageStatus(fb.notionPageId, "DONE"), already: true });
+    return;
+  }
   const author = fb.userId && BUG_KINDS.has(fb.kind) ? fb.userId : null;
   const moved = await prisma.$transaction(async (tx) => {
     if (author) await lockUsers(tx, [author]);

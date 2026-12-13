@@ -74,9 +74,19 @@ describe("POST /agent/feedback/:id/done", () => {
     expect(r.status).toBe(200);
     expect(r.body.notion).toBe("failed");
   });
+  it("already DONE with a Notion page: only retries Notion «Готово» (no second recount), 200 with already: true", async () => {
+    const r = await call({
+      "feedback.findUnique": { id: "f1", status: "DONE", kind: "BUG", userId: "u1", notionPageId: "page-1" },
+      "feedback.updateMany": () => { throw new Error("must not write"); },
+    }, "/agent/feedback/f1/done", "POST");
+    expect(r).toEqual({ status: 200, body: { id: "f1", status: "DONE", notion: "updated", already: true } });
+    expect(notion.set).toHaveBeenCalledWith("page-1", "DONE");
+    expect(rc.recount).not.toHaveBeenCalled();
+  });
   it("404 unknown, 409 already done; no recount for an anonymous report or an idea", async () => {
     expect((await call({ "feedback.findUnique": null }, "/agent/feedback/x/done", "POST")).status).toBe(404);
     expect((await call({ "feedback.findUnique": { id: "f1", status: "DONE", kind: "BUG", userId: "u1", notionPageId: null } }, "/agent/feedback/f1/done", "POST")).status).toBe(409);
+    expect(notion.set).not.toHaveBeenCalled();
     expect((await call({ "feedback.findUnique": { id: "f1", status: "NEW", kind: "BUG", userId: "u1", notionPageId: null }, "feedback.updateMany": { count: 0 } }, "/agent/feedback/f1/done", "POST")).status).toBe(409);
     await call({ "feedback.findUnique": { id: "f2", status: "NEW", kind: "BUG", userId: null, notionPageId: null }, "feedback.updateMany": { count: 1 } }, "/agent/feedback/f2/done", "POST");
     await call({ "feedback.findUnique": { id: "f3", status: "NEW", kind: "IDEA", userId: "u1", notionPageId: null }, "feedback.updateMany": { count: 1 } }, "/agent/feedback/f3/done", "POST");
