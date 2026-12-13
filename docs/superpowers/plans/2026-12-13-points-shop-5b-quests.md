@@ -14,6 +14,20 @@
 
 ---
 
+## Owner amendments 2026-12-13 (override everything below)
+
+- **«Читатель» counts only posts from the news feed** — the posts the main news feed (home / news list) shows, with the same filter the feed query uses (find it in `api/src/routes/posts.ts` and reuse it as one predicate, e.g. `isNewsFeedPost`); not posts that appear only on player/channel pages or elsewhere. The ref check enforces it server-side; the tracker runs on the post page and in the feed modal only for such posts (the client can know from the post data; the server re-checks).
+- **Daily limits must be understandable to users:**
+  - every quest card shows its limit in the description tail, e.g. «Дочитай новости до конца · до 30 в день»;
+  - while a quest is taken, the card shows today's count next to progress when the day has marks («сегодня 12 / 30»); when the cap is reached the card says «На сегодня всё — продолжим завтра» (muted) and the plate on the page says «Лимит на сегодня — засчитаем завтра» instead of the counter;
+  - the API returns `today` and `dailyCap` per taken quest (from `markDay` / `markCount`) so the web never guesses; a mark rejected by the cap gets the final status `capped`;
+  - a short note under the page lead: «У заданий с «Взять» есть дневной лимит — чтобы их делали, а не накручивали»;
+  - RU + EN.
+- **Open questions answered** (owner accepted the recommendations): 1) only news-feed posts (above); 2) «Словарь» = term page, 5 s; 3) «Ночная сессия» = any live stream / live-coverage festival page 02:00–06:00 MSK; 4) «Зритель» counts each broadcast (channel + start); 5) caps reader 30, viewer 6, fan-live 3, night 1, rules 10, glossary 40; 6) the server clock decides — a late night mark doesn't count.
+- **Layout:** pages and cards per Doop `dcNNcTIh2C` (desktop 1280, real layout) and `whC6hHSmBT` (mobile 390); check responsive widths 390/640/768/900/1024/1280 like 5a's final pass.
+
+---
+
 ## Decisions (keep them)
 
 **Scope and catalog**
