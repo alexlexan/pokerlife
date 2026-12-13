@@ -26,17 +26,19 @@ import meAccountsRouter from "./me-accounts";
 import meNotificationsRouter from "./me-notifications";
 import meShopRouter from "./me-shop";
 import meAchievementsRouter from "./me-achievements";
+import meQuestsRouter from "./me-quests";
 import { ensureAchievements } from "../lib/achievements/backfill";
 
 const router = Router();
 router.use(requireAuth);
-// history, predictions, referrals, referrer, counts; the «Подписки» tab; linked accounts; notifications; shop; achievements — behind the same requireAuth (one resolveUser per request)
+// history, predictions, referrals, referrer, counts; the «Подписки» tab; linked accounts; notifications; shop; achievements; quests — behind the same requireAuth (one resolveUser per request)
 router.use(meActivityRouter);
 router.use(meSubscriptionsRouter);
 router.use(meAccountsRouter);
 router.use(meNotificationsRouter);
 router.use(meShopRouter);
 router.use(meAchievementsRouter);
+router.use(meQuestsRouter);
 
 // GET /me/points — {points, inStakes, rank, checkinAvailable}; grants the signup bonus on first call
 router.get("/points", asyncHandler(async (req: AuthRequest, res) => {
