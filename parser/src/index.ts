@@ -69,9 +69,12 @@ async function pollTelegram(): Promise<PollOutcome> {
     return pollOutcome({ connected: false, channels: channels.length, failed: 0 });
   }
 
-  let failed = 0;
+  let failed = 0; // channels that failed for any reason
+  let active = 0; // channels with new messages
+  let failedActive = 0; // of those, failed while writing them (Notion, media)
 
   for (const { username, playerSlug, mediaSourceSlug } of channels) {
+    let hadNews = false;
     const key = channelKey(username);
     const minId = Number(await getConfig(key)) || 0;
 
@@ -84,6 +87,8 @@ async function pollTelegram(): Promise<PollOutcome> {
       }
 
       console.log(`[tg] @${username}: ${messages.length} new message(s)`);
+      active++;
+      hadNews = true;
 
       // the position is saved after every message (oldest first): a crash on message N must not recreate 1…N-1;
       // a message whose media failed to download stops the channel there (retried next poll, then review)
@@ -106,11 +111,12 @@ async function pollTelegram(): Promise<PollOutcome> {
     } catch (err) {
       console.error(`[tg] Error processing @${username}:`, err);
       failed++;
+      if (hadNews) failedActive++;
     }
   }
 
   await saveCurrentSession();
-  return pollOutcome({ connected: true, channels: channels.length, failed });
+  return pollOutcome({ connected: true, channels: channels.length, failed, active, failedActive });
 }
 
 async function main() {

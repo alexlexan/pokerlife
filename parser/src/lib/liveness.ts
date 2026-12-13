@@ -11,11 +11,19 @@ export interface PollOutcome {
   summary: string;
 }
 
-export function pollOutcome(r: { connected: boolean; channels: number; failed: number }): PollOutcome {
+/**
+ * Fail when every channel failed, or when every channel that had new messages failed to save them — Notion down:
+ * two channels with news fail while eighteen quiet ones «succeed», and that must not look healthy. One broken channel
+ * (a renamed username) among quiet ones does not fail the poll: it is in the log, not an outage.
+ */
+export function pollOutcome(r: { connected: boolean; channels: number; failed: number; active?: number; failedActive?: number }): PollOutcome {
   if (r.channels === 0) return { ok: true, summary: "no channels configured" };
   if (!r.connected) return { ok: false, summary: "telegram: could not connect" };
   if (r.failed >= r.channels) return { ok: false, summary: `all ${r.channels} channels failed` };
-  return { ok: true, summary: `${r.channels} channels, ${r.failed} failed` };
+  const active = r.active ?? 0;
+  const failedActive = r.failedActive ?? 0;
+  if (active > 0 && failedActive >= active) return { ok: false, summary: `all ${active} channels with new messages failed to save them` };
+  return { ok: true, summary: `${r.channels} channels, ${active} with new messages, ${r.failed} failed` };
 }
 
 export async function pingLiveness(
@@ -28,7 +36,7 @@ export async function pingLiveness(
     await fetchImpl(outcome.ok ? url : `${url.replace(/\/+$/, "")}/fail`, {
       method: "POST",
       body: outcome.summary,
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(5_000), // short: shutdown waits for the poll (8 s cap)
     });
     return true;
   } catch (e) {

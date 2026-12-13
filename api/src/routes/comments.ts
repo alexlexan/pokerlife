@@ -158,7 +158,7 @@ postCommentsRouter.post("/:id/comments", requireAuth, asyncHandler(async (req: A
   // The limits are counted and the comment created under a lock on the author's row: parallel requests of one user
   // queue up, so 50 simultaneous POSTs can no longer all see "0 recent" and all pass.
   const outcome = await prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT 1 FROM "User" WHERE id = ${req.userId!} FOR UPDATE`;
+    await tx.$executeRaw`SELECT 1 FROM "User" WHERE id = ${req.userId!} FOR NO KEY UPDATE`;
     const now = Date.now();
     const [recent, today, copies] = await Promise.all([
       tx.comment.count({ where: { userId: req.userId!, createdAt: { gte: new Date(now - RATE_LIMIT.windowMs) } } }),
