@@ -1116,5 +1116,9 @@
       "history": "История очков",
       "chipLabel": "Очки: {n}"
     }
+  },
+  "achievements": {
+    "showcase": "Мои ачивки",
+    "secretTitle": "Секретная ачивка"
   }
 }
