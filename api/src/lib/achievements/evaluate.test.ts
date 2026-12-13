@@ -1,0 +1,90 @@
+import { describe, it, expect } from "vitest";
+import {
+  anniversaryReached, anniversaryWindows, championLevel, checkinUpdates, insiderSteps, marketResult, monthsToRun,
+  mskHour, seasonStart, settleUpdates, wholeFestivalDone, winnerShare,
+} from "./evaluate";
+
+describe("marketResult", () => {
+  it("win only when every stake is on the winner; a hedge is a loss; a refund doesn't count", () => {
+    expect(marketResult([{ outcomeId: "a", amount: 10 }, { outcomeId: "a", amount: 5 }], "a", false)).toBe("WIN");
+    expect(marketResult([{ outcomeId: "a", amount: 10 }, { outcomeId: "b", amount: 5 }], "a", false)).toBe("LOSS");
+    expect(marketResult([{ outcomeId: "b", amount: 10 }], "a", false)).toBe("LOSS");
+    expect(marketResult([{ outcomeId: "a", amount: 10 }], "a", true)).toBeNull();
+    expect(marketResult([{ outcomeId: "a", amount: 10 }], null, false)).toBeNull();
+  });
+});
+
+describe("winnerShare", () => {
+  it("is the winner's part of the whole pool", () => {
+    expect(winnerShare([{ outcomeId: "a", amount: 10 }, { outcomeId: "b", amount: 190 }], "a")).toBe(0.05);
+    expect(winnerShare([], "a")).toBe(0);
+  });
+});
+
+describe("settleUpdates", () => {
+  it("a win counts, extends the run and checks the specials", () => {
+    expect(settleUpdates({ result: "WIN", staked: 500, share: 0.04 }, 2)).toEqual([
+      { key: "bullseye", add: 1 }, { key: "sniper", set: 3, current: 3 },
+      { key: "big-stake", set: 1 }, { key: "against-crowd", set: 1 }, { key: "run-good", set: 1 },
+    ]);
+    expect(settleUpdates({ result: "WIN", staked: 499, share: 0.2 }, 0)).toEqual([{ key: "bullseye", add: 1 }, { key: "sniper", set: 1, current: 1 }]);
+  });
+  it("a loss only resets the run", () => {
+    expect(settleUpdates({ result: "LOSS", staked: 900, share: 0.01 }, 7)).toEqual([{ key: "sniper", current: 0 }]);
+  });
+});
+
+describe("check-in", () => {
+  it("extends the run after yesterday, restarts otherwise; counts mornings before 08:00 MSK", () => {
+    expect(checkinUpdates({ yesterdayDone: true, regularCurrent: 6, at: new Date("2026-12-13T04:59:00Z") })).toEqual([
+      { key: "regular", set: 7, current: 7 }, { key: "early-bird", add: 1 },
+    ]);
+    expect(checkinUpdates({ yesterdayDone: false, regularCurrent: 6, at: new Date("2026-12-13T05:00:00Z") })).toEqual([{ key: "regular", set: 1, current: 1 }]);
+  });
+  it("mskHour is UTC+3", () => {
+    expect(mskHour(new Date("2026-12-13T21:30:00Z"))).toBe(0);
+  });
+});
+
+describe("season, festival, champion, insider", () => {
+  it("season starts on Jan 1 00:00 Moscow", () => {
+    expect(seasonStart(new Date("2026-12-31T22:00:00Z")).toISOString()).toBe("2026-12-31T21:00:00.000Z");
+    expect(seasonStart(new Date("2026-06-01T00:00:00Z")).toISOString()).toBe("2025-12-31T21:00:00.000Z");
+  });
+  it("a festival counts with two or more markets, all staked", () => {
+    expect(wholeFestivalDone(1, 1)).toBe(false);
+    expect(wholeFestivalDone(2, 3)).toBe(false);
+    expect(wholeFestivalDone(3, 3)).toBe(true);
+  });
+  it("champion levels", () => {
+    expect([1, 2, 10, 11, 100, 101].map(championLevel)).toEqual([3, 2, 2, 1, 1, 0]);
+  });
+  it("insider steps", () => {
+    expect(insiderSteps({ avatarUrl: "x", nickname: null, telegramId: "1" })).toBe(2);
+  });
+});
+
+describe("anniversary", () => {
+  it("is reached a calendar year after sign-up", () => {
+    expect(anniversaryReached(new Date("2025-12-13T10:00:00Z"), new Date("2026-12-13T09:59:00Z"))).toBe(false);
+    expect(anniversaryReached(new Date("2025-12-13T10:00:00Z"), new Date("2026-12-13T10:00:00Z"))).toBe(true);
+  });
+  it("windows cover the day before and the day, for every past year since the first user", () => {
+    const now = new Date("2028-12-13T21:10:00Z"); // 00:10 MSK on Dec 14
+    const w = anniversaryWindows(now, new Date("2026-03-01T00:00:00Z"));
+    expect(w.map((x) => [x.from.toISOString(), x.to.toISOString()])).toEqual([
+      ["2027-12-12T21:00:00.000Z", "2027-12-14T21:00:00.000Z"],
+      ["2026-12-12T21:00:00.000Z", "2026-12-14T21:00:00.000Z"],
+    ]);
+    expect(anniversaryWindows(now, new Date("2028-01-01T00:00:00Z"))).toEqual([]);
+  });
+});
+
+describe("monthsToRun", () => {
+  it("every finished MSK month after the last processed one", () => {
+    const now = new Date("2027-02-01T00:30:00Z"); // Feb 1, 03:30 MSK
+    expect(monthsToRun(null, "2026-11", now)).toEqual(["2026-11", "2026-12", "2027-01"]);
+    expect(monthsToRun("2026-12", "2026-11", now)).toEqual(["2027-01"]);
+    expect(monthsToRun("2027-01", "2026-11", now)).toEqual([]);
+  });
+});
