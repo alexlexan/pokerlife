@@ -1,0 +1,109 @@
+import { describe, it, expect } from "vitest";
+import { fakePrisma, type FakeSpec } from "../../../test/fakePrisma";
+import { applyMarksTx } from "./marks";
+import type { RefContext } from "./rules";
+
+const now = new Date("2026-12-13T10:00:00Z"); // MSK 2026-12-13
+const ctx: RefContext = { posts: new Set(["p1", "p2", "p3"]), streams: new Map(), festivals: new Set(["f1"]), games: new Set(), terms: new Set() };
+const taken = new Date("2026-12-10T00:00:00Z");
+const row = (key: string, x: Record<string, unknown> = {}) =>
+  ({ key, progress: 0, current: 0, tier: 0, takenAt: taken, markDay: 0, markCount: 0, ...x });
+
+type Ref = { key: string; ref: string };
+function db(rows: unknown[], inserted: Ref[], spec: FakeSpec = {}, flags = { achievementsAt: new Date(), bannedAt: null }) {
+  const order: string[] = [];
+  const days: Record<string, unknown>[] = [];
+  const upserts: Record<string, unknown>[] = [];
+  const deletes: unknown[][] = [];
+  const ledger: string[] = [];
+  const tx = fakePrisma({
+    $queryRaw: (sql: string) => {
+      if (sql.includes("FOR UPDATE")) { order.push("lock"); return [flags]; }
+      if (sql.includes('INSERT INTO "UserQuestRef"')) { order.push("insert"); return inserted; }
+      throw new Error("unexpected query " + sql);
+    },
+    "userAchievement.findMany": () => { order.push("read"); return rows; },
+    "userAchievement.upsert": (a: { update: Record<string, unknown> }) => { upserts.push(a.update); return {}; },
+    "userAchievement.update": (a: { data: Record<string, unknown> }) => { days.push(a.data); return { key: "x" }; },
+    "userQuestRef.findMany": [],
+    $executeRaw: (a: { sql: string; values: unknown[] }) => {
+      if (a.sql.includes('DELETE FROM "UserQuestRef"')) deletes.push(a.values);
+      const k = a.values.find((v) => typeof v === "string" && v.startsWith("ach:"));
+      if (a.sql.includes('INSERT INTO "PointsEntry"') && typeof k === "string") ledger.push(k);
+      return 1;
+    },
+    ...spec,
+  });
+  return { tx, order, days, upserts, deletes, ledger };
+}
+
+describe("applyMarksTx", () => {
+  it("counts a fresh ref of a taken quest; rejects the rest with a reason; the user row is locked first", async () => {
+    const d = db([row("reader", { progress: 19 })], [{ key: "reader", ref: "p1" }]);
+    const out = await applyMarksTx(d.tx, "u1", [
+      { key: "reader", ref: "p1" }, { key: "reader", ref: "p1" }, { key: "reader", ref: "p9" },
+      { key: "viewer", ref: "s1" }, { key: "goat", ref: "x" },
+    ], ctx, now);
+    expect(out.map((o) => o.status)).toEqual(["counted", "duplicate", "invalid", "not_taken", "invalid"]);
+    expect(out[0]).toMatchObject({ progress: 20, tier: 1, target: 100, points: 10, today: 1, dailyCap: 30 });
+    expect(out[3]).toMatchObject({ today: 0, dailyCap: 6 });
+    expect(out[4]).toMatchObject({ today: 0, dailyCap: 0 });
+    expect(d.ledger).toEqual(["ach:u1:reader:1"]);
+    expect(d.days).toEqual([{ markDay: 20261213, markCount: 1 }]);
+    expect(d.order).toEqual(["lock", "read", "insert"]);
+  });
+  it("a ref counted before is a duplicate (the insert returned nothing)", async () => {
+    const d = db([row("reader")], []);
+    const out = await applyMarksTx(d.tx, "u1", [{ key: "reader", ref: "p2" }], ctx, now);
+    expect(out[0].status).toBe("duplicate");
+    expect(d.upserts).toEqual([]);
+    expect(d.days).toEqual([]);
+  });
+  it("a ref already stored doesn't take a slot of the daily cap", async () => {
+    const d = db([row("reader", { markDay: 20261213, markCount: 29 })], [{ key: "reader", ref: "p2" }], {
+      "userQuestRef.findMany": [{ key: "reader", ref: "p1" }],
+    });
+    const out = await applyMarksTx(d.tx, "u1", [{ key: "reader", ref: "p1" }, { key: "reader", ref: "p2" }, { key: "reader", ref: "p3" }], ctx, now);
+    expect(out.map((o) => o.status)).toEqual(["duplicate", "counted", "capped"]);
+    expect(out.map((o) => o.today)).toEqual([30, 30, 30]);
+    expect(d.days).toEqual([{ markDay: 20261213, markCount: 30 }]);
+  });
+  it("the daily cap counts today's marks only", async () => {
+    const full = db([row("reader", { markDay: 20261213, markCount: 30 })], []);
+    expect((await applyMarksTx(full.tx, "u1", [{ key: "reader", ref: "p1" }], ctx, now))[0]).toMatchObject({ status: "capped", today: 30, dailyCap: 30 });
+    expect(full.order).toEqual(["lock", "read"]);
+    const yesterday = db([row("reader", { markDay: 20261212, markCount: 30 })], [{ key: "reader", ref: "p1" }]);
+    expect((await applyMarksTx(yesterday.tx, "u1", [{ key: "reader", ref: "p1" }], ctx, now))[0]).toMatchObject({ status: "counted", today: 1 });
+    expect(yesterday.days).toEqual([{ markDay: 20261213, markCount: 1 }]);
+  });
+  it("the last tier finishes the quest: not taken any more, its refs deleted", async () => {
+    const d = db([row("reader", { progress: 499, tier: 2 })], [{ key: "reader", ref: "p1" }]);
+    const out = await applyMarksTx(d.tx, "u1", [{ key: "reader", ref: "p1" }], ctx, now);
+    expect(out[0]).toMatchObject({ status: "counted", progress: 500, tier: 3, target: 500, points: 40 });
+    expect(d.days).toEqual([{ markDay: 20261213, markCount: 1, takenAt: null }]);
+    expect(d.deletes).toEqual([["u1", "reader"]]);
+  });
+  it("a dropped or finished quest counts nothing", async () => {
+    const d = db([row("reader", { takenAt: null }), row("viewer", { tier: 2, progress: 25 })], []);
+    const out = await applyMarksTx(d.tx, "u1", [{ key: "reader", ref: "p1" }, { key: "viewer", ref: "s1" }], ctx, now);
+    expect(out.map((o) => o.status)).toEqual(["not_taken", "finished"]);
+  });
+  it("«Болельщик»: the third MSK date in a row of one festival", async () => {
+    const prev = (refs: string[]) => (a: { where: { ref?: unknown } }) =>
+      a.where.ref ? refs.map((ref) => ({ key: "fan-live", ref })) : [];
+    const d = db([row("fan-live")], [{ key: "fan-live", ref: "f1:2026-12-13" }], {
+      "userQuestRef.findMany": prev(["f1:2026-12-12", "f1:2026-12-11"]),
+    });
+    const out = await applyMarksTx(d.tx, "u1", [{ key: "fan-live", ref: "f1" }], ctx, now);
+    expect(out[0]).toMatchObject({ status: "counted", progress: 1, tier: 1, points: 20 });
+    const two = db([row("fan-live")], [{ key: "fan-live", ref: "f1:2026-12-13" }], { "userQuestRef.findMany": prev(["f1:2026-12-12"]) });
+    const o2 = await applyMarksTx(two.tx, "u1", [{ key: "fan-live", ref: "f1" }], ctx, now);
+    expect(o2[0]).toMatchObject({ status: "counted", progress: 0, tier: 0 });
+    expect(two.upserts[0]).toMatchObject({ current: 2 });
+  });
+  it("banned or not counted yet → nothing", async () => {
+    const d = db([], [], {}, { achievementsAt: new Date(), bannedAt: new Date() as unknown as null });
+    expect((await applyMarksTx(d.tx, "u1", [{ key: "reader", ref: "p1" }], ctx, now))[0].status).toBe("not_taken");
+    expect(d.order).toEqual(["lock"]);
+  });
+});
