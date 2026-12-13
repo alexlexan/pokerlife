@@ -19,7 +19,7 @@
 - **«Читатель» counts only posts from the news feed** — the posts the main news feed (home / news list) shows, with the same filter the feed query uses (find it in `api/src/routes/posts.ts` and reuse it as one predicate, e.g. `isNewsFeedPost`); not posts that appear only on player/channel pages or elsewhere. The ref check enforces it server-side; the tracker runs on the post page and in the feed modal only for such posts (the client can know from the post data; the server re-checks).
 - **Daily limits must be understandable to users:**
   - every quest card shows its limit in the description tail, e.g. «Дочитай новости до конца · до 30 в день»;
-  - while a quest is taken, the card shows today's count next to progress when the day has marks («сегодня 12 / 30»); when the cap is reached the card says «На сегодня всё — продолжим завтра» (muted) and the plate on the page says «Лимит на сегодня — засчитаем завтра» instead of the counter;
+  - while a quest is taken, the card shows today's count next to progress when the day has marks («сегодня 12 / 30»); when the cap is reached the card says «На сегодня всё — завтра можно продолжить» (muted) and the plate on the page says «Лимит на сегодня — завтра можно продолжить» instead of the counter;
   - the API returns `today` and `dailyCap` per taken quest (from `markDay` / `markCount`) so the web never guesses; a mark rejected by the cap gets the final status `capped`;
   - a short note under the page lead: «У заданий с «Взять» есть дневной лимит — чтобы их делали, а не накручивали»;
   - RU + EN.

@@ -1,6 +1,6 @@
 "use client";
 // «✓ Засчитано в «Читатель» · 12 / 20» (+ «+10 очков» when a tier paid) — one small line once the server counted this
-// page's mark, so only for users who took the quest; «Лимит на сегодня — засчитаем завтра» when it answered `capped`.
+// page's mark, so only for users who took the quest; «Лимит на сегодня — завтра можно продолжить» when it answered `capped`.
 // Nothing for any other answer.
 import { useSyncExternalStore } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
