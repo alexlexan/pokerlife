@@ -1,6 +1,6 @@
 // api/src/lib/achievements/history.ts — backfill: progress from a user's past stakes and check-ins (pure; queries in backfill.ts).
 import type { MarketStatus } from "../../generated/prisma/client";
-import { BIG_STAKE, CROWD_SHARE, EARLY_HOUR, LUCKY_SHARE, marketResult, utcDate, utcHour, utcYear, wholeFestivalDone } from "./evaluate";
+import { BIG_STAKE, CROWD_SHARE, EARLY_HOUR, LUCKY_SHARE, countsForAchievements, marketResult, utcDate, utcHour, utcYear, wholeFestivalDone } from "./evaluate";
 import type { Update } from "./rows";
 
 const DAY_MS = 86_400_000;
@@ -20,7 +20,10 @@ export function predictionUpdates(stakes: PastStake[], pools: Pools, festivalTot
   if (stakes.length === 0) return [];
   const byMarket = new Map<string, PastStake[]>();
   for (const s of stakes) byMarket.set(s.marketId, [...(byMarket.get(s.marketId) ?? []), s]);
+  // markets with the minimum stake (MIN_ACHIEVEMENT_STAKE): the others don't count for any prediction achievement
+  const counted = new Set([...byMarket].filter(([, l]) => countsForAchievements(l.reduce((n, x) => n + x.amount, 0))).map(([id]) => id));
   const settled = [...byMarket.values()]
+    .filter((l) => counted.has(l[0].marketId))
     .filter((l) => l[0].market.status === "RESOLVED" && l[0].market.winnerId && l[0].market.resolvedAt)
     .sort((x, y) => x[0].market.resolvedAt!.getTime() - y[0].market.resolvedAt!.getTime() || (x[0].marketId < y[0].marketId ? -1 : 1));
 
@@ -49,7 +52,7 @@ export function predictionUpdates(stakes: PastStake[], pools: Pools, festivalTot
   const festivalsByYear = new Map<number, Set<string>>();
   for (const s of stakes) {
     const f = s.market.festivalId;
-    if (!f || s.market.status === "VOID" || s.market.status === "DRAFT") continue;
+    if (!f || !counted.has(s.marketId) || s.market.status === "VOID" || s.market.status === "DRAFT") continue;
     marketsByFestival.set(f, (marketsByFestival.get(f) ?? new Set()).add(s.marketId));
     const y = utcYear(s.createdAt);
     festivalsByYear.set(y, (festivalsByYear.get(y) ?? new Set()).add(f));
@@ -64,7 +67,7 @@ export function predictionUpdates(stakes: PastStake[], pools: Pools, festivalTot
   season.push({ key: "whole-season", set: thisSeason, period: thisYear });
 
   return [
-    { key: "first-stake", set: 1 },
+    { key: "first-stake", set: counted.size > 0 ? 1 : 0 },
     { key: "bullseye", set: wins },
     { key: "sniper", set: best, current: run },
     { key: "against-crowd", set: crowd },

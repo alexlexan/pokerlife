@@ -1,35 +1,45 @@
 // api/src/lib/achievements/on-predictions.ts — stake placed (in placeStake's transaction) and market settled (in
 // settleMarket's transaction, after the payouts). Both are increments, so they share the action's transaction.
 import type { Tx } from "../points/ledger";
-import { marketResult, seasonStart, settleUpdates, utcYear, wholeFestivalDone, winnerShare } from "./evaluate";
+import { MIN_ACHIEVEMENT_STAKE, countsForAchievements, marketResult, seasonStart, settleUpdates, utcYear, wholeFestivalDone, winnerShare } from "./evaluate";
 import { applyUpdates, loadRows, lockForAchievements, type Rows } from "./progress";
 import { EMPTY_ROW, type Update } from "./rows";
 
 const COUNTED = ["OPEN", "CLOSED", "RESOLVED"] as const;
 export const SETTLE_KEYS = ["bullseye", "sniper", "against-crowd", "big-stake", "run-good"];
 
-export async function onStakePlaced(tx: Tx, s: { userId: string; festivalId: string | null; now: Date }): Promise<void> {
+/** `marketId`: the market just staked on. A market counts only with MIN_ACHIEVEMENT_STAKE+ of the user's points on it in total. */
+export async function onStakePlaced(tx: Tx, s: { userId: string; marketId: string; festivalId: string | null; now: Date }): Promise<void> {
   if (!(await lockForAchievements(tx, s.userId))) return;
   const rows = await loadRows(tx, s.userId, ["first-stake", "whole-festival", "whole-season"]);
-  const ups: Update[] = [{ key: "first-stake", set: 1 }];
+  const ups: Update[] = [];
+  if (rows.get("first-stake")!.tier === 0) {
+    const here = await tx.stake.aggregate({ where: { userId: s.userId, marketId: s.marketId }, _sum: { amount: true } });
+    if (countsForAchievements(here._sum.amount ?? 0)) ups.push({ key: "first-stake", set: 1 });
+  }
   if (s.festivalId) {
     if (rows.get("whole-festival")!.tier === 0) {
       const total = await tx.market.count({ where: { festivalId: s.festivalId, status: { in: [...COUNTED] } } });
-      const mine = await tx.stake.findMany({
+      const mine = await tx.stake.groupBy({
+        by: ["marketId"],
         where: { userId: s.userId, market: { festivalId: s.festivalId, status: { in: [...COUNTED] } } },
-        distinct: ["marketId"], select: { marketId: true },
+        _sum: { amount: true },
       });
-      if (wholeFestivalDone(mine.length, total)) ups.push({ key: "whole-festival", set: 1 });
+      const staked = mine.filter((g) => countsForAchievements(g._sum.amount ?? 0)).length;
+      if (wholeFestivalDone(staked, total)) ups.push({ key: "whole-festival", set: 1 });
     }
     if (rows.get("whole-season")!.tier === 0) {
+      // this season's stakes on markets the user has MIN_ACHIEVEMENT_STAKE+ on in total
       const r = await tx.$queryRaw<{ n: number }[]>`
         SELECT count(DISTINCT m."festivalId")::int AS "n" FROM "Stake" s JOIN "Market" m ON m."id" = s."marketId"
-        WHERE s."userId" = ${s.userId} AND s."createdAt" >= ${seasonStart(s.now)} AND m."festivalId" IS NOT NULL AND m."status" <> 'VOID'`;
+        WHERE s."userId" = ${s.userId} AND s."createdAt" >= ${seasonStart(s.now)} AND m."festivalId" IS NOT NULL AND m."status" <> 'VOID'
+          AND s."marketId" IN (
+            SELECT t."marketId" FROM "Stake" t WHERE t."userId" = ${s.userId} GROUP BY t."marketId" HAVING sum(t."amount") >= ${MIN_ACHIEVEMENT_STAKE})`;
       // this season's festivals; a new season restarts the count (Update.period)
       ups.push({ key: "whole-season", set: r[0]?.n ?? 0, period: utcYear(s.now) });
     }
   }
-  await applyUpdates(tx, s.userId, ups, s.now, rows);
+  if (ups.length) await applyUpdates(tx, s.userId, ups, s.now, rows);
 }
 
 /** The settlement already holds FOR UPDATE on every staker (lockUsers), so no second lock per user here. */

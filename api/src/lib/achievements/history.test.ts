@@ -37,6 +37,33 @@ describe("predictionUpdates", () => {
     expect(get(ups, "against-crowd")).toEqual({ key: "against-crowd", set: 1 });
     expect(get(ups, "run-good")).toEqual({ key: "run-good", set: 1 });
   });
+  it("a market counts only with 10+ points staked on it in total: below that it neither counts nor breaks the run", () => {
+    const stakes = [
+      st("m1", "a", 10, m("RESOLVED", "a", "2026-12-02T00:00:00Z")),         // win
+      st("m2", "b", 9, m("RESOLVED", "a", "2026-12-03T00:00:00Z")),          // a 9-point loss: not counted, the run stays
+      st("m3", "a", 5, m("RESOLVED", "a", "2026-12-04T00:00:00Z")),          // 5 + 5 = 10: counts, run 2
+      st("m3", "a", 5, m("RESOLVED", "a", "2026-12-04T00:00:00Z")),
+      st("m4", "a", 3, m("RESOLVED", "a", "2026-12-05T00:00:00Z")),          // 3 on a 1% winner: no «Ран гуд»
+    ];
+    const p = pools([["m1", "a", 10], ["m1", "b", 10], ["m2", "a", 10], ["m2", "b", 9], ["m3", "a", 10], ["m3", "b", 10],
+      ["m4", "a", 3], ["m4", "b", 300]]);
+    const ups = predictionUpdates(stakes, p, new Map(), NOW);
+    expect(get(ups, "bullseye")).toEqual({ key: "bullseye", set: 2 });
+    expect(get(ups, "sniper")).toEqual({ key: "sniper", set: 2, current: 2 });
+    expect(get(ups, "run-good")).toEqual({ key: "run-good", set: 0 });
+    expect(get(ups, "against-crowd")).toEqual({ key: "against-crowd", set: 0 });
+  });
+  it("only small stakes: no «Первый прогноз», festivals and seasons don't count them", () => {
+    const f = (id: string, fest: string, amount: number) => st(id, "a", amount, m("OPEN", null, null, fest));
+    const small = predictionUpdates([f("m1", "F1", 9), f("m2", "F1", 9)], new Map(), new Map([["F1", 2]]), NOW);
+    expect(get(small, "first-stake")).toEqual({ key: "first-stake", set: 0 });
+    expect(get(small, "whole-festival")).toEqual({ key: "whole-festival", set: 0 });
+    expect(small.filter((u) => u.key === "whole-season")).toEqual([{ key: "whole-season", set: 0, period: 2026 }]);
+    const mixed = predictionUpdates([f("m1", "F1", 10), f("m2", "F1", 9), f("m3", "F2", 4)], new Map(), new Map([["F1", 2]]), NOW);
+    expect(get(mixed, "first-stake")).toEqual({ key: "first-stake", set: 1 });
+    expect(get(mixed, "whole-festival")).toEqual({ key: "whole-festival", set: 0 }); // m2 is below 10
+    expect(mixed.filter((u) => u.key === "whole-season")).toEqual([{ key: "whole-season", set: 1, period: 2026 }]); // F2 only 4
+  });
   it("whole festival needs every counted market of a festival with 2+; season = UTC calendar year", () => {
     const f = (id: string, fest: string, at: string) => st(id, "a", 10, m("OPEN", null, null, fest), at);
     const stakes = [

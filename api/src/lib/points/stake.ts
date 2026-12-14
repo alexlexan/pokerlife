@@ -63,7 +63,7 @@ export async function placeStake(i: StakeInput): Promise<{ stakeId: string; bala
     await tx.marketOutcome.update({ where: { id: i.outcomeId }, data: { pool: { increment: i.amount } } });
     // Achievements (Первая ставка, Весь фестиваль, Весь сезон): the market is held FOR SHARE and the user row
     // FOR UPDATE (above) — the same order as settlement (market → users).
-    await onStakePlaced(tx, { userId: i.userId, festivalId: peek.festivalId, now: i.now });
+    await onStakePlaced(tx, { userId: i.userId, marketId: market.id, festivalId: peek.festivalId, now: i.now });
     const u = await tx.user.findUniqueOrThrow({ where: { id: i.userId }, select: { points: true } });
     return { stakeId: stake.id, balance: u.points };
   }, { timeout: 15_000 });

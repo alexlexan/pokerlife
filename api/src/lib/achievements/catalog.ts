@@ -53,30 +53,30 @@ const t = (threshold: number, points: number, done: string, doneEn: string): Ach
 export const ACHIEVEMENTS: readonly Achievement[] = [
   // Прогнозы
   { key: "first-stake", number: 1, section: "PREDICTIONS", title: "Первый прогноз", titleEn: "First prediction",
-    description: "Сделай первую ставку на любой рынок", descriptionEn: "Place your first stake on any market",
+    description: "Сделай первую ставку на любой рынок (ставка от 10 очков)", descriptionEn: "Place your first stake on any market (stake of 10+ points)",
     tiers: [t(1, 20, "Первый прогноз сделан", "Your first prediction is in")], icon: "crossed-fingers", rarity: "standard" },
   { key: "bullseye", number: 2, section: "PREDICTIONS", title: "В точку", titleEn: "Bullseye",
-    description: "Угадывай исходы", descriptionEn: "Get predictions right",
+    description: "Угадывай исходы (ставка от 10 очков)", descriptionEn: "Get predictions right (stake of 10+ points)",
     tiers: [
       t(10, 40, "10 угаданных исходов", "10 correct predictions"),
       t(50, 100, "50 угаданных исходов", "50 correct predictions"),
       t(200, 300, "200 угаданных исходов", "200 correct predictions"),
     ], icon: "bullseye", rarity: "standard" },
   { key: "sniper", number: 3, section: "PREDICTIONS", title: "Снайпер", titleEn: "Sniper",
-    description: "Угадай несколько исходов подряд", descriptionEn: "Get several predictions right in a row",
+    description: "Угадай несколько исходов подряд (ставка от 10 очков)", descriptionEn: "Get several predictions right in a row (stake of 10+ points)",
     tiers: [
       t(3, 40, "3 прогноза подряд без промахов", "3 correct predictions in a row"),
       t(5, 120, "5 прогнозов подряд без промахов", "5 correct predictions in a row"),
       t(10, 400, "10 прогнозов подряд без промахов", "10 correct predictions in a row"),
     ], icon: "fire", rarity: "standard" },
   { key: "against-crowd", number: 4, section: "PREDICTIONS", title: "Против толпы", titleEn: "Against the crowd",
-    description: "Угадай исход, на который поставили меньше 20% пула", descriptionEn: "Win on an outcome that had under 20% of the pool",
+    description: "Угадай исход, на который поставили меньше 20% пула (ставка от 10 очков)", descriptionEn: "Win on an outcome that had under 20% of the pool (stake of 10+ points)",
     tiers: [t(1, 80, "Угадан исход, на который поставили меньше 20% пула", "Won on an outcome with under 20% of the pool")], icon: "face-with-monocle", rarity: "standard" },
   { key: "big-stake", number: 5, section: "PREDICTIONS", title: "Крупная ставка", titleEn: "High roller",
     description: "Поставь 500+ очков на один рынок — и выиграй", descriptionEn: "Stake 500+ points on one market — and win",
     tiers: [t(1, 60, "Выиграна ставка в 500+ очков", "Won a stake of 500+ points")], icon: "money-mouth-face", rarity: "standard" },
   { key: "whole-festival", number: 6, section: "PREDICTIONS", title: "Весь фестиваль", titleEn: "Whole festival",
-    description: "Сделай прогнозы на все рынки одной серии", descriptionEn: "Predict every market in a series",
+    description: "Сделай прогнозы на все рынки одной серии (ставка от 10 очков)", descriptionEn: "Predict every market in a series (stake of 10+ points)",
     tiers: [t(1, 100, "Прогнозы на все рынки серии", "Predicted every market of a series")], icon: "game-die", rarity: "standard" },
   { key: "month-champion", number: 7, section: "PREDICTIONS", title: "Чемпион месяца", titleEn: "Champion of the month",
     description: "Попади в таблицу лидеров прогнозов за месяц", descriptionEn: "Make the monthly predictions leaderboard",
@@ -87,7 +87,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     ],
     icon: "1st-place-medal", rarity: "special" },
   { key: "whole-season", number: 8, section: "PREDICTIONS", title: "Весь сезон", titleEn: "Whole season",
-    description: "Сделай прогнозы на 5 разных серий за сезон (календарный год)", descriptionEn: "Predict 5 different series in one season (calendar year)",
+    description: "Сделай прогнозы на 5 разных серий за сезон — календарный год (ставка от 10 очков)", descriptionEn: "Predict 5 different series in one season — calendar year (stake of 10+ points)",
     tiers: [t(5, 120, "Прогнозы на 5 серий за сезон", "Predicted 5 series this season")], icon: "calendar", rarity: "standard" },
   // Регулярность
   { key: "regular", number: 9, section: "REGULARITY", title: "Регуляр", titleEn: "Regular",
@@ -178,7 +178,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     description: "Только для первой тысячи участников — позже не получить", descriptionEn: "Only for the first 1,000 members — can't be earned later",
     tiers: [t(1, 60, "Ты в первой тысяче участников", "You're one of the first 1,000 members")], icon: "sparkles", rarity: "special" },
   { key: "run-good", number: 27, section: "SPECIAL", title: "Ран гуд", titleEn: "Run good",
-    description: "Угадай исход, на который поставили меньше 5% пула", descriptionEn: "Win on an outcome that had under 5% of the pool",
+    description: "Угадай исход, на который поставили меньше 5% пула (ставка от 10 очков)", descriptionEn: "Win on an outcome that had under 5% of the pool (stake of 10+ points)",
     tiers: [t(1, 200, "Угадан исход, на который поставили меньше 5% пула", "Won on an outcome with under 5% of the pool")], icon: "four-leaf-clover", rarity: "special", secret: true },
 ];
 
