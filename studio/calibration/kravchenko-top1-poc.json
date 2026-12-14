@@ -1,0 +1,270 @@
+{
+  "case": "kravchenko-top1-poc",
+  "split": "calibration",
+  "fullyReviewed": false,
+  "sourceSha256": "f9865eb4dad9aed76358c20ba65f00514f0d2ff08f5a54870add21b80a0e36a7",
+  "sourceFile": "Покер занос в $1,5 млн! Дима СПР разбирает топ-1 Димы Кравченко [bESNJCch7D8].mp4",
+  "names": "Дима СПР, Дима Кравченко, финальный стол, пейджампы.",
+  "findings": [
+    {
+      "id": "kravchenko-1",
+      "kind": "critical_fact",
+      "status": "confirmed",
+      "startMs": 215260,
+      "endMs": 218540,
+      "before": "ну и платят тебе, понятно, какие-то руки формат, пускороль.",
+      "after": "ну и платят тебе, понятно, какие-то руки формата туз король туз дама.",
+      "reason": "Карты: туз-король, туз-дама. Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-2",
+      "kind": "mishearing",
+      "status": "confirmed",
+      "startMs": 218900,
+      "endMs": 220740,
+      "before": "Сайз флоп просто выглядит, то есть",
+      "after": "Да, и сайзинг блефового просто выглядит.",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-3",
+      "kind": "critical_fact",
+      "status": "confirmed",
+      "startMs": 220840,
+      "endMs": 223550,
+      "before": "я мог какие-то коровы ряд сломать там протянуть",
+      "after": "Я мог какие-то короля там протянуть",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-4",
+      "kind": "critical_fact",
+      "status": "confirmed",
+      "startMs": 223620,
+      "endMs": 226930,
+      "before": "поставить в btx, не воскресенье по двойкам.",
+      "after": "поставить выбить Ax, ну и вскрыли меня по двоякам.",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-5",
+      "kind": "term",
+      "status": "confirmed",
+      "startMs": 229800,
+      "endMs": 231150,
+      "before": "двоечки мы, кстати, сранее открыл,",
+      "after": "двоечки, кстати, с ранней открыл,",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-6",
+      "kind": "critical_fact",
+      "status": "confirmed",
+      "startMs": 232100,
+      "endMs": 233330,
+      "before": "Мне нужно открывать двоечки сранее,",
+      "after": "не нужно открывать двоечки с ранней,",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-7",
+      "kind": "mishearing",
+      "status": "confirmed",
+      "startMs": 233330,
+      "endMs": 234150,
+      "before": "хотя справились ради",
+      "after": "хотя справедливости ради",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-8",
+      "kind": "correct",
+      "status": "confirmed",
+      "startMs": 235920,
+      "endMs": 239270,
+      "before": "стол очень короткий, да, 20-20, блайндов по 15.",
+      "after": "стол очень короткий, да, 20-20, блайндов по 15.",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-9",
+      "kind": "critical_fact",
+      "status": "confirmed",
+      "startMs": 239900,
+      "endMs": 241280,
+      "before": "Реально двойки можно в окне открывать.",
+      "after": "реально двоечки можно было накрывать.",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-10",
+      "kind": "term",
+      "status": "confirmed",
+      "startMs": 241490,
+      "endMs": 242030,
+      "before": "это не ног, это Крис.",
+      "after": "это не нок, это фриз.",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-11",
+      "kind": "correct",
+      "status": "confirmed",
+      "startMs": 343070,
+      "endMs": 346490,
+      "before": "легко обыгрывать. Но при этом ты",
+      "after": "легко обыгрывать. Но при этом ты",
+      "reason": "Оператор, 14.12: текст верен, сигнал «часть окна VAD без слов» — ложная тревога (слово «Но» без метки времени)."
+    },
+    {
+      "id": "kravchenko-12",
+      "kind": "correct",
+      "status": "confirmed",
+      "startMs": 371050,
+      "endMs": 373390,
+      "before": "пару-пятьдесяток, это низы, верха,",
+      "after": "пару-пятьдесяток, это низы, верха,",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-13",
+      "kind": "term",
+      "status": "confirmed",
+      "startMs": 375920,
+      "endMs": 376860,
+      "before": "До 5000 май.",
+      "after": "до 5000 мэйн.",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-14",
+      "kind": "mishearing",
+      "status": "confirmed",
+      "startMs": 377000,
+      "endMs": 378840,
+      "before": "Здесь по дефлю на 3-бет",
+      "after": "Здесь подефали на 3бет",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-15",
+      "kind": "term",
+      "status": "confirmed",
+      "startMs": 379610,
+      "endMs": 382360,
+      "before": "получили комбет, четверть.",
+      "after": "получили конбет четверть.",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-16",
+      "kind": "critical_fact",
+      "status": "confirmed",
+      "startMs": 395810,
+      "endMs": 397750,
+      "before": "именно тут с валет хорошо им на колом",
+      "after": "именно туз валет хорошо именно колом",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-17",
+      "kind": "correct",
+      "status": "confirmed",
+      "startMs": 398280,
+      "endMs": 402150,
+      "before": "в таких поздних позициях, если бы с ранней мы открывались, мы бы выкинули эту руку.",
+      "after": "в таких поздних позициях, если бы с ранней мы открывались, мы бы выкинули эту руку.",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-18",
+      "kind": "mishearing",
+      "status": "confirmed",
+      "startMs": 403280,
+      "endMs": 405920,
+      "before": "не помню, кто был оппонент, но 3-бет всё умел.",
+      "after": "Не знаю, что был за оппонент, но 3-бэть, он умел,",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-19",
+      "kind": "mishearing",
+      "status": "confirmed",
+      "startMs": 410400,
+      "endMs": 412760,
+      "before": "Просто, да, ловлись. Флоп протянули,",
+      "after": "просто флоп протянули,",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-20",
+      "kind": "correct",
+      "status": "confirmed",
+      "startMs": 412910,
+      "endMs": 414880,
+      "before": "Терн уже на ставочку приходится сдаваться.",
+      "after": "Терн уже на ставочку приходится сдаваться.",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-21",
+      "kind": "term",
+      "status": "confirmed",
+      "startMs": 415310,
+      "endMs": 416330,
+      "before": "играешь ты обе 300,",
+      "after": "играешь ты аби-300,",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-22",
+      "kind": "mishearing",
+      "status": "confirmed",
+      "startMs": 470060,
+      "endMs": 472610,
+      "before": "сколько-то десяток вот этих сыграл вообще с G-Millions,",
+      "after": "сколько ты десяток вот этих сыграл, очевидно, GG Millions?",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-23",
+      "kind": "term",
+      "status": "confirmed",
+      "startMs": 473680,
+      "endMs": 473990,
+      "before": "G-Millions",
+      "after": "GG Millions",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-24",
+      "kind": "critical_fact",
+      "status": "confirmed",
+      "startMs": 476600,
+      "endMs": 477520,
+      "before": "получается 80к.",
+      "after": "получается 8 всего.",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-25",
+      "kind": "mishearing",
+      "status": "confirmed",
+      "startMs": 485300,
+      "endMs": 485720,
+      "before": "по мне прошёл.",
+      "after": "по-моему прошёл.",
+      "reason": "Оператор, 14.12."
+    },
+    {
+      "id": "kravchenko-26",
+      "kind": "correct",
+      "status": "confirmed",
+      "startMs": 489200,
+      "endMs": 493790,
+      "before": "помимо этого сразу ещё решил параллельно оффлайн, насколько мы-то виделись, да, на ЕПТ",
+      "after": "помимо этого сразу ещё решил параллельно оффлайн, насколько мы-то виделись, да, на ЕПТ",
+      "reason": "Оператор, 14.12."
+    }
+  ]
+}

@@ -15,7 +15,7 @@ import wave
 from align_words import METHOD, restored_word_timings
 from asr_retry_cache import cache_path, restore_cached, sha256_file, store_cached
 from check_speech import evaluate, parse_whisper, words_from_whisper
-from hypotheses import FILLERS, heard_in, judge_candidate, pass_conflicts, spot_check_windows
+from hypotheses import FILLERS, fact_differs, heard_in, judge_candidate, pass_conflicts, spot_check_windows
 from lexical_review import LEXICAL_CONTEXT_MS, LEXICAL_MS_PER_TEN_MINUTES, add_lexical_windows, lexical_candidates
 
 
@@ -79,8 +79,32 @@ def speech_review_span(word, segments):
     return (min(points), max(points)) if points else (span["from"], span["to"])
 
 
+def untimed_points(words, segments):
+    """Zero-length token positions of words Whisper did not time: evidence that the word was heard there."""
+    points = []
+    for word in words:
+        if word["startMs"] is None:
+            start, end = speech_review_span(word, segments)
+            if end - start <= 1000:  # a token point, not the fallback span of the whole segment
+                points.append((start, end))
+    return points
+
+
+EXPLAINED_GAP_MS = 600
+
+
+def explained_gap(signal, points):
+    """A short VAD gap with an untimed word's token point inside it is that word, not missing speech."""
+    return (signal["endMs"] - signal["startMs"] <= EXPLAINED_GAP_MS
+            and any(signal["startMs"] <= start and end <= signal["endMs"] for start, end in points))
+
+
 def signals_for(words, segments, vad, duration, aliases, *, coverage_words=None):
-    signals = evaluate(words if coverage_words is None else coverage_words, vad, duration, tolerance=150, minimum_gap=350)
+    coverage = words if coverage_words is None else coverage_words
+    points = untimed_points(coverage, segments)
+    signals = [signal for signal in evaluate(coverage, vad, duration, tolerance=150, minimum_gap=350)
+               if signal["code"] != "speech_gap"
+               or not explained_gap(signal, points)]
     for word in words:
         if word["startMs"] is None:
             span = segments[word["tokenRefs"][0]["segment"]]["offsets"]
@@ -298,8 +322,14 @@ def disposition(window, *, semantic_pass=False):
             signal["verdict"] = "accept" if supported else "open"
         elif code == "pass_conflict":
             # The second pass disagrees; the dictionary retry decides only if it repeats the first pass.
-            mine, theirs, heard = set(keys(signal["text"])), set(keys(signal["candidate"])), set(keys(unaided))
-            signal["verdict"] = "reject" if mine and mine <= heard and not (theirs - mine) <= heard else "open"
+            mine, theirs = keys(signal["text"]), keys(signal["candidate"])
+            if mine and heard_in(mine, unaided) and not heard_in(theirs, unaided):
+                signal["verdict"] = "reject"
+            elif theirs and heard_in(theirs, unaided) and not heard_in(mine, unaided):
+                # Two independent readings against the first pass: the second pass wins the vote.
+                signal["verdict"] = "confirm" if fact_differs(mine, theirs) else "accept"
+            else:
+                signal["verdict"] = "open"
         elif code in SOFT_CODES:
             heard = keys(signal["text"])
             if signal.get("wordId") in flagged or not heard:
@@ -342,12 +372,12 @@ def apply_confirmations(windows, edits, words):
 def auto_corrections(windows):
     result = []
     for window in windows:
-        if window["status"] != "auto_fixed":
-            continue
+        # An accepted correction applies even when another signal keeps the window in the queue.
         for signal in window["signals"]:
             if signal.get("verdict") == "accept":
                 ids = signal.get("wordIds") or [signal["wordId"]]
-                result.append({"windowId": window["id"], "code": signal["code"], "wordIds": ids,
+                result.append({"windowId": window["id"], "windowStatus": window["status"],
+                               "code": signal["code"], "wordIds": ids,
                                "startMs": signal["startMs"], "endMs": signal["endMs"],
                                "before": signal["text"], "after": signal["candidate"],
                                "evidence": {**window.get("alternatives", {}), "hinted": signal.get("hinted"),

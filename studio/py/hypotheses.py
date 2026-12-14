@@ -9,7 +9,8 @@ import re
 CRITICAL = re.compile(
     r"\d|^(?:не|нет|ни|туз\w*|корол\w*|дам\w*|валет\w*|десят\w*|девят\w*|восьм\w*|семер\w*|шест\w*|"
     r"пят\w*|четыр\w*|четв\w*|тро\w*|трёх|трех|двой\w*|дв[ау]\w*|буб\w*|черв\w*|треф\w*|пик\w*|крест\w*|"
-    r"колл?\w*|рейз\w*|фолд\w*|чек\w*|бет\w*|став\w*|пас\w*|пуш\w*|олл-ин\w*|блеф\w*|стек\w*|банк\w*|"
+    r"колл?\w*|рейз\w*|фолд\w*|чек\w*|бет\w*|став\w*|пас\w*|\w*пуш\w*|олл-ин\w*|блеф\w*|стек\w*|банк\w*|"
+    r"откр\w*|выкин\w*|выкид\w*|сбро\w*|сбра\w*|вскр\w*|защи\w*|лимп\w*|3-?бет\w*|"
     r"тысяч\w*|сот\w*|половин\w*|процент\w*|бб|мб)$"
 )
 AMBIGUOUS = re.compile(r"[/()]|\bили\b")
@@ -29,7 +30,7 @@ def keys(text):
 
 def norm(key):
     """Spelling-free form for comparing readings: 6-о, шестьо and 6о agree; две and 2 agree."""
-    parts = [NUMBERS.get(part, part) for part in key.split("-")]
+    parts = [NUMBERS.get(part, part) for part in key.replace("э", "е").split("-")]
     parts = ["x" if part in X_FORMS else part for part in parts]
     joined = "".join(parts)
     for word, digit in NUMBERS.items():
@@ -71,15 +72,23 @@ def critical_change(before, after, unaided=None):
     """A poker fact changes when a fact word disappears, or a new fact word appears that an unprompted reading
     of the same audio does not contain. Turning a non-word into a term (ауин → олл-ин) is a spelling repair
     only when an independent reading also hears the term."""
-    if len(before) != len(after) and respelled(before, after):
-        return False  # the same words joined or split differently: чекбэхайнд / чек бихаинд
-    removed = [key for key in before if not heard_in([key], " ".join(after))]
-    added = [key for key in after if not heard_in([key], " ".join(before))]
     if negation_flips(before, after):
         return True
-    if any(is_critical(key) for key in removed):
-        return True
-    return any(is_critical(key) and (unaided is None or not heard_in([key], unaided)) for key in added)
+    matcher = difflib.SequenceMatcher(None, list(map(norm, before)), list(map(norm, after)), autojunk=False)
+    for op, i1, i2, j1, j2 in matcher.get_opcodes():
+        if op == "equal":
+            continue
+        mine, theirs = before[i1:i2], after[j1:j2]
+        if mine and theirs and len(mine) != len(theirs) and respelled(mine, theirs):
+            continue  # the same words joined or split differently: чекбэхайнд / чек бихаинд
+        # Negation was compared as a count above; here it only moved (не такой простой = такой непростой).
+        removed = [key for key in mine if key not in {"не", "ни"} and not heard_in([key], " ".join(theirs))]
+        added = [key for key in theirs if key not in {"не", "ни"} and not heard_in([key], " ".join(mine))]
+        if any(is_critical(key) for key in removed):
+            return True
+        if any(is_critical(key) and (unaided is None or not heard_in([key], unaided)) for key in added):
+            return True
+    return False
 
 
 def negation_flips(before, after):

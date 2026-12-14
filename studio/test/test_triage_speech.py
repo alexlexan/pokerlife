@@ -145,6 +145,12 @@ class SpeechTriageTest(unittest.TestCase):
                               coverage_words=[words[0], words[1]])
         self.assertIn({"code": "speech_gap", "startMs": 350, "endMs": 900}, signals)
 
+        # A short gap around the token point of an untimed word is that word (Kravchenko 05:45, «Но»).
+        short = {**segment, "tokens": [segment["tokens"][0], {"offsets": {"from": 500, "to": 500}},
+                                       *segment["tokens"][2:]]}
+        signals = signals_for([words[0], words[1]], [short], [{"startMs": 0, "endMs": 700}], 1000, {})
+        self.assertNotIn("speech_gap", [signal["code"] for signal in signals])
+
     def test_same_retry_text_does_not_clear_a_poker_fact(self):
         window = {
             "original": "На ривере пять.",

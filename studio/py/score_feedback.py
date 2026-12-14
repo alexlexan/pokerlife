@@ -18,7 +18,7 @@ import argparse
 import json
 from pathlib import Path
 
-from hypotheses import fact_differs, keys
+from hypotheses import fact_differs, heard_in, keys
 
 
 MARGIN_MS = 300
@@ -35,22 +35,25 @@ def classify(finding, queue, corrections, words):
     needed = [key for key in after if key not in before]
     for item in corrections:
         if overlaps(item, start, end, 0):
-            changed = set(keys(item["before"])) ^ set(keys(item["after"]))
-            if finding["kind"] == "correct" and changed & set(before):
+            fixed = item["after"]
+            if finding["kind"] == "correct" and not heard_in(keys(fixed), finding["after"]):
                 return "auto_wrong"
-            if wrong and set(keys(item["before"])) & set(wrong) and not all(k in keys(item["after"]) for k in needed):
+            # Wrong only when the correction writes words the operator did not hear; a partial fix is not wrong.
+            added = [key for key in keys(fixed) if not heard_in([key], item["before"])]
+            if wrong and set(keys(item["before"])) & set(wrong) and added \
+                    and not heard_in(added, finding["after"]):
                 return "auto_wrong"
     if finding["kind"] == "correct":
         return "verified"
     heard = [key for word in words if word["startMs"] is not None and overlaps(word, start, end, 0)
              for key in keys(word["text"])]
-    if finding["kind"] != "repeat" and (wrong or needed) and not any(key in heard for key in wrong) \
-            and all(key in heard for key in needed):
+    heard_text = " ".join(heard)
+    if finding["kind"] != "repeat" and (wrong or needed) and not any(heard_in([key], heard_text) for key in wrong) \
+            and heard_in(needed, heard_text):
         return "already_correct"
     for item in corrections:
         if overlaps(item, start, end):
-            fixed = keys(item["after"])
-            if needed and all(key in fixed for key in needed):
+            if needed and heard_in(needed, item["after"]):
                 return "auto_fixed"
     windows = [window for window in queue["windows"] if overlaps(window, start, end, 0)]
     if any(window["status"] == "listen" for window in windows):
