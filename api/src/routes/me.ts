@@ -236,6 +236,7 @@ router.put(
       sendError(res, 429, "rate_limited", "Too many avatar changes — try again later");
       return;
     }
+    avatarLimiter.hit(req.userId!); // every decode counts, a failing one too (sharp work on the libuv pool)
     let img;
     try {
       img = await normalizeAvatar(body); // what is stored is always our 512² WebP, never the uploaded bytes
@@ -245,7 +246,6 @@ router.put(
       else sendError(res, 400, "bad_image", "Send a WebP, PNG or JPEG");
       return;
     }
-    avatarLimiter.hit(req.userId!);
     // a new key every time (the CDN caches by URL); the replaced file is deleted once the new one is saved
     const key = `avatars/${req.userId}/${randomUUID()}.${img.ext}`;
     const url = await uploadBuffer(img.body, key, img.type);

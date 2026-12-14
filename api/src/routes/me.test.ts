@@ -534,6 +534,15 @@ describe("/me/avatar", () => {
     await new Promise((res) => setTimeout(res, 0));
     expect(s3.deleted).toEqual([s3.uploads[0].key]);
   });
+  it("PUT: images that fail to decode count toward the limit too (each one costs a decode)", async () => {
+    s3.on = true; s3.uploads = [];
+    avatarLimiter.reset();
+    for (let i = 0; i < 10; i++) expect((await upload({}, BOMB, "image/png")).body.error).toBe("image_too_large");
+    const r = await upload({ "user.update": { ...avatarRow, avatarUrl: "x" } }, WEBP);
+    expect(r.status).toBe(429);
+    expect(s3.uploads).toEqual([]);
+    avatarLimiter.reset();
+  });
   it("PUT: the 11th change within an hour -> 429", async () => {
     s3.on = true;
     avatarLimiter.reset();
