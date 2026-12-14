@@ -2,7 +2,7 @@
 // the query string (?s=&p=&n=, normalised by icmToQuery) and is restored from it; a broken query opens «Финалка».
 // The untouched «Финалка» keeps a bare URL. xl: payouts 320px | stacks; below xl the payouts sit above the table.
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Chip } from "@/components/ui/chip";
@@ -10,6 +10,7 @@ import { pill } from "@/components/ui/pill";
 import { useMoney } from "@/lib/learn/tools/format";
 import { PRESETS, icmView, parseAmount, type IcmPlayer, type IcmState } from "@/lib/learn/tools/icm-state";
 import { ICM_KEYS, icmFromQuery, icmToQuery } from "@/lib/learn/tools/url";
+import { useCopyLink } from "@/lib/learn/tools/use-copy-link";
 import { useQuerySync } from "@/lib/learn/tools/use-query-sync";
 import { cn } from "@/lib/utils";
 import { IcmPayouts } from "./icm-payouts";
@@ -42,19 +43,7 @@ export const IcmView = () => {
   const ok = "rows" in view ? view : null;
   const active = PRESET_KEYS.find((k) => icmToQuery(PRESETS[k]) === normal);
 
-  const [copied, setCopied] = useState(false);
-  const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(copyTimer.current), []);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(`${location.origin}${location.pathname}?${normal}`);
-      setCopied(true);
-      clearTimeout(copyTimer.current);
-      copyTimer.current = setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // clipboard denied: nothing to report, the URL is in the address bar
-    }
-  };
+  const { copied, copy } = useCopyLink(normal);
 
   return (
     <div className="mt-5 md:mt-6">

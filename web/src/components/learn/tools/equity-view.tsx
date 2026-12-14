@@ -3,7 +3,7 @@
 // xl: table | «Шансы» 520px, deck below; md–xl: table (≤600, centred), «Шансы», deck; below md: no table — a board
 // strip, the rows and a bottom-sheet deck.
 "use client";
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useMemo, useReducer, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { pill } from "@/components/ui/pill";
@@ -12,6 +12,7 @@ import { calcInput, emptyState, reduce, usedCards, type EquityAction, type Slot 
 import { GAMES, HOLE } from "@/lib/learn/tools/games";
 import { EQUITY_KEYS, equityFromQuery, equityToQuery } from "@/lib/learn/tools/url";
 import { useEquity } from "@/lib/learn/tools/use-equity";
+import { useCopyLink } from "@/lib/learn/tools/use-copy-link";
 import { useQuerySync } from "@/lib/learn/tools/use-query-sync";
 import { useIsDesktop } from "@/shared/lib";
 import { cn } from "@/lib/utils";
@@ -64,19 +65,7 @@ export const EquityView = () => {
       ? t("pickBoard", { i: focus.i + 1 })
       : t("pickFor", { i: focus.i + 1, n: HOLE[state.game], seat: focus.seat + 1 });
 
-  const [copied, setCopied] = useState(false);
-  const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(copyTimer.current), []);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(`${location.origin}${location.pathname}?${equityToQuery(state)}`);
-      setCopied(true);
-      clearTimeout(copyTimer.current);
-      copyTimer.current = setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // clipboard denied: nothing to report, the URL is in the address bar
-    }
-  };
+  const { copied, copy } = useCopyLink(equityToQuery(state));
 
   const buttons = (
     <>

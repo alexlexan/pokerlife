@@ -1,5 +1,6 @@
 // web/src/lib/learn/tools/eval.ts — fast 5–7 card poker hand values for the equity calculator (runs in a worker,
-// millions of times): one pass for rank counts and per-suit rank masks, no objects in the hot path.
+// millions of times): one pass for rank counts and per-suit rank masks into reused typed arrays. It still allocates
+// a few tiny short-lived arrays per call (trips/pairs lists, the ranks handed to pack) — cheap for a young-gen GC.
 // value = category·16^5 + up to five ranks (0..12, 2..A) as base-16 digits; bigger wins, equal splits.
 import type { Game } from "./games";
 

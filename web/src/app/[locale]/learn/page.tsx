@@ -16,7 +16,7 @@ import { GAME_SLUGS, GUIDE_SLUGS, HUB_FEATURED, loadHub, loadTiles, type LearnTi
 import { Link } from "@/i18n/navigation";
 import { specCode } from "@/lib/learn/cards";
 import { learnBreadcrumb, learnItemList } from "@/lib/learn/json-ld";
-import { TOOL_PATH } from "@/lib/learn/tools/term-tools";
+import { TOOL_PATH, TOOLS } from "@/lib/learn/tools/term-tools";
 import { pageMetadata } from "@/lib/page-metadata";
 import type { Locale } from "@/lib/seo";
 import { FOCUS_RING, PAGE } from "@/lib/ui";
@@ -24,7 +24,6 @@ import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ locale: string }> };
 
-const TOOLS = ["equity", "icm"] as const;
 const PANEL = "rounded-lg border border-line bg-surface";
 const H2 = "text-[21px] leading-[1.2] md:text-[26px]";
 const SECTION = "mt-10 md:mt-14";
@@ -95,7 +94,7 @@ export default async function LearnHubPage({ params }: Props) {
         data={[
           learnItemList(
             loc,
-            hub.games.title,
+            t("title"),
             [
               ...[...games, ...guides].map((g) => ({ name: g.name, path: `/learn/${g.slug}` })),
               ...TOOLS.map((tool) => ({ name: t(`tools.hub.${tool}.name`), path: TOOL_PATH[tool] })),
@@ -261,7 +260,9 @@ export default async function LearnHubPage({ params }: Props) {
               href={TOOL_PATH[tool]}
               className={cn(PANEL, "block p-4 transition-colors hover:border-brand/45 md:px-6 md:py-[22px]", FOCUS_RING)}
             >
-              <h3 className="font-display text-base md:text-lg">{t(`tools.hub.${tool}.name`)} →</h3>
+              <h3 className="font-display text-base md:text-lg">{t(`tools.hub.${tool}.name`)}
+                <span aria-hidden> →</span>
+              </h3>
               <p className="mt-2 text-sm leading-[1.6] text-ink/78">{t(`tools.hub.${tool}.text`)}</p>
             </Link>
           ))}

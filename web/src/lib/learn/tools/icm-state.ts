@@ -3,8 +3,8 @@
 // → $0, the bubble), payouts past N are «ignored» (greyed in the UI), payouts that grow down the list are «rising».
 import { chipChop, icm } from "./icm";
 
-export interface IcmPlayer { name: string; stack: string }
-export interface IcmState { players: IcmPlayer[]; payouts: string[] }
+export type IcmPlayer = { name: string; stack: string };
+export type IcmState = { players: IcmPlayer[]; payouts: string[] };
 export const MAX_PLAYERS = 9;
 
 const p = (stack: number): IcmPlayer => ({ name: "", stack: String(stack) });
@@ -48,7 +48,7 @@ export function splitPaste(text: string): number[] {
     .filter((n): n is number => n !== null);
 }
 
-export interface IcmRowView { index: number; name: string; stack: number; share: number; icm: number; chop: number; diff: number }
+export type IcmRowView = { index: number; name: string; stack: number; share: number; icm: number; chop: number; diff: number };
 /** `leader` is a row index; `ignored` and `rising` are payout indexes (0 = first place). */
 export type IcmView =
   | { error: "need-players"; pool: number; rising: number[] }

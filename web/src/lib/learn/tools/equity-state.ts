@@ -6,15 +6,14 @@ import { HOLE, SEATS, type Game } from "./games";
 import type { Rng } from "./rng";
 
 export type Slot = { seat: number; i: number } | { seat: "board"; i: number };
-export interface EquityState { game: Game; seats: (string | null)[][]; board: (string | null)[]; focus: Slot | null }
+export type EquityState = { game: Game; seats: (string | null)[][]; board: (string | null)[]; focus: Slot | null };
 export type EquityAction =
   | { type: "focus"; slot: Slot }
   | { type: "pick"; code: string }
   | { type: "remove"; slot: Slot }
   | { type: "game"; game: Game }
   | { type: "clear" }
-  | { type: "random"; rnd: Rng }
-  | { type: "load"; state: EquityState };
+  | { type: "random"; rnd: Rng };
 
 const seatsFor = (game: Game) => Array.from({ length: SEATS }, () => Array<string | null>(HOLE[game]).fill(null));
 export const emptyState = (game: Game = "nlh"): EquityState => ({ game, seats: seatsFor(game), board: Array(5).fill(null), focus: { seat: 0, i: 0 } });
@@ -74,18 +73,16 @@ export function reduce(s: EquityState, a: EquityAction): EquityState {
       const seats = base.seats.map((row, n) => (targets.includes(n) ? row.map((c) => c ?? deck.pop()!) : row));
       return { ...s, seats, focus: null };
     }
-    case "load":
-      return a.state;
   }
 }
 
-export interface CalcInput {
+export type CalcInput = {
   hands: { seat: number; cards: string[] }[];
   board: string[];
   /** Seat index → how many cards it still needs (seats with some but not all cards). */
   missing: Record<number, number>;
   hint: "need-hands" | "need-flop" | null;
-}
+};
 
 export function calcInput(s: EquityState): CalcInput {
   const hands: CalcInput["hands"] = [];

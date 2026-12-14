@@ -7,9 +7,9 @@ import type { Rng } from "./rng";
 
 export const EXACT_LIMIT = 3_000_000;
 export type Mode = "exact" | "sim";
-export interface Tally { total: number; win: Float64Array; tie: Float64Array; share: Float64Array }
-export interface EquityRow { win: number; tie: number; equity: number }
-export interface EquityResult { mode: Mode; samples: number; rows: EquityRow[] }
+export type Tally = { total: number; win: Float64Array; tie: Float64Array; share: Float64Array };
+export type EquityRow = { win: number; tie: number; equity: number };
+export type EquityResult = { mode: Mode; samples: number; rows: EquityRow[] };
 
 export const newTally = (n: number): Tally => ({ total: 0, win: new Float64Array(n), tie: new Float64Array(n), share: new Float64Array(n) });
 

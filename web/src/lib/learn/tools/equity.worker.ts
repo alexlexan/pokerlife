@@ -5,8 +5,8 @@ import { indexOf } from "./deck";
 import { equityExact, equitySample, maxStdErr, newTally, planMode, simBatch, toResult, type EquityResult } from "./equity";
 import type { Game } from "./games";
 
-export interface EquityJob { id: number; game: Game; hands: string[][]; board: string[] }
-export interface EquityReply { id: number; result: EquityResult | null; done: boolean }
+export type EquityJob = { id: number; game: Game; hands: string[][]; board: string[] };
+export type EquityReply = { id: number; result: EquityResult | null; done: boolean };
 
 const TARGET_ERR = 0.001;
 const BUDGET_MS = 2000;

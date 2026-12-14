@@ -72,6 +72,7 @@ export function TermView({
   const sections = term.page?.[locale] ?? [];
   const faq = term.page?.faq[locale] ?? [];
   const example = term.example;
+  const tool = Object.hasOwn(TERM_TOOLS, term.slug) ? TERM_TOOLS[term.slug] : null;
   const inlineExample = example && /\{[2-9TJQKA][shdc]\}/.test(example.caption[locale]);
   const url = absoluteUrl(`/learn/glossary/${term.slug}`, locale);
 
@@ -178,7 +179,7 @@ export function TermView({
             </section>
           )}
 
-          {TERM_TOOLS[term.slug] && <ToolBanner tool={TERM_TOOLS[term.slug]} className={SECTION} />}
+          {tool && <ToolBanner tool={tool} className={SECTION} />}
           {term.cat === "hands" && <QuizBanner heading className={SECTION} />}
 
           {(prev || next) && (

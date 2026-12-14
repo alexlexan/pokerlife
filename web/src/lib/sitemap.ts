@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { GLOSSARY, GLOSSARY_UPDATED } from "@/content/learn/glossary";
 import { PAGE_SLUGS, loadPage } from "@/content/learn/registry";
 import { QUIZ_GAMES } from "@/lib/learn/quiz-games";
-import { TOOL_PATH } from "@/lib/learn/tools/term-tools";
+import { TOOL_PATH, TOOLS } from "@/lib/learn/tools/term-tools";
 import { apiBase } from "@/lib/api-url";
 import { routing } from "@/i18n/routing";
 import { SITE_NAME, SITE_URL, absoluteUrl, type Locale } from "@/lib/seo";
@@ -175,7 +175,7 @@ export function learnEntries(
     ...["/learn/quiz", ...QUIZ_GAMES.map((g) => `/learn/quiz/${g}`)].flatMap((path) =>
       localizedEntries(path, undefined, { ...lastmod(quizUpdated), changeFrequency: "monthly", priority: 0.5 }),
     ),
-    ...Object.values(TOOL_PATH).flatMap((path) =>
+    ...TOOLS.map((tool) => TOOL_PATH[tool]).flatMap((path) =>
       localizedEntries(path, undefined, { lastModified: TOOLS_UPDATED, changeFrequency: "monthly", priority: 0.6 }),
     ),
     ...localizedEntries("/learn/glossary", undefined, { ...lastmod(glossaryUpdated), changeFrequency: "monthly", priority: 0.6 }),

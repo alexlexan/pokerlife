@@ -16,6 +16,18 @@ import { RichText } from "./rich-text";
 /** Body text of a learn page (also used for the lead and FAQ answers). */
 export const PROSE = "text-[15px] leading-[1.65] text-ink/82 md:text-base md:leading-[1.7]";
 
+/** The brand-tinted banner frame (QuizBanner, ToolBanner): text left, CTA right from md. */
+export const BANNER = cn(
+  "flex flex-col gap-3.5 rounded-lg border border-brand/40 p-[18px] md:flex-row md:items-center md:gap-6 md:p-6",
+  "bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent-brand)_22%,var(--surface)),var(--surface)_75%)]",
+  "md:bg-[linear-gradient(100deg,color-mix(in_srgb,var(--accent-brand)_22%,var(--surface)),var(--surface)_70%)]",
+);
+/** The banner's call-to-action pill. */
+export const BANNER_CTA = cn(
+  "inline-flex h-11 items-center justify-center rounded-full bg-brand-solid px-5 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90",
+  FOCUS_RING,
+);
+
 const PANEL = "rounded-[14px] border border-line bg-surface";
 
 // grid/steps columns by item count: 3 → one column on phones (long texts), 2/4+ → two
@@ -91,12 +103,7 @@ export function QuizBanner({
   const Title = heading ? "h2" : "b";
   return (
     <div
-      className={cn(
-        "mt-5 flex flex-col gap-3.5 rounded-lg border border-brand/40 p-[18px] md:flex-row md:items-center md:gap-6 md:p-6",
-        className,
-        "bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent-brand)_22%,var(--surface)),var(--surface)_75%)]",
-        "md:bg-[linear-gradient(100deg,color-mix(in_srgb,var(--accent-brand)_22%,var(--surface)),var(--surface)_70%)]",
-      )}
+      className={cn(BANNER, "mt-5", className)}
     >
       {cards?.length ? (
         <div aria-hidden className="flex flex-none">
@@ -115,10 +122,7 @@ export function QuizBanner({
       </div>
       <Link
         href={quizBannerHref(href)}
-        className={cn(
-          "inline-flex h-11 items-center justify-center rounded-full bg-brand-solid px-5 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90",
-          FOCUS_RING,
-        )}
+        className={BANNER_CTA}
       >
         {cta ?? t("cta")}
       </Link>
