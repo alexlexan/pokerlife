@@ -9,7 +9,9 @@ import { CardChip } from "@/components/learn/card-chip";
 import { pill } from "@/components/ui/pill";
 import type { useRunSubmit } from "@/hooks/use-quiz";
 import { Link } from "@/i18n/navigation";
+import { studDeciding } from "@/lib/learn/quiz-cards";
 import { QUIZ_RULES, type QuizGame } from "@/lib/learn/quiz-games";
+import { outcomeLine, pickLine } from "@/lib/learn/quiz-result";
 import { bonusState, type Answer } from "@/lib/learn/quiz-state";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -31,6 +33,7 @@ type QuizDoneProps = {
 
 export const QuizDone = ({ game, deals, results, answers, prevBest, onReview, again, loadingAgain, submit, resend, scoreRef }: QuizDoneProps) => {
   const t = useTranslations("learn.quiz");
+  const tl = useTranslations("learn");
   const locale = useLocale() as "ru" | "en";
   const total = deals.length;
   const n = results.filter(Boolean).length;
@@ -126,9 +129,11 @@ export const QuizDone = ({ game, deals, results, answers, prevBest, onReview, ag
           <h3 className="text-[15px] font-semibold">{t("mistakes")}</h3>
           {mistakes.map((i) => {
             const d = deals[i];
-            const w = d.winners;
-            const a = answers[i][0]; // the first step (one-step games); the per-step mistakes come with the step UI
-            const pick = typeof a === "number" ? t("yourPick", { name: d.players[a].name[locale] }) : t("yourPickSplit");
+            const w = d.players[d.winners[0]];
+            // the cards that decided it: the (hi) winner's hole cards that played — two of Omaha's four — or stud's
+            // first to act's deciding open cards; razz has seven, so none
+            const chips =
+              game === "razz" ? [] : game === "stud" ? studDeciding(w.best.cards, d.reason) : w.cards.filter((c) => !game.startsWith("omaha") || w.best.cards.includes(c));
             return (
               <button
                 key={i}
@@ -139,22 +144,18 @@ export const QuizDone = ({ game, deals, results, answers, prevBest, onReview, ag
                   FOCUS_RING,
                 )}
               >
-                {/* the winner's hole cards that played (two of Omaha's four); razz has seven, so none */}
-                {game !== "razz" && (
-                  <span className="flex w-[66px] flex-none gap-[3px] max-md:hidden">
-                    {d.players[w[0]].cards
-                      .filter((c) => game !== "omaha" || d.players[w[0]].best.cards.includes(c))
-                      .map((c) => (
-                        <CardChip key={c} code={c} />
-                      ))}
+                {chips.length > 0 && (
+                  <span className="flex min-w-[66px] flex-none gap-[3px] max-md:hidden">
+                    {chips.map((c) => (
+                      <CardChip key={c} code={c} />
+                    ))}
                   </span>
                 )}
                 <span className="min-w-0 flex-1">
                   <b className="block text-sm font-semibold">
-                    {t("dealN", { n: i + 1 })} ·{" "}
-                    {d.answer === "split" ? t("missSplit") : t("missWinner", { name: d.players[w[0]].name[locale] })}
+                    {t("dealN", { n: i + 1 })} · {outcomeLine(tl, d, locale)}
                   </b>
-                  <span className="mt-0.5 block text-13 text-muted-foreground">{pick}</span>
+                  <span className="mt-0.5 block text-13 text-muted-foreground">{pickLine(tl, d, answers[i], locale)}</span>
                 </span>
                 <span className="flex-none text-13 font-semibold text-brand-text">{t("review")}</span>
               </button>

@@ -963,12 +963,48 @@
           "intro": "Ten razz hands at showdown: each of the three players has seven cards, with no community cards. The lowest hand of five different ranks wins. The ace is low, straights and flushes don't count, pairs hurt. Hands are compared from the top card down: 8-6-4-3-2 is lower than 8-7-3-2-A. Decide whose hand is lower, or mark the pot as split. After each answer every player's five low cards light up and one line explains what decided the hand. Hands and seats change on every run. Your first 10 of 10 earns +10 points.",
           "rulesLink": "Review razz rules",
           "scoreTry": "{n} of 10. Review the razz rules and try again."
+        },
+        "stud": {
+          "name": "Stud",
+          "ask": "Who acts first?",
+          "questionHint": "Two cards down, the rest face up. On third street the lowest door card pays the bring-in: the ace is high, equal ranks go by suit (♣ < ♦ < ♥ < ♠). Later the best open hand acts first. Pick a player below or tap a row.",
+          "revealHint": "The open cards that decided who acts first are highlighted.",
+          "rulesLink": "Review stud rules",
+          "scoreTry": "{n} of 10. Review the stud rules and try again."
+        },
+        "omaha-hi-lo": {
+          "name": "Omaha Hi-Lo",
+          "ask": "Who takes what?",
+          "questionHint": "The pot is split between the best high hand and the best low (eight or better). Both use exactly two hole cards and three from the board. If nobody has a low, the high takes the whole pot. Answer in turn: the high first, then the low.",
+          "revealHint": "The high winner's cards are highlighted; each seat shows its high and low.",
+          "rulesLink": "Review Omaha Hi-Lo rules",
+          "scoreTry": "{n} of 10. Review the Omaha Hi-Lo rules and try again."
         }
       },
       "streetN": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} street",
       "bringInLabel": "bring-in",
       "upLabel": "{category, select, pair {pair of {of}} two_pair {two pair} trips {three {of}} quads {four {of}} other {{cards}}}",
-      "ranksOf": "{rank, select, A {aces} K {kings} Q {queens} J {jacks} T {tens} 9 {nines} 8 {eights} 7 {sevens} 6 {sixes} 5 {fives} 4 {fours} 3 {threes} other {deuces}}"
+      "ranksOf": "{rank, select, A {aces} K {kings} Q {queens} J {jacks} T {tens} 9 {nines} 8 {eights} 7 {sevens} 6 {sixes} 5 {fives} 4 {fours} 3 {threes} other {deuces}}",
+      "correctFirst": "Right: {name} acts first",
+      "wrongFirst": "Not quite: {name} acts first",
+      "missFirst": "{name} acts first",
+      "half": "{kind, select, none {{half, select, hi {no high} other {no low}}} split {{half, select, hi {hi} other {lo}} — split} other {{half, select, hi {hi} other {lo}} — {name}}}",
+      "hiLo": "{right, select, all {Right: {hi}, {lo}} hi {Not quite: hi right, {lo}} lo {Not quite: lo right, {hi}} other {Not quite: {hi}, {lo}}}",
+      "yourPickSteps": "Your answer: {pick}",
+      "noLowLine": "no low",
+      "steps": {
+        "hi": "Who takes the high?",
+        "lo": "Who takes the low?"
+      },
+      "stepTitle": {
+        "hi": "High",
+        "lo": "Low"
+      },
+      "splitHalf": "Split",
+      "noLow": "No low",
+      "pickedStep": "{key, select, hi {High} other {Low}}: {kind, select, split {split} none {none} other {{name}}}",
+      "changeStep": "Change your answer: {key, select, hi {who takes the high} other {who takes the low}}",
+      "stepWinner": "{key, select, first {{third, select, yes {pays the bring-in} other {acts first}}} hi {{split, select, yes {splits the high} other {takes the high}}} other {{split, select, yes {splits the low} other {takes the low}}}}"
     },
     "hand": {
       "high_card": "High card",
