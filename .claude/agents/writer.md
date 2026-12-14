@@ -37,7 +37,7 @@ model: opus
 
 ## Прочитай
 
-`tone.md`, `glossary.md`, `names.md`, `categories.md`, `lessons.md` (уроки корректора — обязательны; что главнее при противоречии — в lessons.md).
+`tone.md`, `glossary.md`, `names.md`, `categories.md`, `escalation.md` (когда в review и когда уже нельзя: «одобрено владельцем»), `lessons.md` (уроки корректора — обязательны; что главнее при противоречии — в lessons.md).
 
 ## Шаги
 
