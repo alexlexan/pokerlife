@@ -872,7 +872,15 @@
         "board": "The board plays: no one beats the five community cards.",
         "same": "{shared, plural, =3 {All three players} other {Both winners}} have the same five-card hand by rank ({hand}), so the pot is split.",
         "low": "{pos, select, 1 {The lower hand is {win, select, 5 {five} 6 {six} 7 {seven} 8 {eight} 9 {nine} 10 {ten} J {jack} Q {queen} K {king} other {{win}}}-high} other {The top cards are equal — the {pos, select, 2 {second} 3 {third} 4 {fourth} other {fifth}} card decides}}: {win} vs {lose}.",
-        "sameLow": "The same five low cards — the pot is split."
+        "sameLow": "The same five low cards — the pot is split.",
+        "categoryUp": "{win, select, high_card {High card} pair {A pair} two_pair {Two pair} trips {Three of a kind} quads {Four of a kind} other {{winLabel}}} beats {lose, select, high_card {high card} pair {a pair} two_pair {two pair} trips {three of a kind} other {{loseLabel}}}.",
+        "bringIn": "The lowest door card is {win, select, A {an ace} 2 {a deuce} 3 {a trey} 4 {a four} 5 {a five} 6 {a six} 7 {a seven} 8 {an eight} 9 {a nine} 10 {a ten} J {a jack} Q {a queen} K {a king} other {{win}}}: {win} vs {lose}.",
+        "bringInSuit": "Both door cards are {rank, select, A {aces} 2 {deuces} 3 {treys} 4 {fours} 5 {fives} 6 {sixes} 7 {sevens} 8 {eights} 9 {nines} 10 {tens} J {jacks} Q {queens} K {kings} other {{rank}s}} — the suit decides: {win} is lower than {lose}.",
+        "up": "{category, select, pair {{pos, select, 1 {The higher pair} other {Pairs are equal — the kicker decides}}} two_pair {{pos, select, 1 {The higher top pair} 2 {The top pairs are equal — the second pair decides} other {Both pairs are equal — the kicker decides}}} trips {{pos, select, 1 {The higher three of a kind} other {Three of a kind is equal — the kicker decides}}} quads {{pos, select, 1 {The higher four of a kind} other {Four of a kind is equal — the kicker decides}}} other {{pos, select, 1 {High card} other {The top cards are equal — the {pos, select, 2 {second} 3 {third} other {fourth}} card decides}}}}: {win} vs {lose}.",
+        "lowHalf": "{pos, select, 1 {The lower low is {win, select, 5 {five} 6 {six} 7 {seven} 8 {eight} other {{win}}}-high} other {The top cards are equal — the next one decides}}: {win} vs {lose}.",
+        "sameLowHalf": "{shared, plural, =3 {All three have} other {Two players have}} the same low — the low is split.",
+        "noLow": "No low: {why, select, board {fewer than three different cards eight or lower on the board} other {nobody has two low cards in hand}}.",
+        "onlyLow": "Only one player made a low."
       },
       "links": {
         "hand-rankings": "Poker hand rankings in order",

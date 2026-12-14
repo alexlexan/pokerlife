@@ -133,7 +133,8 @@ const QuizRun = ({ game, deals, autoFocus, again, loadingAgain }: QuizRunProps) 
     i < s.results.length ? (s.results[i] ? "ok" : "no") : i === index ? "cur" : "todo",
   );
   const head = resultHead(t, deal, picked, locale);
-  const reason = reasonText(t, deal.reason, locale);
+  // the first step's reason (the per-step breakdown comes with the step UI)
+  const reason = reasonText(t, deal.steps[0].reason, locale, deal.steps[0].key);
 
   return (
     <div>
