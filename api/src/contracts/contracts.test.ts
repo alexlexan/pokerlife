@@ -422,7 +422,7 @@ describe("learn", () => {
     expect(body.deals).toHaveLength(10);
   });
   it("GET /learn/quiz?game= for every game", async () => {
-    for (const game of ["holdem", "omaha", "short-deck", "razz"]) {
+    for (const game of ["holdem", "omaha", "short-deck", "razz", "stud", "omaha-hi-lo"]) {
       const body = await call({}, `/learn/quiz?game=${game}`);
       expectContract(quizSchema, body);
       expect(body.game).toBe(game);
@@ -442,5 +442,12 @@ describe("generated web types", () => {
   it("web/src/types/contracts.d.ts is up to date (run `npm run contracts`)", () => {
     const file = readFileSync(join(__dirname, "../../../web/src/types/contracts.d.ts"), "utf8");
     expect(file).toBe(emitContracts());
+  });
+});
+
+describe("emitContracts: arrays", () => {
+  it("parenthesizes a nullable object element", () => {
+    const out = emitContracts({ X: z.object({ a: z.array(z.object({ b: z.string() }).nullable()) }) });
+    expect(out).toMatch(/a: \(\{[\s\S]*\} \| null\)\[\];/);
   });
 });

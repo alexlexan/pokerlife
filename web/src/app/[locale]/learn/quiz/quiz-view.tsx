@@ -1,6 +1,7 @@
 "use client";
 
-// A quiz run: «Кто выиграл?» (hold'em, Omaha, short deck) or «Чья рука ниже?» (razz) — question → reveal (the winning
+// A quiz run: «Кто выиграл?» (hold'em, Omaha, short deck), «Чья рука ниже?» (razz), «Кто ходит первым?» (stud) or
+// «Кто что забирает?» (Omaha hi-lo, two steps: the hi, then the lo) — question (step by step) → reveal (the winning
 // cards, a one-line reason) → … → done (score, mistakes, +10). No clock. One deal: deal-screen.tsx (the table by game:
 // deal-table.tsx); the end: quiz-done.tsx.
 // The flow is the pure reducer in lib/learn/quiz-state.ts; guests play too, a signed-in run goes to POST /me/quiz with
@@ -12,9 +13,10 @@ import { pill } from "@/components/ui/pill";
 import { useQuizDeals, useRunSubmit, useSubmitQuiz } from "@/hooks/use-quiz";
 import type { QuizGame } from "@/lib/learn/quiz-games";
 import { reasonText } from "@/lib/learn/quiz-reason";
+import { resultHead } from "@/lib/learn/quiz-result";
 import { initQuiz, quizReducer, readBest, saveBest, savePendingRun, takePendingRun } from "@/lib/learn/quiz-state";
 import type { QuizDeal } from "@/types/api";
-import { DealScreen, resultHead } from "./deal-screen";
+import { DealScreen } from "./deal-screen";
 import { QuizDone } from "./quiz-done";
 
 type QuizViewProps = { game: QuizGame };
@@ -25,7 +27,7 @@ export const QuizView = ({ game }: QuizViewProps) => {
   // «Пройти ещё раз» remounts the run: from then on the new run takes focus (the first one, on page load, does not)
   const [replayed, setReplayed] = useState(false);
 
-  if (q.isPending) return <QuizSkeleton razz={game === "razz"} />;
+  if (q.isPending) return <QuizSkeleton rows={game === "razz" || game === "stud"} />;
   if (q.isError || !q.data.deals.length) {
     return (
       <>
@@ -59,7 +61,7 @@ type QuizRunProps = { game: QuizGame; deals: QuizDeal[]; autoFocus: boolean; aga
 const QuizRun = ({ game, deals, autoFocus, again, loadingAgain }: QuizRunProps) => {
   const t = useTranslations("learn");
   const locale = useLocale();
-  const [s, dispatch] = useReducer(quizReducer, deals, (d) => initQuiz(d.map(({ id, answer }) => ({ id, answer }))));
+  const [s, dispatch] = useReducer(quizReducer, deals, (d) => initQuiz(d.map(({ id, steps }) => ({ id, answer: steps.map((st) => st.answer) }))));
   const [review, setReview] = useState<number | null>(null);
   const { mutate, signedIn } = useSubmitQuiz();
   const total = deals.length;
@@ -133,7 +135,8 @@ const QuizRun = ({ game, deals, autoFocus, again, loadingAgain }: QuizRunProps) 
     i < s.results.length ? (s.results[i] ? "ok" : "no") : i === index ? "cur" : "todo",
   );
   const head = resultHead(t, deal, picked, locale);
-  const reason = reasonText(t, deal.reason, locale);
+  // the bar's line: each step's reason (hi-lo: the hi's, then the lo's); «Почему» has them per step
+  const reason = deal.steps.map((st) => reasonText(t, st.reason, locale, st.key)).join(" ");
 
   return (
     <div>
@@ -152,6 +155,7 @@ const QuizRun = ({ game, deals, autoFocus, again, loadingAgain }: QuizRunProps) 
         head={head}
         reason={reason}
         onAnswer={(answer) => dispatch({ type: "answer", answer })}
+        onBack={() => dispatch({ type: "back" })}
         next={
           review !== null
             ? { label: t("quiz.finish"), go: () => setReview(null) }
@@ -166,11 +170,12 @@ const QuizRun = ({ game, deals, autoFocus, again, loadingAgain }: QuizRunProps) 
   );
 };
 
-const QuizSkeleton = ({ razz }: { razz: boolean }) => (
+/** `rows` — razz and stud lay the hands in rows (razz-rows.tsx), not around the oval. */
+const QuizSkeleton = ({ rows }: { rows: boolean }) => (
   <div aria-busy>
     <div className="mt-5 h-6 animate-pulse rounded-full bg-surface-2" />
     <div className="mt-5 h-7 w-2/3 animate-pulse rounded-lg bg-surface-2 md:mx-auto" />
-    {razz ? (
+    {rows ? (
       <div className="mx-auto mt-4 mb-5 h-[260px] max-w-[640px] animate-pulse rounded-[28px] bg-surface md:mt-6 md:mb-8 md:h-[300px] md:rounded-[40px]" />
     ) : (
       <div className="mx-auto mt-[52px] mb-[50px] aspect-[2/1] w-[min(100%,max(260px,calc((100svh_-_420px)*2)))] animate-pulse rounded-full bg-surface md:mt-[58px] md:mb-[62px]" />

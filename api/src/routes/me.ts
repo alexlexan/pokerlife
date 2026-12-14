@@ -8,7 +8,7 @@ import { sendError } from "../lib/httpError";
 import { z } from "zod";
 import { applyPoints, grantSignupBonus } from "../lib/points/ledger";
 import { verifyQuiz } from "../lib/learn/quiz";
-import { quizAnswerSchema, quizGameSchema } from "../contracts/learn";
+import { quizGameSchema, quizRunAnswerSchema } from "../contracts/learn";
 import { QUIZ_GAMES } from "../lib/learn/quiz-games";
 import { gameOfQuizKey, quizKey } from "../lib/learn/quiz-keys";
 import { checkin, checkinKey } from "../lib/points/checkin";
@@ -75,7 +75,7 @@ router.post("/checkin", asyncHandler(async (req: AuthRequest, res) => {
 export const QUIZ_POINTS = 10;
 const quizBody = z.object({
   game: quizGameSchema.default("holdem"),
-  answers: z.array(z.object({ id: z.string().max(20), answer: quizAnswerSchema })).max(20),
+  answers: z.array(z.object({ id: z.string().max(20), answer: quizRunAnswerSchema })).max(20),
 });
 
 // POST /me/quiz {game?, answers} — rebuilds each deal of the game (no game → hold'em) from its id and grades the
@@ -87,7 +87,7 @@ router.post("/quiz", asyncHandler(async (req: AuthRequest, res) => {
   }
   const parsed = quizBody.safeParse(req.body);
   if (!parsed.success) {
-    sendError(res, 400, "invalid_body", "{game?: holdem | omaha | short-deck | razz, answers: [{id, answer}]}");
+    sendError(res, 400, "invalid_body", "{game?: holdem | omaha | short-deck | razz | stud | omaha-hi-lo, answers: [{id, answer | [step answers]}]}");
     return;
   }
   const userId = req.userId!;

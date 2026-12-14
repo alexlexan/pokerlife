@@ -436,7 +436,14 @@ const page = {
     {
       id: "quiz",
       title: "Test yourself",
-      blocks: [{ t: "quizBanner" }],
+      blocks: [
+        {
+          t: "quizBanner",
+          title: "Who takes what?",
+          text: "10 Omaha Hi-Lo showdowns: find who takes the high and who takes the low.",
+          href: "/learn/quiz/omaha-hi-lo",
+        },
+      ],
     },
   ],
   faq: [

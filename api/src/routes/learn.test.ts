@@ -44,7 +44,7 @@ describe("GET /learn/quiz", () => {
     expect((await get("/learn/quiz?game=short-deck")).body.deals[0].id).toMatch(/^sd\d\d-/);
   });
   it("an unknown game → 400 invalid_game", async () => {
-    const r = await get("/learn/quiz?game=stud");
+    const r = await get("/learn/quiz?game=poker");
     expect(r.status).toBe(400);
     expect(r.body.error).toBe("invalid_game");
     expect((await get("/learn/quiz?game=razz&game=omaha")).status).toBe(400);

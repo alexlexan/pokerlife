@@ -1,13 +1,15 @@
 "use client";
 
 // The deal as the quiz shows it, by game: hold'em and short deck — the PokerTable (short deck with a plaque of its
-// rankings above); Omaha — the same table with four fanned hole cards per seat; razz — three rows of seven cards
-// (razz-rows.tsx). Card states after the answer: lib/learn/quiz-cards.ts.
+// rankings above); Omaha and Omaha hi-lo — the same table with four fanned hole cards per seat; razz — three rows of
+// seven cards, stud — three rows of two backs and the open cards (razz-rows.tsx). Card states after the answer:
+// lib/learn/quiz-cards.ts.
 import { useLocale, useTranslations } from "next-intl";
 import type { RefObject } from "react";
 import { PokerTable } from "@/components/learn/poker-table";
 import type { Seat } from "@/content/learn/types";
-import { dealCards, lowLabel } from "@/lib/learn/quiz-cards";
+import { dealCards, lowLabel, studLabel } from "@/lib/learn/quiz-cards";
+import { stepHandLine } from "@/lib/learn/quiz-result";
 import type { QuizGame } from "@/lib/learn/quiz-games";
 import type { QuizDeal } from "@/types/api";
 import { RazzRows } from "./razz-rows";
@@ -35,16 +37,20 @@ export const DealTable = ({ game, deal, reveal, onAnswer, wrapRef, width }: Deal
   const name = (i: number) => deal.players[i].name[locale];
   const answer = reveal ? undefined : onAnswer;
 
-  if (game === "razz") {
+  if (game === "razz" || game === "stud") {
+    const stud = game === "stud";
+    // stud: the open cards tell the street (two down cards + 1–4 up)
+    const street = stud ? t("quiz.streetN", { n: 2 + deal.players[0].cards.length }) : t("quiz.street");
     return (
       <div ref={wrapRef} className="mx-auto w-full max-w-[640px]">
         <RazzRows
           className="mt-4 mb-5 md:mt-6 md:mb-8 short:mt-2 short:mb-3"
-          street={t("quiz.street")}
+          street={street}
           rows={deal.players.map((p, i) => ({
             name: name(i),
             cards: cards.hands[i],
-            low: reveal ? lowLabel(p.best.cards) : undefined,
+            down: stud ? 2 : undefined,
+            label: !reveal ? undefined : stud ? studLabel(t, deal, i) : lowLabel(p.best.cards),
             winner: reveal && deal.winners.includes(i),
           }))}
           onRow={answer && ((i) => answer(i as 0 | 1 | 2))}
@@ -53,12 +59,14 @@ export const DealTable = ({ game, deal, reveal, onAnswer, wrapRef, width }: Deal
     );
   }
 
+  // after the answer each seat shows its hand per step: «флеш», hi-lo «флеш · лоу 7-5-3-2-A» / «две пары · лоу нет»;
+  // a seat that won any step is lit
   const seats: Seat[] = deal.players.map((p, i) => ({
     pos: p.seat as Seat["pos"],
     name: name(i),
-    stack: reveal ? t(`hand.${p.best.category}`).toLocaleLowerCase(locale) : t("quiz.allIn"),
+    stack: reveal ? deal.steps.map((_, k) => stepHandLine(t, deal, k, i, locale)).join(" · ") : t("quiz.allIn"),
     marker: p.marker ?? undefined,
-    state: reveal && deal.winners.includes(i) ? "winner" : "normal",
+    state: reveal && deal.steps.some((st) => st.winners.includes(i)) ? "winner" : "normal",
     cards: cards.hands[i],
   }));
   return (
@@ -72,7 +80,7 @@ export const DealTable = ({ game, deal, reveal, onAnswer, wrapRef, width }: Deal
       <div ref={wrapRef} className="mx-auto max-w-full" style={{ width: width ?? undefined }}>
         <PokerTable
           wide
-          fan={game === "omaha"}
+          fan={game === "omaha" || game === "omaha-hi-lo"}
           compact={width !== null && width < COMPACT_BELOW}
           className={TABLE_MARGINS}
           street={t("quiz.street")}

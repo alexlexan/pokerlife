@@ -1,7 +1,7 @@
 // api/src/lib/learn/razz.test.ts
 import { describe, expect, it } from "vitest";
 import { cardKey, parseCard } from "./hands";
-import { compareLow, razzBest } from "./razz";
+import { compareLow, lowFive, razzBest } from "./razz";
 
 const low = (s: string) => razzBest(s.split(" ").map(parseCard));
 
@@ -28,5 +28,14 @@ describe("razzBest", () => {
   it("needs five distinct ranks", () => {
     expect(() => low("2s 2d 3c 3h 4s 5d Kc")).not.toThrow();
     expect(() => low("2s 2d 2c 3h 3s 4d 4c")).toThrow();
+  });
+});
+
+describe("lowFive (eight or better)", () => {
+  const c = (s: string) => s.split(" ").map(parseCard);
+  it("five distinct ranks, none above 8, ace = 1; read high to low", () => {
+    expect(lowFive(c("Ah 2c 5d 7s 8h"))!.ranks).toEqual([8, 7, 5, 2, 1]);
+    expect(lowFive(c("Ah 2c 5d 7s 9h"))).toBeNull(); // a nine
+    expect(lowFive(c("Ah 2c 2d 7s 8h"))).toBeNull(); // a pair
   });
 });

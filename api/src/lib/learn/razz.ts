@@ -8,7 +8,7 @@ export interface LowHand {
   /** The five cards in the same order. */
   cards: Card[];
 }
-const lowRank = (c: Card) => (c.rank === 14 ? 1 : c.rank);
+export const lowRank = (c: Card) => (c.rank === 14 ? 1 : c.rank);
 
 export function razzBest(cards: Card[]): LowHand {
   const byRank = new Map<number, Card>();
@@ -22,4 +22,12 @@ export function razzBest(cards: Card[]): LowHand {
 export function compareLow(a: LowHand, b: LowHand): number {
   for (let i = 0; i < 5; i++) if (a.ranks[i] !== b.ranks[i]) return b.ranks[i] - a.ranks[i];
   return 0;
+}
+
+/** Eight or better: five cards of distinct ranks, none above 8 (ace = 1), high to low; null when they don't qualify. */
+export function lowFive(five: Card[]): LowHand | null {
+  const sorted = [...five].sort((a, b) => lowRank(b) - lowRank(a));
+  const ranks = sorted.map(lowRank);
+  if (ranks[0] > 8 || new Set(ranks).size !== 5) return null;
+  return { ranks, cards: sorted };
 }
