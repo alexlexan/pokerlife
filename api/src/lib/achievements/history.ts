@@ -50,10 +50,16 @@ export function predictionUpdates(stakes: PastStake[], pools: Pools, festivalTot
 
   const marketsByFestival = new Map<string, Set<string>>();
   const festivalsByYear = new Map<number, Set<string>>();
-  for (const s of stakes) {
+  // «Весь сезон» as the live trigger sees it: a stake counts for its year once the user's running total on that market
+  // has reached MIN_ACHIEVEMENT_STAKE (the stake that crosses it and the later ones; earlier small ones don't)
+  const running = new Map<string, number>();
+  for (const s of [...stakes].sort((x, y) => x.createdAt.getTime() - y.createdAt.getTime())) {
     const f = s.market.festivalId;
     if (!f || !counted.has(s.marketId) || s.market.status === "VOID" || s.market.status === "DRAFT") continue;
     marketsByFestival.set(f, (marketsByFestival.get(f) ?? new Set()).add(s.marketId));
+    const total = (running.get(s.marketId) ?? 0) + s.amount;
+    running.set(s.marketId, total);
+    if (!countsForAchievements(total)) continue;
     const y = utcYear(s.createdAt);
     festivalsByYear.set(y, (festivalsByYear.get(y) ?? new Set()).add(f));
   }

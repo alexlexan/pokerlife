@@ -64,6 +64,14 @@ describe("predictionUpdates", () => {
     expect(get(mixed, "whole-festival")).toEqual({ key: "whole-festival", set: 0 }); // m2 is below 10
     expect(mixed.filter((u) => u.key === "whole-season")).toEqual([{ key: "whole-season", set: 1, period: 2026 }]); // F2 only 4
   });
+  it("season: a festival counts in the year of the stake where the market's total reached 10 (as live), not of earlier ones", () => {
+    const f = (id: string, fest: string, amount: number, at: string) => st(id, "a", amount, m("OPEN", null, null, fest), at);
+    const stakes = [f("m1", "F1", 5, "2026-12-20T00:00:00Z"), f("m1", "F1", 5, "2027-01-05T00:00:00Z")];
+    expect(predictionUpdates(stakes, new Map(), new Map(), new Date("2027-02-01T00:00:00Z")).filter((u) => u.key === "whole-season"))
+      .toEqual([{ key: "whole-season", set: 1, period: 2027 }]);
+    expect(predictionUpdates(stakes, new Map(), new Map(), NOW).filter((u) => u.key === "whole-season"))
+      .toEqual([{ key: "whole-season", set: 1, period: 2027 }, { key: "whole-season", set: 0, period: 2026 }]);
+  });
   it("whole festival needs every counted market of a festival with 2+; season = UTC calendar year", () => {
     const f = (id: string, fest: string, at: string) => st(id, "a", 10, m("OPEN", null, null, fest), at);
     const stakes = [
