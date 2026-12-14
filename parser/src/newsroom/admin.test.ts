@@ -56,11 +56,13 @@ describe("selectForCleanup", () => {
     const r = selectForCleanup([
       card({ id: "old-pub", lastEditedAt: "2026-11-20T00:00:00.000Z" }),
       card({ id: "fresh-pub", lastEditedAt: "2026-11-28T00:00:00.000Z" }),
-      card({ id: "old-review", status: "review", lastEditedAt: "2026-11-20T00:00:00.000Z" }),
-      card({ id: "new-review", status: "review", lastEditedAt: "2026-11-27T00:00:00.000Z" }),
+      card({ id: "old-review", status: "review", stampedStatus: "review", statusChangedAt: "2026-11-20T00:00:00.000Z", lastEditedAt: "2026-11-20T00:00:00.000Z" }),
+      // a note added later does not restart the 7 days
+      card({ id: "old-review-noted", status: "review", stampedStatus: "review", statusChangedAt: "2026-11-20T00:00:00.000Z", lastEditedAt: "2026-11-29T00:00:00.000Z" }),
+      card({ id: "new-review", status: "review", stampedStatus: "review", statusChangedAt: "2026-11-27T00:00:00.000Z", lastEditedAt: "2026-11-27T00:00:00.000Z" }),
       card({ id: "stuck-found", status: "found", statusChangedAt: "2026-11-01T00:00:00.000Z" }),
     ], now, opts);
-    expect(r.timeoutReview).toEqual(["old-review"]);
+    expect(r.timeoutReview).toEqual(["old-review", "old-review-noted"]);
     expect(r.archive).toEqual(["old-pub"]);
     expect(r.expired).toEqual(["stuck-found"]);
     expect(r.stuck).toEqual([]);

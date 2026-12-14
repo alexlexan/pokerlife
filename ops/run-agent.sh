@@ -9,7 +9,8 @@
 #                      local — parser/.env (localhost api, Notion «Редакция — ТЕСТ»).
 # Same session flags and run-only settings as ops/run-newsroom.sh. nr-admin (operator: parser/bin/nr-admin) is not
 # allowed here — dontAsk cannot ask the owner — so a task that needs it reports the step instead; run those by hand
-# (`DOTENV_CONFIG_PATH=.env.prod.local parser/bin/nr-admin …` for prod). No heartbeat, no lock: this is not a run.
+# (`DOTENV_CONFIG_PATH=.env.prod.local parser/bin/nr-admin …` for prod). No heartbeat, no lock of its own: this is not a
+# run; it waits for a running full run or release pass instead.
 set -u
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 cd /Users/aleks/Documents/PokerLife || exit 1
@@ -40,8 +41,18 @@ unset NEWSROOM_ORCHESTRATOR NEWSROOM_RUN_START
 export CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
 export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 
-[ -d ops/logs/.lock ] && echo "note: a newsroom run is in progress — image-searching agents share its limit (photos.md)"
-[ -d ops/logs/.release-lock ] && echo "note: an hourly release pass is in progress — image-searching agents share its limit (photos.md)"
+# Never beside a full run or an hourly release pass: they share Chrome and the limit of image-searching agents
+# (photos.md «Сколько агентов ищут картинки одновременно»). Wait for both locks; a full-run lock older than 3 h and a
+# release lock older than 60 min are left by a crashed run (the same staleness rules as the run scripts).
+busy() {
+  { [ -d ops/logs/.lock ] && [ -z "$(find ops/logs/.lock -maxdepth 0 -mmin +180)" ]; } ||
+    { [ -d ops/logs/.release-lock ] && [ -z "$(find ops/logs/.release-lock -maxdepth 0 -mmin +60)" ]; }
+}
+if busy; then
+  echo "$(date '+%F %T') a newsroom run or release pass is in progress — waiting for it to finish"
+  while busy; do sleep 30; done
+  echo "$(date '+%F %T') done waiting"
+fi
 
 LOG=ops/logs/agent-$TARGET-$(date +%Y%m%d-%H%M%S).log
 {

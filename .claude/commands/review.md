@@ -6,14 +6,14 @@ argument-hint: "[id]"
 Аргументы: `$ARGUMENTS` (пусто — все карточки в review; `<id>` — одна). Прочитай `newsroom/guides/operator.md` и `newsroom/guides/escalation.md` (раздел «Решение владельца»). Работаем с продом: каждый вызов — `DOTENV_CONFIG_PATH=.env.prod.local /Users/aleks/Documents/PokerLife/parser/bin/nr …` (operator.md «Прод или локально»).
 
 ## Шаги
-1. `NR cards list --status review --include-locked --limit 100`. Пусто → «review пуст», конец. Отсортируй: старые первыми (`statusChangedAt`) — через 7 дней без решения cleanup отклонит карточку сам.
+1. `NR cards list --status review --include-locked --limit 100`. Пусто → «review пуст», конец. Отсортируй: старые первыми (`statusChangedAt`) — через 7 дней после перехода в review без решения cleanup отклонит карточку сам (правки и заметки срок не продлевают).
 2. По одной карточке: `NR cards get <id>`. Покажи владельцу коротко:
    - причину (`reviewReason`) и сколько дней ждёт;
    - суть (заголовок и 2–3 строки текста `ru`/`en`), источник (`source`; для TG — канал из журнала), игроков;
    - этап, откуда ушла в review: статус в журнале (`sections.log`) в записи перед «review» (`draft`, `found`, `assigned`, `translated`, …).
    Спроси (AskUserQuestion, один вопрос): «Да — в работу», «Нет — отклонить», «Пропустить»; в «Other» владелец может дать указание («да, но без имени»).
 3. Решение:
-   - **Нет** → `NR cards update <id> --agent owner --note 'отклонено владельцем[: причина]' --json '{"status":"rejected","reviewReason":"отклонено владельцем"}'`.
+   - **Нет** → `NR cards update <id> --agent owner --note 'отклонено владельцем[: причина]' --json '{"status":"rejected","reviewReason":"отклонено владельцем"}'`. Затем — **карточки той же истории, которые уже в работе** (любой формат, любой статус до `published`; `NR cards list --status <статус> --include-locked --limit 100` по `found`…`ready` и `draft` ленты): покажи владельцу список одной строкой и отклони каждую `--agent owner --note 'та же история, что <id>' --json '{"status":"rejected","reviewReason":"дубль: <id>"}'` (решение владельца 14.12). Новые карточки о ней 7 дней отклоняют агенты (spam-rules.md «Историю отклонил владелец»).
    - **Да** → куда вернуть — по этапу до review:
      | был | ставим | дальше |
      |---|---|---|

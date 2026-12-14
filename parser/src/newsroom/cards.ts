@@ -6,6 +6,10 @@ import { validateCreate, validateUpdate } from "./validate";
 import { normalizeUrl } from "./seen";
 import { Sections, SectionKey, SECTION_ORDER, parseBody, renderSection, headingBlock, MediaItem } from "./body";
 
+/** `reviewReason` the owner's «нет» in /review sets; `cards list --owner-rejected` finds these for OWNER_REJECTED_DAYS. */
+export const OWNER_REJECTED = "отклонено владельцем";
+export const OWNER_REJECTED_DAYS = 7;
+
 /** Writers + photo can exceed an hour on one card. */
 export const LOCK_TTL_MS = 2 * 60 * 60 * 1000;
 
@@ -26,7 +30,7 @@ export type CardPatch = CardProps & Partial<Omit<Sections, "log">>;
 
 export interface CardsRepo {
   /** unknownPlayers: only cards (not rejected) that name players missing from the base. */
-  list(q: { status?: Status; flow?: Flow; limit?: number; includeLocked?: boolean; unknownPlayers?: boolean }): Promise<Card[]>;
+  list(q: { status?: Status; flow?: Flow; limit?: number; includeLocked?: boolean; unknownPlayers?: boolean; ownerRejected?: boolean }): Promise<Card[]>;
   listAll(): Promise<Card[]>;
   get(id: string): Promise<CardFull>;
   /** Properties only (one GET, no body). */
@@ -206,11 +210,17 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
   }
 
   return {
-    async list({ status, flow, limit = 50, includeLocked = false, unknownPlayers = false }) {
+    async list({ status, flow, limit = 50, includeLocked = false, unknownPlayers = false, ownerRejected = false }) {
       const and: any[] = [];
+      if (ownerRejected) {
+        // stories the owner said «нет» to in /review within the last 7 days: new cards about them are rejected (spam-rules.md)
+        and.push({ property: P.status, select: { equals: "rejected" } });
+        and.push({ property: P.reviewReason, rich_text: { starts_with: OWNER_REJECTED } });
+        and.push({ timestamp: "last_edited_time", last_edited_time: { on_or_after: new Date(now().getTime() - OWNER_REJECTED_DAYS * 86_400_000).toISOString() } });
+      }
       if (unknownPlayers && !status) and.push({ property: P.status, select: { does_not_equal: "rejected" } });
       // "review" also covers cards whose raw Notion status is unknown (cardFromPage maps them to review) → filter client-side
-      if (status && status !== "review") and.push({ property: P.status, select: { equals: status } });
+      if (status && status !== "review" && !ownerRejected) and.push({ property: P.status, select: { equals: status } });
       if (flow) and.push({ property: P.flow, select: { equals: flow } });
       if (unknownPlayers) and.push({ property: P.unknownPlayers, rich_text: { is_not_empty: true } });
       const reviewOnly = status === "review";
