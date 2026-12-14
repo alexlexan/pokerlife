@@ -29,7 +29,7 @@ describe("parseDedupeKey", () => {
     expect(parseDedupeKey("post:p1")).toEqual({ type: "post", postId: "p1" });
     expect(parseDedupeKey("live:player:pl1:2026-12-12T11:58:00.000Z")).toEqual({ type: "livePlayer", playerId: "pl1" });
     expect(parseDedupeKey("live:s1:2026-12-12")).toEqual({ type: "liveStream", streamId: "s1" });
-    expect(parseDedupeKey("result:pl1:hm:123")).toEqual({ type: "resultPlayer", playerId: "pl1" });
+    expect(parseDedupeKey("result:pl1:hm:123")).toEqual({ type: "resultPlayer", playerId: "pl1", externalId: "hm:123" });
     expect(parseDedupeKey("result:r1")).toEqual({ type: "result", resultId: "r1" });
     expect(parseDedupeKey("test:abc")).toBeNull();
     expect(parseDedupeKey("")).toBeNull();
@@ -86,16 +86,42 @@ describe("staleRowIds", () => {
   });
 
   it("BIG_RESULT: the bell is ignored; dropped when the player is unfollowed or the result is gone", async () => {
-    db({ "playerResult.findMany": [{ id: "r1", playerId: "pl1" }] }, [
+    db({
+      "playerResult.findMany": [
+        { id: "r1", playerId: "pl1", externalId: null },
+        { id: "r5", playerId: "pl1", externalId: "hm:1" },
+        { id: "r6", playerId: "pl2", externalId: "hm:2" },
+      ],
+    }, [
       { userId: "u1", playerId: "pl1", notify: false },
     ]);
     const stale = await staleRowIds([
-      row("a", "BIG_RESULT", "result:pl1:hm-1", "u1"),
-      row("b", "BIG_RESULT", "result:pl2:hm-2", "u1"), // unfollowed
+      row("a", "BIG_RESULT", "result:pl1:hm:1", "u1"),
+      row("b", "BIG_RESULT", "result:pl2:hm:2", "u1"), // unfollowed
       row("c", "BIG_RESULT", "result:r1", "u1"),
       row("d", "BIG_RESULT", "result:r2", "u1"), // result deleted
+      row("e", "BIG_RESULT", "result:pl1:hm:9", "u1"), // results deleted (a wrong Hendon Mob link), still followed
     ]);
-    expect([...stale].sort()).toEqual(["b", "d"]);
+    expect([...stale].sort()).toEqual(["b", "d", "e"]);
+  });
+
+  it("BIG_RESULT after a player merge: the result moved to the surviving player — checked against that player's followers", async () => {
+    db({ "playerResult.findMany": [{ id: "r7", playerId: "plKeep", externalId: "hm:7" }] }, [
+      { userId: "u1", playerId: "plKeep" },
+    ]);
+    const stale = await staleRowIds([
+      row("a", "BIG_RESULT", "result:plGone:hm:7", "u1"), // followed the merged-away player: the follow moved too
+      row("b", "BIG_RESULT", "result:plGone:hm:7", "u2"), // follows nobody
+    ]);
+    expect([...stale].sort()).toEqual(["b"]);
+  });
+
+  it("BIG_RESULT lookups: one query for ids and Hendon Mob ids together", async () => {
+    let where: any;
+    const calls = db({ "playerResult.findMany": (a: any) => { where = a.where; return []; } }, []);
+    await staleRowIds([row("a", "BIG_RESULT", "result:pl1:hm:1"), row("b", "BIG_RESULT", "result:r1")]);
+    expect(calls.result).toBe(1);
+    expect(where).toEqual({ OR: [{ id: { in: ["r1"] } }, { externalId: { in: ["hm:1"] } }] });
   });
 
   it("batched: one query per table for the whole batch; TEST and unknown keys are never stale and cost nothing", async () => {

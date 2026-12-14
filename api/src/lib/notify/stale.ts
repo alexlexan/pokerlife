@@ -1,14 +1,14 @@
 // api/src/lib/notify/stale.ts — outbox rows whose reason is gone by send time (jobs/notify-cron.ts drops them unsent):
 // the post was unpublished or deleted, the channel is no longer live, the result row is gone, or the user unfollowed /
 // turned the bell off (BIG_RESULT ignores the bell, as when queued — detectors.ts). The target comes from the row's
-// dedupeKey (schema: Notification.dedupeKey, written by detectors.ts). Lookups are batched: one query per table per batch.
+// dedupeKey (written by detectors.ts; a result is looked up by its Hendon Mob id, so a merge keeps it). Lookups are batched: one query per table per batch.
 import { prisma } from "../prisma";
 
 export type Target =
   | { type: "post"; postId: string }
   | { type: "liveStream"; streamId: string }
   | { type: "livePlayer"; playerId: string }
-  | { type: "resultPlayer"; playerId: string }
+  | { type: "resultPlayer"; playerId: string; externalId: string }
   | { type: "result"; resultId: string };
 
 /**
@@ -16,11 +16,13 @@ export type Target =
  * result:<resultId>; null = a key without a target (TEST) — never stale.
  */
 export function parseDedupeKey(key: string): Target | null {
-  const [head, a, b] = key.split(":");
+  const parts = key.split(":");
+  const [head, a, b] = parts;
   if (!a) return null;
   if (head === "post") return { type: "post", postId: a };
   if (head === "live") return a === "player" ? (b ? { type: "livePlayer", playerId: b } : null) : { type: "liveStream", streamId: a };
-  if (head === "result") return b !== undefined ? { type: "resultPlayer", playerId: a } : { type: "result", resultId: a };
+  // a Hendon Mob id may contain colons (hm:123): everything after the player id
+  if (head === "result") return b !== undefined ? { type: "resultPlayer", playerId: a, externalId: parts.slice(2).join(":") } : { type: "result", resultId: a };
   return null;
 }
 
@@ -40,6 +42,11 @@ export async function staleRowIds(rows: Row[]): Promise<Set<string>> {
   const streamIds = ids("liveStream", (t) => t.streamId);
   const livePlayerIds = ids("livePlayer", (t) => t.playerId);
   const resultIds = ids("result", (t) => t.resultId);
+  const externalIds = ids("resultPlayer", (t) => t.externalId);
+  const resultOr = [
+    ...(resultIds.length ? [{ id: { in: resultIds } }] : []),
+    ...(externalIds.length ? [{ externalId: { in: externalIds } }] : []),
+  ];
 
   const [posts, streams, playerStreams, results] = await Promise.all([
     postIds.length
@@ -49,11 +56,14 @@ export async function staleRowIds(rows: Row[]): Promise<Set<string>> {
     livePlayerIds.length
       ? prisma.stream.findMany({ where: { playerId: { in: livePlayerIds }, active: true }, select: { id: true, isLive: true, playerId: true } })
       : [],
-    resultIds.length ? prisma.playerResult.findMany({ where: { id: { in: resultIds } }, select: { id: true, playerId: true } }) : [],
+    // by Hendon Mob id without the key's player: after a merge the result belongs to the surviving player
+    resultOr.length ? prisma.playerResult.findMany({ where: { OR: resultOr }, select: { id: true, playerId: true, externalId: true } }) : [],
   ]);
   const postById = new Map(posts.map((p) => [p.id, p]));
   const streamById = new Map(streams.map((s) => [s.id, s]));
   const resultById = new Map(results.map((x) => [x.id, x]));
+  const resultsByExternal = new Map<string, typeof results>();
+  for (const x of results) if (x.externalId) resultsByExternal.set(x.externalId, [...(resultsByExternal.get(x.externalId) ?? []), x]);
 
   // what each row's user must still follow; null = the target itself is gone
   const follows = new Map<string, Follow | null>();
@@ -72,7 +82,11 @@ export async function staleRowIds(rows: Row[]): Promise<Set<string>> {
       const own = playerStreams.filter((s) => s.playerId === t.playerId);
       if (own.some((s) => s.isLive)) f = { playerIds: [t.playerId], mediaSourceIds: [], streamIds: own.map((s) => s.id), bell: true };
     } else if (t.type === "resultPlayer") {
-      f = { playerIds: [t.playerId], mediaSourceIds: [], streamIds: [], bell: false };
+      // the key's player still has it, else wherever it is now (a merge); none = deleted (e.g. a wrong Hendon Mob link)
+      const found = resultsByExternal.get(t.externalId) ?? [];
+      const own = found.filter((x) => x.playerId === t.playerId);
+      const holders = uniq((own.length ? own : found).map((x) => x.playerId));
+      if (holders.length) f = { playerIds: holders, mediaSourceIds: [], streamIds: [], bell: false };
     } else {
       const x = resultById.get(t.resultId);
       if (x) f = { playerIds: [x.playerId], mediaSourceIds: [], streamIds: [], bell: false };
