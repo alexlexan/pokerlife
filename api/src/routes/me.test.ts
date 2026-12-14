@@ -37,7 +37,7 @@ import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
 import { resetUserCache } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { checkinSchema, myPointsSchema, myStakesSchema } from "../contracts/markets";
-import { quizResultSchema } from "../contracts/learn";
+import { myQuizzesSchema, quizResultSchema } from "../contracts/learn";
 import { myProfileSchema } from "../contracts/profile";
 import { Prisma } from "../generated/prisma/client";
 import { answerOf, pickQuiz } from "../lib/learn/quiz";
@@ -281,6 +281,54 @@ describe("POST /me/quiz", () => {
   });
   it("needs sign-in", async () => {
     expect((await call({}, "/me/quiz", "POST", false, { answers: right })).status).toBe(401);
+  });
+  const razz = pickQuiz(() => 0.3, "razz").map((d) => ({ id: d.id, answer: d.answer }));
+  it("another game: +10 and the referral share under quiz:<game>:<user>", async () => {
+    daily.onQuizPassed.mockClear();
+    const inserts: unknown[][] = [];
+    const r = await call({
+      $executeRaw: (a: { sql: string; values: unknown[] }) => { if (a.sql.includes("INSERT")) inserts.push(a.values); return 1; },
+      "user.findUniqueOrThrow": { points: 120 },
+      "user.findUnique": { bannedAt: null, referredById: "inviter", referredBy: { bannedAt: null } },
+    }, "/me/quiz", "POST", true, { game: "razz", answers: razz });
+    expect(quizResultSchema.parse(r.body)).toEqual({ perfect: true, awarded: true, points: 120 });
+    const own = inserts.find((v) => v.includes("quiz:razz:u1"));
+    expect(own).toContain(10);
+    expect(own).toContain("QUIZ");
+    expect(inserts.find((v) => v.includes("ref:quiz:razz:u1"))).toContain("inviter");
+    expect(inserts.some((v) => v.includes("quiz:u1"))).toBe(false);
+  });
+  it("deals of another game are not a 10/10", async () => {
+    const r = await call({ $executeRaw: 0, "user.findUniqueOrThrow": { points: 120 } }, "/me/quiz", "POST", true, { game: "omaha", answers: razz });
+    expect(r.body).toEqual({ perfect: false, awarded: false, points: 120 });
+    const h = await call({ $executeRaw: 0, "user.findUniqueOrThrow": { points: 120 } }, "/me/quiz", "POST", true, { answers: razz });
+    expect(h.body.perfect).toBe(false);
+  });
+  it("an unknown game → 400", async () => {
+    const r = await call({}, "/me/quiz", "POST", true, { game: "stud", answers: right });
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe("invalid_body");
+  });
+});
+
+describe("GET /me/quizzes", () => {
+  it("the games passed 10/10, from the user's QUIZ ledger entries, in game order", async () => {
+    let where: unknown;
+    const r = await call({
+      "pointsEntry.findMany": (a: { where: unknown }) => {
+        where = a.where;
+        return [{ key: "quiz:razz:u1" }, { key: "quiz:u1" }, { key: "quiz:poker:u1" }];
+      },
+    }, "/me/quizzes");
+    expect(r.status).toBe(200);
+    expect(myQuizzesSchema.parse(r.body)).toEqual({ passed: ["holdem", "razz"] });
+    expect(where).toEqual({ userId: "u1", reason: "QUIZ" });
+  });
+  it("none passed → []", async () => {
+    expect((await call({ "pointsEntry.findMany": [] }, "/me/quizzes")).body).toEqual({ passed: [] });
+  });
+  it("needs sign-in", async () => {
+    expect((await call({}, "/me/quizzes", "GET", false)).status).toBe(401);
   });
 });
 
