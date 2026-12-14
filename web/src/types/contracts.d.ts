@@ -1142,7 +1142,7 @@ export type NotificationTest = {
   pushError?: string;
 };
 
-export type QuizGame = "holdem" | "omaha" | "short-deck" | "razz";
+export type QuizGame = "holdem" | "omaha" | "short-deck" | "razz" | "stud" | "omaha-hi-lo";
 
 export type QuizDeal = {
   id: string;
@@ -1186,6 +1186,26 @@ export type QuizDeal = {
     win: string;
     lose: string;
     pos: number;
+  } | {
+    kind: "bringIn";
+    win: string;
+    lose: string;
+  } | {
+    kind: "bringInSuit";
+    rank: string;
+    win: "s" | "h" | "d" | "c";
+    lose: "s" | "h" | "d" | "c";
+  } | {
+    kind: "up";
+    category: "high_card" | "pair" | "two_pair" | "trips" | "quads";
+    win: string;
+    lose: string;
+    pos: number;
+  } | {
+    kind: "noLow";
+    why: "board" | "hand";
+  } | {
+    kind: "onlyLow";
   };
   steps: {
     key: "pot" | "first" | "hi" | "lo";
@@ -1219,6 +1239,26 @@ export type QuizDeal = {
       win: string;
       lose: string;
       pos: number;
+    } | {
+      kind: "bringIn";
+      win: string;
+      lose: string;
+    } | {
+      kind: "bringInSuit";
+      rank: string;
+      win: "s" | "h" | "d" | "c";
+      lose: "s" | "h" | "d" | "c";
+    } | {
+      kind: "up";
+      category: "high_card" | "pair" | "two_pair" | "trips" | "quads";
+      win: string;
+      lose: string;
+      pos: number;
+    } | {
+      kind: "noLow";
+      why: "board" | "hand";
+    } | {
+      kind: "onlyLow";
     };
   }[];
 };

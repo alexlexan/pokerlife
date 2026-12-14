@@ -422,7 +422,7 @@ describe("learn", () => {
     expect(body.deals).toHaveLength(10);
   });
   it("GET /learn/quiz?game= for every game", async () => {
-    for (const game of ["holdem", "omaha", "short-deck", "razz"]) {
+    for (const game of ["holdem", "omaha", "short-deck", "razz", "stud", "omaha-hi-lo"]) {
       const body = await call({}, `/learn/quiz?game=${game}`);
       expectContract(quizSchema, body);
       expect(body.game).toBe(game);

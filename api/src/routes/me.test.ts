@@ -312,9 +312,38 @@ describe("POST /me/quiz", () => {
     expect(h.body.perfect).toBe(false);
   });
   it("an unknown game → 400", async () => {
-    const r = await call({}, "/me/quiz", "POST", true, { game: "stud", answers: right });
+    const r = await call({}, "/me/quiz", "POST", true, { game: "poker", answers: right });
     expect(r.status).toBe(400);
     expect(r.body.error).toBe("invalid_body");
+  });
+  const stud = pickQuiz(() => 0.3, "stud").map((d) => ({ id: d.id, answer: d.answer }));
+  const hiLo = pickQuiz(() => 0.3, "omaha-hi-lo");
+  it("stud: single correct answers are a 10/10", async () => {
+    const r = await call({
+      $executeRaw: 1, "user.findUniqueOrThrow": { points: 120 }, "user.findUnique": null,
+    }, "/me/quiz", "POST", true, { game: "stud", answers: stud });
+    expect(quizResultSchema.parse(r.body)).toEqual({ perfect: true, awarded: true, points: 120 });
+  });
+  it("omaha-hi-lo: an answer per step is a 10/10 under quiz:omaha-hi-lo:<user>", async () => {
+    const inserts: unknown[][] = [];
+    const answers = hiLo.map((d) => ({ id: d.id, answer: d.steps.map((s) => s.answer) }));
+    const r = await call({
+      $executeRaw: (a: { sql: string; values: unknown[] }) => { if (a.sql.includes("INSERT")) inserts.push(a.values); return 1; },
+      "user.findUniqueOrThrow": { points: 120 },
+      "user.findUnique": null,
+    }, "/me/quiz", "POST", true, { game: "omaha-hi-lo", answers });
+    expect(quizResultSchema.parse(r.body)).toEqual({ perfect: true, awarded: true, points: 120 });
+    expect(inserts.find((v) => v.includes("quiz:omaha-hi-lo:u1"))).toContain("QUIZ");
+  });
+  it("omaha-hi-lo: single (hi-only) answers are not a 10/10", async () => {
+    const answers = hiLo.map((d) => ({ id: d.id, answer: d.steps[0].answer }));
+    const r = await call({ $executeRaw: 0, "user.findUniqueOrThrow": { points: 120 } }, "/me/quiz", "POST", true, { game: "omaha-hi-lo", answers });
+    expect(r.body).toEqual({ perfect: false, awarded: false, points: 120 });
+  });
+  it("an answer array longer than two → 400", async () => {
+    const answers = hiLo.map((d) => ({ id: d.id, answer: ["none", "none", "none"] }));
+    const r = await call({}, "/me/quiz", "POST", true, { game: "omaha-hi-lo", answers });
+    expect(r.status).toBe(400);
   });
 });
 
