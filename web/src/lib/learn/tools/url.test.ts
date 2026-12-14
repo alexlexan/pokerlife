@@ -42,9 +42,18 @@ describe("icm url", () => {
     const s = { ...PRESETS.bubble, players: PRESETS.bubble.players.map((x, i) => ({ ...x, name: i === 0 ? "Smith, John" : i === 1 ? "x".repeat(40) : "" })) };
     const back = icmFromQuery(new URLSearchParams(icmToQuery(s)))!;
     expect(back.players).toHaveLength(4);
-    expect(back.players[0].name).toBe("Smith  John");
+    expect(back.players[0].name).toBe("Smith John");
     expect(back.players[1].name).toBe("x".repeat(24));
     expect(back.players[2].stack).toBe("20000");
+  });
+  it("normalises typed amounts when writing", () => {
+    const s = { players: [{ name: "", stack: "182 400" }, { name: "", stack: "$5,000" }, { name: "", stack: "" }], payouts: ["$5,000", "182,400", ""] };
+    const back = icmFromQuery(new URLSearchParams(icmToQuery(s)))!;
+    expect(back.players.map((x) => x.stack)).toEqual(["182400", "5000", ""]);
+    expect(back.payouts).toEqual(["5000", "182400", ""]);
+  });
+  it("rejects parts longer than 12 digits", () => {
+    expect(icmFromQuery(new URLSearchParams(`s=100,${"1".repeat(13)}&p=10`))).toBeNull();
   });
   it("broken params give null", () => {
     expect(icmFromQuery(new URLSearchParams("s=100&p=10"))).toBeNull(); // one player

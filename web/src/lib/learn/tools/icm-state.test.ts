@@ -17,6 +17,19 @@ describe("amounts", () => {
     expect(parseAmount("$182,400.50")).toBe(182400);
     expect(parseAmount("1250,50")).toBe(1250);
   });
+  it("rejects absurdly long numbers", () => {
+    expect(parseAmount("1".repeat(12))).toBe(111111111111);
+    expect(parseAmount("1".repeat(13))).toBeNull();
+  });
+  it("strips a leading place token and splits plain space-separated numbers", () => {
+    expect(splitPaste("1 $182,400\n2 $118,300")).toEqual([182400, 118300]);
+    expect(splitPaste("1st 182,400")).toEqual([182400]);
+    expect(splitPaste("1. 182400\n2) 118300")).toEqual([182400, 118300]);
+    expect(splitPaste("5000 3000 2000")).toEqual([5000, 3000, 2000]);
+    expect(splitPaste("182 400")).toEqual([182400]);
+    expect(splitPaste("10 000")).toEqual([10000]);
+    expect(splitPaste("1 182 400")).toEqual([1182400]);
+  });
   it("splits comma-only lists and keeps zeros", () => {
     expect(splitPaste("5000,3000,2000")).toEqual([5000, 3000, 2000]);
     expect(splitPaste("182,400")).toEqual([182400]);
@@ -50,6 +63,11 @@ describe("icmView", () => {
   it("empty and zero stacks are skipped; fewer than two players is an error", () => {
     const players = [{ name: "", stack: "1000" }, { name: "", stack: "" }, { name: "", stack: "0" }];
     expect(icmView({ players, payouts: ["100"] })).toEqual({ error: "need-players" });
+  });
+  it("rising compares with the last non-zero payout above, skipping gaps", () => {
+    const v = icmView({ players: PRESETS.bubble.players, payouts: ["5000", "", "3000"] });
+    if ("error" in v) throw new Error("expected rows");
+    expect(v.rising).toEqual([]);
   });
   it("flags payouts that grow down the list", () => {
     const v = icmView({ players: PRESETS.bubble.players, payouts: ["3000", "5000", "2000"] });

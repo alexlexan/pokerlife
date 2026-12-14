@@ -29,7 +29,7 @@ function set(s: EquityState, at: Slot, code: string | null): EquityState {
   return { ...s, seats: s.seats.map((row, n) => (n === seat ? row.map((c, k) => (k === at.i ? code : c)) : row)) };
 }
 
-/** Next empty slot after `at`: same seat, then the following seats; on the board — the following board slots. */
+/** Next empty slot after `at` (the board does not wrap: flop order): same seat, then the following seats; on the board — the following board slots. */
 export function nextEmpty(s: EquityState, at: Slot): Slot | null {
   if (at.seat === "board") {
     for (let i = at.i + 1; i < 5; i++) if (!s.board[i]) return { seat: "board", i };

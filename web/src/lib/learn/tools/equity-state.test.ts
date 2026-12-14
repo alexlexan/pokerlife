@@ -61,6 +61,16 @@ describe("equity state", () => {
     const all = [...b.seats.flat(), ...b.board].filter(Boolean);
     expect(new Set(all).size).toBe(all.length);
   });
+  it("random with every seat started deals all of them without repeats", () => {
+    let s = emptyState("plo5");
+    const deck = ["2c", "3c", "4c", "5c", "6c", "7c", "8c", "9c", "Tc"];
+    deck.forEach((code, n) => (s = pick(reduce(s, { type: "focus", slot: { seat: n, i: 0 } }), code)));
+    s = reduce(s, { type: "random", rnd: mulberry32(3) });
+    expect(s.seats.every((r) => r.every(Boolean))).toBe(true);
+    const all = [...s.seats.flat(), ...s.board].filter(Boolean);
+    expect(all).toHaveLength(45);
+    expect(new Set(all).size).toBe(45);
+  });
   it("calcInput: complete hands, missing counts and hints", () => {
     let s = pick(emptyState("nlh"), "As", "Ks", "Qh");
     expect(calcInput(s)).toMatchObject({ hint: "need-hands", missing: { 1: 1 } });

@@ -3,10 +3,11 @@
 import { isCode } from "./deck";
 import { emptyState, type EquityState } from "./equity-state";
 import { HOLE, SEATS, isGame } from "./games";
-import { MAX_PLAYERS, type IcmState } from "./icm-state";
+import { MAX_PLAYERS, parseAmount, type IcmState } from "./icm-state";
 
 const NAME_MAX = 24;
-const cleanName = (n: string) => n.replace(/,/g, " ").trim().slice(0, NAME_MAX);
+const cleanName = (n: string) => n.replace(/,/g, " ").replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
+const amount = (s: string) => String(parseAmount(s) ?? "");
 const split2 = (s: string) => s.match(/.{1,2}/g) ?? [];
 
 export function equityToQuery(s: EquityState): string {
@@ -39,7 +40,7 @@ export function equityFromQuery(q: URLSearchParams): EquityState | null {
 }
 
 export function icmToQuery(s: IcmState): string {
-  const q = new URLSearchParams({ s: s.players.map((p) => p.stack).join(","), p: s.payouts.join(",") });
+  const q = new URLSearchParams({ s: s.players.map((p) => amount(p.stack)).join(","), p: s.payouts.map(amount).join(",") });
   if (s.players.some((p) => p.name)) q.set("n", s.players.map((p) => cleanName(p.name)).join(","));
   return q.toString();
 }
@@ -48,7 +49,7 @@ export function icmFromQuery(q: URLSearchParams): IcmState | null {
   const stacks = (q.get("s") ?? "").split(",");
   const payouts = (q.get("p") ?? "").split(",");
   const names = (q.get("n") ?? "").split(",");
-  const num = /^\d*$/;
+  const num = /^\d{0,12}$/;
   if (stacks.length < 2 || stacks.length > MAX_PLAYERS || payouts.length > MAX_PLAYERS) return null;
   if (![...stacks, ...payouts].every((x) => num.test(x))) return null;
   return { players: stacks.map((stack, i) => ({ stack, name: cleanName(names[i] ?? "") })), payouts };

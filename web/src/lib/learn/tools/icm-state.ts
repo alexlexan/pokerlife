@@ -20,21 +20,34 @@ export const PRESETS: Record<"final" | "bubble" | "blank", IcmState> = {
 /** «182 400», «$182,400» → 182400; whole dollars, anything but digits is a separator. */
 export function parseAmount(s: string): number | null {
   const digits = s.trim().replace(/[.,]\d{1,2}$/, "").replace(/\D/g, "");
-  return digits ? Number(digits) : null;
+  return digits && digits.length <= 12 ? Number(digits) : null;
 }
 
 const GROUPED = /^\d{1,3}(,\d{3})+(\.\d+)?$/;
-/** A pasted list of payouts: one per line, or separated by ; tab $ or a comma. A comma is a thousands separator only
- *  inside a grouped number («182,400», «1,234,567»); zeros are kept. */
+const SPACE_GROUPED = /^\d{1,3}( \d{3})+$/;
+const PLACE = /^\s*\d{1,2}(st|nd|rd|th|\.|\)|-?е|-?й)?\s+(?=\$|\d)/i;
+/** A pasted list of payouts: one per line (a leading place «1», «2nd», «3.» is dropped), or separated by ; tab $ or a
+ *  comma. A comma is a thousands separator only inside a grouped number («182,400»); «182 400» is one number, plain
+ *  numbers of 4+ digits split on spaces («5000 3000»); zeros are kept. */
 export function splitPaste(text: string): number[] {
   return text
+    .replace(/\u00a0/g, " ")
+    .split("\n")
+    .map((line) => (SPACE_GROUPED.test(line.trim()) ? line : line.replace(PLACE, "")))
+    .join("\n")
     .split(/[\n;\t$]+/)
-    .flatMap((chunk) => (GROUPED.test(chunk.trim().replace(/\s/g, "")) ? [chunk] : chunk.split(",")))
+    .flatMap((chunk) => {
+      const c = chunk.trim();
+      if (GROUPED.test(c.replace(/\s/g, ""))) return [chunk];
+      if (!SPACE_GROUPED.test(c) && /^\d{4,}( \d{4,})+$/.test(c)) return c.split(" ");
+      return chunk.split(",");
+    })
     .map(parseAmount)
     .filter((n): n is number => n !== null);
 }
 
 export interface IcmRowView { index: number; name: string; stack: number; share: number; icm: number; chop: number; diff: number }
+/** `leader` is a row index; `ignored` and `rising` are payout indexes (0 = first place). */
 export type IcmView =
   | { error: "need-players" }
   | { rows: IcmRowView[]; chips: number; pool: number; leader: number; ignored: number[]; rising: number[] };
@@ -58,6 +71,6 @@ export function icmView(s: IcmState): IcmView {
     pool: used.reduce((a, b) => a + b, 0),
     leader,
     ignored: pays.map((v, k) => (k >= n && v > 0 ? k : -1)).filter((k) => k >= 0),
-    rising: pays.map((v, k) => (k > 0 && v > pays[k - 1] ? k : -1)).filter((k) => k >= 0),
+    rising: pays.map((v, k) => (k > 0 && v > (pays.slice(0, k).reverse().find((x) => x > 0) ?? Infinity) ? k : -1)).filter((k) => k >= 0),
   };
 }

@@ -18,6 +18,7 @@ export function useEquity(input: { game: Game; hands: string[][]; board: string[
       if (e.data.id !== job.current) return;
       setState({ result: e.data.result, running: !e.data.done });
     };
+    w.onerror = () => setState({ result: null, running: false });
     worker.current = w;
     return () => w.terminate();
   }, []);
