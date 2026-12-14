@@ -3,6 +3,7 @@ import {
   NEWS_MAX_URLS,
   POST_SITEMAPS,
   QUIZ_UPDATED,
+  TOOLS_UPDATED,
   learnLastModified,
   learnEntries,
   learnSitemap,
@@ -153,7 +154,14 @@ describe("learnEntries", () => {
       expect(urls).toContain(absoluteUrl(path, "ru"));
       expect(urls).toContain(absoluteUrl(path, "en"));
     }
-    expect(urls).toHaveLength(20);
+    expect(urls).toHaveLength(24);
+  });
+  it("lists both tools in every locale with TOOLS_UPDATED", () => {
+    const e = learnEntries(["omaha"]);
+    for (const path of ["/learn/tools/equity", "/learn/tools/icm"]) {
+      expect(e.filter((x) => x.url.endsWith(path))).toHaveLength(2);
+      expect(e.find((x) => x.url === absoluteUrl(path, "en"))!.lastModified).toBe(TOOLS_UPDATED);
+    }
   });
   it("lastmod: each page's own date, the latest one on the hub, one fixed date for the glossary, the quiz its own", () => {
     const e = learnEntries(["omaha", "razz"], ["gutshot"], { omaha: "2026-12-01", razz: "2026-12-11" }, "2026-11-30", "2026-12-05");

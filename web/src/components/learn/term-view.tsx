@@ -11,6 +11,7 @@ import { glossarySetId, learnBreadcrumb } from "@/lib/learn/json-ld";
 import { absoluteUrl, localePath, type Locale } from "@/lib/seo";
 import { FOCUS_RING, PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
+import { TERM_TOOLS } from "@/lib/learn/tools/term-tools";
 import { Blocks, QuizBanner } from "./blocks";
 import { CardChip } from "./card-chip";
 import { Faq } from "./faq";
@@ -18,6 +19,7 @@ import { letterOf } from "@/lib/learn/glossary-sort";
 import { LetterRail } from "./letter-rail";
 import { RichText } from "./rich-text";
 import { TermOfDay } from "./term-of-day";
+import { ToolBanner } from "./tools/tool-banner";
 
 export interface TermLink {
   slug: string;
@@ -176,6 +178,7 @@ export function TermView({
             </section>
           )}
 
+          {TERM_TOOLS[term.slug] && <ToolBanner tool={TERM_TOOLS[term.slug]} className={SECTION} />}
           {term.cat === "hands" && <QuizBanner heading className={SECTION} />}
 
           {(prev || next) && (
