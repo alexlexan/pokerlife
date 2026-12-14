@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { indexOf } from "./deck";
-import { CATEGORY, categoryOf, evaluate, handValue } from "./eval";
+import { CATEGORY, CATEGORY_KEYS, categoryOf, evaluate, handValue } from "./eval";
 import { mulberry32 } from "./rng";
 
 const v = (s: string) => evaluate(s.split(" ").map(indexOf));
@@ -64,5 +64,11 @@ describe("handValue", () => {
       for (let a = 0; a < 7; a++) for (let b = a + 1; b < 7; b++) best = Math.max(best, evaluate(seven.filter((_, k) => k !== a && k !== b)));
       expect(evaluate(seven)).toBe(best);
     }
+  });
+});
+
+describe("CATEGORY_KEYS", () => {
+  it("is consistent with CATEGORY", () => {
+    for (const [k, n] of Object.entries(CATEGORY)) expect(CATEGORY_KEYS[n], k).toBe(k === "high" ? "high_card" : k);
   });
 });

@@ -1,7 +1,7 @@
 // web/src/lib/learn/tools/equity.ts — equity of 2–9 hands: exact over every board completion when that is cheap
 // (planMode), otherwise Monte-Carlo in batches (the worker loops equitySample and posts toResult after each batch).
 // equity = wins + tie shares (a pot split k ways gives each 1/k).
-import { evalWeight, type Game } from "./games";
+import { HOLE, SEATS, evalWeight, type Game } from "./games";
 import { handValue } from "./eval";
 import type { Rng } from "./rng";
 
@@ -21,12 +21,12 @@ function choose(n: number, k: number): number {
 
 /** Exact if boards × hands × 5-card evaluations per hand stays under EXACT_LIMIT. */
 export function planMode(game: Game, handCount: number, boardCount: number): Mode {
-  const used = handCount * ({ nlh: 2, plo4: 4, plo5: 5 } as const)[game] + boardCount;
+  const used = handCount * HOLE[game] + boardCount;
   const boards = choose(52 - used, 5 - boardCount);
   return boards * handCount * evalWeight(game) <= EXACT_LIMIT ? "exact" : "sim";
 }
 
-const values = new Float64Array(9);
+const values = new Float64Array(SEATS);
 function score(game: Game, hands: number[][], board: ArrayLike<number>, t: Tally) {
   let best = -1, winners = 0;
   for (let i = 0; i < hands.length; i++) {
@@ -74,7 +74,9 @@ export function equitySample(game: Game, hands: number[][], board: number[], cou
   for (let n = 0; n < count; n++) {
     for (let k = 0; k < need; k++) {
       const j = k + Math.floor(rnd() * (rest.length - k));
-      [rest[k], rest[j]] = [rest[j], rest[k]];
+      const tmp = rest[k];
+      rest[k] = rest[j];
+      rest[j] = tmp;
       full[board.length + k] = rest[k];
     }
     score(game, hands, full, t);
