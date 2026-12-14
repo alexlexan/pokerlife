@@ -57,6 +57,24 @@ launchctl load ~/Library/LaunchAgents/ru.pokerlife.newsroom-release.plist
 Remove: `launchctl unload ~/Library/LaunchAgents/ru.pokerlife.newsroom-release.plist`.
 By hand: `./ops/run-release.sh --force [--target local]`.
 
+## Weekly rules review (`/rules-review`)
+
+Every Monday at 07:00 `ops/run-agent.sh --target prod "/rules-review"` reviews the rule files (guides, agents, commands,
+ops docs) with three read-only reviewers: contradictions, a rule written in several places, rules living in an agent
+file instead of a guide, stale references and broken card handoffs, lessons to promote into guides, bloat. It edits
+nothing. The short list goes to `/tmp/nr-digest-extra.txt`, so the 08:00 run's Notion digest carries it; the full report
+is the end of `ops/logs/agent-prod-<date>-07*.log`. The owner decides, the fixes go in a separate PR.
+The mechanical part (every `NR` command exists, named rule files and «sections» exist, the agent preamble is current)
+is not the review's job: `parser/src/newsroom/rules-lint.test.ts` and `preamble.test.ts` check it in CI on every PR.
+
+```bash
+cp ops/launchd/ru.pokerlife.rules-review.plist ~/Library/LaunchAgents/
+launchctl load ~/Library/LaunchAgents/ru.pokerlife.rules-review.plist
+```
+
+By hand: `./ops/run-agent.sh --target prod "/rules-review"` (or `/rules-review` in a chat — the digest line then waits
+for the next full run).
+
 ## What the script does
 
 1. **Late-run skip.** If it starts more than 75 min after its slot (08/13/18/23), it logs `skip: …` to `launchd.log`
@@ -214,9 +232,7 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
 `claude`. Нет коннектора — фоторедактор переходит к следующему пункту порядка (photos.md), запуск не падает.
 
 Вход в CLI — только обёртка `parser/bin/nr` (см. «CLI entry» выше): в `permissions.allow` должна быть строка
-`"Bash(/Users/aleks/Documents/PokerLife/parser/bin/nr:*)"`, а старые `"Bash(npm run -s newsroom:*)"`,
-`"Bash(cd /Users/aleks/Documents/PokerLife/parser)"` и deny-правила вида `Bash(npm run -s newsroom -- …)` — удалены
-(они только косметика: операторские команды отсекает `guard.ts` в CLI).
+`"Bash(/Users/aleks/Documents/PokerLife/parser/bin/nr:*)"` (операторские команды отсекает `guard.ts` в CLI).
 
 Временные файлы агентов стадия 0 чистит командой `NR tmp clean` (CLI сам удаляет `/tmp/nr-*.json` и `/tmp/nr-*.txt` старше 3 часов — свежие могут принадлежать идущей операторской сессии, run-agent или выпуску;
 включая `/tmp/nr-digest-extra.txt`; `notion digest` удаляет этот файл и сам после записи сводки). Правило
@@ -231,6 +247,10 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
   `--allow-small` — только `nr-admin`.
 - Публикация (`cards publish`) и `posts edit`, а также записи игроков и серий сами сбрасывают кэш страниц сайта
   (revalidate) — ждать или чистить кэш не нужно.
+- `notion cleanup` (этап 13 полного запуска) отвечает счётчиками: `expired` — found/draft, не взятые в работу за 48 ч
+  (→ rejected «устарела: …»), `stuck` — застрявшие в работе (→ review «застряла в …»), `overclaimed` — много захватов без
+  смены статуса (→ review), `timedOutReview` — review без решения владельца 7 дней (→ rejected «нет решения»),
+  `archived` — удалённые старые карточки, `skipped` — карточки, которые меняли во время чистки, `errors` — не обработанные.
 
 ## Уроки корректора и ветка git
 
