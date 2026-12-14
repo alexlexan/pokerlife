@@ -47,7 +47,7 @@ export const NoticeStack = ({ toasts, folded, paused, onDone, onClear }: NoticeS
             <NoticeToast key={noticeId(front)} notice={front} paused={paused} onDone={onDone} />
           </div>
           {more > 0 && (
-            <div className="mt-3 flex justify-end">
+            <div className="mt-5 flex justify-end md:mt-3">
               <Link href="/achievements" onClick={onClear} className="text-xs font-semibold text-brand">
                 {t("more", { n: more, points: formatNumber(format, total) })}
               </Link>
