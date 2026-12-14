@@ -75,9 +75,23 @@ def critical_change(before, after, unaided=None):
         return False  # the same words joined or split differently: чекбэхайнд / чек бихаинд
     removed = [key for key in before if not heard_in([key], " ".join(after))]
     added = [key for key in after if not heard_in([key], " ".join(before))]
+    if negation_flips(before, after):
+        return True
     if any(is_critical(key) for key in removed):
         return True
     return any(is_critical(key) and (unaided is None or not heard_in([key], unaided)) for key in added)
+
+
+def negation_flips(before, after):
+    """плохой → неплохой, коллируем → не коллируем: the number of negations differs.
+
+    A standalone не/ни always counts; a не- prefix counts only when the other side has the same word without it,
+    so «непростой» = «не такой простой», and «недорого» is just a word."""
+    def count(side, other):
+        stems = set(map(norm, other))
+        return sum(key in {"не", "ни"} or (key.startswith("не") and len(key) > 4 and key[2:] in stems)
+                   for key in map(norm, side))
+    return count(before, after) != count(after, before)
 
 
 def respelled(before, after):

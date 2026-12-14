@@ -92,14 +92,14 @@ def score_directory(triage, words, feedback):
 
 
 def main():
-    from check_speech import words_from_whisper
+    from check_speech import parse_whisper, words_from_whisper
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("triage", type=Path, help="Output directory of triage_speech.py")
     parser.add_argument("asr", type=Path, help="First-pass ASR run the triage used")
     parser.add_argument("feedback", type=Path, help="studio/calibration/<case>.json")
     args = parser.parse_args()
     queue = json.loads((args.triage / "queue.json").read_text(encoding="utf-8"))
-    raw = json.loads((args.asr / "transcript.raw.json").read_text(encoding="utf-8"))
+    raw = parse_whisper((args.asr / "transcript.raw.json").read_bytes())
     words = words_from_whisper(raw["transcription"], queue["durationMs"])
     feedback = json.loads(args.feedback.read_text(encoding="utf-8"))
     print(json.dumps(score_directory(args.triage, words, feedback), ensure_ascii=False, indent=2))

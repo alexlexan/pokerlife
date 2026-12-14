@@ -23,7 +23,7 @@ def cache_path(cache_dir: Path, audio: Path, fingerprint: dict) -> Path:
 
 def _whisper_bytes(path: Path) -> bytes:
     payload = path.read_bytes()
-    result = json.loads(payload)
+    result = json.loads(payload.decode("utf-8", "surrogateescape"))
     if not isinstance(result, dict) or not isinstance(result.get("transcription"), list):
         raise ValueError(f"Invalid Whisper full JSON: {path}")
     for segment in result["transcription"]:

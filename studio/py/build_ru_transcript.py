@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import tempfile
 
-from check_speech import words_from_whisper
+from check_speech import parse_whisper, words_from_whisper
 
 
 def canonical(value):
@@ -55,7 +55,7 @@ def build(project, asr, edits_file):
             or vad["audioSha256"] != audio_hash or edits["baseRevision"] != manifest["revision"]
             or edits["sourceRun"] != asr.name or edits["rawTranscriptSha256"] != raw_hash):
         raise ValueError("ASR, VAD and operator edits must match the imported source revision.")
-    source_segments = json.loads(raw_bytes)["transcription"]
+    source_segments = parse_whisper(raw_bytes)["transcription"]
     duration = manifest["timeline"]["durationMs"]
     words = words_from_whisper(source_segments, duration)
     by_id = {word["id"]: word for word in words}

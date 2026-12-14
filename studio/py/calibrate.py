@@ -17,7 +17,7 @@ import re
 import shutil
 import subprocess
 
-from check_speech import words_from_whisper
+from check_speech import parse_whisper, words_from_whisper
 from hypotheses import fact_differs, keys
 from score_feedback import score_directory
 
@@ -107,7 +107,7 @@ def evaluate(terms_path, cases, label):
             command += ["--names", case["names"]]
         log = json.loads(subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
                          .splitlines()[-1])
-        raw = json.loads((Path(log["firstPassRun"]) / "transcript.raw.json").read_text(encoding="utf-8"))
+        raw = parse_whisper((Path(log["firstPassRun"]) / "transcript.raw.json").read_bytes())
         queue = json.loads((output / "queue.json").read_text(encoding="utf-8"))
         words = words_from_whisper(raw["transcription"], queue["durationMs"])
         results.append(score_directory(output, words, case))

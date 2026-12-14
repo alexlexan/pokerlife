@@ -14,7 +14,7 @@ import wave
 
 from align_words import METHOD, restored_word_timings
 from asr_retry_cache import cache_path, restore_cached, sha256_file, store_cached
-from check_speech import evaluate, words_from_whisper
+from check_speech import evaluate, parse_whisper, words_from_whisper
 from hypotheses import FILLERS, heard_in, judge_candidate, pass_conflicts, spot_check_windows
 from lexical_review import LEXICAL_CONTEXT_MS, LEXICAL_MS_PER_TEN_MINUTES, add_lexical_windows, lexical_candidates
 
@@ -268,7 +268,7 @@ def retry_variants(args, windows, prompt, engine_hash, model_hash, *, suffix="",
                 store_cached(result_path, cached)
             stats["decoded"] += len(misses)
         for window, result_path in outputs:
-            result = load_json(result_path)
+            result = parse_whisper(result_path.read_bytes())
             text = " ".join(segment["text"].strip() for segment in result["transcription"])
             window.setdefault("alternatives", {})[name] = text
     return {**stats, "elapsedSeconds": round(perf_counter() - started, 3)}
@@ -506,7 +506,7 @@ def main():
     raw = args.asr / "transcript.raw.json"
     raw_bytes = raw.read_bytes()
     raw_hash = hashlib.sha256(raw_bytes).hexdigest()
-    segments = json.loads(raw_bytes)["transcription"]
+    segments = parse_whisper(raw_bytes)["transcription"]
     edits = []
     if args.operator_edits:
         record = load_json(args.operator_edits)
@@ -531,7 +531,7 @@ def main():
     if args.second_pass:
         second_raw = (args.second_pass / "transcript.raw.json").read_bytes()
         second_hash = hashlib.sha256(second_raw).hexdigest()
-        other = words_from_whisper(json.loads(second_raw)["transcription"], duration)
+        other = words_from_whisper(parse_whisper(second_raw)["transcription"], duration)
         signals += pass_conflicts(aligned_words, other)
     else:
         other = None

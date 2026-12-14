@@ -6,6 +6,22 @@ from pathlib import Path
 import re
 
 
+def repair(text):
+    """Whisper may cut one UTF-8 letter between two tokens; joined halves become the letter again."""
+    return text.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
+
+
+def parse_whisper(raw):
+    """Read whisper.cpp full JSON even when a token holds half of a multi-byte letter."""
+    if isinstance(raw, (bytes, bytearray)):
+        raw = bytes(raw).decode("utf-8", "surrogateescape")
+    result = json.loads(raw)
+    for segment in result.get("transcription", []):
+        if isinstance(segment, dict) and isinstance(segment.get("text"), str):
+            segment["text"] = repair(segment["text"])
+    return result
+
+
 def words_from_whisper(transcription, duration):
     words = []
     for segment_index, segment in enumerate(transcription):
@@ -15,7 +31,7 @@ def words_from_whisper(transcription, duration):
         def finish_word():
             if not parts:
                 return
-            text = "".join(parts)
+            text = repair("".join(parts))
             if any(character.isalnum() for character in text):
                 offsets = [token.get("offsets") for token in tokens.values()]
                 timed = [item for item in offsets if item and 0 <= item["from"] < item["to"] <= duration]
@@ -100,7 +116,7 @@ def main():
     if min(args.duration_ms, args.minimum_gap_ms) < 1 or args.tolerance_ms < 0:
         parser.error("Expected positive duration and gap, and a nonnegative tolerance.")
 
-    asr = json.loads((args.asr / "transcript.raw.json").read_text())
+    asr = parse_whisper((args.asr / "transcript.raw.json").read_bytes())
     config = json.loads((args.asr / "params.json").read_text())
     speech = json.loads(args.speech.read_text())
     if speech["audioSha256"] != config["audioSha256"]:

@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from check_speech import words_from_whisper
+from check_speech import parse_whisper, words_from_whisper
 
 
 CHUNK_MS = 240_000
@@ -160,7 +160,7 @@ def main():
     manifest = json.loads((args.project / "manifest.json").read_text(encoding="utf-8"))
     raw = (args.asr / "transcript.raw.json").read_bytes()
     terms = json.loads(args.terms.read_text(encoding="utf-8"))
-    result = proofread(json.loads(raw)["transcription"], manifest["timeline"]["durationMs"],
+    result = proofread(parse_whisper(raw)["transcription"], manifest["timeline"]["durationMs"],
                        terms.get("confusions", []), manifest["slug"], claude=args.claude, model=args.model,
                        cache_dir=args.project / "asr" / ".proofread-cache")
     result = {"rawTranscriptSha256": hashlib.sha256(raw).hexdigest(), **result}

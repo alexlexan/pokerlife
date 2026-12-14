@@ -12,6 +12,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+from check_speech import parse_whisper
 from proofread import proofread
 
 
@@ -113,7 +114,7 @@ def main():
         triage += ["--second-pass", str(second)]
     if not args.no_proofread:
         raw = (first / "transcript.raw.json").read_bytes()
-        result = proofread(json.loads(raw)["transcription"], duration, terms.get("confusions", []), case,
+        result = proofread(parse_whisper(raw)["transcription"], duration, terms.get("confusions", []), case,
                            model=args.claude_model, cache_dir=project / "asr" / ".proofread-cache")
         result = {"rawTranscriptSha256": hashlib.sha256(raw).hexdigest(), **result}
         semantic = first / f"proofread.{short(result['chunkPromptsSha256'])}.json"

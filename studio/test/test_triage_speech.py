@@ -16,6 +16,7 @@ from triage_speech import (
     retry_windows, signals_for, windows_for,
 )
 from score_feedback import score
+from check_speech import parse_whisper, words_from_whisper
 from hypotheses import fact_differs, judge_candidate, keys, pass_conflicts, spot_check_windows
 
 
@@ -251,9 +252,10 @@ class SpeechTriageTest(unittest.TestCase):
         self.assertEqual(disposition(flagged, semantic_pass=True), "listen")  # бет is an action: confirm
 
     def test_fact_comparison_ignores_spelling_but_not_cards_suits_or_negation(self):
-        same = [("шестьо", "6-о"), ("2", "две"), ("чекрейзнуть", "чекрейснуть"), ("чекбэхайнд", "чек бихаинд")]
+        same = [("шестьо", "6-о"), ("2", "две"), ("чекрейзнуть", "чекрейснуть"), ("чекбэхайнд", "чек бихаинд"),
+                ("он такой непростой", "он не такой простой")]
         different = [("король-7", "король-8"), ("Пятерку побей", "Пятерка бубей"), ("не коллируем", "коллируем"),
-                     ("растушку", "крестушку")]
+                     ("растушку", "крестушку"), ("Плохой угол, да", "Неплохой год, да")]
         for first, second in same:
             self.assertFalse(fact_differs(keys(first), keys(second)), (first, second))
         for first, second in different:
@@ -262,6 +264,16 @@ class SpeechTriageTest(unittest.TestCase):
                                          "Я тоже сыграл чек бихаинд"), "accept")
         self.assertEqual(judge_candidate("Пихает ауин?", "Пихает олл-ин?", "Пихает олл-ин?", "high",
                                          "Пихает алвин?"), "confirm")
+
+    def test_letter_split_between_tokens_is_restored(self):
+        letter = "ш".encode()
+        raw = (b'{"transcription": [{"text": " \xd1\x88\xd0\xb5\xd1\x81\xd1\x82\xd1\x8c", '
+               b'"offsets": {"from": 0, "to": 500}, "tokens": ['
+               b'{"text": " ' + letter[:1] + b'", "p": 0.9, "offsets": {"from": 0, "to": 100}}, '
+               b'{"text": "' + letter[1:] + "есть".encode() + b'", "p": 0.9, "offsets": {"from": 100, "to": 500}}]}]}')
+        result = parse_whisper(raw)
+        self.assertEqual(result["transcription"][0]["text"].strip(), "шесть")
+        self.assertEqual([word["text"] for word in words_from_whisper(result["transcription"], 1000)], ["шесть"])
 
     def test_second_pass_conflict_only_on_poker_facts(self):
         first = [{"id": f"w{i}", "text": text, "startMs": i * 500, "endMs": i * 500 + 400}
