@@ -57,3 +57,14 @@ describe("achievements catalog", () => {
     expect(maxTier(achievementByKey("bughunter")!)).toBe(2);
   });
 });
+
+describe("tier texts for notices", () => {
+  it("every tier says what was done, in both languages", () => {
+    for (const a of ACHIEVEMENTS) {
+      for (const [i, t] of a.tiers.entries()) {
+        expect(t.done.trim(), `${a.key} tier ${i + 1} done`).not.toBe("");
+        expect(t.doneEn.trim(), `${a.key} tier ${i + 1} doneEn`).not.toBe("");
+      }
+    }
+  });
+});
