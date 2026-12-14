@@ -175,6 +175,9 @@
   --felt-hi: #1e8a54;
   --felt: #126339;
   --felt-lo: #0b4126;
+  /* the equity calculator's 9-max table: a darker felt (Doop «калькулятор эквити») */
+  --felt-calc-hi: #1f5a3a;
+  --felt-calc-lo: #123824;
   --rail: #2a1b12;
   --rail-edge: #4a3221;
   --tile-green: #1f7a4a;
