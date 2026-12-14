@@ -23,7 +23,7 @@ describe("liveOf", () => {
 });
 
 describe("targets", () => {
-  const player = { id: "pl1", slug: "ivan", nameEn: "Ivan Petrov", nameRu: "Иван Петров", photoUrl: "p.jpg", totalLive: 1_800_000 };
+  const player = { id: "pl1", slug: "ivan", nameEn: "Ivan Petrov", nameRu: "Иван Петров", photoUrl: "p.jpg", totalLive: 300_000, totalEarnings: 1_800_000 };
 
   it("player: the most-watched live channel; otherwise the first channel's platform", () => {
     const live = playerTarget({

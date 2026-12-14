@@ -25,25 +25,19 @@ export const StatsPanel = async ({ player, locale, rank, cashes }: StatsPanelPro
   return (
     <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_360px]">
       <div className="grid grid-cols-2 gap-2.5 md:gap-4">
-        {online > 0 ? (
-          // online scores (GGMillion$, Venom…) are not on Hendon Mob: total + the split; the rank is the live ranking
-          <StatTile
-            tone="accent"
-            label={t("earningsTotal")}
-            value={formatMoney(live + online, "USD", locale)}
-            sub={t("earningsSplit", {
-              live: formatMoney(live, "USD", locale, true),
-              online: formatMoney(online, "USD", locale, true),
-            })}
-          />
-        ) : (
-          <StatTile
-            tone="accent"
-            label={t("earnings")}
-            value={player.totalLive != null ? formatMoney(player.totalLive, "USD", locale) : "—"}
-            sub={rank > 0 ? t("rank", { rank }) : undefined}
-          />
-        )}
+        {/* the site's one total (live + online, Player.totalEarnings); the split only when there is online money */}
+        <StatTile
+          tone="accent"
+          label={online > 0 ? t("earningsTotal") : t("earnings")}
+          value={player.totalEarnings != null ? formatMoney(player.totalEarnings, "USD", locale) : "—"}
+          sub={
+            online > 0
+              ? t("earningsSplit", { live: formatMoney(live, "USD", locale, true), online: formatMoney(online, "USD", locale, true) })
+              : rank > 0
+                ? t("rank", { rank })
+                : undefined
+          }
+        />
         <StatTile
           label={t("best")}
           value={best?.prize != null ? formatMoney(best.prize, best.currency ?? "USD", locale) : "—"}

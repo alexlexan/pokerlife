@@ -85,7 +85,7 @@ const settingsRow = (o: Record<string, unknown> = {}) => ({
 });
 const meRow = (o: Record<string, unknown> = {}) => ({ telegramId: "777", locale: "ru", notificationSettings: null, _count: { pushSubscriptions: 2 }, ...o });
 const live = (o: Record<string, unknown> = {}) => ({ platform: "TWITCH", isLive: false, lastChecked: null, viewerCount: null, lastLiveAt: null, ...o });
-const player = (id: string, streams: unknown[] = []) => ({ id, slug: id, nameEn: id.toUpperCase(), nameRu: null, photoUrl: null, totalLive: null, streams });
+const player = (id: string, streams: unknown[] = []) => ({ id, slug: id, nameEn: id.toUpperCase(), nameRu: null, photoUrl: null, totalLive: null, totalEarnings: null, streams });
 const sub = (id: string, o: Record<string, unknown>) => ({
   id, notify: true, createdAt: new Date(`2026-12-0${id.slice(-1)}T00:00:00Z`), player: null, stream: null, mediaSource: null, ...o,
 });

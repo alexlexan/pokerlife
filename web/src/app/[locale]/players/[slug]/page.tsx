@@ -16,7 +16,7 @@ const absolute = (url: string) => new URL(url, SITE_URL).toString();
 
 /** Total live + online earnings and the best cash (all-time), formatted; null when the player has no numbers. */
 function earnings(player: PlayerDetail, locale: Locale): { total: string; best: string } | null {
-  const total = (player.totalLive ?? 0) + (player.totalOnline ?? 0);
+  const total = player.totalEarnings ?? 0;
   // `results` holds only the last few years; the API's bestResult is all-time
   const top = player.bestResult;
   const best =

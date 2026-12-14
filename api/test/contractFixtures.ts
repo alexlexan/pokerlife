@@ -25,6 +25,7 @@ export function playerRow(over: Record<string, unknown> = {}) {
     hendonmobUrl: "https://pokerdb.thehendonmob.com/player.php?n=123",
     totalLive: 1_250_000.5,
     totalOnline: null,
+    totalEarnings: 1_250_000.5,
     bestCash: 400_000,
     city: null,
     titles: 3,

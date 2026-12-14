@@ -52,7 +52,7 @@ async function call(spec: FakeSpec, auth = true) {
 
 const live = (o: Record<string, unknown> = {}) => ({ platform: "TWITCH", isLive: false, lastChecked: null, viewerCount: null, lastLiveAt: null, ...o });
 const player = (id: string, o: Record<string, unknown> = {}) =>
-  ({ id, slug: `p-${id}`, nameEn: `Player ${id}`, nameRu: null, photoUrl: null, totalLive: null, streams: [], ...o });
+  ({ id, slug: `p-${id}`, nameEn: `Player ${id}`, nameRu: null, photoUrl: null, totalLive: null, totalEarnings: null, streams: [], ...o });
 const stream = (id: string, o: Record<string, unknown> = {}) =>
   ({ id, slug: `s-${id}`, channelName: `Channel ${id}`, avatarUrl: null, active: true, player: null, ...live(), ...o });
 const media = (id: string, o: Record<string, unknown> = {}) =>
@@ -72,7 +72,7 @@ describe("GET /me/subscriptions", () => {
     const r = await call({
       "subscription.findMany": [
         sub("s3", "2026-12-10T00:00:00Z", { notify: false, mediaSource: media("ms1", { tgChannel: "pokernews" }) }),
-        sub("s1", "2026-12-01T00:00:00Z", { player: player("pl1", { nameRu: "Иван Петров", totalLive: 1_800_000 }) }),
+        sub("s1", "2026-12-01T00:00:00Z", { player: player("pl1", { nameRu: "Иван Петров", totalLive: 300_000, totalEarnings: 1_800_000 }) }),
         sub("s2", "2026-11-01T00:00:00Z", { stream: stream("st1", { isLive: true, lastChecked: new Date(), viewerCount: 1240 }) }),
       ],
       "post.groupBy": (a: { by: string[] }) =>

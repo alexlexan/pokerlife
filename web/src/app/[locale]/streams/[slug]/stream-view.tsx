@@ -52,13 +52,13 @@ export function StreamView({ stream }: { stream: StreamDetail }) {
         {t("title")}
       </Link>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7">
         <div className="min-w-0">
           <StreamEmbed stream={stream} name={stream.channelName} />
-          <h1 className="mt-4 text-[22px] leading-[1.15] md:mt-5 md:text-[28px]">{stream.title ?? stream.channelName}</h1>
+          <h1 className="mt-4 text-[22px] leading-[1.15] wrap-anywhere md:mt-5 md:text-[28px]">{stream.title ?? stream.channelName}</h1>
           <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-13 text-muted-foreground">
             {meta.map((m, i) => (
-              <span key={i} className="flex items-center gap-2.5">
+              <span key={i} className="flex min-w-0 items-center gap-2.5 wrap-anywhere">
                 {i > 0 && <span aria-hidden className="size-[3px] rounded-full bg-current opacity-60" />}
                 {m}
               </span>
@@ -108,7 +108,7 @@ export function StreamView({ stream }: { stream: StreamDetail }) {
                     photoUrl={p.photoUrl}
                     meta={[
                       p.flagEmoji,
-                      p.totalLive != null && t("earnings", { amount: formatMoney(p.totalLive, "USD", locale, true) }),
+                      p.totalEarnings != null && t("earnings", { amount: formatMoney(p.totalEarnings, "USD", locale, true) }),
                     ].filter(Boolean).join(" ")}
                   />
                 ))}
@@ -142,7 +142,7 @@ export function StreamView({ stream }: { stream: StreamDetail }) {
             <h2 className="text-xl md:text-[22px]">{t(related && "festival" in related ? "seriesNews" : "playerNews")}</h2>
             <span className="eyebrow">{t("postsCount", { count: posts.length })}</span>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((post, i) => (
               <PostCard key={post.id} post={post} onExpand={() => openPost(i)} />
             ))}
@@ -174,7 +174,7 @@ function SeriesCard({ related, locale }: { related: FestivalRelated; locale: str
           <GlassPill className="absolute left-3 top-3 px-2.5 py-1 text-xs-plus">{t("series")}</GlassPill>
         </div>
         <div className="px-[18px] pb-[18px] pt-1">
-          <div className="text-15 font-semibold leading-snug">{name}</div>
+          <div className="text-15 font-semibold leading-snug wrap-anywhere">{name}</div>
           {facts && <div className="mt-1 text-xs text-muted-foreground">{facts}</div>}
           <div className="mt-2.5 inline-flex items-center gap-1 text-13 font-semibold text-brand">
             {t("seriesLink")}
@@ -204,8 +204,8 @@ function PlayerCard({ related, locale }: { related: PlayerRelated; locale: strin
         <div className="min-w-0 leading-tight">
           <div className="truncate text-base font-semibold">{name}</div>
           {meta && <div className="mt-1 truncate text-xs text-muted-foreground">{meta}</div>}
-          {p.totalLive != null && (
-            <div className="num mt-1 text-sm text-brand">{t("earnings", { amount: formatMoney(p.totalLive, "USD", locale, true) })}</div>
+          {p.totalEarnings != null && (
+            <div className="num mt-1 text-sm text-brand">{t("earnings", { amount: formatMoney(p.totalEarnings, "USD", locale, true) })}</div>
           )}
         </div>
       </Link>

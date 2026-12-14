@@ -2,7 +2,7 @@ import type { Player, PlayerResult } from "@/types/api";
 
 /** Players by career live earnings, best first; unknown earnings last. */
 export const rankByEarnings = (players: Player[]): Player[] => {
-  return [...players].sort((a, b) => (b.totalLive ?? -1) - (a.totalLive ?? -1));
+  return [...players].sort((a, b) => (b.totalEarnings ?? -1) - (a.totalEarnings ?? -1));
 };
 
 /** Prize in USD for sums and comparisons (the API's prizeUsd; a prize in an unknown currency counts as 0). */

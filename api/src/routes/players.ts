@@ -26,6 +26,7 @@ const PLAYER_LIST_SELECT = {
   flagEmoji: true,
   photoUrl: true,
   totalLive: true,
+  totalEarnings: true,
 } as const;
 
 /** `?q=` of the players list: a case-insensitive match in the EN or RU name; empty → every player. */
@@ -34,30 +35,30 @@ function nameSearch(raw: unknown): Prisma.PlayerWhereInput | undefined {
   return q ? { OR: [{ nameEn: { contains: q, mode: "insensitive" } }, { nameRu: { contains: q, mode: "insensitive" } }] } : undefined;
 }
 
-// GET /players?limit=60&cursor=<id>&q= — by live earnings, paged; `q` searches the names
+// GET /players?limit=60&cursor=<id>&q= — by total earnings (live + online, Player.totalEarnings), paged; `q` searches the names
 router.get("/", asyncHandler(async (req, res) => {
   const take = parseLimit(req.query.limit, 60, 200);
   const cursor = parseCursor(req.query.cursor);
-  // keyset paging by hand (lib/paging.ts afterDescNullsLast): totalLive is nullable
-  const from = cursor ? await prisma.player.findUnique({ where: { id: cursor }, select: { id: true, totalLive: true } }) : null;
+  // keyset paging by hand (lib/paging.ts afterDescNullsLast): totalEarnings is nullable
+  const from = cursor ? await prisma.player.findUnique({ where: { id: cursor }, select: { id: true, totalEarnings: true } }) : null;
   if (cursor && !from) {
     res.json([]);
     return;
   }
   const search = nameSearch(req.query.q);
-  const after = from ? (afterDescNullsLast("totalLive", from.totalLive, from.id, "asc") as Prisma.PlayerWhereInput) : undefined;
+  const after = from ? (afterDescNullsLast("totalEarnings", from.totalEarnings, from.id, "asc") as Prisma.PlayerWhereInput) : undefined;
   const players = await prisma.player.findMany({
     where: { AND: [search ?? {}, after ?? {}] },
-    orderBy: [{ totalLive: { sort: "desc", nulls: "last" } }, { id: "asc" }],
+    orderBy: [{ totalEarnings: { sort: "desc", nulls: "last" } }, { id: "asc" }],
     take,
     select: PLAYER_LIST_SELECT,
   });
   const ids = players.map((p) => p.id);
-  // place in the all-time live earnings ranking (also for search hits, which are not a ranked page)
+  // place in the all-time earnings ranking, live + online (also for search hits, which are not a ranked page)
   const ranks = ids.length
     ? await prisma.$queryRaw<{ id: string; rank: number }[]>`
         SELECT id, rank::int AS rank FROM (
-          SELECT id, RANK() OVER (ORDER BY "totalLive" DESC NULLS LAST) AS rank FROM "Player"
+          SELECT id, RANK() OVER (ORDER BY "totalEarnings" DESC NULLS LAST) AS rank FROM "Player"
         ) r WHERE id IN (${Prisma.join(ids)})`
     : [];
   const rankOf = new Map(ranks.map((r) => [r.id, r.rank]));
@@ -79,6 +80,7 @@ const MONTH_PLAYER_SELECT = {
   flagEmoji: true,
   photoUrl: true,
   totalLive: true,
+  totalEarnings: true,
 } as const;
 
 // GET /players/month — «Игрок месяца»: the top 5 by a calendar month's (UTC) live USD prizes across all players,
@@ -113,8 +115,8 @@ router.get("/month", asyncHandler(async (_req, res) => {
     return;
   }
   const leader = await prisma.player.findFirst({
-    where: { totalLive: { not: null } },
-    orderBy: [{ totalLive: "desc" }, { id: "asc" }],
+    where: { totalEarnings: { not: null } },
+    orderBy: [{ totalEarnings: "desc" }, { id: "asc" }],
     select: MONTH_PLAYER_SELECT,
   });
   res.json(leader ? [{ ...leader, monthEarnings: null, monthCashes: 0, monthBest: null, period: "allTime", month: null }] : []);
@@ -200,6 +202,7 @@ const PLAYER_PROFILE_SELECT = {
   hendonmobId: true,
   totalLive: true,
   totalOnline: true,
+  totalEarnings: true,
   bestCash: true,
   city: true,
   titles: true,
@@ -254,7 +257,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
       FROM "PlayerResult"
       WHERE "playerId" = ${player.id} AND "online" = false AND "date" IS NOT NULL
       GROUP BY 1 ORDER BY 1`,
-    player.totalLive != null ? prisma.player.count({ where: { totalLive: { gt: player.totalLive } } }) : Promise.resolve(null),
+    player.totalEarnings != null ? prisma.player.count({ where: { totalEarnings: { gt: player.totalEarnings } } }) : Promise.resolve(null),
     prisma.playerResult.aggregate({ where: { playerId: player.id, online: true }, _sum: { prizeUsd: true } }),
   ]);
   const { _count, ...rest } = player;

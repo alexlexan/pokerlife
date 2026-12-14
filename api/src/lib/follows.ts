@@ -8,7 +8,7 @@ export type Live = { viewers: number | null };
 /** Prisma selects of the card faces (GET /me/subscriptions, GET /me/notifications). */
 export const LIVE_COLS = { platform: true, isLive: true, lastChecked: true, viewerCount: true, lastLiveAt: true } as const;
 export const PLAYER_FACE = {
-  id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true, totalLive: true,
+  id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true, totalLive: true, totalEarnings: true,
   streams: { where: { active: true }, select: LIVE_COLS },
 } as const;
 export const STREAM_FACE = { id: true, slug: true, channelName: true, avatarUrl: true, active: true, ...LIVE_COLS } as const;
@@ -23,7 +23,7 @@ export type LiveCols = {
   lastLiveAt: Date | null;
 };
 export type PlayerFace = {
-  id: string; slug: string; nameEn: string; nameRu: string | null; photoUrl: string | null; totalLive: number | null;
+  id: string; slug: string; nameEn: string; nameRu: string | null; photoUrl: string | null; totalLive: number | null; totalEarnings: number | null;
   /** Active channels only. */
   streams: LiveCols[];
 };
@@ -70,7 +70,7 @@ export function playerTarget(p: PlayerFace, now: Date): FollowTarget {
     href: `/players/${p.slug}`,
     live: best?.live ?? null,
     platform: best?.platform ?? p.streams[0]?.platform ?? null,
-    prizeTotal: p.totalLive,
+    prizeTotal: p.totalEarnings,
     lastPostAt: null,
     lastLiveAt: null,
     hasStream: p.streams.length > 0,

@@ -52,6 +52,15 @@ describe("groupStories", () => {
     ]);
   });
 
+  it("opens a group at its first story not watched yet", () => {
+    const groups = groupStories(list, new Set(), TZ);
+    const g = groups.find((x) => x.stories.length > 1)!;
+    expect(g.resumeAt).toBe(0);
+    const half = groupStories(list, new Set([g.stories[0].id]), TZ).find((x) => x.key === g.key)!;
+    expect(half.resumeAt).toBe(1);
+    const all = groupStories(list, new Set(g.stories.map((s) => s.id)), TZ).find((x) => x.key === g.key)!;
+    expect(all.resumeAt).toBe(0);
+  });
   it("puts fully seen groups last and keeps partially seen ones unseen", () => {
     const groups = groupStories(list, new Set(["b1", "a4"]), TZ);
     expect(groups.map((g) => [g.key, g.seen])).toEqual([
