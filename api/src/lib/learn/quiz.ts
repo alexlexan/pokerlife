@@ -1,8 +1,10 @@
 // api/src/lib/learn/quiz.ts — the quiz engine: 10 deals per run, answers and reasons, verification of a 10/10. It runs
-// any game of quiz-games.ts (hold'em, Omaha, short deck, razz); every `game` parameter defaults to hold'em.
+// any game of quiz-games.ts (hold'em, Omaha, short deck, razz, stud); every `game` parameter defaults to hold'em.
+// A deal's answer is one value per step (quiz-games.ts: «pot», stud «first», Omaha hi-lo «hi» + «lo»).
 //
 // Every request transforms its base deals (quiz-deals.ts): the three hands move between the seats and the suits are
-// remapped (s→h…). Neither changes who wins, but the answer is recomputed with the evaluator anyway. The transform is
+// remapped (s→h…). Neither changes which hand wins, except in stud, where on equal door cards the suit decides who
+// brings in; the answer is always recomputed with the evaluator. The transform is
 // written into the deal id («d07-201-hsdc» = base deal, which base hand sits at seats 0/1/2, the images of s/h/d/c),
 // so POST /me/quiz needs no session or signature: it rebuilds each deal from the pool and the id and grades the
 // answers itself. A signature would add nothing, because GET already sends the answers for the instant reveal.
@@ -124,6 +126,9 @@ const POOLS = Object.fromEntries(QUIZ_GAMES.map((g) => [g, {
   base: GAMES[g].deals.map((d) => ({ d, answer: answerOf(d, g) })),
 }])) as Record<QuizGame, Pool>;
 
+/** A base deal drawn for a run: the suit remap it will get and the (first step's) answer under it, seats unmoved. */
+interface Drawn { d: QuizDealSource; suits: string; answer: QuizAnswer }
+
 function shuffle<T>(xs: T[], rnd: () => number): T[] {
   const a = [...xs];
   for (let i = a.length - 1; i > 0; i--) {
@@ -138,16 +143,22 @@ export const LEVEL_MIX: [QuizLevel, number][] = [["easy", 3], ["medium", 4], ["h
 
 /**
  * 10 distinct base deals: 3 easy, 4 medium, 3 hard, played in that order (shuffled within a level, so a run always
- * opens on an easy one); 1–2 of them splits (never easy ones), the rest placed so every seat wins at least twice;
- * suits remapped. `rnd` is injectable for tests.
+ * opens on an easy one); 1–2 of them splits (never easy ones; none when the pool has none, as in stud), the rest
+ * placed so every seat wins at least twice; suits remapped (each deal's suits are drawn before its answer is taken).
+ * An empty pool gives an empty run. `rnd` is injectable for tests.
  */
 export function pickQuiz(rnd: () => number = Math.random, game: QuizGame = "holdem"): QuizDealDto[] {
-  const pool = POOLS[game].base;
+  const randomSuits = () => shuffle([...SUITS], rnd).join("");
+  // per base deal: its suits first, then its answer under them (stud: a remap changes who brings in on equal ranks)
+  const pool: Drawn[] = POOLS[game].base.map(({ d }) => {
+    const suits = randomSuits();
+    return { d, suits, answer: answerOf(transformDeal(d, { perm: [0, 1, 2], suits }), game) };
+  });
   const splits = shuffle(pool.filter((b) => b.answer === "split" && b.d.level !== "easy"), rnd);
   const nSplit = Math.min(splits.length, rnd() < 0.5 ? 1 : 2);
   const chosenSplits = splits.slice(0, nSplit);
   // per level: the splits drawn for it, topped up with solo deals of the same level
-  const solo: Pool["base"] = [];
+  const solo: Drawn[] = [];
   const byLevel = new Map<QuizLevel, QuizDealSource[]>();
   for (const [level, count] of LEVEL_MIX) {
     const s = chosenSplits.filter((b) => b.d.level === level);
@@ -159,15 +170,14 @@ export function pickQuiz(rnd: () => number = Math.random, game: QuizGame = "hold
   // winner seat per solo deal: each seat twice (when there are ≥ 6), the rest random
   const base = [0, 1, 2].flatMap((s) => (nSolo >= 6 ? [s, s] : [s]));
   const targets = shuffle([...base, ...Array.from({ length: Math.max(0, nSolo - base.length) }, () => Math.floor(rnd() * 3))], rnd).slice(0, nSolo);
-  const randomSuits = () => shuffle([...SUITS], rnd).join("");
   const transforms = new Map<string, DealTransform>();
-  for (const { d } of chosenSplits) transforms.set(d.id, { perm: shuffle([0, 1, 2], rnd) as DealTransform["perm"], suits: randomSuits() });
-  solo.forEach(({ d, answer }, i) => {
+  for (const { d, suits } of chosenSplits) transforms.set(d.id, { perm: shuffle([0, 1, 2], rnd) as DealTransform["perm"], suits });
+  solo.forEach(({ d, suits, answer }, i) => {
     const w = answer as number, k = targets[i];
-    // perm[k] = w: the base winner lands at seat k; the two losers fill the other seats in random order
+    // perm[k] = w: the winner under these suits lands at seat k; the two losers fill the other seats in random order
     const rest = shuffle([0, 1, 2].filter((x) => x !== w), rnd);
     const perm = [0, 1, 2].map((seat) => (seat === k ? w : rest.shift()!)) as DealTransform["perm"];
-    transforms.set(d.id, { perm, suits: randomSuits() });
+    transforms.set(d.id, { perm, suits });
   });
   return LEVEL_MIX.flatMap(([level]) => shuffle(byLevel.get(level)!, rnd)).map((d) => toDto(transformDeal(d, transforms.get(d.id)!), game));
 }
