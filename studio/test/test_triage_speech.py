@@ -16,6 +16,7 @@ from triage_speech import (
     retry_windows, signals_for, windows_for,
 )
 from score_feedback import score
+from hypotheses import fact_differs, judge_candidate, keys, pass_conflicts, spot_check_windows
 
 
 class SpeechTriageTest(unittest.TestCase):
@@ -160,7 +161,8 @@ class SpeechTriageTest(unittest.TestCase):
             {"status": "listen", "startMs": 2000, "signals": [{"code": "weak_fact"}]},
             {"status": "listen", "startMs": 3000, "signals": [{"code": "speech_gap"}]},
         ]
-        self.assertEqual(retry_windows(windows, "fast"), windows[2:])
+        # Low confidence is re-read too: with a clean semantic read it can close without a listener.
+        self.assertEqual(retry_windows(windows, "fast"), [windows[0], *windows[2:]])
         self.assertEqual(retry_windows(windows, "fast", 1), [windows[3]])
         self.assertEqual(retry_windows(windows, "fast", 0), [])
         self.assertEqual(retry_windows(windows, "comparison"), [windows[0], *windows[2:]])
@@ -200,16 +202,80 @@ class SpeechTriageTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Word anchors changed"):
             apply_confirmations([pending], edits, [{**words[0], "text": "another"}, words[1]])
 
-    def test_scoring_uses_confirmed_findings_and_rejects_operator_leakage(self):
-        source = {"sourceRevision": 1, "audioSha256": "audio", "rawTranscriptSha256": "raw"}
-        feedback = {**source, "case": "test", "split": "calibration", "fullyReviewed": False, "findings": [
-            {"id": "e1", "kind": "mishearing", "status": "confirmed", "wordIds": ["w1"]},
-            {"id": "e2", "kind": "term", "status": "tentative", "wordIds": ["w2"]},
+    def test_scoring_matches_findings_by_time_and_text_across_asr_runs(self):
+        feedback = {"case": "test", "split": "calibration", "findings": [
+            {"id": "fixed", "kind": "mishearing", "status": "confirmed", "startMs": 1000, "endMs": 1500,
+             "before": "Что по-либою?", "after": "Что по риверу?"},
+            {"id": "queued", "kind": "critical_fact", "status": "confirmed", "startMs": 3000, "endMs": 3500,
+             "before": "растушку", "after": "крестушку"},
+            {"id": "right", "kind": "term", "status": "confirmed", "startMs": 5000, "endMs": 5500,
+             "before": "Здраты", "after": "страта"},
+            {"id": "missed", "kind": "critical_fact", "status": "confirmed", "startMs": 7000, "endMs": 7500,
+             "before": "Пятерку побей", "after": "Пятерка бубей"},
+            {"id": "doubt", "kind": "term", "status": "tentative", "startMs": 0, "endMs": 1,
+             "before": "a", "after": "b"},
         ]}
-        queue = {**source, "profileSha256": "profile", "durationMs": 8000, "listenMs": 1000, "windows": [
-            {"status": "listen", "signals": [{"code": "low_confidence", "wordId": "w1"}]},
+        words = [{"text": text, "startMs": start, "endMs": start + 400} for text, start in [
+            ("по-либою?", 1000), ("растушку", 3000), ("страта", 5000), ("Пятерку", 7000), ("побей", 7300)]]
+        queue = {"profileSha256": "p", "durationMs": 10000, "listenMs": 600, "windows": [
+            {"status": "listen", "startMs": 2800, "endMs": 3800, "signals": []},
+            {"status": "auto_fixed", "startMs": 800, "endMs": 1800, "signals": []},
         ]}
-        result = score(queue, feedback)
-        self.assertEqual((result["detected"], result["confirmed"], result["unconfirmed"]), (1, 1, 1))
-        with self.assertRaisesRegex(ValueError, "before applying"):
-            score({**queue, "operatorEditsSha256": "edits"}, feedback)
+        corrections = [{"startMs": 1000, "endMs": 1400, "before": "по-либою?", "after": "по риверу?"}]
+        result = score(queue, corrections, words, feedback)
+        self.assertEqual({item["id"]: item["bucket"] for item in result["results"]},
+                         {"fixed": "auto_fixed", "queued": "queued", "right": "already_correct", "missed": "missed"})
+        self.assertEqual((result["missedCritical"], result["recall"]), (1, round(2 / 3, 3)))
+
+    def test_hypothesis_is_accepted_only_when_audio_supports_it_and_no_fact_changes(self):
+        self.assertEqual(judge_candidate("по-либою?", "по риверу?", "Что по риверу? Пятерка.", "high"), "accept")
+        self.assertEqual(judge_candidate("Пятерку побей", "Пятерка бубей", "Пятерка бубей", "high"), "confirm")
+        self.assertEqual(judge_candidate("на высшей тройке", "на вышедшей тройке", "на высшей тройке", "medium",
+                                         "просто бетуют ли они тёрн на высшей тройке"), "reject")
+        # The unprompted re-read hears something else: the original is not confirmed either.
+        self.assertEqual(judge_candidate("на дорогу четверть", "вот, четверть", "Ну да, на дорогу четверть", "low",
+                                         "Четверд. Да, четверд."), "open")
+        self.assertEqual(judge_candidate("на высшей тройке", "на вышедшей тройке", "на высшей тройке", "high"),
+                         "open")
+        self.assertEqual(judge_candidate("растушку", "бубну (?)", "растушку", "low", "растушку"), "reject")
+        self.assertEqual(judge_candidate("растушку", "бубну (?)", "бубну", "low"), "open")
+
+    def test_soft_signal_closes_only_after_clean_semantic_read_and_same_retry(self):
+        window = {"original": "она иногда бета и терн", "alternatives": {"glossary": "она иногда бета и терн"},
+                  "signals": [{"code": "low_confidence", "wordId": "w2", "text": "бета"}]}
+        self.assertEqual(disposition(window), "listen")
+        self.assertEqual(disposition(window, semantic_pass=True), "resolved")
+        flagged = {**window, "signals": window["signals"] + [
+            {"code": "semantic_suspect", "wordIds": ["w2"], "text": "бета", "candidate": "бетает",
+             "confidence": "medium", "hinted": "она иногда бетает терн"}]}
+        self.assertEqual(disposition(flagged, semantic_pass=True), "listen")  # бет is an action: confirm
+
+    def test_fact_comparison_ignores_spelling_but_not_cards_suits_or_negation(self):
+        same = [("шестьо", "6-о"), ("2", "две"), ("чекрейзнуть", "чекрейснуть"), ("чекбэхайнд", "чек бихаинд")]
+        different = [("король-7", "король-8"), ("Пятерку побей", "Пятерка бубей"), ("не коллируем", "коллируем"),
+                     ("растушку", "крестушку")]
+        for first, second in same:
+            self.assertFalse(fact_differs(keys(first), keys(second)), (first, second))
+        for first, second in different:
+            self.assertTrue(fact_differs(keys(first), keys(second)), (first, second))
+        self.assertEqual(judge_candidate("чекбэхайнд,", "чек-бихайнд", "Я тоже сыграл чек-бихайнд", "high",
+                                         "Я тоже сыграл чек бихаинд"), "accept")
+        self.assertEqual(judge_candidate("Пихает ауин?", "Пихает олл-ин?", "Пихает олл-ин?", "high",
+                                         "Пихает алвин?"), "confirm")
+
+    def test_second_pass_conflict_only_on_poker_facts(self):
+        first = [{"id": f"w{i}", "text": text, "startMs": i * 500, "endMs": i * 500 + 400}
+                 for i, text in enumerate(["у", "тебя", "король-7", "шестьо", "две", "там"])]
+        second = [{"id": f"x{i}", "text": text, "startMs": i * 500, "endMs": i * 500 + 400}
+                  for i, text in enumerate(["у", "тебя", "король-8", "6-о", "2", "вот"])]
+        conflicts = pass_conflicts(first, second)
+        self.assertEqual([(item["text"], item["candidate"]) for item in conflicts], [("король-7", "король-8")])
+
+    def test_spot_checks_avoid_the_queue_and_repeat_for_the_same_audio(self):
+        segments = [{"offsets": {"from": i * 5000, "to": i * 5000 + 4000}, "text": "раз два три четыре"}
+                    for i in range(20)]
+        windows = [{"startMs": 0, "endMs": 20000}]
+        first = spot_check_windows(segments, windows, 100000, 3, "audio")
+        self.assertEqual(first, spot_check_windows(segments, windows, 100000, 3, "audio"))
+        self.assertEqual(len(first), 3)
+        self.assertTrue(all(item["startMs"] >= 20000 for item in first))

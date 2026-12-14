@@ -33,6 +33,14 @@ studio/.venv/bin/python studio/py/check_speech.py <run> <speech.json> --duration
 
 ## Очередь проверки RU
 
+Весь путь от импортированного проекта до очереди проверки запускает одна команда: два прохода Whisper, Silero, смысловая вычитка Claude, отбор и перепроверка. Как закрываются сигналы, что отвечает оператор и как профиль учится — в [asr-feedback.md](guides/asr-feedback.md). Шаги ниже описывают устройство отдельных скриптов.
+
+```sh
+studio/.venv/bin/python studio/py/transcribe.py studio/work/<slug> --names "Имена, ники, турнир."
+studio/.venv/bin/python studio/py/score_feedback.py <triage-dir> <first-pass-asr-run> studio/calibration/<slug>.json
+studio/.venv/bin/python studio/py/calibrate.py run
+```
+
 Пилотная сборка RU создаёт каталог ревизии с `transcript.ru.json`, `transcript.ru.txt` и `qa.json`. Она применяет подтверждённые правки по исходным опорам. Незакрытые замечания и ещё не выполненные проверки видны в QA.
 
 ```sh
@@ -40,7 +48,7 @@ studio/.venv/bin/python studio/py/build_ru_transcript.py build <project> <asr-ru
 studio/.venv/bin/python studio/py/build_ru_transcript.py verify <revision-directory>
 ```
 
-После первого ASR и Silero `triage_speech.py` отбирает короткие интервалы. Обычный режим повторяет Whisper со словарём только для пропусков речи, дублей, сомнительных покерных фактов и известных вариантов терминов. Остальные замечания остаются в очереди. Повторный результат сохраняется в `asr/.retry-cache/` и переиспользуется при совпадении аудио, двигателя, модели и параметров декодирования. Историю и отметки по фактам сохраняем в `queue.json`.
+После первого ASR и Silero `triage_speech.py` отбирает короткие интервалы. Обычный режим повторяет Whisper со словарём для каждого окна с сигналом: пропуски речи, дубли, сомнительные факты, гипотезы вычитки, расхождения проходов, известные варианты терминов, необычные слова и слова с низкой уверенностью. Повтор идёт на GPU. Гипотезы вычитки дополнительно перечитываются по одной на своём фрагменте (`--proofread`). Второй полный проход передаётся через `--second-pass`. Повторный результат сохраняется в `asr/.retry-cache/` и переиспользуется при совпадении аудио, двигателя, модели и параметров декодирования. Историю и отметки по фактам сохраняем в `queue.json`.
 
 ```sh
 studio/.venv/bin/python studio/py/triage_speech.py \

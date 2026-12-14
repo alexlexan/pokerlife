@@ -15,6 +15,7 @@ import wave
 from align_words import METHOD, restored_word_timings
 from asr_retry_cache import cache_path, restore_cached, sha256_file, store_cached
 from check_speech import evaluate, words_from_whisper
+from hypotheses import FILLERS, heard_in, judge_candidate, pass_conflicts, spot_check_windows
 from lexical_review import LEXICAL_CONTEXT_MS, LEXICAL_MS_PER_TEN_MINUTES, add_lexical_windows, lexical_candidates
 
 
@@ -41,9 +42,14 @@ LABELS = {
     "low_confidence": "низкая уверенность",
     "weak_fact": "низкая уверенность в покерном факте",
     "unusual_word": "необычное слово или возможная склейка",
+    "semantic_suspect": "вычитка: фраза не похожа на сказанное",
+    "pass_conflict": "два прохода ASR расходятся в факте",
 }
 PRIORITY_CODES = {"no_words", "speech_gap", "repeat", "weak_fact"}
-RETRY_RANK = {"no_words": 0, "speech_gap": 0, "repeat": 1, "weak_fact": 2, "term_variant": 3, "unusual_word": 4}
+RETRY_RANK = {"no_words": 0, "speech_gap": 0, "repeat": 1, "weak_fact": 2, "semantic_suspect": 2,
+              "pass_conflict": 3, "term_variant": 3, "unusual_word": 4, "low_confidence": 5}
+# Signals that independent readings plus a clean semantic read may close without a listener.
+SOFT_CODES = {"low_confidence", "unusual_word", "weak_fact"}
 
 
 def load_json(path):
@@ -202,14 +208,42 @@ def extend_unfinished_windows(windows, vad, budget):
     return replay, spent
 
 
-def retry_variants(args, windows, prompt, engine_hash, model_hash, *, suffix=""):
+HINT_CONTEXT_MS = 1500
+
+
+def retry_hinted(args, wav, words, duration, windows, prompt, engine_hash, model_hash):
+    """Re-read each hypothesis on its own short clip with that hypothesis in the prompt.
+
+    One hypothesis per decode: several hints in one prompt make Whisper drop phrases."""
+    started = perf_counter()
+    stats = {"signals": 0, "decoded": 0, "cacheHits": 0}
+    for window in windows:
+        hypotheses = [signal for signal in window["signals"]
+                      if signal["code"] == "semantic_suspect" and signal.get("candidate")]
+        for index, signal in enumerate(hypotheses, start=1):
+            clip = {"id": f"{window['id']}h{index}", "startMs": max(0, signal["startMs"] - HINT_CONTEXT_MS),
+                    "endMs": min(duration, signal["endMs"] + HINT_CONTEXT_MS)}
+            extract_clips(wav, args.output, [clip], words)
+            partial = retry_variants(args, [clip], prompt, engine_hash, model_hash,
+                                     variants=[("hinted", f"{prompt} {signal['candidate']}")])
+            signal["hinted"], signal["hintedAudio"] = clip["alternatives"]["hinted"], clip["audio"]
+            stats["signals"] += 1
+            stats["decoded"] += partial["decoded"]
+            stats["cacheHits"] += partial["cacheHits"]
+    return {**stats, "elapsedSeconds": round(perf_counter() - started, 3)}
+
+
+def retry_variants(args, windows, prompt, engine_hash, model_hash, *, suffix="", variants=None):
     started = perf_counter()
     stats = {"windows": len(windows), "decoded": 0, "cacheHits": 0}
-    base_options = ['--language', 'ru', '--threads', '4', '--no-gpu', '--no-flash-attn', '--output-json-full']
+    base_options = ['--language', 'ru', '--threads', '4', '--no-flash-attn', '--output-json-full']
     command = [str(args.whisper_cli), '--model', str(args.model)]
-    variants = [('glossary', ['--prompt', prompt])]
-    if args.retry_mode == "comparison":
-        variants.insert(0, ('plain', []))
+    if variants is not None:
+        variants = [(name, ['--prompt', text]) for name, text in variants]
+    else:
+        variants = [('glossary', ['--prompt', prompt])]
+        if args.retry_mode == "comparison":
+            variants.insert(0, ('plain', []))
     for name, options in variants:
         fingerprint = {"whisperCliSha256": engine_hash, "modelSha256": model_hash, "options": base_options + options}
         misses = []
@@ -240,14 +274,50 @@ def retry_variants(args, windows, prompt, engine_hash, model_hash, *, suffix="")
     return {**stats, "elapsedSeconds": round(perf_counter() - started, 3)}
 
 
-def disposition(window):
+def disposition(window, *, semantic_pass=False):
+    """Decide whether a listener is needed. Every closed signal records why in signal["verdict"]."""
     original = keys(window["original"])
     codes = {signal["code"] for signal in window["signals"]}
-    if (codes == {"low_confidence"} and len(original) >= 3
-            and len(window.get("alternatives", {})) == 2
-            and all(keys(text) == original for text in window["alternatives"].values())):
+    alternatives = window.get("alternatives", {})
+    if (codes == {"low_confidence"} and len(original) >= 3 and len(alternatives) == 2
+            and all(keys(text) == original for text in alternatives.values())):
         return "corroborated"
-    return "listen"
+    if not semantic_pass:
+        return "listen"
+    unaided = alternatives.get("glossary", "")
+    second = window.get("secondPass")
+    flagged = {word_id for signal in window["signals"] if signal["code"] == "semantic_suspect"
+               for word_id in signal["wordIds"]}
+    for signal in window["signals"]:
+        code = signal["code"]
+        if code == "semantic_suspect":
+            signal["verdict"] = judge_candidate(signal["text"], signal["candidate"],
+                                                signal.get("hinted", ""), signal["confidence"], unaided)
+        elif code == "term_variant":
+            supported = set(keys(signal["candidate"])) <= set(keys(unaided))
+            signal["verdict"] = "accept" if supported else "open"
+        elif code == "pass_conflict":
+            # The second pass disagrees; the dictionary retry decides only if it repeats the first pass.
+            mine, theirs, heard = set(keys(signal["text"])), set(keys(signal["candidate"])), set(keys(unaided))
+            signal["verdict"] = "reject" if mine and mine <= heard and not (theirs - mine) <= heard else "open"
+        elif code in SOFT_CODES:
+            heard = keys(signal["text"])
+            if signal.get("wordId") in flagged or not heard:
+                fine = False
+            elif all(key in FILLERS for key in heard):
+                fine = True  # a filler word carries no fact; proofreading saw nothing wrong around it
+            elif code == "weak_fact":
+                # A doubtful poker fact closes only when two independent readings repeat it.
+                fine = second is not None and heard_in(heard, unaided) and heard_in(heard, second)
+            else:
+                fine = heard_in(heard, unaided)
+            signal["verdict"] = "reject" if fine else "open"
+        else:
+            signal["verdict"] = "open"
+    verdicts = {signal["verdict"] for signal in window["signals"]}
+    if verdicts & {"open", "confirm"}:
+        return "listen"
+    return "auto_fixed" if "accept" in verdicts else "resolved"
 
 
 def apply_confirmations(windows, edits, words):
@@ -269,6 +339,39 @@ def apply_confirmations(windows, edits, words):
             window["status"] = "operator_confirmed"
 
 
+def auto_corrections(windows):
+    result = []
+    for window in windows:
+        if window["status"] != "auto_fixed":
+            continue
+        for signal in window["signals"]:
+            if signal.get("verdict") == "accept":
+                ids = signal.get("wordIds") or [signal["wordId"]]
+                result.append({"windowId": window["id"], "code": signal["code"], "wordIds": ids,
+                               "startMs": signal["startMs"], "endMs": signal["endMs"],
+                               "before": signal["text"], "after": signal["candidate"],
+                               "evidence": {**window.get("alternatives", {}), "hinted": signal.get("hinted"),
+                                            "secondPass": window.get("secondPass")}})
+    return result
+
+
+def write_auto_transcript(path, segments, words, corrections):
+    """Readable draft: first pass with accepted corrections, each replacement in [[brackets]]."""
+    replace, skip = {}, set()
+    for item in corrections:
+        replace[item["wordIds"][0]] = item["after"]
+        skip.update(item["wordIds"][1:])
+    by_segment = {}
+    for word in words:
+        if word["id"] in skip:
+            continue
+        text = f"[[{replace[word['id']]}]]" if word["id"] in replace else word["text"]
+        by_segment.setdefault(word["tokenRefs"][0]["segment"], []).append(text)
+    lines = [f"[{timecode(segment['offsets']['from'])}] {' '.join(by_segment.get(index, []))}"
+             for index, segment in enumerate(segments)]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def timecode(ms):
     minutes, remainder = divmod(ms, 60_000)
     seconds, fraction = divmod(remainder, 1000)
@@ -283,18 +386,34 @@ def listening_time(windows):
     return total
 
 
+VERDICT_LABELS = {"accept": "принято автоматически", "confirm": "звук подтверждает, но меняется факт",
+                  "reject": "звук не подтвердил", "open": "не решено"}
+ALT_LABELS = {"glossary": "Со словарём", "plain": "Без подсказки", "hinted": "С гипотезой вычитки"}
+
+
+def needs_decision(window):
+    return any(signal["code"] in PRIORITY_CODES or signal.get("verdict") == "confirm"
+               for signal in window["signals"])
+
+
 def write_report(output, windows, params):
     listen = [window for window in windows if window["status"] == "listen"]
-    priority = [window for window in listen if any(signal["code"] in PRIORITY_CODES for signal in window["signals"])]
+    priority = [window for window in listen if needs_decision(window)]
+    fixed = [window for window in windows if window["status"] == "auto_fixed"]
+    closed = [window for window in windows if window["status"] in {"resolved", "corroborated"}]
+    checks = [window for window in windows if window["status"] == "spot_check"]
     save_json(output / "queue.json", {**params, "windowCount": len(windows), "listenCount": len(listen),
               "listenMs": listening_time(listen), "priorityCount": len(priority),
-              "priorityMs": listening_time(priority), "windows": windows})
+              "priorityMs": listening_time(priority), "autoFixedCount": len(fixed), "resolvedCount": len(closed),
+              "spotCheckCount": len(checks), "spotCheckMs": listening_time(checks), "windows": windows})
     lines = ["# Очередь проверки RU", "",
-             f"Для прослушивания отобрано {len(listen)} из {len(windows)} интервалов. "
-             f"Общая длительность с контекстом — {listening_time(listen) / 1000:.1f} с.", "",
-             f"Сначала идут {len(priority)} интервалов с пропусками, дублями и сомнительными покерными фактами "
-             f"({listening_time(priority) / 1000:.1f} с).", "",
-             "Сопоставление служит для отбора. Перевод покерных фактов требует подтверждённого текста.", ""]
+             f"Слушать: {len(listen)} интервалов, {listening_time(listen) / 1000:.1f} с. "
+             f"Из них {len(priority)} с пропусками, дублями или изменением покерного факта "
+             f"({listening_time(priority) / 1000:.1f} с). "
+             f"Закрыто автоматически: {len(fixed)} с правкой, {len(closed)} без правки. "
+             f"Контрольных отрывков: {len(checks)} ({listening_time(checks) / 1000:.1f} с).", "",
+             "Ответ оператора по каждому интервалу: «верно» или что сказано на самом деле. "
+             "Ответы становятся замечаниями калибровки (`studio/calibration/`).", ""]
     timing = params.get("timing")
     if timing and timing["untimedWords"]:
         lines += [f"Тайминги {timing['untimedWords']} слов требуют отдельного восстановления. "
@@ -303,18 +422,43 @@ def write_report(output, windows, params):
         lines += [f"Интервалы {timing['restoredWords']} слов оценены по соседним меткам. "
                   "[Карта слов с оценками](words.aligned.json).", ""]
     priority_ids = {window["id"] for window in priority}
+    if listen:
+        lines += ["## Нужна проверка", ""]
     for window in priority + [item for item in listen if item["id"] not in priority_ids]:
         reasons = ", ".join(dict.fromkeys(LABELS[s["code"]] for s in window["signals"]))
-        lines += [f"## {timecode(window['startMs'])}–{timecode(window['endMs'])}", "",
+        lines += [f"### {window['id']} · {timecode(window['startMs'])}–{timecode(window['endMs'])}", "",
                   f"[{window['audio']}]({window['audio']}) · {reasons}", "", f"Исходный ASR — {window['original']}", ""]
         for signal in window["signals"]:
-            if signal.get("candidate"):
-                lines += [f"Вариант из словаря — «{signal['text']}» → «{signal['candidate']}».", ""]
+            verdict = VERDICT_LABELS.get(signal.get("verdict"), "")
+            if signal["code"] in {"semantic_suspect", "pass_conflict", "term_variant"} and signal.get("candidate"):
+                source = {"semantic_suspect": "Вычитка", "pass_conflict": "Второй проход",
+                          "term_variant": "Словарь"}[signal["code"]]
+                lines += [f"{source} — «{signal['text']}» → «{signal['candidate']}»"
+                          + (f" ({verdict})" if verdict else "") + ".", ""]
+                if signal.get("hinted") is not None:
+                    lines += [f"С гипотезой ([{signal['hintedAudio']}]({signal['hintedAudio']})) — "
+                              f"{signal['hinted'] or 'речь не распознана'}", ""]
             if signal["code"] == "unusual_word":
                 lines += [f"Проверить на слух — «{signal['text']}».", ""]
         for name, text in window.get("alternatives", {}).items():
-            label = "Со словарём" if name == "glossary" else "Без подсказки"
-            lines += [f"{label} — {text or 'речь не распознана'}", ""]
+            lines += [f"{ALT_LABELS.get(name, name)} — {text or 'речь не распознана'}", ""]
+    if fixed:
+        lines += ["## Исправлено автоматически", "",
+                  "Вычитка или словарь предложили правку, повторное распознавание с ней подтвердило слова, "
+                  "покерные факты не меняются.", ""]
+        for window in fixed:
+            for signal in window["signals"]:
+                if signal.get("verdict") == "accept":
+                    lines.append(f"- {timecode(signal['startMs'])} [{window['audio']}]({window['audio']}) — "
+                                 f"«{signal['text']}» → «{signal['candidate']}»")
+        lines.append("")
+    if checks:
+        lines += ["## Контрольные отрывки", "",
+                  "Случайные фразы вне очереди. Ошибка здесь — пропуск системы, он учит её искать такие места.", ""]
+        for window in checks:
+            lines += [f"- {window['id']} · {timecode(window['startMs'])} [{window['audio']}]({window['audio']}) — "
+                      f"{window['original']}"]
+        lines.append("")
     (output / "review.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -332,6 +476,9 @@ def main():
     parser.add_argument("--lexical-review", action="store_true",
                         help="Also review unusual Russian words within a separate audio budget")
     parser.add_argument("--terms", type=Path, default=Path(__file__).parent.parent / "guides" / "asr-terms.json")
+    parser.add_argument("--proofread", type=Path, help="proofread.json from proofread.py for the same transcript")
+    parser.add_argument("--second-pass", type=Path, help="ASR run directory of an independent full pass")
+    parser.add_argument("--spot-checks", type=int, help="Control clips outside the queue (default from the profile)")
     args = parser.parse_args()
     if bool(args.whisper_cli) != bool(args.model):
         parser.error("Pass --whisper-cli and --model together.")
@@ -371,6 +518,24 @@ def main():
     words = words_from_whisper(segments, duration)
     aligned_words = restored_word_timings(words, segments, duration) if args.restore_timing else words
     signals = signals_for(aligned_words, segments, speech["intervals"], duration, terms["aliases"], coverage_words=words)
+    semantic = None
+    if args.proofread:
+        semantic = load_json(args.proofread)
+        if semantic["rawTranscriptSha256"] != raw_hash:
+            parser.error("The proofreading belongs to a different transcript.")
+        signals += [{"code": "semantic_suspect", "startMs": flag["startMs"], "endMs": flag["endMs"],
+                     "wordId": flag["wordIds"][0], "wordIds": flag["wordIds"], "text": flag["text"],
+                     "candidate": flag["suspect"], "kind": flag["kind"], "confidence": flag["confidence"],
+                     "why": flag["why"]} for flag in semantic["flags"]]
+    second_hash = None
+    if args.second_pass:
+        second_raw = (args.second_pass / "transcript.raw.json").read_bytes()
+        second_hash = hashlib.sha256(second_raw).hexdigest()
+        other = words_from_whisper(json.loads(second_raw)["transcription"], duration)
+        signals += pass_conflicts(aligned_words, other)
+    else:
+        other = None
+    signals.sort(key=lambda signal: (signal["startMs"], signal["endMs"]))
     timing_signals = [signal for signal in signals if signal["code"] == "missing_timing"]
     windows = windows_for(signals, duration)
     for window in windows:
@@ -408,8 +573,13 @@ def main():
         apply_confirmations(windows, edits, words)
     args.output.mkdir(parents=True, exist_ok=False)
     extract_clips(wav, args.output, windows, aligned_words)
+    if other is not None:
+        for window in windows:
+            window["secondPass"] = local_words(other, window["startMs"], window["endMs"])
     profile = {"triageVersion": 4, "weakToken": WEAK_TOKEN, "weakFact": WEAK_FACT, "contextMs": CONTEXT_MS,
                "prompt": terms["prompt"], "aliases": terms["aliases"],
+               "semanticPass": semantic and {key: semantic[key] for key in ("model", "promptTemplateSha256", "examples")},
+               "secondPassSha256": second_hash, "review": terms.get("review", {}),
                "firstPass": {key: params.get(key) for key in ("engine", "modelSha256", "prompt", "language", "dtw", "vad")},
                "vad": {key: speech.get(key) for key in ("modelSha256", "onnxRuntime", "windowSamples", "speechThreshold",
                                                         "silenceThreshold", "silenceWindows")}}
@@ -462,9 +632,25 @@ def main():
                     suffix="-extended",
                 )
                 windows.sort(key=lambda window: (window["startMs"], window["endMs"]))
+        if semantic:
+            settings["hintedRetry"] = retry_hinted(args, wav, aligned_words, duration, pending, terms["prompt"],
+                                                   profile["retryEngineSha256"], profile["retryModelSha256"])
         for window in pending:
-            window["status"] = disposition(window)
-        write_report(args.output, windows, settings)
+            window["status"] = disposition(window, semantic_pass=bool(semantic))
+        corrections = auto_corrections(windows)
+        save_json(args.output / "corrections.json", {**timing_input, "profileSha256": profile_hash,
+                                                     "corrections": corrections})
+        write_auto_transcript(args.output / "transcript.auto.txt", segments, words, corrections)
+        settings["autoFixed"] = len(corrections)
+    per_ten = terms.get("review", {}).get("spotChecksPerTenMinutes", 1) if args.spot_checks is None else None
+    count = args.spot_checks if args.spot_checks is not None else -(-duration * per_ten // 600_000)
+    checks = spot_check_windows(segments, windows, duration, count, actual_hash)
+    for index, window in enumerate(checks, start=1):
+        window["id"] = f"S{index}"
+    extract_clips(wav, args.output, checks, aligned_words)
+    windows += checks
+    windows.sort(key=lambda window: (window["startMs"], window["endMs"]))
+    write_report(args.output, windows, settings)
 
 
 if __name__ == "__main__":
