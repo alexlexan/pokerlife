@@ -998,6 +998,7 @@
         "board": "Board",
         "boardHint": "Flop · turn and river optional",
         "odds": "Odds",
+        "favourite": "favourite",
         "seat": "Player {n}",
         "add": "Add a hand",
         "addShort": "Hand",
