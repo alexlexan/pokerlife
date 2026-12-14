@@ -1,7 +1,7 @@
 "use client";
 // web/src/widgets/achievement-notices/ui/notice-toast.tsx — one toast (design Tg51hCVTgE blocks 1, 2, 5): quiet 6 s,
 // shine 8 s with the sweep and the tier ladder. The bar at the bottom is the clock: paused on hover / while held.
-// Phones: swipe up closes. The title (quiet) or «Все ачивки» (shine) is a stretched link to the card.
+// Phones: swipe up closes. The title (quiet; shine on phones) or «Все ачивки» (shine, desktop) is a stretched link to the card.
 import { useRef, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -37,6 +37,10 @@ export const NoticeToast = ({ notice: n, paused, onDone }: NoticeToastProps) => 
     <div
       onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
       onPointerLeave={() => setHover(false)}
+      // no × (design): the timer, a swipe up or a click closes it; Esc from the links inside
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onDone();
+      }}
       onFocus={() => setFocused(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
@@ -54,21 +58,30 @@ export const NoticeToast = ({ notice: n, paused, onDone }: NoticeToastProps) => 
     >
       <AchievementMedal icon={n.achievement.icon} medal={n.medal} size="lg" className="motion-safe:animate-[notice-pop_.6s_cubic-bezier(.2,.9,.3,1.2)_both]" />
       <div className="min-w-0 flex-1">
-        <span className={cn("text-[11px] font-semibold tracking-[.12em] uppercase text-brand", "medal" in k && KICKER_COLOR[k.medal])}>
-          {"medal" in k ? t(`notice.kicker.${k.id}`, { medal: t(`medal.${k.medal}`) }) : t(`notice.kicker.${k.id}`)}
+        <span className={cn("text-[11px] font-semibold tracking-[.12em] whitespace-nowrap uppercase text-brand", "medal" in k && KICKER_COLOR[k.medal])}>
+          {"medal" in k ? (
+            <>
+              {/* phones: just the medal, like the design's banner — the full phrase wraps there */}
+              <span className="hidden md:inline">{t(`notice.kicker.${k.id}`, { medal: t(`medal.${k.medal}`) })}</span>
+              <span className="md:hidden">{t(`medal.${k.medal}`)}</span>
+            </>
+          ) : (
+            t(`notice.kicker.${k.id}`)
+          )}
         </span>
         {shine ? (
-          <b className="mt-0.5 block font-display text-[15px] font-semibold">{title}</b>
+          // phones: the title is the banner's stretched link (the pill is hidden); desktop: the pill is
+          <Link href={href} onClick={onDone} className={cn("mt-0.5 block font-display text-[15px] font-semibold after:absolute after:inset-0 md:after:hidden", FOCUS_RING)}>{title}</Link>
         ) : (
           <Link href={href} onClick={onDone} className={cn("mt-0.5 block font-display text-[15px] font-semibold after:absolute after:inset-0", FOCUS_RING)}>{title}</Link>
         )}
         <p className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">{line}</p>
         {shine && (
           <>
-            <div aria-hidden className="mt-2 flex gap-1">
+            <div aria-hidden className="mt-2 hidden gap-1 md:flex">
               {ladder(n).map((m, i) => <i key={i} className={cn("h-[5px] w-[22px] rounded-full", PIP[m])} />)}
             </div>
-            <Link href={href} onClick={onDone} className={cn("mt-3 inline-flex h-[30px] items-center rounded-full border border-ink/14 bg-surface px-3 text-xs font-semibold after:absolute after:inset-0", FOCUS_RING)}>
+            <Link href={href} onClick={onDone} className={cn("mt-3 hidden h-[30px] items-center rounded-full border border-ink/14 bg-surface px-3 text-xs font-semibold after:absolute after:inset-0 md:inline-flex", FOCUS_RING)}>
               {t("notice.all")}
             </Link>
           </>
@@ -77,14 +90,6 @@ export const NoticeToast = ({ notice: n, paused, onDone }: NoticeToastProps) => 
       <span className="flex shrink-0 items-center gap-1.5 font-display text-[15px] font-bold text-live num">
         <Coin />+{formatNumber(format, n.points)}
       </span>
-      <button
-        type="button"
-        onClick={onDone}
-        aria-label={t("notice.close")}
-        className={cn("absolute top-1.5 right-2 z-10 cursor-pointer text-[15px] leading-none text-muted-foreground hover:text-foreground", FOCUS_RING)}
-      >
-        ×
-      </button>
       <span
         aria-hidden
         onAnimationEnd={onDone}

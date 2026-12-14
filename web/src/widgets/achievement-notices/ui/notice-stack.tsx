@@ -5,6 +5,8 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/lib/format";
+import { FOCUS_RING } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 import { NoticeToast } from "./notice-toast";
 import { noticeId, type Notice } from "../lib/notice";
 
@@ -48,7 +50,11 @@ export const NoticeStack = ({ toasts, folded, paused, onDone, onClear }: NoticeS
           </div>
           {more > 0 && (
             <div className="mt-5 flex justify-end md:mt-3">
-              <Link href="/achievements" onClick={onClear} className="text-xs font-semibold text-brand">
+              <Link
+                href="/achievements"
+                onClick={onClear}
+                className={cn("rounded-full border border-ink/12 bg-surface-2/90 px-3 py-1 text-xs font-semibold text-brand backdrop-blur", FOCUS_RING)}
+              >
                 {t("more", { n: more, points: formatNumber(format, total) })}
               </Link>
             </div>
