@@ -43,7 +43,7 @@ model: sonnet
 
 ## Шаги
 
-Один раз: `NR players index`, `NR media-sources list` (у медиа есть `mode`), `NR festivals list` (для заголовков, tg-titles.md), `NR recent --hours 72`.
+Один раз: `NR players index`, `NR media-sources list` (у медиа есть `mode`), `NR festivals list` (для заголовков, tg-titles.md), `NR recent --hours 72`, и для дублей (spam-rules.md «Дубли») — карточки ленты в работе и в review: `NR cards list --status approved --flow tg --include-locked --limit 100`, то же для `translated`, `ready` и `review`. Дубль ищи только среди постов ленты (`tg-…` в recent, `flow: tg`): статья о том же событии постом ленты не дублируется. Из дублей оставляй самый полный.
 
 **Посты из X (Twitter).** Карточка с `tg.channelId` = `x` — пост из X-аккаунта игрока или медиа (парсер, `parser/src/x/`), обычно на английском (текст в sections.en). Решаешь её так же, как TG-пост; ссылка на оригинал — `source` карточки (`https://x.com/<хендл>/status/<id>`): в REWRITE-карточку ставь её вместо t.me-ссылки. Короткая реплика без смысла вне X (ответ без контекста, «gl», «lol», одна ссылка) — пустышка по spam-rules.md.
 
