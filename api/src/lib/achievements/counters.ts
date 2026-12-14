@@ -5,11 +5,16 @@ import { RECRUIT_DAYS, insiderSteps } from "./evaluate";
 
 const LIKE = COMMENT_REACTIONS[0]; // ❤️
 
-/** Distinct users with ❤️ on the author's VISIBLE comments, the author excluded (Comment(userId) + CommentReaction PK). */
+/**
+ * Distinct users with ❤️ on the author's VISIBLE comments, the author excluded (Comment(userId) + CommentReaction PK).
+ * Only likers whose account is 7+ days old and not banned count (owner: fresh sign-ups must not farm it).
+ */
 export async function countSoul(tx: Tx, userId: string): Promise<number> {
   const r = await tx.$queryRaw<{ n: number }[]>`
     SELECT count(DISTINCT r."userId")::int AS "n" FROM "CommentReaction" r JOIN "Comment" c ON c."id" = r."commentId"
-    WHERE c."userId" = ${userId} AND c."status" = 'VISIBLE' AND r."emoji" = ${LIKE} AND r."userId" <> ${userId}`;
+    JOIN "User" u ON u."id" = r."userId"
+    WHERE c."userId" = ${userId} AND c."status" = 'VISIBLE' AND r."emoji" = ${LIKE} AND r."userId" <> ${userId}
+      AND u."bannedAt" IS NULL AND u."createdAt" <= now() - interval '7 days'`;
   return r[0]?.n ?? 0;
 }
 

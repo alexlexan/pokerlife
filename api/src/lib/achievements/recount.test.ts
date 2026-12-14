@@ -23,6 +23,15 @@ describe("recount (inside the action's transaction)", () => {
     await recount(tx, "soul", "u1");
     expect(saved).toEqual([["soul", 10]]);
   });
+  it("soul: only likers whose account is 7+ days old and not banned", async () => {
+    let sql = "";
+    const { tx } = db({ $queryRaw: (q: string) => (q.includes("FOR UPDATE") ? [{ achievementsAt: new Date(), bannedAt: null }] : ((sql = q), [{ n: 3 }])) });
+    await recount(tx, "soul", "u1");
+    const flat = sql.replace(/\s+/g, " ");
+    expect(flat).toMatch(/JOIN "User" u ON u\."id" = r\."userId"/);
+    expect(flat).toContain('u."bannedAt" IS NULL');
+    expect(flat).toContain(`u."createdAt" <= now() - interval '7 days'`);
+  });
   it("fan and insider and bughunter", async () => {
     const { tx, saved } = db({ "subscription.count": 10, "user.findUnique": { avatarUrl: "a", nickname: "pokerfox", telegramId: null }, "feedback.count": 1 });
     await recount(tx, "fan", "u1");
