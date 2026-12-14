@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
 import type { AddressInfo } from "net";
 import type { Server } from "http";
 import express from "express";
+import sharp from "sharp";
 import jwt from "jsonwebtoken";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
@@ -13,10 +14,10 @@ const rc = vi.hoisted(() => ({ recount: vi.fn() }));
 vi.mock("../lib/achievements/recount", () => rc);
 const bf = vi.hoisted(() => ({ ensureAchievements: vi.fn().mockResolvedValue(false) }));
 vi.mock("../lib/achievements/backfill", () => bf);
-const s3 = vi.hoisted(() => ({ on: true, uploads: [] as { key: string; type: string }[], deleted: [] as string[] }));
+const s3 = vi.hoisted(() => ({ on: true, uploads: [] as { key: string; type: string }[], bodies: [] as Buffer[], deleted: [] as string[] }));
 vi.mock("../lib/s3", () => ({
   s3Configured: () => s3.on,
-  uploadBuffer: async (_b: Buffer, key: string, type: string) => { s3.uploads.push({ key, type }); return `https://cdn.test/${key}`; },
+  uploadBuffer: async (b: Buffer, key: string, type: string) => { s3.uploads.push({ key, type }); s3.bodies.push(b); return `https://cdn.test/${key}`; },
   ownKeyOf: (url: string | null | undefined, prefix: string) => {
     const key = url?.startsWith("https://cdn.test/") ? url.slice("https://cdn.test/".length) : null;
     return key?.startsWith(prefix) ? key : null;
@@ -412,7 +413,18 @@ async function upload(spec: FakeSpec, body: Buffer, type = "image/webp", bannedA
   const res = await fetch(base + "/me/avatar", { method: "PUT", headers: { authorization: `Bearer ${token}`, "content-type": type }, body });
   return { status: res.status, body: await res.json() };
 }
-const WEBP = Buffer.concat([Buffer.from("RIFF"), Buffer.alloc(4), Buffer.from("WEBPVP8 "), Buffer.alloc(64)]);
+// real images (sharp decodes and re-encodes every upload)
+const img = (width: number, height: number) => sharp({ create: { width, height, channels: 3, background: { r: 200, g: 40, b: 40 } } });
+let WEBP: Buffer;
+let BOMB: Buffer;
+let GPS_JPEG: Buffer;
+beforeAll(async () => {
+  WEBP = await img(64, 64).webp().toBuffer();
+  BOMB = await img(4200, 4200).png({ compressionLevel: 9 }).toBuffer(); // 17.6 Mpx, a few KB on the wire
+  GPS_JPEG = await img(800, 400).jpeg()
+    .withMetadata({ orientation: 6, exif: { IFD0: { Copyright: "secret", Make: "Phone" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "55/1 45/1 0/1" } } })
+    .toBuffer();
+});
 const avatarRow = { nickname: null, nicknameChangedAt: null, name: "Ann", avatarUrl: null, image: null, frameId: null, nickStyleId: null, badgeId: null, email: "a@b.c", createdAt: new Date("2026-11-01T10:00:00Z") };
 
 describe("/me/avatar", () => {
@@ -438,6 +450,50 @@ describe("/me/avatar", () => {
     const r = await upload({}, Buffer.from("<svg/>"));
     expect(r.status).toBe(400);
     expect(r.body.error).toBe("bad_image");
+  });
+  it("PUT re-encodes the upload: a 512² WebP, center-cropped, EXIF/GPS stripped", async () => {
+    s3.on = true; s3.uploads = []; s3.bodies = [];
+    avatarLimiter.reset();
+    const r = await upload({ "user.update": { ...avatarRow, avatarUrl: "x" } }, GPS_JPEG, "image/jpeg");
+    expect(r.status).toBe(200);
+    expect(s3.uploads[0].key).toMatch(/^avatars\/u1\/[0-9a-f-]{36}\.webp$/);
+    expect(s3.uploads[0].type).toBe("image/webp");
+    const meta = await sharp(s3.bodies[0]).metadata();
+    expect(meta).toMatchObject({ format: "webp", width: 512, height: 512 });
+    expect(meta.exif).toBeUndefined();
+    expect(meta.icc).toBeUndefined();
+    expect(meta.orientation).toBeUndefined();
+  });
+  it("PUT a decompression bomb (over 4096² pixels) -> 400 image_too_large, nothing uploaded", async () => {
+    s3.on = true; s3.uploads = [];
+    avatarLimiter.reset();
+    expect(BOMB.length).toBeLessThan(1024 * 1024);
+    const r = await upload({}, BOMB, "image/png");
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe("image_too_large");
+    expect(s3.uploads).toEqual([]);
+  });
+  it("PUT a truncated image with valid magic bytes -> 400 bad_image", async () => {
+    s3.on = true; s3.uploads = [];
+    avatarLimiter.reset();
+    const r = await upload({}, Buffer.concat([Buffer.from("RIFF"), Buffer.alloc(4), Buffer.from("WEBPVP8 "), Buffer.alloc(64)]));
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe("bad_image");
+    expect(s3.uploads).toEqual([]);
+  });
+  it("PUT reads the replaced avatar inside the transaction, after the user row is locked", async () => {
+    s3.on = true; s3.uploads = []; s3.deleted = [];
+    avatarLimiter.reset();
+    const order: string[] = [];
+    let current = "https://cdn.test/avatars/u1/stale.webp";
+    await upload({
+      $queryRaw: (sql: string) => { if (sql.includes("FOR UPDATE")) { order.push("lock"); current = "https://cdn.test/avatars/u1/raced.webp"; } return []; },
+      "user.findUnique": () => { order.push("read"); return { avatarUrl: current }; },
+      "user.update": { ...avatarRow, avatarUrl: "x" },
+    }, WEBP);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(order.slice(order.indexOf("lock"))).toContain("read");
+    expect(s3.deleted).toEqual(["avatars/u1/raced.webp"]);
   });
   it("PUT over 1 MB -> 413", async () => {
     s3.on = true;
