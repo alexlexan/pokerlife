@@ -27,16 +27,38 @@ describe("onCheckin", () => {
     await onCheckin(tx, { userId: "u1", inviterId: null, yesterdayKey: "checkin:u1:2026-12-12", now });
     expect(saved.map(([, k, u]) => [k, u.progress, u.current])).toEqual([["regular", 7, 7], ["early-bird", 1, 0]]);
   });
-  it("the friend's third bonus day counts for the inviter", async () => {
-    const { tx, saved } = db({ "pointsEntry.findUnique": null, "pointsEntry.count": 3 });
+  // $queryRaw: the user-row lock (FOR UPDATE) or countRecruits (the inviter's friends with 3+ bonus days)
+  const recruits = (n: number, active: Record<string, boolean> = { u1: true, inv: true }) => ({
+    $queryRaw: (sql: string, values: unknown[]) =>
+      sql.includes("FOR UPDATE") ? [{ achievementsAt: active[values[0] as string] ? new Date() : null, bannedAt: null }] : [{ n }],
+  });
+  it("the friend's third bonus day: the inviter's «Рекрутер» is recounted", async () => {
+    const { tx, saved } = db({ "pointsEntry.findUnique": null, "pointsEntry.count": 3, ...recruits(1) });
     await onCheckin(tx, { userId: "u1", inviterId: "inv", yesterdayKey: "k", now });
     expect(saved.filter(([u]) => u === "inv").map(([, k, u]) => [k, u.progress])).toEqual([["recruiter", 1]]);
   });
-  it("not on the fourth; an uninitialised friend still counts for an initialised inviter", async () => {
-    const a = db({ "pointsEntry.findUnique": null, "pointsEntry.count": 4 });
+  it("linked after the third day: a later bonus day still counts the friend (a recount, not +1 on exactly day 3)", async () => {
+    const { tx, saved } = db({
+      "pointsEntry.findUnique": null, "pointsEntry.count": 5, ...recruits(2),
+      "userAchievement.findMany": (a: { where: { userId: string } }) => (a.where.userId === "inv" ? [{ key: "recruiter", progress: 1, current: 0, tier: 1 }] : []),
+    });
+    await onCheckin(tx, { userId: "u1", inviterId: "inv", yesterdayKey: "k", now });
+    expect(saved.filter(([u]) => u === "inv").map(([, k, u]) => [k, u.progress])).toEqual([["recruiter", 2]]);
+  });
+  it("an already counted friend changes nothing; before day 3 no count; an uninitialised friend still counts", async () => {
+    const a = db({
+      "pointsEntry.findUnique": null, "pointsEntry.count": 4, ...recruits(1),
+      "userAchievement.findMany": (q: { where: { userId: string } }) => (q.where.userId === "inv" ? [{ key: "recruiter", progress: 1, current: 0, tier: 1 }] : []),
+    });
     await onCheckin(a.tx, { userId: "u1", inviterId: "inv", yesterdayKey: "k", now });
     expect(a.saved.filter(([u]) => u === "inv")).toEqual([]);
-    const b = db({ "pointsEntry.findUnique": null, "pointsEntry.count": 3 }, { u1: false, inv: true });
+    const c = db({ "pointsEntry.findUnique": null, "pointsEntry.count": 2, $queryRaw: (sql: string) => {
+      if (!sql.includes("FOR UPDATE")) throw new Error("no count before day 3");
+      return [{ achievementsAt: new Date(), bannedAt: null }];
+    } });
+    await onCheckin(c.tx, { userId: "u1", inviterId: "inv", yesterdayKey: "k", now });
+    expect(c.saved.filter(([u]) => u === "inv")).toEqual([]);
+    const b = db({ "pointsEntry.findUnique": null, "pointsEntry.count": 3, ...recruits(1, { u1: false, inv: true }) });
     await onCheckin(b.tx, { userId: "u1", inviterId: "inv", yesterdayKey: "k", now });
     expect(b.saved.map(([u, k]) => [u, k])).toEqual([["inv", "recruiter"]]);
   });

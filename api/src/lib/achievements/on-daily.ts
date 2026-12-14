@@ -3,6 +3,7 @@
 import type { Tx } from "../points/ledger";
 import { RECRUIT_DAYS, checkinUpdates } from "./evaluate";
 import { applyUpdates, loadRows, lockForAchievements } from "./progress";
+import { recount } from "./recount";
 
 /** A granted check-in. `yesterdayKey` = checkinKey(user, now − 1 day) (passed in: lib/points/checkin.ts owns the format). */
 export async function onCheckin(tx: Tx, c: { userId: string; inviterId: string | null; yesterdayKey: string; now: Date }): Promise<void> {
@@ -13,10 +14,11 @@ export async function onCheckin(tx: Tx, c: { userId: string; inviterId: string |
     await applyUpdates(tx, c.userId, ups, c.now, rows);
   }
   if (!c.inviterId) return;
-  // exactly the friend's RECRUIT_DAYS-th bonus day: one +1 per friend, ever (check-ins are once a day)
+  // From the friend's RECRUIT_DAYS-th bonus day on: a recount (idempotent), so a friend who linked the referral after
+  // their 3rd day still counts. Both rows are locked by the caller (lockWithInviter).
   const days = await tx.pointsEntry.count({ where: { userId: c.userId, reason: "CHECKIN" } });
-  if (days !== RECRUIT_DAYS || !(await lockForAchievements(tx, c.inviterId))) return;
-  await applyUpdates(tx, c.inviterId, [{ key: "recruiter", add: 1 }], c.now);
+  if (days < RECRUIT_DAYS) return;
+  await recount(tx, "recruiter", c.inviterId, c.now);
 }
 
 /** A 10/10 quiz run (verifyQuiz true = no mistakes). */
