@@ -126,14 +126,18 @@ router.patch("/notifications", asyncHandler(async (req: AuthRequest, res) => {
 }));
 
 /**
- * Push services of the browsers (Chrome/Edge/Opera/Brave → FCM, Firefox → Mozilla, Edge legacy → WNS, Safari → Apple).
- * web-push POSTs to the endpoint from the server, so only these hosts are accepted (no requests to arbitrary URLs).
+ * Push services of the browsers (Chrome/Edge/Opera/Brave → FCM, Firefox → Mozilla autopush, Edge legacy → WNS,
+ * Safari → Apple web push). web-push POSTs to the endpoint from the server, so only these exact hosts are accepted —
+ * not every *.googleapis.com (no requests to arbitrary Google/AWS-hosted URLs). WNS hosts are per region: a suffix.
  */
-const PUSH_HOSTS = [".googleapis.com", ".mozilla.com", ".mozaws.net", ".notify.windows.com", ".push.apple.com"];
+const PUSH_HOSTS = new Set(["fcm.googleapis.com", "updates.push.services.mozilla.com", "web.push.apple.com"]);
+const PUSH_HOST_SUFFIXES = [".notify.windows.com"];
 export function pushEndpointAllowed(endpoint: string): boolean {
   try {
     const u = new URL(endpoint);
-    return u.protocol === "https:" && !u.username && !u.password && !u.port && PUSH_HOSTS.some((h) => `.${u.hostname}`.endsWith(h));
+    const host = u.hostname.toLowerCase();
+    return u.protocol === "https:" && !u.username && !u.password && !u.port &&
+      (PUSH_HOSTS.has(host) || PUSH_HOST_SUFFIXES.some((h) => host.endsWith(h)));
   } catch {
     return false;
   }
