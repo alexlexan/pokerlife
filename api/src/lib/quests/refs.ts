@@ -1,5 +1,5 @@
 // api/src/lib/quests/refs.ts — what quest marks may point at, checked cheaply:
-// - live streams and live-coverage festivals: one in-memory snapshot per process, refreshed at most once a minute
+// - live streams (a stale live flag doesn't count) and live-coverage festivals: one in-memory snapshot per process, refreshed at most once a minute
 //   (2 queries a minute in all, however many marks come in; the api runs one replica — ops/DEPLOY.md);
 // - published news-feed posts (lib/postDto.ts NEWS_FEED_WHERE — owner: «Читатель» counts only the news feed):
 //   a batched primary-key read behind a 10-minute positive cache;
@@ -7,6 +7,7 @@
 import { prisma } from "../prisma";
 import { phase } from "../phase";
 import { NEWS_FEED_WHERE } from "../postDto";
+import { isStaleLive } from "../streams";
 import { GAME_SLUGS, TERM_SLUGS } from "./learn-refs";
 import type { RefContext } from "./rules";
 
@@ -24,7 +25,7 @@ const posts = new Map<string, number>(); // id → cached until (ms)
 
 async function loadLive(now: Date): Promise<Live> {
   const [streams, festivals] = await Promise.all([
-    prisma.stream.findMany({ where: { isLive: true, active: true }, select: { id: true, startedAt: true } }),
+    prisma.stream.findMany({ where: { isLive: true, active: true }, select: { id: true, isLive: true, startedAt: true, lastChecked: true } }),
     prisma.festival.findMany({
       where: { liveCoverage: true },
       select: { id: true, startDate: true, endDate: true, status: true, timezone: true },
@@ -32,7 +33,8 @@ async function loadLive(now: Date): Promise<Live> {
   ]);
   return {
     at: now.getTime(),
-    streams: new Map(streams.map((s) => [s.id, s.startedAt?.getTime() ?? null])),
+    // a live flag the checker hasn't confirmed lately reads as offline, as on the site (lib/streams.ts withFreshLive)
+    streams: new Map(streams.filter((s) => !isStaleLive(s, now)).map((s) => [s.id, s.startedAt?.getTime() ?? null])),
     festivals: new Set(festivals.filter((f) => phase(f, f.timezone, now) === "ONGOING").map((f) => f.id)),
   };
 }
