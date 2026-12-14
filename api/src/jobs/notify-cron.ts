@@ -8,6 +8,7 @@ import { notifyConfigured } from "../lib/notify/config";
 import { DELIVERY_SELECT, deliver, deliveredChannels, type DeliveryUser } from "../lib/notify/deliver";
 import { SETTINGS_DEFAULTS, type Topic } from "../lib/notify/enqueue";
 import { quietSendAfter, type QuietSettings } from "../lib/notify/quiet";
+import { staleRowIds } from "../lib/notify/stale";
 import type { NotificationKind } from "../generated/prisma/client";
 import { streamsCronEnabled } from "./streams-cron";
 
@@ -41,7 +42,7 @@ async function step(name: string, fn: () => Promise<unknown>) {
   }
 }
 
-type Claimed = { id: string; userId: string; kind: NotificationKind; title: string; body: string | null; url: string; createdAt: Date };
+type Claimed = { id: string; userId: string; kind: NotificationKind; dedupeKey: string; title: string; body: string | null; url: string; createdAt: Date };
 type User = DeliveryUser & {
   notificationSettings: (DeliveryUser["notificationSettings"] & Partial<Record<Topic, boolean>> & QuietSettings) | null;
 };
@@ -58,7 +59,7 @@ function claim(): Promise<Claimed[]> {
       WHERE "sentAt" IS NULL AND "sendAfter" <= now() AND attempts < ${MAX_ATTEMPTS}
       ORDER BY (kind = 'STREAM_LIVE') DESC, "sendAfter" LIMIT ${BATCH} FOR UPDATE SKIP LOCKED
     )
-    RETURNING id, "userId", kind, title, body, url, "createdAt"`;
+    RETURNING id, "userId", kind, "dedupeKey", title, body, url, "createdAt"`;
 }
 
 async function pool<T>(items: T[], size: number, fn: (x: T) => Promise<void>) {
@@ -106,6 +107,8 @@ async function sendBatch(rows: Claimed[], stats: { sent: number; retried: number
     },
   });
   const byId = new Map<string, User>(users.map((u) => [u.id, u]));
+  // the post unpublished, the stream offline, the result deleted, unfollowed / bell off since it was queued
+  const gone = await staleRowIds(rows);
 
   // per user, stream-live first, then oldest: one user's rows go one by one (deliver updates the user's dead channels)
   const live = (r: Claimed) => Number(r.kind === "STREAM_LIVE");
@@ -114,7 +117,7 @@ async function sendBatch(rows: Claimed[], stats: { sent: number; retried: number
 
   const send = async (r: Claimed) => {
     const u = byId.get(r.userId);
-    const stale = r.kind === "STREAM_LIVE" && now.getTime() - r.createdAt.getTime() > STREAM_LIVE_MAX_AGE_MS;
+    const stale = gone.has(r.id) || (r.kind === "STREAM_LIVE" && now.getTime() - r.createdAt.getTime() > STREAM_LIVE_MAX_AGE_MS);
     const topic = TOPIC_OF[r.kind];
     const off = topic !== undefined && u?.notificationSettings?.[topic] === false;
     const quiet: QuietSettings = u?.notificationSettings ?? SETTINGS_DEFAULTS;
@@ -135,7 +138,7 @@ async function sendBatch(rows: Claimed[], stats: { sent: number; retried: number
       stats.retried++;
       return;
     }
-    // delivered somewhere, or nowhere to deliver (switches off, no device, blocked, stale): done
+    // delivered somewhere, or nowhere to deliver (switches off, no device, blocked, stale, target gone): done
     await prisma.notification.update({ where: { id: r.id }, data: { sentAt: now, channels } });
     if (channels.length) stats.sent++;
   };
