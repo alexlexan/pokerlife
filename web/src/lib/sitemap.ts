@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { GLOSSARY, GLOSSARY_UPDATED } from "@/content/learn/glossary";
 import { PAGE_SLUGS, loadPage } from "@/content/learn/registry";
 import { QUIZ_GAMES } from "@/lib/learn/quiz-games";
+import { TOOL_PATH, TOOLS } from "@/lib/learn/tools/term-tools";
 import { apiBase } from "@/lib/api-url";
 import { routing } from "@/i18n/routing";
 import { SITE_NAME, SITE_URL, absoluteUrl, type Locale } from "@/lib/seo";
@@ -174,6 +175,9 @@ export function learnEntries(
     ...["/learn/quiz", ...QUIZ_GAMES.map((g) => `/learn/quiz/${g}`)].flatMap((path) =>
       localizedEntries(path, undefined, { ...lastmod(quizUpdated), changeFrequency: "monthly", priority: 0.5 }),
     ),
+    ...TOOLS.map((tool) => TOOL_PATH[tool]).flatMap((path) =>
+      localizedEntries(path, undefined, { lastModified: TOOLS_UPDATED, changeFrequency: "monthly", priority: 0.6 }),
+    ),
     ...localizedEntries("/learn/glossary", undefined, { ...lastmod(glossaryUpdated), changeFrequency: "monthly", priority: 0.6 }),
     ...pages.flatMap((s) => localizedEntries(`/learn/${s}`, undefined, { ...lastmod(updated[s]), changeFrequency: "monthly", priority: 0.6 })),
     ...terms.flatMap((s) =>
@@ -184,6 +188,9 @@ export function learnEntries(
 
 /** Last change of the quiz pages' text (their deals come from the API and are not part of the pages). */
 export const QUIZ_UPDATED = "2026-12-14";
+
+/** Last change of the calculators' text (the maths itself is client-side). */
+export const TOOLS_UPDATED = "2026-12-14";
 
 const learnUpdated = async () => {
   const pages = await Promise.all(PAGE_SLUGS.map((s) => loadPage("ru", s)));
@@ -201,9 +208,9 @@ export async function learnSitemap(): Promise<MetadataRoute.Sitemap> {
   );
 }
 
-/** lastmod of the learn sitemap in the index: the latest page, glossary or quiz date. */
+/** lastmod of the learn sitemap in the index: the latest page, glossary, quiz or tools date. */
 export async function learnLastModified(): Promise<string | undefined> {
-  const dates = [...Object.values(await learnUpdated()), GLOSSARY_UPDATED, QUIZ_UPDATED].filter((d): d is string => !!d);
+  const dates = [...Object.values(await learnUpdated()), GLOSSARY_UPDATED, QUIZ_UPDATED, TOOLS_UPDATED].filter((d): d is string => !!d);
   return dates.length ? dates.reduce((a, b) => (a > b ? a : b)) : undefined;
 }
 

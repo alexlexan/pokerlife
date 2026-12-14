@@ -1020,6 +1020,226 @@
       "changeStep": "Change your answer: {key, select, hi {who takes the high} other {who takes the low}}",
       "stepWinner": "{key, select, first {{third, select, yes {pays the bring-in} other {acts first}}} hi {{split, select, yes {splits the high} other {takes the high}}} other {{split, select, yes {splits the low} other {takes the low}}}}"
     },
+    "tools": {
+      "hub": {
+        "title": "Tools",
+        "lead": "Calculators for hand reviews and final tables — free, no sign-up.",
+        "equity": {
+          "name": "Equity calculator",
+          "text": "Odds for up to 9 hands in Hold'em and Omaha on any street."
+        },
+        "icm": {
+          "name": "ICM calculator",
+          "text": "What each stack at a final table is worth in money."
+        }
+      },
+      "banner": {
+        "equity": {
+          "title": "Run the numbers",
+          "text": "Deal the hands in the equity calculator and see the odds on every street.",
+          "cta": "Open the calculator"
+        },
+        "icm": {
+          "title": "Run ICM",
+          "text": "Enter stacks and payouts to see what each stack is worth in money.",
+          "cta": "Open the ICM calculator"
+        }
+      },
+      "equity": {
+        "title": "Equity calculator",
+        "seoTitle": "Poker equity calculator — Hold'em and Omaha, up to 9 hands",
+        "description": "Free poker odds calculator: up to 9 hands in Hold'em, PLO4 and PLO5, preflop, on the flop, turn and river. Runs right in your browser.",
+        "lead": "Deal cards to up to 9 players and, if you like, a board — see each hand's chance to win the pot. Runs right in your browser.",
+        "games": {
+          "nlh": "Hold'em",
+          "plo4": "Omaha 4",
+          "plo5": "Omaha 5"
+        },
+        "table": "Table · 9 seats",
+        "tableCards": "Table · 9 seats · {n, plural, one {# card} other {# cards}}",
+        "board": "Board",
+        "boardHint": "Flop · turn and river optional",
+        "odds": "Odds",
+        "favourite": "favourite",
+        "seat": "Player {n}",
+        "add": "Add a hand",
+        "addSeat": "add",
+        "addCards": "+ {n, plural, one {# card} other {# cards}}",
+        "needCards": "{n, plural, one {# more card} other {# more cards}} needed.",
+        "win": "Win {p}",
+        "tie": "Tie {p}",
+        "won": "Wins with {hand}",
+        "exact": "Exact · {n, plural, one {# runout} other {# runouts}}",
+        "sim": "Simulation · {n}K deals",
+        "calculating": "calculating…",
+        "needHands": "Give at least two players their cards.",
+        "needFlop": "The board has 1–2 cards: add the whole flop.",
+        "omahaRule": "In Omaha you play exactly 2 cards from your hand and 3 from the board — three of a kind in your hand or a lone suited card make nothing.",
+        "deck": "Deck",
+        "pickFor": "Card {i} of {n} for player {seat}",
+        "pickBoard": "Board card {i}",
+        "deckHint": "Grey — already on the table",
+        "suits": {
+          "s": "Spades",
+          "h": "Hearts",
+          "d": "Diamonds",
+          "c": "Clubs"
+        },
+        "done": "Done",
+        "random": "Random hands",
+        "clear": "Clear",
+        "removeCard": "Remove {card}",
+        "copy": "Copy link",
+        "copied": "Link copied",
+        "explain": "Equity = wins + share of ties. When there are too many runouts we simulate: the error is about 0.1%.",
+        "notes": [
+          {
+            "title": "What equity is",
+            "text": "The share of the pot a hand \"owns\" if it is played to showdown with no more betting. 60% means that on average the hand takes 60 of every 100 chips in the pot.",
+            "links": [
+              [
+                "Equity",
+                "/learn/glossary/equity"
+              ],
+              [
+                "Outs",
+                "/learn/glossary/outs"
+              ]
+            ]
+          },
+          {
+            "title": "Why compare it with the pot",
+            "text": "If a call costs a smaller share of the pot than your equity, the call wins in the long run. That is what pot odds are.",
+            "links": [
+              [
+                "Pot odds",
+                "/learn/glossary/pot-odds"
+              ],
+              [
+                "Call",
+                "/learn/glossary/call"
+              ]
+            ]
+          },
+          {
+            "title": "Tournament final?",
+            "text": "In a tournament chips ≠ money: before an all-in at the final table, check what your stack is worth in dollars.",
+            "links": [
+              [
+                "ICM calculator",
+                "/learn/tools/icm"
+              ]
+            ]
+          }
+        ],
+        "faq": [
+          {
+            "q": "How is equity calculated?",
+            "a": "We go through every way the rest of the board can run out, and when there are too many we deal hundreds of thousands of random runouts. A hand's equity is the share of runouts it wins plus its share of ties."
+          },
+          {
+            "q": "How is Omaha different?",
+            "a": "In Omaha a hand is made from exactly two hole cards and three board cards. The calculator checks every such combination, so a single suited card in hand does not make a flush."
+          },
+          {
+            "q": "Why do the percentages add up to 100?",
+            "a": "Someone always takes the pot: on a tie it is split evenly between the hands, and each gets its share."
+          }
+        ]
+      },
+      "icm": {
+        "title": "ICM calculator",
+        "seoTitle": "ICM calculator for poker tournaments — 2–9 players",
+        "description": "What each stack at a final table is worth in money: the ICM (Malmuth–Harville) model compared with a chip chop, for 2 to 9 players.",
+        "lead": "What each stack at a final table is worth in money. Enter stacks for 2 to 9 players and the payouts — calculated with the Malmuth–Harville model, right in your browser.",
+        "presetsLabel": "Presets",
+        "presets": {
+          "final": "9-handed final",
+          "bubble": "Bubble",
+          "blank": "Blank"
+        },
+        "payouts": "Payouts",
+        "place": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} place",
+        "pool": "Prize pool",
+        "pasteHint": "You can paste a payout list from a news story or the tournament site — one amount per line.",
+        "ignored": "not used: fewer players",
+        "rising": "Pays more than the place above",
+        "stacks": "Stack values",
+        "chips": "{n, plural, one {# chip} other {# chips}} in play",
+        "addPlayer": "+ Player",
+        "maxPlayers": "9 max",
+        "remove": "Remove player",
+        "clear": "Clear",
+        "cols": {
+          "player": "Player",
+          "stack": "Stack",
+          "share": "Chips",
+          "icm": "ICM",
+          "diff": "vs chip chop"
+        },
+        "total": "Total",
+        "edit": "Edit",
+        "needPlayers": "Enter stacks for at least two players.",
+        "playerN": "Player {n}",
+        "nameLabel": "Player {n} name",
+        "stackLabel": "Player {n} stack",
+        "payoutLabel": "Payout for {n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} place",
+        "legend": "ICM · vs chip chop · chips",
+        "copy": "Copy link",
+        "copied": "Link copied",
+        "done": "Done",
+        "notes": [
+          {
+            "title": "What ICM is",
+            "text": "The model works out how likely each player is to finish in each place from their share of chips, and turns that into money.",
+            "links": [
+              [
+                "ICM",
+                "/learn/glossary/icm"
+              ]
+            ]
+          },
+          {
+            "title": "Why the leader gets less",
+            "text": "There is only one first place, but everyone gets the min cash. So the chip leader's share of the money is smaller than their share of chips, and short stacks are worth more under ICM.",
+            "links": [
+              [
+                "Bubble",
+                "/learn/glossary/bubble"
+              ]
+            ]
+          },
+          {
+            "title": "Final table deals",
+            "text": "A chip chop splits the prize money in proportion to chips and favours the leaders. An ICM deal is fairer to short stacks — the right-hand column shows the difference.",
+            "links": [
+              [
+                "Chop",
+                "/learn/glossary/chop"
+              ],
+              [
+                "Equity calculator",
+                "/learn/tools/equity"
+              ]
+            ]
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can I calculate three players instead of nine?",
+            "a": "Yes: 2 to 9 players. If there are more payouts than players, only the places from first down to the last one taken count."
+          },
+          {
+            "q": "How do I calculate the bubble?",
+            "a": "Enter more players than paid places: places without a payout get $0."
+          },
+          {
+            "q": "What is a chip chop?",
+            "a": "Everyone gets the min cash, and the rest of the pool is split in proportion to chips. The \"vs chip chop\" column shows how much a player gains or loses under ICM compared with such a deal."
+          }
+        ]
+      }
+    },
     "hand": {
       "high_card": "High card",
       "pair": "Pair",
