@@ -1,6 +1,7 @@
 // Doop PlayingCard (czu306yxvv): rank + suit on a cream face, red for hearts/diamonds; "xx" = the PokerLife back.
 // sm — board/hole cards on a table, md — hand rankings. dim greys a card outside the best hand, win lifts it.
 import { useTranslations } from "next-intl";
+import type { CSSProperties } from "react";
 import type { CardCode, CardState } from "@/content/learn/types";
 import { isRed, parseCardCode, SUIT_GLYPH } from "@/lib/learn/cards";
 import { cn } from "@/lib/utils";
@@ -26,11 +27,13 @@ export function PlayingCard({
   size = "md",
   state = "normal",
   className,
+  style,
 }: {
   code: CardCode;
   size?: "sm" | "md";
   state?: CardState;
   className?: string;
+  style?: CSSProperties;
 }) {
   const label = useCardLabel()(code);
   const c = parseCardCode(code);
@@ -41,6 +44,7 @@ export function PlayingCard({
       <span
         role="img"
         aria-label={label}
+        style={style}
         className={cn(
           "relative inline-grid flex-none place-items-center overflow-hidden text-brand",
           "bg-[repeating-linear-gradient(45deg,var(--card-back-a)_0_6px,var(--card-back-b)_6px_12px)]",
@@ -62,6 +66,7 @@ export function PlayingCard({
     <span
       role="img"
       aria-label={label}
+      style={style}
       className={cn(
         "relative inline-flex flex-none overflow-hidden font-display leading-none font-bold tracking-[-0.04em] transition-transform",
         z.box,

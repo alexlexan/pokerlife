@@ -315,7 +315,14 @@ const page = {
     {
       id: "quiz",
       title: "Проверьте себя",
-      blocks: [{ t: "quizBanner" }],
+      blocks: [
+        {
+          t: "quizBanner",
+          title: "Кто выиграл в Омахе?",
+          text: "10 раздач на вскрытии: найдите победителя и помните, что с руки играют ровно две карты.",
+          href: "/learn/quiz/omaha",
+        },
+      ],
     },
   ],
   faq: [

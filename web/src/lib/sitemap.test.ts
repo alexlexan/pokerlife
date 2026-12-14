@@ -146,13 +146,14 @@ describe("pagesEntries", () => {
 });
 
 describe("learnEntries", () => {
-  it("hub, quiz, glossary, every page and every term in both languages", () => {
+  it("hub, quizzes, glossary, every page and every term in both languages", () => {
     const urls = learnEntries(["omaha", "hand-rankings"], ["gutshot"]).map((e) => e.url);
-    for (const path of ["/learn", "/learn/quiz", "/learn/glossary", "/learn/omaha", "/learn/hand-rankings", "/learn/glossary/gutshot"]) {
+    const quizzes = ["/learn/quiz", "/learn/quiz/holdem", "/learn/quiz/omaha", "/learn/quiz/short-deck", "/learn/quiz/razz"];
+    for (const path of ["/learn", ...quizzes, "/learn/glossary", "/learn/omaha", "/learn/hand-rankings", "/learn/glossary/gutshot"]) {
       expect(urls).toContain(absoluteUrl(path, "ru"));
       expect(urls).toContain(absoluteUrl(path, "en"));
     }
-    expect(urls).toHaveLength(12);
+    expect(urls).toHaveLength(20);
   });
   it("lastmod: each page's own date, the latest one on the hub, one fixed date for the glossary, the quiz its own", () => {
     const e = learnEntries(["omaha", "razz"], ["gutshot"], { omaha: "2026-12-01", razz: "2026-12-11" }, "2026-11-30", "2026-12-05");
@@ -162,6 +163,7 @@ describe("learnEntries", () => {
     expect(at("/learn/glossary")).toBe("2026-11-30");
     expect(at("/learn/glossary/gutshot")).toBe("2026-11-30");
     expect(at("/learn/quiz")).toBe("2026-12-05");
+    expect(at("/learn/quiz/razz")).toBe("2026-12-05");
     expect(learnEntries(["omaha"]).find((x) => x.url.endsWith("/learn/quiz"))!.lastModified).toBeUndefined();
   });
   it("learnSitemap lists the registered pages and terms with lastmod and never touches the API", async () => {
@@ -172,6 +174,7 @@ describe("learnEntries", () => {
     expect(e.find((x) => x.url === absoluteUrl("/learn/badugi", "ru"))!.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(pagesEntries([], []).some((x) => x.url.includes("/learn"))).toBe(false);
     expect(e.find((x) => x.url === absoluteUrl("/learn/quiz", "ru"))!.lastModified).toBe(QUIZ_UPDATED);
+    expect(e.find((x) => x.url === absoluteUrl("/learn/quiz/omaha", "en"))!.lastModified).toBe(QUIZ_UPDATED);
   });
   it("learnLastModified is the latest learn date and never in the future", async () => {
     const d = await learnLastModified();

@@ -18,3 +18,11 @@ export const QUIZ_LINKS: Record<QuizGame, string[]> = {
   "short-deck": ["short-deck", "hand-rankings"],
   razz: ["razz", "seven-card-stud"],
 };
+/** The quiz hub; each game's quiz is `/learn/quiz/<game>`. */
+export const QUIZ_HUB = "/learn/quiz";
+export const quizPath = (game: QuizGame) => `${QUIZ_HUB}/${game}`;
+/** Where a learn page's quiz banner leads: its game's quiz (content `href`), else the hub. */
+export const quizBannerHref = (href?: string) => href ?? QUIZ_HUB;
+/** A hub card's mark: the game passed 10/10 (`passed` from GET /me/quizzes; undefined for a guest), else the bonus. */
+export const quizMark = (game: QuizGame, o: { loading: boolean; passed?: readonly QuizGame[] }): "passed" | "bonus" | "none" =>
+  o.loading ? "none" : o.passed?.includes(game) ? "passed" : "bonus";

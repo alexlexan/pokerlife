@@ -237,7 +237,14 @@ const page = {
     {
       id: "quiz",
       title: "Test yourself",
-      blocks: [{ t: "quizBanner" }],
+      blocks: [
+        {
+          t: "quizBanner",
+          title: "Who won at short deck?",
+          text: "10 showdown hands: a flush beats a full house and A-6-7-8-9 is a straight.",
+          href: "/learn/quiz/short-deck",
+        },
+      ],
     },
   ],
   faq: [
