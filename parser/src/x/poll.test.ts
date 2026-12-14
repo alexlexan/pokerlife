@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { AVATAR_TRIES, KEYS, pollX, type PollDeps, type XCard } from "./poll";
+import { AVATAR_TRIES, KEYS, MEDIA_TRIES, pollX, type PollDeps, type XCard } from "./poll";
 import { XApiError, type SearchParams, type XApi } from "./client";
 import type { XTweet } from "./tweet";
 
@@ -38,6 +38,38 @@ function setup(opts: { pages?: XTweet[][]; store?: Record<string, string>; month
   };
   return { deps, store, cards, calls, api };
 }
+
+describe("pollX media", () => {
+  const video = (id: string): XTweet => ({ ...tw(id, "id-phil"), attachments: { media_keys: ["v"] } });
+  const media = [{ media_key: "v", type: "video", variants: [
+    { content_type: "video/mp4", bit_rate: 2000, url: "https://video.twimg.com/high.mp4" },
+    { content_type: "video/mp4", bit_rate: 800, url: "https://video.twimg.com/low.mp4" },
+  ] }];
+  const withMedia = (pages: XTweet[][]) => async () => ({ tweets: pages.shift() ?? [], media, nextToken: null });
+
+  it("retries a failed file, then falls back to a smaller variant of the video", async () => {
+    const tried: string[] = [];
+    const { deps, cards } = setup({ search: withMedia([[video("200")]]) });
+    deps.storeMedia = async (url) => {
+      tried.push(url.split("/").pop()!);
+      if (url.endsWith("high.mp4")) throw new Error("too large");
+      return `https://cdn/${url.split("/").pop()}`;
+    };
+    await pollX(deps);
+    expect(tried).toEqual([...Array(MEDIA_TRIES).fill("high.mp4"), "low.mp4"]);
+    expect(cards[0].mediaUrls).toEqual(["https://cdn/low.mp4"]);
+    expect(cards[0].reviewReason).toBeUndefined();
+  });
+
+  it("media that never downloads is dropped: the card is created without it, not in review", async () => {
+    const { deps, cards } = setup({ search: withMedia([[video("200")]]) });
+    deps.storeMedia = async () => { throw new Error("403"); };
+    await pollX(deps);
+    expect(cards).toHaveLength(1);
+    expect(cards[0].mediaUrls).toEqual([]);
+    expect(cards[0].reviewReason).toBeUndefined();
+  });
+});
 
 describe("pollX", () => {
   it("looks ids up once, reads the first hour, cards oldest first, charges and moves the window", async () => {

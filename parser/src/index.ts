@@ -91,11 +91,11 @@ async function pollTelegram(): Promise<PollOutcome> {
       hadNews = true;
 
       // the position is saved after every message (oldest first): a crash on message N must not recreate 1…N-1;
-      // a message whose media failed to download stops the channel there (retried next poll, then review)
+      // a message whose media failed to download stops the channel there (retried next poll, then created without it)
       await processChannelMessages(username, messages, minId, {
         failures: mediaFailures,
         handleStory: (msg) => handleStory(msg, username),
-        createPost: (msg, reviewReason) => createNotionPost({
+        createPost: (msg) => createNotionPost({
           tgMessageId: msg.id,
           tgChannelId: msg.channelId,
           playerSlug,
@@ -104,7 +104,6 @@ async function pollTelegram(): Promise<PollOutcome> {
           transcription: msg.transcription,
           mediaUrls: msg.mediaUrls,
           date: msg.date,
-          ...(reviewReason ? { reviewReason } : {}),
         }),
         savePosition: (lastId) => setConfig(key, String(lastId)),
       });

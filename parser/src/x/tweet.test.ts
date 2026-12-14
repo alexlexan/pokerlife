@@ -21,7 +21,7 @@ describe("tweetText", () => {
 });
 
 describe("tweetMedia", () => {
-  it("takes photos and the best MP4 of videos/GIFs", () => {
+  it("takes photos and the best MP4 of videos/GIFs, the smaller MP4s as fallbacks", () => {
     const t: XTweet = { id: "1", text: "", attachments: { media_keys: ["a", "b", "c"] } };
     const media = [
       { media_key: "a", type: "photo", url: "https://pbs.twimg.com/media/a.jpg" },
@@ -33,7 +33,7 @@ describe("tweetMedia", () => {
     ];
     expect(tweetMedia(t, media)).toEqual([
       { url: "https://pbs.twimg.com/media/a.jpg", kind: "photo" },
-      { url: "https://video.twimg.com/b-high.mp4", kind: "video" },
+      { url: "https://video.twimg.com/b-high.mp4", kind: "video", alt: ["https://video.twimg.com/b-low.mp4"] },
     ]);
   });
 });
