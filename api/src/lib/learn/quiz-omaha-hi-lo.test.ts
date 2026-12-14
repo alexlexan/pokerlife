@@ -148,3 +148,13 @@ describe("Omaha hi-lo pickQuiz / verifyQuiz", () => {
     for (const d of OMAHA_HI_LO_DEALS) expect(answerOf(d, "omaha-hi-lo")).toBe(GOLDEN[d.id][0]);
   });
 });
+
+describe("Omaha hi-lo: «no low — nobody has two low cards in hand» is literally true", () => {
+  const lowRanks = (cards: string[]) => new Set(cards.map((c) => (c[0] === "A" ? 1 : Number(c[0]))).filter((r) => r >= 1 && r <= 8));
+  it.each(OMAHA_HI_LO_DEALS.filter((d) => {
+    const r = GAMES["omaha-hi-lo"].grade(d).steps[1].reason;
+    return r.kind === "noLow" && r.why === "hand";
+  }).map((d) => [d.id, d] as const))("%s: every hand holds at most one distinct low rank", (_id, d) => {
+    for (const p of d.players) expect(lowRanks(p.cards).size).toBeLessThanOrEqual(1);
+  });
+});
