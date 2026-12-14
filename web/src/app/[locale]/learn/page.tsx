@@ -249,8 +249,8 @@ export default async function LearnHubPage({ params }: Props) {
         </div>
       </section>
 
-      {/* Инструменты */}
-      <section className={SECTION}>
+      {/* Инструменты — the header's «Обучение → Калькуляторы» lands here (/learn#tools), below the sticky header */}
+      <section id="tools" className={cn(SECTION, "scroll-mt-20 md:scroll-mt-24")}>
         <h2 className={H2}>{t("tools.hub.title")}</h2>
         <p className="mt-2 text-sm text-muted-foreground md:text-[15px]">{t("tools.hub.lead")}</p>
         <div className="mt-5 grid gap-3 md:grid-cols-2 md:gap-4">

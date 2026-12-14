@@ -11,6 +11,11 @@
     "closeMenu": "Close menu",
     "predictionsHint": "Markets and leaderboard",
     "learnHint": "Rules, hand rankings, glossary",
+    "learnBasics": "Poker basics",
+    "learnBasicsHint": "Game rules, hand rankings, glossary",
+    "learnTools": "Calculators",
+    "learnToolsHint": "Run a hand or a final table",
+    "learnSections": "Learn sections",
     "language": "Language",
     "theme": "Theme"
   },

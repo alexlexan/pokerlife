@@ -32,11 +32,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "seo" });
+  const english = locale === "en";
   const qc = makeQueryClient();
   // prefetch* never throw: a failed query is left out of the dehydrated state and the client retries it.
   const [nextFestival] = await Promise.all([
     loadNextFestival(qc),
-    qc.prefetchQuery(storiesQuery({}, revalidate(60, [TAG.stories, TAG.home]))),
+    english ? null : qc.prefetchQuery(storiesQuery({}, revalidate(60, [TAG.stories, TAG.home]))),
     qc.prefetchQuery(streamsQuery(revalidate(60, [TAG.streams, TAG.home]))),
     qc.prefetchQuery(monthPlayersQuery(revalidate(300, [TAG.players, TAG.home]))),
     // «Прогноз дня» (same TTL as the predictions page); the client refetches on mount since pools move with every stake
@@ -49,11 +50,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <HydrationBoundary state={dehydrate(qc)}>
+      {/* EN: no Telegram stories (they are Russian) — the «Feed» strip takes their place at the top */}
+      {english && (
+        <ErrorBoundary>
+          <PlayerPostsStrip />
+        </ErrorBoundary>
+      )}
       <div className={PAGE}>
         <h1 className="sr-only">{t("siteTitle")}</h1>
-        <ErrorBoundary>
-          <StoriesSection />
-        </ErrorBoundary>
+        {!english && (
+          <ErrorBoundary>
+            <StoriesSection />
+          </ErrorBoundary>
+        )}
         <ErrorBoundary>
           <HomeBento festival={nextFestival} />
         </ErrorBoundary>
@@ -62,9 +71,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </ErrorBoundary>
       </div>
       {/* edge to edge: the band spans the whole window, its content lines up with the page */}
-      <ErrorBoundary>
-        <PlayerPostsStrip className="mt-8" />
-      </ErrorBoundary>
+      {!english && (
+        <ErrorBoundary>
+          <PlayerPostsStrip className="mt-8" />
+        </ErrorBoundary>
+      )}
       <div className={cn(PAGE, "pb-16")}>
         <div id="feed" className="mt-8">
           <ErrorBoundary>
