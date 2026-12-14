@@ -1,7 +1,7 @@
 // api/src/lib/learn/quiz-razz.test.ts — the razz «Чья рука ниже?» pool (quiz-deals-razz.ts).
 import { describe, it, expect } from "vitest";
 import { RAZZ_DEALS } from "./quiz-deals-razz";
-import { answerOf, parseDealId, pickQuiz, toDto, verifyQuiz, type QuizAnswer } from "./quiz";
+import { answerOf, parseDealId, pickQuiz, reasonOf, toDto, verifyQuiz, type QuizAnswer } from "./quiz";
 
 /** A seeded PRNG (mulberry32), so runs are reproducible. */
 function seeded(seed: number) {
@@ -21,10 +21,10 @@ const GOLDEN: Record<string, [QuizAnswer, string]> = {
   rz09: [2, "85432"], rz10: [0, "6543A"], rz11: [1, "7532A"], rz12: [2, "8632A"],
   rz13: [0, "7432A"], rz14: [1, "96542"], rz15: [2, "5432A"], rz16: [1, "8632A"],
   rz17: [1, "87432"], rz18: [0, "65432"], rz19: ["split", "8642A"], rz20: [0, "7532A"],
-  rz21: [2, "85432"], rz22: ["split", "5432A"], rz23: [1, "98653"], rz24: [2, "8542A"],
+  rz21: [2, "8732A"], rz22: ["split", "5432A"], rz23: [1, "8532A"], rz24: [2, "8542A"],
   rz25: [1, "86432"], rz26: [0, "7642A"], rz27: ["split", "7543A"], rz28: [2, "76432"],
   rz29: [0, "65432"], rz30: ["split", "8632A"], rz31: [0, "8643A"], rz32: ["split", "7653A"],
-  rz33: [1, "8765A"], rz34: [2, "7532A"], rz35: [1, "5432A"], rz36: [1, "8642A"],
+  rz33: [1, "8765A"], rz34: [2, "7532A"], rz35: [1, "8732A"], rz36: [1, "8642A"],
 };
 
 describe("Razz quiz pool", () => {
@@ -41,6 +41,18 @@ describe("Razz quiz pool", () => {
     const splits = RAZZ_DEALS.filter((d) => answerOf(d, "razz") === "split");
     expect(splits.length).toBeGreaterThanOrEqual(4);
     expect(splits.every((d) => d.level !== "easy")).toBe(true);
+  });
+  it("a flush is at most five cards of a suit (a hand of seven in one suit reads as a puzzle, not a hand)", () => {
+    for (const d of RAZZ_DEALS) for (const p of d.players)
+      for (const suit of "shdc") expect(p.cards.filter((c) => c[1] === suit).length, d.id).toBeLessThanOrEqual(5);
+  });
+  it("the deciding card named in the comments is the evaluator's", () => {
+    const at = (id: string) => reasonOf(RAZZ_DEALS.find((d) => d.id === id)!, "razz");
+    expect(at("rz16")).toEqual({ kind: "low", win: "3", lose: "4", pos: 3 });
+    expect(at("rz21")).toEqual({ kind: "low", win: "8", lose: "9", pos: 1 });
+    expect(at("rz25")).toEqual({ kind: "low", win: "6", lose: "7", pos: 2 });
+    expect(at("rz31")).toEqual({ kind: "low", win: "A", lose: "2", pos: 5 });
+    expect(at("rz35")).toEqual({ kind: "low", win: "3", lose: "6", pos: 3 });
   });
   it("the golden table covers every deal", () => {
     expect(Object.keys(GOLDEN).sort()).toEqual(RAZZ_DEALS.map((d) => d.id).sort());
