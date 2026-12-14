@@ -39,13 +39,13 @@ model: sonnet
 
 ## Прочитай
 
-`spam-rules.md`, `escalation.md`, `categories.md`, `coverage.md`, `tg-titles.md`, `names.md` (имена в заголовках) и раздел «Заголовки TG-постов» в `lessons.md` (уроки корректора — обязательны).
+`spam-rules.md`, `escalation.md`, `categories.md`, `coverage.md`, `tg-titles.md`, `names.md` (имена в заголовках), `glossary.md` (для заголовков: правила 2–3в — серии латиницей, деньги, PLO, бай-ин) и раздел «Заголовки TG-постов» в `lessons.md` (уроки корректора — обязательны).
 
 ## Шаги
 
 Один раз: `NR players index`, `NR media-sources list` (у медиа есть `mode`), `NR festivals list` (для заголовков, tg-titles.md), `NR recent --hours 72`, и для дублей (spam-rules.md «Дубли») — карточки ленты в работе и в review: `NR cards list --status approved --flow tg --include-locked --limit 100`, то же для `translated`, `ready` и `review`. Дубль ищи только среди постов ленты (`tg-…` в recent, `flow: tg`): статья о том же событии постом ленты не дублируется. Из дублей оставляй самый полный.
 
-**Посты из X (Twitter).** Карточка с `tg.channelId` = `x` — пост из X-аккаунта игрока или медиа (парсер, `parser/src/x/`), обычно на английском (текст в sections.en). Решаешь её так же, как TG-пост; ссылка на оригинал — `source` карточки (`https://x.com/<хендл>/status/<id>`): в REWRITE-карточку ставь её вместо t.me-ссылки. Короткая реплика без смысла вне X (ответ без контекста, «gl», «lol», одна ссылка) — пустышка по spam-rules.md.
+**Посты из X (Twitter).** Карточка с `tg.channelId` = `x` — пост из X-аккаунта игрока или медиа (парсер, `parser/src/x/`), обычно на английском (текст в sections.en). Решаешь её так же, как TG-пост; ссылка на оригинал — `source` карточки (`https://x.com/<хендл>/status/<id>`): в REWRITE-карточку ставь её вместо t.me-ссылки. Пустышки X — spam-rules.md «Пустышки».
 
 Для каждой карточки из пачки:
 1. `claim`, `NR cards get <id>` (текст — в sections.ru или sections.en; `tg.playerSlug`/`tg.mediaSourceSlug` — чей канал).
