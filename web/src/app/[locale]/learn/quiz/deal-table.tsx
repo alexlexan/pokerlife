@@ -15,6 +15,9 @@ import { RazzRows } from "./razz-rows";
 /** The table's margins leave room for the seats above and below the oval (useTableFit reads them). */
 const TABLE_MARGINS = "mt-[52px] mb-[50px] md:mt-[58px] md:mb-[62px] short:mt-[46px] short:mb-[44px]";
 
+/** Below this table width the full-size seats reach the board: the table takes the compact (short-screen) sizes. */
+const COMPACT_BELOW = 520;
+
 type DealTableProps = {
   game: QuizGame;
   deal: QuizDeal;
@@ -70,6 +73,7 @@ export const DealTable = ({ game, deal, reveal, onAnswer, wrapRef, width }: Deal
         <PokerTable
           wide
           fan={game === "omaha"}
+          compact={width !== null && width < COMPACT_BELOW}
           className={TABLE_MARGINS}
           street={t("quiz.street")}
           board={cards.board}
