@@ -22,6 +22,13 @@ const user = (o: Record<string, unknown> = {}) => ({
   id: "u1", telegramId: "777", notificationSettings: null, pushSubscriptions: [{ id: "d1", endpoint: "https://push/d1", p256dh: "k", auth: "a" }], ...o,
 });
 
+/** A settings row (defaults of the schema) with overrides. */
+const settings = (o: Record<string, unknown> = {}) => ({
+  telegram: true, push: true, streams: true, news: true, bigResults: true, quietFrom: 0, quietTo: 540, timezone: "Europe/Moscow", ...o,
+});
+/** Quiet 23:00–09:00 Moscow (UTC+3). */
+const NIGHT = { quietFrom: 23 * 60, quietTo: 9 * 60, timezone: "Europe/Moscow" };
+
 let tgStatus: number;
 let pushError: number | null;
 let updates: { where: any; data: any }[];
@@ -103,7 +110,7 @@ describe("dispatch", () => {
     setTelegramFetch((async () => { throw new Error("must not send"); }) as unknown as typeof fetch);
     setPushSender({ sendNotification: async () => { throw new Error("must not send"); } });
     db([row({ id: "a", kind: "NEW_POST" }), row({ id: "b", kind: "STREAM_LIVE" }), row({ id: "c", kind: "BIG_RESULT" })],
-      [user({ notificationSettings: { telegram: true, push: true, news: false, streams: false, bigResults: false } })]);
+      [user({ notificationSettings: settings({ news: false, streams: false, bigResults: false }) })]);
     await dispatch();
     expect(updates.map((u) => [u.where.id, u.data])).toEqual([["b", { sentAt: NOW, channels: [] }], ["a", { sentAt: NOW, channels: [] }], ["c", { sentAt: NOW, channels: [] }]]);
   });
@@ -176,7 +183,7 @@ describe("dispatch", () => {
   });
 
   it("switches respected: telegram off, push off → no usable channel → marked sent with no channels", async () => {
-    db([row()], [user({ notificationSettings: { telegram: false, push: false, streams: true, news: true, bigResults: true } })]);
+    db([row()], [user({ notificationSettings: settings({ telegram: false, push: false }) })]);
     await dispatch();
     expect(updates[0].data).toEqual({ sentAt: NOW, channels: [] });
   });
@@ -187,6 +194,24 @@ describe("dispatch", () => {
     db([row()], [user()]);
     expect(await dispatch()).toEqual({ sent: 0, retried: 1 });
     expect(updates[0].data).toEqual({ attempts: { increment: 1 }, sendAfter: new Date(NOW.getTime() + RETRY_MS) });
+  });
+
+  it("a retry that would land in quiet hours waits for their end (22:58 failure → 09:00, not 23:03)", async () => {
+    vi.setSystemTime(new Date("2026-12-12T19:58:00Z")); // 22:58 Moscow
+    tgStatus = 500;
+    pushError = 500;
+    db([row({ createdAt: new Date() })], [user({ notificationSettings: settings(NIGHT) })]);
+    expect(await dispatch()).toEqual({ sent: 0, retried: 1 });
+    expect(updates[0].data).toEqual({ attempts: { increment: 1 }, sendAfter: new Date("2026-12-13T06:00:00Z") });
+  });
+
+  it("a row claimed inside quiet hours (a lease that ran out after a crash) is put off to their end, not sent", async () => {
+    setTelegramFetch((async () => { throw new Error("must not send"); }) as unknown as typeof fetch);
+    setPushSender({ sendNotification: async () => { throw new Error("must not send"); } });
+    vi.setSystemTime(new Date("2026-12-12T20:05:00Z")); // 23:05 Moscow
+    db([row({ createdAt: new Date("2026-12-12T19:50:00Z") })], [user({ notificationSettings: settings(NIGHT) })]);
+    expect(await dispatch()).toEqual({ sent: 0, retried: 0 });
+    expect(updates).toEqual([{ where: { id: "n1" }, data: { sendAfter: new Date("2026-12-13T06:00:00Z") } }]);
   });
 
   it("one channel works: sent", async () => {

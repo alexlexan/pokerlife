@@ -6,7 +6,8 @@ import { prisma } from "../lib/prisma";
 import { scanPosts, scanResults } from "../lib/notify/detectors";
 import { notifyConfigured } from "../lib/notify/config";
 import { DELIVERY_SELECT, deliver, deliveredChannels, type DeliveryUser } from "../lib/notify/deliver";
-import type { Topic } from "../lib/notify/enqueue";
+import { SETTINGS_DEFAULTS, type Topic } from "../lib/notify/enqueue";
+import { quietSendAfter, type QuietSettings } from "../lib/notify/quiet";
 import type { NotificationKind } from "../generated/prisma/client";
 import { streamsCronEnabled } from "./streams-cron";
 
@@ -41,7 +42,9 @@ async function step(name: string, fn: () => Promise<unknown>) {
 }
 
 type Claimed = { id: string; userId: string; kind: NotificationKind; title: string; body: string | null; url: string; createdAt: Date };
-type User = DeliveryUser & { notificationSettings: (DeliveryUser["notificationSettings"] & Partial<Record<Topic, boolean>>) | null };
+type User = DeliveryUser & {
+  notificationSettings: (DeliveryUser["notificationSettings"] & Partial<Record<Topic, boolean>> & QuietSettings) | null;
+};
 
 /**
  * Takes up to BATCH due rows and leases them for 10 min (sendAfter moves ahead), atomically: a parallel run (a second
@@ -95,7 +98,12 @@ async function sendBatch(rows: Claimed[], stats: { sent: number; retried: number
   const now = new Date();
   const users = await prisma.user.findMany({
     where: { id: { in: [...new Set(rows.map((r) => r.userId))] } },
-    select: { ...DELIVERY_SELECT, notificationSettings: { select: { telegram: true, push: true, streams: true, news: true, bigResults: true } } },
+    select: {
+      ...DELIVERY_SELECT,
+      notificationSettings: {
+        select: { telegram: true, push: true, streams: true, news: true, bigResults: true, quietFrom: true, quietTo: true, timezone: true },
+      },
+    },
   });
   const byId = new Map<string, User>(users.map((u) => [u.id, u]));
 
@@ -109,10 +117,21 @@ async function sendBatch(rows: Claimed[], stats: { sent: number; retried: number
     const stale = r.kind === "STREAM_LIVE" && now.getTime() - r.createdAt.getTime() > STREAM_LIVE_MAX_AGE_MS;
     const topic = TOPIC_OF[r.kind];
     const off = topic !== undefined && u?.notificationSettings?.[topic] === false;
+    const quiet: QuietSettings = u?.notificationSettings ?? SETTINGS_DEFAULTS;
+    if (u && !stale && !off) {
+      // inside quiet hours now (a lease that ran out after a crash, or the user moved them): wait for their end
+      const until = quietSendAfter(now, quiet);
+      if (until > now) {
+        await prisma.notification.update({ where: { id: r.id }, data: { sendAfter: until } });
+        return;
+      }
+    }
     const d = u && !stale && !off ? await deliver(u, r, now) : null;
     const channels = d ? deliveredChannels(d) : [];
     if (d && !channels.length && (d.telegram === "error" || d.push === "error")) {
-      await prisma.notification.update({ where: { id: r.id }, data: { attempts: { increment: 1 }, sendAfter: new Date(Date.now() + RETRY_MS) } });
+      // the retry time obeys quiet hours too: a 22:58 failure is not retried at 23:03
+      const sendAfter = quietSendAfter(new Date(Date.now() + RETRY_MS), quiet);
+      await prisma.notification.update({ where: { id: r.id }, data: { attempts: { increment: 1 }, sendAfter } });
       stats.retried++;
       return;
     }
