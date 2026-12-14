@@ -46,7 +46,7 @@ export const NoticeStack = ({ toasts, folded, paused, onDone, onClear }: NoticeS
                 }}
               />
             ))}
-            <NoticeToast key={noticeId(front)} notice={front} paused={paused} onDone={onDone} />
+            <NoticeToast key={noticeId(front)} notice={front} paused={paused} onDone={onDone} onOpen={onClear} />
           </div>
           {more > 0 && (
             <div className="mt-5 flex justify-end md:mt-3">

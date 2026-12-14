@@ -15,9 +15,10 @@ import { kicker, ladder, nextLine, TOAST_MS, type Notice } from "../lib/notice";
 const PIP: Record<string, string> = { bronze: "bg-[#C98A55]", silver: "bg-[#E8EEF5]", gold: "bg-[#F7D774]", locked: "bg-surface" };
 const KICKER_COLOR: Record<string, string> = { silver: "text-[#E8EEF5]", gold: "text-[#F7D774]" };
 
-export type NoticeToastProps = { notice: Notice; paused: boolean; onDone: () => void };
+/** `onOpen`: a link to the achievements page was followed — the whole stack goes (that page marks every new one). */
+export type NoticeToastProps = { notice: Notice; paused: boolean; onDone: () => void; onOpen: () => void };
 
-export const NoticeToast = ({ notice: n, paused, onDone }: NoticeToastProps) => {
+export const NoticeToast = ({ notice: n, paused, onDone, onOpen }: NoticeToastProps) => {
   const t = useTranslations("achievements");
   const en = useLocale() === "en";
   const format = useFormatter();
@@ -71,9 +72,9 @@ export const NoticeToast = ({ notice: n, paused, onDone }: NoticeToastProps) => 
         </span>
         {shine ? (
           // phones: the title is the banner's stretched link (the pill is hidden); desktop: the pill is
-          <Link href={href} onClick={onDone} className={cn("mt-0.5 block font-display text-[15px] font-semibold after:absolute after:inset-0 md:after:hidden", FOCUS_RING)}>{title}</Link>
+          <Link href={href} onClick={onOpen} className={cn("mt-0.5 block font-display text-[15px] font-semibold after:absolute after:inset-0 md:after:hidden", FOCUS_RING)}>{title}</Link>
         ) : (
-          <Link href={href} onClick={onDone} className={cn("mt-0.5 block font-display text-[15px] font-semibold after:absolute after:inset-0", FOCUS_RING)}>{title}</Link>
+          <Link href={href} onClick={onOpen} className={cn("mt-0.5 block font-display text-[15px] font-semibold after:absolute after:inset-0", FOCUS_RING)}>{title}</Link>
         )}
         <p className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">{line}</p>
         {shine && (
@@ -81,7 +82,7 @@ export const NoticeToast = ({ notice: n, paused, onDone }: NoticeToastProps) => 
             <div aria-hidden className="mt-2 hidden gap-1 md:flex">
               {ladder(n).map((m, i) => <i key={i} className={cn("h-[5px] w-[22px] rounded-full", PIP[m])} />)}
             </div>
-            <Link href={href} onClick={onDone} className={cn("mt-3 hidden h-[30px] items-center rounded-full border border-ink/14 bg-surface px-3 text-xs font-semibold after:absolute after:inset-0 md:inline-flex", FOCUS_RING)}>
+            <Link href={href} onClick={onOpen} className={cn("mt-3 hidden h-[30px] items-center rounded-full border border-ink/14 bg-surface px-3 text-xs font-semibold after:absolute after:inset-0 md:inline-flex", FOCUS_RING)}>
               {t("notice.all")}
             </Link>
           </>
