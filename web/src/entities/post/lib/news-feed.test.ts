@@ -8,8 +8,8 @@ describe("isNewsFeedPost (mirrors the API's NEWS_FEED_WHERE)", () => {
     expect(isNewsFeedPost({ origin: "WEB", slug: "a", player: null })).toBe(true);
     expect(isNewsFeedPost({ origin: "DATA", slug: "b", player })).toBe(true);
   });
-  it("media TG channels — yes; players' own TG channels and X posts — no", () => {
-    expect(isNewsFeedPost({ origin: "TG", slug: "tg-pokernews-12", player: null })).toBe(true);
+  it("no TG/X post: players' and media channels and X posts are the «Лента» strip", () => {
+    expect(isNewsFeedPost({ origin: "TG", slug: "tg-pokernews-12", player: null })).toBe(false);
     expect(isNewsFeedPost({ origin: "TG", slug: "tg-ivan-5", player })).toBe(false);
     expect(isNewsFeedPost({ origin: "TG", slug: "tg-x-2131962316875076018", player: null })).toBe(false);
   });

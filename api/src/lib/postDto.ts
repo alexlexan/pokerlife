@@ -149,16 +149,12 @@ export function toPostSummary<T extends PostRow>(p: T, lang?: Lang) {
 export const X_CHANNEL_ID = "x";
 
 /**
- * The news feed («Новости» on the home page, GET /posts?from=news): everything but the «Лента» strip — our articles and
- * media TG channels, not players' own TG channels and not posts taken from X. Spells out the nulls: NOT over a nullable
- * column would drop them. Also what «Читатель» counts (lib/quests/refs.ts). AND it with the other conditions.
+ * The news feed («Новости» on the home page, GET /posts?from=news): our articles only (web and data). Every TG/X post
+ * published as is — a player's channel, a media channel in VERBATIM mode, X — is the «Лента» strip (owner, 14.12; the
+ * newsroom rule «Лента и новости», newsroom/guides/spam-rules.md). A REWRITE media channel reaches the site as an
+ * article, so it stays in news. Also what «Читатель» counts (lib/quests/refs.ts). AND it with the other conditions.
  */
-export const NEWS_FEED_WHERE: Prisma.PostWhereInput = {
-  OR: [
-    { origin: { not: "TG" } },
-    { playerId: null, OR: [{ tgChannelId: null }, { tgChannelId: { not: X_CHANNEL_ID } }] },
-  ],
-};
+export const NEWS_FEED_WHERE: Prisma.PostWhereInput = { origin: { not: "TG" } };
 export function xPostUrl(tgChannelId: string | null | undefined, tgMessageId: string | null | undefined): string | null {
   return tgChannelId === X_CHANNEL_ID && tgMessageId && /^\d+$/.test(tgMessageId) ? `https://x.com/i/status/${tgMessageId}` : null;
 }

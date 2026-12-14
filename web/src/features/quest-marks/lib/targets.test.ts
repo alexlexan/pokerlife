@@ -15,9 +15,10 @@ describe("targets", () => {
     expect(ruleTargets("omaha")[0]).toMatchObject({ key: "all-rules", ref: "omaha" });
     expect(termTargets("nuts")[0]).toMatchObject({ key: "glossary", ref: "nuts" });
   });
-  it("«Читатель»: news-feed posts only (not a player's TG channel, not X)", () => {
+  it("«Читатель»: news-feed posts only (our articles; no TG channel post, no X)", () => {
     const player = { id: "x", slug: "ivan", nameEn: "Ivan", nameRu: null, photoUrl: null };
-    expect(postTargets({ id: "p1", origin: "TG", slug: "tg-media-1", player: null })).toHaveLength(1);
+    expect(postTargets({ id: "p0", origin: "WEB", slug: "article", player: null })).toHaveLength(1);
+    expect(postTargets({ id: "p1", origin: "TG", slug: "tg-media-1", player: null })).toEqual([]);
     expect(postTargets({ id: "p2", origin: "TG", slug: "tg-ivan-1", player })).toEqual([]);
     expect(postTargets({ id: "p3", origin: "TG", slug: "tg-x-123", player: null })).toEqual([]);
   });

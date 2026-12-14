@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/asyncHandler";
 import { requireAuth, optionalAuth, AuthRequest } from "../middleware/auth";
 import { Prisma, PostCategory } from "../generated/prisma/client";
-import { NEWS_FEED_WHERE, X_CHANNEL_ID, parseIds, parseLang, postDetailSelect, postSummarySelect, toPostDetail, toPostSummary } from "../lib/postDto";
+import { NEWS_FEED_WHERE, parseIds, parseLang, postDetailSelect, postSummarySelect, toPostDetail, toPostSummary } from "../lib/postDto";
 import { NEWS_MAX, SITEMAP_CACHE_CONTROL, SITEMAP_CHUNK, chunkIndex, newsSelect, parseLimit, parseSince, sitemapSelect, toSitemapItem } from "../lib/sitemap";
 import { sendError } from "../lib/httpError";
 import { parseCursor } from "../lib/paging";
@@ -38,13 +38,13 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
   const playerId = typeof rawPlayerId === "string" ? rawPlayerId : Array.isArray(rawPlayerId) && typeof rawPlayerId[0] === "string" ? rawPlayerId[0] : undefined;
   const userId = req.userId;
   // The home page splits posts in two: the «Лента» strip (short social posts) and «Новости» (the news feed).
-  // from=social — the strip: players' own TG channels and everything taken from X (players and media accounts);
-  // from=players — the strip's «Игроки» tab: only posts whose author is a player; from=news — everything else
-  // (our articles, media TG channels) — lib/postDto.ts NEWS_FEED_WHERE.
+  // from=social — the strip: every TG/X post published as is (players' and media channels, X accounts);
+  // from=players — the strip's «Игроки» tab: only posts whose author is a player; from=news — our articles
+  // — lib/postDto.ts NEWS_FEED_WHERE.
   const from = req.query.from;
   const fromFilter: Prisma.PostWhereInput =
     from === "social"
-      ? { origin: "TG", OR: [{ playerId: { not: null } }, { tgChannelId: X_CHANNEL_ID }] }
+      ? { origin: "TG" }
       : from === "players"
         ? { origin: "TG", playerId: { not: null } }
         : from === "news"
