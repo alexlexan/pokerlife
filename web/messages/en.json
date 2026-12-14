@@ -1117,6 +1117,14 @@
         "total": "Total",
         "edit": "Edit",
         "needPlayers": "Enter stacks for at least two players.",
+        "playerN": "Player {n}",
+        "nameLabel": "Player {n} name",
+        "stackLabel": "Player {n} stack",
+        "payoutLabel": "Payout for {n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} place",
+        "legend": "ICM · vs chip chop · chips",
+        "copy": "Copy link",
+        "copied": "Link copied",
+        "done": "Done",
         "notes": [
           {
             "title": "What ICM is",
