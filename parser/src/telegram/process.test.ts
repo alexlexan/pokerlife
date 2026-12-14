@@ -24,7 +24,7 @@ describe("processChannelMessages", () => {
     const res = await processChannelMessages("chan", [msg(5), msg(6, { lastId: 8 })], 4, d);
     expect(d.createPost.mock.calls.map((c) => (c as unknown[])[0])).toEqual([msg(5), msg(6, { lastId: 8 })]);
     expect(d.saved).toEqual([5, 8]);
-    expect(res).toEqual({ lastId: 8, stoppedAt: null, review: [] });
+    expect(res).toEqual({ lastId: 8, stoppedAt: null, withoutMedia: [] });
   });
 
   it("a media download failure stops the channel there: no post, the position stays before it", async () => {
@@ -36,7 +36,7 @@ describe("processChannelMessages", () => {
     expect(d.failures.get("chan:6")).toBe(1);
   });
 
-  it(`after ${MAX_MEDIA_RETRIES} failed polls the post is created in review (media is not silently dropped) and the channel moves on`, async () => {
+  it(`after ${MAX_MEDIA_RETRIES} failed polls the post is created without the media (no review) and the channel moves on`, async () => {
     const d = deps();
     const failing = msg(6, { mediaFailed: "timeout" });
     for (let i = 1; i < MAX_MEDIA_RETRIES; i++) {
@@ -45,10 +45,10 @@ describe("processChannelMessages", () => {
     }
     expect(d.createPost).not.toHaveBeenCalled();
     const res = await processChannelMessages("chan", [failing, msg(7)], 5, d);
-    expect(d.createPost).toHaveBeenNthCalledWith(1, failing, expect.stringContaining("timeout"));
-    expect(d.createPost).toHaveBeenNthCalledWith(2, msg(7), undefined);
+    expect(d.createPost).toHaveBeenNthCalledWith(1, failing);
+    expect(d.createPost).toHaveBeenNthCalledWith(2, msg(7));
     expect(d.saved).toEqual([6, 7]);
-    expect(res).toEqual({ lastId: 7, stoppedAt: null, review: ["6"] });
+    expect(res).toEqual({ lastId: 7, stoppedAt: null, withoutMedia: ["6"] });
     expect(d.failures.has("chan:6")).toBe(false);
   });
 

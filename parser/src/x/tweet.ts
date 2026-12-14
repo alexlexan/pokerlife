@@ -52,19 +52,22 @@ export function tweetText(t: XTweet): string {
 }
 
 /** Media files of the post: photos as is, videos and GIFs as their best MP4. */
-export function tweetMedia(t: XTweet, media: XMedia[]): { url: string; kind: "photo" | "video" }[] {
+/** A file of a post: `alt` — smaller MP4 variants of a video, best first, tried when `url` cannot be downloaded. */
+export interface TweetFile { url: string; kind: "photo" | "video"; alt?: string[] }
+
+export function tweetMedia(t: XTweet, media: XMedia[]): TweetFile[] {
   const byKey = new Map(media.map((m) => [m.media_key, m]));
-  const out: { url: string; kind: "photo" | "video" }[] = [];
+  const out: TweetFile[] = [];
   for (const key of t.attachments?.media_keys ?? []) {
     const m = byKey.get(key);
     if (!m) continue;
     if (m.type === "photo" && m.url) {
       out.push({ url: m.url, kind: "photo" });
     } else if (m.type === "video" || m.type === "animated_gif") {
-      const best = (m.variants ?? [])
+      const [best, ...rest] = (m.variants ?? [])
         .filter((v) => v.content_type === "video/mp4")
-        .sort((a, b) => (b.bit_rate ?? 0) - (a.bit_rate ?? 0))[0];
-      if (best) out.push({ url: best.url, kind: "video" });
+        .sort((a, b) => (b.bit_rate ?? 0) - (a.bit_rate ?? 0));
+      if (best) out.push({ url: best.url, kind: "video", ...(rest.length ? { alt: rest.map((v) => v.url) } : {}) });
     }
   }
   return out;

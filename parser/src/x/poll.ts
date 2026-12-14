@@ -13,7 +13,26 @@
 import { buildQueries } from "./query";
 import { allowance, dayKey, monthKey, USER_UNITS, type Usage } from "./budget";
 import { XApiError, type XApi } from "./client";
-import { idGreater, skipReason, tweetMedia, tweetText, type XMedia, type XTweet } from "./tweet";
+import { idGreater, skipReason, tweetMedia, tweetText, type TweetFile, type XMedia, type XTweet } from "./tweet";
+
+/** Tries per file URL (a video's smaller variants are tried after its best one). */
+export const MEDIA_TRIES = 2;
+
+/** Stores one file: each URL (best first, then the smaller variants) up to MEDIA_TRIES times; null when none worked. */
+async function storeWithRetry(
+  deps: Pick<PollDeps, "storeMedia">, f: TweetFile, handle: string, name: string, log: (m: string) => void,
+): Promise<string | null> {
+  for (const url of [f.url, ...(f.alt ?? [])]) {
+    for (let i = 1; i <= MEDIA_TRIES; i++) {
+      try {
+        return await deps.storeMedia(url, handle, name);
+      } catch (err) {
+        log(`media ${name} failed (${i}/${MEDIA_TRIES}, ${url.split("?")[0].split("/").pop()}): ${(err as Error).message}`);
+      }
+    }
+  }
+  return null;
+}
 
 export interface XAccount {
   handle: string;
@@ -205,13 +224,12 @@ export async function pollX(deps: PollDeps): Promise<PollResult> {
         const mediaUrls: string[] = [];
         let failed = 0;
         for (const [i, f] of files.entries()) {
-          try {
-            mediaUrls.push(await deps.storeMedia(f.url, account.handle, `${t.id}-${i}`));
-          } catch (err) {
-            failed++;
-            log(`media of ${t.id} failed: ${(err as Error).message}`);
-          }
+          const stored = await storeWithRetry(deps, f, account.handle, `${t.id}-${i}`, log);
+          if (stored) mediaUrls.push(stored);
+          else failed++;
         }
+        // owner 14.12: media that still fails after the retries is dropped — the post goes on without it, not to review
+        if (failed) log(`${t.id}: ${failed} media file(s) dropped after ${MEDIA_TRIES} tries — carded without them`);
         await deps.createCard({
           postId: t.id,
           handle: account.handle,
@@ -221,7 +239,6 @@ export async function pollX(deps: PollDeps): Promise<PollResult> {
           mediaUrls,
           date: t.created_at ? new Date(t.created_at) : now,
           url: `https://x.com/${account.handle}/status/${t.id}`,
-          ...(failed ? { reviewReason: `X: ${failed} медиафайл(а) не скачались — проверь пост по ссылке` } : {}),
         });
         result.carded++;
       }
