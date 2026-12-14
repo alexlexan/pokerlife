@@ -3,7 +3,8 @@
 // Seats by pos: 1 bottom centre (hero), then clockwise: 2 bottom-left, 3 top-left, 4 top centre, 5 top-right, 6 bottom-right.
 // `wide` keeps the 2:1 oval on phones too (the quiz, where the answers must fit under it) and, on short screens
 // (globals.css `short`), the compact phone seats at every width, since the table then shrinks; `onSeat` makes seats tappable
-// — a pointer shortcut only: the page must offer the same choice as real buttons.
+// — a pointer shortcut only: the page must offer the same choice as real buttons. `fan` overlaps each seat's hole
+// cards (Omaha's four), so the side seats stay as narrow as two cards would.
 import { useTranslations } from "next-intl";
 import type { CardSpec, Seat } from "@/content/learn/types";
 import { specCode, specState } from "@/lib/learn/cards";
@@ -17,6 +18,7 @@ export function PokerTable({
   board2,
   seats,
   wide,
+  fan,
   onSeat,
   className,
 }: {
@@ -26,6 +28,7 @@ export function PokerTable({
   board2?: CardSpec[];
   seats: Seat[];
   wide?: boolean;
+  fan?: boolean;
   onSeat?: (pos: Seat["pos"]) => void;
   className?: string;
 }) {
@@ -66,7 +69,7 @@ export function PokerTable({
       </div>
       <div className="pointer-events-none absolute inset-0">
         {seats.map((s) => (
-          <TableSeat key={s.pos} seat={s} wide={wide} onClick={onSeat && (() => onSeat(s.pos))} />
+          <TableSeat key={s.pos} seat={s} wide={wide} fan={fan} onClick={onSeat && (() => onSeat(s.pos))} />
         ))}
       </div>
     </div>
@@ -101,7 +104,7 @@ const MARKER: Record<NonNullable<Seat["marker"]>, string> = {
 const MARKER_CHIP =
   "absolute grid size-5 place-items-center rounded-full text-[8px] font-extrabold shadow-[0_2px_6px_rgb(0_0_0/0.4)] md:size-[26px] md:text-[10px]";
 
-export function TableSeat({ seat, wide, onClick }: { seat: Seat; wide?: boolean; onClick?: () => void }) {
+export function TableSeat({ seat, wide, fan, onClick }: { seat: Seat; wide?: boolean; fan?: boolean; onClick?: () => void }) {
   const state = seat.state ?? "normal";
   const inner = seat.pos >= 5;
   return (
@@ -115,7 +118,14 @@ export function TableSeat({ seat, wide, onClick }: { seat: Seat; wide?: boolean;
         onClick && "pointer-events-auto cursor-pointer rounded-xl transition-transform hover:scale-[1.04] active:scale-[0.98]",
       )}
     >
-      <div className={cn("flex gap-[3px] [zoom:0.72] md:min-h-[58px] md:[zoom:1]", wide && "short:min-h-0 short:[zoom:0.72]")}>
+      <div
+        className={cn(
+          "flex gap-[3px] [zoom:0.72] md:min-h-[58px] md:[zoom:1]",
+          wide && "short:min-h-0 short:[zoom:0.72]",
+          // each card covers the right half of the one before: rank and suit stay readable
+          fan && "gap-0 [&>*+*]:-ml-4",
+        )}
+      >
         {seat.cards.map((c, i) => (
           <PlayingCard key={i} code={specCode(c)} state={specState(c)} size="sm" />
         ))}

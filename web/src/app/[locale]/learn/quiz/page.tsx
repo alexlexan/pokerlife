@@ -15,7 +15,7 @@ type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = (await params).locale as Locale;
-  const t = await getTranslations({ locale, namespace: "learn.quiz" });
+  const t = await getTranslations({ locale, namespace: "learn.quiz.games.holdem" });
   return pageMetadata({ locale, path: "/learn/quiz", title: t("seoTitle"), description: t("description") });
 }
 
@@ -33,7 +33,7 @@ export default async function QuizPage({ params }: Props) {
       <JsonLd
         data={learnBreadcrumb(locale, tNav("home"), [
           [t("title"), "/learn"],
-          [t("quiz.title"), "/learn/quiz"],
+          [t("quiz.games.holdem.title"), "/learn/quiz"],
         ])}
       />
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm text-muted-foreground md:text-13">
@@ -48,7 +48,7 @@ export default async function QuizPage({ params }: Props) {
             <span aria-hidden className="mx-1.5 opacity-50">/</span>
           </span>
         </nav>
-        <h1 className="font-display text-[15px] font-bold text-ink md:text-base">{t("quiz.title")}</h1>
+        <h1 className="font-display text-[15px] font-bold text-ink md:text-base">{t("quiz.games.holdem.title")}</h1>
         <span className="justify-self-end">
           <Link href="/learn/hand-rankings" className={cn(LINK, "md:hidden")}>
             {t("quiz.rules")}
@@ -59,23 +59,23 @@ export default async function QuizPage({ params }: Props) {
         </span>
       </div>
 
-      <QuizView />
+      <QuizView game="holdem" />
 
       <section aria-labelledby="quiz-intro" className="mx-auto mt-14 max-w-[720px] border-t border-line pt-8 text-[15px] leading-relaxed text-muted-foreground">
         <h2 id="quiz-intro" className="text-xl text-ink md:text-2xl">
-          {t("quiz.introTitle")}
+          {t("quiz.games.holdem.introTitle")}
         </h2>
-        <p className="mt-3">{t("quiz.intro")}</p>
+        <p className="mt-3">{t("quiz.games.holdem.intro")}</p>
         <p className="mt-4 text-ink">{t("quiz.introLinks")}</p>
         <ul className="mt-2 flex flex-col gap-1.5">
           <li>
             <Link href="/learn/hand-rankings" className={cn("rounded-sm font-medium text-brand-text hover:underline", FOCUS_RING)}>
-              {t("quiz.linkHands")} →
+              {t("quiz.links.hand-rankings")} →
             </Link>
           </li>
           <li>
             <Link href="/learn/texas-holdem" className={cn("rounded-sm font-medium text-brand-text hover:underline", FOCUS_RING)}>
-              {t("quiz.linkHoldem")} →
+              {t("quiz.links.texas-holdem")} →
             </Link>
           </li>
         </ul>

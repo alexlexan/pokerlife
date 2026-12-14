@@ -11,3 +11,10 @@ export const QUIZ_RULES: Record<QuizGame, string> = {
   "short-deck": "/learn/short-deck",
   razz: "/learn/razz",
 };
+/** Pages the quiz intro suggests reading first (learn slugs; labels in learn.quiz.links). */
+export const QUIZ_LINKS: Record<QuizGame, string[]> = {
+  holdem: ["hand-rankings", "texas-holdem"],
+  omaha: ["omaha", "hand-rankings"],
+  "short-deck": ["short-deck", "hand-rankings"],
+  razz: ["razz", "seven-card-stud"],
+};
