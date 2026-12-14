@@ -31,6 +31,8 @@ export interface QuizGameDef {
   game: QuizGame;
   /** Base deal id prefix: "d" hold'em, "om" Omaha, "sd" short deck, "rz" razz. */
   prefix: string;
+  /** What every deal of the pool looks like: cards per hand, board cards (0 = no board), lowest rank (short deck: 6). */
+  shape: { hole: 2 | 4 | 7; board: 0 | 5; minRank?: number };
   deals: QuizDealSource[];
   grade(d: QuizDealSource): Graded;
 }
@@ -91,8 +93,8 @@ function gradeRazz(d: QuizDealSource): Graded {
 }
 
 export const GAMES: Record<QuizGame, QuizGameDef> = {
-  holdem: { game: "holdem", prefix: "d", deals: QUIZ_DEALS, grade: holdemLike(HOLDEM_RULES) },
-  omaha: { game: "omaha", prefix: "om", deals: OMAHA_DEALS, grade: gradeOmaha },
-  "short-deck": { game: "short-deck", prefix: "sd", deals: SHORT_DECK_DEALS, grade: holdemLike(SHORT_DECK_RULES) },
-  razz: { game: "razz", prefix: "rz", deals: RAZZ_DEALS, grade: gradeRazz },
+  holdem: { game: "holdem", prefix: "d", shape: { hole: 2, board: 5 }, deals: QUIZ_DEALS, grade: holdemLike(HOLDEM_RULES) },
+  omaha: { game: "omaha", prefix: "om", shape: { hole: 4, board: 5 }, deals: OMAHA_DEALS, grade: gradeOmaha },
+  "short-deck": { game: "short-deck", prefix: "sd", shape: { hole: 2, board: 5, minRank: 6 }, deals: SHORT_DECK_DEALS, grade: holdemLike(SHORT_DECK_RULES) },
+  razz: { game: "razz", prefix: "rz", shape: { hole: 7, board: 0 }, deals: RAZZ_DEALS, grade: gradeRazz },
 };

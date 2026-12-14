@@ -1,7 +1,9 @@
 // api/src/lib/learn/quiz-deals.ts — «Кто выиграл?» hold'em pool, and the deal type and helpers (deal, LAYOUTS, NAMES)
 // the other games' pools (quiz-deals-omaha/short-deck/razz.ts) share. Cards: rank 2-9 T J Q K A + suit s h d c.
-// Each deal: 5 board cards, 3 players (seat 1..6 on the PokerTable, marker D/SB/BB or none), no card twice.
-// Answers are never stored: quiz.ts computes them with the evaluator; quiz.test.ts pins them in a hand-written table.
+// Each deal: 3 players (seat 1..6 on the PokerTable, marker D/SB/BB or none), no card twice; cards per hand and on
+// the board by game (QuizGameDef.shape in quiz-games.ts): hold'em and short deck 2 + 5 (short deck 6 and up), Omaha
+// 4 + 5, razz 7 and no board. Answers are never stored: quiz.ts computes them with the evaluator; each pool's test
+// (quiz.test.ts here) pins them in a hand-written table.
 // These are base deals: every request shuffles which hole cards sit where and remaps suits (quiz.ts, transformDeal).
 // `level` orders a run (quiz.ts pickQuiz): easy = the hand categories differ plainly (set vs pair, flush vs straight,
 // pair vs higher pair); medium = the same category decided by a kicker, second pair or the top card, a wheel, a simple

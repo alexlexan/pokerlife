@@ -33,15 +33,8 @@ describe("Razz quiz pool", () => {
     expect(new Set(RAZZ_DEALS.map((d) => d.id)).size).toBe(RAZZ_DEALS.length);
     for (const d of RAZZ_DEALS) expect(d.id).toMatch(/^rz\d\d$/);
   });
-  it.each(RAZZ_DEALS.map((d) => [d.id, d] as const))("%s: no board, 7 cards and ≥ 5 distinct ranks in each hand, valid cards, none twice", (_id, d) => {
-    expect(d.board).toEqual([]);
-    for (const p of d.players) {
-      expect(p.cards).toHaveLength(7);
-      expect(new Set(p.cards.map((c) => c[0])).size).toBeGreaterThanOrEqual(5);
-    }
-    const all = [...d.board, ...d.players.flatMap((p) => p.cards)];
-    expect(all.every((c) => /^[2-9TJQKA][shdc]$/.test(c))).toBe(true);
-    expect(new Set(all).size).toBe(all.length);
+  it.each(RAZZ_DEALS.map((d) => [d.id, d] as const))("%s: ≥ 5 distinct ranks in each hand (razzBest needs five)", (_id, d) => {
+    for (const p of d.players) expect(new Set(p.cards.map((c) => c[0])).size).toBeGreaterThanOrEqual(5);
   });
   it("12 easy, 12 medium, 12 hard; ≥ 4 splits, none easy", () => {
     for (const level of ["easy", "medium", "hard"]) expect(RAZZ_DEALS.filter((d) => d.level === level)).toHaveLength(12);

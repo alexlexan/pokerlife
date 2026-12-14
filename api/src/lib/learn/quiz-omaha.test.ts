@@ -34,13 +34,6 @@ describe("Omaha quiz pool", () => {
     expect(new Set(OMAHA_DEALS.map((d) => d.id)).size).toBe(OMAHA_DEALS.length);
     for (const d of OMAHA_DEALS) expect(d.id).toMatch(/^om\d\d$/);
   });
-  it.each(OMAHA_DEALS.map((d) => [d.id, d] as const))("%s: 5 on the board, 4 in each hand, valid cards, none twice", (_id, d) => {
-    expect(d.board).toHaveLength(5);
-    for (const p of d.players) expect(p.cards).toHaveLength(4);
-    const all = [...d.board, ...d.players.flatMap((p) => p.cards)];
-    expect(all.every((c) => /^[2-9TJQKA][shdc]$/.test(c))).toBe(true);
-    expect(new Set(all).size).toBe(all.length);
-  });
   it("12 easy, 12 medium, 12 hard; ≥ 4 splits, none easy", () => {
     for (const level of ["easy", "medium", "hard"]) expect(OMAHA_DEALS.filter((d) => d.level === level)).toHaveLength(12);
     const splits = OMAHA_DEALS.filter((d) => answerOf(d, "omaha") === "split");

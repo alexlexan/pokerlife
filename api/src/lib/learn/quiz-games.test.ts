@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { GAMES, QUIZ_GAMES, type QuizDealSource } from "./quiz-games";
 import { parseDealId, pickQuiz, toDto, verifyQuiz } from "./quiz";
 import { ANNA, BORIS, VIKA } from "./quiz-deals";
+import { parseCard } from "./hands";
 
 const players = (cards: string[]): QuizDealSource["players"] => [
   { name: ANNA, seat: 1, cards: cards[0].split(" ") },
@@ -21,6 +22,20 @@ describe("quiz games", () => {
     expect(parseDealId(d.id, "omaha")).toBeNull();
     expect(verifyQuiz(pickQuiz(Math.random, "holdem").map((x) => ({ id: x.id, answer: x.answer })), "omaha")).toBe(false);
   });
+  it.each(QUIZ_GAMES.flatMap((g) => GAMES[g].deals.map((d) => [d.id, g, d] as const)))(
+    "%s: the %s shape — cards per hand and on the board, card format, lowest rank, no card twice",
+    (_id, g, d) => {
+      const { hole, board, minRank = 2 } = GAMES[g].shape;
+      expect(d.board).toHaveLength(board);
+      for (const p of d.players) expect(p.cards).toHaveLength(hole);
+      const all = [...d.board, ...d.players.flatMap((p) => p.cards)];
+      for (const c of all) {
+        expect(c).toMatch(/^[2-9TJQKA][shdc]$/);
+        expect(parseCard(c).rank).toBeGreaterThanOrEqual(minRank);
+      }
+      expect(new Set(all).size).toBe(all.length);
+    },
+  );
   it("every game's base ids carry its prefix", () => {
     for (const g of QUIZ_GAMES) for (const d of GAMES[g].deals) expect(d.id.startsWith(GAMES[g].prefix)).toBe(true);
   });

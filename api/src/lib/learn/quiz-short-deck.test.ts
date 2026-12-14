@@ -35,22 +35,11 @@ describe("Short deck quiz pool", () => {
     expect(new Set(SHORT_DECK_DEALS.map((d) => d.id)).size).toBe(SHORT_DECK_DEALS.length);
     for (const d of SHORT_DECK_DEALS) expect(d.id).toMatch(/^sd\d\d$/);
   });
-  it.each(SHORT_DECK_DEALS.map((d) => [d.id, d] as const))("%s: 5 on the board, 2 in each hand, valid cards, none twice", (_id, d) => {
-    expect(d.board).toHaveLength(5);
-    for (const p of d.players) expect(p.cards).toHaveLength(2);
-    const all = [...d.board, ...d.players.flatMap((p) => p.cards)];
-    expect(all.every((c) => /^[2-9TJQKA][shdc]$/.test(c))).toBe(true);
-    expect(new Set(all).size).toBe(all.length);
-  });
   it("12 easy, 12 medium, 12 hard; ≥ 4 splits, none easy", () => {
     for (const level of ["easy", "medium", "hard"]) expect(SHORT_DECK_DEALS.filter((d) => d.level === level)).toHaveLength(12);
     const splits = SHORT_DECK_DEALS.filter((d) => answerOf(d, "short-deck") === "split");
     expect(splits.length).toBeGreaterThanOrEqual(4);
     expect(splits.every((d) => d.level !== "easy")).toBe(true);
-  });
-  it("only cards 6 and up", () => {
-    for (const d of SHORT_DECK_DEALS) for (const c of [...d.board, ...d.players.flatMap((p) => p.cards)])
-      expect("6789TJQKA").toContain(c[0]);
   });
   it("no deal is decided by straight vs trips (rules differ between rooms)", () => {
     const tripsUp: HandRules = { ...SHORT_DECK_RULES, order: ["high_card", "pair", "two_pair", "straight", "trips", "full_house", "flush", "quads", "straight_flush"] };
