@@ -25,14 +25,16 @@ export function parseAmount(s: string): number | null {
 
 const GROUPED = /^\d{1,3}(,\d{3})+(\.\d+)?$/;
 const SPACE_GROUPED = /^\d{1,3}( \d{3})+$/;
+const NUMBERED = /^\s*(\d{1,2})(?:st|nd|rd|th|\.|\)|-?е|-?й)?\s+/i;
 const PLACE = /^\s*\d{1,2}(st|nd|rd|th|\.|\)|-?е|-?й)?\s+(?=\$|\d)/i;
 /** A pasted list of payouts: one per line (a leading place «1», «2nd», «3.» is dropped), or separated by ; tab $ or a
  *  comma. A comma is a thousands separator only inside a grouped number («182,400»); «182 400» is one number, plain
  *  numbers of 4+ digits split on spaces («5000 3000»); zeros are kept. */
 export function splitPaste(text: string): number[] {
-  return text
-    .replace(/\u00a0/g, " ")
-    .split("\n")
+  let lines = text.replace(/\u00a0/g, " ").split("\n").filter((l) => l.trim());
+  // «1 182 400 / 2 118 300 / …»: every line starts with its own 1-based number → that is the place, strip it
+  if (lines.length >= 2 && lines.every((l, k) => Number(NUMBERED.exec(l)?.[1]) === k + 1)) lines = lines.map((l) => l.replace(NUMBERED, ""));
+  return lines
     .map((line) => (SPACE_GROUPED.test(line.trim()) ? line : line.replace(PLACE, "")))
     .join("\n")
     .split(/[\n;\t$]+/)

@@ -29,6 +29,8 @@ describe("amounts", () => {
     expect(splitPaste("182 400")).toEqual([182400]);
     expect(splitPaste("10 000")).toEqual([10000]);
     expect(splitPaste("1 182 400")).toEqual([1182400]);
+    expect(splitPaste("1 182 400\n2 118 300\n3 84 100")).toEqual([182400, 118300, 84100]);
+    expect(splitPaste("10 000\n5 000")).toEqual([10000, 5000]);
   });
   it("splits comma-only lists and keeps zeros", () => {
     expect(splitPaste("5000,3000,2000")).toEqual([5000, 3000, 2000]);
