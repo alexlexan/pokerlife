@@ -28,9 +28,15 @@ describe("quiz banner link", () => {
   const banners = async (locale: "ru" | "en", slug: string) =>
     (await loadPage(locale, slug))!.sections.flatMap((s) => s.blocks).filter((b): b is Extract<Block, { t: "quizBanner" }> => b.t === "quizBanner");
 
-  it.each(["omaha", "short-deck", "razz"] as const)("the %s page's banner opens the %s quiz, in both languages", async (game) => {
+  it.each([
+    ["omaha", "omaha"],
+    ["short-deck", "short-deck"],
+    ["razz", "razz"],
+    ["seven-card-stud", "stud"],
+    ["omaha-hi-lo", "omaha-hi-lo"],
+  ] as const)("the %s page's banner opens the %s quiz, in both languages", async (slug, game) => {
     for (const locale of ["ru", "en"] as const) {
-      const b = await banners(locale, game);
+      const b = await banners(locale, slug);
       expect(b.length).toBeGreaterThan(0);
       for (const x of b) expect(quizBannerHref(x.href)).toBe(quizPath(game));
     }

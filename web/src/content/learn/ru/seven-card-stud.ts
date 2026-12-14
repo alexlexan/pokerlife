@@ -318,7 +318,14 @@ const page = {
     {
       id: "quiz",
       title: "Проверьте себя",
-      blocks: [{ t: "quizBanner" }],
+      blocks: [
+        {
+          t: "quizBanner",
+          title: "Кто ходит первым?",
+          text: "10 раздач стада: найдите, кто платит бринг-ин и чья открытая рука ходит первой.",
+          href: "/learn/quiz/stud",
+        },
+      ],
     },
   ],
   faq: [
