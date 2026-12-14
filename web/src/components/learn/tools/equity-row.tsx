@@ -31,7 +31,7 @@ export const EquityRow = ({ seat, cards, row, lead, meta, focus, onSlot }: Equit
   return (
     <div
       className={cn(
-        "relative flex h-[60px] items-center gap-3 overflow-hidden rounded-xl border pr-4 pl-2.5",
+        "relative flex h-[60px] min-w-0 items-center gap-2.5 overflow-hidden rounded-xl border pr-3 pl-2.5 sm:gap-3 sm:pr-4",
         empty ? "border-dashed border-line" : lead ? "border-brand/60 bg-surface" : "border-line bg-surface",
       )}
     >
@@ -87,7 +87,7 @@ export const EquityRow = ({ seat, cards, row, lead, meta, focus, onSlot }: Equit
         </span>
       )}
       {row && !empty && (
-        <b className={cn("relative min-w-16 text-right font-display text-xl tracking-[-0.02em] tabular-nums", lead && "text-brand-text")}>
+        <b className={cn("relative min-w-16 flex-none text-right whitespace-nowrap font-display text-xl tracking-[-0.02em] tabular-nums", lead && "text-brand-text")}>
           {pct(row.equity)}
         </b>
       )}

@@ -93,7 +93,7 @@ export const EquityView = () => {
     <div className="mt-5 md:mt-6">
       <SegmentedTabs value={state.game} onChange={(game) => act({ type: "game", game })} items={GAMES.map((g) => ({ value: g, label: t(`games.${g}`) }))} />
 
-      <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1fr)_520px]">
+      <div className="mt-5 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_520px]">
         <section aria-label={t("table")} className={cn(PANEL, "p-5 max-md:hidden")}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="eyebrow">{state.game === "nlh" ? t("table") : t("tableCards", { n: HOLE[state.game] })}</span>
@@ -102,7 +102,7 @@ export const EquityView = () => {
           <EquityTable state={state} result={result} rowOfSeat={rowOfSeat} lead={lead} onSlot={onSlot} />
         </section>
 
-        <div>
+        <div className="min-w-0">
           <EquityBoardStrip board={state.board} focus={focus} onSlot={onSlot} className="mb-5 md:hidden" />
           <EquityOdds state={state} input={input} result={result} running={running} rowOfSeat={rowOfSeat} lead={lead} onSlot={onSlot} />
           <div className="mt-4 grid grid-cols-2 gap-2 md:hidden">{buttons}</div>

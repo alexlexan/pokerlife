@@ -71,7 +71,7 @@ export const IcmView = () => {
         </button>
       </div>
 
-      <div className="mt-5 grid gap-5 md:gap-6 xl:grid-cols-[320px_minmax(0,1fr)] xl:items-start">
+      <div className="mt-5 grid grid-cols-1 gap-5 md:gap-6 xl:grid-cols-[320px_minmax(0,1fr)] xl:items-start">
         <IcmPayouts
           payouts={state.payouts}
           pool={view.pool}
