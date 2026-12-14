@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ComponentType } from "react";
-import { BookOpen, Briefcase, ChevronRight, LogOut, Menu, ShoppingBag, TrendingUp, TriangleAlert, X } from "lucide-react";
+import { Briefcase, ChevronRight, LogOut, Menu, ShoppingBag, TrendingUp, TriangleAlert, X } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
 import { releasePushDevice } from "@/features/notification-settings";
 import { goToSignIn } from "@/shared/api";
@@ -9,6 +9,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { MobileMenuLearn } from "@/components/mobile-menu-learn";
 import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
 import { PointsChip } from "@/widgets/points-chip";
 import { UserName, ViewerAvatar, useMyProfile } from "@/entities/user";
@@ -121,15 +122,7 @@ function MenuBody({
           trailing={<Balance />}
           onNavigate={onNavigate}
         />
-        <SectionLink
-          href="/learn"
-          icon={BookOpen}
-          title={t("learn")}
-          hint={t("learnHint")}
-          active={isNavActive(pathname, "/learn")}
-          trailing={<ChevronRight aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />}
-          onNavigate={onNavigate}
-        />
+        <MobileMenuLearn pathname={pathname} onNavigate={onNavigate} />
       </nav>
 
       <div className="mx-2 my-3 h-px shrink-0 bg-line" />

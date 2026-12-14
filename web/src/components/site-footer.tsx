@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Bug, Spade } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { NAV_ITEMS } from "@/components/header";
+import { NAV_ITEMS } from "@/components/header-nav";
 import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
 import { PAGE, FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";

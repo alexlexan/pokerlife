@@ -11,6 +11,11 @@
     "closeMenu": "Закрыть меню",
     "predictionsHint": "Рынки и лидеры",
     "learnHint": "Правила, комбинации, словарь",
+    "learnBasics": "Базовые правила",
+    "learnBasicsHint": "Правила игр, комбинации, словарь",
+    "learnTools": "Калькуляторы",
+    "learnToolsHint": "Посчитайте раздачу или финалку",
+    "learnSections": "Разделы «Обучения»",
     "language": "Язык",
     "theme": "Тема"
   },
