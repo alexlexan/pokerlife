@@ -45,7 +45,9 @@ export function emitContracts(named: Record<string, z.ZodType> = contracts): str
         return emit(def.innerType!, indent);
       case "array": {
         const el = emit(def.element!, indent);
-        return /[| ]/.test(el) && !el.startsWith("{") ? `(${el})[]` : `${el}[]`;
+        // a union element needs parentheses (`(A | null)[]`, not `A | null[]`); a lone object or name does not
+        const union = ["nullable", "union", "enum"].includes(defOf(def.element!).type) && !names.has(def.element!);
+        return union || (/[| ]/.test(el) && !el.startsWith("{")) ? `(${el})[]` : `${el}[]`;
       }
       case "enum":
         return Object.values(def.entries!).map((v) => JSON.stringify(v)).join(" | ");

@@ -444,3 +444,10 @@ describe("generated web types", () => {
     expect(file).toBe(emitContracts());
   });
 });
+
+describe("emitContracts: arrays", () => {
+  it("parenthesizes a nullable object element", () => {
+    const out = emitContracts({ X: z.object({ a: z.array(z.object({ b: z.string() }).nullable()) }) });
+    expect(out).toMatch(/a: \(\{[\s\S]*\} \| null\)\[\];/);
+  });
+});
