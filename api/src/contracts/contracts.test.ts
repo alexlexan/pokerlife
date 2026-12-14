@@ -421,6 +421,13 @@ describe("learn", () => {
     expectContract(quizSchema, body);
     expect(body.deals).toHaveLength(10);
   });
+  it("GET /learn/quiz?game= for every game", async () => {
+    for (const game of ["holdem", "omaha", "short-deck", "razz"]) {
+      const body = await call({}, `/learn/quiz?game=${game}`);
+      expectContract(quizSchema, body);
+      expect(body.game).toBe(game);
+    }
+  });
   it("\"low\" is a razz best hand and a razz tie, never a high-hand reason", () => {
     expect(quizReasonSchema.safeParse({ kind: "same", category: "low", shared: 2 }).success).toBe(true);
     expect(quizReasonSchema.safeParse({ kind: "category", win: "low", lose: "pair" }).success).toBe(false);
