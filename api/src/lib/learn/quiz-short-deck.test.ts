@@ -1,7 +1,7 @@
 // api/src/lib/learn/quiz-short-deck.test.ts — the short deck «Кто выиграл?» pool (quiz-deals-short-deck.ts).
 import { describe, it, expect } from "vitest";
 import { SHORT_DECK_DEALS } from "./quiz-deals-short-deck";
-import { bestHand, compareHands, parseCard, SHORT_DECK_RULES, type HandRules } from "./hands";
+import { bestHand, compareHands, parseCard, HOLDEM_RULES, SHORT_DECK_RULES, type HandRules } from "./hands";
 import { answerOf, parseDealId, pickQuiz, toDto, verifyQuiz, type QuizAnswer } from "./quiz";
 import type { QuizCategory } from "./quiz-games";
 
@@ -22,12 +22,20 @@ const GOLDEN: Record<string, [QuizAnswer, QuizCategory]> = {
   sd05: [2, "quads"], sd06: [2, "pair"], sd07: [0, "flush"], sd08: [1, "two_pair"],
   sd09: [2, "trips"], sd10: [0, "straight"], sd11: [1, "full_house"], sd12: [2, "trips"],
   sd13: [0, "flush"], sd14: [2, "straight"], sd15: [1, "straight"], sd16: [1, "flush"],
-  sd17: [2, "straight"], sd18: [0, "straight"], sd19: ["split", "straight"], sd20: [0, "straight"],
-  sd21: [2, "flush"], sd22: ["split", "high_card"], sd23: [1, "flush"], sd24: ["split", "straight"],
-  sd25: [1, "flush"], sd26: [2, "straight"], sd27: ["split", "straight"], sd28: [2, "quads"],
-  sd29: [0, "straight"], sd30: ["split", "flush"], sd31: [2, "flush"], sd32: [0, "straight_flush"],
+  sd17: [2, "straight"], sd18: [0, "straight"], sd19: ["split", "straight"], sd20: [2, "straight"],
+  sd21: [0, "flush"], sd22: ["split", "high_card"], sd23: [1, "straight"], sd24: ["split", "straight"],
+  sd25: [2, "full_house"], sd26: [2, "straight"], sd27: ["split", "straight"], sd28: [1, "quads"],
+  sd29: [0, "trips"], sd30: ["split", "flush"], sd31: [2, "flush"], sd32: [0, "straight_flush"],
   sd33: [1, "flush"], sd34: [0, "two_pair"], sd35: [1, "flush"], sd36: [0, "flush"],
 };
+
+/** Who takes the pot when the deal is read under `rules` (best five of seven). */
+function winnersOf(d: (typeof SHORT_DECK_DEALS)[number], rules: HandRules): number[] {
+  const hands = d.players.map((p) => bestHand([...p.cards, ...d.board].map(parseCard), rules));
+  let best = 0;
+  for (let i = 1; i < hands.length; i++) if (compareHands(hands[i], hands[best], rules) > 0) best = i;
+  return hands.flatMap((h, i) => (compareHands(h, hands[best], rules) === 0 ? [i] : []));
+}
 
 describe("Short deck quiz pool", () => {
   it("has ≥ 36 deals with unique sd-ids", () => {
@@ -43,13 +51,14 @@ describe("Short deck quiz pool", () => {
   });
   it("no deal is decided by straight vs trips (rules differ between rooms)", () => {
     const tripsUp: HandRules = { ...SHORT_DECK_RULES, order: ["high_card", "pair", "two_pair", "straight", "trips", "full_house", "flush", "quads", "straight_flush"] };
-    const winnersOf = (d: (typeof SHORT_DECK_DEALS)[number], rules: HandRules) => {
-      const hands = d.players.map((p) => bestHand([...p.cards, ...d.board].map(parseCard), rules));
-      let best = 0;
-      for (let i = 1; i < hands.length; i++) if (compareHands(hands[i], hands[best], rules) > 0) best = i;
-      return hands.flatMap((h, i) => (compareHands(h, hands[best], rules) === 0 ? [i] : []));
-    };
     for (const d of SHORT_DECK_DEALS) expect(winnersOf(d, tripsUp), d.id).toEqual(winnersOf(d, SHORT_DECK_RULES));
+  });
+  it("deals that teach flush over full house or A-6-7-8-9 are decided by it: the hold'em reading picks other winners", () => {
+    const TRAP_DECIDES = ["sd13", "sd14", "sd16", "sd17", "sd18", "sd20", "sd21", "sd24", "sd31", "sd32", "sd33", "sd36"];
+    for (const id of TRAP_DECIDES) {
+      const d = SHORT_DECK_DEALS.find((x) => x.id === id)!;
+      expect(winnersOf(d, HOLDEM_RULES), id).not.toEqual(winnersOf(d, SHORT_DECK_RULES));
+    }
   });
   it("the golden table covers every deal", () => {
     expect(Object.keys(GOLDEN).sort()).toEqual(SHORT_DECK_DEALS.map((d) => d.id).sort());

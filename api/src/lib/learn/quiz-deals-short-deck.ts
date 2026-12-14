@@ -2,8 +2,9 @@
 // SHORT_DECK_RULES (hands.ts): 36 cards 6–A, flush above full house, A-6-7-8-9 the lowest straight, straight above
 // trips. Rooms disagree on straight vs trips, so no deal here is decided by it (quiz-short-deck.test.ts checks).
 // Levels as in quiz-deals.ts: easy — plainly different categories, as in hold'em; medium — flush vs full house,
-// A-6-7-8-9 vs high card / pair / two pair, A-6-7-8-9 vs 6-T, simple splits; hard — flush vs full house on paired
-// boards, a flush still below quads, the lowest straight (flush), flushes by a lower card, splits on the board.
+// A-6-7-8-9 vs high card / pair / two pair, A-6-7-8-9 vs 6-T and vs broadway, simple splits; hard — flush vs full house on paired
+// boards, a flush still below quads, A-6-7-8-9 of one suit above quads, full house vs full house, set vs set,
+// flushes by a lower card, splits on the board.
 // Answers are pinned by hand in quiz-short-deck.test.ts. Comments name players by position (игрок 1/2/3).
 import { deal, E, M, H, type QuizDealSource } from "./quiz-deals";
 
@@ -52,34 +53,34 @@ export const SHORT_DECK_DEALS: QuizDealSource[] = [
   sd(18, M, "Ac 8d 7h Kc Ks", ["9s 6c", "Ah Qd", "8h 7s"]),
   // sd19 — делёж: K-9 у игроков 1 и 2 — одинаковый стрит до короля.
   sd(19, M, "Qh Jd Th 7c 6s", ["Ks 9c", "Kd 9h", "Ac Jc"]),
-  // sd20 — 6-T против A-6-7-8-9: стрит игрока 1 с десяткой старше стрита с тузом у игрока 2.
-  sd(20, M, "8c 7d 6h Kd Ks", ["Ts 9c", "Ah 9h", "Ac Qc"]),
-  // sd21 — флеш старше фулл-хауса: K♠Q♠ игрока 3 бьют T-T-T-A-A игрока 2 и тройку тузов игрока 1.
-  sd(21, M, "As Ad Ts 8s 7c", ["Ac Kd", "Tc Th", "Ks Qs"]),
+  // sd20 — туз стола + 9-6 игрока 3 — A-6-7-8-9 (в холдеме это не стрит, и выиграли бы тузы с королями игрока 1).
+  sd(20, M, "Ah 8d 7c Ks Js", ["Ad Kd", "Jc Tc", "9c 6d"]),
+  // sd21 — флеш старше фулл-хауса: K♠Q♠ игрока 1 бьют T-T-T-A-A игрока 3 и тройку тузов игрока 2.
+  sd(21, M, "As Ad Ts 8s 7c", ["Ks Qs", "Ac Kd", "Tc Th"]),
   // sd22 — делёж: у игроков 1 и 2 валет — A-K-Q-J-9, вторая карта руки не играет; десятка игрока 3 ниже.
   sd(22, M, "Ah Kc Qd 9s 7h", ["Jc 6c", "Jd 8h", "Td 6d"]),
-  // sd23 — флеш старше фулл-хауса: мелкие червы игрока 2 бьют K-K-K-J-J игрока 1.
-  sd(23, M, "Jh Jc 9h 6h Kd", ["Ks Kc", "7h 8h", "Jd Ad"]),
+  // sd23 — туз играет с обеих сторон: J-T игрока 2 — стрит до туза, 7-6 игрока 1 — A-6-7-8-9, самый младший.
+  sd(23, M, "Ad 9h 8s Kc Qh", ["7c 6c", "Jh Ts", "Ac Qd"]),
   // sd24 — делёж: A-8 у игроков 1 и 3 — оба A-6-7-8-9; пара дам игрока 2 ниже.
   sd(24, M, "9d 7s 6c Qh Jd", ["Ac 8h", "Qs Ts", "As 8d"]),
 
   // ── hard ──
-  // sd25 — флеш против фулл-хауса на спаренном столе: J♥7♥ игрока 2 бьют тузов фулл игрока 1.
-  sd(25, H, "8h 8s Th 6h Ac", ["Ad As", "Jh 7h", "8d Kc"]),
+  // sd25 — фулл против фулла: решает тройка — K-K-K-8-8 игрока 3 старше 8-8-8-K-K и 6-6-6-K-K.
+  sd(25, H, "Ks Kd 8h 8c 6s", ["8s Ad", "6d 6h", "Kh 7d"]),
   // sd26 — 6-7-8-9 на столе: десятка игрока 3 даёт стрит старше A-6-7-8-9 игрока 2.
   sd(26, H, "9c 8h 7s 6d Kc", ["Jc Js", "Ad Kd", "Tc Qh"]),
   // sd27 — делёж стритом на столе: туз (A-6-7-8-9) младше стрита стола, пары и две пары не помогают.
   sd(27, H, "Tc 9d 8h 7s 6c", ["Ah Ac", "Kd Qs", "9h 6h"]),
-  // sd28 — флеш старше фулл-хауса, но не каре: валеты игрока 3 (каре) бьют флеш игрока 1.
-  sd(28, H, "Js Jh 9s 7s Ad", ["As Ks", "Ah Ac", "Jd Jc"]),
-  // sd29 — туз на столе: 6-K игрока 2 дают A-6-7-8-9, T-6 игрока 1 — стрит до десятки, он старше.
-  sd(29, H, "Ah 9s 8d 7c Qh", ["Ts 6c", "6s Kd", "Ad Qd"]),
+  // sd28 — флеш старше фулл-хауса, но не каре: валеты игрока 2 (каре) бьют флеш игрока 1.
+  sd(28, H, "Js Jh 9s 7s Ad", ["As Ks", "Jd Jc", "Ah Ac"]),
+  // sd29 — сет против сета: дамы игрока 1 старше валетов игрока 3; 9-8 игрока 2 к 7-6 — без туза и десятки не стрит.
+  sd(29, H, "Qd Jc 7h 6s Kd", ["Qs Qh", "9h 8d", "Js Jh"]),
   // sd30 — делёж флешем на столе: ни тузы, ни тройки королей и дам не бьют флеш.
   sd(30, H, "Kh Qh 9h 7h 6h", ["Ad Ac", "Kc Ks", "Qd Qs"]),
   // sd31 — флеш против двух фулл-хаусов на дважды спаренном столе: A♠7♠ игрока 3 старше обоих.
   sd(31, H, "Ts Td 6s 6h Js", ["Jh Jd", "Tc 6c", "As 7s"]),
-  // sd32 — A-6-7-8-9 одной масти — стрит-флеш: A♣6♣ игрока 1 бьют флеш с королём игрока 2.
-  sd(32, H, "9c 8c 7c Kd Jd", ["Ac 6c", "Kc Qc", "Tc Th"]),
+  // sd32 — A-6-7-8-9 одной масти — стрит-флеш, он старше каре: A♣6♣ игрока 1 бьют каре девяток игрока 3 (в холдеме это просто флеш).
+  sd(32, H, "9c 8c 7c 9d Kd", ["Ac 6c", "Kc Qc", "9s 9h"]),
   // sd33 — два флеша и фулл: флеш с тузом (игрок 2) старше флеша с королём (игрок 3); фулл игрока 1 ниже обоих.
   sd(33, H, "Ks 9s 7s 7d Jh", ["Kd Kh", "As 6s", "Qs Ts"]),
   // sd34 — на столе K-K-9-9: карманные семёрки и восьмёрки обесценены (ниже девяток), решает кикер — туз игрока 1.
