@@ -266,4 +266,3 @@
 @keyframes notice-sweep { 0% { transform: translateX(-120%) skewX(-20deg); } 60%, 100% { transform: translateX(320%) skewX(-20deg); } }
 @keyframes notice-spin { to { transform: rotate(360deg); } }
 @keyframes notice-in { from { opacity: 0; transform: translateY(var(--notice-from, 12px)); } to { opacity: 1; transform: none; } }
-@keyframes chip-glow { 0% { box-shadow: 0 0 0 0 var(--color-live); } 35% { box-shadow: 0 0 0 3px var(--color-live); } 100% { box-shadow: 0 0 0 0 transparent; } }

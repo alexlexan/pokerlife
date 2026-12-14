@@ -30,17 +30,26 @@ export const PointsChip = ({ className, compact = false, popover = true }: Point
   const format = useFormatter();
   const { data: session } = useSession();
   const { data } = useMyPoints();
-  // the balance went up (a bonus, an achievement): the chip glows once (design Tg51hCVTgE note 1)
-  const [glow, setGlow] = useState(0);
-  const prev = useRef<number | null>(null);
-  useEffect(() => {
-    if (data === undefined) return;
-    if (prev.current !== null && data.points > prev.current) setGlow((g) => g + 1);
-    prev.current = data.points;
-  }, [data]);
   const checkin = useCheckin();
   const [open, setOpen] = useState(false);
   const chipRef = useRef<HTMLDivElement>(null);
+  // the balance went up (a bonus, an achievement): the chip glows once (design Tg51hCVTgE note 1). Restarted through
+  // the Web Animations API: remounting the chip would drop focus and the open popover.
+  const prev = useRef<number | null>(null);
+  useEffect(() => {
+    if (data === undefined) return;
+    const rose = prev.current !== null && data.points > prev.current;
+    prev.current = data.points;
+    if (!rose || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    chipRef.current?.animate(
+      [
+        { boxShadow: "0 0 0 0 var(--color-live)" },
+        { boxShadow: "0 0 0 3px var(--color-live)", offset: 0.35 },
+        { boxShadow: "0 0 0 0 transparent" },
+      ],
+      { duration: 1200, easing: "ease-out" },
+    );
+  }, [data]);
   const checkinRef = useRef<HTMLButtonElement>(null);
   if (!session || !data) return null;
 
@@ -59,15 +68,11 @@ export const PointsChip = ({ className, compact = false, popover = true }: Point
       {compact ? "+10" : t("checkin")}
     </button>
   );
-  const chipClass = cn(
-    "flex h-9 items-center gap-1 rounded-full border border-ink/9 bg-surface pl-2.5 pr-1",
-    glow > 0 && "motion-safe:animate-[chip-glow_1.2s_ease-out]",
-    className,
-  );
+  const chipClass = cn("flex h-9 items-center gap-1 rounded-full border border-ink/9 bg-surface pl-2.5 pr-1", className);
 
   if (!popover) {
     return (
-      <div key={glow} className={chipClass}>
+      <div ref={chipRef} className={chipClass}>
         <span className="flex items-center gap-1.5 pr-1.5 text-sm">
           <Coin />
           <span className="sr-only">{tShop("chipLabel", { n: balance })}</span>
@@ -88,7 +93,7 @@ export const PointsChip = ({ className, compact = false, popover = true }: Point
         setOpen(next);
       }}
     >
-      <div key={glow} ref={chipRef} className={chipClass}>
+      <div ref={chipRef} className={chipClass}>
         <PopoverTrigger
           render={<button type="button" />}
           aria-label={tShop("chipLabel", { n: balance })}

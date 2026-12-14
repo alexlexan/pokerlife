@@ -13,9 +13,11 @@ export type NoticeStackProps = {
   folded: { count: number; points: number };
   paused: boolean;
   onDone: () => void;
+  /** «+ ещё N» was followed: the whole stack goes */
+  onClear: () => void;
 };
 
-export const NoticeStack = ({ toasts, folded, paused, onDone }: NoticeStackProps) => {
+export const NoticeStack = ({ toasts, folded, paused, onDone, onClear }: NoticeStackProps) => {
   const t = useTranslations("achievements.notice");
   const format = useFormatter();
   const [front, ...behind] = toasts;
@@ -41,7 +43,7 @@ export const NoticeStack = ({ toasts, folded, paused, onDone }: NoticeStackProps
           <NoticeToast key={noticeId(front)} notice={front} paused={paused} onDone={onDone} />
           {more > 0 && (
             <div className="mt-3 flex justify-end">
-              <Link href="/achievements" className="text-xs font-semibold text-brand">
+              <Link href="/achievements" onClick={onClear} className="text-xs font-semibold text-brand">
                 {t("more", { n: more, points: formatNumber(format, total) })}
               </Link>
             </div>

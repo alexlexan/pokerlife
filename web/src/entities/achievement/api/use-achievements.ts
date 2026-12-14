@@ -32,6 +32,7 @@ export const useUnseenAchievements = () => useQuery(unseenQuery(useAccessToken()
 export const useMarkSeen = () => {
   const token = useAccessToken();
   return useMutation({
+    retry: 2,
     mutationFn: (items: SeenAchievementsBody["items"]) =>
       apiFetchWithError<SeenAchievements>("/me/achievements/seen", token, { method: "POST", body: JSON.stringify({ items }) }),
   });

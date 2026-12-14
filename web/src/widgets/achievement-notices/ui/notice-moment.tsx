@@ -2,6 +2,7 @@
 // web/src/widgets/achievement-notices/ui/notice-moment.tsx — gold, special and secret ones (design Tg51hCVTgE block 4):
 // a centred window with rays and confetti, closed only by hand. Owner 2026-12-14: no «Поставить на витрину», no
 // «Поделиться» — one button to the achievements page.
+import { useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -22,13 +23,17 @@ const CONFETTI = (
 
 export type NoticeMomentProps = { notice: Notice | undefined; onClose: () => void };
 
-export const NoticeMoment = ({ notice: n, onClose }: NoticeMomentProps) => {
+export const NoticeMoment = ({ notice, onClose }: NoticeMomentProps) => {
   const t = useTranslations("achievements");
   const en = useLocale() === "en";
   const format = useFormatter();
+  // the last notice stays drawn while the window plays its closing animation
+  const [last, setLast] = useState(notice);
+  if (notice && notice !== last) setLast(notice);
+  const n = notice ?? last;
   const k = n ? kicker(n) : null;
   return (
-    <Dialog open={!!n} onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog open={!!notice} onOpenChange={(open) => { if (!open) onClose(); }}>
       {n && k && (
         <DialogContent
           data-achievement-notice

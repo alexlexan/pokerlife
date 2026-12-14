@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMarkSeen, useUnseenAchievements } from "@/entities/achievement";
 import { MY_POINTS_HISTORY_KEY, MY_POINTS_KEY } from "@/entities/points";
+import { useAccessToken } from "@/shared/api";
 import { noticeId, split, type Notice } from "../lib/notice";
 import { useHold } from "../model/use-hold";
 import { NoticeMoment } from "./notice-moment";
@@ -14,7 +15,10 @@ import { NoticeStack } from "./notice-stack";
 
 const NO_FOLD = { count: 0, points: 0 };
 
-export const AchievementNotices = () => {
+/** Guests get nothing: no hold polling, no empty live region. */
+export const AchievementNotices = () => (useAccessToken() ? <Notices /> : null);
+
+const Notices = () => {
   const { data } = useUnseenAchievements();
   const { mutate: markSeen } = useMarkSeen();
   const qc = useQueryClient();
@@ -47,7 +51,16 @@ export const AchievementNotices = () => {
 
   return (
     <>
-      <NoticeStack toasts={toasts} folded={folded} paused={hold || moments.length > 0} onDone={nextToast} />
+      <NoticeStack
+        toasts={toasts}
+        folded={folded}
+        paused={hold || moments.length > 0}
+        onDone={nextToast}
+        onClear={() => {
+          setToasts([]);
+          setFolded(NO_FOLD);
+        }}
+      />
       <NoticeMoment notice={moments[0]} onClose={() => setMoments((m) => m.slice(1))} />
     </>
   );

@@ -22,6 +22,7 @@ export const NoticeToast = ({ notice: n, paused, onDone }: NoticeToastProps) => 
   const en = useLocale() === "en";
   const format = useFormatter();
   const [hover, setHover] = useState(false);
+  const [focused, setFocused] = useState(false);
   const startY = useRef<number | null>(null);
   const shine = n.level === "shine";
   const k = kicker(n);
@@ -34,8 +35,12 @@ export const NoticeToast = ({ notice: n, paused, onDone }: NoticeToastProps) => 
 
   return (
     <div
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
+      onPointerLeave={() => setHover(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
+      }}
       onPointerDown={(e) => { startY.current = e.clientY; }}
       onPointerUp={(e) => {
         if (startY.current !== null && e.clientY - startY.current < -30) onDone();
@@ -55,7 +60,7 @@ export const NoticeToast = ({ notice: n, paused, onDone }: NoticeToastProps) => 
         {shine ? (
           <b className="mt-0.5 block font-display text-[15px] font-semibold">{title}</b>
         ) : (
-          <Link href={href} className={cn("mt-0.5 block font-display text-[15px] font-semibold after:absolute after:inset-0", FOCUS_RING)}>{title}</Link>
+          <Link href={href} onClick={onDone} className={cn("mt-0.5 block font-display text-[15px] font-semibold after:absolute after:inset-0", FOCUS_RING)}>{title}</Link>
         )}
         <p className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">{line}</p>
         {shine && (
@@ -63,7 +68,7 @@ export const NoticeToast = ({ notice: n, paused, onDone }: NoticeToastProps) => 
             <div aria-hidden className="mt-2 flex gap-1">
               {ladder(n).map((m, i) => <i key={i} className={cn("h-[5px] w-[22px] rounded-full", PIP[m])} />)}
             </div>
-            <Link href={href} className={cn("mt-3 inline-flex h-[30px] items-center rounded-full border border-ink/14 bg-surface px-3 text-xs font-semibold after:absolute after:inset-0", FOCUS_RING)}>
+            <Link href={href} onClick={onDone} className={cn("mt-3 inline-flex h-[30px] items-center rounded-full border border-ink/14 bg-surface px-3 text-xs font-semibold after:absolute after:inset-0", FOCUS_RING)}>
               {t("notice.all")}
             </Link>
           </>
@@ -86,7 +91,7 @@ export const NoticeToast = ({ notice: n, paused, onDone }: NoticeToastProps) => 
         className="absolute bottom-0 left-0 h-[3px] w-full origin-left bg-linear-to-r from-brand to-live"
         style={{
           animation: `notice-timer ${TOAST_MS[shine ? "shine" : "quiet"]}ms linear forwards`,
-          animationPlayState: paused || hover ? "paused" : "running",
+          animationPlayState: paused || hover || focused ? "paused" : "running",
         }}
       />
     </div>
