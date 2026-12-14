@@ -964,7 +964,11 @@
           "rulesLink": "Review razz rules",
           "scoreTry": "{n} of 10. Review the razz rules and try again."
         }
-      }
+      },
+      "streetN": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} street",
+      "bringInLabel": "bring-in",
+      "upLabel": "{category, select, pair {pair of {of}} two_pair {two pair} trips {three {of}} quads {four {of}} other {{cards}}}",
+      "ranksOf": "{rank, select, A {aces} K {kings} Q {queens} J {jacks} T {tens} 9 {nines} 8 {eights} 7 {sevens} 6 {sixes} 5 {fives} 4 {fours} 3 {threes} other {deuces}}"
     },
     "hand": {
       "high_card": "High card",
