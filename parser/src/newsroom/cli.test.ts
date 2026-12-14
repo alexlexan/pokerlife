@@ -242,6 +242,24 @@ describe("cards list --unknown-players", () => {
   });
 });
 
+describe("cards list --owner-rejected", () => {
+  it("asks for rejected cards with the owner's reason edited in the last 7 days", async () => {
+    vi.stubEnv("NOTION_TOKEN", "t");
+    vi.stubEnv("NOTION_DATABASE_ID", "db");
+    const calls = stubFetch(() => ({ status: 200, body: { results: [], has_more: false } }));
+    await run(["cards", "list", "--owner-rejected", "--include-locked"], { operator: false });
+    const and = ((calls.find((c) => c.url.endsWith("/databases/db/query"))!.body as { filter: { and: any[] } }).filter).and;
+    expect(and.slice(0, 2)).toEqual([
+      { property: "Status", select: { equals: "rejected" } },
+      { property: "ReviewReason", rich_text: { starts_with: "отклонено владельцем" } },
+    ]);
+    const since = Date.parse(and[2].last_edited_time.on_or_after);
+    expect(Date.now() - since).toBeGreaterThan(6.9 * 86_400_000);
+    expect(Date.now() - since).toBeLessThan(7.1 * 86_400_000);
+    expect(and).toHaveLength(3);
+  });
+});
+
 import fs from "fs";
 describe("notion digest --extra-file", () => {
   it("deletes the extra file once the digest is written (no stale lines in the next run)", async () => {

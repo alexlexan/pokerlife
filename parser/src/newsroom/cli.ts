@@ -28,7 +28,7 @@ import { channelKey } from "../lib/tgState";
 
 const HELP = `newsroom <command> — the agents' only way to Notion and the PokerLife API. Output: JSON on stdout.
 
-cards list [--status S] [--flow web|tg|data] [--limit N] [--include-locked] [--unknown-players]   (--unknown-players: only cards, not rejected, whose unknownPlayers names players missing from the base)
+cards list [--status S] [--flow web|tg|data] [--limit N] [--include-locked] [--unknown-players] [--owner-rejected]   (--unknown-players: only cards, not rejected, whose unknownPlayers names players missing from the base; --owner-rejected: stories the owner rejected in /review in the last 7 days)
 cards get <id>
 cards claim <id> --agent NAME   (--agent must be UNIQUE per parallel worker, e.g. writer-1, writer-2: a fresh lock blocks even the same name)
 cards create --agent NAME --note TEXT --json '{title,flow,status,...,ru,en,sources,media,unknownPlayers?}' | --json-file PATH
@@ -235,6 +235,7 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
         limit: parseLimit(flags.limit),
         includeLocked: flags["include-locked"] === true,
         unknownPlayers: flags["unknown-players"] === true,
+        ownerRejected: flags["owner-rejected"] === true,
       });
     case "cards get": return repo().get(pos());
     case "cards claim": return repo().claim(pos(), need(flags, "agent"));

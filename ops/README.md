@@ -7,7 +7,8 @@ Target: `--target prod` (default, the scheduled runs: granite api + Notion «Р�
 `--target local` (test runs: localhost api + Notion «Редакция — ТЕСТ», `parser/.env`) — fix and test locally, then ship.
 One operator task the same way — any /command, or a prompt that names the agent to launch (agents cannot set env vars,
 so on prod they run only this way; rules: `newsroom/guides/operator.md` «Прод или локально»):
-`ops/run-agent.sh --target prod|local "/player refresh <slug>"` → `ops/logs/agent-<target>-….log`. `nr-admin` steps are
+`ops/run-agent.sh --target prod|local "/player refresh <slug>"` → `ops/logs/agent-<target>-….log`. While a full run or a
+release pass holds its lock, it waits for it to finish (they share Chrome and the image-search limit, photos.md). `nr-admin` steps are
 refused there (dontAsk cannot ask the owner): run them by hand with `DOTENV_CONFIG_PATH=.env.prod.local` for prod.
 **Env file of a target:** prod — `parser/.env.prod.local`, local — `parser/.env`. Every `parser/.env…` setting below
 goes into the env file of the target it is for (the scheduled runs are prod).
@@ -235,8 +236,7 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
 `"Bash(/Users/aleks/Documents/PokerLife/parser/bin/nr:*)"` (операторские команды отсекает `guard.ts` в CLI).
 
 Временные файлы агентов стадия 0 чистит командой `NR tmp clean` (CLI сам удаляет `/tmp/nr-*.json` и `/tmp/nr-*.txt` старше 3 часов — свежие могут принадлежать идущей операторской сессии, run-agent или выпуску;
-включая `/tmp/nr-digest-extra.txt`; `notion digest` удаляет этот файл и сам после записи сводки). Правило
-`"Bash(rm -f /tmp/nr-*.json)"` в `.claude/settings.json` больше не нужно — его можно удалить (необязательно, оно безвредно).
+включая `/tmp/nr-digest-extra.txt`; `notion digest` удаляет этот файл и сам после записи сводки).
 
 Проверка перед первым ночным запуском: прогнать `./ops/run-newsroom.sh --force` днём и поискать в логе
 отказы в разрешениях.
@@ -249,7 +249,7 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
   (revalidate) — ждать или чистить кэш не нужно.
 - `notion cleanup` (этап 13 полного запуска) отвечает счётчиками: `expired` — found/draft, не взятые в работу за 48 ч
   (→ rejected «устарела: …»), `stuck` — застрявшие в работе (→ review «застряла в …»), `overclaimed` — много захватов без
-  смены статуса (→ review), `timedOutReview` — review без решения владельца 7 дней (→ rejected «нет решения»),
+  смены статуса (→ review), `timedOutReview` — review без решения владельца 7 дней от перехода в review (→ rejected «нет решения»),
   `archived` — удалённые старые карточки, `skipped` — карточки, которые меняли во время чистки, `errors` — не обработанные.
 
 ## Уроки корректора и ветка git
@@ -336,6 +336,6 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
 - [ ] (Необязательно) `AGENT_EDIT_SECRET` — узкий токен корректора, см. раздел выше.
 - [ ] `NOTION_FEEDBACK_DB_ID` (+ `NOTION_TOKEN` у api), `NEXT_PUBLIC_PARTNERS_EMAIL` / `NEXT_PUBLIC_PARTNERS_TELEGRAM` —
       см. «Обратная связь и заявки партнёров».
-- [ ] На Mac редакции установлены оба launchd-задания — полный запуск и ежечасный выпуск (`ops/launchd/*.plist`,
+- [ ] На Mac редакции установлены три launchd-задания — полный запуск, ежечасный выпуск и еженедельное ревью правил (`ops/launchd/*.plist`,
       разделы выше); в `parser/.env.prod.local` есть `HEALTHCHECK_URL`, если нужны алерты о пропущенных запусках.
 - [ ] Бэкапы делает сервер (novps). Перед деплоем с миграцией — снимок в панели novps.

@@ -142,7 +142,8 @@ export function selectForCleanup(cards: Card[], now: Date, opts: { retentionDays
     const clock = statusClock(c);
     const changed = Date.parse(clock.changedAt);
     if (c.status === "review") {
-      if (edited < reviewCut) timeoutReview.push(c.id);
+      // counted from the move to review (review.md: 7 days without a decision), so a note on the card does not reset it
+      if (changed < reviewCut) timeoutReview.push(c.id);
     } else if (FINISHED.includes(c.status)) {
       if (edited < retentionCut) archive.push(c.id);
     } else if (NOT_STARTED.includes(c.status) && changed <= stuckCut) {
