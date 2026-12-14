@@ -1,4 +1,4 @@
-// api/src/routes/me-achievements.test.ts — GET /me/achievements.
+// api/src/routes/me-achievements.test.ts — GET /me/achievements, GET /me/achievements/unseen, POST /me/achievements/seen.
 import { describe, it, expect, vi, beforeAll, beforeEach, afterAll } from "vitest";
 import type { AddressInfo } from "net";
 import type { Server } from "http";
@@ -16,7 +16,7 @@ import { errorHandler } from "../middleware/errorHandler";
 import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
 import { resetUserCache } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
-import { myAchievementsSchema } from "../contracts/achievements";
+import { myAchievementsSchema, unseenAchievementsSchema } from "../contracts/achievements";
 
 process.env.API_JWT_SECRET = "me-achievements-test-secret";
 const token = jwt.sign({ sub: "g-mach", email: "a@b.c", name: "Ann" }, "me-achievements-test-secret", {
@@ -45,6 +45,17 @@ async function call(spec: FakeSpec, path: string, auth = true) {
     ...spec,
   });
   const res = await fetch(base + path, { headers: auth ? { authorization: `Bearer ${token}` } : {} });
+  return { status: res.status, body: await res.json() };
+}
+
+async function post(spec: FakeSpec, path: string, body: unknown) {
+  resetUserCache();
+  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt: null }, ...spec });
+  const res = await fetch(base + path, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
   return { status: res.status, body: await res.json() };
 }
 
@@ -104,5 +115,62 @@ describe("GET /me/achievements", () => {
   });
   it("needs sign-in", async () => {
     expect((await call({}, "/me/achievements", false)).status).toBe(401);
+  });
+});
+
+describe("GET /me/achievements/unseen", () => {
+  const row = (x: Record<string, unknown>) => ({ progress: 0, current: 0, seenTier: 0, tierAt: new Date("2026-12-14T10:00:00Z"), ...x });
+
+  it("tiers above seenTier, oldest first, with texts, points, level and next goal; never runs the backfill", async () => {
+    const r = await call({
+      "userAchievement.findMany": [
+        row({ key: "bullseye", progress: 50, tier: 2, seenTier: 0, tierAt: new Date("2026-12-14T11:00:00Z") }),
+        row({ key: "first-word", progress: 1, tier: 1, seenTier: 0, tierAt: new Date("2026-12-14T09:00:00Z") }),
+        row({ key: "sniper", progress: 3, tier: 1, seenTier: 1 }), // already shown
+        row({ key: "goat", progress: 1, tier: 1 }), // not in the catalog
+      ],
+    }, "/me/achievements/unseen");
+    expect(r.status).toBe(200);
+    expect(bf.ensureAchievements).not.toHaveBeenCalled();
+    const body = unseenAchievementsSchema.parse(r.body);
+    expect(body.items.map((i) => i.key)).toEqual(["first-word", "bullseye"]);
+    expect(body.items[0]).toMatchObject({ tier: 1, fromTier: 0, medal: "gold", level: "quiet", points: 10, done: "Первый комментарий", next: null, holders: null });
+    expect(body.items[1]).toMatchObject({
+      tier: 2, fromTier: 0, medal: "silver", level: "shine", points: 140, done: "50 угаданных исходов",
+      next: { medal: "gold", left: 150, label: null, labelEn: null },
+    });
+  });
+
+  it("special ones: a moment, the secret revealed, how many people have it", async () => {
+    const r = await call({
+      "userAchievement.findMany": [row({ key: "run-good", progress: 1, tier: 1 })],
+      "userAchievement.count": 37,
+    }, "/me/achievements/unseen");
+    const body = unseenAchievementsSchema.parse(r.body);
+    expect(body.items[0]).toMatchObject({ level: "moment", medal: "special", holders: 37, points: 200 });
+    expect(body.items[0].achievement.title).toBe("Ран гуд");
+  });
+
+  it("a banned user gets nothing", async () => {
+    const r = await call({ "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() } }, "/me/achievements/unseen");
+    expect(r.body).toEqual({ items: [] });
+  });
+});
+
+describe("POST /me/achievements/seen", () => {
+  it("moves seenTier up, never down and never above the tier reached", async () => {
+    const calls: unknown[] = [];
+    const r = await post({ "userAchievement.updateMany": (a: unknown) => { calls.push(a); return { count: 1 }; } },
+      "/me/achievements/seen", { items: [{ key: "bullseye", tier: 2 }] });
+    expect(r).toEqual({ status: 200, body: { ok: true } });
+    expect(calls).toEqual([{
+      where: { userId: "u1", key: "bullseye", tier: { gte: 2 }, seenTier: { lt: 2 } },
+      data: { seenTier: 2 },
+    }]);
+  });
+
+  it("400 on a bad body", async () => {
+    const r = await post({}, "/me/achievements/seen", { items: [] });
+    expect(r.status).toBe(400);
   });
 });

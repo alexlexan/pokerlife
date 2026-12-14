@@ -1,4 +1,5 @@
-// api/src/contracts/achievements.ts — GET /achievements (catalog) and GET /me/achievements (routes/achievements.ts, routes/me-achievements.ts).
+// api/src/contracts/achievements.ts — GET /achievements (catalog), GET /me/achievements, GET /me/achievements/unseen and
+// POST /me/achievements/seen (routes/achievements.ts, routes/me-achievements.ts).
 import { z } from "zod";
 
 export const achievementSectionSchema = z.enum(["PREDICTIONS", "REGULARITY", "LEARNING", "COMMUNITY", "SITE", "SPECIAL"]);
@@ -53,3 +54,35 @@ export const myAchievementsSchema = z.object({
   earned: z.int().describe("Points earned from achievements"),
   registeredAt: z.string().describe("When I signed up (ISO): the «Год с нами» countdown"),
 });
+
+export const noticeLevelSchema = z.enum(["quiet", "shine", "moment"]);
+
+export const unseenAchievementSchema = z.object({
+  key: z.string(),
+  tier: z.int().describe("The tier reached (the highest, when several were reached before it was shown)"),
+  fromTier: z.int().describe("The tier announced before (seenTier)"),
+  medal: achievementMedalSchema,
+  level: noticeLevelSchema.describe("quiet toast 6 s / shine toast 8 s / full-screen moment"),
+  points: z.int().describe("Points of tiers fromTier+1..tier"),
+  done: z.string().describe("What was done (the tier's text), RU"),
+  doneEn: z.string(),
+  next: z.object({
+    medal: achievementMedalSchema,
+    left: z.int().nullable().describe("How much is left; null for labelled tiers"),
+    label: z.string().nullable(),
+    labelEn: z.string().nullable(),
+  }).nullable().describe("The next tier; null at the last one"),
+  holders: z.int().nullable().describe("Special ones: how many people have it (me included); null for the others"),
+  tierAt: z.string().nullable(),
+  achievement: achievementSchema.describe("The achievement with its texts (secret ones revealed: I earned it)"),
+});
+
+export const unseenAchievementsSchema = z.object({
+  items: z.array(unseenAchievementSchema).max(20).describe("Oldest first"),
+});
+
+export const seenAchievementsBodySchema = z.object({
+  items: z.array(z.object({ key: z.string().max(40), tier: z.int().min(1).max(10) })).min(1).max(50),
+});
+
+export const seenAchievementsSchema = z.object({ ok: z.literal(true) });

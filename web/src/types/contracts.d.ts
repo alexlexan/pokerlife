@@ -1334,6 +1334,74 @@ export type MyAchievements = {
   registeredAt: string;
 };
 
+export type NoticeLevel = "quiet" | "shine" | "moment";
+
+export type UnseenAchievement = {
+  key: string;
+  /** The tier reached (the highest, when several were reached before it was shown) */
+  tier: number;
+  /** The tier announced before (seenTier) */
+  fromTier: number;
+  medal: AchievementMedal;
+  /** quiet toast 6 s / shine toast 8 s / full-screen moment */
+  level: "quiet" | "shine" | "moment";
+  /** Points of tiers fromTier+1..tier */
+  points: number;
+  /** What was done (the tier's text), RU */
+  done: string;
+  doneEn: string;
+  /** The next tier; null at the last one */
+  next: {
+    medal: AchievementMedal;
+    /** How much is left; null for labelled tiers */
+    left: number | null;
+    label: string | null;
+    labelEn: string | null;
+  } | null;
+  /** Special ones: how many people have it (me included); null for the others */
+  holders: number | null;
+  tierAt: string | null;
+  /** The achievement with its texts (secret ones revealed: I earned it) */
+  achievement: {
+    key: string;
+    /** The design's card number (gaps = part 5b) */
+    number: number;
+    section: AchievementSection;
+    /** fluent-emoji name: /icons/achievements/<icon>.svg */
+    icon: string;
+    rarity: "standard" | "special";
+    secret: boolean;
+    /** Opt-in quest: counted only after «Взять» */
+    quest: boolean;
+    /** «скоро»: not earnable yet, not in total */
+    soon: boolean;
+    /** Quests: marks counted per day (UTC date); null for the others */
+    dailyCap: number | null;
+    /** null: a secret one not earned by this viewer */
+    title: string | null;
+    titleEn: string | null;
+    description: string | null;
+    descriptionEn: string | null;
+    tiers: AchievementTier[];
+  };
+};
+
+export type UnseenAchievements = {
+  /** Oldest first */
+  items: UnseenAchievement[];
+};
+
+export type SeenAchievementsBody = {
+  items: {
+    key: string;
+    tier: number;
+  }[];
+};
+
+export type SeenAchievements = {
+  ok: true;
+};
+
 export type QuestKey = "reader" | "viewer" | "fan-live" | "night-session" | "all-rules" | "glossary";
 
 export type QuestMark = {

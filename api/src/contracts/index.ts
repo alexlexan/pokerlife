@@ -53,7 +53,8 @@ import { buyBodySchema, buyResultSchema, equipBodySchema, myShopSchema, prizeBlo
 import { feedbackCreatedSchema, feedbackScreenshotSchema, siteStatsSchema } from "./site";
 import {
   achievementMedalSchema, achievementSchema, achievementSectionSchema, achievementsSchema, achievementTierSchema,
-  myAchievementSchema, myAchievementsSchema,
+  myAchievementSchema, myAchievementsSchema, noticeLevelSchema, seenAchievementsBodySchema, seenAchievementsSchema,
+  unseenAchievementSchema, unseenAchievementsSchema,
 } from "./achievements";
 import {
   myQuestSchema, myQuestsSchema, questKeySchema, questMarkResultSchema, questMarkSchema, questMarksBodySchema,
@@ -176,6 +177,11 @@ export const contracts: Record<string, z.ZodType> = {
   Achievements: achievementsSchema,
   MyAchievement: myAchievementSchema,
   MyAchievements: myAchievementsSchema,
+  NoticeLevel: noticeLevelSchema,
+  UnseenAchievement: unseenAchievementSchema,
+  UnseenAchievements: unseenAchievementsSchema,
+  SeenAchievementsBody: seenAchievementsBodySchema,
+  SeenAchievements: seenAchievementsSchema,
   QuestKey: questKeySchema,
   QuestMark: questMarkSchema,
   QuestMarksBody: questMarksBodySchema,
