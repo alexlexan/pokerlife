@@ -880,7 +880,8 @@
         "omaha": "Omaha rules",
         "short-deck": "Short deck rules",
         "razz": "Razz rules",
-        "seven-card-stud": "Seven-card stud rules"
+        "seven-card-stud": "Seven-card stud rules",
+        "omaha-hi-lo": "Omaha Hi-Lo rules"
       },
       "hub": {
         "title": "Quizzes",

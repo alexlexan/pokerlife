@@ -4,8 +4,8 @@ import type { Block } from "@/content/learn/types";
 import { QUIZ_GAMES, QUIZ_LINKS, QUIZ_RULES, isQuizGame, quizBannerHref, quizMark, quizPath } from "./quiz-games";
 
 describe("quiz games", () => {
-  it("knows the four games", () => {
-    expect(QUIZ_GAMES).toEqual(["holdem", "omaha", "short-deck", "razz"]);
+  it("knows the six games", () => {
+    expect(QUIZ_GAMES).toEqual(["holdem", "omaha", "short-deck", "razz", "stud", "omaha-hi-lo"]);
     expect(isQuizGame("razz")).toBe(true);
     expect(isQuizGame("badugi")).toBe(false);
     expect(quizPath("short-deck")).toBe("/learn/quiz/short-deck");

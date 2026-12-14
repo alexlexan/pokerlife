@@ -148,12 +148,12 @@ describe("pagesEntries", () => {
 describe("learnEntries", () => {
   it("hub, quizzes, glossary, every page and every term in both languages", () => {
     const urls = learnEntries(["omaha", "hand-rankings"], ["gutshot"]).map((e) => e.url);
-    const quizzes = ["/learn/quiz", "/learn/quiz/holdem", "/learn/quiz/omaha", "/learn/quiz/short-deck", "/learn/quiz/razz"];
+    const quizzes = ["/learn/quiz", "/learn/quiz/holdem", "/learn/quiz/omaha", "/learn/quiz/short-deck", "/learn/quiz/razz", "/learn/quiz/stud", "/learn/quiz/omaha-hi-lo"];
     for (const path of ["/learn", ...quizzes, "/learn/glossary", "/learn/omaha", "/learn/hand-rankings", "/learn/glossary/gutshot"]) {
       expect(urls).toContain(absoluteUrl(path, "ru"));
       expect(urls).toContain(absoluteUrl(path, "en"));
     }
-    expect(urls).toHaveLength(20);
+    expect(urls).toHaveLength(24);
   });
   it("lastmod: each page's own date, the latest one on the hub, one fixed date for the glossary, the quiz its own", () => {
     const e = learnEntries(["omaha", "razz"], ["gutshot"], { omaha: "2026-12-01", razz: "2026-12-11" }, "2026-11-30", "2026-12-05");

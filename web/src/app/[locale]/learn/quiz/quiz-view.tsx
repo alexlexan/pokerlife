@@ -59,7 +59,7 @@ type QuizRunProps = { game: QuizGame; deals: QuizDeal[]; autoFocus: boolean; aga
 const QuizRun = ({ game, deals, autoFocus, again, loadingAgain }: QuizRunProps) => {
   const t = useTranslations("learn");
   const locale = useLocale();
-  const [s, dispatch] = useReducer(quizReducer, deals, (d) => initQuiz(d.map(({ id, answer }) => ({ id, answer }))));
+  const [s, dispatch] = useReducer(quizReducer, deals, (d) => initQuiz(d.map(({ id, steps }) => ({ id, answer: steps.map((st) => st.answer) }))));
   const [review, setReview] = useState<number | null>(null);
   const { mutate, signedIn } = useSubmitQuiz();
   const total = deals.length;

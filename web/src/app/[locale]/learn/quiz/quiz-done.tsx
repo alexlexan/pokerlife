@@ -127,8 +127,8 @@ export const QuizDone = ({ game, deals, results, answers, prevBest, onReview, ag
           {mistakes.map((i) => {
             const d = deals[i];
             const w = d.winners;
-            const a = answers[i];
-            const pick = a === "split" ? t("yourPickSplit") : t("yourPick", { name: d.players[a].name[locale] });
+            const a = answers[i][0]; // the first step (one-step games); the per-step mistakes come with the step UI
+            const pick = typeof a === "number" ? t("yourPick", { name: d.players[a].name[locale] }) : t("yourPickSplit");
             return (
               <button
                 key={i}

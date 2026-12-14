@@ -12,7 +12,7 @@ import { pill } from "@/components/ui/pill";
 import { Link } from "@/i18n/navigation";
 import { lowLabel } from "@/lib/learn/quiz-cards";
 import { QUIZ_RULES, type QuizGame } from "@/lib/learn/quiz-games";
-import type { Answer } from "@/lib/learn/quiz-state";
+import type { Answer, StepAnswer } from "@/lib/learn/quiz-state";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import type { QuizDeal } from "@/types/api";
@@ -30,8 +30,11 @@ const PANEL_HIDDEN = "invisible pointer-events-none absolute inset-x-0 top-0";
 
 type T = ReturnType<typeof useTranslations<"learn">>;
 
-export function resultHead(t: T, deal: QuizDeal, picked: Answer | null, locale: string) {
-  const right = picked === deal.answer;
+/** Every step answered right (`picked` holds the answers so far, one per step). */
+const allRight = (deal: QuizDeal, picked: Answer) => deal.steps.every((st, i) => picked[i] === st.answer);
+
+export function resultHead(t: T, deal: QuizDeal, picked: Answer, locale: string) {
+  const right = allRight(deal, picked);
   if (deal.answer === "split") return t(right ? "quiz.correctSplit" : "quiz.wrongSplit");
   return t(right ? "quiz.correct" : "quiz.wrong", { name: deal.players[deal.answer].name[locale as "ru" | "en"] });
 }
@@ -40,10 +43,10 @@ type DealScreenProps = {
   game: QuizGame;
   deal: QuizDeal;
   reveal: boolean;
-  picked: Answer | null;
+  picked: Answer;
   head: string;
   reason: string;
-  onAnswer: (a: Answer) => void;
+  onAnswer: (a: StepAnswer) => void;
   next: { label: string; short?: string; go: () => void };
   questionRef: RefObject<HTMLHeadingElement | null>;
   nextRef: RefObject<HTMLButtonElement | null>;
@@ -60,7 +63,7 @@ export const DealScreen = ({ game, deal, reveal, picked, head, reason, onAnswer,
   const handLine = (i: number) =>
     game === "razz" ? `${hand(i).toLocaleLowerCase(locale)} ${lowLabel(deal.players[i].best.cards)}` : hand(i).toLocaleLowerCase(locale);
   const g = `quiz.games.${game}` as const;
-  const right = picked === deal.answer;
+  const right = allRight(deal, picked);
   // winners first in the breakdown, as in the frame
   const order = [...winners, ...[0, 1, 2].filter((i) => !winners.includes(i))];
   const { wrapRef, barRef, width: tableWidth } = useTableFit();
