@@ -75,7 +75,7 @@ function useTableFit() {
 
 export function QuizView() {
   const t = useTranslations("learn.quiz");
-  const q = useQuizDeals();
+  const q = useQuizDeals("holdem");
   // «Пройти ещё раз» remounts the run: from then on the new run takes focus (the first one, on page load, does not)
   const [replayed, setReplayed] = useState(false);
 
@@ -118,9 +118,9 @@ function QuizRun({ deals, autoFocus, again, loadingAgain }: { deals: QuizDeal[];
   const perfect = done && s.results.every(Boolean);
   const score = s.results.filter(Boolean).length;
   // the best score on this device before this run (shown only when there is one); this run counts once it is done
-  const [prevBest] = useState(readBest);
+  const [prevBest] = useState(() => readBest("holdem"));
   useEffect(() => {
-    if (done) saveBest(score);
+    if (done) saveBest("holdem", score);
   }, [done, score]);
 
   // Sending. A run finished signed in is sent at once. A guest's 10/10 is saved for a sign-in; if the sign-in happens
@@ -133,9 +133,9 @@ function QuizRun({ deals, autoFocus, again, loadingAgain }: { deals: QuizDeal[];
     finishedAs.current ??= signedIn ? "user" : "guest";
     if (finishedAs.current === "user") {
       sent.current = true;
-      mutate(s.answers);
+      mutate({ game: "holdem", answers: s.answers });
     } else if (perfect && !signedIn) {
-      savePendingRun(s.answers);
+      savePendingRun("holdem", s.answers);
     } else if (perfect && signedIn) {
       sent.current = true;
       const run = takePendingRun();
@@ -169,7 +169,7 @@ function QuizRun({ deals, autoFocus, again, loadingAgain }: { deals: QuizDeal[];
         again={again}
         loadingAgain={loadingAgain}
         submit={submit}
-        resend={() => mutate(s.answers)}
+        resend={() => mutate({ game: "holdem", answers: s.answers })}
         scoreRef={scoreRef}
       />
     );
