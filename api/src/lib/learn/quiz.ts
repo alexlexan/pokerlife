@@ -1,8 +1,10 @@
 // api/src/lib/learn/quiz.ts — the quiz engine: 10 deals per run, answers and reasons, verification of a 10/10. It runs
-// any game of quiz-games.ts (hold'em, Omaha, short deck, razz); every `game` parameter defaults to hold'em.
+// any game of quiz-games.ts (hold'em, Omaha, short deck, razz, stud, Omaha hi-lo); every `game` parameter defaults
+// to hold'em. A deal's answer is one value per step (quiz-games.ts: «pot», stud «first», Omaha hi-lo «hi» + «lo»).
 //
 // Every request transforms its base deals (quiz-deals.ts): the three hands move between the seats and the suits are
-// remapped (s→h…). Neither changes who wins, but the answer is recomputed with the evaluator anyway. The transform is
+// remapped (s→h…). Neither changes which hand wins, except in stud, where on equal door cards the suit decides who
+// brings in; the answer is always recomputed with the evaluator. The transform is
 // written into the deal id («d07-201-hsdc» = base deal, which base hand sits at seats 0/1/2, the images of s/h/d/c),
 // so POST /me/quiz needs no session or signature: it rebuilds each deal from the pool and the id and grades the
 // answers itself. A signature would add nothing, because GET already sends the answers for the instant reveal.
@@ -10,23 +12,34 @@
 // distinct ones and verifyQuiz rejects a set that names one base deal twice, under any transform.
 import type { Hand } from "./hands";
 import type { QuizDealSource, QuizLevel } from "./quiz-deals";
-import { GAMES, QUIZ_GAMES, holdemHands, type QuizCategory, type QuizGame, type QuizReason } from "./quiz-games";
+import {
+  GAMES, QUIZ_GAMES, holdemHands, type GradedStep, type QuizCategory, type QuizGame, type QuizReason, type QuizStepKey,
+} from "./quiz-games";
 
 export const QUIZ_SIZE = 10;
+/** The answer to one step of a deal: a player, a split, or «none» (no low in Omaha hi-lo). */
+export type QuizStepAnswer = 0 | 1 | 2 | "split" | "none";
+/** Kept for the single-answer callers (the old games, pickQuiz): the first step's answer. */
 export type QuizAnswer = 0 | 1 | 2 | "split";
 
 /** Hold'em: each player's best five of seven. */
 export const evaluate = (d: QuizDealSource): Hand[] => holdemHands(d);
 
-const answerFrom = (winners: number[]): QuizAnswer => (winners.length > 1 ? "split" : (winners[0] as 0 | 1 | 2));
+export const stepAnswer = (winners: number[]): QuizStepAnswer =>
+  winners.length === 0 ? "none" : winners.length > 1 ? "split" : (winners[0] as 0 | 1 | 2);
 
+/** The right answer to each step of the deal, in step order. */
+export const answersOf = (d: QuizDealSource, game: QuizGame = "holdem"): QuizStepAnswer[] =>
+  GAMES[game].grade(d).steps.map((s) => stepAnswer(s.winners));
+
+/** The first step's answer (the only one in every game but Omaha hi-lo, whose first step is the hi). */
 export function answerOf(d: QuizDealSource, game: QuizGame = "holdem"): QuizAnswer {
-  return answerFrom(GAMES[game].grade(d).winners);
+  return answersOf(d, game)[0] as QuizAnswer;
 }
 
-/** Why the pot went where it did: the winner against the best losing hand, or why the tie. */
+/** Why the (first step's) pot went where it did: the winner against the best losing hand, or why the tie. */
 export function reasonOf(d: QuizDealSource, game: QuizGame = "holdem"): QuizReason {
-  return GAMES[game].grade(d).reason;
+  return GAMES[game].grade(d).steps[0].reason;
 }
 
 // ---- per-request transform -------------------------------------------------------------------------------------------
@@ -68,6 +81,14 @@ export function transformDeal(d: QuizDealSource, t: DealTransform): QuizDealSour
 
 // ---- DTO ---------------------------------------------------------------------------------------------------------------
 
+export interface QuizStepDto {
+  key: QuizStepKey;
+  answer: QuizStepAnswer;
+  winners: number[];
+  best: GradedStep["best"];
+  reason: QuizReason;
+}
+/** `steps` is the whole answer; `players[].best`, `answer`, `winners` and `reason` repeat the first step. */
 export interface QuizDealDto {
   id: string;
   board: string[];
@@ -75,17 +96,21 @@ export interface QuizDealDto {
   answer: QuizAnswer;
   winners: number[];
   reason: QuizReason;
+  steps: QuizStepDto[];
 }
 
 export function toDto(d: QuizDealSource, game: QuizGame = "holdem"): QuizDealDto {
-  const g = GAMES[game].grade(d);
+  const { steps } = GAMES[game].grade(d);
+  const first = steps[0];
   return {
     id: d.id,
     board: [...d.board],
-    players: d.players.map((p, i) => ({ name: p.name, seat: p.seat, marker: p.marker ?? null, cards: [...p.cards], best: g.best[i] })),
-    answer: answerFrom(g.winners),
-    winners: g.winners,
-    reason: g.reason,
+    // the first step always has every player's hand (only a «lo» step has none)
+    players: d.players.map((p, i) => ({ name: p.name, seat: p.seat, marker: p.marker ?? null, cards: [...p.cards], best: first.best[i]! })),
+    answer: stepAnswer(first.winners) as QuizAnswer,
+    winners: first.winners,
+    reason: first.reason,
+    steps: steps.map((s) => ({ key: s.key, answer: stepAnswer(s.winners), winners: s.winners, best: s.best, reason: s.reason })),
   };
 }
 
@@ -101,6 +126,9 @@ const POOLS = Object.fromEntries(QUIZ_GAMES.map((g) => [g, {
   base: GAMES[g].deals.map((d) => ({ d, answer: answerOf(d, g) })),
 }])) as Record<QuizGame, Pool>;
 
+/** A base deal drawn for a run: the suit remap it will get and the (first step's) answer under it, seats unmoved. */
+interface Drawn { d: QuizDealSource; suits: string; answer: QuizAnswer }
+
 function shuffle<T>(xs: T[], rnd: () => number): T[] {
   const a = [...xs];
   for (let i = a.length - 1; i > 0; i--) {
@@ -115,16 +143,22 @@ export const LEVEL_MIX: [QuizLevel, number][] = [["easy", 3], ["medium", 4], ["h
 
 /**
  * 10 distinct base deals: 3 easy, 4 medium, 3 hard, played in that order (shuffled within a level, so a run always
- * opens on an easy one); 1–2 of them splits (never easy ones), the rest placed so every seat wins at least twice;
- * suits remapped. `rnd` is injectable for tests.
+ * opens on an easy one); 1–2 of them splits (never easy ones; none when the pool has none, as in stud), the rest
+ * placed so every seat wins at least twice; suits remapped (each deal's suits are drawn before its answer is taken).
+ * An empty pool gives an empty run. `rnd` is injectable for tests.
  */
 export function pickQuiz(rnd: () => number = Math.random, game: QuizGame = "holdem"): QuizDealDto[] {
-  const pool = POOLS[game].base;
+  const randomSuits = () => shuffle([...SUITS], rnd).join("");
+  // per base deal: its suits first, then its answer under them (stud: a remap changes who brings in on equal ranks)
+  const pool: Drawn[] = POOLS[game].base.map(({ d }) => {
+    const suits = randomSuits();
+    return { d, suits, answer: answerOf(transformDeal(d, { perm: [0, 1, 2], suits }), game) };
+  });
   const splits = shuffle(pool.filter((b) => b.answer === "split" && b.d.level !== "easy"), rnd);
   const nSplit = Math.min(splits.length, rnd() < 0.5 ? 1 : 2);
   const chosenSplits = splits.slice(0, nSplit);
   // per level: the splits drawn for it, topped up with solo deals of the same level
-  const solo: Pool["base"] = [];
+  const solo: Drawn[] = [];
   const byLevel = new Map<QuizLevel, QuizDealSource[]>();
   for (const [level, count] of LEVEL_MIX) {
     const s = chosenSplits.filter((b) => b.d.level === level);
@@ -136,27 +170,31 @@ export function pickQuiz(rnd: () => number = Math.random, game: QuizGame = "hold
   // winner seat per solo deal: each seat twice (when there are ≥ 6), the rest random
   const base = [0, 1, 2].flatMap((s) => (nSolo >= 6 ? [s, s] : [s]));
   const targets = shuffle([...base, ...Array.from({ length: Math.max(0, nSolo - base.length) }, () => Math.floor(rnd() * 3))], rnd).slice(0, nSolo);
-  const randomSuits = () => shuffle([...SUITS], rnd).join("");
   const transforms = new Map<string, DealTransform>();
-  for (const { d } of chosenSplits) transforms.set(d.id, { perm: shuffle([0, 1, 2], rnd) as DealTransform["perm"], suits: randomSuits() });
-  solo.forEach(({ d, answer }, i) => {
+  for (const { d, suits } of chosenSplits) transforms.set(d.id, { perm: shuffle([0, 1, 2], rnd) as DealTransform["perm"], suits });
+  solo.forEach(({ d, suits, answer }, i) => {
     const w = answer as number, k = targets[i];
-    // perm[k] = w: the base winner lands at seat k; the two losers fill the other seats in random order
+    // perm[k] = w: the winner under these suits lands at seat k; the two losers fill the other seats in random order
     const rest = shuffle([0, 1, 2].filter((x) => x !== w), rnd);
     const perm = [0, 1, 2].map((seat) => (seat === k ? w : rest.shift()!)) as DealTransform["perm"];
-    transforms.set(d.id, { perm, suits: randomSuits() });
+    transforms.set(d.id, { perm, suits });
   });
   return LEVEL_MIX.flatMap(([level]) => shuffle(byLevel.get(level)!, rnd)).map((d) => toDto(transformDeal(d, transforms.get(d.id)!), game));
 }
 
 /**
- * True only for QUIZ_SIZE deals from distinct base deals, every answer right. Each deal is rebuilt from the pool and
+ * True only for QUIZ_SIZE deals from distinct base deals, every answer right: a deal's answer is one value per step
+ * (an array), or a single value for a one-step deal. Each deal is rebuilt from the pool and
  * the transform in its id and graded with the evaluator — the client's word is never taken for an answer.
  */
-export function verifyQuiz(answers: { id: string; answer: QuizAnswer }[], game: QuizGame = "holdem"): boolean {
+export function verifyQuiz(answers: { id: string; answer: QuizStepAnswer | QuizStepAnswer[] }[], game: QuizGame = "holdem"): boolean {
   if (answers.length !== QUIZ_SIZE) return false;
   const parsed = answers.map((a) => ({ p: parseDealId(a.id, game), answer: a.answer }));
   if (parsed.some((x) => !x.p)) return false;
   if (new Set(parsed.map((x) => x.p!.base.id)).size !== QUIZ_SIZE) return false;
-  return parsed.every(({ p, answer }) => answerOf(transformDeal(p!.base, p!.t), game) === answer);
+  return parsed.every(({ p, answer }) => {
+    const want = answersOf(transformDeal(p!.base, p!.t), game);
+    const got = Array.isArray(answer) ? answer : [answer];
+    return got.length === want.length && got.every((a, i) => a === want[i]);
+  });
 }

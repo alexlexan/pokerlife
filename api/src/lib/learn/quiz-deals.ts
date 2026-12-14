@@ -2,7 +2,8 @@
 // the other games' pools (quiz-deals-omaha/short-deck/razz.ts) share. Cards: rank 2-9 T J Q K A + suit s h d c.
 // Each deal: 3 players (seat 1..6 on the PokerTable, marker D/SB/BB or none), no card twice; cards per hand and on
 // the board by game (QuizGameDef.shape in quiz-games.ts): hold'em and short deck 2 + 5 (short deck 6 and up), Omaha
-// 4 + 5, razz 7 and no board. Answers are never stored: quiz.ts computes them with the evaluator; each pool's test
+// 4 + 5, razz 7 and no board; stud: only the open cards (1–4; the two down cards are backs on the screen), no board,
+// no markers (studDeal). Answers are never stored: quiz.ts computes them with the evaluator; each pool's test
 // (quiz.test.ts here) pins them in a hand-written table.
 // These are base deals: every request shuffles which hole cards sit where and remaps suits (quiz.ts, transformDeal).
 // `level` orders a run (quiz.ts pickQuiz): easy = the hand categories differ plainly (set vs pair, flush vs straight,
@@ -10,13 +11,13 @@
 // split; hard = board traps (paired or flush/straight boards, counterfeits), deep kickers, splits on equal ranks.
 export type QuizLevel = "easy" | "medium" | "hard";
 export interface QuizDealSource {
-  id: string; // stable, with the game's prefix: "d01" hold'em, "om01" Omaha, "sd01" short deck, "rz01" razz
+  id: string; // stable, with the game's prefix: "d01" hold'em, "om01" Omaha, "sd01" short deck, "rz01" razz, "st01" stud
   level: QuizLevel;
-  /** 5 cards; razz has no board ([]). */
+  /** 5 cards; razz and stud have no board ([]). */
   board: string[];
   players: [QuizPlayerSource, QuizPlayerSource, QuizPlayerSource];
 }
-/** cards: 2 (hold'em, short deck), 4 (Omaha) or 7 (razz, all face up at showdown). */
+/** cards: 2 (hold'em, short deck), 4 (Omaha), 7 (razz, all face up at showdown) or 1–4 (stud: the open cards only). */
 export interface QuizPlayerSource { name: { ru: string; en: string }; seat: 1 | 2 | 3 | 4 | 5 | 6; marker?: "D" | "SB" | "BB"; cards: string[] }
 
 const P = (ru: string, en: string) => ({ ru, en });
@@ -42,6 +43,13 @@ export function deal(n: number, level: QuizLevel, board: string, holes: [string,
   const names = NAMES[n % NAMES.length];
   const players = holes.map((h, i) => ({ name: names[i], ...layout[i], cards: h.split(" ") })) as QuizDealSource["players"];
   return { id: `${prefix}${String(n).padStart(2, "0")}`, level, board: board ? board.split(" ") : [], players };
+}
+
+/** A stud deal: open cards only, in rows (no seats on a table): seats 1/2/3, no markers, no board. */
+export function studDeal(n: number, level: QuizLevel, ups: [string, string, string]): QuizDealSource {
+  const names = NAMES[n % NAMES.length];
+  const players = ups.map((u, i) => ({ name: names[i], seat: (i + 1) as 1 | 2 | 3, cards: u.split(" ") })) as QuizDealSource["players"];
+  return { id: `st${String(n).padStart(2, "0")}`, level, board: [], players };
 }
 
 export const QUIZ_DEALS: QuizDealSource[] = [

@@ -318,7 +318,14 @@ const page = {
     {
       id: "quiz",
       title: "Test yourself",
-      blocks: [{ t: "quizBanner" }],
+      blocks: [
+        {
+          t: "quizBanner",
+          title: "Who acts first?",
+          text: "10 stud deals: find who pays the bring-in and whose open hand acts first.",
+          href: "/learn/quiz/stud",
+        },
+      ],
     },
   ],
   faq: [

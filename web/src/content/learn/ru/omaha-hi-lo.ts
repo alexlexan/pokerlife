@@ -436,7 +436,14 @@ const page = {
     {
       id: "quiz",
       title: "Проверьте себя",
-      blocks: [{ t: "quizBanner" }],
+      blocks: [
+        {
+          t: "quizBanner",
+          title: "Кто что забирает?",
+          text: "10 раздач Омахи хай-лоу на вскрытии: найдите, кто берёт хай и кто лоу.",
+          href: "/learn/quiz/omaha-hi-lo",
+        },
+      ],
     },
   ],
   faq: [

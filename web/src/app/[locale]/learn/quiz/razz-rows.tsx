@@ -1,13 +1,21 @@
-// Razz «Чья рука ниже?»: no board, so instead of the oval table the three hands lie on a felt panel, one row each —
-// the seat's name box (as in TableSeat) and its seven cards. After the answer each row shows its low («8-6-4-3-2»),
-// the five low cards stay up (the winner's lifted) and the two that don't count are dimmed (lib/learn/quiz-cards.ts).
+// Razz and stud rows: no board, so instead of the oval table the three hands lie on a felt panel, one row each — the
+// seat's name box (as in TableSeat), the face-down cards as backs (stud's two) and the open cards. After the answer
+// each row may show a label under the name — razz: its low («8-6-4-3-2»); stud: «бринг-ин» / the open hand
+// («пара девяток»); card states: lib/learn/quiz-cards.ts.
 // A tap on a row answers — a pointer shortcut only, like the table seats: the answer bar has the same buttons.
 import type { CardSpec } from "@/content/learn/types";
 import { PlayingCard } from "@/components/learn/playing-card";
 import { specCode, specState } from "@/lib/learn/cards";
 import { cn } from "@/lib/utils";
 
-export type RazzRow = { name: string; cards: CardSpec[]; low?: string; winner?: boolean };
+export type RazzRow = {
+  name: string;
+  cards: CardSpec[];
+  /** Face-down cards drawn as backs before the open ones (stud: 2). */
+  down?: number;
+  label?: string;
+  winner?: boolean;
+};
 
 type RazzRowsProps = { street: string; rows: RazzRow[]; onRow?: (i: number) => void; className?: string };
 
@@ -41,14 +49,17 @@ export const RazzRows = ({ street, rows, onRow, className }: RazzRowsProps) => (
           )}
         >
           <b className="max-w-full truncate text-xs-plus font-semibold md:text-13">{r.name}</b>
-          {r.low && (
-            <span className={cn("text-[10px] whitespace-nowrap tabular-nums md:text-xs", !r.winner && "text-muted-foreground")}>
-              {r.low}
+          {r.label && (
+            <span className={cn("max-w-full text-center text-[10px] leading-tight tabular-nums md:text-xs", !r.winner && "text-muted-foreground")}>
+              {r.label}
             </span>
           )}
         </div>
         {/* phones: zoomed like the table seats; seven cards then take ~225 px */}
         <div className="flex gap-[3px] pt-1.5 [zoom:0.72] md:gap-1.5 md:[zoom:1] short:md:[zoom:0.8]">
+          {Array.from({ length: r.down ?? 0 }, (_, k) => (
+            <PlayingCard key={`x${k}`} code="xx" size="sm" />
+          ))}
           {r.cards.map((c, k) => (
             <PlayingCard key={k} code={specCode(c)} state={specState(c)} size="sm" />
           ))}

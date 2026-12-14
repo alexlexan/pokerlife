@@ -149,12 +149,12 @@ describe("pagesEntries", () => {
 describe("learnEntries", () => {
   it("hub, quizzes, glossary, every page and every term in both languages", () => {
     const urls = learnEntries(["omaha", "hand-rankings"], ["gutshot"]).map((e) => e.url);
-    const quizzes = ["/learn/quiz", "/learn/quiz/holdem", "/learn/quiz/omaha", "/learn/quiz/short-deck", "/learn/quiz/razz"];
+    const quizzes = ["/learn/quiz", "/learn/quiz/holdem", "/learn/quiz/omaha", "/learn/quiz/short-deck", "/learn/quiz/razz", "/learn/quiz/stud", "/learn/quiz/omaha-hi-lo"];
     for (const path of ["/learn", ...quizzes, "/learn/glossary", "/learn/omaha", "/learn/hand-rankings", "/learn/glossary/gutshot"]) {
       expect(urls).toContain(absoluteUrl(path, "ru"));
       expect(urls).toContain(absoluteUrl(path, "en"));
     }
-    expect(urls).toHaveLength(24);
+    expect(urls).toHaveLength(28); // + 2 tools × 2 locales
   });
   it("lists both tools in every locale with TOOLS_UPDATED", () => {
     const e = learnEntries(["omaha"]);

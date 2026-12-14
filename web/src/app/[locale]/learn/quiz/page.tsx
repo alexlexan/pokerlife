@@ -27,6 +27,8 @@ const CARD_ART: Record<QuizGame, { felt: string; cards: string[] }> = {
   omaha: { felt: "bg-[radial-gradient(120%_90%_at_50%_110%,var(--tile-blue),var(--tile-blue-lo)_70%)]", cards: ["Ah", "Kh", "Qs", "Js"] },
   "short-deck": { felt: "bg-[radial-gradient(120%_90%_at_50%_110%,var(--tile-red),var(--tile-red-lo)_70%)]", cards: ["9s", "8h", "7d", "6c", "As"] },
   razz: { felt: "bg-[radial-gradient(120%_90%_at_50%_110%,var(--tile-violet),var(--tile-violet-lo)_70%)]", cards: ["5h", "4s", "3d", "2c", "Ah"] },
+  stud: { felt: "bg-[radial-gradient(120%_90%_at_50%_110%,var(--tile-brown),var(--tile-brown-lo)_70%)]", cards: ["Kd", "Kc", "7s"] },
+  "omaha-hi-lo": { felt: "bg-[radial-gradient(120%_90%_at_50%_110%,var(--tile-blue),var(--tile-blue-lo)_70%)]", cards: ["As", "2d", "Kh", "Ks"] },
 };
 
 const LINK = cn("rounded-sm hover:text-ink", FOCUS_RING);

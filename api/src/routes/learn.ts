@@ -9,7 +9,7 @@ const router = Router();
 router.get("/quiz", (req, res) => {
   const parsed = quizGameSchema.safeParse(req.query.game ?? "holdem");
   if (!parsed.success) {
-    sendError(res, 400, "invalid_game", "game: holdem | omaha | short-deck | razz");
+    sendError(res, 400, "invalid_game", "game: holdem | omaha | short-deck | razz | stud | omaha-hi-lo");
     return;
   }
   res.set("Cache-Control", "no-store");
