@@ -1,6 +1,6 @@
 // api/src/lib/learn/quiz.ts — the quiz engine: 10 deals per run, answers and reasons, verification of a 10/10. It runs
-// any game of quiz-games.ts (hold'em, Omaha, short deck, razz, stud); every `game` parameter defaults to hold'em.
-// A deal's answer is one value per step (quiz-games.ts: «pot», stud «first», Omaha hi-lo «hi» + «lo»).
+// any game of quiz-games.ts (hold'em, Omaha, short deck, razz, stud, Omaha hi-lo); every `game` parameter defaults
+// to hold'em. A deal's answer is one value per step (quiz-games.ts: «pot», stud «first», Omaha hi-lo «hi» + «lo»).
 //
 // Every request transforms its base deals (quiz-deals.ts): the three hands move between the seats and the suits are
 // remapped (s→h…). Neither changes which hand wins, except in stud, where on equal door cards the suit decides who

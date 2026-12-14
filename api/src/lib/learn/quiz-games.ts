@@ -1,23 +1,24 @@
 // api/src/lib/learn/quiz-games.ts — what each quiz game is: its pool and how a deal is graded. quiz.ts runs any of them.
 // Hold'em and short deck: best five of seven (short deck with its own rules, hands.ts); Omaha: exactly two hole cards
 // and three board cards (omaha.ts); razz: the lowest five of seven (razz.ts), no board; stud: who acts first by the
-// open cards (stud.ts), no board.
+// open cards (stud.ts), no board; Omaha hi-lo: the Omaha hi and the eight-or-better low (omaha.ts), two steps.
 import {
   bestHand, cardKey, compareHands, displayCategory, explainTie, explainWin, parseCard, rankLabel, readingOrder,
   HOLDEM_RULES, SHORT_DECK_RULES, type DisplayCategory, type Hand, type HandRules, type Suit, type WinReason,
 } from "./hands";
-import { omahaBest } from "./omaha";
-import { compareLow, razzBest, type LowHand } from "./razz";
+import { omahaBest, omahaLow } from "./omaha";
+import { compareLow, lowRank, razzBest, type LowHand } from "./razz";
 import { compareBringIn, compareUp, upHand, type UpCategory } from "./stud";
 import { QUIZ_DEALS, type QuizDealSource } from "./quiz-deals";
 import { OMAHA_DEALS } from "./quiz-deals-omaha";
 import { SHORT_DECK_DEALS } from "./quiz-deals-short-deck";
 import { RAZZ_DEALS } from "./quiz-deals-razz";
 import { STUD_DEALS } from "./quiz-deals-stud";
+import { OMAHA_HI_LO_DEALS } from "./quiz-deals-omaha-hi-lo";
 
 export type { QuizDealSource };
 
-export const QUIZ_GAMES = ["holdem", "omaha", "short-deck", "razz", "stud"] as const;
+export const QUIZ_GAMES = ["holdem", "omaha", "short-deck", "razz", "stud", "omaha-hi-lo"] as const;
 export type QuizGame = (typeof QUIZ_GAMES)[number];
 export type QuizCategory = DisplayCategory | "low";
 /**
@@ -25,13 +26,18 @@ export type QuizCategory = DisplayCategory | "low";
  * Stud: `bringIn` — the lowest door card against the next lowest; `bringInSuit` — equal ranks, the lower suit brings
  * in; `up` — the same open category, the rank that decided it (pos 1 = the first group); a different category is
  * `category`.
+ * Omaha hi-lo, the lo step: `low` as in razz, `same` (category "low") for a split low, `noLow` — nobody has a low
+ * (why: "board" — fewer than three low ranks on the board, "hand" — no hand has two other low cards), `onlyLow` — one
+ * player alone has a low.
  */
 export type QuizReason =
   | WinReason
   | { kind: "low"; win: string; lose: string; pos: number }
   | { kind: "bringIn"; win: string; lose: string }
   | { kind: "bringInSuit"; rank: string; win: Suit; lose: Suit }
-  | { kind: "up"; category: UpCategory; win: string; lose: string; pos: number };
+  | { kind: "up"; category: UpCategory; win: string; lose: string; pos: number }
+  | { kind: "noLow"; why: "board" | "hand" }
+  | { kind: "onlyLow" };
 
 /** A deal is answered in steps: «pot» (hold'em, Omaha, short deck, razz), «first» (stud), «hi» + «lo» (Omaha hi-lo). */
 export type QuizStepKey = "pot" | "first" | "hi" | "lo";
@@ -53,7 +59,7 @@ export interface GradedStep {
 export interface Graded { steps: GradedStep[] }
 export interface QuizGameDef {
   game: QuizGame;
-  /** Base deal id prefix: "d" hold'em, "om" Omaha, "sd" short deck, "rz" razz, "st" stud. */
+  /** Base deal id prefix: "d" hold'em, "om" Omaha, "sd" short deck, "rz" razz, "st" stud, "o8" Omaha hi-lo. */
   prefix: string;
   /**
    * What every deal of the pool looks like: the allowed cards per hand (all three hands alike), board cards (0 = no
@@ -149,10 +155,37 @@ function gradeStud(d: QuizDealSource): Graded {
   return { steps: [{ key: "first", winners: w, best, reason }] };
 }
 
+/** Omaha hi-lo, the lo: the best eight-or-better low of two hole and three board cards takes it; none — no low. */
+function lowStep(d: QuizDealSource): GradedStep {
+  const board = d.board.map(parseCard);
+  const lows = d.players.map((p) => omahaLow(p.cards.map(parseCard), board));
+  const best = lows.map((l) => (l ? { category: "low" as const, cards: l.cards.map(cardKey) } : null));
+  if (lows.every((l) => !l)) {
+    const lowOnBoard = new Set(board.map(lowRank).filter((r) => r <= 8)).size;
+    return { key: "lo", winners: [], best, reason: { kind: "noLow", why: lowOnBoard < 3 ? "board" : "hand" } };
+  }
+  const cmp = (a: LowHand | null, b: LowHand | null) => (a && b ? compareLow(a, b) : a ? 1 : b ? -1 : 0);
+  const w = winnersBy(lows, cmp);
+  if (w.length > 1) return { key: "lo", winners: w, best, reason: { kind: "same", category: "low", shared: w.length } };
+  const win = lows[w[0]]!;
+  const others = lows.filter((l, i): l is LowHand => !!l && i !== w[0]);
+  if (!others.length) return { key: "lo", winners: w, best, reason: { kind: "onlyLow" } };
+  const runnerUp = others.reduce((a, b) => (compareLow(b, a) > 0 ? b : a));
+  const i = win.ranks.findIndex((r, k) => r !== runnerUp.ranks[k]);
+  return { key: "lo", winners: w, best, reason: { kind: "low", win: rankLabel(win.ranks[i]), lose: rankLabel(runnerUp.ranks[i]), pos: i + 1 } };
+}
+
+/** Omaha hi-lo: the hi as in Omaha, then the lo. */
+function gradeOmahaHiLo(d: QuizDealSource): Graded {
+  const hi = gradeOmaha(d).steps[0];
+  return { steps: [{ ...hi, key: "hi" }, lowStep(d)] };
+}
+
 export const GAMES: Record<QuizGame, QuizGameDef> = {
   holdem: { game: "holdem", prefix: "d", shape: { hole: [2], board: 5 }, deals: QUIZ_DEALS, grade: holdemLike(HOLDEM_RULES) },
   omaha: { game: "omaha", prefix: "om", shape: { hole: [4], board: 5 }, deals: OMAHA_DEALS, grade: gradeOmaha },
   "short-deck": { game: "short-deck", prefix: "sd", shape: { hole: [2], board: 5, minRank: 6 }, deals: SHORT_DECK_DEALS, grade: holdemLike(SHORT_DECK_RULES) },
   razz: { game: "razz", prefix: "rz", shape: { hole: [7], board: 0 }, deals: RAZZ_DEALS, grade: gradeRazz },
   stud: { game: "stud", prefix: "st", shape: { hole: [1, 2, 3, 4], board: 0 }, deals: STUD_DEALS, grade: gradeStud },
+  "omaha-hi-lo": { game: "omaha-hi-lo", prefix: "o8", shape: { hole: [4], board: 5 }, deals: OMAHA_HI_LO_DEALS, grade: gradeOmahaHiLo },
 };

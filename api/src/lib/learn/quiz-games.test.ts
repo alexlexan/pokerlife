@@ -14,7 +14,7 @@ const deal = (id: string, board: string, cards: string[]): QuizDealSource =>
   ({ id, level: "easy", board: board ? board.split(" ") : [], players: players(cards) });
 
 describe("quiz games", () => {
-  it("lists the games", () => expect(QUIZ_GAMES).toEqual(["holdem", "omaha", "short-deck", "razz", "stud"]));
+  it("lists the games", () => expect(QUIZ_GAMES).toEqual(["holdem", "omaha", "short-deck", "razz", "stud", "omaha-hi-lo"]));
   it("holdem ids keep their bare d-prefix; ids of one game are not accepted by another", () => {
     const [d] = pickQuiz(Math.random, "holdem");
     expect(d.id).toMatch(/^d\d\d-/);
@@ -91,6 +91,39 @@ describe("grading", () => {
     const d = studDeal(7, "easy", ["Kh 9c", "2s 2d", "Ah Qs"]);
     expect(d).toMatchObject({ id: "st07", level: "easy", board: [] });
     expect(d.players.map((p) => [p.seat, p.marker, p.cards])).toEqual([[1, undefined, ["Kh", "9c"]], [2, undefined, ["2s", "2d"]], [3, undefined, ["Ah", "Qs"]]]);
+  });
+  it("Omaha hi-lo: hi and lo to different players", () => {
+    const g = GAMES["omaha-hi-lo"].grade(deal("o899", "2h 5h 8h Kd Qc", ["Ah 3c Td Js", "Kh Kc 9s 9d", "7s 6c 4d Jh"]));
+    expect(g.steps.map((s) => [s.key, s.winners])).toEqual([["hi", [1]], ["lo", [0]]]);
+    // hi: Boris, trip kings (Anna has one heart — no flush); lo: Anna 8-5-3-2-A against Vika 8-6-5-4-2
+    expect(g.steps[0].reason).toEqual({ kind: "category", win: "trips", lose: "high_card" });
+    expect(g.steps[1].reason).toEqual({ kind: "low", win: "5", lose: "6", pos: 2 });
+    expect(g.steps[1].best).toEqual([
+      { category: "low", cards: ["8h", "5h", "3c", "2h", "Ah"] }, null, { category: "low", cards: ["8h", "6c", "5h", "4d", "2h"] },
+    ]);
+  });
+  it("Omaha hi-lo: no low when the board has two low cards", () => {
+    const lo = GAMES["omaha-hi-lo"].grade(deal("o898", "2h 5c Kd Qc Js", ["Ah 3c Td 9s", "Kh Kc 9d 8d", "7s 6c 4d Jh"])).steps[1];
+    expect(lo).toMatchObject({ key: "lo", winners: [], reason: { kind: "noLow", why: "board" } });
+    expect(lo.best).toEqual([null, null, null]);
+  });
+  it("Omaha hi-lo: no low when three low board cards are there but no hand has two other low cards", () => {
+    const lo = GAMES["omaha-hi-lo"].grade(deal("o895", "2h 5c 8d Kc Js", ["Ah Ad Td 9s", "Kh Kd Qh Qd", "Ts Tc 9c 9h"])).steps[1];
+    expect(lo).toMatchObject({ winners: [], reason: { kind: "noLow", why: "hand" } });
+  });
+  it("Omaha hi-lo: a shared low is a split", () => {
+    const lo = GAMES["omaha-hi-lo"].grade(deal("o897", "3h 6c 7d Kc Js", ["Ah 2c Td 9s", "As 2d Qh Qd", "Kh Kd 8s 8c"])).steps[1];
+    expect(lo).toMatchObject({ winners: [0, 1], reason: { kind: "same", category: "low", shared: 2 } });
+  });
+  it("Omaha hi-lo: the only low", () => {
+    const lo = GAMES["omaha-hi-lo"].grade(deal("o896", "2h 5c 8d Kc Js", ["Ah 3c Td 9s", "Kh Kd Qh Qd", "Ts Tc 9c 9h"])).steps[1];
+    expect(lo).toMatchObject({ winners: [0], reason: { kind: "onlyLow" } });
+  });
+  it("Omaha hi-lo: toDto sends both steps; players' best hands are the hi", () => {
+    const dto = toDto(deal("o899", "2h 5h 8h Kd Qc", ["Ah 3c Td Js", "Kh Kc 9s 9d", "7s 6c 4d Jh"]), "omaha-hi-lo");
+    expect(dto.steps.map((s) => [s.key, s.answer])).toEqual([["hi", 1], ["lo", 0]]);
+    expect([dto.answer, dto.winners]).toEqual([1, [1]]);
+    expect(dto.players[1].best.category).toBe("trips");
   });
   it("the old games grade in one «pot» step", () => {
     for (const g of ["holdem", "omaha", "short-deck", "razz"] as const)
