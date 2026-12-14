@@ -1,4 +1,5 @@
-// api/src/lib/learn/quiz.ts — «Кто выиграл?»: 10 deals per run, answers and reasons, verification of a 10/10.
+// api/src/lib/learn/quiz.ts — the quiz engine: 10 deals per run, answers and reasons, verification of a 10/10. It runs
+// any game of quiz-games.ts (hold'em, Omaha, short deck, razz); every `game` parameter defaults to hold'em.
 //
 // Every request transforms its base deals (quiz-deals.ts): the three hands move between the seats and the suits are
 // remapped (s→h…). Neither changes who wins, but the answer is recomputed with the evaluator anyway. The transform is
@@ -7,37 +8,25 @@
 // answers itself. A signature would add nothing, because GET already sends the answers for the instant reveal.
 // Only ids in the issued form are accepted (a bare «d07» is not). A run never repeats a base deal: pickQuiz draws ten
 // distinct ones and verifyQuiz rejects a set that names one base deal twice, under any transform.
-import { bestHand, cardKey, compareHands, displayCategory, explainTie, explainWin, parseCard, readingOrder, type DisplayCategory, type Hand, type WinReason } from "./hands";
-import { QUIZ_DEALS, type QuizDealSource, type QuizLevel } from "./quiz-deals";
+import type { Hand } from "./hands";
+import type { QuizDealSource, QuizLevel } from "./quiz-deals";
+import { GAMES, QUIZ_GAMES, holdemHands, type QuizCategory, type QuizGame, type QuizReason } from "./quiz-games";
 
 export const QUIZ_SIZE = 10;
 export type QuizAnswer = 0 | 1 | 2 | "split";
 
-export function evaluate(d: QuizDealSource): Hand[] {
-  const board = d.board.map(parseCard);
-  return d.players.map((p) => bestHand([...p.cards.map(parseCard), ...board]));
-}
+/** Hold'em: each player's best five of seven. */
+export const evaluate = (d: QuizDealSource): Hand[] => holdemHands(d);
 
-/** Indexes of the players who take (a share of) the pot. */
-function winnersOf(hands: Hand[]): number[] {
-  let best = 0;
-  for (let i = 1; i < hands.length; i++) if (compareHands(hands[i], hands[best]) > 0) best = i;
-  return hands.flatMap((h, i) => (compareHands(h, hands[best]) === 0 ? [i] : []));
-}
+const answerFrom = (winners: number[]): QuizAnswer => (winners.length > 1 ? "split" : (winners[0] as 0 | 1 | 2));
 
-export function answerOf(d: QuizDealSource): QuizAnswer {
-  const w = winnersOf(evaluate(d));
-  return w.length > 1 ? "split" : (w[0] as 0 | 1 | 2);
+export function answerOf(d: QuizDealSource, game: QuizGame = "holdem"): QuizAnswer {
+  return answerFrom(GAMES[game].grade(d).winners);
 }
 
 /** Why the pot went where it did: the winner against the best losing hand, or why the tie. */
-export function reasonOf(d: QuizDealSource, hands: Hand[] = evaluate(d)): WinReason {
-  const w = winnersOf(hands);
-  if (w.length > 1) return explainTie(hands[w[0]], d.board.map(parseCard), w.length);
-  const losers = hands.filter((_, i) => i !== w[0]);
-  const runnerUp = losers.reduce((a, b) => (compareHands(b, a) > 0 ? b : a));
-  const shared = hands.filter((h) => displayCategory(h) === displayCategory(hands[w[0]])).length;
-  return explainWin(hands[w[0]], runnerUp, shared);
+export function reasonOf(d: QuizDealSource, game: QuizGame = "holdem"): QuizReason {
+  return GAMES[game].grade(d).reason;
 }
 
 // ---- per-request transform -------------------------------------------------------------------------------------------
@@ -54,10 +43,13 @@ const isPerm = (xs: string, of: string) => xs.length === of.length && [...of].ev
 
 export const dealId = (base: string, t: DealTransform) => `${base}-${t.perm.join("")}-${t.suits}`;
 
-/** «d07-201-hsdc» → base id + transform. Null for anything else, a bare base id («d07») included. */
-export function parseDealId(id: string): { base: QuizDealSource; t: DealTransform } | null {
+/**
+ * «d07-201-hsdc» → base id + transform. Null for anything else, a bare base id («d07») included, and for an id of
+ * another game's pool.
+ */
+export function parseDealId(id: string, game: QuizGame = "holdem"): { base: QuizDealSource; t: DealTransform } | null {
   const [baseId, perm, suits, ...rest] = id.split("-");
-  const base = BY_ID.get(baseId);
+  const base = POOLS[game].byId.get(baseId);
   if (!base || rest.length) return null;
   if (!perm || !suits || !isPerm(perm, "012") || !isPerm(suits, SUITS)) return null;
   return { base, t: { perm: [...perm].map(Number) as DealTransform["perm"], suits } };
@@ -69,8 +61,8 @@ export function transformDeal(d: QuizDealSource, t: DealTransform): QuizDealSour
   return {
     id: dealId(d.id, t),
     level: d.level,
-    board: d.board.map(card) as QuizDealSource["board"],
-    players: d.players.map((p, k) => ({ ...p, cards: d.players[t.perm[k]].cards.map(card) as [string, string] })) as QuizDealSource["players"],
+    board: d.board.map(card),
+    players: d.players.map((p, k) => ({ ...p, cards: d.players[t.perm[k]].cards.map(card) })) as QuizDealSource["players"],
   };
 }
 
@@ -79,33 +71,35 @@ export function transformDeal(d: QuizDealSource, t: DealTransform): QuizDealSour
 export interface QuizDealDto {
   id: string;
   board: string[];
-  players: { name: { ru: string; en: string }; seat: number; marker: "D" | "SB" | "BB" | null; cards: string[]; best: { category: DisplayCategory; cards: string[] } }[];
+  players: { name: { ru: string; en: string }; seat: number; marker: "D" | "SB" | "BB" | null; cards: string[]; best: { category: QuizCategory; cards: string[] } }[];
   answer: QuizAnswer;
   winners: number[];
-  reason: WinReason;
+  reason: QuizReason;
 }
 
-export function toDto(d: QuizDealSource): QuizDealDto {
-  const hands = evaluate(d);
-  const winners = winnersOf(hands);
+export function toDto(d: QuizDealSource, game: QuizGame = "holdem"): QuizDealDto {
+  const g = GAMES[game].grade(d);
   return {
     id: d.id,
     board: [...d.board],
-    players: d.players.map((p, i) => ({
-      name: p.name, seat: p.seat, marker: p.marker ?? null, cards: [...p.cards],
-      best: { category: displayCategory(hands[i]), cards: readingOrder(hands[i]).map(cardKey) },
-    })),
-    answer: winners.length > 1 ? "split" : (winners[0] as 0 | 1 | 2),
-    winners,
-    reason: reasonOf(d, hands),
+    players: d.players.map((p, i) => ({ name: p.name, seat: p.seat, marker: p.marker ?? null, cards: [...p.cards], best: g.best[i] })),
+    answer: answerFrom(g.winners),
+    winners: g.winners,
+    reason: g.reason,
   };
 }
 
 // ---- a run -------------------------------------------------------------------------------------------------------------
 
-const BY_ID = new Map(QUIZ_DEALS.map((d) => [d.id, d]));
-/** Base winners, computed once. */
-const BASE = QUIZ_DEALS.map((d) => ({ d, answer: answerOf(d) }));
+interface Pool {
+  byId: Map<string, QuizDealSource>;
+  /** Base winners, computed once. */
+  base: { d: QuizDealSource; answer: QuizAnswer }[];
+}
+const POOLS = Object.fromEntries(QUIZ_GAMES.map((g) => [g, {
+  byId: new Map(GAMES[g].deals.map((d) => [d.id, d])),
+  base: GAMES[g].deals.map((d) => ({ d, answer: answerOf(d, g) })),
+}])) as Record<QuizGame, Pool>;
 
 function shuffle<T>(xs: T[], rnd: () => number): T[] {
   const a = [...xs];
@@ -124,16 +118,17 @@ export const LEVEL_MIX: [QuizLevel, number][] = [["easy", 3], ["medium", 4], ["h
  * opens on an easy one); 1–2 of them splits (never easy ones), the rest placed so every seat wins at least twice;
  * suits remapped. `rnd` is injectable for tests.
  */
-export function pickQuiz(rnd: () => number = Math.random): QuizDealDto[] {
-  const splits = shuffle(BASE.filter((b) => b.answer === "split" && b.d.level !== "easy"), rnd);
+export function pickQuiz(rnd: () => number = Math.random, game: QuizGame = "holdem"): QuizDealDto[] {
+  const pool = POOLS[game].base;
+  const splits = shuffle(pool.filter((b) => b.answer === "split" && b.d.level !== "easy"), rnd);
   const nSplit = Math.min(splits.length, rnd() < 0.5 ? 1 : 2);
   const chosenSplits = splits.slice(0, nSplit);
   // per level: the splits drawn for it, topped up with solo deals of the same level
-  const solo: typeof BASE = [];
+  const solo: Pool["base"] = [];
   const byLevel = new Map<QuizLevel, QuizDealSource[]>();
   for (const [level, count] of LEVEL_MIX) {
     const s = chosenSplits.filter((b) => b.d.level === level);
-    const extra = shuffle(BASE.filter((b) => b.answer !== "split" && b.d.level === level), rnd).slice(0, count - s.length);
+    const extra = shuffle(pool.filter((b) => b.answer !== "split" && b.d.level === level), rnd).slice(0, count - s.length);
     solo.push(...extra);
     byLevel.set(level, [...s, ...extra].map((b) => b.d));
   }
@@ -151,17 +146,17 @@ export function pickQuiz(rnd: () => number = Math.random): QuizDealDto[] {
     const perm = [0, 1, 2].map((seat) => (seat === k ? w : rest.shift()!)) as DealTransform["perm"];
     transforms.set(d.id, { perm, suits: randomSuits() });
   });
-  return LEVEL_MIX.flatMap(([level]) => shuffle(byLevel.get(level)!, rnd)).map((d) => toDto(transformDeal(d, transforms.get(d.id)!)));
+  return LEVEL_MIX.flatMap(([level]) => shuffle(byLevel.get(level)!, rnd)).map((d) => toDto(transformDeal(d, transforms.get(d.id)!), game));
 }
 
 /**
  * True only for QUIZ_SIZE deals from distinct base deals, every answer right. Each deal is rebuilt from the pool and
  * the transform in its id and graded with the evaluator — the client's word is never taken for an answer.
  */
-export function verifyQuiz(answers: { id: string; answer: QuizAnswer }[]): boolean {
+export function verifyQuiz(answers: { id: string; answer: QuizAnswer }[], game: QuizGame = "holdem"): boolean {
   if (answers.length !== QUIZ_SIZE) return false;
-  const parsed = answers.map((a) => ({ p: parseDealId(a.id), answer: a.answer }));
+  const parsed = answers.map((a) => ({ p: parseDealId(a.id, game), answer: a.answer }));
   if (parsed.some((x) => !x.p)) return false;
   if (new Set(parsed.map((x) => x.p!.base.id)).size !== QUIZ_SIZE) return false;
-  return parsed.every(({ p, answer }) => answerOf(transformDeal(p!.base, p!.t)) === answer);
+  return parsed.every(({ p, answer }) => answerOf(transformDeal(p!.base, p!.t), game) === answer);
 }

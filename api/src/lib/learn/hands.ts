@@ -100,7 +100,8 @@ export type WinReason =
   | { kind: "category"; win: DisplayCategory; lose: DisplayCategory }
   | { kind: "rank"; category: DisplayCategory; part: DecidingPart; win: string; lose: string; pos: number; shared: number }
   | { kind: "board"; category: DisplayCategory }
-  | { kind: "same"; category: DisplayCategory; shared: number };
+  /** Equal hands; "low" is razz (quiz-games.ts), whose lows have no hold'em category. */
+  | { kind: "same"; category: DisplayCategory | "low"; shared: number };
 
 /** Rank as players read it: A K Q J 10 9 … 2 (a wheel's low ace is "A" too). */
 export const rankLabel = (r: number) => (r === 14 || r === 1 ? "A" : r === 13 ? "K" : r === 12 ? "Q" : r === 11 ? "J" : String(r));

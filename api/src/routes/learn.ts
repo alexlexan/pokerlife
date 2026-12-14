@@ -5,6 +5,6 @@ import { pickQuiz } from "../lib/learn/quiz";
 const router = Router();
 router.get("/quiz", (_req, res) => {
   res.set("Cache-Control", "no-store");
-  res.json({ deals: pickQuiz() });
+  res.json({ game: "holdem", deals: pickQuiz() });
 });
 export default router;

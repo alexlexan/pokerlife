@@ -17,5 +17,8 @@ export function reasonText(t: T, r: QuizReason, locale: string): string {
       return t("quiz.reason.board");
     case "same":
       return t("quiz.reason.same", { hand: lower(r.category), shared: r.shared });
+    // razz (the quiz page doesn't serve it yet; its messages and the «same» low tie come with the razz table)
+    case "low":
+      return t("quiz.reason.low", { win: r.win, lose: r.lose, pos: r.pos });
   }
 }
