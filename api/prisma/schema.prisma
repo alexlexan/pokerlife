@@ -796,6 +796,9 @@ model UserAchievement {
   tier      Int       @default(0)
   /// When `tier` last went up (the page marks the ones newer than the previous visit).
   tierAt    DateTime?
+  /// The highest tier the site has announced (toast / moment, routes/me-achievements.ts). tier > seenTier = not shown yet.
+  /// The first-read backfill sets it to `tier`, so past activity is never announced.
+  seenTier  Int       @default(0)
   /// Quests (catalog `quest: true`): when the user pressed «Взять»; null = not taken, dropped («Отказаться») or finished
   /// (last tier reached). Marks count only while set (lib/quests/marks.ts).
   takenAt   DateTime?
