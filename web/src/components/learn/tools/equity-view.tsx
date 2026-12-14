@@ -21,6 +21,15 @@ import { EquityOdds } from "./equity-odds";
 import { EquityTable } from "./equity-table";
 
 const PANEL = "rounded-2xl border border-line bg-surface";
+/** The lead accent needs a clear favourite: top equity ahead of the runner-up by at least 0.05 p.p. */
+const LEAD_MARGIN = 0.0005;
+
+/** The favourite's seat, or null when the top two are (nearly) level. */
+function favourite(equity: number[], hands: { seat: number }[]): number | null {
+  const order = equity.map((e, k) => k).sort((a, b) => equity[b] - equity[a]);
+  if (!order.length || (order.length > 1 && equity[order[0]] - equity[order[1]] < LEAD_MARGIN)) return null;
+  return hands[order[0]].seat;
+}
 
 export const EquityView = () => {
   const t = useTranslations("learn.tools.equity");
@@ -32,21 +41,18 @@ export const EquityView = () => {
   const isDesktop = useIsDesktop();
 
   // Query ← state. An untouched empty Hold'em table keeps a bare URL; once the query equals the state, nothing runs.
-  const query = state.game === "nlh" && usedCards(state).size === 0 ? "" : equityToQuery(state);
+  const used = useMemo(() => usedCards(state), [state]);
+  const query = state.game === "nlh" && used.size === 0 ? "" : equityToQuery(state);
   const current = searchParams.toString();
   useEffect(() => {
     if (query !== current) router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }, [query, current, pathname, router]);
 
   const input = useMemo(() => calcInput(state), [state]);
-  const { result } = useEquity(input.hint ? null : { game: state.game, hands: input.hands.map((h) => h.cards), board: input.board });
-  // a stale result of a job with another hand count would misalign the rows
-  const shown = result && !input.hint && result.rows.length === input.hands.length ? result : null;
+  // only the current input's result: a previous one is never shown (see useEquity)
+  const { result, running } = useEquity(input.hint ? null : { game: state.game, hands: input.hands.map((h) => h.cards), board: input.board });
   const rowOfSeat = useMemo(() => new Map(input.hands.map((h, k) => [h.seat, k])), [input]);
-  let lead: number | null = null;
-  if (shown)
-    for (let k = 0, best = -1; k < input.hands.length; k++)
-      if (shown.rows[k].equity > best) [best, lead] = [shown.rows[k].equity, input.hands[k].seat];
+  const lead = result ? favourite(result.rows.map((r) => r.equity), input.hands) : null;
 
   const act = (a: EquityAction) => {
     if (a.type === "clear" || a.type === "random" || a.type === "game") setSheet(false);
@@ -54,10 +60,9 @@ export const EquityView = () => {
   };
   const onSlot = (slot: Slot, filled: boolean) => {
     dispatch(filled ? { type: "remove", slot } : { type: "focus", slot });
-    setSheet(true);
+    if (!isDesktop) setSheet(true);
   };
   const pick = (code: string) => dispatch({ type: "pick", code });
-  const used = usedCards(state);
   const focus = state.focus;
   const pickTitle = !focus
     ? t("deck")
@@ -70,7 +75,7 @@ export const EquityView = () => {
   useEffect(() => () => clearTimeout(copyTimer.current), []);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(`${location.origin}${location.pathname}?${equityToQuery(state)}`);
       setCopied(true);
       clearTimeout(copyTimer.current);
       copyTimer.current = setTimeout(() => setCopied(false), 2000);
@@ -100,15 +105,15 @@ export const EquityView = () => {
             <span className="eyebrow">{state.game === "nlh" ? t("table") : t("tableCards", { n: HOLE[state.game] })}</span>
             <div className="flex gap-2">{buttons}</div>
           </div>
-          <EquityTable state={state} result={shown} rowOfSeat={rowOfSeat} lead={lead} onSlot={onSlot} />
+          <EquityTable state={state} result={result} rowOfSeat={rowOfSeat} lead={lead} onSlot={onSlot} />
         </section>
 
         <div>
           <EquityBoardStrip board={state.board} focus={focus} onSlot={onSlot} className="mb-5 md:hidden" />
-          <EquityOdds state={state} input={input} result={shown} rowOfSeat={rowOfSeat} lead={lead} onSlot={onSlot} />
+          <EquityOdds state={state} input={input} result={result} running={running} rowOfSeat={rowOfSeat} lead={lead} onSlot={onSlot} />
           <div className="mt-4 grid grid-cols-2 gap-2 md:hidden">{buttons}</div>
           <button type="button" className={cn(pill({ tone: "ghost", size: "sm" }), "mt-4 max-md:w-full")} onClick={copy}>
-            {copied ? t("copied") : t("copy")}
+            <span aria-live="polite">{copied ? t("copied") : t("copy")}</span>
           </button>
         </div>
       </div>

@@ -71,6 +71,21 @@ describe("equity state", () => {
     expect(all).toHaveLength(45);
     expect(new Set(all).size).toBe(45);
   });
+  it("random on complete hands re-deals them from scratch; the board stays", () => {
+    let s = pick(emptyState("nlh"), "As", "Ks", "Qh", "Qd");
+    s = pick(reduce(s, { type: "focus", slot: { seat: "board", i: 0 } }), "Kh", "Ts", "4s");
+    const a = reduce(s, { type: "random", rnd: mulberry32(5) });
+    expect(a.board.slice(0, 3)).toEqual(["Kh", "Ts", "4s"]);
+    expect(a.seats.filter((r) => r.some(Boolean))).toHaveLength(2);
+    expect([a.seats[0], a.seats[1]]).not.toEqual([s.seats[0], s.seats[1]]);
+    const b = reduce(a, { type: "random", rnd: mulberry32(6) });
+    expect([b.seats[0], b.seats[1]]).not.toEqual([a.seats[0], a.seats[1]]);
+    for (const x of [a, b]) {
+      const all = [...x.seats.flat(), ...x.board].filter(Boolean);
+      expect(all).toHaveLength(7);
+      expect(new Set(all).size).toBe(7);
+    }
+  });
   it("calcInput: complete hands, missing counts and hints", () => {
     let s = pick(emptyState("nlh"), "As", "Ks", "Qh");
     expect(calcInput(s)).toMatchObject({ hint: "need-hands", missing: { 1: 1 } });

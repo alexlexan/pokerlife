@@ -59,16 +59,19 @@ export function reduce(s: EquityState, a: EquityAction): EquityState {
     case "clear":
       return emptyState(s.game);
     case "random": {
-      const used = usedCards(s);
+      const started = s.seats.map((row, n) => (row.some(Boolean) ? n : -1)).filter((n) => n >= 0);
+      const targets = [...started];
+      for (let n = 0; targets.length < 2 && n < SEATS; n++) if (!targets.includes(n)) targets.push(n);
+      // every target already complete → deal those seats again from scratch (their cards go back to the deck)
+      const redeal = targets.every((n) => s.seats[n].every(Boolean));
+      const base = redeal ? { ...s, seats: s.seats.map((row, n) => (targets.includes(n) ? row.map(() => null) : row)) } : s;
+      const used = usedCards(base);
       const deck = DECK.filter((c) => !used.has(c));
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(a.rnd() * (i + 1));
         [deck[i], deck[j]] = [deck[j], deck[i]];
       }
-      const started = s.seats.map((row, n) => (row.some(Boolean) ? n : -1)).filter((n) => n >= 0);
-      const targets = [...started];
-      for (let n = 0; targets.length < 2 && n < SEATS; n++) if (!targets.includes(n)) targets.push(n);
-      const seats = s.seats.map((row, n) => (targets.includes(n) ? row.map((c) => c ?? deck.pop()!) : row));
+      const seats = base.seats.map((row, n) => (targets.includes(n) ? row.map((c) => c ?? deck.pop()!) : row));
       return { ...s, seats, focus: null };
     }
     case "load":

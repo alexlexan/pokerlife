@@ -20,11 +20,9 @@ export type EquityRowProps = {
   meta?: string;
   focus: Slot | null;
   onSlot: (slot: Slot, filled: boolean) => void;
-  /** Mobile: «+ Рука» instead of «+ Добавить руку». */
-  compact?: boolean;
 };
 
-export const EquityRow = ({ seat, cards, row, lead, meta, focus, onSlot, compact }: EquityRowProps) => {
+export const EquityRow = ({ seat, cards, row, lead, meta, focus, onSlot }: EquityRowProps) => {
   const t = useTranslations("learn.tools.equity");
   const cardLabel = useCardLabel();
   const pct = usePct();
@@ -80,7 +78,7 @@ export const EquityRow = ({ seat, cards, row, lead, meta, focus, onSlot, compact
           onClick={() => onSlot({ seat, i: 0 }, false)}
           className={cn("relative min-w-0 flex-1 cursor-pointer self-stretch truncate rounded text-left text-sm font-medium text-muted-foreground", FOCUS_RING)}
         >
-          + {compact ? t("addShort") : t("add")}
+          + {t("add")}
         </button>
       ) : (
         <span className="relative flex min-w-0 flex-1 flex-col gap-0.5">
