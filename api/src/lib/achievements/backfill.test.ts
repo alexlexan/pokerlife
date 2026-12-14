@@ -23,7 +23,11 @@ function db(spec: FakeSpec = {}, user: Record<string, unknown> = me) {
             : sql.includes("referredById") ? [{ n: 1 }] : [],
     "stake.findMany": [],
     "pointsEntry.findMany": [],
-    "pointsEntry.findUnique": { id: "q" },
+    "pointsEntry.findUnique": (a: { where: { key: string } }) => (a.where.key === "quiz:u1" ? { id: "q" } : null),
+    "pointsEntry.count": (a: { where: unknown }) => {
+      expect(a.where).toEqual({ userId: "u1", reason: "QUIZ" });
+      return 2;
+    },
     "comment.findFirst": { id: "c1" },
     "subscription.count": 3,
     "feedback.count": 0,
@@ -52,7 +56,7 @@ describe("ensureAchievements", () => {
     expect(await ensureAchievements("u1", now)).toBe(true);
     const got = Object.fromEntries(r.upserts.map((u) => [u.create.key, [u.create.progress, u.create.tier]]));
     expect(got).toEqual({
-      "quiz-master": [1, 1], "first-word": [1, 1], soul: [12, 1], recruiter: [1, 1], fan: [3, 0], insider: [3, 1],
+      "quiz-master": [1, 1], "mix-player": [2, 0], "first-word": [1, 1], soul: [12, 1], recruiter: [1, 1], fan: [3, 0], insider: [3, 1],
       "first-1000": [1, 1], anniversary: [1, 1],
     });
     expect(r.awards).toEqual(expect.arrayContaining(["ach:u1:first-1000:1", "ach:u1:anniversary:1", "ach:u1:soul:1", "ach:u1:insider:1"]));

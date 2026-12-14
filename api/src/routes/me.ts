@@ -101,7 +101,7 @@ router.post("/quiz", asyncHandler(async (req: AuthRequest, res) => {
       ? await applyPoints(tx, { userId, delta: QUIZ_POINTS, reason: "QUIZ", key })
       : false;
     if (awarded) await creditReferrer(tx, { friendId: userId, earned: QUIZ_POINTS, source: "QUIZ", sourceKey: key });
-    if (perfect) await onQuizPassed(tx, { userId, now: new Date() });
+    if (perfect) await onQuizPassed(tx, { userId, game, now: new Date() });
     const u = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { points: true } });
     return { perfect, awarded, points: u.points };
   });

@@ -283,7 +283,7 @@ describe("POST /me/quiz", () => {
     expect((await call({}, "/me/quiz", "POST", false, { answers: right })).status).toBe(401);
   });
   const razz = pickQuiz(() => 0.3, "razz").map((d) => ({ id: d.id, answer: d.answer }));
-  it("another game: +10 and the referral share under quiz:<game>:<user>", async () => {
+  it("another game: +10 and the referral share under quiz:<game>:<user>, onQuizPassed with the game", async () => {
     daily.onQuizPassed.mockClear();
     const inserts: unknown[][] = [];
     const r = await call({
@@ -297,6 +297,12 @@ describe("POST /me/quiz", () => {
     expect(own).toContain("QUIZ");
     expect(inserts.find((v) => v.includes("ref:quiz:razz:u1"))).toContain("inviter");
     expect(inserts.some((v) => v.includes("quiz:u1"))).toBe(false);
+    expect(daily.onQuizPassed).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ userId: "u1", game: "razz" }));
+  });
+  it("no game is hold'em: onQuizPassed gets game holdem", async () => {
+    daily.onQuizPassed.mockClear();
+    await call({ $executeRaw: 1, "user.findUniqueOrThrow": { points: 120 }, "user.findUnique": null }, "/me/quiz", "POST", true, { answers: right });
+    expect(daily.onQuizPassed).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ game: "holdem" }));
   });
   it("deals of another game are not a 10/10", async () => {
     const r = await call({ $executeRaw: 0, "user.findUniqueOrThrow": { points: 120 } }, "/me/quiz", "POST", true, { game: "omaha", answers: razz });
