@@ -10,12 +10,14 @@ const RING: Record<Medal, string> = {
   gold: "conic-gradient(#F7D774,#B8862B,#FFF1B8,#B8862B,#F7D774)",
   special: "conic-gradient(#FF3D8B,#FFB547,#A675FF,#FF3D8B)",
 };
+const OUTER = { sm: "size-[30px] p-0.5", md: "size-10 p-[3px]", lg: "size-14 p-1", xl: "size-[132px] p-[7px]" } as const;
+const INNER = { sm: "size-4", md: "size-5", lg: "size-7", xl: "size-[66px]" } as const;
 
 export type AchievementMedalProps = {
   icon: string;
   medal: Medal;
-  /** md = 40 px card medal, sm = 30 px showcase medal */
-  size: "sm" | "md";
+  /** sm 30 showcase, md 40 card, lg 56 toast, xl 132 moment */
+  size: "sm" | "md" | "lg" | "xl";
   /** accessible name; without it the medal is decoration */
   label?: string;
   className?: string;
@@ -25,7 +27,7 @@ export const AchievementMedal = ({ icon, medal, size, label, className }: Achiev
   <span
     className={cn(
       "grid shrink-0 place-items-center rounded-full",
-      size === "md" ? "size-10 p-[3px]" : "size-[30px] p-0.5",
+      OUTER[size],
       medal === "locked" && "opacity-45 grayscale",
       className,
     )}
@@ -34,7 +36,7 @@ export const AchievementMedal = ({ icon, medal, size, label, className }: Achiev
   >
     <span className="grid size-full place-items-center rounded-full bg-surface-2">
       <span
-        className={size === "md" ? "size-5" : "size-4"}
+        className={INNER[size]}
         style={{ background: `url(/icons/achievements/${icon}.svg) center / contain no-repeat` }}
       />
     </span>

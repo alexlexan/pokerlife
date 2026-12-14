@@ -38,8 +38,9 @@ export const AchievementCard = ({ item, mine, seenAt, countdown, minePending }: 
   const dim = (!p.started && !p.received) || quest === "soon";
   return (
     <li
+      id={item.key}
       className={cn(
-        "flex items-center gap-3 rounded-xl border border-ink/9 bg-surface px-3 py-2.5",
+        "flex scroll-mt-24 items-center gap-3 rounded-xl border border-ink/9 bg-surface px-3 py-2.5",
         (p.isNew || quest === "taken") && "border-brand/45",
       )}
     >
