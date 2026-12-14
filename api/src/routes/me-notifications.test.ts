@@ -8,7 +8,7 @@ import jwt from "jsonwebtoken";
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
 
-import meNotificationsRouter, { pushEndpointAllowed, testLimiter } from "./me-notifications";
+import meNotificationsRouter, { testLimiter } from "./me-notifications";
 import notificationsRouter from "./notifications";
 import { requireAuth } from "../middleware/auth";
 import { errorHandler } from "../middleware/errorHandler";
@@ -17,7 +17,7 @@ import { resetUserCache } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { myNotificationsSchema, notificationsConfigSchema, notificationTestSchema, pushDevicesSchema } from "../contracts/notifications";
 import { resetBotUsername, setTelegramFetch } from "../lib/notify/telegram";
-import { setPushSender } from "../lib/notify/push";
+import { pushEndpointAllowed, setPushSender } from "../lib/notify/push";
 
 const SECRET = "me-notifications-test-secret";
 process.env.API_JWT_SECRET = SECRET;
