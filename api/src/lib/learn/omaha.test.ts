@@ -1,7 +1,7 @@
 // api/src/lib/learn/omaha.test.ts
 import { describe, expect, it } from "vitest";
 import { cardKey, parseCard } from "./hands";
-import { omahaBest } from "./omaha";
+import { omahaBest, omahaLow } from "./omaha";
 
 const cs = (s: string) => s.split(" ").map(parseCard);
 const best = (hole: string, board: string) => omahaBest(cs(hole), cs(board));
@@ -31,5 +31,20 @@ describe("omahaBest", () => {
   });
   it("rejects a wrong card count", () => {
     expect(() => best("9s 9d 4c", "9h 9c Ks 7d 3h")).toThrow();
+  });
+});
+
+describe("omahaLow", () => {
+  it("exactly two hole cards and three board cards", () => {
+    expect(omahaLow(cs("Ah 2c Kd Qs"), cs("3d 5s 8h Jc Tc"))!.ranks).toEqual([8, 5, 3, 2, 1]);
+    expect(omahaLow(cs("Ah Kc Qd Js"), cs("2d 3s 4h 5c 8c"))).toBeNull(); // one low card in the hand
+    expect(omahaLow(cs("Ah 2c 3d 4s"), cs("5d 9s Th Jc Qc"))).toBeNull(); // one low card on the board
+  });
+  it("a paired hand still plays two different low cards", () => {
+    expect(omahaLow(cs("Ah Ad 2c Ks"), cs("4d 6s 7h Jc Tc"))!.ranks).toEqual([7, 6, 4, 2, 1]);
+  });
+  it("the best of the tries", () => {
+    // two hole cards only: A-2 + 4-5-7 (5-4-3-2-A would need three hole cards)
+    expect(omahaLow(cs("Ah 2c 3d 8s"), cs("4d 5s 7h Jc Tc"))!.ranks).toEqual([7, 5, 4, 2, 1]);
   });
 });
