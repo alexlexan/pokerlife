@@ -202,12 +202,23 @@ describe("applyMarksTx — pace (server-side minimum time per mark)", () => {
     const c: RefContext = { ...ctx, streams: new Map([["s1", 1]]) };
     const pending = (ms: number, ref = "pending:s:s1") => ({ "userQuestRef.findMany": [{ key: "night-session", ref, createdAt: new Date(ms) }] });
     const starts = (d: ReturnType<typeof db>) => d.raw;
-    it("the first mark only starts: a pending row, `started`, no count, no cap or pace slot", async () => {
+    const START = { key: "night-session", ref: "s:s1", start: true };
+    it("the start mark only starts: a pending row, `started`, no count, no cap or pace slot", async () => {
       const d = db([row("night-session")], []);
-      const out = await applyMarksTx(d.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at);
+      const out = await applyMarksTx(d.tx, "u1", [START], c, at);
       expect(out[0]).toMatchObject({ status: "started", progress: 0, today: 0, points: 0, retryIn: 0 });
       expect(starts(d)).toEqual([["u1", "night-session", "pending:s:s1", at]]);
       expect(d.days).toEqual([]);
+    });
+    it("a final mark without its start (the start got lost) starts now and is too_fast for the full dwell — not burned", async () => {
+      const d = db([row("night-session")], []);
+      const out = await applyMarksTx(d.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at);
+      expect(out[0]).toMatchObject({ status: "too_fast", retryIn: 300, progress: 0, points: 0 });
+      expect(starts(d)).toEqual([["u1", "night-session", "pending:s:s1", at]]);
+      expect(d.days).toEqual([]);
+      const old = db([row("night-session")], [], pending(at.getTime() - 86_400_000)); // a start from another night
+      expect((await applyMarksTx(old.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at))[0]).toMatchObject({ status: "too_fast", retryIn: 300 });
+      expect(starts(old)).toEqual([["u1", "night-session", "pending:s:s1", at]]);
     });
     it("a mark sooner than 5 minutes after the start is too_fast with the time left; 5 minutes later it counts", async () => {
       const early = db([row("night-session")], [], pending(at.getTime() - 200_000));
@@ -221,15 +232,15 @@ describe("applyMarksTx — pace (server-side minimum time per mark)", () => {
     });
     it("attack: start and finish in one batch — the second is too_fast for the full dwell", async () => {
       const d = db([row("night-session")], []);
-      const out = await applyMarksTx(d.tx, "u1", [{ key: "night-session", ref: "s:s1" }, { key: "night-session", ref: "s:s1" }], c, at);
+      const out = await applyMarksTx(d.tx, "u1", [START, { key: "night-session", ref: "s:s1" }], c, at);
       expect(out.map((o) => [o.status, o.retryIn])).toEqual([["started", 0], ["too_fast", 300]]);
     });
     it("attack: a start from another night, or another ref's start, doesn't count — it starts again", async () => {
       const old = db([row("night-session")], [], pending(at.getTime() - 86_400_000));
-      expect((await applyMarksTx(old.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at))[0].status).toBe("started");
+      expect((await applyMarksTx(old.tx, "u1", [START], c, at))[0].status).toBe("started");
       expect(starts(old)).toEqual([["u1", "night-session", "pending:s:s1", at]]);
       const other = db([row("night-session")], [], pending(at.getTime() - 600_000, "pending:f:f1"));
-      expect((await applyMarksTx(other.tx, "u1", [{ key: "night-session", ref: "s:s1" }], c, at))[0].status).toBe("started");
+      expect((await applyMarksTx(other.tx, "u1", [START], c, at))[0].status).toBe("started");
     });
   });
   it("attack: a user id or extra fields in the items are ignored — the rows read are the caller's", async () => {

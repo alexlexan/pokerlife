@@ -8,6 +8,10 @@ export const questMarkSchema = z.object({
   key: questKeySchema,
   ref: z.string().min(1).max(80).regex(/^[A-Za-z0-9:_-]+$/)
     .describe("post id | stream id | festival id | game slug | term slug; night-session: s:<streamId> | f:<festivalId>"),
+  start: z.boolean().optional().describe(
+    "night-session only: the start mark (sent when the page opens). A mark without it is the final one: with no " +
+    "valid start on the server it starts now and is answered too_fast (resend after retryIn)",
+  ),
 });
 
 export const questMarksBodySchema = z.object({ items: z.array(questMarkSchema).min(1).max(20) });
@@ -22,8 +26,9 @@ export const questMarkResultSchema = z.object({
   status: questMarkStatusSchema.describe(
     "Final except too_fast: the client never resends an answered mark. capped = over today's limit. " +
     "too_fast = the quest's pace has no slot yet (one per dwellSec of wall time), or a night-session mark came sooner " +
-    "than dwellSec after its start: keep the mark, resend after retryIn. started = night-session: the first mark of a " +
-    "ref this night, stored as its start; a mark of the same ref dwellSec later (same night) counts",
+    "than dwellSec after its start (or a final one with no start yet): keep the mark, resend after retryIn. started = " +
+    "night-session: the start mark of a ref this night, stored as its start; a mark of the same ref dwellSec later (same " +
+    "night) counts",
   ),
   progress: z.int(),
   target: z.int().describe("The next tier's threshold (the last once all are reached)"),

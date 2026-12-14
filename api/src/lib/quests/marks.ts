@@ -18,7 +18,8 @@ import {
 
 export type MarkStatus =
   | "counted" | "duplicate" | "capped" | "too_fast" | "not_taken" | "finished" | "invalid" | "not_live" | "not_night" | "started";
-export type MarkIn = { key: string; ref: string };
+/** `start`: «Ночная сессия»'s start mark (the site sends it when the page opens); without it a mark is a final one. */
+export type MarkIn = { key: string; ref: string; start?: boolean };
 export type MarkOut = {
   key: string; ref: string; status: MarkStatus; progress: number; target: number; tier: number; points: number;
   /** marks of this quest counted today (UTC date), after this batch; `dailyCap` = its limit (0: not a quest) */
@@ -99,7 +100,15 @@ export async function applyMarksTx(tx: Tx, userId: string, items: MarkIn[], ctx:
     if (c.key === "night-session") {
       const p = pendingRef(items[c.i].ref);
       const n = nightStep(pendingAt.get(p) ?? null, now);
-      if (n.step === "start") { pendingAt.set(p, now); starts.push(p); out[c.i].status = "started"; continue; }
+      if (n.step === "start") {
+        pendingAt.set(p, now);
+        starts.push(p);
+        // a final mark whose start got lost (or is from another night): it starts now and waits the whole dwell —
+        // `started` would be final for the site and burn the night
+        if (items[c.i].start) out[c.i].status = "started";
+        else { nightWait.set(c.i, DWELL_SEC["night-session"]); out[c.i].status = "too_fast"; }
+        continue;
+      }
       if (n.step === "wait") { nightWait.set(c.i, n.retryIn); out[c.i].status = "too_fast"; continue; }
     }
     if (used.get(c.key)! >= DAILY_CAP[c.key]) { out[c.i].status = "capped"; continue; }
