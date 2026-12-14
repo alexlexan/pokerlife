@@ -11,6 +11,7 @@
 ## Автор (RU)
 
 ## Переводчик (EN)
+- Когда доиграют финал - plays out (on December 15), не play down: play down to значит играть до N игроков. «The final table will play down on December 15» → «The final table plays out on December 15»
 
 ## Переводчик (RU)
 
