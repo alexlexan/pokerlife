@@ -44,7 +44,7 @@ describe("telegram", () => {
 
 describe("push", () => {
   const vapid = { publicKey: "pub", privateKey: "priv", subject: "mailto:a@b.c" };
-  const sub = (id: string) => ({ id, endpoint: `https://push/${id}`, p256dh: "k", auth: "a" });
+  const sub = (id: string) => ({ id, endpoint: `https://fcm.googleapis.com/fcm/send/${id}`, p256dh: "k", auth: "a" });
 
   it("sends the JSON payload to every device with the VAPID details; only 404/410 devices are gone, other errors fail with the push service's answer", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -65,9 +65,21 @@ describe("push", () => {
     setPushSender(sender);
     const r = await sendPush([sub("ok"), sub("gone"), sub("missing"), sub("bad"), sub("denied"), sub("big"), sub("flaky")], n, vapid);
     expect(r).toEqual({ sent: 1, gone: ["gone", "missing"], failed: 4, error: "400: Bad" });
-    expect(calls[0][0]).toEqual({ endpoint: "https://push/ok", keys: { p256dh: "k", auth: "a" } });
+    expect(calls[0][0]).toEqual({ endpoint: "https://fcm.googleapis.com/fcm/send/ok", keys: { p256dh: "k", auth: "a" } });
     expect(JSON.parse(calls[0][1] as string)).toEqual({ title: n.title, body: n.body, url: n.url });
     expect(calls[0][2]).toMatchObject({ vapidDetails: vapid, timeout: 10_000 });
+  });
+
+  it("a device outside the browsers' push hosts (saved under the old, broader list) is never called and reported gone", async () => {
+    const calls: string[] = [];
+    setPushSender({ sendNotification: async (s) => { calls.push(s.endpoint); return {}; } });
+    const r = await sendPush([
+      { id: "old", endpoint: "https://storage.googleapis.com/x", p256dh: "k", auth: "a" },
+      { id: "aws", endpoint: "https://evil.mozaws.net/x", p256dh: "k", auth: "a" },
+      sub("ok"),
+    ], n, vapid);
+    expect(r).toEqual({ sent: 1, gone: ["old", "aws"], failed: 0 });
+    expect(calls).toEqual(["https://fcm.googleapis.com/fcm/send/ok"]);
   });
 
   it("keeps the first failure's status and the push service's body (not the generic message) for the test send", async () => {

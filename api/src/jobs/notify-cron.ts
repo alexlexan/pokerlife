@@ -6,7 +6,9 @@ import { prisma } from "../lib/prisma";
 import { scanPosts, scanResults } from "../lib/notify/detectors";
 import { notifyConfigured } from "../lib/notify/config";
 import { DELIVERY_SELECT, deliver, deliveredChannels, type DeliveryUser } from "../lib/notify/deliver";
-import type { Topic } from "../lib/notify/enqueue";
+import { SETTINGS_DEFAULTS, type Topic } from "../lib/notify/enqueue";
+import { quietSendAfter, type QuietSettings } from "../lib/notify/quiet";
+import { staleRowIds } from "../lib/notify/stale";
 import type { NotificationKind } from "../generated/prisma/client";
 import { streamsCronEnabled } from "./streams-cron";
 
@@ -18,6 +20,8 @@ export const RETRY_MS = 5 * MIN;
 export const CONCURRENCY = 10;
 /** A «в эфире» older than this is useless: dropped unsent. */
 export const STREAM_LIVE_MAX_AGE_MS = 2 * 60 * MIN;
+/** A run claims batch after batch until the outbox is drained or this much time is spent (the cron ticks every minute). */
+export const RUN_BUDGET_MS = 50_000;
 export const KEEP_MS = 30 * 24 * 60 * MIN;
 const CLEANUP_EVERY_MS = 60 * MIN;
 
@@ -38,8 +42,10 @@ async function step(name: string, fn: () => Promise<unknown>) {
   }
 }
 
-type Claimed = { id: string; userId: string; kind: NotificationKind; title: string; body: string | null; url: string; createdAt: Date };
-type User = DeliveryUser & { notificationSettings: (DeliveryUser["notificationSettings"] & Partial<Record<Topic, boolean>>) | null };
+type Claimed = { id: string; userId: string; kind: NotificationKind; dedupeKey: string; title: string; body: string | null; url: string; createdAt: Date };
+type User = DeliveryUser & {
+  notificationSettings: (DeliveryUser["notificationSettings"] & Partial<Record<Topic, boolean>> & QuietSettings) | null;
+};
 
 /**
  * Takes up to BATCH due rows and leases them for 10 min (sendAfter moves ahead), atomically: a parallel run (a second
@@ -53,7 +59,7 @@ function claim(): Promise<Claimed[]> {
       WHERE "sentAt" IS NULL AND "sendAfter" <= now() AND attempts < ${MAX_ATTEMPTS}
       ORDER BY (kind = 'STREAM_LIVE') DESC, "sendAfter" LIMIT ${BATCH} FOR UPDATE SKIP LOCKED
     )
-    RETURNING id, "userId", kind, title, body, url, "createdAt"`;
+    RETURNING id, "userId", kind, "dedupeKey", title, body, url, "createdAt"`;
 }
 
 async function pool<T>(items: T[], size: number, fn: (x: T) => Promise<void>) {
@@ -63,8 +69,9 @@ async function pool<T>(items: T[], size: number, fn: (x: T) => Promise<void>) {
   }));
 }
 
-/** One run: scanners, the hourly cleanup, then up to BATCH due rows. */
+/** One run: scanners, the hourly cleanup, then due rows BATCH at a time until none are left or RUN_BUDGET_MS is spent. */
 export async function dispatch(): Promise<{ sent: number; retried: number }> {
+  const started = Date.now();
   const stats = { sent: 0, retried: 0 };
   await step("post scan", scanPosts);
   await step("result scan", scanResults);
@@ -75,13 +82,33 @@ export async function dispatch(): Promise<{ sent: number; retried: number }> {
   }
   if (!notifyConfigured()) return stats;
 
-  const rows = await claim();
-  if (!rows.length) return stats;
+  let total = 0;
+  for (;;) {
+    const rows = await claim();
+    if (!rows.length) break;
+    total += rows.length;
+    await sendBatch(rows, stats);
+    if (Date.now() - started >= RUN_BUDGET_MS) break;
+  }
+  if (stats.sent || stats.retried) console.log(`[notify] sent ${stats.sent}, retry ${stats.retried} of ${total}`);
+  return stats;
+}
+
+/** Sends one claimed batch; counts into `stats`. */
+async function sendBatch(rows: Claimed[], stats: { sent: number; retried: number }): Promise<void> {
+  const now = new Date();
   const users = await prisma.user.findMany({
     where: { id: { in: [...new Set(rows.map((r) => r.userId))] } },
-    select: { ...DELIVERY_SELECT, notificationSettings: { select: { telegram: true, push: true, streams: true, news: true, bigResults: true } } },
+    select: {
+      ...DELIVERY_SELECT,
+      notificationSettings: {
+        select: { telegram: true, push: true, streams: true, news: true, bigResults: true, quietFrom: true, quietTo: true, timezone: true },
+      },
+    },
   });
   const byId = new Map<string, User>(users.map((u) => [u.id, u]));
+  // the post unpublished, the stream offline, the result deleted, unfollowed / bell off since it was queued
+  const gone = await staleRowIds(rows);
 
   // per user, stream-live first, then oldest: one user's rows go one by one (deliver updates the user's dead channels)
   const live = (r: Claimed) => Number(r.kind === "STREAM_LIVE");
@@ -90,25 +117,34 @@ export async function dispatch(): Promise<{ sent: number; retried: number }> {
 
   const send = async (r: Claimed) => {
     const u = byId.get(r.userId);
-    const stale = r.kind === "STREAM_LIVE" && now.getTime() - r.createdAt.getTime() > STREAM_LIVE_MAX_AGE_MS;
+    const stale = gone.has(r.id) || (r.kind === "STREAM_LIVE" && now.getTime() - r.createdAt.getTime() > STREAM_LIVE_MAX_AGE_MS);
     const topic = TOPIC_OF[r.kind];
     const off = topic !== undefined && u?.notificationSettings?.[topic] === false;
+    const quiet: QuietSettings = u?.notificationSettings ?? SETTINGS_DEFAULTS;
+    if (u && !stale && !off) {
+      // inside quiet hours now (a lease that ran out after a crash, or the user moved them): wait for their end
+      const until = quietSendAfter(now, quiet);
+      if (until > now) {
+        await prisma.notification.update({ where: { id: r.id }, data: { sendAfter: until } });
+        return;
+      }
+    }
     const d = u && !stale && !off ? await deliver(u, r, now) : null;
     const channels = d ? deliveredChannels(d) : [];
     if (d && !channels.length && (d.telegram === "error" || d.push === "error")) {
-      await prisma.notification.update({ where: { id: r.id }, data: { attempts: { increment: 1 }, sendAfter: new Date(Date.now() + RETRY_MS) } });
+      // the retry time obeys quiet hours too: a 22:58 failure is not retried at 23:03
+      const sendAfter = quietSendAfter(new Date(Date.now() + RETRY_MS), quiet);
+      await prisma.notification.update({ where: { id: r.id }, data: { attempts: { increment: 1 }, sendAfter } });
       stats.retried++;
       return;
     }
-    // delivered somewhere, or nowhere to deliver (switches off, no device, blocked, stale): done
+    // delivered somewhere, or nowhere to deliver (switches off, no device, blocked, stale, target gone): done
     await prisma.notification.update({ where: { id: r.id }, data: { sentAt: now, channels } });
     if (channels.length) stats.sent++;
   };
   await pool([...groups.values()], CONCURRENCY, async (list) => {
     for (const r of list) await step(`row ${r.id}`, () => send(r));
   });
-  if (stats.sent || stats.retried) console.log(`[notify] sent ${stats.sent}, retry ${stats.retried} of ${rows.length}`);
-  return stats;
 }
 
 let running: Promise<void> | null = null;

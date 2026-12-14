@@ -13,6 +13,7 @@ import {
   type FollowItem, type FollowTarget, type PlayerFace,
 } from "../lib/follows";
 import { pushConfigured, telegramConfigured } from "../lib/notify/config";
+import { pushEndpointAllowed } from "../lib/notify/push";
 import { SETTINGS_DEFAULTS } from "../lib/notify/enqueue";
 import { validTimezone } from "../lib/notify/quiet";
 import { absoluteUrl, normLocale, testText } from "../lib/notify/texts";
@@ -124,20 +125,6 @@ router.patch("/notifications", asyncHandler(async (req: AuthRequest, res) => {
   if (locale) await prisma.user.update({ where: { id: userId }, data: { locale } });
   res.json(await loadDto(userId));
 }));
-
-/**
- * Push services of the browsers (Chrome/Edge/Opera/Brave → FCM, Firefox → Mozilla, Edge legacy → WNS, Safari → Apple).
- * web-push POSTs to the endpoint from the server, so only these hosts are accepted (no requests to arbitrary URLs).
- */
-const PUSH_HOSTS = [".googleapis.com", ".mozilla.com", ".mozaws.net", ".notify.windows.com", ".push.apple.com"];
-export function pushEndpointAllowed(endpoint: string): boolean {
-  try {
-    const u = new URL(endpoint);
-    return u.protocol === "https:" && !u.username && !u.password && !u.port && PUSH_HOSTS.some((h) => `.${u.hostname}`.endsWith(h));
-  } catch {
-    return false;
-  }
-}
 
 const deviceBody = z.object({
   endpoint: z.string().max(2048).refine(pushEndpointAllowed, "not a browser push service URL"),

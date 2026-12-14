@@ -19,7 +19,7 @@ import { checkNickname, nicknameChangeAvailableAt, nicknameKey } from "../lib/pr
 import { USER_FACE, publicUser } from "../lib/profile/public-user";
 import { deleteKey, ownKeyOf, s3Configured, uploadBuffer } from "../lib/s3";
 import { createRateLimiter } from "../lib/feedback";
-import { AVATAR_MAX_BYTES, sniffImage } from "../lib/profile/avatar";
+import { AVATAR_MAX_BYTES, AVATAR_MAX_PIXELS, AvatarError, normalizeAvatar, sniffImage } from "../lib/profile/avatar";
 import meActivityRouter from "./me-activity";
 import meSubscriptionsRouter from "./me-subscriptions";
 import meAccountsRouter from "./me-accounts";
@@ -214,7 +214,7 @@ router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
 /** Avatar changes per user: 10 an hour (each one is a new file on the CDN). */
 export const avatarLimiter = createRateLimiter({ limit: 10, windowMs: 60 * 60_000 });
 
-// PUT /me/avatar — raw image body (the web sends a 512² WebP); stored on our CDN
+// PUT /me/avatar — raw image body (WebP/PNG/JPEG ≤ 1 MB); re-encoded to a 512² WebP and stored on our CDN
 router.put(
   "/avatar",
   express.raw({ type: ["image/webp", "image/png", "image/jpeg"], limit: AVATAR_MAX_BYTES }),
@@ -228,8 +228,7 @@ router.put(
       return;
     }
     const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-    const kind = sniffImage(body);
-    if (!kind) {
+    if (!sniffImage(body)) {
       sendError(res, 400, "bad_image", "Send a WebP, PNG or JPEG");
       return;
     }
@@ -237,15 +236,26 @@ router.put(
       sendError(res, 429, "rate_limited", "Too many avatar changes — try again later");
       return;
     }
-    avatarLimiter.hit(req.userId!);
-    // a new key every time (the CDN caches by URL); the previous file is deleted once the new one is saved
-    const before = await prisma.user.findUnique({ where: { id: req.userId! }, select: { avatarUrl: true } });
-    const key = `avatars/${req.userId}/${randomUUID()}.${kind.ext}`;
-    const url = await uploadBuffer(body, key, kind.type);
+    avatarLimiter.hit(req.userId!); // every decode counts, a failing one too (sharp work on the libuv pool)
+    let img;
+    try {
+      img = await normalizeAvatar(body); // what is stored is always our 512² WebP, never the uploaded bytes
+    } catch (e) {
+      if (!(e instanceof AvatarError)) throw e;
+      if (e.code === "image_too_large") sendError(res, 400, "image_too_large", `At most ${AVATAR_MAX_PIXELS} pixels`);
+      else sendError(res, 400, "bad_image", "Send a WebP, PNG or JPEG");
+      return;
+    }
+    // a new key every time (the CDN caches by URL); the replaced file is deleted once the new one is saved
+    const key = `avatars/${req.userId}/${randomUUID()}.${img.ext}`;
+    const url = await uploadBuffer(img.body, key, img.type);
     let u;
+    let replaced: string | null | undefined;
     try {
       u = await prisma.$transaction(async (tx) => {
         await lockUsers(tx, [req.userId!]);
+        // read under the lock: with two racing uploads each deletes exactly the file it replaced
+        replaced = (await tx.user.findUnique({ where: { id: req.userId! }, select: { avatarUrl: true } }))?.avatarUrl;
         const row = await tx.user.update({ where: { id: req.userId! }, data: { avatarUrl: url }, select: PROFILE_SELECT });
         await recount(tx, "insider", req.userId!); // «Свой человек»
         return row;
@@ -254,7 +264,7 @@ router.put(
       void deleteKey(key); // not saved: the new file would be an orphan on the CDN (the previous avatar stays)
       throw e;
     }
-    const old = ownKeyOf(before?.avatarUrl, `avatars/${req.userId}/`);
+    const old = ownKeyOf(replaced, `avatars/${req.userId}/`);
     if (old) void deleteKey(old);
     res.json(profileDto(u, new Date()));
   }),
@@ -262,9 +272,13 @@ router.put(
 
 // DELETE /me/avatar — back to the Google picture; our uploaded file is deleted from the CDN
 router.delete("/avatar", asyncHandler(async (req: AuthRequest, res) => {
-  const before = await prisma.user.findUnique({ where: { id: req.userId! }, select: { avatarUrl: true } });
-  const u = await prisma.user.update({ where: { id: req.userId! }, data: { avatarUrl: null }, select: PROFILE_SELECT });
-  const old = ownKeyOf(before?.avatarUrl, `avatars/${req.userId}/`);
+  let replaced: string | null | undefined;
+  const u = await prisma.$transaction(async (tx) => {
+    await lockUsers(tx, [req.userId!]);
+    replaced = (await tx.user.findUnique({ where: { id: req.userId! }, select: { avatarUrl: true } }))?.avatarUrl;
+    return tx.user.update({ where: { id: req.userId! }, data: { avatarUrl: null }, select: PROFILE_SELECT });
+  });
+  const old = ownKeyOf(replaced, `avatars/${req.userId}/`);
   if (old) void deleteKey(old);
   res.json(profileDto(u, new Date()));
 }));
