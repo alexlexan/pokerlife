@@ -1200,6 +1200,7 @@
       "nextGold": "{n} more to gold",
       "nextLabel": "Next: {label}",
       "holders": "{n, plural, one {# person has} other {# people have}} it",
+      "holdersFirst": "You're the first to get it",
       "toAccount": "added",
       "all": "All achievements",
       "see": "See achievements",

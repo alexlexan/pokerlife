@@ -30,17 +30,22 @@ export const NoticeStack = ({ toasts, folded, paused, onDone, onClear }: NoticeS
       className="pointer-events-none fixed inset-x-3 top-[calc(env(safe-area-inset-top)+3.5rem+0.5rem)] z-[55] [--notice-from:-12px] md:inset-x-auto md:top-auto md:right-6 md:bottom-6 md:w-[400px] md:[--notice-from:12px]"
     >
       {front && (
-        <div className="pointer-events-auto relative">
-          {/* the next ones peek from under the front toast */}
-          {behind.slice(0, 2).reverse().map((n, i, arr) => (
-            <div
-              key={noticeId(n)}
-              aria-hidden
-              className="absolute inset-x-0 -bottom-2 h-full rounded-2xl border border-ink/12 bg-surface-2"
-              style={{ transform: `translateY(${(arr.length - i) * 6}px) scale(${1 - (arr.length - i) * 0.02})`, opacity: 1 - (arr.length - i) * 0.25 }}
-            />
-          ))}
-          <NoticeToast key={noticeId(front)} notice={front} paused={paused} onDone={onDone} />
+        <div className="pointer-events-auto">
+          {/* the next ones peek from behind the front toast: above it on desktop, below the banner on phones */}
+          <div className="relative [--peek:1] md:[--peek:-1]">
+            {behind.slice(0, 2).reverse().map((n, i, arr) => (
+              <div
+                key={noticeId(n)}
+                aria-hidden
+                className="absolute inset-0 rounded-2xl border border-ink/12 bg-surface-2"
+                style={{
+                  transform: `translateY(calc(var(--peek) * ${(arr.length - i) * 8}px)) scale(${1 - (arr.length - i) * 0.03})`,
+                  opacity: 1 - (arr.length - i) * 0.25,
+                }}
+              />
+            ))}
+            <NoticeToast key={noticeId(front)} notice={front} paused={paused} onDone={onDone} />
+          </div>
           {more > 0 && (
             <div className="mt-3 flex justify-end">
               <Link href="/achievements" onClick={onClear} className="text-xs font-semibold text-brand">

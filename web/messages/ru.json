@@ -1196,10 +1196,11 @@
         "first": "Ачивка · {medal}",
         "tier": "Новый уровень · {medal}"
       },
-      "nextSilver": "До серебра — {n}",
-      "nextGold": "До золота — {n}",
+      "nextSilver": "До серебра — {n}",
+      "nextGold": "До золота — {n}",
       "nextLabel": "Дальше — {label}",
       "holders": "Такая есть у {n, plural, one {# человека} few {# человек} many {# человек} other {# человека}}",
+      "holdersFirst": "Пока она только у тебя",
       "toAccount": "на счёт",
       "all": "Все ачивки",
       "see": "Смотреть ачивки",

@@ -2,7 +2,7 @@
 // web/src/widgets/achievement-notices/ui/notice-moment.tsx — gold, special and secret ones (design Tg51hCVTgE block 4):
 // a centred window with rays and confetti, closed only by hand. Owner 2026-12-14: no «Поставить на витрину», no
 // «Поделиться» — one button to the achievements page.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -31,14 +31,18 @@ export const NoticeMoment = ({ notice, onClose }: NoticeMomentProps) => {
   const [last, setLast] = useState(notice);
   if (notice && notice !== last) setLast(notice);
   const n = notice ?? last;
+  // focus lands on the window itself (Esc / Tab work), not on the button: no focus ring on open
+  const popupRef = useRef<HTMLDivElement>(null);
   const k = n ? kicker(n) : null;
   return (
     <Dialog open={!!notice} onOpenChange={(open) => { if (!open) onClose(); }}>
       {n && k && (
         <DialogContent
           data-achievement-notice
+          ref={popupRef}
+          initialFocus={popupRef}
           closeLabel={t("notice.close")}
-          className="w-[min(440px,calc(100%-2rem))] overflow-hidden border-[#F7D774]/35 px-9 pt-9 pb-7 text-center shadow-[0_30px_90px_rgba(0,0,0,.6),0_0_80px_rgba(247,215,116,.14)]"
+          className="w-[min(440px,calc(100%-2rem))] overflow-hidden outline-none border-[#F7D774]/35 px-9 pt-9 pb-7 text-center shadow-[0_30px_90px_rgba(0,0,0,.6),0_0_80px_rgba(247,215,116,.14)]"
         >
           <div className="relative grid h-[170px] place-items-center">
             <div
@@ -63,7 +67,7 @@ export const NoticeMoment = ({ notice, onClose }: NoticeMomentProps) => {
           <DialogTitle className="mt-2 font-display text-3xl">{(en ? n.achievement.titleEn : n.achievement.title) ?? ""}</DialogTitle>
           <DialogDescription className="mt-2 text-sm leading-normal text-muted-foreground">
             {en ? n.doneEn : n.done}
-            {n.holders !== null && <>. {t("notice.holders", { n: n.holders })}.</>}
+            {n.holders !== null && <>. {n.holders === 1 ? t("notice.holdersFirst") : t("notice.holders", { n: n.holders })}.</>}
           </DialogDescription>
           <div className="mt-4.5 inline-flex items-center gap-2 rounded-full bg-surface-2 px-4 py-2">
             <Coin />
