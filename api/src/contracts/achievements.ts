@@ -62,7 +62,8 @@ export const unseenAchievementSchema = z.object({
   tier: z.int().describe("The tier reached (the highest, when several were reached before it was shown)"),
   fromTier: z.int().describe("The tier announced before (seenTier)"),
   medal: achievementMedalSchema,
-  level: noticeLevelSchema.describe("quiet toast 6 s / shine toast 8 s / full-screen moment"),
+  // quiet toast 6 s / shine toast 8 s / full-screen moment (no .describe: the generated type keeps the NoticeLevel name)
+  level: noticeLevelSchema,
   points: z.int().describe("Points of tiers fromTier+1..tier"),
   done: z.string().describe("What was done (the tier's text), RU"),
   doneEn: z.string(),
@@ -74,7 +75,8 @@ export const unseenAchievementSchema = z.object({
   }).nullable().describe("The next tier; null at the last one"),
   holders: z.int().nullable().describe("Special ones: how many people have it (me included); null for the others"),
   tierAt: z.string().nullable(),
-  achievement: achievementSchema.describe("The achievement with its texts (secret ones revealed: I earned it)"),
+  // the achievement with its texts, secret ones revealed: I earned it (no .describe: keeps the Achievement name)
+  achievement: achievementSchema,
 });
 
 export const unseenAchievementsSchema = z.object({

@@ -142,10 +142,13 @@ describe("GET /me/achievements/unseen", () => {
   });
 
   it("special ones: a moment, the secret revealed, how many people have it", async () => {
+    const counts: unknown[] = [];
     const r = await call({
       "userAchievement.findMany": [row({ key: "run-good", progress: 1, tier: 1 })],
-      "userAchievement.count": 37,
+      "userAchievement.count": (a: unknown) => { counts.push(a); return 37; },
     }, "/me/achievements/unseen");
+    // banned users don't count as holders
+    expect(counts).toEqual([{ where: { key: "run-good", tier: { gte: 1 }, user: { bannedAt: null } } }]);
     const body = unseenAchievementsSchema.parse(r.body);
     expect(body.items[0]).toMatchObject({ level: "moment", medal: "special", holders: 37, points: 200 });
     expect(body.items[0].achievement.title).toBe("Ран гуд");
@@ -167,6 +170,12 @@ describe("POST /me/achievements/seen", () => {
       where: { userId: "u1", key: "bullseye", tier: { gte: 2 }, seenTier: { lt: 2 } },
       data: { seenTier: 2 },
     }]);
+  });
+
+  it("a banned user: ok, nothing written", async () => {
+    const r = await post({ "user.upsert": { id: "u1", role: "USER", bannedAt: new Date() } },
+      "/me/achievements/seen", { items: [{ key: "bullseye", tier: 2 }] });
+    expect(r).toEqual({ status: 200, body: { ok: true } });
   });
 
   it("400 on a bad body", async () => {

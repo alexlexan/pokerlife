@@ -65,7 +65,7 @@ router.get("/achievements/unseen", asyncHandler(async (req: AuthRequest, res) =>
   const items = await Promise.all(fresh.map(async ({ r, a }) => {
     const level = noticeLevel(a, r.tier);
     const holders = level === "moment" && a.rarity === "special"
-      ? await prisma.userAchievement.count({ where: { key: a.key, tier: { gte: 1 } } })
+      ? await prisma.userAchievement.count({ where: { key: a.key, tier: { gte: 1 }, user: { bannedAt: null } } })
       : null;
     const tier = a.tiers[r.tier - 1];
     return {
@@ -81,6 +81,7 @@ router.get("/achievements/unseen", asyncHandler(async (req: AuthRequest, res) =>
 // POST /me/achievements/seen {items: [{key, tier}]} — the site showed these. seenTier only goes up and never above the
 // tier actually reached, so a forged body can't hide a future notice or mark one that doesn't exist.
 router.post("/achievements/seen", asyncHandler(async (req: AuthRequest, res) => {
+  if (req.userBanned) { res.json({ ok: true }); return; }
   const body = seenAchievementsBodySchema.safeParse(req.body);
   if (!body.success) { sendError(res, 400, "invalid_body", "items: 1–50 of {key, tier}"); return; }
   const userId = req.userId!;

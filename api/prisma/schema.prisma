@@ -812,6 +812,8 @@ model UserAchievement {
   updatedAt DateTime  @updatedAt
 
   @@id([userId, key])
+  /// «how many people have it» on a special one's moment (routes/me-achievements.ts GET /achievements/unseen)
+  @@index([key, tier])
 }
 
 /// Refs already counted for a taken quest (lib/quests/marks.ts): the server-side dedupe. Written only while the quest is
