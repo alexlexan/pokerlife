@@ -18,6 +18,8 @@ export const RETRY_MS = 5 * MIN;
 export const CONCURRENCY = 10;
 /** A «в эфире» older than this is useless: dropped unsent. */
 export const STREAM_LIVE_MAX_AGE_MS = 2 * 60 * MIN;
+/** A run claims batch after batch until the outbox is drained or this much time is spent (the cron ticks every minute). */
+export const RUN_BUDGET_MS = 50_000;
 export const KEEP_MS = 30 * 24 * 60 * MIN;
 const CLEANUP_EVERY_MS = 60 * MIN;
 
@@ -63,8 +65,9 @@ async function pool<T>(items: T[], size: number, fn: (x: T) => Promise<void>) {
   }));
 }
 
-/** One run: scanners, the hourly cleanup, then up to BATCH due rows. */
+/** One run: scanners, the hourly cleanup, then due rows BATCH at a time until none are left or RUN_BUDGET_MS is spent. */
 export async function dispatch(): Promise<{ sent: number; retried: number }> {
+  const started = Date.now();
   const stats = { sent: 0, retried: 0 };
   await step("post scan", scanPosts);
   await step("result scan", scanResults);
@@ -75,8 +78,21 @@ export async function dispatch(): Promise<{ sent: number; retried: number }> {
   }
   if (!notifyConfigured()) return stats;
 
-  const rows = await claim();
-  if (!rows.length) return stats;
+  let total = 0;
+  for (;;) {
+    const rows = await claim();
+    if (!rows.length) break;
+    total += rows.length;
+    await sendBatch(rows, stats);
+    if (Date.now() - started >= RUN_BUDGET_MS) break;
+  }
+  if (stats.sent || stats.retried) console.log(`[notify] sent ${stats.sent}, retry ${stats.retried} of ${total}`);
+  return stats;
+}
+
+/** Sends one claimed batch; counts into `stats`. */
+async function sendBatch(rows: Claimed[], stats: { sent: number; retried: number }): Promise<void> {
+  const now = new Date();
   const users = await prisma.user.findMany({
     where: { id: { in: [...new Set(rows.map((r) => r.userId))] } },
     select: { ...DELIVERY_SELECT, notificationSettings: { select: { telegram: true, push: true, streams: true, news: true, bigResults: true } } },
@@ -107,8 +123,6 @@ export async function dispatch(): Promise<{ sent: number; retried: number }> {
   await pool([...groups.values()], CONCURRENCY, async (list) => {
     for (const r of list) await step(`row ${r.id}`, () => send(r));
   });
-  if (stats.sent || stats.retried) console.log(`[notify] sent ${stats.sent}, retry ${stats.retried} of ${rows.length}`);
-  return stats;
 }
 
 let running: Promise<void> | null = null;

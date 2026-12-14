@@ -1,9 +1,10 @@
-// api/src/lib/notify/enqueue.ts — detectors → the outbox (Notification rows), filtered by each user's block toggles,
-// delayed past their quiet hours. One row per user and dedupeKey (createMany skipDuplicates on @@unique([userId, dedupeKey])).
+// api/src/lib/notify/enqueue.ts — detectors → the outbox (Notification rows), filtered by each user's block toggles
+// and by having a usable channel (deliver.ts usableChannels), delayed past their quiet hours. One row per user and dedupeKey (createMany skipDuplicates on @@unique([userId, dedupeKey])).
 import { prisma } from "../prisma";
 import type { NotificationKind } from "../../generated/prisma/client";
 import { notifyConfigured } from "./config";
 import { quietSendAfter } from "./quiet";
+import { REACH_SELECT, reachable } from "./deliver";
 import { absoluteUrl, normLocale, type Locale } from "./texts";
 
 export const SETTINGS_DEFAULTS = {
@@ -36,8 +37,10 @@ export async function enqueue(o: {
   const users = await prisma.user.findMany({
     where: { id: { in: ids } },
     select: {
-      id: true, locale: true,
-      notificationSettings: { select: { streams: true, news: true, bigResults: true, quietFrom: true, quietTo: true, timezone: true } },
+      id: true, locale: true, ...REACH_SELECT,
+      notificationSettings: {
+        select: { ...REACH_SELECT.notificationSettings.select, streams: true, news: true, bigResults: true, quietFrom: true, quietTo: true, timezone: true },
+      },
     },
   });
   const built = new Map<Locale, ReturnType<Build>>();
@@ -48,6 +51,7 @@ export async function enqueue(o: {
   const data = users.flatMap((u) => {
     const s = u.notificationSettings ?? SETTINGS_DEFAULTS;
     if (o.topic && !s[o.topic]) return [];
+    if (!reachable(u)) return []; // a row nobody can receive would only clog the dispatcher
     const locale = normLocale(u.locale);
     const t = textFor(locale);
     return [{

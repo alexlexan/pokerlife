@@ -9,7 +9,7 @@ const h = vi.hoisted(() => ({
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
 vi.mock("../lib/notify/detectors", () => ({ scanPosts: h.scanPosts, scanResults: h.scanResults }));
 
-import { dispatch, resetNotifyState, startNotifyCron, stopNotifyCron, STREAM_LIVE_MAX_AGE_MS, RETRY_MS, BATCH, MAX_ATTEMPTS, CONCURRENCY } from "./notify-cron";
+import { dispatch, resetNotifyState, startNotifyCron, stopNotifyCron, STREAM_LIVE_MAX_AGE_MS, RETRY_MS, BATCH, MAX_ATTEMPTS, CONCURRENCY, RUN_BUDGET_MS } from "./notify-cron";
 import { setTelegramFetch } from "../lib/notify/telegram";
 import { setPushSender } from "../lib/notify/push";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
@@ -38,7 +38,7 @@ function db(rows: unknown[], users: unknown[], spec: FakeSpec = {}) {
     "notification.deleteMany": { count: 0 },
     $queryRaw: (sql: string, values: unknown[]) => {
       claims.push({ sql, values });
-      return rows;
+      return claims.length === 1 ? rows : []; // the dispatcher claims until the outbox is drained
     },
     "user.findMany": users,
     "notification.update": (args: any) => { updates.push(args); return {}; },
@@ -144,13 +144,35 @@ describe("dispatch", () => {
     const rows = users.flatMap((u) => [row({ id: `${u.id}-1`, userId: u.id }), row({ id: `${u.id}-2`, userId: u.id })]);
     db(rows, users);
     h.db = fakePrisma({
-      "notification.deleteMany": { count: 0 }, $queryRaw: rows, "user.findMany": users,
+      "notification.deleteMany": { count: 0 }, $queryRaw: (() => { let n = 0; return () => (n++ ? [] : rows); })(), "user.findMany": users,
       "notification.update": () => ({}),
     });
     const r = await dispatch();
     expect(r.sent).toBe(50);
     expect(peak).toBe(CONCURRENCY);
     expect(userOverlap).toBe(false);
+  });
+
+  it("claims batch after batch until the outbox is drained", async () => {
+    const batches = [[row({ id: "a" })], [row({ id: "b" })], [row({ id: "c" })]];
+    db([], [user()], { $queryRaw: (sql: string, values: unknown[]) => { claims.push({ sql, values }); return batches.shift() ?? []; } });
+    expect(await dispatch()).toEqual({ sent: 3, retried: 0 });
+    expect(claims).toHaveLength(4);
+    expect(updates.map((u) => u.where.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("stops claiming once the run's time budget is spent (the next tick goes on)", async () => {
+    let n = 0;
+    db([], [user()], {
+      $queryRaw: (sql: string, values: unknown[]) => {
+        claims.push({ sql, values });
+        if (n++) vi.setSystemTime(new Date(Date.now() + 20_000)); // each batch takes 20 s
+        return [row({ id: `r${n}` })];
+      },
+    });
+    await dispatch();
+    expect(RUN_BUDGET_MS).toBeLessThan(60_000);
+    expect(claims.length).toBe(Math.ceil(RUN_BUDGET_MS / 20_000) + 1);
   });
 
   it("switches respected: telegram off, push off → no usable channel → marked sent with no channels", async () => {

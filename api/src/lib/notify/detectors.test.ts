@@ -14,10 +14,10 @@ const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 
-/** Default settings (no row) unless given. */
-const user = (id: string, settings: Record<string, unknown> | null = null, locale = "ru") => ({
-  id, locale,
-  notificationSettings: settings && { streams: true, news: true, bigResults: true, quietFrom: 0, quietTo: 540, timezone: "Europe/Moscow", ...settings },
+/** Default settings (no row) unless given; linked Telegram, no push device unless given. */
+const user = (id: string, settings: Record<string, unknown> | null = null, locale = "ru", reach: { telegramId?: string | null; pushSubscriptions?: { id: string }[] } = {}) => ({
+  id, locale, telegramId: `tg-${id}`, pushSubscriptions: [] as { id: string }[], ...reach,
+  notificationSettings: settings && { telegram: true, push: true, streams: true, news: true, bigResults: true, quietFrom: 0, quietTo: 540, timezone: "Europe/Moscow", ...settings },
 });
 
 type Calls = { created: any[]; subsWhere: any[]; updates: any[] };
@@ -69,6 +69,29 @@ describe("enqueue", () => {
     expect(calls.created.map((r) => r.userId)).toEqual(["a", "c", "d"]);
     expect(calls.created[0]).toMatchObject({ kind: "NEW_POST", dedupeKey: "post:p1", title: "ru", url: "https://pokerlife.ru/posts/x", sendAfter: NOW });
     expect(calls.created[2]).toMatchObject({ title: "en", url: "https://pokerlife.ru/en/posts/x", sendAfter: new Date("2026-12-12T13:00:00Z") });
+  });
+
+  it("only users with a usable channel get a row: Telegram (on, linked, bot configured) or push (on, a device, VAPID configured)", async () => {
+    const dev = [{ id: "d1" }];
+    const users = [
+      user("tg"), // Telegram linked, default settings
+      user("unlinked", null, "ru", { telegramId: null }), // nowhere to send
+      user("tgOff", { telegram: false }), // Telegram switched off, no device
+      user("pushOnly", { telegram: false }, "ru", { telegramId: null, pushSubscriptions: dev }),
+      user("pushOff", { push: false }, "ru", { telegramId: null, pushSubscriptions: dev }),
+    ];
+    const run = async () => {
+      const calls = db({}, users, []);
+      await enqueue({ kind: "TEST", dedupeKey: "k", userIds: users.map((u) => u.id), topic: null, now: NOW, build: () => ({ title: "t", body: null, path: "/" }) });
+      return calls.created.map((r) => r.userId);
+    };
+    expect(await run()).toEqual(["tg"]); // bot only: push devices are useless without VAPID
+    vi.stubEnv("VAPID_PUBLIC_KEY", "pub");
+    vi.stubEnv("VAPID_PRIVATE_KEY", "priv");
+    vi.stubEnv("VAPID_SUBJECT", "mailto:a@b.c");
+    expect(await run()).toEqual(["tg", "pushOnly"]);
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", "");
+    expect(await run()).toEqual(["pushOnly"]);
   });
 
   it("writes in chunks of 1000 rows", async () => {
