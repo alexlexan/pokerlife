@@ -1,6 +1,6 @@
 "use client";
 // web/src/widgets/points-chip/ui/points-chip.tsx — the points chip of the header (and of the ☰ menu on phones).
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -33,6 +33,23 @@ export const PointsChip = ({ className, compact = false, popover = true }: Point
   const checkin = useCheckin();
   const [open, setOpen] = useState(false);
   const chipRef = useRef<HTMLDivElement>(null);
+  // the balance went up (a bonus, an achievement): the chip glows once (design Tg51hCVTgE note 1). Restarted through
+  // the Web Animations API: remounting the chip would drop focus and the open popover.
+  const prev = useRef<number | null>(null);
+  useEffect(() => {
+    if (data === undefined) return;
+    const rose = prev.current !== null && data.points > prev.current;
+    prev.current = data.points;
+    if (!rose || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    chipRef.current?.animate(
+      [
+        { boxShadow: "0 0 0 0 var(--color-live)" },
+        { boxShadow: "0 0 0 3px var(--color-live)", offset: 0.35 },
+        { boxShadow: "0 0 0 0 transparent" },
+      ],
+      { duration: 1200, easing: "ease-out" },
+    );
+  }, [data]);
   const checkinRef = useRef<HTMLButtonElement>(null);
   if (!session || !data) return null;
 
@@ -55,7 +72,7 @@ export const PointsChip = ({ className, compact = false, popover = true }: Point
 
   if (!popover) {
     return (
-      <div className={chipClass}>
+      <div ref={chipRef} className={chipClass}>
         <span className="flex items-center gap-1.5 pr-1.5 text-sm">
           <Coin />
           <span className="sr-only">{tShop("chipLabel", { n: balance })}</span>

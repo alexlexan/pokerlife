@@ -13,6 +13,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { ReferralClaim } from "@/features/claim-referral";
 import { QuestMarksFlusher } from "@/features/quest-marks";
 import { FEED_VIEW_SCRIPT } from "@/features/feed-view";
+import { AchievementNotices } from "@/widgets/achievement-notices";
 
 /**
  * Runs in <head> before the first paint: applies the theme next-themes stored ("theme" in localStorage, default
@@ -139,6 +140,7 @@ export default async function LocaleLayout({
           {/* the footer keeps the bottom space for the mobile tab bar */}
           <SiteFooter />
           <MobileTabBar />
+          <AchievementNotices />
           {modal}
         </Providers>
       </body>

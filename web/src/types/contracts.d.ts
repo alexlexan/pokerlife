@@ -1334,6 +1334,51 @@ export type MyAchievements = {
   registeredAt: string;
 };
 
+export type NoticeLevel = "quiet" | "shine" | "moment";
+
+export type UnseenAchievement = {
+  key: string;
+  /** The tier reached (the highest, when several were reached before it was shown) */
+  tier: number;
+  /** The tier announced before (seenTier) */
+  fromTier: number;
+  medal: AchievementMedal;
+  level: NoticeLevel;
+  /** Points of tiers fromTier+1..tier */
+  points: number;
+  /** What was done (the tier's text), RU */
+  done: string;
+  doneEn: string;
+  /** The next tier; null at the last one */
+  next: {
+    medal: AchievementMedal;
+    /** How much is left; null for labelled tiers */
+    left: number | null;
+    label: string | null;
+    labelEn: string | null;
+  } | null;
+  /** Special ones: how many people have it (me included); null for the others */
+  holders: number | null;
+  tierAt: string | null;
+  achievement: Achievement;
+};
+
+export type UnseenAchievements = {
+  /** Oldest first */
+  items: UnseenAchievement[];
+};
+
+export type SeenAchievementsBody = {
+  items: {
+    key: string;
+    tier: number;
+  }[];
+};
+
+export type SeenAchievements = {
+  ok: true;
+};
+
 export type QuestKey = "reader" | "viewer" | "fan-live" | "night-session" | "all-rules" | "glossary";
 
 export type QuestMark = {

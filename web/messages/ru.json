@@ -1186,7 +1186,27 @@
     "dailyCap": "до {cap} в день",
     "today": "сегодня {value} / {cap}",
     "todayCapped": "На сегодня всё — завтра можно продолжить",
-    "loadError": "Не удалось загрузить ачивки."
+    "loadError": "Не удалось загрузить ачивки.",
+    "notice": {
+      "region": "Уведомления об ачивках",
+      "kicker": {
+        "secret": "Секретная ачивка открыта",
+        "special": "Особая ачивка",
+        "single": "Ачивка получена",
+        "first": "Ачивка · {medal}",
+        "tier": "Новый уровень · {medal}"
+      },
+      "nextSilver": "До серебра — {n}",
+      "nextGold": "До золота — {n}",
+      "nextLabel": "Дальше — {label}",
+      "holders": "Такая есть у {n, plural, one {# человека} few {# человек} many {# человек} other {# человека}}",
+      "holdersFirst": "Пока она только у тебя",
+      "toAccount": "на счёт",
+      "all": "Все ачивки",
+      "see": "Смотреть ачивки",
+      "close": "Закрыть",
+      "more": "+ ещё {n, plural, one {# ачивка} few {# ачивки} many {# ачивок} other {# ачивки}} · всего +{points}"
+    }
   },
   "quests": {
     "plate": "Засчитано в «{title}» · {value} / {target}",

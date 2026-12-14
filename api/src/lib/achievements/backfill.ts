@@ -68,6 +68,8 @@ export async function ensureAchievements(userId: string, now = new Date()): Prom
     // month-champion is written only by the monthly job (it may already have a row): read every key once
     const rows = await loadRows(tx, userId, ACHIEVEMENTS.map((a) => a.key));
     await applyUpdates(tx, userId, updates, now, rows);
+    // what the first count finds is history, not news: the site announces only tiers reached after it
+    await tx.$executeRaw`UPDATE "UserAchievement" SET "seenTier" = "tier" WHERE "userId" = ${userId}`;
     await tx.user.update({ where: { id: userId }, data: { achievementsAt: now }, select: { id: true } });
     return true;
   }, { timeout: 30_000 });

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ACHIEVEMENTS, COUNTED, QUEST_KEYS, SECTIONS, TOTAL_POINTS, achievementByKey, maxTier } from "./catalog";
+import { achievementDto, catalogDto } from "./dto";
 
 describe("achievements catalog", () => {
   it("has the 27 entries of the design (20 of 5a, 6 quests, «Микс-игрок» soon), design numbering", () => {
@@ -55,5 +56,25 @@ describe("achievements catalog", () => {
     expect(achievementByKey("soul")?.number).toBe(18);
     expect(achievementByKey("night-session")?.number).toBe(11);
     expect(maxTier(achievementByKey("bughunter")!)).toBe(2);
+  });
+});
+
+describe("tier texts for notices", () => {
+  it("every tier says what was done, in both languages", () => {
+    for (const a of ACHIEVEMENTS) {
+      for (const [i, t] of a.tiers.entries()) {
+        expect(t.done.trim(), `${a.key} tier ${i + 1} done`).not.toBe("");
+        expect(t.doneEn.trim(), `${a.key} tier ${i + 1} doneEn`).not.toBe("");
+      }
+    }
+  });
+  it("the texts go out only in the unseen list: the public catalog (secret ones too) never has them", () => {
+    for (const item of catalogDto().items) {
+      for (const tier of item.tiers) {
+        expect(Object.keys(tier)).not.toContain("done");
+        expect(Object.keys(tier)).not.toContain("doneEn");
+      }
+    }
+    expect(Object.keys(achievementDto(achievementByKey("run-good")!, true).tiers[0])).not.toContain("done");
   });
 });

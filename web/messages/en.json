@@ -1186,7 +1186,27 @@
     "dailyCap": "up to {cap} a day",
     "today": "today {value} / {cap}",
     "todayCapped": "Done for today — pick it up tomorrow",
-    "loadError": "Couldn't load achievements."
+    "loadError": "Couldn't load achievements.",
+    "notice": {
+      "region": "Achievement notifications",
+      "kicker": {
+        "secret": "Secret achievement unlocked",
+        "special": "Special achievement",
+        "single": "Achievement unlocked",
+        "first": "Achievement · {medal}",
+        "tier": "New tier · {medal}"
+      },
+      "nextSilver": "{n} more to silver",
+      "nextGold": "{n} more to gold",
+      "nextLabel": "Next: {label}",
+      "holders": "{n, plural, one {# person has} other {# people have}} it",
+      "holdersFirst": "You're the first to get it",
+      "toAccount": "added",
+      "all": "All achievements",
+      "see": "See achievements",
+      "close": "Close",
+      "more": "+ {n, plural, one {# more achievement} other {# more achievements}} · +{points} total"
+    }
   },
   "quests": {
     "plate": "Counted toward “{title}” · {value} / {target}",

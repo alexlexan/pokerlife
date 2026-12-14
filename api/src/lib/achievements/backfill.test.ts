@@ -12,6 +12,7 @@ const me = { achievementsAt: null, bannedAt: null, createdAt: new Date("2025-12-
 function db(spec: FakeSpec = {}, user: Record<string, unknown> = me) {
   const upserts: { create: { key: string; progress: number; tier: number } }[] = [];
   const awards: string[] = [];
+  const seen: unknown[][] = [];
   let marked: unknown = null;
   h.db = fakePrisma({
     "user.findUnique": { achievementsAt: user.achievementsAt },
@@ -31,12 +32,13 @@ function db(spec: FakeSpec = {}, user: Record<string, unknown> = me) {
     $executeRaw: (a: { sql: string; values: unknown[] }) => {
       const k = a.values.find((v) => typeof v === "string" && v.startsWith("ach:"));
       if (a.sql.includes("INSERT") && typeof k === "string") awards.push(k);
+      if (a.sql.includes(`"seenTier" = "tier"`)) seen.push(a.values);
       return 1;
     },
     "user.update": (a: { data: unknown }) => { marked = a.data; return { id: "u1" }; }, // projected through select { id }
     ...spec,
   });
-  return { upserts, awards, marked: () => marked };
+  return { upserts, awards, seen, marked: () => marked };
 }
 
 describe("ensureAchievements", () => {
@@ -55,6 +57,8 @@ describe("ensureAchievements", () => {
     });
     expect(r.awards).toEqual(expect.arrayContaining(["ach:u1:first-1000:1", "ach:u1:anniversary:1", "ach:u1:soul:1", "ach:u1:insider:1"]));
     expect(r.marked()).toEqual({ achievementsAt: now });
+    // past activity is never announced: everything counted now is already seen
+    expect(r.seen).toEqual([["u1"]]);
   });
   it("«Год с нами» by UTC dates, the same rule as the daily job", async () => {
     // signed up 23:00 UTC Dec 13 2025: reached at 00:00 UTC Dec 13 2026, not at 23:59:59 Dec 12
@@ -71,5 +75,6 @@ describe("ensureAchievements", () => {
     expect(await ensureAchievements("u1", now)).toBe(false);
     expect(r.upserts).toEqual([]);
     expect(r.marked()).toBeNull();
+    expect(r.seen).toEqual([]);
   });
 });

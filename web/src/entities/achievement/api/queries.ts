@@ -1,7 +1,7 @@
 // web/src/entities/achievement/api/queries.ts — GET /achievements (public; also prefetched on the server) and GET /me/achievements.
 import { queryOptions } from "@tanstack/react-query";
 import { apiFetch, apiFetchWithError } from "@/lib/api";
-import type { Achievements, MyAchievements, MyQuests } from "@/types/api";
+import type { Achievements, MyAchievements, MyQuests, UnseenAchievements } from "@/types/api";
 
 export const ACHIEVEMENTS_KEY = ["achievements"] as const;
 export const MY_ACHIEVEMENTS_KEY = ["me", "achievements"] as const;
@@ -30,4 +30,19 @@ export const myQuestsQuery = (token: string | undefined) =>
     enabled: !!token,
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
+  });
+
+/** A child of MY_ACHIEVEMENTS_KEY: every action that invalidates my achievements (bonus, comment, quest mark, quiz…)
+ *  refetches it too, so a tier reached by my own action shows at once. Tiers reached by jobs (a market settled, the
+ *  monthly ranking) arrive with the minute poll or when the tab gets focus. */
+export const MY_UNSEEN_KEY = ["me", "achievements", "unseen"] as const;
+
+export const unseenQuery = (token: string | undefined) =>
+  queryOptions({
+    queryKey: MY_UNSEEN_KEY,
+    queryFn: () => apiFetchWithError<UnseenAchievements>("/me/achievements/unseen", token, { cache: "no-store" }),
+    enabled: !!token,
+    staleTime: 0,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
   });
