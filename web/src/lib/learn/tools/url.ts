@@ -5,6 +5,19 @@ import { emptyState, type EquityState } from "./equity-state";
 import { HOLE, SEATS, isGame } from "./games";
 import { MAX_PLAYERS, parseAmount, type IcmState } from "./icm-state";
 
+/** The query params each calculator owns; anything else in the URL (utm_source…) is left alone. */
+export const EQUITY_KEYS = ["g", "h", "b"] as const;
+export const ICM_KEYS = ["s", "p", "n"] as const;
+
+/** `query` (the tool's params, "" = none) merged with the params of `current` that are not the tool's. */
+export function mergeQuery(current: string, query: string, keys: readonly string[]): string {
+  const out = new URLSearchParams(query);
+  new URLSearchParams(current).forEach((v, k) => {
+    if (!keys.includes(k)) out.append(k, v);
+  });
+  return out.toString();
+}
+
 const NAME_MAX = 24;
 const cleanName = (n: string) => n.replace(/,/g, " ").replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
 const amount = (s: string) => String(parseAmount(s) ?? "");

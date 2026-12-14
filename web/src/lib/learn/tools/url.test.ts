@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyState, reduce } from "./equity-state";
 import { PRESETS } from "./icm-state";
-import { equityFromQuery, equityToQuery, icmFromQuery, icmToQuery } from "./url";
+import { EQUITY_KEYS, ICM_KEYS, equityFromQuery, equityToQuery, icmFromQuery, icmToQuery, mergeQuery } from "./url";
 
 describe("equity url", () => {
   it("round-trips seats, gaps and board", () => {
@@ -59,5 +59,20 @@ describe("icm url", () => {
     expect(icmFromQuery(new URLSearchParams("s=100&p=10"))).toBeNull(); // one player
     expect(icmFromQuery(new URLSearchParams("s=1,2,3,4,5,6,7,8,9,10&p=1"))).toBeNull(); // ten players
     expect(icmFromQuery(new URLSearchParams("s=100,abc&p=10"))).toBeNull();
+  });
+});
+
+describe("unknown params", () => {
+  it("parsing ignores them: utm alone opens the default state", () => {
+    expect(icmFromQuery(new URLSearchParams("utm_source=x"))).toBeNull();
+    expect(equityFromQuery(new URLSearchParams("utm_source=x"))).toBeNull();
+    expect(icmFromQuery(new URLSearchParams("utm_source=x&s=2,1&p=10"))?.players.map((p) => p.stack)).toEqual(["2", "1"]);
+    expect(equityFromQuery(new URLSearchParams("g=plo4&utm_source=x"))?.game).toBe("plo4");
+  });
+  it("mergeQuery replaces the tool's params and keeps the rest", () => {
+    expect(mergeQuery("utm_source=x", "", ICM_KEYS)).toBe("utm_source=x");
+    expect(mergeQuery("s=1%2C2&utm_source=x&p=5", "s=3%2C4&p=7", ICM_KEYS)).toBe("s=3%2C4&p=7&utm_source=x");
+    expect(mergeQuery("g=nlh&h=AsKs&ref=tg", "g=plo4", EQUITY_KEYS)).toBe("g=plo4&ref=tg");
+    expect(mergeQuery("", "", ICM_KEYS)).toBe("");
   });
 });

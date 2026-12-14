@@ -8,11 +8,11 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { pill } from "@/components/ui/pill";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
-import { usePathname, useRouter } from "@/i18n/navigation";
 import { calcInput, emptyState, reduce, usedCards, type EquityAction, type Slot } from "@/lib/learn/tools/equity-state";
 import { GAMES, HOLE } from "@/lib/learn/tools/games";
-import { equityFromQuery, equityToQuery } from "@/lib/learn/tools/url";
+import { EQUITY_KEYS, equityFromQuery, equityToQuery } from "@/lib/learn/tools/url";
 import { useEquity } from "@/lib/learn/tools/use-equity";
+import { useQuerySync } from "@/lib/learn/tools/use-query-sync";
 import { useIsDesktop } from "@/shared/lib";
 import { cn } from "@/lib/utils";
 import { DeckGrid, DeckSheet } from "./deck-picker";
@@ -34,19 +34,13 @@ function favourite(equity: number[], hands: { seat: number }[]): number | null {
 export const EquityView = () => {
   const t = useTranslations("learn.tools.equity");
   const searchParams = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
   const [state, dispatch] = useReducer(reduce, undefined, () => equityFromQuery(new URLSearchParams(searchParams.toString())) ?? emptyState());
   const [sheet, setSheet] = useState(false);
   const isDesktop = useIsDesktop();
 
-  // Query ← state. An untouched empty Hold'em table keeps a bare URL; once the query equals the state, nothing runs.
+  // Query ← state. An untouched empty Hold'em table has no params of its own.
   const used = useMemo(() => usedCards(state), [state]);
-  const query = state.game === "nlh" && used.size === 0 ? "" : equityToQuery(state);
-  const current = searchParams.toString();
-  useEffect(() => {
-    if (query !== current) router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  }, [query, current, pathname, router]);
+  useQuerySync(state.game === "nlh" && used.size === 0 ? "" : equityToQuery(state), EQUITY_KEYS);
 
   const input = useMemo(() => calcInput(state), [state]);
   // only the current input's result: a previous one is never shown (see useEquity)

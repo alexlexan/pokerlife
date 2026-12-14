@@ -64,7 +64,7 @@ describe("icmView", () => {
   });
   it("empty and zero stacks are skipped; fewer than two players is an error", () => {
     const players = [{ name: "", stack: "1000" }, { name: "", stack: "" }, { name: "", stack: "0" }];
-    expect(icmView({ players, payouts: ["100"] })).toEqual({ error: "need-players" });
+    expect(icmView({ players, payouts: ["100"] })).toEqual({ error: "need-players", pool: 100, rising: [] });
   });
   it("rising compares with the last non-zero payout above, skipping gaps", () => {
     const v = icmView({ players: PRESETS.bubble.players, payouts: ["5000", "", "3000"] });
@@ -75,5 +75,9 @@ describe("icmView", () => {
     const v = icmView({ players: PRESETS.bubble.players, payouts: ["3000", "5000", "2000"] });
     if ("error" in v) throw new Error("expected rows");
     expect(v.rising).toEqual([1]);
+  });
+  it("still flags rising payouts and sums the pool with fewer than two stacks", () => {
+    const v = icmView({ players: PRESETS.blank.players, payouts: ["3000", "5000", "2000"] });
+    expect(v).toEqual({ error: "need-players", pool: 10000, rising: [1] });
   });
 });

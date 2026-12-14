@@ -14,6 +14,8 @@ export type IcmRowProps = {
   row?: IcmRowView;
   lead?: boolean;
   canRemove: boolean;
+  /** Prefix for the stack input's id (`${idPrefix}-${index}`), used to move focus after a removal. */
+  idPrefix: string;
   onChange: (patch: Partial<IcmPlayer>) => void;
   onRemove: () => void;
 };
@@ -36,7 +38,7 @@ const NameInput = ({ index, player, onChange }: Pick<IcmRowProps, "index" | "pla
 };
 
 /** Desktop: one `<tr>` of the stacks table (columns: place, player, stack, chips, ICM, vs chip chop, remove). */
-export const IcmRow = ({ index, player, row, lead, canRemove, onChange, onRemove }: IcmRowProps) => {
+export const IcmRow = ({ index, player, row, lead, canRemove, idPrefix, onChange, onRemove }: IcmRowProps) => {
   const t = useTranslations("learn.tools.icm");
   const pct = usePct();
   const { money, diff } = useMoney();
@@ -49,7 +51,7 @@ export const IcmRow = ({ index, player, row, lead, canRemove, onChange, onRemove
         <NameInput index={index} player={player} onChange={onChange} />
       </td>
       <td className="pr-3">
-        <AmountInput value={player.stack} onChange={(stack) => onChange({ stack })} label={t("stackLabel", { n: index + 1 })} />
+        <AmountInput id={`${idPrefix}-${index}`} value={player.stack} onChange={(stack) => onChange({ stack })} label={t("stackLabel", { n: index + 1 })} />
       </td>
       <td className="pr-3 text-right text-13 text-muted-foreground tabular-nums">{row && pct(row.share)}</td>
       <td className="pr-3 text-right text-[17px] font-bold tracking-[-0.01em] tabular-nums">{row && money(row.icm)}</td>
@@ -59,7 +61,7 @@ export const IcmRow = ({ index, player, row, lead, canRemove, onChange, onRemove
           n={index + 1}
           onClick={onRemove}
           disabled={!canRemove}
-          className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
+          className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
         />
       </td>
     </tr>
@@ -67,7 +69,7 @@ export const IcmRow = ({ index, player, row, lead, canRemove, onChange, onRemove
 };
 
 /** Mobile: a list item — place, name over the stack input, ICM over «diff · share». */
-export const IcmRowCompact = ({ index, player, row, lead, canRemove, onChange, onRemove }: IcmRowProps) => {
+export const IcmRowCompact = ({ index, player, row, lead, canRemove, idPrefix, onChange, onRemove }: IcmRowProps) => {
   const t = useTranslations("learn.tools.icm");
   const pct = usePct();
   const { money, diff } = useMoney();
@@ -76,7 +78,7 @@ export const IcmRowCompact = ({ index, player, row, lead, canRemove, onChange, o
       <PlaceBadge n={index + 1} lead={lead} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <NameInput index={index} player={player} onChange={onChange} />
-        <AmountInput value={player.stack} onChange={(stack) => onChange({ stack })} label={t("stackLabel", { n: index + 1 })} className="max-w-[150px]" />
+        <AmountInput id={`${idPrefix}-${index}`} value={player.stack} onChange={(stack) => onChange({ stack })} label={t("stackLabel", { n: index + 1 })} className="max-w-[150px]" />
       </div>
       {row && (
         <div className="flex flex-none flex-col items-end gap-1 text-right tabular-nums">

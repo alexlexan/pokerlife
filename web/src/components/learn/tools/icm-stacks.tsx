@@ -1,7 +1,9 @@
 // «Стоимость стеков»: the players with their ICM. md+: a real table (IcmRow) with a «Итого» footer; mobile: a list of
-// IcmRowCompact. 2–9 rows: «+ Игрок» stops at 9 (with the «максимум 9» hint), a row can be removed while 3+ are left.
+// IcmRowCompact. 2–9 rows: «+ Игрок» stops at 9 (with the «максимум 9» hint), a row can be removed while 3+ are left;
+// after a removal focus goes to the previous row's stack (or «+ Игрок» when the first row went).
 // Fewer than two stacks → no numbers, the needPlayers hint instead.
 "use client";
+import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { pill } from "@/components/ui/pill";
 import { MAX_PLAYERS, type IcmPlayer, type IcmRowView, type IcmView } from "@/lib/learn/tools/icm-state";
@@ -29,7 +31,20 @@ export const IcmStacks = ({ players, view, onChange, onClear, className }: IcmSt
   const full = players.length >= MAX_PLAYERS;
 
   const set = (i: number, patch: Partial<IcmPlayer>) => onChange(players.map((p, k) => (k === i ? { ...p, ...patch } : p)));
-  const remove = (i: number) => onChange(players.filter((_, k) => k !== i));
+  // the table (md+) and the list (mobile) both exist; focus whichever is shown
+  const refocus = useRef<number | null>(null);
+  useEffect(() => {
+    const i = refocus.current;
+    if (i === null) return;
+    refocus.current = null;
+    const ids = i < 0 ? ["icm-add", "icm-add-m"] : [`icm-stack-${i}`, `icm-stack-m-${i}`];
+    const el = ids.map((id) => document.getElementById(id)).find((x) => x && x.offsetParent !== null);
+    el?.focus();
+  });
+  const remove = (i: number) => {
+    refocus.current = i - 1;
+    onChange(players.filter((_, k) => k !== i));
+  };
   const add = () => onChange([...players, { name: "", stack: "" }]);
   const rowProps = (p: IcmPlayer, i: number) => ({
     index: i,
@@ -42,7 +57,7 @@ export const IcmStacks = ({ players, view, onChange, onClear, className }: IcmSt
   });
 
   const addButton = (
-    <button type="button" onClick={add} disabled={full} aria-describedby={full ? "icm-max" : undefined} className={pill({ tone: "ghost", size: "sm" })}>
+    <button id="icm-add" type="button" onClick={add} disabled={full} aria-describedby={full ? "icm-max" : undefined} className={pill({ tone: "ghost", size: "sm" })}>
       {t("addPlayer")}
     </button>
   );
@@ -70,7 +85,7 @@ export const IcmStacks = ({ players, view, onChange, onClear, className }: IcmSt
         </div>
       </div>
 
-      <table className="mt-4 w-full table-fixed border-collapse max-md:hidden">
+      <table aria-labelledby="icm-stacks" className="mt-4 w-full table-fixed border-collapse max-md:hidden">
         <colgroup>
           <col className="w-11" />
           <col />
@@ -93,7 +108,7 @@ export const IcmStacks = ({ players, view, onChange, onClear, className }: IcmSt
         </thead>
         <tbody>
           {players.map((p, i) => (
-            <IcmRow key={i} {...rowProps(p, i)} />
+            <IcmRow key={i} {...rowProps(p, i)} idPrefix="icm-stack" />
           ))}
         </tbody>
         {ok && (
@@ -113,10 +128,11 @@ export const IcmStacks = ({ players, view, onChange, onClear, className }: IcmSt
 
       <ul className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface md:hidden">
         {players.map((p, i) => (
-          <IcmRowCompact key={i} {...rowProps(p, i)} />
+          <IcmRowCompact key={i} {...rowProps(p, i)} idPrefix="icm-stack-m" />
         ))}
         <li className="border-t border-line">
           <button
+            id="icm-add-m"
             type="button"
             onClick={add}
             disabled={full}

@@ -51,15 +51,20 @@ export function splitPaste(text: string): number[] {
 export interface IcmRowView { index: number; name: string; stack: number; share: number; icm: number; chop: number; diff: number }
 /** `leader` is a row index; `ignored` and `rising` are payout indexes (0 = first place). */
 export type IcmView =
-  | { error: "need-players" }
+  | { error: "need-players"; pool: number; rising: number[] }
   | { rows: IcmRowView[]; chips: number; pool: number; leader: number; ignored: number[]; rising: number[] };
 
+/** Payout indexes that pay more than the last non-zero payout above them. */
+const risingOf = (pays: number[]) =>
+  pays.map((v, k) => (k > 0 && v > (pays.slice(0, k).reverse().find((x) => x > 0) ?? Infinity) ? k : -1)).filter((k) => k >= 0);
+
+/** Without two stacks there is no table, but the payouts panel still shows its pool (all places) and warnings. */
 export function icmView(s: IcmState): IcmView {
   const active = s.players
     .map((pl, index) => ({ index, name: pl.name, stack: parseAmount(pl.stack) ?? 0 }))
     .filter((x) => x.stack > 0);
-  if (active.length < 2) return { error: "need-players" };
   const pays = s.payouts.map((x) => parseAmount(x) ?? 0);
+  if (active.length < 2) return { error: "need-players", pool: pays.reduce((a, b) => a + b, 0), rising: risingOf(pays) };
   const n = active.length;
   const used = Array.from({ length: n }, (_, k) => pays[k] ?? 0);
   const stacks = active.map((x) => x.stack);
@@ -73,6 +78,6 @@ export function icmView(s: IcmState): IcmView {
     pool: used.reduce((a, b) => a + b, 0),
     leader,
     ignored: pays.map((v, k) => (k >= n && v > 0 ? k : -1)).filter((k) => k >= 0),
-    rising: pays.map((v, k) => (k > 0 && v > (pays.slice(0, k).reverse().find((x) => x > 0) ?? Infinity) ? k : -1)).filter((k) => k >= 0),
+    rising: risingOf(pays),
   };
 }

@@ -1,6 +1,7 @@
 // «Выплаты»: nine places with an amount input each and the prize pool. xl: a column beside the stacks table; md–xl:
 // three columns above it; mobile (Doop ICM mobile): a 3×3 grid of read-only tiles, «Изменить» turns them into
-// inputs. Places past the player count are greyed («ignored»), a payout above the place over it is flagged («rising»).
+// inputs. Past the player count the amount is dimmed and struck through («ignored»); a payout above the place over it
+// is flagged («rising»).
 // Pasting a list into any place spreads it down from that place.
 "use client";
 import { useState, type ClipboardEvent } from "react";
@@ -52,7 +53,7 @@ export const IcmPayouts = ({ payouts, pool, ignored, rising, onChange, className
           <h2 id="icm-payouts" className="eyebrow">
             {t("payouts")}
           </h2>
-          <p aria-live="polite" className="mt-1 font-display text-[22px] tracking-[-0.02em] tabular-nums md:hidden">
+          <p className="mt-1 font-display text-[22px] tracking-[-0.02em] tabular-nums md:hidden">
             {money(pool)}
           </p>
         </div>
@@ -78,11 +79,10 @@ export const IcmPayouts = ({ payouts, pool, ignored, rising, onChange, className
               className={cn(
                 "flex min-w-0 flex-col gap-0.5 max-md:rounded-lg max-md:border max-md:border-line max-md:bg-surface-2/60 max-md:px-2.5 max-md:py-1.5",
                 "md:grid md:grid-cols-[72px_minmax(0,1fr)] md:items-center md:gap-x-3",
-                off && "opacity-55",
               )}
             >
               <span className="truncate text-[11.5px] text-muted-foreground md:text-13">{t("place", { n: k + 1 })}</span>
-              <span className={cn("truncate text-sm tabular-nums md:hidden", editing && "hidden", !slots[k] && "text-muted-foreground")}>
+              <span className={cn("truncate text-sm tabular-nums md:hidden", editing && "hidden", (!slots[k] || off) && "text-muted-foreground", off && "line-through")}>
                 {slots[k] || "—"}
               </span>
               <AmountInput
@@ -91,7 +91,7 @@ export const IcmPayouts = ({ payouts, pool, ignored, rising, onChange, className
                 onPaste={paste(k)}
                 label={t("payoutLabel", { n: k + 1 })}
                 describedBy={off || up ? note : undefined}
-                className={cn(!editing && "max-md:hidden", "max-md:h-8 max-md:px-2", up && "border-live-text/60")}
+                className={cn(!editing && "max-md:hidden", "max-md:h-8 max-md:px-2", off && "text-muted-foreground line-through", up && "border-live-text/60")}
               />
               {(off || up) && (
                 <span id={note} className={cn("text-[11px] leading-tight md:col-start-2", up ? "text-live-text" : "text-muted-foreground", off && "max-md:sr-only")}>
@@ -105,7 +105,7 @@ export const IcmPayouts = ({ payouts, pool, ignored, rising, onChange, className
 
       <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-line pt-4 max-md:hidden">
         <span className="text-13 text-muted-foreground">{t("pool")}</span>
-        <b aria-live="polite" className="font-display text-[22px] tracking-[-0.02em] tabular-nums">
+        <b className="font-display text-[22px] tracking-[-0.02em] tabular-nums">
           {money(pool)}
         </b>
       </div>

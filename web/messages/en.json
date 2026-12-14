@@ -1090,6 +1090,7 @@
         "seoTitle": "ICM calculator for poker tournaments — 2–9 players",
         "description": "What each stack at a final table is worth in money: the ICM (Malmuth–Harville) model compared with a chip chop, for 2 to 9 players.",
         "lead": "What each stack at a final table is worth in money. Enter stacks for 2 to 9 players and the payouts — calculated with the Malmuth–Harville model, right in your browser.",
+        "presetsLabel": "Presets",
         "presets": {
           "final": "9-handed final",
           "bubble": "Bubble",
