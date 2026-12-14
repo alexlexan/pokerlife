@@ -121,27 +121,39 @@ def fact_differs(first, second):
     return critical_change(first, second) or critical_change(second, first)
 
 
-def judge_candidate(heard, candidate, hinted, confidence, unaided=""):
-    """Verdict on a proofreading hypothesis after re-reading the clip with that hypothesis in the prompt.
+def judge_candidate(heard, candidate, hinted, confidence, unaided="", odd=None):
+    """Verdict on a proofreading hypothesis after re-reading its clip with that hypothesis in the prompt.
 
-    accept  — the audio supports the hypothesis and it does not change a poker fact;
-    confirm — the audio supports it, but cards, amounts, actions or negation change: a listener decides;
-    reject  — both the prompted and the unprompted re-read repeat the original words, and the proofreader
-              was not sure;
+    accept  — the re-read replaced the original words with the hypothesis, and no poker fact changes;
+    confirm — the audio supports it, but a fact changes, or one real word turns into another real word that
+              only the prompted re-read hears (ценимся → целимся): a listener says yes or no;
+    reject  — both re-reads repeat the original real words, and the proofreader was not sure;
     open    — no clear answer.
+
+    odd: True when the flagged words include a word unknown to the Russian dictionary (грифовать). The same
+    Whisper repeating such a word is not evidence that it was said, so it is never rejected.
     """
     before, after = keys(heard), keys(candidate)
-    new = [key for key in after if not heard_in([key], heard)]
-    if after and not AMBIGUOUS.search(candidate) and not new and after != before:
+    reread = set(keys(hinted)) | {part for key in keys(hinted) for part in key.split("-")}
+    if after and not AMBIGUOUS.search(candidate) and after != before \
+            and not [key for key in after if not heard_in([key], heard)]:
         # Only the spelling differs (чекбэхайнд → чек-бихайнд): accept when the re-read spells it the same way.
-        spelled = set(keys(hinted)) | {part for key in keys(hinted) for part in key.split("-")}
-        exact = all(key in spelled or all(part in spelled for part in key.split("-")) for key in after)
+        exact = all(key in reread or all(part in reread for part in key.split("-")) for key in after)
         if exact and not critical_change(before, after, unaided):
             return "accept"
-    supported = bool(after) and not AMBIGUOUS.search(candidate) and bool(new) and heard_in(new, hinted)
+    new = [key for key in after if not heard_in([key], heard)]
+    gone = [key for key in before if key not in after and not any(key in item for item in after)]
+    # The hypothesis must be heard where the original words were: those words are gone from the re-read.
+    replaced = bool(gone) and not any(key in reread for key in gone)
+    supported = bool(after) and not AMBIGUOUS.search(candidate) and bool(new) and heard_in(new, hinted) and replaced
     if supported:
-        return "confirm" if critical_change(before, after, unaided) else "accept"
-    if before and heard_in(before, hinted) and heard_in(before, unaided) and confidence != "high":
+        if critical_change(before, after, unaided):
+            return "confirm"
+        if odd is False and not heard_in(new, unaided):
+            return "confirm"
+        return "accept"
+    if odd is not True and before and heard_in(before, hinted) and heard_in(before, unaided) \
+            and confidence != "high":
         return "reject"
     return "open"
 

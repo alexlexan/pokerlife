@@ -6,6 +6,7 @@
 | --- | --- |
 | олл-ин | `all-in`. «Пихает олл-ин?» → `Did he go all-in?` |
 | чек бихайнд | `check back`. «Я тоже сыграл чек бихайнд» → `I checked back too.` |
+| коллим, коллировать | `call`. Производные от «колл» пишем через две «л»: «мы уже коллим хорошо» → `we already call well`. |
 | индифферентно | `indifferent between checking and betting`, если речь о выборе чека и ставки с одинаковым EV |
 | что по риверу? | `What about the river?` |
 

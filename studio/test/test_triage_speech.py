@@ -247,6 +247,20 @@ class SpeechTriageTest(unittest.TestCase):
         self.assertEqual(judge_candidate("растушку", "бубну (?)", "растушку", "low", "растушку"), "reject")
         self.assertEqual(judge_candidate("растушку", "бубну (?)", "бубну", "low"), "open")
 
+    def test_hypothesis_lessons_from_calibration(self):
+        # «мейн» elsewhere in the clip does not support replacing «по мне» (Kravchenko 08:05).
+        self.assertNotEqual(judge_candidate("по мне прошёл.", "мейн прошёл", "5000 мейн, я проходил тоже, с первой "
+                                            "пули по мне прошёл.", "medium", "", False), "accept")
+        # A real word turned into another real word only the prompted re-read hears goes to a listener.
+        self.assertEqual(judge_candidate("ценимся на даму,", "целимся в даму", "мы целимся в даму", "medium",
+                                         "мы ценимся на даму", False), "confirm")
+        # The same Whisper repeating a non-word does not clear it (Merit 02:47, «грифовать»).
+        self.assertEqual(judge_candidate("начнет грифовать мои ауты,", "начнет блефовать в мои ауты",
+                                         "начнет грифовать мои ауты", "medium", "начнёт грифовать мои ауты",
+                                         True), "open")
+        self.assertEqual(judge_candidate("на высшей тройке", "на вышедшей тройке", "на высшей тройке", "medium",
+                                         "на высшей тройке", False), "reject")
+
     def test_soft_signal_closes_only_after_clean_semantic_read_and_same_retry(self):
         window = {"original": "она иногда бета и терн", "alternatives": {"glossary": "она иногда бета и терн"},
                   "signals": [{"code": "low_confidence", "wordId": "w2", "text": "бета"}]}

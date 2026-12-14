@@ -316,7 +316,8 @@ def disposition(window, *, semantic_pass=False):
         code = signal["code"]
         if code == "semantic_suspect":
             signal["verdict"] = judge_candidate(signal["text"], signal["candidate"],
-                                                signal.get("hinted", ""), signal["confidence"], unaided)
+                                                signal.get("hinted", ""), signal["confidence"], unaided,
+                                                signal.get("odd"))
         elif code == "term_variant":
             supported = set(keys(signal["candidate"])) <= set(keys(unaided))
             signal["verdict"] = "accept" if supported else "open"
@@ -557,6 +558,15 @@ def main():
                      "wordId": flag["wordIds"][0], "wordIds": flag["wordIds"], "text": flag["text"],
                      "candidate": flag["suspect"], "kind": flag["kind"], "confidence": flag["confidence"],
                      "why": flag["why"]} for flag in semantic["flags"]]
+    if semantic and args.lexical_review:
+        # Words the dictionary does not know: a repeated Whisper reading cannot clear them.
+        vocabulary = {key for text in terms.get("lexicalVocabulary", []) for key in keys(text)} \
+            | {key for text in terms["aliases"].values() for key in keys(text)}
+        for signal in signals:
+            if signal["code"] == "semantic_suspect":
+                signal["odd"] = any(re.fullmatch(r"[а-я]+(?:-[а-я]+)*", key) and key not in vocabulary
+                                    and not all(known_word(part) for part in key.split("-"))
+                                    for key in keys(signal["text"]))
     second_hash = None
     if args.second_pass:
         second_raw = (args.second_pass / "transcript.raw.json").read_bytes()
