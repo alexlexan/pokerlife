@@ -83,8 +83,7 @@ describe("applyUpdates", () => {
     expect(none[0].update).not.toHaveProperty("tierAt");
     expect(none[0].create).not.toHaveProperty("tierAt");
   });
-  it("throws on a key that is not in the catalog, or not earnable yet", async () => {
+  it("throws on a key that is not in the catalog", async () => {
     await expect(applyUpdates(db().tx, "u1", [{ key: "goat", set: 1 }], now)).rejects.toThrow(/unknown achievement/);
-    await expect(applyUpdates(db().tx, "u1", [{ key: "mix-player", set: 3 }], now)).rejects.toThrow(/not earnable/);
   });
 });

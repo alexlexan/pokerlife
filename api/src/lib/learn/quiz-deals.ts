@@ -1,41 +1,47 @@
-// api/src/lib/learn/quiz-deals.ts — «Кто выиграл?» pool. Cards: rank 2-9 T J Q K A + suit s h d c.
-// Each deal: 5 board cards, 3 players (seat 1..6 on the PokerTable, marker D/SB/BB or none), no card twice.
-// Answers are never stored: quiz.ts computes them with the evaluator; quiz.test.ts pins them in a hand-written table.
+// api/src/lib/learn/quiz-deals.ts — «Кто выиграл?» hold'em pool, and the deal type and helpers (deal, LAYOUTS, NAMES)
+// the other games' pools (quiz-deals-omaha/short-deck/razz.ts) share. Cards: rank 2-9 T J Q K A + suit s h d c.
+// Each deal: 3 players (seat 1..6 on the PokerTable, marker D/SB/BB or none), no card twice; cards per hand and on
+// the board by game (QuizGameDef.shape in quiz-games.ts): hold'em and short deck 2 + 5 (short deck 6 and up), Omaha
+// 4 + 5, razz 7 and no board. Answers are never stored: quiz.ts computes them with the evaluator; each pool's test
+// (quiz.test.ts here) pins them in a hand-written table.
 // These are base deals: every request shuffles which hole cards sit where and remaps suits (quiz.ts, transformDeal).
 // `level` orders a run (quiz.ts pickQuiz): easy = the hand categories differ plainly (set vs pair, flush vs straight,
 // pair vs higher pair); medium = the same category decided by a kicker, second pair or the top card, a wheel, a simple
 // split; hard = board traps (paired or flush/straight boards, counterfeits), deep kickers, splits on equal ranks.
 export type QuizLevel = "easy" | "medium" | "hard";
 export interface QuizDealSource {
-  id: string; // stable, e.g. "d01"
+  id: string; // stable, with the game's prefix: "d01" hold'em, "om01" Omaha, "sd01" short deck, "rz01" razz
   level: QuizLevel;
-  board: [string, string, string, string, string];
+  /** 5 cards; razz has no board ([]). */
+  board: string[];
   players: [QuizPlayerSource, QuizPlayerSource, QuizPlayerSource];
 }
-export interface QuizPlayerSource { name: { ru: string; en: string }; seat: 1 | 2 | 3 | 4 | 5 | 6; marker?: "D" | "SB" | "BB"; cards: [string, string] }
+/** cards: 2 (hold'em, short deck), 4 (Omaha) or 7 (razz, all face up at showdown). */
+export interface QuizPlayerSource { name: { ru: string; en: string }; seat: 1 | 2 | 3 | 4 | 5 | 6; marker?: "D" | "SB" | "BB"; cards: string[] }
 
 const P = (ru: string, en: string) => ({ ru, en });
 export const ANNA = P("Анна", "Anna"), BORIS = P("Борис", "Boris"), VIKA = P("Вика", "Vika");
 
-type Board = QuizDealSource["board"];
-type Hole = [string, string];
-
 // Seat/marker layouts (index = deal number mod 4) and name rotations keep the table looking different deal to deal.
-const LAYOUTS: { seat: QuizPlayerSource["seat"]; marker?: "D" | "SB" | "BB" }[][] = [
+export const LAYOUTS: { seat: QuizPlayerSource["seat"]; marker?: "D" | "SB" | "BB" }[][] = [
   [{ seat: 1, marker: "SB" }, { seat: 3, marker: "BB" }, { seat: 5, marker: "D" }],
   [{ seat: 2, marker: "D" }, { seat: 4, marker: "SB" }, { seat: 6, marker: "BB" }],
   [{ seat: 1, marker: "BB" }, { seat: 4, marker: "D" }, { seat: 6, marker: "SB" }],
   [{ seat: 2, marker: "BB" }, { seat: 3, marker: "D" }, { seat: 5, marker: "SB" }],
 ];
-const NAMES = [[ANNA, BORIS, VIKA], [BORIS, VIKA, ANNA], [VIKA, ANNA, BORIS]];
+export const NAMES = [[ANNA, BORIS, VIKA], [BORIS, VIKA, ANNA], [VIKA, ANNA, BORIS]];
 
-const E: QuizLevel = "easy", M: QuizLevel = "medium", H: QuizLevel = "hard";
+export const E: QuizLevel = "easy", M: QuizLevel = "medium", H: QuizLevel = "hard";
 
-function deal(n: number, level: QuizLevel, board: string, holes: [string, string, string]): QuizDealSource {
+/**
+ * A deal numbered `n` in a pool with the id prefix `prefix` («d» hold'em, «om», «sd», «rz»): seats, markers and names
+ * by `n`; `board` and each hand are cards separated by spaces (razz has no board: "").
+ */
+export function deal(n: number, level: QuizLevel, board: string, holes: [string, string, string], prefix = "d"): QuizDealSource {
   const layout = LAYOUTS[n % LAYOUTS.length];
   const names = NAMES[n % NAMES.length];
-  const players = holes.map((h, i) => ({ name: names[i], ...layout[i], cards: h.split(" ") as Hole })) as QuizDealSource["players"];
-  return { id: `d${String(n).padStart(2, "0")}`, level, board: board.split(" ") as Board, players };
+  const players = holes.map((h, i) => ({ name: names[i], ...layout[i], cards: h.split(" ") })) as QuizDealSource["players"];
+  return { id: `${prefix}${String(n).padStart(2, "0")}`, level, board: board ? board.split(" ") : [], players };
 }
 
 export const QUIZ_DEALS: QuizDealSource[] = [

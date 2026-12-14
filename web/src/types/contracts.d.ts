@@ -1142,6 +1142,8 @@ export type NotificationTest = {
   pushError?: string;
 };
 
+export type QuizGame = "holdem" | "omaha" | "short-deck" | "razz";
+
 export type QuizDeal = {
   id: string;
   board: string[];
@@ -1154,7 +1156,7 @@ export type QuizDeal = {
     marker: "D" | "SB" | "BB" | null;
     cards: string[];
     best: {
-      category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
+      category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush" | "low";
       cards: string[];
     };
   }[];
@@ -1177,12 +1179,18 @@ export type QuizDeal = {
     category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
   } | {
     kind: "same";
-    category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
+    category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush" | "low";
     shared: number;
+  } | {
+    kind: "low";
+    win: string;
+    lose: string;
+    pos: number;
   };
 };
 
 export type Quiz = {
+  game: QuizGame;
   deals: QuizDeal[];
 };
 
@@ -1190,6 +1198,10 @@ export type QuizResult = {
   perfect: boolean;
   awarded: boolean;
   points: number;
+};
+
+export type MyQuizzes = {
+  passed: QuizGame[];
 };
 
 export type ShopItem = {

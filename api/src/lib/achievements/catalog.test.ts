@@ -3,11 +3,11 @@ import { ACHIEVEMENTS, COUNTED, QUEST_KEYS, SECTIONS, TOTAL_POINTS, achievementB
 import { achievementDto, catalogDto } from "./dto";
 
 describe("achievements catalog", () => {
-  it("has the 27 entries of the design (20 of 5a, 6 quests, «Микс-игрок» soon), design numbering", () => {
+  it("has the 27 entries of the design (21 of 5a, 6 quests), design numbering", () => {
     expect(ACHIEVEMENTS).toHaveLength(27);
     expect(ACHIEVEMENTS.map((a) => a.number)).toEqual(Array.from({ length: 27 }, (_, i) => i + 1));
     expect(new Set(ACHIEVEMENTS.map((a) => a.key)).size).toBe(27);
-    expect(COUNTED).toHaveLength(26);
+    expect(COUNTED).toHaveLength(27);
   });
   it("keeps the design's thresholds and points", () => {
     const tiers = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.key, a.tiers.map((t) => [t.threshold, t.points])]));
@@ -22,19 +22,24 @@ describe("achievements catalog", () => {
       reader: [[20, 10], [100, 20], [500, 40]], viewer: [[5, 10], [25, 30]], "fan-live": [[1, 20]],
       "first-1000": [[1, 60]], "run-good": [[1, 200]],
     });
-    expect(TOTAL_POINTS).toBe(4340); // «Микс-игрок» (soon) is not counted
+    expect(TOTAL_POINTS).toBe(4420);
   });
   it("orders sections as the design and keeps catalog order inside them", () => {
     expect(SECTIONS).toEqual(["PREDICTIONS", "REGULARITY", "LEARNING", "COMMUNITY", "SITE", "SPECIAL"]);
     const order = ACHIEVEMENTS.map((a) => SECTIONS.indexOf(a.section));
     expect(order).toEqual([...order].sort((x, y) => x - y));
   });
-  it("six quests behind «Взять», one soon", () => {
+  it("six quests behind «Взять», none soon («Микс-игрок» counts quizzes passed)", () => {
     expect(QUEST_KEYS).toEqual(["night-session", "all-rules", "glossary", "reader", "viewer", "fan-live"]);
-    expect(ACHIEVEMENTS.filter((a) => a.soon).map((a) => a.key)).toEqual(["mix-player"]);
+    expect(ACHIEVEMENTS.filter((a) => a.soon).map((a) => a.key)).toEqual([]);
+    expect(COUNTED.map((a) => a.key)).toContain("mix-player");
+    expect(achievementByKey("mix-player")).toMatchObject({
+      description: "Пройди без ошибок квизы по трём разным играм",
+      descriptionEn: "Get a perfect score on quizzes for three different games",
+    });
     expect(ACHIEVEMENTS.filter((a) => a.section === "SITE").map((a) => a.key)).toEqual(["reader", "viewer", "fan-live"]);
-    expect(Object.fromEntries(ACHIEVEMENTS.filter((a) => a.quest || a.soon).map((a) => [a.key, a.icon]))).toEqual({
-      "night-session": "owl", "all-rules": "books", glossary: "magnifying-glass-tilted-left", "mix-player": "joker",
+    expect(Object.fromEntries(ACHIEVEMENTS.filter((a) => a.quest).map((a) => [a.key, a.icon]))).toEqual({
+      "night-session": "owl", "all-rules": "books", glossary: "magnifying-glass-tilted-left",
       reader: "newspaper", viewer: "television", "fan-live": "popcorn",
     });
   });

@@ -35,8 +35,8 @@ export type Block =
   | { t: "handRanks"; compact?: boolean; rows: { name: string; cards: CardSpec[]; text: Rich; odds?: string }[] }
   /** Two hands side by side over one board (kicker, split): `sep` is "vs" or "=". */
   | { t: "versus"; sep: string; sides: [VersusSide, VersusSide]; board: CardSpec[]; caption?: Rich }
-  /** The quiz banner; `text` replaces the default line. */
-  | { t: "quizBanner"; title?: string; text?: string }
+  /** The quiz banner; `text` replaces the default line; `href` — its game's quiz (`/learn/quiz/omaha`), else the hub. */
+  | { t: "quizBanner"; title?: string; text?: string; href?: string }
   /** Quotes from streams (glossary term page): italic blockquotes with an accent bar. */
   | { t: "quotes"; items: Rich[] };
 

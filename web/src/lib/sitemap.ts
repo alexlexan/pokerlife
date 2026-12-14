@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { GLOSSARY, GLOSSARY_UPDATED } from "@/content/learn/glossary";
 import { PAGE_SLUGS, loadPage } from "@/content/learn/registry";
+import { QUIZ_GAMES } from "@/lib/learn/quiz-games";
 import { apiBase } from "@/lib/api-url";
 import { routing } from "@/i18n/routing";
 import { SITE_NAME, SITE_URL, absoluteUrl, type Locale } from "@/lib/seo";
@@ -154,9 +155,9 @@ export const postEntries = (p: SitemapPost): MetadataRoute.Sitemap =>
   });
 
 /**
- * «Обучение»: the hub, quiz, glossary, every learn page (`/learn/<slug>`, games and guides) and every glossary
+ * «Обучение»: the hub, the quizzes (`/learn/quiz` and one page per game), glossary, every learn page (`/learn/<slug>`, games and guides) and every glossary
  * term (`/learn/glossary/<term>`). `updated` maps a page slug to its ISO date (lastmod); the hub takes the latest
- * of them, the glossary and its terms one fixed date (GLOSSARY_UPDATED, never the daily «Термин дня»), the quiz its own.
+ * of them, the glossary and its terms one fixed date (GLOSSARY_UPDATED, never the daily «Термин дня»), the quizzes their own.
  */
 export function learnEntries(
   pages: readonly string[],
@@ -170,7 +171,9 @@ export function learnEntries(
   const lastmod = (d: string | undefined) => (d ? { lastModified: d } : {});
   return [
     ...localizedEntries("/learn", undefined, { ...lastmod(latest), changeFrequency: "monthly", priority: 0.7 }),
-    ...localizedEntries("/learn/quiz", undefined, { ...lastmod(quizUpdated), changeFrequency: "monthly", priority: 0.5 }),
+    ...["/learn/quiz", ...QUIZ_GAMES.map((g) => `/learn/quiz/${g}`)].flatMap((path) =>
+      localizedEntries(path, undefined, { ...lastmod(quizUpdated), changeFrequency: "monthly", priority: 0.5 }),
+    ),
     ...localizedEntries("/learn/glossary", undefined, { ...lastmod(glossaryUpdated), changeFrequency: "monthly", priority: 0.6 }),
     ...pages.flatMap((s) => localizedEntries(`/learn/${s}`, undefined, { ...lastmod(updated[s]), changeFrequency: "monthly", priority: 0.6 })),
     ...terms.flatMap((s) =>
@@ -179,8 +182,8 @@ export function learnEntries(
   ];
 }
 
-/** Last change of the quiz page's text (its deals come from the API and are not part of the page). */
-export const QUIZ_UPDATED = "2026-12-11";
+/** Last change of the quiz pages' text (their deals come from the API and are not part of the pages). */
+export const QUIZ_UPDATED = "2026-12-14";
 
 const learnUpdated = async () => {
   const pages = await Promise.all(PAGE_SLUGS.map((s) => loadPage("ru", s)));

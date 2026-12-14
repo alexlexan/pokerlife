@@ -3,8 +3,16 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
-/* Short viewports (a 1366×768 laptop with browser chrome, an iPhone SE with Safari bars): compact layouts. */
-@custom-variant short (@media (max-height: 700px));
+/* Short viewports (a 1366×768 laptop with browser chrome, an iPhone SE with Safari bars): compact layouts. Also
+   inside a [data-compact] element (a quiz table the window height shrank: PokerTable `compact`). */
+@custom-variant short {
+  @media (max-height: 700px) {
+    @slot;
+  }
+  &:where([data-compact] *) {
+    @slot;
+  }
+}
 
 /* Design scale steps between Tailwind's own (xs 12 / sm 14 / base 16) and the tile radius.
    No line-height on purpose: they replace arbitrary text-[Npx] values, which set only the size. */

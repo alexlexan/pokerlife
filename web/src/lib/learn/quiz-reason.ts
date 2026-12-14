@@ -1,5 +1,6 @@
 // web/src/lib/learn/quiz-reason.ts — words the API's structured reason (contracts QuizDeal.reason) through
-// learn.quiz.reason.* messages: «Пара у обоих — решает кикер: A против J.» / «Пара у всех троих — …».
+// learn.quiz.reason.* messages: «Пара у обоих — решает кикер: A против J.» / «Пара у всех троих — …»; razz:
+// «Ниже рука с семёркой во главе: 7 против 8.»
 import type { QuizReason } from "./quiz-state";
 
 type T = (key: string, values?: Record<string, string | number>) => string;
@@ -16,6 +17,9 @@ export function reasonText(t: T, r: QuizReason, locale: string): string {
     case "board":
       return t("quiz.reason.board");
     case "same":
-      return t("quiz.reason.same", { hand: lower(r.category), shared: r.shared });
+      return r.category === "low" ? t("quiz.reason.sameLow", { shared: r.shared }) : t("quiz.reason.same", { hand: lower(r.category), shared: r.shared });
+    // razz: the lower hand, decided by its top card (pos 1) or a card further down
+    case "low":
+      return t("quiz.reason.low", { win: r.win, lose: r.lose, pos: r.pos });
   }
 }

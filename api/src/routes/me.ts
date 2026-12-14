@@ -8,7 +8,9 @@ import { sendError } from "../lib/httpError";
 import { z } from "zod";
 import { applyPoints, grantSignupBonus } from "../lib/points/ledger";
 import { verifyQuiz } from "../lib/learn/quiz";
-import { quizAnswerSchema } from "../contracts/learn";
+import { quizAnswerSchema, quizGameSchema } from "../contracts/learn";
+import { QUIZ_GAMES } from "../lib/learn/quiz-games";
+import { gameOfQuizKey, quizKey } from "../lib/learn/quiz-keys";
 import { checkin, checkinKey } from "../lib/points/checkin";
 import { creditReferrer, lockUsers, lockWithInviter } from "../lib/points/referral";
 import { onQuizPassed } from "../lib/achievements/on-daily";
@@ -72,10 +74,12 @@ router.post("/checkin", asyncHandler(async (req: AuthRequest, res) => {
 
 export const QUIZ_POINTS = 10;
 const quizBody = z.object({
+  game: quizGameSchema.default("holdem"),
   answers: z.array(z.object({ id: z.string().max(20), answer: quizAnswerSchema })).max(20),
 });
 
-// POST /me/quiz — rebuilds each deal from its id and grades the answers (verifyQuiz); +10 once per user for the first 10/10
+// POST /me/quiz {game?, answers} — rebuilds each deal of the game (no game → hold'em) from its id and grades the
+// answers (verifyQuiz); +10 once per user and game for the first 10/10 (key: lib/learn/quiz-keys.ts)
 router.post("/quiz", asyncHandler(async (req: AuthRequest, res) => {
   if (req.userBanned) {
     sendError(res, 403, "banned", "Banned users cannot earn points");
@@ -83,23 +87,33 @@ router.post("/quiz", asyncHandler(async (req: AuthRequest, res) => {
   }
   const parsed = quizBody.safeParse(req.body);
   if (!parsed.success) {
-    sendError(res, 400, "invalid_body", "answers: [{id, answer}]");
+    sendError(res, 400, "invalid_body", "{game?: holdem | omaha | short-deck | razz, answers: [{id, answer}]}");
     return;
   }
   const userId = req.userId!;
-  const perfect = verifyQuiz(parsed.data.answers);
+  const { game, answers } = parsed.data;
+  const perfect = verifyQuiz(answers, game);
+  const key = quizKey(game, userId);
   const result = await prisma.$transaction(async (tx) => {
     await lockWithInviter(tx, userId);
     await grantSignupBonus(tx, userId);
     const awarded = perfect
-      ? await applyPoints(tx, { userId, delta: QUIZ_POINTS, reason: "QUIZ", key: `quiz:${userId}` })
+      ? await applyPoints(tx, { userId, delta: QUIZ_POINTS, reason: "QUIZ", key })
       : false;
-    if (awarded) await creditReferrer(tx, { friendId: userId, earned: QUIZ_POINTS, source: "QUIZ", sourceKey: `quiz:${userId}` });
-    if (perfect) await onQuizPassed(tx, { userId, now: new Date() });
+    if (awarded) await creditReferrer(tx, { friendId: userId, earned: QUIZ_POINTS, source: "QUIZ", sourceKey: key });
+    if (perfect) await onQuizPassed(tx, { userId, game, now: new Date() });
     const u = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { points: true } });
     return { perfect, awarded, points: u.points };
   });
   res.json(result);
+}));
+
+// GET /me/quizzes — the games whose quiz the user has passed 10/10 (their +10 QUIZ entries in the ledger)
+router.get("/quizzes", asyncHandler(async (req: AuthRequest, res) => {
+  const userId = req.userId!;
+  const rows = await prisma.pointsEntry.findMany({ where: { userId, reason: "QUIZ" }, select: { key: true } });
+  const passed = new Set(rows.map((r) => gameOfQuizKey(r.key, userId)));
+  res.json({ passed: QUIZ_GAMES.filter((g) => passed.has(g)) });
 }));
 
 // GET /me/stakes?market=<slug> — own stakes, newest first (50)

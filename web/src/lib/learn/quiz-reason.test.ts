@@ -23,6 +23,12 @@ const cases: [QuizReason, string, string][] = [
   [{ kind: "board", category: "straight" }, "Играет стол: ни у кого нет руки лучше пяти общих карт.", "The board plays: no one beats the five community cards."],
   [{ kind: "same", category: "high_card", shared: 2 }, "У обоих победителей одинаковая пятёрка по достоинствам — старшая карта.", "Both winners have the same five-card hand by rank (high card), so the pot is split."],
   [{ kind: "same", category: "pair", shared: 3 }, "У всех троих одинаковая пятёрка по достоинствам — пара.", "All three players have the same five-card hand by rank (pair), so the pot is split."],
+  // razz
+  [{ kind: "low", win: "7", lose: "8", pos: 1 }, "Ниже рука с семёркой во главе: 7 против 8.", "The lower hand is seven-high: 7 vs 8."],
+  [{ kind: "low", win: "8", lose: "9", pos: 1 }, "Ниже рука с восьмёркой во главе: 8 против 9.", "The lower hand is eight-high: 8 vs 9."],
+  [{ kind: "low", win: "6", lose: "7", pos: 2 }, "Старшие карты равны — решает вторая: 6 против 7.", "The top cards are equal — the second card decides: 6 vs 7."],
+  [{ kind: "low", win: "A", lose: "2", pos: 5 }, "Старшие карты равны — решает пятая: A против 2.", "The top cards are equal — the fifth card decides: A vs 2."],
+  [{ kind: "same", category: "low", shared: 2 }, "Одинаковые пять карт — банк делят.", "The same five low cards — the pot is split."],
 ];
 
 describe("reasonText", () => {

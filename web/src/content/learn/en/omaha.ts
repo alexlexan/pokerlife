@@ -315,7 +315,14 @@ const page = {
     {
       id: "quiz",
       title: "Test yourself",
-      blocks: [{ t: "quizBanner" }],
+      blocks: [
+        {
+          t: "quizBanner",
+          title: "Who won at Omaha?",
+          text: "10 showdown hands: find the winner, and remember that exactly two hole cards play.",
+          href: "/learn/quiz/omaha",
+        },
+      ],
     },
   ],
   faq: [

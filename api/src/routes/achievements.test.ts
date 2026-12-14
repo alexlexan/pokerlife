@@ -19,16 +19,16 @@ beforeAll(async () => {
 afterAll(() => new Promise<void>((r) => server.close(() => r())));
 
 describe("GET /achievements", () => {
-  it("lists 27, counts 26 («Микс-игрок» soon) with a hidden secret; no GOAT", async () => {
+  it("lists and counts 27 with a hidden secret; no GOAT", async () => {
     const res = await fetch(base + "/achievements");
     expect(res.headers.get("cache-control")).toBe("public, max-age=300");
     const body = achievementsSchema.parse(await res.json());
-    expect(body.total).toBe(26);
+    expect(body.total).toBe(27);
     expect(body.items).toHaveLength(27);
-    expect(body.totalPoints).toBe(4340);
+    expect(body.totalPoints).toBe(4420);
     expect(body.sections).toEqual(["PREDICTIONS", "REGULARITY", "LEARNING", "COMMUNITY", "SITE", "SPECIAL"]);
     expect(body.items.find((i) => i.key === "reader")).toMatchObject({ quest: true, soon: false, section: "SITE", dailyCap: 30 });
-    expect(body.items.find((i) => i.key === "mix-player")).toMatchObject({ quest: false, soon: true, dailyCap: null });
+    expect(body.items.find((i) => i.key === "mix-player")).toMatchObject({ quest: false, soon: false, dailyCap: null });
     expect(body.items.find((i) => i.key === "bullseye")).toMatchObject({ quest: false, soon: false, dailyCap: null });
     const secret = body.items.find((i) => i.key === "run-good")!;
     expect(secret).toMatchObject({ secret: true, title: null, titleEn: null, description: null, descriptionEn: null, icon: "four-leaf-clover" });

@@ -489,7 +489,12 @@ const page = {
       id: "quiz",
       title: "Test yourself",
       blocks: [
-        { t: "quizBanner" },
+        {
+          t: "quizBanner",
+          title: "Whose hand is lower?",
+          text: "10 razz hands at showdown: find the lowest five-card hand.",
+          href: "/learn/quiz/razz",
+        },
       ],
     },
   ],

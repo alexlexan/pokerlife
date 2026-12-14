@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import type { Block, CardSpec, VersusSide } from "@/content/learn/types";
 import { Link } from "@/i18n/navigation";
 import { specCode, specState } from "@/lib/learn/cards";
+import { quizBannerHref } from "@/lib/learn/quiz-games";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import { CardChip } from "./card-chip";
@@ -65,10 +66,14 @@ function Cell({ n, title, text, cards }: { n?: string; title?: string; text: str
   );
 }
 
-/** «Квиз «Кто выиграл?»» banner: in a page (`text` overrides the default line) and, with cards and an h2, on the hub. */
+/**
+ * The quiz banner: in a page (`text` overrides the default line, `href` leads to its game's quiz, else the quiz hub)
+ * and, with cards and an h2, on the learn hub.
+ */
 export function QuizBanner({
   text,
   title,
+  href,
   cta,
   cards,
   heading = false,
@@ -76,6 +81,7 @@ export function QuizBanner({
 }: {
   text?: string;
   title?: string;
+  href?: string;
   cta?: string;
   cards?: CardSpec[];
   heading?: boolean;
@@ -108,7 +114,7 @@ export function QuizBanner({
         </p>
       </div>
       <Link
-        href="/learn/quiz"
+        href={quizBannerHref(href)}
         className={cn(
           "inline-flex h-11 items-center justify-center rounded-full bg-brand-solid px-5 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90",
           FOCUS_RING,
@@ -346,7 +352,7 @@ function BlockView({ b }: { b: Block }) {
         </div>
       );
     case "quizBanner":
-      return <QuizBanner title={b.title} text={b.text} />;
+      return <QuizBanner title={b.title} text={b.text} href={b.href} />;
   }
 }
 

@@ -1,6 +1,6 @@
 // api/src/lib/learn/hands.test.ts
 import { describe, it, expect } from "vitest";
-import { parseCard, bestHand, cardKey, compareHands, displayCategory, explainTie, explainWin, readingOrder } from "./hands";
+import { parseCard, bestHand, cardKey, compareHands, displayCategory, explainTie, explainWin, readingOrder, HOLDEM_RULES, SHORT_DECK_RULES } from "./hands";
 
 const c = (s: string) => s.split(" ").map(parseCard);
 
@@ -92,4 +92,38 @@ describe("readingOrder", () => {
   it("full house: the three, then the pair", () => expect(read("Kd 8s 8h 4d 4c Kc 8d")).toBe("8s 8h 8d Kd Kc"));
   it("two pair: top pair, second pair, kicker", () => expect(read("Ac 4c Ks Qh 7d 7c Kd")).toBe("Ks Kd 7d 7c Ac"));
   it("a wheel reads 5 4 3 2 A", () => expect(read("Ad 2c 5s 4h 3d Kc Kh").split(" ").map((x) => x[0]).join("")).toBe("5432A"));
+});
+
+describe("short-deck rules", () => {
+  it("A-6-7-8-9 is the lowest straight", () => {
+    const h = bestHand(c("As 6d 7c 8h 9s Kd Kc"), SHORT_DECK_RULES);
+    expect(h.category).toBe("straight");
+    expect(h.ranks).toEqual([9, 8, 7, 6, 1]);
+    expect(readingOrder(h).map(cardKey)).toEqual(["9s", "8h", "7c", "6d", "As"]);
+    const six = bestHand(c("6s 7d 8c 9h Ts 2d 2c"), SHORT_DECK_RULES);
+    expect(compareHands(six, h, SHORT_DECK_RULES)).toBeGreaterThan(0);
+  });
+  it("A-6-7-8-9 of one suit is a straight flush", () => {
+    const h = bestHand(c("As 6s 7s 8s 9s"), SHORT_DECK_RULES);
+    expect(h.category).toBe("straight_flush");
+    expect(h.ranks).toEqual([9, 8, 7, 6, 1]);
+  });
+  it("flush beats full house", () => {
+    const flush = bestHand(c("As 8s Ks 9s 7s"), SHORT_DECK_RULES);
+    const boat = bestHand(c("9h 9d 9c Ks Kd"), SHORT_DECK_RULES);
+    expect(compareHands(flush, boat, SHORT_DECK_RULES)).toBeGreaterThan(0);
+    expect(compareHands(flush, boat, HOLDEM_RULES)).toBeLessThan(0);
+  });
+  it("picks the flush over the full house from seven cards", () => {
+    expect(bestHand(c("As 8s Ks 9s 7s Kd Kh"), SHORT_DECK_RULES).category).toBe("flush");
+    expect(bestHand(c("As 8s Ks 9s 7s Kd Kh")).category).toBe("flush");
+  });
+  it("A-6-7-8-9 is not a straight in hold'em", () => {
+    expect(bestHand(c("As 6d 7c 8h 9s")).category).toBe("high_card");
+  });
+  it("a board-played tie is explained under the given rules", () => {
+    const board = c("As 6d 7c 8h 9s");
+    const tied = bestHand([...board, ...c("Kd Qc")], SHORT_DECK_RULES);
+    expect(explainTie(tied, board, 2, SHORT_DECK_RULES)).toEqual({ kind: "board", category: "straight" });
+  });
 });

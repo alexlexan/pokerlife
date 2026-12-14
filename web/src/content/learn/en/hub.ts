@@ -39,7 +39,7 @@ const hub = {
       },
       {
         title: "Test yourself",
-        text: "The Who Won? quiz: look at the table and pick the winner. You get +10 points once: the first time you score 10 out of 10.",
+        text: "Quizzes on Hold'em, Omaha, short deck and razz: look at the table and pick the winner. Your first 10 of 10 in each quiz earns +10 points.",
         href: "/learn/quiz",
       },
     ],
@@ -147,8 +147,8 @@ const hub = {
     },
   },
   quiz: {
-    title: "Quiz: Who Won?",
-    text: "10 hands. You get +10 points once: the first time you score 10 out of 10. They go to your PokerLife points balance (you can stake them on predictions).",
+    title: "Quizzes: Who Won?",
+    text: "Hold'em, Omaha, short deck and razz, 10 hands each. You get +10 points once per quiz: the first time you score 10 out of 10 in it. They go to your PokerLife points balance (you can stake them on predictions).",
     cta: "Take the quiz",
     cards: [{ c: "Jc", state: "dim" }, { c: "Jd", state: "win" }, "xx"],
   },

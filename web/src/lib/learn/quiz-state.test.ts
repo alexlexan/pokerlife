@@ -61,20 +61,36 @@ describe("pending guest run", () => {
   const answers = [{ id: "d01-012-shdc", answer: 2 as const }, { id: "d06-201-hsdc", answer: "split" as const }];
   it("is taken once (the take removes it before any POST)", () => {
     const s = memStore();
-    savePendingRun(answers, s, 1000);
-    expect(takePendingRun(s, 2000)).toEqual(answers);
+    savePendingRun("holdem", answers, s, 1000);
+    expect(takePendingRun(s, 2000)).toEqual({ game: "holdem", answers });
+    expect(takePendingRun(s, 2000)).toBeNull();
+  });
+  it("keeps the game of the run", () => {
+    const s = memStore();
+    const razz = [{ id: "rz03-120-hsdc", answer: 1 as const }];
+    savePendingRun("razz", razz, s, 1000);
+    expect(takePendingRun(s, 2000)).toEqual({ game: "razz", answers: razz });
+  });
+  it("reads a run saved before games existed as hold'em", () => {
+    const s = memStore();
+    s.setItem("pokerlife:quiz:pending", JSON.stringify({ answers, savedAt: 1000 }));
+    expect(takePendingRun(s, 2000)).toEqual({ game: "holdem", answers });
+  });
+  it("drops a run of an unknown game", () => {
+    const s = memStore();
+    s.setItem("pokerlife:quiz:pending", JSON.stringify({ game: "badugi", answers, savedAt: 1000 }));
     expect(takePendingRun(s, 2000)).toBeNull();
   });
   it("expires after an hour", () => {
     const s = memStore();
-    savePendingRun(answers, s, 0);
+    savePendingRun("omaha", answers, s, 0);
     expect(takePendingRun(s, PENDING_TTL_MS + 1)).toBeNull();
-    savePendingRun(answers, s, 0);
-    expect(takePendingRun(s, PENDING_TTL_MS)).toEqual(answers);
+    savePendingRun("omaha", answers, s, 0);
+    expect(takePendingRun(s, PENDING_TTL_MS)).toEqual({ game: "omaha", answers });
   });
   it("is cleared", () => {
     const s = memStore();
-    savePendingRun(answers, s);
+    savePendingRun("holdem", answers, s);
     clearPendingRun(s);
     expect(takePendingRun(s)).toBeNull();
   });
@@ -106,11 +122,30 @@ describe("claimAction", () => {
 describe("best score", () => {
   it("keeps the max", () => {
     const s = memStore();
-    expect(readBest(s)).toBeNull();
-    saveBest(7, s);
-    saveBest(5, s);
-    expect(readBest(s)).toBe(7);
-    saveBest(9, s);
-    expect(readBest(s)).toBe(9);
+    expect(readBest("holdem", s)).toBeNull();
+    saveBest("holdem", 7, s);
+    saveBest("holdem", 5, s);
+    expect(readBest("holdem", s)).toBe(7);
+    saveBest("holdem", 9, s);
+    expect(readBest("holdem", s)).toBe(9);
+  });
+  it("is kept per game", () => {
+    const s = memStore();
+    saveBest("omaha", 6, s);
+    expect(readBest("omaha", s)).toBe(6);
+    expect(readBest("razz", s)).toBeNull();
+    expect(readBest("holdem", s)).toBeNull();
+    expect(s.getItem("pokerlife:quiz:best:omaha")).toBe("6");
+  });
+  it("hold'em still reads the key from before games existed", () => {
+    const s = memStore();
+    s.setItem("pokerlife:quiz:best", "8");
+    expect(readBest("holdem", s)).toBe(8);
+    expect(readBest("short-deck", s)).toBeNull();
+    saveBest("holdem", 7, s);
+    expect(readBest("holdem", s)).toBe(8);
+    saveBest("holdem", 10, s);
+    expect(readBest("holdem", s)).toBe(10);
+    expect(s.getItem("pokerlife:quiz:best:holdem")).toBe("10");
   });
 });

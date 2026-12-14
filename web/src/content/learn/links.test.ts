@@ -3,6 +3,7 @@
 import { describe, it, expect } from "vitest";
 import { GLOSSARY, glossaryTerm } from "./glossary";
 import { PAGE_SLUGS, loadHub, loadPage } from "./registry";
+import { isQuizGame } from "@/lib/learn/quiz-games";
 import type { LearnPage } from "./types";
 
 const LINK = /\]\((\/learn[^)\s]*)\)/g;
@@ -34,7 +35,7 @@ async function broken(href: string): Promise<string | null> {
   const [, first, second] = m;
   let ids: string[] = [];
   if (!first) ids = [];
-  else if (first === "quiz" && !second) ids = [];
+  else if (first === "quiz" && (!second || isQuizGame(second))) ids = [];
   else if (first === "glossary" && !second) ids = [];
   else if (first === "glossary") {
     const t = glossaryTerm(second!);

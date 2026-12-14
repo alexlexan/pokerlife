@@ -490,7 +490,12 @@ const page = {
       id: "quiz",
       title: "Проверьте себя",
       blocks: [
-        { t: "quizBanner" },
+        {
+          t: "quizBanner",
+          title: "Чья рука ниже?",
+          text: "10 раздач разза на вскрытии: найдите самую низкую руку из пяти карт.",
+          href: "/learn/quiz/razz",
+        },
       ],
     },
   ],
