@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { indexOf } from "./deck";
-import { EXACT_LIMIT, equityExact, equitySample, maxStdErr, newTally, planMode, toResult } from "./equity";
+import { EXACT_LIMIT, equityExact, equitySample, maxStdErr, newTally, planMode, simBatch, toResult } from "./equity";
 import { mulberry32 } from "./rng";
 
 const cards = (s: string) => (s ? s.split(" ").map(indexOf) : []);
@@ -81,5 +81,14 @@ describe("planMode", () => {
     expect(planMode("nlh", 2, 0)).toBe("sim"); // C(48,5) = 1 712 304 × 2 = 3.4M > limit: the limit counts hands too
     expect(planMode("plo4", 2, 0)).toBe("sim"); // C(44,5) · 2 · 60 ≫ limit
     expect(planMode("plo5", 9, 3)).toBe("exact"); // 45 + 3 = 48 cards used, C(4,2) = 6 boards × 9 × 100
+  });
+});
+
+describe("simBatch", () => {
+  it("keeps a batch near 1.5M evaluations, never below 500", () => {
+    expect(simBatch("nlh", 2)).toBe(750_000);
+    expect(simBatch("plo5", 9)).toBe(1666);
+    expect(simBatch("plo5", 9) * 9 * 100).toBeLessThanOrEqual(1_500_000);
+    expect(simBatch("plo5", 1_000)).toBe(500);
   });
 });
