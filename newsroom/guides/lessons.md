@@ -14,6 +14,7 @@
 - Когда доиграют финал - plays out (on December 15), не play down: play down to значит играть до N игроков. «The final table will play down on December 15» → «The final table plays out on December 15»
 - Выплаты за места - через place pays, а не пересказом русской фразы о том, кто получит меньше всех. «The ninth-place finisher gets the least for making the final table: $4,000.» → «Ninth place pays $4,000, the smallest final-table payout.»
 - Перехватил инициативу (в хедз-апе) - took control или took over, не калька seized the initiative. «Hagstrom quickly seized the initiative» → «Hagstrom quickly took control»
+- Русский смайлик-скобка в EN - :) после знака препинания, не голая скобка. «Rematch for a million, shall we?)» → «Rematch for a million, shall we? :)»
 
 ## Переводчик (RU)
 
