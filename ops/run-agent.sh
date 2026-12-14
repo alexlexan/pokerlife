@@ -40,8 +40,8 @@ unset NEWSROOM_ORCHESTRATOR NEWSROOM_RUN_START
 export CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
 export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 
-[ -d ops/logs/.lock ] && echo "note: a newsroom run is in progress — image-searching agents share its limit (operator.md)"
-[ -d ops/logs/.release-lock ] && echo "note: an hourly release pass is in progress — image-searching agents share its limit (operator.md)"
+[ -d ops/logs/.lock ] && echo "note: a newsroom run is in progress — image-searching agents share its limit (photos.md)"
+[ -d ops/logs/.release-lock ] && echo "note: an hourly release pass is in progress — image-searching agents share its limit (photos.md)"
 
 LOG=ops/logs/agent-$TARGET-$(date +%Y%m%d-%H%M%S).log
 {

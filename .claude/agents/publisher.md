@@ -39,7 +39,7 @@ model: opus
 
 ## Прочитай
 
-`tone.md`, `spam-rules.md`, `escalation.md`, `coverage.md`, `glossary.md`, `names.md`, `tg-titles.md`, `photos.md`, раздел «Заголовки TG-постов» в `lessons.md`.
+`tone.md`, `spam-rules.md`, `escalation.md`, `coverage.md`, `glossary.md`, `names.md`, `tg-titles.md`, `photos.md`, `lessons.md` (раздел «Заголовки TG-постов»).
 
 ## Шаги
 
