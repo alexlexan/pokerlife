@@ -26,8 +26,10 @@ export function planMode(game: Game, handCount: number, boardCount: number): Mod
   return boards * handCount * evalWeight(game) <= EXACT_LIMIT ? "exact" : "sim";
 }
 
-/** Simulation batch size: about 1.5M five-card evaluations per batch (~0.1–0.3 s), so the worker can react to a newer job. */
-export const simBatch = (game: Game, handCount: number) => Math.max(500, Math.floor(1_500_000 / (handCount * evalWeight(game))));
+/** Measured cost per hand per board in batch units (a 7-card holdem pass costs about 1.4 Omaha-sized units). */
+const BATCH_WEIGHT: Record<Game, number> = { nlh: 1.4, plo4: 60, plo5: 100 };
+/** Simulation batch size: ~0.2 s of work per batch (measured on nlh×2, nlh×9, plo4×9, plo5×9), so the worker can react to a newer job. */
+export const simBatch = (game: Game, handCount: number) => Math.max(500, Math.floor(1_500_000 / (handCount * BATCH_WEIGHT[game])));
 
 const values = new Float64Array(SEATS);
 function score(game: Game, hands: number[][], board: ArrayLike<number>, t: Tally) {

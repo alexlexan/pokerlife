@@ -38,6 +38,14 @@ describe("icm url", () => {
     expect(back.players[0].name).toBe("pokerfox");
     expect(back.payouts).toEqual(["5000", "3000", "2000"]);
   });
+  it("names with commas round-trip as one name, capped to 24 chars", () => {
+    const s = { ...PRESETS.bubble, players: PRESETS.bubble.players.map((x, i) => ({ ...x, name: i === 0 ? "Smith, John" : i === 1 ? "x".repeat(40) : "" })) };
+    const back = icmFromQuery(new URLSearchParams(icmToQuery(s)))!;
+    expect(back.players).toHaveLength(4);
+    expect(back.players[0].name).toBe("Smith  John");
+    expect(back.players[1].name).toBe("x".repeat(24));
+    expect(back.players[2].stack).toBe("20000");
+  });
   it("broken params give null", () => {
     expect(icmFromQuery(new URLSearchParams("s=100&p=10"))).toBeNull(); // one player
     expect(icmFromQuery(new URLSearchParams("s=1,2,3,4,5,6,7,8,9,10&p=1"))).toBeNull(); // ten players

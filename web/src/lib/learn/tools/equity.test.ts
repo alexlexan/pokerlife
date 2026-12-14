@@ -86,8 +86,9 @@ describe("planMode", () => {
 
 describe("simBatch", () => {
   it("keeps a batch near 1.5M evaluations, never below 500", () => {
-    expect(simBatch("nlh", 2)).toBe(750_000);
+    expect(simBatch("nlh", 2)).toBe(535_714);
     expect(simBatch("plo5", 9)).toBe(1666);
+    expect(simBatch("nlh", 9)).toBe(119_047);
     expect(simBatch("plo5", 9) * 9 * 100).toBeLessThanOrEqual(1_500_000);
     expect(simBatch("plo5", 1_000)).toBe(500);
   });

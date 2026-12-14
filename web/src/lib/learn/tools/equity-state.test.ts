@@ -16,6 +16,12 @@ describe("equity state", () => {
     expect(s.board).toEqual(["Kh", "Ts", "4s", null, null]);
     expect(s.focus).toEqual({ seat: "board", i: 3 });
   });
+  it("after a pick focus returns to an earlier empty slot of the same seat before the next seat", () => {
+    let s = reduce(emptyState("nlh"), { type: "focus", slot: { seat: 0, i: 1 } });
+    s = pick(s, "As");
+    expect(s.seats[0]).toEqual([null, "As"]);
+    expect(s.focus).toEqual({ seat: 0, i: 0 });
+  });
   it("a card already on the table cannot be picked again", () => {
     const s = pick(emptyState("nlh"), "As", "As");
     expect(s.seats[0]).toEqual(["As", null]);
@@ -50,7 +56,8 @@ describe("equity state", () => {
     b = reduce(b, { type: "random", rnd: mulberry32(2) });
     expect(b.seats[4][0]).toBe("As");
     expect(b.seats[4][1]).not.toBeNull();
-    expect(b.seats.filter((x) => x.some(Boolean))).toHaveLength(1);
+    expect(b.seats.filter((x) => x.every(Boolean)).map((x) => b.seats.indexOf(x))).toEqual([0, 4]);
+    expect(b.seats.filter((x) => x.some(Boolean))).toHaveLength(2);
     const all = [...b.seats.flat(), ...b.board].filter(Boolean);
     expect(new Set(all).size).toBe(all.length);
   });

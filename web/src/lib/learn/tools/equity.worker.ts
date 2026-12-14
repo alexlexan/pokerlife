@@ -6,7 +6,7 @@ import { equityExact, equitySample, maxStdErr, newTally, planMode, simBatch, toR
 import type { Game } from "./games";
 
 export interface EquityJob { id: number; game: Game; hands: string[][]; board: string[] }
-export interface EquityReply { id: number; result: EquityResult; done: boolean }
+export interface EquityReply { id: number; result: EquityResult | null; done: boolean }
 
 const TARGET_ERR = 0.001;
 const BUDGET_MS = 2000;
@@ -15,19 +15,27 @@ let current = 0;
 self.onmessage = (e: MessageEvent<EquityJob>) => {
   const { id, game } = e.data;
   current = id;
-  const hands = e.data.hands.map((h) => h.map(indexOf));
-  const board = e.data.board.map(indexOf);
-  const post = (result: EquityResult, done: boolean) => (self as unknown as Worker).postMessage({ id, result, done } satisfies EquityReply);
-  if (planMode(game, hands.length, board.length) === "exact") return post(equityExact(game, hands, board), true);
-  const tally = newTally(hands.length);
-  const start = performance.now();
-  const step = () => {
-    if (current !== id) return;
-    equitySample(game, hands, board, simBatch(game, hands.length), Math.random, tally);
-    const r = toResult(tally, "sim");
-    const done = maxStdErr(r) < TARGET_ERR || performance.now() - start > BUDGET_MS;
-    post(r, done);
-    if (!done) setTimeout(step, 0); // yield so a newer job's message can arrive
-  };
-  step();
+  const send = (result: EquityResult | null, done: boolean) => (self as unknown as Worker).postMessage({ id, result, done } satisfies EquityReply);
+  try {
+    const hands = e.data.hands.map((h) => h.map(indexOf));
+    const board = e.data.board.map(indexOf);
+    if (planMode(game, hands.length, board.length) === "exact") return send(equityExact(game, hands, board), true);
+    const tally = newTally(hands.length);
+    const start = performance.now();
+    const step = () => {
+      if (current !== id) return;
+      try {
+        equitySample(game, hands, board, simBatch(game, hands.length), Math.random, tally);
+        const r = toResult(tally, "sim");
+        const done = maxStdErr(r) < TARGET_ERR || performance.now() - start > BUDGET_MS;
+        send(r, done);
+        if (!done) setTimeout(step, 0); // yield so a newer job's message can arrive
+      } catch {
+        send(null, true);
+      }
+    };
+    step();
+  } catch {
+    send(null, true);
+  }
 };

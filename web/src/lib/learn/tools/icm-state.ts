@@ -19,16 +19,19 @@ export const PRESETS: Record<"final" | "bubble" | "blank", IcmState> = {
 
 /** «182 400», «$182,400» → 182400; whole dollars, anything but digits is a separator. */
 export function parseAmount(s: string): number | null {
-  const digits = s.replace(/\D/g, "");
+  const digits = s.trim().replace(/[.,]\d{1,2}$/, "").replace(/\D/g, "");
   return digits ? Number(digits) : null;
 }
 
-/** A pasted list of payouts: one per line, or separated by ; tab $ or «, » (comma + space). */
+const GROUPED = /^\d{1,3}(,\d{3})+(\.\d+)?$/;
+/** A pasted list of payouts: one per line, or separated by ; tab $ or a comma. A comma is a thousands separator only
+ *  inside a grouped number («182,400», «1,234,567»); zeros are kept. */
 export function splitPaste(text: string): number[] {
   return text
-    .split(/[\n;\t$]+|,\s+/)
+    .split(/[\n;\t$]+/)
+    .flatMap((chunk) => (GROUPED.test(chunk.trim().replace(/\s/g, "")) ? [chunk] : chunk.split(",")))
     .map(parseAmount)
-    .filter((n): n is number => n !== null && n > 0);
+    .filter((n): n is number => n !== null);
 }
 
 export interface IcmRowView { index: number; name: string; stack: number; share: number; icm: number; chop: number; diff: number }

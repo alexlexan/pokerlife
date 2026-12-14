@@ -10,6 +10,19 @@ describe("amounts", () => {
     expect(parseAmount("")).toBeNull();
     expect(parseAmount("abc")).toBeNull();
   });
+  it("drops a decimal fraction instead of inflating", () => {
+    expect(parseAmount("182400.00")).toBe(182400);
+    expect(parseAmount("1.5")).toBe(1);
+    expect(parseAmount("182,400")).toBe(182400);
+    expect(parseAmount("$182,400.50")).toBe(182400);
+    expect(parseAmount("1250,50")).toBe(1250);
+  });
+  it("splits comma-only lists and keeps zeros", () => {
+    expect(splitPaste("5000,3000,2000")).toEqual([5000, 3000, 2000]);
+    expect(splitPaste("182,400")).toEqual([182400]);
+    expect(splitPaste("1,234,567")).toEqual([1234567]);
+    expect(splitPaste("100, 0, 50")).toEqual([100, 0, 50]);
+  });
   it("splits a pasted list", () => {
     expect(splitPaste("182 400\n118 300\n84 100")).toEqual([182400, 118300, 84100]);
     expect(splitPaste("$182,400 $118,300")).toEqual([182400, 118300]);
