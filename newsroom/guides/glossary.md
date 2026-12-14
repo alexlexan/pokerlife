@@ -103,6 +103,11 @@
 | вступившие в силу решения суда | final court rulings | court rulings that have entered into force |
 | тянуть одеяло на себя | hog the spotlight | pull the blanket |
 | репост (просьба поддержать) | share | repost |
+| летел (под N) — был в минусе | was down N | was up N |
+| турнир топ по составу (выгодный) | the field is great | the field is stacked (= сильный, неудобный) |
+| канал X выложил | X posted | The channel X posted |
+| (и не только) | from X (and elsewhere), X and other | and not only |
+| плюсы чего-то | the good part of, the upside | the pluses of |
 
 ## Обороты EN → RU
 Источник на английском (статья, пост X) — по-русски пиши так, не калькой. Перенесено из уроков корректора (14.12).
@@ -142,13 +147,25 @@
 - @ник — имя (names.md); латиницей остаётся только ник, у которого нет имени (Big Huni); хештеги — правило 3б;
 - призывы и промо аккаунта (смотрите, переходите по ссылке, следите, ищите на YouTube, готовьтесь крутить) — убери; суть («трансляция с задержкой», «колесо баунти на серии») оставь фактом. Фразу о медиа самого поста, без которой обрывается мысль («Swipe for the other half»), не выбрасывай — переведи: «Вторая половина — на следующих фото»;
 - английские идиомы и обороты — по смыслу (правило 5, таблица «Обороты EN → RU»);
-- одно обращение на текст: «вы» (не смешивай с «ты»).
+- одно обращение на текст: «вы» (не смешивай с «ты»);
+- два перечня имён подряд без глагола (With X coaching, Y battle) — разводи в разные части фразы: «Тренеры — Алекс и Кристен Фоксен, а за $50 000 и браслет WSOP поборются Александра Ботез, Андреа Ботез».
 
 ## EN-стиль (как PokerNews / Triton)
 - Покерный английский: pocket aces/kings, suited, doubled up, took home … for second, X bubbled (не «was the bubble»), trip fives, runner-runner flush, called off his stack, final table (не «the final»).
 - Артикль «an» перед суммами, которые читаются с гласной: an $8M, an $11.7M, an $18M.
 - Полные предложения не склеиваем запятой: «Ivey shoved with K6, and Kuznetsov called».
 - Сравнения: down from / up from, N times his buy-in.
+- Переводи смысл, а не слова: канцелярит, русский порядок слов, эллипсисы и идиомы перестраивай, как сказал бы англоязычный комментатор (идиома — английским аналогом): «the last side events in Omaha are wrapping up and closing the big double series» → «the last Omaha side events are wrapping up the big back-to-back series».
+- Лёгкие и разговорные истории — с сокращениями (didn't, we'll, it's): полные формы звучат как пресс-релиз.
+- Разговорное условие с пропущенным «нет» — по смыслу, не теряя отрицания: «If you don't plan to play unless your action sells, don't forget to unregister».
+- Одно слово не повторяй в соседних частях фразы (flop … flopped): «Watson flopped the nut straight on 6-5-3».
+- Улицу, которой нет в RU и источнике, не уточняй: «собрал флеш» — made a flush, не flopped a flush.
+- Острова — on (on Jeju), страны и регионы — in (in the Bahamas, in North Cyprus).
+- Предложение не начинай с цифры: «A total of 137 players made it to Day 2».
+- Суммы с центами — два знака: $52.50, не $52.5.
+- Руки — покерной записью с мастью: Адо, дд, ако, АКс → AQo, QQ, AKo, AKs; суффикс масти не теряй.
+- Румы и бренды — как бренд, не капсом из русского текста (ПОКЕРОК = PokerOK); сокращения турниров румов раскрывай (БХ = Bounty Hunters).
+- Известную цитату из англоязычного фильма или сериала давай каноническим оригиналом, а не обратным переводом: «what is dead may never die».
 
 ## Ссылки
 - Имена, ники, транслитерация — names.md.
