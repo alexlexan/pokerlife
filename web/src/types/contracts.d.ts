@@ -1187,6 +1187,40 @@ export type QuizDeal = {
     lose: string;
     pos: number;
   };
+  steps: {
+    key: "pot" | "first" | "hi" | "lo";
+    answer: 0 | 1 | 2 | "split" | "none";
+    winners: number[];
+    best: {
+      category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush" | "low";
+      cards: string[];
+    } | null[];
+    reason: {
+      kind: "category";
+      win: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
+      lose: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
+    } | {
+      kind: "rank";
+      category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
+      part: "pair" | "top_pair" | "second_pair" | "trips" | "fh_trips" | "fh_pair" | "quads" | "top" | "card" | "kicker";
+      win: string;
+      lose: string;
+      pos: number;
+      shared: number;
+    } | {
+      kind: "board";
+      category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
+    } | {
+      kind: "same";
+      category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush" | "low";
+      shared: number;
+    } | {
+      kind: "low";
+      win: string;
+      lose: string;
+      pos: number;
+    };
+  }[];
 };
 
 export type Quiz = {

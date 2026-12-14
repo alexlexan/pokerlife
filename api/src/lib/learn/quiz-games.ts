@@ -20,19 +20,33 @@ export type QuizCategory = DisplayCategory | "low";
 /** Razz: the winner against the best losing low, the card that decided it (pos 1 = the top card). */
 export type QuizReason = WinReason | { kind: "low"; win: string; lose: string; pos: number };
 
-export interface Graded {
-  /** Indexes of the players who take (a share of) the pot. */
+/** A deal is answered in steps: «pot» (hold'em, Omaha, short deck, razz), «first» (stud), «hi» + «lo» (Omaha hi-lo). */
+export type QuizStepKey = "pot" | "first" | "hi" | "lo";
+/** What a step lets the player answer (beyond a player): pot and hi — a split; lo — a split or «no low»; first — neither. */
+export const STEP_OPTIONS: Record<QuizStepKey, { split: boolean; none: boolean }> = {
+  pot: { split: true, none: false },
+  first: { split: false, none: false },
+  hi: { split: true, none: false },
+  lo: { split: true, none: true },
+};
+export interface GradedStep {
+  key: QuizStepKey;
+  /** Who takes this step: one index, several (a split), none (no low). */
   winners: number[];
-  /** Each player's best five in reading order. */
-  best: { category: QuizCategory; cards: string[] }[];
+  /** Each player's five (or open cards) for this step, in reading order; null — no hand for it (no low). */
+  best: ({ category: QuizCategory; cards: string[] } | null)[];
   reason: QuizReason;
 }
+export interface Graded { steps: GradedStep[] }
 export interface QuizGameDef {
   game: QuizGame;
   /** Base deal id prefix: "d" hold'em, "om" Omaha, "sd" short deck, "rz" razz. */
   prefix: string;
-  /** What every deal of the pool looks like: cards per hand, board cards (0 = no board), lowest rank (short deck: 6). */
-  shape: { hole: 2 | 4 | 7; board: 0 | 5; minRank?: number };
+  /**
+   * What every deal of the pool looks like: the allowed cards per hand (all three hands alike), board cards (0 = no
+   * board), lowest rank (short deck: 6).
+   */
+  shape: { hole: readonly number[]; board: 0 | 5; minRank?: number };
   deals: QuizDealSource[];
   grade(d: QuizDealSource): Graded;
 }
@@ -62,7 +76,8 @@ function gradeHands(d: QuizDealSource, hands: Hand[], rules: HandRules, boardCan
     const shared = hands.filter((h) => displayCategory(h) === displayCategory(hands[w[0]])).length;
     reason = explainWin(hands[w[0]], runnerUp, shared);
   }
-  return { winners: w, best: hands.map((h) => ({ category: displayCategory(h), cards: readingOrder(h).map(cardKey) })), reason };
+  const best = hands.map((h) => ({ category: displayCategory(h), cards: readingOrder(h).map(cardKey) }));
+  return { steps: [{ key: "pot", winners: w, best, reason }] };
 }
 
 /** Best five of hole cards + board under `rules` (hold'em, short deck). */
@@ -89,12 +104,12 @@ function gradeRazz(d: QuizDealSource): Graded {
     const i = win.ranks.findIndex((r, k) => r !== runnerUp.ranks[k]);
     reason = { kind: "low", win: rankLabel(win.ranks[i]), lose: rankLabel(runnerUp.ranks[i]), pos: i + 1 };
   }
-  return { winners: w, best: lows.map((l) => ({ category: "low", cards: l.cards.map(cardKey) })), reason };
+  return { steps: [{ key: "pot", winners: w, best: lows.map((l) => ({ category: "low", cards: l.cards.map(cardKey) })), reason }] };
 }
 
 export const GAMES: Record<QuizGame, QuizGameDef> = {
-  holdem: { game: "holdem", prefix: "d", shape: { hole: 2, board: 5 }, deals: QUIZ_DEALS, grade: holdemLike(HOLDEM_RULES) },
-  omaha: { game: "omaha", prefix: "om", shape: { hole: 4, board: 5 }, deals: OMAHA_DEALS, grade: gradeOmaha },
-  "short-deck": { game: "short-deck", prefix: "sd", shape: { hole: 2, board: 5, minRank: 6 }, deals: SHORT_DECK_DEALS, grade: holdemLike(SHORT_DECK_RULES) },
-  razz: { game: "razz", prefix: "rz", shape: { hole: 7, board: 0 }, deals: RAZZ_DEALS, grade: gradeRazz },
+  holdem: { game: "holdem", prefix: "d", shape: { hole: [2], board: 5 }, deals: QUIZ_DEALS, grade: holdemLike(HOLDEM_RULES) },
+  omaha: { game: "omaha", prefix: "om", shape: { hole: [4], board: 5 }, deals: OMAHA_DEALS, grade: gradeOmaha },
+  "short-deck": { game: "short-deck", prefix: "sd", shape: { hole: [2], board: 5, minRank: 6 }, deals: SHORT_DECK_DEALS, grade: holdemLike(SHORT_DECK_RULES) },
+  razz: { game: "razz", prefix: "rz", shape: { hole: [7], board: 0 }, deals: RAZZ_DEALS, grade: gradeRazz },
 };

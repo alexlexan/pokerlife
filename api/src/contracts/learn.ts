@@ -21,6 +21,17 @@ export const quizReasonSchema = z.union([
   z.object({ kind: z.literal("low"), win: z.string(), lose: z.string(), pos: z.int() }),
 ]);
 export const quizAnswerSchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal("split")]);
+/** One step's answer: a player, a split, or «none» (no low in Omaha hi-lo). */
+export const quizStepAnswerSchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal("split"), z.literal("none")]);
+const best = z.object({ category: bestCategory, cards: z.array(z.string()) });
+/** A step of a deal's answer (lib/learn/quiz-games.ts): «pot» in every game so far. best: null — no hand for the step. */
+export const quizStepSchema = z.object({
+  key: z.enum(["pot", "first", "hi", "lo"]),
+  answer: quizStepAnswerSchema,
+  winners: z.array(z.int()),
+  best: z.array(best.nullable()),
+  reason: quizReasonSchema,
+});
 export const quizDealSchema = z.object({
   id: z.string(),
   board: z.array(z.string()),
@@ -29,12 +40,14 @@ export const quizDealSchema = z.object({
     seat: z.int(),
     marker: z.enum(["D", "SB", "BB"]).nullable(),
     cards: z.array(z.string()),
-    best: z.object({ category: bestCategory, cards: z.array(z.string()) }),
+    best,
   })),
   answer: quizAnswerSchema,
   /** Indexes of the players who take (a share of) the pot. */
   winners: z.array(z.int()),
   reason: quizReasonSchema,
+  /** The whole answer, step by step; answer/winners/reason and players[].best repeat the first step. */
+  steps: z.array(quizStepSchema),
 });
 export const quizSchema = z.object({ game: quizGameSchema, deals: z.array(quizDealSchema) });
 /** The games the user has passed 10/10. */

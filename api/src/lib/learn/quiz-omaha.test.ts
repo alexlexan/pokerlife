@@ -59,7 +59,7 @@ describe("Omaha quiz pool", () => {
   });
   it("in ≥ 14 of the 24 medium/hard deals the Omaha rule decides: the hold'em reading picks other winners", () => {
     const decides = OMAHA_DEALS.filter((d) => d.level !== "easy")
-      .filter((d) => GAMES.omaha.grade(d).winners.join() !== holdemReading(d).join());
+      .filter((d) => GAMES.omaha.grade(d).steps[0].winners.join() !== holdemReading(d).join());
     expect(decides.length).toBeGreaterThanOrEqual(14);
   });
   it("the golden table covers every deal", () => {

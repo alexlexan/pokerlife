@@ -1,7 +1,7 @@
 // api/src/lib/learn/quiz.test.ts
 import { describe, it, expect } from "vitest";
 import { QUIZ_DEALS } from "./quiz-deals";
-import { answerOf, dealId, evaluate, parseDealId, pickQuiz, reasonOf, toDto, transformDeal, verifyQuiz, LEVEL_MIX, QUIZ_SIZE, type DealTransform, type QuizAnswer } from "./quiz";
+import { answerOf, answersOf, dealId, evaluate, parseDealId, pickQuiz, reasonOf, toDto, transformDeal, verifyQuiz, LEVEL_MIX, QUIZ_SIZE, type DealTransform, type QuizAnswer } from "./quiz";
 import { compareHands, displayCategory, type DisplayCategory } from "./hands";
 
 /** A seeded PRNG (mulberry32), so runs are reproducible. */
@@ -205,6 +205,15 @@ describe("pickQuiz", () => {
 });
 
 describe("verifyQuiz", () => {
+  it("answersOf: one step per deal for hold'em; verifyQuiz takes single answers and arrays alike", () => {
+    expect(answersOf(QUIZ_DEALS[0])).toEqual([answerOf(QUIZ_DEALS[0])]);
+    const q = pickQuiz(Math.random, "holdem");
+    expect(q.every((d) => d.steps.length === 1 && d.steps[0].key === "pot" && d.steps[0].answer === d.answer)).toBe(true);
+    expect(verifyQuiz(q.map((d) => ({ id: d.id, answer: d.answer })))).toBe(true);
+    expect(verifyQuiz(q.map((d) => ({ id: d.id, answer: [d.answer] })))).toBe(true);
+    expect(verifyQuiz(q.map((d) => ({ id: d.id, answer: [d.answer, "none"] })))).toBe(false); // a step too many
+    expect(verifyQuiz(q.map((d) => ({ id: d.id, answer: [] })))).toBe(false); // no step at all
+  });
   const ten = pickQuiz(seeded(42));
   const right = ten.map((d) => ({ id: d.id, answer: d.answer }));
   it("accepts 10 correct", () => expect(verifyQuiz(right)).toBe(true));

@@ -10,23 +10,34 @@
 // distinct ones and verifyQuiz rejects a set that names one base deal twice, under any transform.
 import type { Hand } from "./hands";
 import type { QuizDealSource, QuizLevel } from "./quiz-deals";
-import { GAMES, QUIZ_GAMES, holdemHands, type QuizCategory, type QuizGame, type QuizReason } from "./quiz-games";
+import {
+  GAMES, QUIZ_GAMES, holdemHands, type GradedStep, type QuizCategory, type QuizGame, type QuizReason, type QuizStepKey,
+} from "./quiz-games";
 
 export const QUIZ_SIZE = 10;
+/** The answer to one step of a deal: a player, a split, or «none» (no low in Omaha hi-lo). */
+export type QuizStepAnswer = 0 | 1 | 2 | "split" | "none";
+/** Kept for the single-answer callers (the old games, pickQuiz): the first step's answer. */
 export type QuizAnswer = 0 | 1 | 2 | "split";
 
 /** Hold'em: each player's best five of seven. */
 export const evaluate = (d: QuizDealSource): Hand[] => holdemHands(d);
 
-const answerFrom = (winners: number[]): QuizAnswer => (winners.length > 1 ? "split" : (winners[0] as 0 | 1 | 2));
+export const stepAnswer = (winners: number[]): QuizStepAnswer =>
+  winners.length === 0 ? "none" : winners.length > 1 ? "split" : (winners[0] as 0 | 1 | 2);
 
+/** The right answer to each step of the deal, in step order. */
+export const answersOf = (d: QuizDealSource, game: QuizGame = "holdem"): QuizStepAnswer[] =>
+  GAMES[game].grade(d).steps.map((s) => stepAnswer(s.winners));
+
+/** The first step's answer (the only one in every game but Omaha hi-lo, whose first step is the hi). */
 export function answerOf(d: QuizDealSource, game: QuizGame = "holdem"): QuizAnswer {
-  return answerFrom(GAMES[game].grade(d).winners);
+  return answersOf(d, game)[0] as QuizAnswer;
 }
 
-/** Why the pot went where it did: the winner against the best losing hand, or why the tie. */
+/** Why the (first step's) pot went where it did: the winner against the best losing hand, or why the tie. */
 export function reasonOf(d: QuizDealSource, game: QuizGame = "holdem"): QuizReason {
-  return GAMES[game].grade(d).reason;
+  return GAMES[game].grade(d).steps[0].reason;
 }
 
 // ---- per-request transform -------------------------------------------------------------------------------------------
@@ -68,6 +79,14 @@ export function transformDeal(d: QuizDealSource, t: DealTransform): QuizDealSour
 
 // ---- DTO ---------------------------------------------------------------------------------------------------------------
 
+export interface QuizStepDto {
+  key: QuizStepKey;
+  answer: QuizStepAnswer;
+  winners: number[];
+  best: GradedStep["best"];
+  reason: QuizReason;
+}
+/** `steps` is the whole answer; `players[].best`, `answer`, `winners` and `reason` repeat the first step. */
 export interface QuizDealDto {
   id: string;
   board: string[];
@@ -75,17 +94,21 @@ export interface QuizDealDto {
   answer: QuizAnswer;
   winners: number[];
   reason: QuizReason;
+  steps: QuizStepDto[];
 }
 
 export function toDto(d: QuizDealSource, game: QuizGame = "holdem"): QuizDealDto {
-  const g = GAMES[game].grade(d);
+  const { steps } = GAMES[game].grade(d);
+  const first = steps[0];
   return {
     id: d.id,
     board: [...d.board],
-    players: d.players.map((p, i) => ({ name: p.name, seat: p.seat, marker: p.marker ?? null, cards: [...p.cards], best: g.best[i] })),
-    answer: answerFrom(g.winners),
-    winners: g.winners,
-    reason: g.reason,
+    // the first step always has every player's hand (only a «lo» step has none)
+    players: d.players.map((p, i) => ({ name: p.name, seat: p.seat, marker: p.marker ?? null, cards: [...p.cards], best: first.best[i]! })),
+    answer: stepAnswer(first.winners) as QuizAnswer,
+    winners: first.winners,
+    reason: first.reason,
+    steps: steps.map((s) => ({ key: s.key, answer: stepAnswer(s.winners), winners: s.winners, best: s.best, reason: s.reason })),
   };
 }
 
@@ -150,13 +173,18 @@ export function pickQuiz(rnd: () => number = Math.random, game: QuizGame = "hold
 }
 
 /**
- * True only for QUIZ_SIZE deals from distinct base deals, every answer right. Each deal is rebuilt from the pool and
+ * True only for QUIZ_SIZE deals from distinct base deals, every answer right: a deal's answer is one value per step
+ * (an array), or a single value for a one-step deal. Each deal is rebuilt from the pool and
  * the transform in its id and graded with the evaluator — the client's word is never taken for an answer.
  */
-export function verifyQuiz(answers: { id: string; answer: QuizAnswer }[], game: QuizGame = "holdem"): boolean {
+export function verifyQuiz(answers: { id: string; answer: QuizStepAnswer | QuizStepAnswer[] }[], game: QuizGame = "holdem"): boolean {
   if (answers.length !== QUIZ_SIZE) return false;
   const parsed = answers.map((a) => ({ p: parseDealId(a.id, game), answer: a.answer }));
   if (parsed.some((x) => !x.p)) return false;
   if (new Set(parsed.map((x) => x.p!.base.id)).size !== QUIZ_SIZE) return false;
-  return parsed.every(({ p, answer }) => answerOf(transformDeal(p!.base, p!.t), game) === answer);
+  return parsed.every(({ p, answer }) => {
+    const want = answersOf(transformDeal(p!.base, p!.t), game);
+    const got = Array.isArray(answer) ? answer : [answer];
+    return got.length === want.length && got.every((a, i) => a === want[i]);
+  });
 }

@@ -16,6 +16,7 @@ const holdem: QuizDeal = {
   answer: 2,
   winners: [2],
   reason: { kind: "category", win: "trips", lose: "pair" },
+  steps: [],
 };
 
 describe("dealCards", () => {
@@ -56,6 +57,7 @@ describe("dealCards", () => {
       answer: 0,
       winners: [0],
       reason: { kind: "low", win: "7", lose: "9", pos: 1 },
+      steps: [],
     };
     const c = dealCards("razz", razz, true);
     expect(c.board).toEqual([]);
