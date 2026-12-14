@@ -53,7 +53,7 @@ const me = (o: Record<string, unknown> = {}) => ({
 async function call(spec: FakeSpec, path: string, method = "GET", body?: unknown, token = googleToken) {
   resetUserCache();
   // googleId/name/image: resolveUser's Telegram branch reads them (a Google user with Telegram linked)
-  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt: null, googleId: "g-acc", name: "Ann", image: null }, ...spec });
+  h.db = fakePrisma({ "user.upsert": { id: "u1", role: "USER", bannedAt: null, googleId: "g-acc", name: "Ann", image: null }, $queryRaw: [], ...spec });
   const res = await fetch(base + path, {
     method,
     headers: { authorization: `Bearer ${token}`, ...(body === undefined ? {} : { "content-type": "application/json" }) },
@@ -129,6 +129,19 @@ describe("POST /me/accounts/telegram", () => {
       "/me/accounts/telegram", "POST", widget(),
     );
     expect(rc.recount).not.toHaveBeenCalled();
+  });
+
+  it("locks my row FOR UPDATE before the takeover delete, the update and the recount", async () => {
+    const ops: string[] = [];
+    rc.recount.mockImplementationOnce(() => { ops.push("recount"); });
+    const r = await call({
+      "user.findUnique": holder(),
+      $queryRaw: (sql: string, values: unknown[]) => { ops.push(`${sql.includes("FOR UPDATE") ? "lock" : sql} ${JSON.stringify(values)}`); return []; },
+      "user.delete": () => { ops.push("delete"); return { id: "u2" }; },
+      "user.update": () => { ops.push("update"); return me({ telegramId: "777000", telegramUsername: "annlee" }); },
+    }, "/me/accounts/telegram", "POST", widget());
+    expect(r.status).toBe(200);
+    expect(ops).toEqual(['lock [["u1"]]', "delete", "update", "recount"]);
   });
 
   it("already mine → the DTO, nothing written", async () => {

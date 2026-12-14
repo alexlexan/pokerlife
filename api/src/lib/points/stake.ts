@@ -2,6 +2,7 @@
 import { prisma } from "../prisma";
 import { HttpError } from "../httpError";
 import { applyPoints, grantSignupBonus } from "./ledger";
+import { lockUsers } from "./referral";
 import type { MarketStatus } from "../../generated/prisma/client";
 import { acceptsStakes } from "./market";
 import { onStakePlaced } from "../achievements/on-predictions";
@@ -42,6 +43,9 @@ export async function placeStake(i: StakeInput): Promise<{ stakeId: string; bala
     const outcomes = await tx.marketOutcome.findMany({ where: { marketId: market.id }, select: { id: true } });
     if (!outcomes.some((o) => o.id === i.outcomeId)) throw new HttpError(400, "bad_outcome", "Outcome is not in this market");
 
+    // The user row FOR UPDATE before the first ledger write: the PointsEntry insert takes KEY SHARE on it, and the
+    // achievements' FOR UPDATE later would then deadlock two parallel stakes of one user. Order market → user, as in settlement.
+    await lockUsers(tx, [i.userId]);
     await grantSignupBonus(tx, i.userId);
     const debited = await applyPoints(tx, { userId: i.userId, delta: -i.amount, reason: "STAKE", key: `stake:${i.requestId}`, marketId: market.id });
     if (!debited) {
@@ -57,8 +61,8 @@ export async function placeStake(i: StakeInput): Promise<{ stakeId: string; bala
       select: { id: true },
     });
     await tx.marketOutcome.update({ where: { id: i.outcomeId }, data: { pool: { increment: i.amount } } });
-    // Achievements (Первая ставка, Весь фестиваль, Весь сезон): the market is held FOR SHARE and the debit locked the
-    // user row — the same order as settlement (market → users).
+    // Achievements (Первая ставка, Весь фестиваль, Весь сезон): the market is held FOR SHARE and the user row
+    // FOR UPDATE (above) — the same order as settlement (market → users).
     await onStakePlaced(tx, { userId: i.userId, festivalId: peek.festivalId, now: i.now });
     const u = await tx.user.findUniqueOrThrow({ where: { id: i.userId }, select: { points: true } });
     return { stakeId: stake.id, balance: u.points };

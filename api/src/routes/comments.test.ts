@@ -96,7 +96,7 @@ describe("POST /posts/:id/comments", () => {
     const count = s.spec["comment.count"] as () => number;
     s.spec["comment.count"] = () => { order.push("count"); return count(); };
     expect((await post(s.spec, "норм")).status).toBe(201);
-    expect(order[0]).toMatch(/FROM "User" WHERE id = \? FOR NO KEY UPDATE/);
+    expect(order[0]).toMatch(/FROM "User" WHERE id = \? FOR UPDATE$/); // FOR UPDATE, not NO KEY: the achievements lock it FOR UPDATE later
     expect(order.slice(1)).toEqual(["count", "count", "count"]);
   });
   it("a created comment calls onCommentCreated (in the transaction); a rejected one doesn't", async () => {
