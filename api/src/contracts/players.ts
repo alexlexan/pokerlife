@@ -12,7 +12,8 @@ export const playerSchema = z.object({
   flagEmoji: str,
   photoUrl: str,
   totalLive: num,
-  rank: int.describe("Place in the all-time live earnings ranking; null without totalLive"),
+  totalEarnings: num.describe("Live + online prize total in USD (Player.totalEarnings) — the one total the site shows and ranks by"),
+  rank: int.describe("Place in the all-time earnings ranking (live + online); null without totalEarnings"),
 });
 
 /**
@@ -29,6 +30,7 @@ export const monthPlayerSchema = z.object({
   flagEmoji: str,
   photoUrl: str,
   totalLive: num,
+  totalEarnings: num.describe("Live + online prize total in USD (Player.totalEarnings) — the one total the site shows and ranks by"),
   monthEarnings: num,
   monthCashes: z.int().describe("Live cashes in `month` (UTC calendar month)"),
   monthBest: z
@@ -106,6 +108,7 @@ export const playerDetailSchema = z.object({
   youtubeChannel: str,
   hendonmobId: str.describe("The web links the Hendon Mob profile by it"),
   totalLive: num,
+  totalEarnings: num.describe("Live + online prize total in USD (Player.totalEarnings) — the one total the site shows and ranks by"),
   totalOnline: num.describe("Online winnings in USD: the sum of online results or the stored value, whichever is larger"),
   bestCash: num.describe("Biggest single prize in USD, live or online: from results or the stored value, whichever is larger"),
   city: str,
@@ -122,7 +125,7 @@ export const playerDetailSchema = z.object({
   finalTablesTotal: z.int(),
   bestResult: playerResultSchema.nullable().describe("Biggest prize of all results, live or online"),
   earningsByYear: z.array(z.object({ year: z.int(), total: z.number() })).describe("Live winnings per year in USD, ascending"),
-  rank: int.describe("Place in the all-time live earnings ranking; null without totalLive"),
+  rank: int.describe("Place in the all-time earnings ranking (live + online); null without totalEarnings"),
 });
 
 /** GET /players/:slug/followers — the live followers count (the profile itself is cached). */

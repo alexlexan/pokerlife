@@ -61,7 +61,7 @@ router.get("/subscriptions", asyncHandler(async (req: AuthRequest, res) => {
     }),
     prisma.player.findMany({
       where: { isActive: true, id: { notIn: idsOf("PLAYER") } },
-      orderBy: [{ subscriptions: { _count: "desc" } }, { totalLive: { sort: "desc", nulls: "last" } }],
+      orderBy: [{ subscriptions: { _count: "desc" } }, { totalEarnings: { sort: "desc", nulls: "last" } }],
       take: SUGGESTIONS_MAX,
       select: PLAYER_FACE,
     }),

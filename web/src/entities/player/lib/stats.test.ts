@@ -4,7 +4,7 @@ import { rankByEarnings, earningsByYear, finalTables, bestResult } from "./stats
 
 const player = (o: Partial<Player>): Player => ({
   id: "p", slug: "p", nameEn: "P", nameRu: null, country: null, flagEmoji: null, photoUrl: null,
-  totalLive: null, rank: null, ...o,
+  totalLive: null, totalEarnings: null, rank: null, ...o,
 });
 const result = (o: Partial<PlayerResult>): PlayerResult => ({
   id: "r", playerId: "p", eventId: null, position: null, prize: null, currency: "USD", prizeUsd: o.prize ?? null, date: null,
@@ -13,8 +13,8 @@ const result = (o: Partial<PlayerResult>): PlayerResult => ({
 });
 
 describe("rankByEarnings", () => {
-  it("sorts by totalLive desc, nulls last, without mutating input", () => {
-    const input = [player({ slug: "a", totalLive: 10 }), player({ slug: "b" }), player({ slug: "c", totalLive: 30 })];
+  it("sorts by totalEarnings (live + online) desc, nulls last, without mutating input", () => {
+    const input = [player({ slug: "a", totalLive: 50, totalEarnings: 10 }), player({ slug: "b" }), player({ slug: "c", totalLive: 1, totalEarnings: 30 })];
     expect(rankByEarnings(input).map((p) => p.slug)).toEqual(["c", "a", "b"]);
     expect(input[0].slug).toBe("a");
   });

@@ -104,6 +104,9 @@ model Player {
   hendonmobUrl   String?
   totalLive      Float?
   totalOnline    Float?
+  /// live + online (online: stored or the sum of online results, whichever is larger) — kept by DB triggers
+  /// (migration 20261221120000_player_total_earnings); the one prize total the site shows and ranks by. Never written by code.
+  totalEarnings  Float?
   bestCash       Float?
   city           String?
   titles         Int?
@@ -128,6 +131,8 @@ model Player {
   marketOutcomes MarketOutcome[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
+
+  @@index([totalEarnings])
 }
 
 model PlayerResult {

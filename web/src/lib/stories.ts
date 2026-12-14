@@ -31,6 +31,8 @@ export interface StoryGroup {
   stories: Story[];
   latest: number;
   seen: boolean;
+  /** where opening the group starts: the first story not watched yet (all watched — 0, from the start) */
+  resumeAt: number;
 }
 
 /** One group per source × calendar day. Unseen groups first, newest first inside each half. */
@@ -42,7 +44,7 @@ export function groupStories(stories: Story[], seen: ReadonlySet<string>, timeZo
     const key = `${source}:${day}`;
     let group = groups.get(key);
     if (!group) {
-      group = { key, source, player: story.player, day, stories: [], latest: 0, seen: false };
+      group = { key, source, player: story.player, day, stories: [], latest: 0, seen: false, resumeAt: 0 };
       groups.set(key, group);
     }
     group.stories.push(story);
@@ -52,6 +54,7 @@ export function groupStories(stories: Story[], seen: ReadonlySet<string>, timeZo
   for (const g of list) {
     g.stories.sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
     g.seen = g.stories.every((s) => seen.has(s.id));
+    g.resumeAt = Math.max(0, g.stories.findIndex((s) => !seen.has(s.id)));
   }
   return list.sort((a, b) => Number(a.seen) - Number(b.seen) || b.latest - a.latest);
 }

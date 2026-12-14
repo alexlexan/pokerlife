@@ -26,7 +26,7 @@ export const MonthPlayerTile = ({ player, locale }: MonthPlayerTileProps) => {
   const name = localName(player, locale);
   const { pill, month } = monthTileLabels(player, t, format);
   const ofMonth = month !== null && player.monthEarnings != null;
-  const amount = ofMonth ? player.monthEarnings : player.totalLive;
+  const amount = ofMonth ? player.monthEarnings : player.totalEarnings;
   const line = ofMonth
     ? [
         t("forMonth", { month }),

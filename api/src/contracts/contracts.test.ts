@@ -184,7 +184,7 @@ describe("posts", () => {
 describe("players", () => {
   it("GET /players", async () => {
     const body = await call(
-      { "player.findMany": [playerRow(), playerRow({ id: "pl2", slug: "x", totalLive: null, titles: null })], $queryRaw: [{ id: "pl1", rank: 1 }] },
+      { "player.findMany": [playerRow(), playerRow({ id: "pl2", slug: "x", totalLive: null, totalEarnings: null, titles: null })], $queryRaw: [{ id: "pl1", rank: 1 }] },
       "/players",
     );
     expectContract(z.array(playerSchema), body);

@@ -20,18 +20,22 @@ export function FeaturedFestival({ festival, locale }: { festival: Festival; loc
   const now = useNow();
   const progress = now !== null ? festivalDayProgress(festival, now) : null;
   const buyIn = festivalMinBuyIn(festival);
-  const hasLiveStats = festival.entries != null || festival.prizePool != null || festival.playersLeft != null;
-  const stats: [string, string, boolean][] = hasLiveStats
-    ? [
-        [t("entries"), festival.entries != null ? formatNumber(format, festival.entries) : "—", false],
-        [t("prizePool"), festival.prizePool != null ? formatMoney(festival.prizePool, "USD", locale, true) : "—", true],
-        [t("playersLeft"), festival.playersLeft != null ? String(festival.playersLeft) : "—", false],
-      ]
-    : [
-        [t("tournaments"), String(festival.events.length), false],
-        [t("buyIn"), buyIn ? formatMoney(buyIn.amount, buyIn.currency, locale, true) : "—", true],
-        [t("dates"), formatDateRange(festival.startDate, festival.endDate, locale) || "—", false],
-      ];
+  // Live numbers only where we have them; the free slots take the static ones — never a row of «—»
+  // (prizePool/entries sum only the events with results, playersLeft is entered by hand).
+  const datesLabel = t("dates");
+  const live = [
+    festival.entries != null && [t("entries"), formatNumber(format, festival.entries), false],
+    festival.prizePool != null && [t("prizePool"), formatMoney(festival.prizePool, "USD", locale, true), true],
+    festival.playersLeft != null && [t("playersLeft"), String(festival.playersLeft), false],
+  ].filter(Boolean) as [string, string, boolean][];
+  const fixed: [string, string, boolean][] = [
+    [t("tournaments"), String(festival.events.length), false],
+    ...(buyIn ? [[t("buyIn"), formatMoney(buyIn.amount, buyIn.currency, locale, true), true] as [string, string, boolean]] : []),
+    [datesLabel, formatDateRange(festival.startDate, festival.endDate, locale) || "—", false],
+  ];
+  // the last free slots — dates stay, the tournament count goes first
+  const free = 3 - live.length;
+  const stats = [...live, ...(free > 0 ? fixed.slice(-free) : [])];
 
   return (
     <Tile className="grid md:h-[300px] md:grid-cols-[1.1fr_1fr]">
@@ -51,8 +55,8 @@ export function FeaturedFestival({ festival, locale }: { festival: Festival; loc
           <Link href={`/events/${festival.slug}`} className="hover:underline">{name}</Link>
         </h2>
         <div className="mt-5 grid grid-cols-3 gap-4 md:mt-auto">
-          {stats.map(([label, value, accent], i) => {
-            const isDates = !hasLiveStats && i === 2;
+          {stats.map(([label, value, accent]) => {
+            const isDates = label === datesLabel;
             return (
               <div key={label} className="min-w-0">
                 <div className="eyebrow tracking-[0.1em]">{label}</div>

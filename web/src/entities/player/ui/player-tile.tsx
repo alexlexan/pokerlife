@@ -47,7 +47,7 @@ export const PlayerTile = ({ player, rank, live, locale, liveLabel, action }: Pl
         <h3 className="mb-3 mt-1 truncate text-sm md:text-[17px]">{name}</h3>
         <div className="flex items-center justify-between gap-2">
           <b className="num text-[17px] text-brand md:text-xl">
-            {player.totalLive != null ? formatMoney(player.totalLive, "USD", locale, true) : "—"}
+            {player.totalEarnings != null ? formatMoney(player.totalEarnings, "USD", locale, true) : "—"}
           </b>
           {action}
         </div>

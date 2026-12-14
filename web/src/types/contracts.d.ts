@@ -140,7 +140,9 @@ export type Player = {
   flagEmoji: string | null;
   photoUrl: string | null;
   totalLive: number | null;
-  /** Place in the all-time live earnings ranking; null without totalLive */
+  /** Live + online prize total in USD (Player.totalEarnings) — the one total the site shows and ranks by */
+  totalEarnings: number | null;
+  /** Place in the all-time earnings ranking (live + online); null without totalEarnings */
   rank: number | null;
 };
 
@@ -153,6 +155,8 @@ export type MonthPlayer = {
   flagEmoji: string | null;
   photoUrl: string | null;
   totalLive: number | null;
+  /** Live + online prize total in USD (Player.totalEarnings) — the one total the site shows and ranks by */
+  totalEarnings: number | null;
   monthEarnings: number | null;
   /** Live cashes in `month` (UTC calendar month) */
   monthCashes: number;
@@ -230,6 +234,8 @@ export type PlayerDetail = {
   /** The web links the Hendon Mob profile by it */
   hendonmobId: string | null;
   totalLive: number | null;
+  /** Live + online prize total in USD (Player.totalEarnings) — the one total the site shows and ranks by */
+  totalEarnings: number | null;
   /** Online winnings in USD: the sum of online results or the stored value, whichever is larger */
   totalOnline: number | null;
   /** Biggest single prize in USD, live or online: from results or the stored value, whichever is larger */
@@ -255,7 +261,7 @@ export type PlayerDetail = {
     year: number;
     total: number;
   }[];
-  /** Place in the all-time live earnings ranking; null without totalLive */
+  /** Place in the all-time earnings ranking (live + online); null without totalEarnings */
   rank: number | null;
 };
 
@@ -569,6 +575,7 @@ export type StreamRelated = {
     photoUrl: string | null;
     flagEmoji: string | null;
     totalLive: number | null;
+    totalEarnings: number | null;
   }[];
 } | {
   player: {
@@ -580,6 +587,7 @@ export type StreamRelated = {
     flagEmoji: string | null;
     photoUrl: string | null;
     totalLive: number | null;
+    totalEarnings: number | null;
     bestCash: number | null;
     titles: number | null;
     rank: number | null;
@@ -1028,7 +1036,7 @@ export type FollowItem = {
   } | null;
   /** Streamers; players: their live channel's, else their first channel's */
   platform: StreamPlatform | null;
-  /** Players: totalLive, USD */
+  /** Players: totalEarnings (live + online), USD */
   prizeTotal: number | null;
   /** Players / media: newest published post */
   lastPostAt: string | null;

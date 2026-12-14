@@ -86,7 +86,7 @@ router.get("/:slug", asyncHandler(async (req, res) => {
 
 const playerCardSelect = {
   id: true, slug: true, nameEn: true, nameRu: true, country: true, flagEmoji: true, photoUrl: true,
-  totalLive: true, bestCash: true, titles: true,
+  totalLive: true, totalEarnings: true, bestCash: true, titles: true,
 } as const;
 
 async function relatedBlock(target: ReturnType<typeof relatedTarget>) {
@@ -100,12 +100,12 @@ async function relatedBlock(target: ReturnType<typeof relatedTarget>) {
           status: true, timezone: true, coverUrl: true, _count: { select: { events: true } },
         },
       }),
-      // our players with results in this series, biggest live earnings first
+      // our players with results in this series, biggest total earnings first
       prisma.player.findMany({
         where: { results: { some: { event: { festivalId: target.festivalId } } } },
-        orderBy: [{ totalLive: { sort: "desc", nulls: "last" } }, { id: "asc" }],
+        orderBy: [{ totalEarnings: { sort: "desc", nulls: "last" } }, { id: "asc" }],
         take: RELATED_PLAYERS,
-        select: { id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true, flagEmoji: true, totalLive: true },
+        select: { id: true, slug: true, nameEn: true, nameRu: true, photoUrl: true, flagEmoji: true, totalLive: true, totalEarnings: true },
       }),
     ]);
     if (!festival) return null;
@@ -114,7 +114,7 @@ async function relatedBlock(target: ReturnType<typeof relatedTarget>) {
   }
   const player = await prisma.player.findUnique({ where: { id: target.playerId }, select: playerCardSelect });
   if (!player) return null;
-  const above = player.totalLive != null ? await prisma.player.count({ where: { totalLive: { gt: player.totalLive } } }) : null;
+  const above = player.totalEarnings != null ? await prisma.player.count({ where: { totalEarnings: { gt: player.totalEarnings } } }) : null;
   return { player: { ...player, rank: above == null ? null : above + 1 } };
 }
 

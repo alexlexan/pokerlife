@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createLocalStore } from "@/lib/local-store";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { ChevronLeft, ChevronRight, Spade, Volume2, VolumeX, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -9,6 +10,9 @@ import type { StoryGroup } from "@/lib/stories";
 import { cn } from "@/lib/utils";
 import { segmentedRing } from "./story-group-bubble";
 import { useStoryLabels } from "./use-story-labels";
+
+/** Where the last story was left mid-way: reopening it continues from there instead of from 0:00. */
+const resumeStore = createLocalStore<{ id: string; time: number } | null>("pl:story-resume", null);
 
 const fmt = (sec: number) => {
   const s = Math.max(0, Math.floor(sec));
@@ -33,11 +37,14 @@ export function StoryViewer({
   const t = useTranslations("stories");
   const format = useFormatter();
   const { nameOf, dayOf } = useStoryLabels();
-  const [pos, setPos] = useState({ g: startGroup, s: 0 });
-  const [progress, setProgress] = useState({ time: 0, duration: groups[startGroup]?.stories[0]?.duration ?? 0 });
+  const startStory = groups[startGroup]?.resumeAt ?? 0;
+  const [pos, setPos] = useState({ g: startGroup, s: startStory });
+  const [progress, setProgress] = useState({ time: 0, duration: groups[startGroup]?.stories[startStory]?.duration ?? 0 });
   const [muted, setMuted] = useState(false);
   const [paused, setPaused] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  /** stories finished or skipped forward in this session: nothing to resume in them */
+  const doneRef = useRef(new Set<string>());
 
   const group = groups[pos.g];
   const story = group?.stories[pos.s];
@@ -48,12 +55,18 @@ export function StoryViewer({
     setProgress({ time: 0, duration: groups[g].stories[s].duration ?? 0 });
   }, [groups]);
 
+  // A story counts as watched once it ended or the viewer moved past it — not when it starts: closing mid-way
+  // brings the viewer back to it next time (resumeAt + resumeStore).
   const next = useCallback(() => {
     const { g, s } = pos;
+    const id = groups[g].stories[s].id;
+    onSeen(id);
+    doneRef.current.add(id);
+    if (resumeStore.read()?.id === id) resumeStore.write(null);
     if (s < groups[g].stories.length - 1) goTo(g, s + 1);
-    else if (g < groups.length - 1) goTo(g + 1, 0);
+    else if (g < groups.length - 1) goTo(g + 1, groups[g + 1].resumeAt);
     else onClose();
-  }, [pos, groups, goTo, onClose]);
+  }, [pos, groups, goTo, onClose, onSeen]);
 
   const prev = useCallback(() => {
     const { g, s } = pos;
@@ -68,10 +81,9 @@ export function StoryViewer({
     else v.pause();
   }, []);
 
-  // New story: play (fall back to muted if the browser blocks sound), mark seen.
+  // New story: play (fall back to muted if the browser blocks sound).
   useEffect(() => {
     if (!story) return;
-    onSeen(story.id);
     const v = videoRef.current;
     v?.play().catch(() => {
       setMuted(true);
@@ -80,7 +92,18 @@ export function StoryViewer({
         v.play().catch(() => {});
       }
     });
-  }, [story, onSeen]);
+  }, [story]);
+
+  // Leaving a story mid-way (closing, switching group) remembers the spot.
+  useEffect(() => {
+    const v = videoRef.current;
+    const id = story?.id;
+    const done = doneRef.current;
+    return () => {
+      if (!v || !id || v.ended || done.has(id)) return;
+      if (v.currentTime > 1 && (!v.duration || v.currentTime < v.duration - 1)) resumeStore.write({ id, time: v.currentTime });
+    };
+  }, [story]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -138,7 +161,7 @@ export function StoryViewer({
 
       <div className="relative flex h-full items-center justify-center gap-9">
         {prevGroup && (
-          <SideGroup group={prevGroup} name={nameOf(prevGroup)} day={dayOf(prevGroup)} onClick={() => goTo(pos.g - 1, 0)} />
+          <SideGroup group={prevGroup} name={nameOf(prevGroup)} day={dayOf(prevGroup)} onClick={() => goTo(pos.g - 1, prevGroup.resumeAt)} />
         )}
         <NavButton label={t("prev")} onClick={prev} disabled={pos.g === 0 && pos.s === 0}>
           <ChevronLeft className="size-5" />
@@ -198,6 +221,11 @@ export function StoryViewer({
               onTimeUpdate={(e) =>
                 setProgress({ time: e.currentTarget.currentTime, duration: e.currentTarget.duration || story.duration || 0 })
               }
+              onLoadedMetadata={(e) => {
+                const saved = resumeStore.read();
+                const v = e.currentTarget;
+                if (saved?.id === story.id && saved.time < (v.duration || Infinity) - 1) v.currentTime = saved.time;
+              }}
               onPlay={() => setPaused(false)}
               onPause={() => setPaused(true)}
               onEnded={next}
@@ -227,7 +255,7 @@ export function StoryViewer({
           <ChevronRight className="size-5" />
         </NavButton>
         {nextGroup && (
-          <SideGroup group={nextGroup} name={nameOf(nextGroup)} day={dayOf(nextGroup)} onClick={() => goTo(pos.g + 1, 0)} />
+          <SideGroup group={nextGroup} name={nameOf(nextGroup)} day={dayOf(nextGroup)} onClick={() => goTo(pos.g + 1, nextGroup.resumeAt)} />
         )}
       </div>
     </div>
