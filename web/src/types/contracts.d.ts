@@ -1164,11 +1164,11 @@ export type QuizDeal = {
   winners: number[];
   reason: {
     kind: "category";
-    win: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush" | "low";
-    lose: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush" | "low";
+    win: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
+    lose: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
   } | {
     kind: "rank";
-    category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush" | "low";
+    category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
     part: "pair" | "top_pair" | "second_pair" | "trips" | "fh_trips" | "fh_pair" | "quads" | "top" | "card" | "kicker";
     win: string;
     lose: string;
@@ -1176,7 +1176,7 @@ export type QuizDeal = {
     shared: number;
   } | {
     kind: "board";
-    category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush" | "low";
+    category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush";
   } | {
     kind: "same";
     category: "high_card" | "pair" | "two_pair" | "trips" | "straight" | "flush" | "full_house" | "quads" | "straight_flush" | "royal_flush" | "low";

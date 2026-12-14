@@ -42,7 +42,7 @@ import { monthRangeUTC } from "../lib/aggregates";
 import { likeToggleSchema, postSchema, postStatsSchema, postSummarySchema } from "./posts";
 import { monthPlayerSchema, playerDetailSchema, playerFollowersSchema, playerSchema } from "./players";
 import { playerResultSchema } from "./common";
-import { quizSchema } from "./learn";
+import { quizReasonSchema, quizSchema } from "./learn";
 import { festivalDetailSchema, festivalResultSchema, festivalSchema } from "./festivals";
 import { eventDetailSchema, eventSchema } from "./events";
 import { streamDetailSchema, streamSchema } from "./streams";
@@ -420,6 +420,14 @@ describe("learn", () => {
     const body = await call({}, "/learn/quiz");
     expectContract(quizSchema, body);
     expect(body.deals).toHaveLength(10);
+  });
+  it("\"low\" is a razz best hand and a razz tie, never a high-hand reason", () => {
+    expect(quizReasonSchema.safeParse({ kind: "same", category: "low", shared: 2 }).success).toBe(true);
+    expect(quizReasonSchema.safeParse({ kind: "category", win: "low", lose: "pair" }).success).toBe(false);
+    expect(quizReasonSchema.safeParse({ kind: "board", category: "low" }).success).toBe(false);
+    expect(quizReasonSchema.safeParse({
+      kind: "rank", category: "low", part: "card", win: "A", lose: "K", pos: 1, shared: 1,
+    }).success).toBe(false);
   });
 });
 
