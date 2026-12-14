@@ -1,0 +1,53 @@
+// web/src/lib/learn/tools/url.ts — the calculators' state in the query string (shareable links, «посчитать в
+// калькуляторе» links from the glossary). Anything invalid → null: the page opens its default state.
+import { isCode } from "./deck";
+import { emptyState, type EquityState } from "./equity-state";
+import { HOLE, SEATS, isGame } from "./games";
+import { MAX_PLAYERS, type IcmState } from "./icm-state";
+
+const split2 = (s: string) => s.match(/.{1,2}/g) ?? [];
+
+export function equityToQuery(s: EquityState): string {
+  const seats = s.seats.map((row) => row.filter(Boolean).join(""));
+  while (seats.length && !seats[seats.length - 1]) seats.pop();
+  const q = new URLSearchParams({ g: s.game });
+  if (seats.length) q.set("h", seats.join(","));
+  const board = s.board.filter(Boolean).join("");
+  if (board) q.set("b", board);
+  return q.toString();
+}
+
+export function equityFromQuery(q: URLSearchParams): EquityState | null {
+  const g = q.get("g");
+  if (!isGame(g)) return null;
+  const seatStr = (q.get("h") ?? "").split(",");
+  const boardCards = split2(q.get("b") ?? "");
+  if (seatStr.length > SEATS || boardCards.length > 5) return null;
+  const s = emptyState(g);
+  const seen = new Set<string>();
+  const ok = (c: string) => isCode(c) && !seen.has(c) && !!seen.add(c);
+  for (let n = 0; n < seatStr.length; n++) {
+    const cards = split2(seatStr[n]);
+    if (cards.length > HOLE[g] || !cards.every(ok)) return null;
+    cards.forEach((c, i) => (s.seats[n][i] = c));
+  }
+  if (!boardCards.every(ok)) return null;
+  boardCards.forEach((c, i) => (s.board[i] = c));
+  return { ...s, focus: null };
+}
+
+export function icmToQuery(s: IcmState): string {
+  const q = new URLSearchParams({ s: s.players.map((p) => p.stack).join(","), p: s.payouts.join(",") });
+  if (s.players.some((p) => p.name)) q.set("n", s.players.map((p) => p.name).join(","));
+  return q.toString();
+}
+
+export function icmFromQuery(q: URLSearchParams): IcmState | null {
+  const stacks = (q.get("s") ?? "").split(",");
+  const payouts = (q.get("p") ?? "").split(",");
+  const names = (q.get("n") ?? "").split(",");
+  const num = /^\d*$/;
+  if (stacks.length < 2 || stacks.length > MAX_PLAYERS || payouts.length > MAX_PLAYERS) return null;
+  if (![...stacks, ...payouts].every((x) => num.test(x))) return null;
+  return { players: stacks.map((stack, i) => ({ stack, name: names[i] ?? "" })), payouts };
+}
