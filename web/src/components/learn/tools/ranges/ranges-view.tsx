@@ -92,7 +92,8 @@ export function RangesView() {
   const pickSeat = (p: Position): Spot | null =>
     spot.situation === "vsOpen" && POSITIONS.indexOf(p) < POSITIONS.indexOf(spot.hero) ? villainSpot(p) : heroSpot(p);
   // BB never opens; the opener sits before the hero
-  const heroSeats = POSITIONS.filter((p) => spot.situation === "vsOpen" || p !== "BB");
+  // UTG never faces an open, BB never opens: those seats are not choices at all, not «скоро».
+  const heroSeats = POSITIONS.filter((p) => (spot.situation === "vsOpen" ? p !== "UTG" : p !== "BB"));
   const villainSeats = POSITIONS.filter((p) => POSITIONS.indexOf(p) < POSITIONS.indexOf(spot.hero));
 
   const pct = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
