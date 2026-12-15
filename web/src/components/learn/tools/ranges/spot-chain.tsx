@@ -1,7 +1,7 @@
 // The seat chain above the chart (Doop `SpotStep`): 8 seats UTG…BB. In a «vs open» spot the opener raises 2, the seats
 // before the hero fold, the hero's seat is highlighted and the seats after it are still to act. The stack on a seat is
 // what is left behind the blinds (SB −0.5, BB −1). A seat is a button when a click on it opens a spot with a chart.
-// Desktop: seats with › arrows and a hint; mobile: 8 short chips in a row and a one-line summary.
+// lg+: seats with › arrows (and a hint on xl); below lg: 8 short chips in a row and a one-line summary.
 "use client";
 import { useTranslations } from "next-intl";
 import { POSITIONS, type Position, type Spot } from "@/lib/learn/ranges/model";
@@ -63,7 +63,7 @@ export function SpotChain({ spot, pick, onPick }: { spot: Spot; pick: (p: Positi
   };
   return (
     <>
-      <div className="hidden items-center gap-2 md:flex">
+      <div className="hidden items-center gap-2 lg:flex">
         {POSITIONS.map((p, i) => (
           <span key={p} className="flex items-center gap-2">
             {seat(p, false)}
@@ -74,9 +74,9 @@ export function SpotChain({ spot, pick, onPick }: { spot: Spot; pick: (p: Positi
             )}
           </span>
         ))}
-        <span className="ml-auto max-w-[160px] text-right text-13 leading-snug text-muted-foreground">{t("hint")}</span>
+        <span className="ml-auto max-w-[160px] text-right max-xl:hidden text-13 leading-snug text-muted-foreground">{t("hint")}</span>
       </div>
-      <div className="md:hidden">
+      <div className="lg:hidden">
         <div className="grid grid-cols-8 gap-1">{POSITIONS.map((p) => seat(p, true))}</div>
         {spot.villain && <p className="mt-2 text-[12.5px] text-muted-foreground">{t("summary", { villain: spot.villain, hero: spot.hero })}</p>}
       </div>
