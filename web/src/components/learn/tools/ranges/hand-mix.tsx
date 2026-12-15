@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { actionLabel } from "./action-tiles";
 import { ACT_BG } from "./range-matrix";
 
-export function HandMix({ chart, opp, hand }: { chart: Chart; opp: Opponent; hand: Hand }) {
+export function HandMix({ chart, opp, hand, className }: { chart: Chart; opp: Opponent; hand: Hand; className?: string }) {
   const t = useTranslations("learn.tools.ranges");
   const mix = mixOf(chart, hand, opp);
   const parts = ACTIONS.filter((a) => (mix[a] ?? 0) > 0);
@@ -17,7 +17,7 @@ export function HandMix({ chart, opp, hand }: { chart: Chart; opp: Opponent; han
   const main = actionLabel(t, mainAction(mix), chart).toLowerCase();
   const fill = (a: Action) => (a === "fold" ? "bg-muted-foreground" : ACT_BG[a]);
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4 md:p-[18px]">
+    <div className={cn("rounded-2xl border border-line bg-surface p-4 md:p-[18px]", className)}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="flex gap-1">

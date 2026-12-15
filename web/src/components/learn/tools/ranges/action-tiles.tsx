@@ -2,7 +2,7 @@
 // share of all 1326 combos and the combo count. Fold is always shown; limp only when the chart has it.
 "use client";
 import { useLocale, useTranslations } from "next-intl";
-import { ACTIONS, totals, type Action, type Chart, type Opponent } from "@/lib/learn/ranges/model";
+import { ACTIONS, type Action, type Chart } from "@/lib/learn/ranges/model";
 import { cn } from "@/lib/utils";
 import { ACT_BG } from "./range-matrix";
 
@@ -10,10 +10,10 @@ import { ACT_BG } from "./range-matrix";
 export const actionLabel = (t: (k: string) => string, a: Action, chart: Chart) =>
   t(a === "raise" && chart.situation === "open" ? "actions.raiseOpen" : `actions.${a}`);
 
-export function ActionTiles({ chart, opp, simple }: { chart: Chart; opp: Opponent; simple: boolean }) {
+/** `tot` — combos per action (`totals(chart, opp, simple)`, computed once by the view). */
+export function ActionTiles({ chart, tot }: { chart: Chart; tot: Record<Action, number> }) {
   const t = useTranslations("learn.tools.ranges");
   const pct = new Intl.NumberFormat(useLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const tot = totals(chart, opp, simple);
   const shown = ACTIONS.filter((a) => a === "fold" || tot[a] > 0);
   return (
     <div className="grid grid-cols-2 gap-2">

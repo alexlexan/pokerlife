@@ -1,6 +1,7 @@
 // The seat chain above the chart (Doop `SpotStep`): 8 seats UTG…BB. In a «vs open» spot the opener raises 2, the seats
 // before the hero fold, the hero's seat is highlighted and the seats after it are still to act. The stack on a seat is
-// what is left behind the blinds (SB −0.5, BB −1). A seat is a button when a click on it opens a spot with a chart.
+// what is left behind the blinds (SB −0.5, BB −1). A seat is a button when a click on it opens another spot with a
+// chart; the hero's and the opener's seats are inert but keep their highlight.
 // lg+: seats with › arrows (and a hint on xl); below lg: 8 short chips in a row and a one-line summary.
 "use client";
 import { useTranslations } from "next-intl";
@@ -27,7 +28,7 @@ export function SpotChain({ spot, pick, onPick }: { spot: Spot; pick: (p: Positi
       <button
         key={p}
         type="button"
-        disabled={!target}
+        disabled={!target || s === "hero" || s === "raise"}
         onClick={() => target && onPick(target)}
         aria-current={s === "hero" || undefined}
         aria-label={compact ? `${p}: ${act(s)}` : undefined}

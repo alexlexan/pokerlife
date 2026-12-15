@@ -1,12 +1,14 @@
 // The preflop charts screen (Doop «чарты префлопа» desktop / mobile). The spot (stack, situation, hero, opener) and
 // the opponent type live in the query string (url.ts); an invalid query or a spot with no chart opens DEFAULT_SPOT,
 // which keeps a bare URL. Segments without charts are disabled («скоро»). xl: chart 700px | side column; lg: chart |
-// 320px; below lg everything is stacked (the full seat chain also needs lg).
+// 320px; below lg everything is stacked (the full seat chain also needs lg) and a tapped hand opens in a bottom
+// sheet instead of the side panel. Click/tap pins a hand; a mouse hover only previews it.
 "use client";
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Chip } from "@/components/ui/chip";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { CHARTS, DEFAULT_SPOT, findChart, spotsWith } from "@/lib/learn/ranges/charts";
 import { HANDS, type Hand } from "@/lib/learn/ranges/hands";
 import {
@@ -28,6 +30,7 @@ import { RANGE_KEYS, spotFromQuery, spotToQuery, type RangeState } from "@/lib/l
 import { useQuerySync } from "@/lib/learn/tools/use-query-sync";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
+import { useMediaQuery } from "@/shared/lib";
 import { ActionTiles, actionLabel } from "./action-tiles";
 import { HandMix } from "./hand-mix";
 import { ACT_BG, RangeMatrix } from "./range-matrix";
@@ -46,7 +49,7 @@ const settle = (spot: Spot, opp: Opponent): RangeState | null => {
 };
 /** Of the given charts, the one with the current hero and opener, else the first. */
 const closest = (charts: Chart[], spot: Spot) => charts.find((c) => c.hero === spot.hero && c.villain === spot.villain) ?? charts[0];
-const isMixed = (chart: Chart, h: Hand) => ACTIONS.filter((a) => (mixOf(chart, h)[a] ?? 0) > 0).length > 1;
+const isMixed = (chart: Chart, h: Hand, opp: Opponent) => ACTIONS.filter((a) => (mixOf(chart, h, opp)[a] ?? 0) > 0).length > 1;
 
 const SEGMENT = "disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:text-muted-foreground";
 
@@ -55,6 +58,8 @@ export function RangesView() {
   const locale = useLocale();
   const searchParams = useSearchParams();
   const switchId = useId();
+  const switchTextId = useId();
+  const wide = useMediaQuery("(min-width: 1024px)", true);
 
   const [state, setState] = useState<RangeState>(() => {
     const q = spotFromQuery(new URLSearchParams(searchParams.toString()));
@@ -62,7 +67,13 @@ export function RangesView() {
   });
   const chart = findChart(state.spot) ?? findChart(DEFAULT_SPOT) ?? CHARTS[0];
   const { spot, opp } = state;
-  const [hand, setHand] = useState<Hand>(() => HANDS.find((h) => isMixed(chart, h)) ?? "AA");
+  const [pinned, setPinned] = useState<Hand>(() => HANDS.find((h) => isMixed(chart, h, opp)) ?? "AA");
+  const [hovered, setHovered] = useState<Hand | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const pin = (h: Hand) => {
+    setPinned(h);
+    if (!wide) setSheetOpen(true);
+  };
   const [simple, setSimple] = useState(false);
 
   // Query ← state; the default spot has no params of its own.
@@ -90,16 +101,21 @@ export function RangesView() {
   };
 
   const pct = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const tot = totals(chart, opp, simple);
+  const tot = useMemo(() => totals(chart, opp, simple), [chart, opp, simple]);
   const legend = ACTIONS.filter((a) => a !== "fold" && tot[a] > 0);
   const opps = OPPONENTS.filter((o) => hasLayer(chart, o));
   const title = spot.villain ? t("chartTitle", { hero: spot.hero, villain: spot.villain }) : t("chartTitleOpen", { hero: spot.hero });
-  const cellLabel = (h: Hand) => {
-    const mix = mixOf(chart, h, opp);
-    return `${h}: ${ACTIONS.filter((a) => (mix[a] ?? 0) > 0)
-      .map((a) => `${actionLabel(t, a, chart)} ${Math.round(mix[a] ?? 0)}%`)
-      .join(", ")}`;
-  };
+  const labels = useMemo(
+    () =>
+      new Map(
+        HANDS.map((h) => {
+          const mix = mixOf(chart, h, opp);
+          const parts = ACTIONS.filter((a) => (mix[a] ?? 0) > 0).map((a) => `${actionLabel(t, a, chart)} ${Math.round(mix[a] ?? 0)}%`);
+          return [h, `${h}: ${parts.join(", ")}`];
+        }),
+      ),
+    [chart, opp, t],
+  );
 
   return (
     <div className="mt-5 md:mt-6">
@@ -165,7 +181,17 @@ export function RangesView() {
             </li>
           </ul>
           <div className="mt-3">
-            <RangeMatrix chart={chart} opp={opp} simple={simple} selected={hand} onSelect={setHand} label={cellLabel} title={title} />
+            <RangeMatrix
+              chart={chart}
+              opp={opp}
+              simple={simple}
+              pinned={pinned}
+              hovered={hovered}
+              onPin={pin}
+              onHover={setHovered}
+              label={(h) => labels.get(h) ?? h}
+              title={title}
+            />
           </div>
           {chart.source === "spr" && (
             <a
@@ -182,21 +208,22 @@ export function RangesView() {
         <div className="flex flex-col gap-4">
           <section aria-label={t("whole")} className="rounded-2xl border border-line bg-surface p-4 md:p-[18px]">
             <h2 className="mb-3 text-13 font-semibold text-muted-foreground">{t("whole")}</h2>
-            <ActionTiles chart={chart} opp={opp} simple={simple} />
+            <ActionTiles chart={chart} tot={tot} />
           </section>
-          <HandMix chart={chart} opp={opp} hand={hand} />
+          <HandMix chart={chart} opp={opp} hand={hovered ?? pinned} className="hidden lg:block" />
           <div className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-4 md:p-[18px]">
             <div>
               <div id={switchId} className="text-[14.5px] font-semibold">
                 {t("mainOnly")}
               </div>
-              <p className="mt-0.5 text-13 leading-snug text-muted-foreground">{t("mainOnlyText")}</p>
+              <p id={switchTextId} className="mt-0.5 text-13 leading-snug text-muted-foreground">{t("mainOnlyText")}</p>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={simple}
               aria-labelledby={switchId}
+              aria-describedby={switchTextId}
               onClick={() => setSimple((v) => !v)}
               className={cn(
                 "relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full border transition-colors",
@@ -212,6 +239,15 @@ export function RangesView() {
           </div>
         </div>
       </div>
+      {!wide && (
+        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+          <SheetContent side="bottom" className="gap-0 rounded-t-[20px] px-4 pt-2.5 pb-6">
+            <span aria-hidden className="mx-auto h-1 w-10 rounded-full bg-ink/20" />
+            <SheetTitle className="sr-only">{pinned}</SheetTitle>
+            <HandMix chart={chart} opp={opp} hand={pinned} className="mt-8 border-0 bg-transparent p-0" />
+          </SheetContent>
+        </Sheet>
+      )}
     </div>
   );
 }
