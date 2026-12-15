@@ -31,7 +31,7 @@ export const mixOf = (c: Chart, hand: Hand, opp: Opponent = "default"): Mix => l
 
 export function mainAction(mix: Mix): Action {
   let best: Action = "fold";
-  let share = -1;
+  let share = 0;
   for (const a of ACTIONS) if ((mix[a] ?? 0) > share) [best, share] = [a, mix[a] ?? 0];
   return best;
 }

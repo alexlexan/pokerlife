@@ -20,6 +20,8 @@ describe("model", () => {
     expect(mainAction({ allin: 40, call: 35, fold: 25 })).toBe("allin");
     expect(mainAction({ call: 50, fold: 50 })).toBe("call");
     expect(mainAction({ raise: 50, call: 50 })).toBe("raise");
+    expect(mainAction({})).toBe("fold");
+    expect(mainAction({ call: 0, fold: 0 })).toBe("fold");
   });
   it("totals: combos per action, 1326 in all; simple = every hand to its main action", () => {
     const t = totals(chart);

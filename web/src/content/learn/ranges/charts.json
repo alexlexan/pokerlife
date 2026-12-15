@@ -441,20 +441,20 @@
    "source": "spr",
    "hands": {
     "22": {
-     "call": 50,
-     "allin": 50
+     "allin": 50,
+     "call": 50
     },
     "33": {
-     "call": 50,
-     "allin": 50
+     "allin": 50,
+     "call": 50
     },
     "44": {
-     "call": 50,
-     "allin": 50
+     "allin": 50,
+     "call": 50
     },
     "55": {
-     "call": 50,
-     "allin": 50
+     "allin": 50,
+     "call": 50
     },
     "66": {
      "call": 100
@@ -3662,16 +3662,16 @@
    "source": "spr",
    "hands": {
     "22": {
-     "call": 50,
-     "allin": 50
+     "allin": 50,
+     "call": 50
     },
     "33": {
-     "call": 50,
-     "allin": 50
+     "allin": 50,
+     "call": 50
     },
     "44": {
-     "call": 50,
-     "allin": 50
+     "allin": 50,
+     "call": 50
     },
     "55": {
      "call": 100
@@ -3698,8 +3698,8 @@
      "raise": 100
     },
     "AJs": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "ATs": {
      "call": 100
@@ -3723,12 +3723,12 @@
      "call": 100
     },
     "A3s": {
-     "call": 50,
-     "allin": 50
+     "allin": 50,
+     "call": 50
     },
     "A2s": {
-     "call": 50,
-     "allin": 50
+     "allin": 50,
+     "call": 50
     },
     "AKo": {
      "raise": 100
@@ -3770,8 +3770,8 @@
      "call": 100
     },
     "AQo": {
-     "raise": 50,
-     "allin": 50
+     "allin": 50,
+     "raise": 50
     },
     "KQo": {
      "call": 100
@@ -3810,8 +3810,8 @@
      "call": 100
     },
     "AJo": {
-     "call": 50,
-     "allin": 50
+     "allin": 50,
+     "call": 50
     },
     "KJo": {
      "call": 100
@@ -3874,8 +3874,8 @@
      "call": 100
     },
     "T6s": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "T5s": {
      "call": 100
@@ -3911,8 +3911,8 @@
      "call": 100
     },
     "96s": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "95s": {
      "call": 100
@@ -4059,8 +4059,8 @@
      "call": 100
     },
     "A4o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "K4o": {
      "call": 100
@@ -4078,8 +4078,8 @@
      "call": 100
     },
     "A3o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "K3o": {
      "call": 100
@@ -4091,8 +4091,8 @@
      "call": 100
     },
     "A2o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "K2o": {
      "call": 100
@@ -4285,8 +4285,8 @@
      "allin": 100
     },
     "KQo": {
-     "call": 50,
-     "allin": 50
+     "allin": 50,
+     "call": 50
     },
     "QQ": {
      "raise": 100
@@ -4519,12 +4519,12 @@
      "call": 100
     },
     "Q6o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "J6o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "T6o": {
      "call": 100
@@ -4554,8 +4554,8 @@
      "allin": 100
     },
     "K5o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "Q5o": {
      "call": 100
@@ -4582,8 +4582,8 @@
      "allin": 100
     },
     "K4o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "Q4o": {
      "call": 100
@@ -4601,8 +4601,8 @@
      "call": 100
     },
     "A3o": {
-     "call": 50,
-     "allin": 50
+     "allin": 50,
+     "call": 50
     },
     "K3o": {
      "call": 100
@@ -4617,8 +4617,8 @@
      "call": 100
     },
     "A2o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "K2o": {
      "call": 100
@@ -4895,8 +4895,8 @@
      "call": 100
     },
     "T6s": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "T5s": {
      "call": 100
@@ -4932,8 +4932,8 @@
      "call": 100
     },
     "96s": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "95s": {
      "call": 100
@@ -5026,15 +5026,15 @@
      "call": 100
     },
     "Q6o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "J6o": {
      "call": 100
     },
     "T6o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "96o": {
      "call": 100
@@ -5064,8 +5064,8 @@
      "call": 100
     },
     "Q5o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "J5o": {
      "call": 100
@@ -5113,8 +5113,8 @@
      "call": 100
     },
     "42s": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "A3o": {
      "call": 100
@@ -5135,15 +5135,15 @@
      "call": 100
     },
     "32s": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "A2o": {
      "call": 100
     },
     "K2o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "Q2o": {
      "call": 100
@@ -5563,8 +5563,8 @@
      "call": 100
     },
     "J6o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "T6o": {
      "call": 100
@@ -5597,8 +5597,8 @@
      "call": 100
     },
     "Q5o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "J5o": {
      "call": 100
@@ -5631,8 +5631,8 @@
      "call": 100
     },
     "Q4o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "J4o": {
      "call": 100
@@ -5653,12 +5653,12 @@
      "allin": 100
     },
     "K3o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "Q3o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "J3o": {
      "call": 100
@@ -5676,8 +5676,8 @@
      "allin": 100
     },
     "K2o": {
-     "call": 50,
-     "raise": 50
+     "raise": 50,
+     "call": 50
     },
     "Q2o": {
      "call": 100

@@ -15,7 +15,10 @@ const VILLAINS = { UTG: ["UTG"], MP: ["UTG1", "LJ"], HJ: ["HJ"], CO: ["CO"], BTN
 function mix(labels, map) {
   const out = {};
   for (const l of labels) out[map[l]] = (out[map[l]] ?? 0) + 100 / labels.length;
-  return out.fold === 100 ? null : out;
+  if (out.fold === 100) return null;
+  const ordered = {};
+  for (const a of ["allin", "raise", "call", "limp", "fold"]) if (a in out) ordered[a] = out[a];
+  return ordered;
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
