@@ -16,6 +16,7 @@
 - Перехватил инициативу (в хедз-апе) - took control или took over, не калька seized the initiative. «Hagstrom quickly seized the initiative» → «Hagstrom quickly took control»
 - Русский смайлик-скобка в EN - :) после знака препинания, не голая скобка. «Rematch for a million, shall we?)» → «Rematch for a million, shall we? :)»
 - Дали посмотреть на пакет для фишек (дошёл до запаковки) - got to bag chips, не калька got to see the chip bag. «I got to see the chip bag once again, but I bagged a really short stack» → «I got to bag chips once again, but it's a really short stack»
+- Раз в месяц или два (раз в один-два месяца) - once every month or two, не once or twice a month: это значит один-два раза в месяц. «The main championships run once or twice a month» → «The main championships run once every month or two»
 
 ## Переводчик (RU)
 
