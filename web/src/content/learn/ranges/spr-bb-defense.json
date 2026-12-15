@@ -1,0 +1,7345 @@
+{
+ "source": "SPR Poker — Защита ББ, префлоп чарты v2.0",
+ "legend": [
+  "3bet",
+  "push",
+  "call",
+  "foldReg",
+  "callFish",
+  "fold"
+ ],
+ "charts": [
+  {
+   "hero": "BB",
+   "vs": "UTG",
+   "stackBb": 40,
+   "openBb": 2,
+   "hands": {
+    "AA": [
+     "3bet"
+    ],
+    "AKs": [
+     "3bet"
+    ],
+    "AQs": [
+     "call"
+    ],
+    "AJs": [
+     "call"
+    ],
+    "ATs": [
+     "call"
+    ],
+    "A9s": [
+     "call"
+    ],
+    "A8s": [
+     "call"
+    ],
+    "A7s": [
+     "call"
+    ],
+    "A6s": [
+     "call"
+    ],
+    "A5s": [
+     "3bet",
+     "call"
+    ],
+    "A4s": [
+     "3bet",
+     "call"
+    ],
+    "A3s": [
+     "call"
+    ],
+    "A2s": [
+     "call"
+    ],
+    "AKo": [
+     "3bet"
+    ],
+    "KK": [
+     "3bet"
+    ],
+    "KQs": [
+     "call"
+    ],
+    "KJs": [
+     "call"
+    ],
+    "KTs": [
+     "call"
+    ],
+    "K9s": [
+     "call"
+    ],
+    "K8s": [
+     "call"
+    ],
+    "K7s": [
+     "call"
+    ],
+    "K6s": [
+     "call"
+    ],
+    "K5s": [
+     "call"
+    ],
+    "K4s": [
+     "call"
+    ],
+    "K3s": [
+     "call"
+    ],
+    "K2s": [
+     "call"
+    ],
+    "AQo": [
+     "call"
+    ],
+    "KQo": [
+     "call"
+    ],
+    "QQ": [
+     "3bet"
+    ],
+    "QJs": [
+     "call"
+    ],
+    "QTs": [
+     "call"
+    ],
+    "Q9s": [
+     "3bet",
+     "call"
+    ],
+    "Q8s": [
+     "call"
+    ],
+    "Q7s": [
+     "call"
+    ],
+    "Q6s": [
+     "call"
+    ],
+    "Q5s": [
+     "call"
+    ],
+    "Q4s": [
+     "call"
+    ],
+    "Q3s": [
+     "call"
+    ],
+    "Q2s": [
+     "call"
+    ],
+    "AJo": [
+     "call"
+    ],
+    "KJo": [
+     "call"
+    ],
+    "QJo": [
+     "call"
+    ],
+    "JJ": [
+     "3bet"
+    ],
+    "JTs": [
+     "call"
+    ],
+    "J9s": [
+     "3bet",
+     "call"
+    ],
+    "J8s": [
+     "call"
+    ],
+    "J7s": [
+     "call"
+    ],
+    "J6s": [
+     "call"
+    ],
+    "J5s": [
+     "call"
+    ],
+    "J4s": [
+     "call"
+    ],
+    "J3s": [
+     "call"
+    ],
+    "J2s": [
+     "call"
+    ],
+    "ATo": [
+     "call"
+    ],
+    "KTo": [
+     "call"
+    ],
+    "QTo": [
+     "call"
+    ],
+    "JTo": [
+     "call"
+    ],
+    "TT": [
+     "call"
+    ],
+    "T9s": [
+     "3bet",
+     "call"
+    ],
+    "T8s": [
+     "call"
+    ],
+    "T7s": [
+     "call"
+    ],
+    "T6s": [
+     "call"
+    ],
+    "T5s": [
+     "call"
+    ],
+    "T4s": [
+     "foldReg"
+    ],
+    "T3s": [
+     "foldReg"
+    ],
+    "T2s": [
+     "foldReg"
+    ],
+    "A9o": [
+     "foldReg"
+    ],
+    "K9o": [
+     "callFish"
+    ],
+    "Q9o": [
+     "callFish"
+    ],
+    "J9o": [
+     "callFish"
+    ],
+    "T9o": [
+     "call"
+    ],
+    "99": [
+     "call"
+    ],
+    "98s": [
+     "call"
+    ],
+    "97s": [
+     "call"
+    ],
+    "96s": [
+     "call"
+    ],
+    "95s": [
+     "call"
+    ],
+    "94s": [
+     "foldReg"
+    ],
+    "93s": [
+     "foldReg"
+    ],
+    "92s": [
+     "foldReg"
+    ],
+    "A8o": [
+     "foldReg"
+    ],
+    "K8o": [
+     "fold"
+    ],
+    "Q8o": [
+     "callFish"
+    ],
+    "J8o": [
+     "callFish"
+    ],
+    "T8o": [
+     "callFish"
+    ],
+    "98o": [
+     "call"
+    ],
+    "88": [
+     "call"
+    ],
+    "87s": [
+     "call"
+    ],
+    "86s": [
+     "call"
+    ],
+    "85s": [
+     "call"
+    ],
+    "84s": [
+     "call"
+    ],
+    "83s": [
+     "foldReg"
+    ],
+    "82s": [
+     "foldReg"
+    ],
+    "A7o": [
+     "callFish"
+    ],
+    "K7o": [
+     "fold"
+    ],
+    "Q7o": [
+     "fold"
+    ],
+    "J7o": [
+     "fold"
+    ],
+    "T7o": [
+     "fold"
+    ],
+    "97o": [
+     "callFish"
+    ],
+    "87o": [
+     "call"
+    ],
+    "77": [
+     "call"
+    ],
+    "76s": [
+     "call"
+    ],
+    "75s": [
+     "call"
+    ],
+    "74s": [
+     "call"
+    ],
+    "73s": [
+     "call"
+    ],
+    "72s": [
+     "foldReg"
+    ],
+    "A6o": [
+     "callFish"
+    ],
+    "K6o": [
+     "fold"
+    ],
+    "Q6o": [
+     "fold"
+    ],
+    "J6o": [
+     "fold"
+    ],
+    "T6o": [
+     "fold"
+    ],
+    "96o": [
+     "fold"
+    ],
+    "86o": [
+     "callFish"
+    ],
+    "76o": [
+     "call"
+    ],
+    "66": [
+     "call"
+    ],
+    "65s": [
+     "call"
+    ],
+    "64s": [
+     "call"
+    ],
+    "63s": [
+     "call"
+    ],
+    "62s": [
+     "call"
+    ],
+    "A5o": [
+     "foldReg"
+    ],
+    "K5o": [
+     "fold"
+    ],
+    "Q5o": [
+     "fold"
+    ],
+    "J5o": [
+     "fold"
+    ],
+    "T5o": [
+     "fold"
+    ],
+    "95o": [
+     "fold"
+    ],
+    "85o": [
+     "fold"
+    ],
+    "75o": [
+     "callFish"
+    ],
+    "65o": [
+     "call"
+    ],
+    "55": [
+     "call"
+    ],
+    "54s": [
+     "call"
+    ],
+    "53s": [
+     "call"
+    ],
+    "52s": [
+     "call"
+    ],
+    "A4o": [
+     "foldReg"
+    ],
+    "K4o": [
+     "fold"
+    ],
+    "Q4o": [
+     "fold"
+    ],
+    "J4o": [
+     "fold"
+    ],
+    "T4o": [
+     "fold"
+    ],
+    "94o": [
+     "fold"
+    ],
+    "84o": [
+     "fold"
+    ],
+    "74o": [
+     "fold"
+    ],
+    "64o": [
+     "callFish"
+    ],
+    "54o": [
+     "callFish"
+    ],
+    "44": [
+     "call"
+    ],
+    "43s": [
+     "call"
+    ],
+    "42s": [
+     "call"
+    ],
+    "A3o": [
+     "callFish"
+    ],
+    "K3o": [
+     "fold"
+    ],
+    "Q3o": [
+     "fold"
+    ],
+    "J3o": [
+     "fold"
+    ],
+    "T3o": [
+     "fold"
+    ],
+    "93o": [
+     "fold"
+    ],
+    "83o": [
+     "fold"
+    ],
+    "73o": [
+     "fold"
+    ],
+    "63o": [
+     "fold"
+    ],
+    "53o": [
+     "fold"
+    ],
+    "43o": [
+     "fold"
+    ],
+    "33": [
+     "call"
+    ],
+    "32s": [
+     "call"
+    ],
+    "A2o": [
+     "callFish"
+    ],
+    "K2o": [
+     "fold"
+    ],
+    "Q2o": [
+     "fold"
+    ],
+    "J2o": [
+     "fold"
+    ],
+    "T2o": [
+     "fold"
+    ],
+    "92o": [
+     "fold"
+    ],
+    "82o": [
+     "fold"
+    ],
+    "72o": [
+     "fold"
+    ],
+    "62o": [
+     "fold"
+    ],
+    "52o": [
+     "fold"
+    ],
+    "42o": [
+     "fold"
+    ],
+    "32o": [
+     "fold"
+    ],
+    "22": [
+     "call"
+    ]
+   }
+  },
+  {
+   "hero": "BB",
+   "vs": "UTG",
+   "stackBb": 40,
+   "openBb": 2.5,
+   "hands": {
+    "AA": [
+     "3bet"
+    ],
+    "AKs": [
+     "3bet"
+    ],
+    "AQs": [
+     "call"
+    ],
+    "AJs": [
+     "call"
+    ],
+    "ATs": [
+     "call"
+    ],
+    "A9s": [
+     "call"
+    ],
+    "A8s": [
+     "call"
+    ],
+    "A7s": [
+     "call"
+    ],
+    "A6s": [
+     "call"
+    ],
+    "A5s": [
+     "3bet"
+    ],
+    "A4s": [
+     "3bet"
+    ],
+    "A3s": [
+     "call"
+    ],
+    "A2s": [
+     "call"
+    ],
+    "AKo": [
+     "3bet"
+    ],
+    "KK": [
+     "3bet"
+    ],
+    "KQs": [
+     "call"
+    ],
+    "KJs": [
+     "call"
+    ],
+    "KTs": [
+     "call"
+    ],
+    "K9s": [
+     "call"
+    ],
+    "K8s": [
+     "call"
+    ],
+    "K7s": [
+     "call"
+    ],
+    "K6s": [
+     "call"
+    ],
+    "K5s": [
+     "call"
+    ],
+    "K4s": [
+     "call"
+    ],
+    "K3s": [
+     "call"
+    ],
+    "K2s": [
+     "call"
+    ],
+    "AQo": [
+     "call"
+    ],
+    "KQo": [
+     "call"
+    ],
+    "QQ": [
+     "3bet"
+    ],
+    "QJs": [
+     "call"
+    ],
+    "QTs": [
+     "call"
+    ],
+    "Q9s": [
+     "call"
+    ],
+    "Q8s": [
+     "call"
+    ],
+    "Q7s": [
+     "call"
+    ],
+    "Q6s": [
+     "call"
+    ],
+    "Q5s": [
+     "call"
+    ],
+    "Q4s": [
+     "call"
+    ],
+    "Q3s": [
+     "call"
+    ],
+    "Q2s": [
+     "call"
+    ],
+    "AJo": [
+     "call"
+    ],
+    "KJo": [
+     "call"
+    ],
+    "QJo": [
+     "call"
+    ],
+    "JJ": [
+     "3bet"
+    ],
+    "JTs": [
+     "call"
+    ],
+    "J9s": [
+     "call"
+    ],
+    "J8s": [
+     "call"
+    ],
+    "J7s": [
+     "call"
+    ],
+    "J6s": [
+     "call"
+    ],
+    "J5s": [
+     "call"
+    ],
+    "J4s": [
+     "foldReg"
+    ],
+    "J3s": [
+     "foldReg"
+    ],
+    "J2s": [
+     "foldReg"
+    ],
+    "ATo": [
+     "call"
+    ],
+    "KTo": [
+     "call"
+    ],
+    "QTo": [
+     "foldReg"
+    ],
+    "JTo": [
+     "foldReg"
+    ],
+    "TT": [
+     "call"
+    ],
+    "T9s": [
+     "call"
+    ],
+    "T8s": [
+     "call"
+    ],
+    "T7s": [
+     "call"
+    ],
+    "T6s": [
+     "call"
+    ],
+    "T5s": [
+     "callFish"
+    ],
+    "T4s": [
+     "callFish"
+    ],
+    "T3s": [
+     "callFish"
+    ],
+    "T2s": [
+     "callFish"
+    ],
+    "A9o": [
+     "callFish"
+    ],
+    "K9o": [
+     "callFish"
+    ],
+    "Q9o": [
+     "callFish"
+    ],
+    "J9o": [
+     "callFish"
+    ],
+    "T9o": [
+     "foldReg"
+    ],
+    "99": [
+     "call"
+    ],
+    "98s": [
+     "call"
+    ],
+    "97s": [
+     "call"
+    ],
+    "96s": [
+     "call"
+    ],
+    "95s": [
+     "call"
+    ],
+    "94s": [
+     "callFish"
+    ],
+    "93s": [
+     "callFish"
+    ],
+    "92s": [
+     "callFish"
+    ],
+    "A8o": [
+     "callFish"
+    ],
+    "K8o": [
+     "fold"
+    ],
+    "Q8o": [
+     "fold"
+    ],
+    "J8o": [
+     "fold"
+    ],
+    "T8o": [
+     "callFish"
+    ],
+    "98o": [
+     "foldReg"
+    ],
+    "88": [
+     "call"
+    ],
+    "87s": [
+     "call"
+    ],
+    "86s": [
+     "call"
+    ],
+    "85s": [
+     "call"
+    ],
+    "84s": [
+     "call"
+    ],
+    "83s": [
+     "callFish"
+    ],
+    "82s": [
+     "callFish"
+    ],
+    "A7o": [
+     "fold"
+    ],
+    "K7o": [
+     "fold"
+    ],
+    "Q7o": [
+     "fold"
+    ],
+    "J7o": [
+     "fold"
+    ],
+    "T7o": [
+     "fold"
+    ],
+    "97o": [
+     "callFish"
+    ],
+    "87o": [
+     "callFish"
+    ],
+    "77": [
+     "call"
+    ],
+    "76s": [
+     "call"
+    ],
+    "75s": [
+     "call"
+    ],
+    "74s": [
+     "call"
+    ],
+    "73s": [
+     "call"
+    ],
+    "72s": [
+     "callFish"
+    ],
+    "A6o": [
+     "fold"
+    ],
+    "K6o": [
+     "fold"
+    ],
+    "Q6o": [
+     "fold"
+    ],
+    "J6o": [
+     "fold"
+    ],
+    "T6o": [
+     "fold"
+    ],
+    "96o": [
+     "fold"
+    ],
+    "86o": [
+     "fold"
+    ],
+    "76o": [
+     "callFish"
+    ],
+    "66": [
+     "call"
+    ],
+    "65s": [
+     "call"
+    ],
+    "64s": [
+     "call"
+    ],
+    "63s": [
+     "call"
+    ],
+    "62s": [
+     "callFish"
+    ],
+    "A5o": [
+     "callFish"
+    ],
+    "K5o": [
+     "fold"
+    ],
+    "Q5o": [
+     "fold"
+    ],
+    "J5o": [
+     "fold"
+    ],
+    "T5o": [
+     "fold"
+    ],
+    "95o": [
+     "fold"
+    ],
+    "85o": [
+     "fold"
+    ],
+    "75o": [
+     "fold"
+    ],
+    "65o": [
+     "callFish"
+    ],
+    "55": [
+     "call"
+    ],
+    "54s": [
+     "call"
+    ],
+    "53s": [
+     "call"
+    ],
+    "52s": [
+     "foldReg"
+    ],
+    "A4o": [
+     "callFish"
+    ],
+    "K4o": [
+     "fold"
+    ],
+    "Q4o": [
+     "fold"
+    ],
+    "J4o": [
+     "fold"
+    ],
+    "T4o": [
+     "fold"
+    ],
+    "94o": [
+     "fold"
+    ],
+    "84o": [
+     "fold"
+    ],
+    "74o": [
+     "fold"
+    ],
+    "64o": [
+     "fold"
+    ],
+    "54o": [
+     "callFish"
+    ],
+    "44": [
+     "call"
+    ],
+    "43s": [
+     "call"
+    ],
+    "42s": [
+     "foldReg"
+    ],
+    "A3o": [
+     "fold"
+    ],
+    "K3o": [
+     "fold"
+    ],
+    "Q3o": [
+     "fold"
+    ],
+    "J3o": [
+     "fold"
+    ],
+    "T3o": [
+     "fold"
+    ],
+    "93o": [
+     "fold"
+    ],
+    "83o": [
+     "fold"
+    ],
+    "73o": [
+     "fold"
+    ],
+    "63o": [
+     "fold"
+    ],
+    "53o": [
+     "fold"
+    ],
+    "43o": [
+     "fold"
+    ],
+    "33": [
+     "call"
+    ],
+    "32s": [
+     "foldReg"
+    ],
+    "A2o": [
+     "fold"
+    ],
+    "K2o": [
+     "fold"
+    ],
+    "Q2o": [
+     "fold"
+    ],
+    "J2o": [
+     "fold"
+    ],
+    "T2o": [
+     "fold"
+    ],
+    "92o": [
+     "fold"
+    ],
+    "82o": [
+     "fold"
+    ],
+    "72o": [
+     "fold"
+    ],
+    "62o": [
+     "fold"
+    ],
+    "52o": [
+     "fold"
+    ],
+    "42o": [
+     "fold"
+    ],
+    "32o": [
+     "fold"
+    ],
+    "22": [
+     "call"
+    ]
+   }
+  },
+  {
+   "hero": "BB",
+   "vs": "UTG",
+   "stackBb": 25,
+   "openBb": null,
+   "hands": {
+    "AA": [
+     "3bet"
+    ],
+    "AKs": [
+     "3bet"
+    ],
+    "AQs": [
+     "call"
+    ],
+    "AJs": [
+     "call"
+    ],
+    "ATs": [
+     "call"
+    ],
+    "A9s": [
+     "call"
+    ],
+    "A8s": [
+     "call"
+    ],
+    "A7s": [
+     "call"
+    ],
+    "A6s": [
+     "call"
+    ],
+    "A5s": [
+     "call"
+    ],
+    "A4s": [
+     "call"
+    ],
+    "A3s": [
+     "call"
+    ],
+    "A2s": [
+     "call"
+    ],
+    "AKo": [
+     "3bet"
+    ],
+    "KK": [
+     "3bet"
+    ],
+    "KQs": [
+     "call"
+    ],
+    "KJs": [
+     "call"
+    ],
+    "KTs": [
+     "call"
+    ],
+    "K9s": [
+     "call"
+    ],
+    "K8s": [
+     "call"
+    ],
+    "K7s": [
+     "call"
+    ],
+    "K6s": [
+     "call"
+    ],
+    "K5s": [
+     "call"
+    ],
+    "K4s": [
+     "call"
+    ],
+    "K3s": [
+     "call"
+    ],
+    "K2s": [
+     "call"
+    ],
+    "AQo": [
+     "push"
+    ],
+    "KQo": [
+     "call"
+    ],
+    "QQ": [
+     "3bet"
+    ],
+    "QJs": [
+     "call"
+    ],
+    "QTs": [
+     "call"
+    ],
+    "Q9s": [
+     "call"
+    ],
+    "Q8s": [
+     "call"
+    ],
+    "Q7s": [
+     "call"
+    ],
+    "Q6s": [
+     "call"
+    ],
+    "Q5s": [
+     "call"
+    ],
+    "Q4s": [
+     "call"
+    ],
+    "Q3s": [
+     "call"
+    ],
+    "Q2s": [
+     "call"
+    ],
+    "AJo": [
+     "call"
+    ],
+    "KJo": [
+     "call"
+    ],
+    "QJo": [
+     "call"
+    ],
+    "JJ": [
+     "3bet"
+    ],
+    "JTs": [
+     "call"
+    ],
+    "J9s": [
+     "call"
+    ],
+    "J8s": [
+     "call"
+    ],
+    "J7s": [
+     "call"
+    ],
+    "J6s": [
+     "call"
+    ],
+    "J5s": [
+     "call"
+    ],
+    "J4s": [
+     "call"
+    ],
+    "J3s": [
+     "call"
+    ],
+    "J2s": [
+     "call"
+    ],
+    "ATo": [
+     "call"
+    ],
+    "KTo": [
+     "call"
+    ],
+    "QTo": [
+     "call"
+    ],
+    "JTo": [
+     "call"
+    ],
+    "TT": [
+     "push"
+    ],
+    "T9s": [
+     "call"
+    ],
+    "T8s": [
+     "call"
+    ],
+    "T7s": [
+     "call"
+    ],
+    "T6s": [
+     "call"
+    ],
+    "T5s": [
+     "call"
+    ],
+    "T4s": [
+     "call"
+    ],
+    "T3s": [
+     "call"
+    ],
+    "T2s": [
+     "call"
+    ],
+    "A9o": [
+     "call"
+    ],
+    "K9o": [
+     "call"
+    ],
+    "Q9o": [
+     "call"
+    ],
+    "J9o": [
+     "call"
+    ],
+    "T9o": [
+     "call"
+    ],
+    "99": [
+     "push"
+    ],
+    "98s": [
+     "call"
+    ],
+    "97s": [
+     "call"
+    ],
+    "96s": [
+     "call"
+    ],
+    "95s": [
+     "call"
+    ],
+    "94s": [
+     "call"
+    ],
+    "93s": [
+     "call"
+    ],
+    "92s": [
+     "call"
+    ],
+    "A8o": [
+     "call"
+    ],
+    "K8o": [
+     "call"
+    ],
+    "Q8o": [
+     "call"
+    ],
+    "J8o": [
+     "call"
+    ],
+    "T8o": [
+     "call"
+    ],
+    "98o": [
+     "call"
+    ],
+    "88": [
+     "call"
+    ],
+    "87s": [
+     "call"
+    ],
+    "86s": [
+     "call"
+    ],
+    "85s": [
+     "call"
+    ],
+    "84s": [
+     "call"
+    ],
+    "83s": [
+     "call"
+    ],
+    "82s": [
+     "call"
+    ],
+    "A7o": [
+     "call"
+    ],
+    "K7o": [
+     "foldReg"
+    ],
+    "Q7o": [
+     "fold"
+    ],
+    "J7o": [
+     "callFish"
+    ],
+    "T7o": [
+     "callFish"
+    ],
+    "97o": [
+     "call"
+    ],
+    "87o": [
+     "call"
+    ],
+    "77": [
+     "call"
+    ],
+    "76s": [
+     "call"
+    ],
+    "75s": [
+     "call"
+    ],
+    "74s": [
+     "call"
+    ],
+    "73s": [
+     "call"
+    ],
+    "72s": [
+     "call"
+    ],
+    "A6o": [
+     "call"
+    ],
+    "K6o": [
+     "foldReg"
+    ],
+    "Q6o": [
+     "fold"
+    ],
+    "J6o": [
+     "fold"
+    ],
+    "T6o": [
+     "fold"
+    ],
+    "96o": [
+     "callFish"
+    ],
+    "86o": [
+     "call"
+    ],
+    "76o": [
+     "call"
+    ],
+    "66": [
+     "call"
+    ],
+    "65s": [
+     "call"
+    ],
+    "64s": [
+     "call"
+    ],
+    "63s": [
+     "call"
+    ],
+    "62s": [
+     "call"
+    ],
+    "A5o": [
+     "3bet",
+     "call"
+    ],
+    "K5o": [
+     "foldReg"
+    ],
+    "Q5o": [
+     "fold"
+    ],
+    "J5o": [
+     "fold"
+    ],
+    "T5o": [
+     "fold"
+    ],
+    "95o": [
+     "fold"
+    ],
+    "85o": [
+     "fold"
+    ],
+    "75o": [
+     "callFish"
+    ],
+    "65o": [
+     "call"
+    ],
+    "55": [
+     "call",
+     "push"
+    ],
+    "54s": [
+     "call"
+    ],
+    "53s": [
+     "call"
+    ],
+    "52s": [
+     "call"
+    ],
+    "A4o": [
+     "3bet",
+     "call"
+    ],
+    "K4o": [
+     "fold"
+    ],
+    "Q4o": [
+     "fold"
+    ],
+    "J4o": [
+     "fold"
+    ],
+    "T4o": [
+     "fold"
+    ],
+    "94o": [
+     "fold"
+    ],
+    "84o": [
+     "fold"
+    ],
+    "74o": [
+     "fold"
+    ],
+    "64o": [
+     "callFish"
+    ],
+    "54o": [
+     "call"
+    ],
+    "44": [
+     "call",
+     "push"
+    ],
+    "43s": [
+     "call"
+    ],
+    "42s": [
+     "call"
+    ],
+    "A3o": [
+     "foldReg"
+    ],
+    "K3o": [
+     "fold"
+    ],
+    "Q3o": [
+     "fold"
+    ],
+    "J3o": [
+     "fold"
+    ],
+    "T3o": [
+     "fold"
+    ],
+    "93o": [
+     "fold"
+    ],
+    "83o": [
+     "fold"
+    ],
+    "73o": [
+     "fold"
+    ],
+    "63o": [
+     "fold"
+    ],
+    "53o": [
+     "callFish"
+    ],
+    "43o": [
+     "fold"
+    ],
+    "33": [
+     "call",
+     "push"
+    ],
+    "32s": [
+     "call"
+    ],
+    "A2o": [
+     "foldReg"
+    ],
+    "K2o": [
+     "fold"
+    ],
+    "Q2o": [
+     "fold"
+    ],
+    "J2o": [
+     "fold"
+    ],
+    "T2o": [
+     "fold"
+    ],
+    "92o": [
+     "fold"
+    ],
+    "82o": [
+     "fold"
+    ],
+    "72o": [
+     "fold"
+    ],
+    "62o": [
+     "fold"
+    ],
+    "52o": [
+     "fold"
+    ],
+    "42o": [
+     "fold"
+    ],
+    "32o": [
+     "fold"
+    ],
+    "22": [
+     "call",
+     "push"
+    ]
+   }
+  },
+  {
+   "hero": "BB",
+   "vs": "MP",
+   "stackBb": 40,
+   "openBb": 2,
+   "hands": {
+    "AA": [
+     "3bet"
+    ],
+    "AKs": [
+     "3bet"
+    ],
+    "AQs": [
+     "call"
+    ],
+    "AJs": [
+     "call"
+    ],
+    "ATs": [
+     "call"
+    ],
+    "A9s": [
+     "call"
+    ],
+    "A8s": [
+     "call"
+    ],
+    "A7s": [
+     "call"
+    ],
+    "A6s": [
+     "call"
+    ],
+    "A5s": [
+     "call"
+    ],
+    "A4s": [
+     "call"
+    ],
+    "A3s": [
+     "call"
+    ],
+    "A2s": [
+     "call"
+    ],
+    "AKo": [
+     "3bet"
+    ],
+    "KK": [
+     "3bet"
+    ],
+    "KQs": [
+     "call"
+    ],
+    "KJs": [
+     "call"
+    ],
+    "KTs": [
+     "call"
+    ],
+    "K9s": [
+     "call"
+    ],
+    "K8s": [
+     "call"
+    ],
+    "K7s": [
+     "call"
+    ],
+    "K6s": [
+     "3bet",
+     "call"
+    ],
+    "K5s": [
+     "3bet",
+     "call"
+    ],
+    "K4s": [
+     "call"
+    ],
+    "K3s": [
+     "call"
+    ],
+    "K2s": [
+     "call"
+    ],
+    "AQo": [
+     "3bet",
+     "call"
+    ],
+    "KQo": [
+     "call"
+    ],
+    "QQ": [
+     "3bet"
+    ],
+    "QJs": [
+     "call"
+    ],
+    "QTs": [
+     "call"
+    ],
+    "Q9s": [
+     "call"
+    ],
+    "Q8s": [
+     "call"
+    ],
+    "Q7s": [
+     "call"
+    ],
+    "Q6s": [
+     "call"
+    ],
+    "Q5s": [
+     "call"
+    ],
+    "Q4s": [
+     "call"
+    ],
+    "Q3s": [
+     "call"
+    ],
+    "Q2s": [
+     "call"
+    ],
+    "AJo": [
+     "call"
+    ],
+    "KJo": [
+     "call"
+    ],
+    "QJo": [
+     "call"
+    ],
+    "JJ": [
+     "3bet"
+    ],
+    "JTs": [
+     "call"
+    ],
+    "J9s": [
+     "call"
+    ],
+    "J8s": [
+     "call"
+    ],
+    "J7s": [
+     "call"
+    ],
+    "J6s": [
+     "call"
+    ],
+    "J5s": [
+     "call"
+    ],
+    "J4s": [
+     "call"
+    ],
+    "J3s": [
+     "call"
+    ],
+    "J2s": [
+     "call"
+    ],
+    "ATo": [
+     "call"
+    ],
+    "KTo": [
+     "call"
+    ],
+    "QTo": [
+     "call"
+    ],
+    "JTo": [
+     "call"
+    ],
+    "TT": [
+     "3bet"
+    ],
+    "T9s": [
+     "call"
+    ],
+    "T8s": [
+     "call"
+    ],
+    "T7s": [
+     "call"
+    ],
+    "T6s": [
+     "call"
+    ],
+    "T5s": [
+     "call"
+    ],
+    "T4s": [
+     "call"
+    ],
+    "T3s": [
+     "call"
+    ],
+    "T2s": [
+     "call"
+    ],
+    "A9o": [
+     "call"
+    ],
+    "K9o": [
+     "call"
+    ],
+    "Q9o": [
+     "call"
+    ],
+    "J9o": [
+     "call"
+    ],
+    "T9o": [
+     "call"
+    ],
+    "99": [
+     "call"
+    ],
+    "98s": [
+     "call"
+    ],
+    "97s": [
+     "call"
+    ],
+    "96s": [
+     "call"
+    ],
+    "95s": [
+     "call"
+    ],
+    "94s": [
+     "call"
+    ],
+    "93s": [
+     "call"
+    ],
+    "92s": [
+     "call"
+    ],
+    "A8o": [
+     "call"
+    ],
+    "K8o": [
+     "foldReg"
+    ],
+    "Q8o": [
+     "foldReg"
+    ],
+    "J8o": [
+     "foldReg"
+    ],
+    "T8o": [
+     "call"
+    ],
+    "98o": [
+     "call"
+    ],
+    "88": [
+     "call"
+    ],
+    "87s": [
+     "call"
+    ],
+    "86s": [
+     "call"
+    ],
+    "85s": [
+     "call"
+    ],
+    "84s": [
+     "call"
+    ],
+    "83s": [
+     "call"
+    ],
+    "82s": [
+     "call"
+    ],
+    "A7o": [
+     "call"
+    ],
+    "K7o": [
+     "foldReg"
+    ],
+    "Q7o": [
+     "callFish"
+    ],
+    "J7o": [
+     "callFish"
+    ],
+    "T7o": [
+     "callFish"
+    ],
+    "97o": [
+     "foldReg"
+    ],
+    "87o": [
+     "call"
+    ],
+    "77": [
+     "call"
+    ],
+    "76s": [
+     "call"
+    ],
+    "75s": [
+     "call"
+    ],
+    "74s": [
+     "call"
+    ],
+    "73s": [
+     "call"
+    ],
+    "72s": [
+     "call"
+    ],
+    "A6o": [
+     "call"
+    ],
+    "K6o": [
+     "foldReg"
+    ],
+    "Q6o": [
+     "callFish"
+    ],
+    "J6o": [
+     "fold"
+    ],
+    "T6o": [
+     "fold"
+    ],
+    "96o": [
+     "fold"
+    ],
+    "86o": [
+     "foldReg"
+    ],
+    "76o": [
+     "call"
+    ],
+    "66": [
+     "call"
+    ],
+    "65s": [
+     "call"
+    ],
+    "64s": [
+     "call"
+    ],
+    "63s": [
+     "call"
+    ],
+    "62s": [
+     "call"
+    ],
+    "A5o": [
+     "3bet",
+     "call"
+    ],
+    "K5o": [
+     "callFish"
+    ],
+    "Q5o": [
+     "fold"
+    ],
+    "J5o": [
+     "fold"
+    ],
+    "T5o": [
+     "fold"
+    ],
+    "95o": [
+     "fold"
+    ],
+    "85o": [
+     "fold"
+    ],
+    "75o": [
+     "foldReg"
+    ],
+    "65o": [
+     "call"
+    ],
+    "55": [
+     "call"
+    ],
+    "54s": [
+     "call"
+    ],
+    "53s": [
+     "3bet",
+     "call"
+    ],
+    "52s": [
+     "3bet",
+     "call"
+    ],
+    "A4o": [
+     "call"
+    ],
+    "K4o": [
+     "callFish"
+    ],
+    "Q4o": [
+     "fold"
+    ],
+    "J4o": [
+     "fold"
+    ],
+    "T4o": [
+     "fold"
+    ],
+    "94o": [
+     "fold"
+    ],
+    "84o": [
+     "fold"
+    ],
+    "74o": [
+     "fold"
+    ],
+    "64o": [
+     "foldReg"
+    ],
+    "54o": [
+     "call"
+    ],
+    "44": [
+     "call"
+    ],
+    "43s": [
+     "call"
+    ],
+    "42s": [
+     "3bet",
+     "call"
+    ],
+    "A3o": [
+     "call"
+    ],
+    "K3o": [
+     "callFish"
+    ],
+    "Q3o": [
+     "fold"
+    ],
+    "J3o": [
+     "fold"
+    ],
+    "T3o": [
+     "fold"
+    ],
+    "93o": [
+     "fold"
+    ],
+    "83o": [
+     "fold"
+    ],
+    "73o": [
+     "fold"
+    ],
+    "63o": [
+     "fold"
+    ],
+    "53o": [
+     "foldReg"
+    ],
+    "43o": [
+     "fold"
+    ],
+    "33": [
+     "call"
+    ],
+    "32s": [
+     "call"
+    ],
+    "A2o": [
+     "call"
+    ],
+    "K2o": [
+     "callFish"
+    ],
+    "Q2o": [
+     "fold"
+    ],
+    "J2o": [
+     "fold"
+    ],
+    "T2o": [
+     "fold"
+    ],
+    "92o": [
+     "fold"
+    ],
+    "82o": [
+     "fold"
+    ],
+    "72o": [
+     "fold"
+    ],
+    "62o": [
+     "fold"
+    ],
+    "52o": [
+     "fold"
+    ],
+    "42o": [
+     "fold"
+    ],
+    "32o": [
+     "fold"
+    ],
+    "22": [
+     "call"
+    ]
+   }
+  },
+  {
+   "hero": "BB",
+   "vs": "MP",
+   "stackBb": 40,
+   "openBb": 2.5,
+   "hands": {
+    "AA": [
+     "3bet"
+    ],
+    "AKs": [
+     "3bet"
+    ],
+    "AQs": [
+     "call"
+    ],
+    "AJs": [
+     "call"
+    ],
+    "ATs": [
+     "call"
+    ],
+    "A9s": [
+     "call"
+    ],
+    "A8s": [
+     "call"
+    ],
+    "A7s": [
+     "call"
+    ],
+    "A6s": [
+     "call"
+    ],
+    "A5s": [
+     "3bet"
+    ],
+    "A4s": [
+     "3bet"
+    ],
+    "A3s": [
+     "call"
+    ],
+    "A2s": [
+     "call"
+    ],
+    "AKo": [
+     "3bet"
+    ],
+    "KK": [
+     "3bet"
+    ],
+    "KQs": [
+     "call"
+    ],
+    "KJs": [
+     "call"
+    ],
+    "KTs": [
+     "call"
+    ],
+    "K9s": [
+     "call"
+    ],
+    "K8s": [
+     "call"
+    ],
+    "K7s": [
+     "call"
+    ],
+    "K6s": [
+     "call"
+    ],
+    "K5s": [
+     "call"
+    ],
+    "K4s": [
+     "call"
+    ],
+    "K3s": [
+     "call"
+    ],
+    "K2s": [
+     "call"
+    ],
+    "AQo": [
+     "call"
+    ],
+    "KQo": [
+     "call"
+    ],
+    "QQ": [
+     "3bet"
+    ],
+    "QJs": [
+     "call"
+    ],
+    "QTs": [
+     "call"
+    ],
+    "Q9s": [
+     "call"
+    ],
+    "Q8s": [
+     "call"
+    ],
+    "Q7s": [
+     "call"
+    ],
+    "Q6s": [
+     "call"
+    ],
+    "Q5s": [
+     "call"
+    ],
+    "Q4s": [
+     "call"
+    ],
+    "Q3s": [
+     "call"
+    ],
+    "Q2s": [
+     "call"
+    ],
+    "AJo": [
+     "call"
+    ],
+    "KJo": [
+     "call"
+    ],
+    "QJo": [
+     "call"
+    ],
+    "JJ": [
+     "3bet"
+    ],
+    "JTs": [
+     "call"
+    ],
+    "J9s": [
+     "call"
+    ],
+    "J8s": [
+     "call"
+    ],
+    "J7s": [
+     "call"
+    ],
+    "J6s": [
+     "call"
+    ],
+    "J5s": [
+     "call"
+    ],
+    "J4s": [
+     "call"
+    ],
+    "J3s": [
+     "call"
+    ],
+    "J2s": [
+     "call"
+    ],
+    "ATo": [
+     "call"
+    ],
+    "KTo": [
+     "call"
+    ],
+    "QTo": [
+     "call"
+    ],
+    "JTo": [
+     "call"
+    ],
+    "TT": [
+     "call"
+    ],
+    "T9s": [
+     "call"
+    ],
+    "T8s": [
+     "call"
+    ],
+    "T7s": [
+     "call"
+    ],
+    "T6s": [
+     "call"
+    ],
+    "T5s": [
+     "call"
+    ],
+    "T4s": [
+     "foldReg"
+    ],
+    "T3s": [
+     "foldReg"
+    ],
+    "T2s": [
+     "foldReg"
+    ],
+    "A9o": [
+     "call"
+    ],
+    "K9o": [
+     "call"
+    ],
+    "Q9o": [
+     "call"
+    ],
+    "J9o": [
+     "call"
+    ],
+    "T9o": [
+     "call"
+    ],
+    "99": [
+     "call"
+    ],
+    "98s": [
+     "call"
+    ],
+    "97s": [
+     "call"
+    ],
+    "96s": [
+     "call"
+    ],
+    "95s": [
+     "call"
+    ],
+    "94s": [
+     "foldReg"
+    ],
+    "93s": [
+     "callFish"
+    ],
+    "92s": [
+     "callFish"
+    ],
+    "A8o": [
+     "call"
+    ],
+    "K8o": [
+     "callFish"
+    ],
+    "Q8o": [
+     "callFish"
+    ],
+    "J8o": [
+     "callFish"
+    ],
+    "T8o": [
+     "callFish"
+    ],
+    "98o": [
+     "call"
+    ],
+    "88": [
+     "call"
+    ],
+    "87s": [
+     "call"
+    ],
+    "86s": [
+     "call"
+    ],
+    "85s": [
+     "call"
+    ],
+    "84s": [
+     "call"
+    ],
+    "83s": [
+     "callFish"
+    ],
+    "82s": [
+     "callFish"
+    ],
+    "A7o": [
+     "callFish"
+    ],
+    "K7o": [
+     "fold"
+    ],
+    "Q7o": [
+     "fold"
+    ],
+    "J7o": [
+     "fold"
+    ],
+    "T7o": [
+     "fold"
+    ],
+    "97o": [
+     "callFish"
+    ],
+    "87o": [
+     "call"
+    ],
+    "77": [
+     "call"
+    ],
+    "76s": [
+     "call"
+    ],
+    "75s": [
+     "call"
+    ],
+    "74s": [
+     "call"
+    ],
+    "73s": [
+     "call"
+    ],
+    "72s": [
+     "callFish"
+    ],
+    "A6o": [
+     "callFish"
+    ],
+    "K6o": [
+     "fold"
+    ],
+    "Q6o": [
+     "fold"
+    ],
+    "J6o": [
+     "fold"
+    ],
+    "T6o": [
+     "fold"
+    ],
+    "96o": [
+     "fold"
+    ],
+    "86o": [
+     "callFish"
+    ],
+    "76o": [
+     "callFish"
+    ],
+    "66": [
+     "call"
+    ],
+    "65s": [
+     "call"
+    ],
+    "64s": [
+     "call"
+    ],
+    "63s": [
+     "call"
+    ],
+    "62s": [
+     "call"
+    ],
+    "A5o": [
+     "3bet",
+     "foldReg"
+    ],
+    "K5o": [
+     "fold"
+    ],
+    "Q5o": [
+     "fold"
+    ],
+    "J5o": [
+     "fold"
+    ],
+    "T5o": [
+     "fold"
+    ],
+    "95o": [
+     "fold"
+    ],
+    "85o": [
+     "fold"
+    ],
+    "75o": [
+     "fold"
+    ],
+    "65o": [
+     "callFish"
+    ],
+    "55": [
+     "call"
+    ],
+    "54s": [
+     "call"
+    ],
+    "53s": [
+     "call"
+    ],
+    "52s": [
+     "call"
+    ],
+    "A4o": [
+     "foldReg"
+    ],
+    "K4o": [
+     "fold"
+    ],
+    "Q4o": [
+     "fold"
+    ],
+    "J4o": [
+     "fold"
+    ],
+    "T4o": [
+     "fold"
+    ],
+    "94o": [
+     "fold"
+    ],
+    "84o": [
+     "fold"
+    ],
+    "74o": [
+     "fold"
+    ],
+    "64o": [
+     "fold"
+    ],
+    "54o": [
+     "callFish"
+    ],
+    "44": [
+     "call"
+    ],
+    "43s": [
+     "call"
+    ],
+    "42s": [
+     "call"
+    ],
+    "A3o": [
+     "callFish"
+    ],
+    "K3o": [
+     "fold"
+    ],
+    "Q3o": [
+     "fold"
+    ],
+    "J3o": [
+     "fold"
+    ],
+    "T3o": [
+     "fold"
+    ],
+    "93o": [
+     "fold"
+    ],
+    "83o": [
+     "fold"
+    ],
+    "73o": [
+     "fold"
+    ],
+    "63o": [
+     "fold"
+    ],
+    "53o": [
+     "fold"
+    ],
+    "43o": [
+     "fold"
+    ],
+    "33": [
+     "call"
+    ],
+    "32s": [
+     "call"
+    ],
+    "A2o": [
+     "callFish"
+    ],
+    "K2o": [
+     "fold"
+    ],
+    "Q2o": [
+     "fold"
+    ],
+    "J2o": [
+     "fold"
+    ],
+    "T2o": [
+     "fold"
+    ],
+    "92o": [
+     "fold"
+    ],
+    "82o": [
+     "fold"
+    ],
+    "72o": [
+     "fold"
+    ],
+    "62o": [
+     "fold"
+    ],
+    "52o": [
+     "fold"
+    ],
+    "42o": [
+     "fold"
+    ],
+    "32o": [
+     "fold"
+    ],
+    "22": [
+     "call"
+    ]
+   }
+  },
+  {
+   "hero": "BB",
+   "vs": "MP",
+   "stackBb": 25,
+   "openBb": null,
+   "hands": {
+    "AA": [
+     "3bet"
+    ],
+    "AKs": [
+     "3bet"
+    ],
+    "AQs": [
+     "call"
+    ],
+    "AJs": [
+     "call"
+    ],
+    "ATs": [
+     "call"
+    ],
+    "A9s": [
+     "call"
+    ],
+    "A8s": [
+     "call"
+    ],
+    "A7s": [
+     "call"
+    ],
+    "A6s": [
+     "call"
+    ],
+    "A5s": [
+     "call"
+    ],
+    "A4s": [
+     "call"
+    ],
+    "A3s": [
+     "call"
+    ],
+    "A2s": [
+     "call"
+    ],
+    "AKo": [
+     "push"
+    ],
+    "KK": [
+     "3bet"
+    ],
+    "KQs": [
+     "call"
+    ],
+    "KJs": [
+     "call"
+    ],
+    "KTs": [
+     "push",
+     "call"
+    ],
+    "K9s": [
+     "call"
+    ],
+    "K8s": [
+     "call"
+    ],
+    "K7s": [
+     "call"
+    ],
+    "K6s": [
+     "call"
+    ],
+    "K5s": [
+     "call"
+    ],
+    "K4s": [
+     "call"
+    ],
+    "K3s": [
+     "call"
+    ],
+    "K2s": [
+     "call"
+    ],
+    "AQo": [
+     "push"
+    ],
+    "KQo": [
+     "call"
+    ],
+    "QQ": [
+     "3bet"
+    ],
+    "QJs": [
+     "call"
+    ],
+    "QTs": [
+     "push",
+     "call"
+    ],
+    "Q9s": [
+     "call"
+    ],
+    "Q8s": [
+     "call"
+    ],
+    "Q7s": [
+     "call"
+    ],
+    "Q6s": [
+     "call"
+    ],
+    "Q5s": [
+     "call"
+    ],
+    "Q4s": [
+     "call"
+    ],
+    "Q3s": [
+     "call"
+    ],
+    "Q2s": [
+     "call"
+    ],
+    "AJo": [
+     "call"
+    ],
+    "KJo": [
+     "call"
+    ],
+    "QJo": [
+     "call"
+    ],
+    "JJ": [
+     "3bet"
+    ],
+    "JTs": [
+     "push",
+     "call"
+    ],
+    "J9s": [
+     "call"
+    ],
+    "J8s": [
+     "call"
+    ],
+    "J7s": [
+     "call"
+    ],
+    "J6s": [
+     "call"
+    ],
+    "J5s": [
+     "call"
+    ],
+    "J4s": [
+     "call"
+    ],
+    "J3s": [
+     "call"
+    ],
+    "J2s": [
+     "call"
+    ],
+    "ATo": [
+     "call"
+    ],
+    "KTo": [
+     "call"
+    ],
+    "QTo": [
+     "call"
+    ],
+    "JTo": [
+     "call"
+    ],
+    "TT": [
+     "push"
+    ],
+    "T9s": [
+     "call"
+    ],
+    "T8s": [
+     "call"
+    ],
+    "T7s": [
+     "call"
+    ],
+    "T6s": [
+     "call"
+    ],
+    "T5s": [
+     "call"
+    ],
+    "T4s": [
+     "call"
+    ],
+    "T3s": [
+     "call"
+    ],
+    "T2s": [
+     "call"
+    ],
+    "A9o": [
+     "call"
+    ],
+    "K9o": [
+     "call"
+    ],
+    "Q9o": [
+     "call"
+    ],
+    "J9o": [
+     "call"
+    ],
+    "T9o": [
+     "call"
+    ],
+    "99": [
+     "push"
+    ],
+    "98s": [
+     "call"
+    ],
+    "97s": [
+     "call"
+    ],
+    "96s": [
+     "call"
+    ],
+    "95s": [
+     "call"
+    ],
+    "94s": [
+     "call"
+    ],
+    "93s": [
+     "call"
+    ],
+    "92s": [
+     "call"
+    ],
+    "A8o": [
+     "call"
+    ],
+    "K8o": [
+     "call"
+    ],
+    "Q8o": [
+     "call"
+    ],
+    "J8o": [
+     "call"
+    ],
+    "T8o": [
+     "call"
+    ],
+    "98o": [
+     "call"
+    ],
+    "88": [
+     "push"
+    ],
+    "87s": [
+     "call"
+    ],
+    "86s": [
+     "call"
+    ],
+    "85s": [
+     "call"
+    ],
+    "84s": [
+     "call"
+    ],
+    "83s": [
+     "call"
+    ],
+    "82s": [
+     "call"
+    ],
+    "A7o": [
+     "call"
+    ],
+    "K7o": [
+     "call"
+    ],
+    "Q7o": [
+     "foldReg"
+    ],
+    "J7o": [
+     "foldReg"
+    ],
+    "T7o": [
+     "foldReg"
+    ],
+    "97o": [
+     "call"
+    ],
+    "87o": [
+     "call"
+    ],
+    "77": [
+     "call"
+    ],
+    "76s": [
+     "call"
+    ],
+    "75s": [
+     "call"
+    ],
+    "74s": [
+     "call"
+    ],
+    "73s": [
+     "call"
+    ],
+    "72s": [
+     "call"
+    ],
+    "A6o": [
+     "call"
+    ],
+    "K6o": [
+     "foldReg"
+    ],
+    "Q6o": [
+     "callFish"
+    ],
+    "J6o": [
+     "fold"
+    ],
+    "T6o": [
+     "fold"
+    ],
+    "96o": [
+     "foldReg"
+    ],
+    "86o": [
+     "call"
+    ],
+    "76o": [
+     "call"
+    ],
+    "66": [
+     "call"
+    ],
+    "65s": [
+     "call"
+    ],
+    "64s": [
+     "call"
+    ],
+    "63s": [
+     "call"
+    ],
+    "62s": [
+     "call"
+    ],
+    "A5o": [
+     "3bet",
+     "call"
+    ],
+    "K5o": [
+     "foldReg"
+    ],
+    "Q5o": [
+     "callFish"
+    ],
+    "J5o": [
+     "fold"
+    ],
+    "T5o": [
+     "fold"
+    ],
+    "95o": [
+     "fold"
+    ],
+    "85o": [
+     "fold"
+    ],
+    "75o": [
+     "call"
+    ],
+    "65o": [
+     "call"
+    ],
+    "55": [
+     "push",
+     "call"
+    ],
+    "54s": [
+     "call"
+    ],
+    "53s": [
+     "call"
+    ],
+    "52s": [
+     "call"
+    ],
+    "A4o": [
+     "3bet",
+     "call"
+    ],
+    "K4o": [
+     "foldReg"
+    ],
+    "Q4o": [
+     "fold"
+    ],
+    "J4o": [
+     "fold"
+    ],
+    "T4o": [
+     "fold"
+    ],
+    "94o": [
+     "fold"
+    ],
+    "84o": [
+     "fold"
+    ],
+    "74o": [
+     "fold"
+    ],
+    "64o": [
+     "call"
+    ],
+    "54o": [
+     "call"
+    ],
+    "44": [
+     "push",
+     "call"
+    ],
+    "43s": [
+     "call"
+    ],
+    "42s": [
+     "call"
+    ],
+    "A3o": [
+     "call"
+    ],
+    "K3o": [
+     "callFish"
+    ],
+    "Q3o": [
+     "fold"
+    ],
+    "J3o": [
+     "fold"
+    ],
+    "T3o": [
+     "fold"
+    ],
+    "93o": [
+     "fold"
+    ],
+    "83o": [
+     "fold"
+    ],
+    "73o": [
+     "fold"
+    ],
+    "63o": [
+     "fold"
+    ],
+    "53o": [
+     "foldReg"
+    ],
+    "43o": [
+     "callFish"
+    ],
+    "33": [
+     "push",
+     "call"
+    ],
+    "32s": [
+     "call"
+    ],
+    "A2o": [
+     "call"
+    ],
+    "K2o": [
+     "callFish"
+    ],
+    "Q2o": [
+     "fold"
+    ],
+    "J2o": [
+     "fold"
+    ],
+    "T2o": [
+     "fold"
+    ],
+    "92o": [
+     "fold"
+    ],
+    "82o": [
+     "fold"
+    ],
+    "72o": [
+     "fold"
+    ],
+    "62o": [
+     "fold"
+    ],
+    "52o": [
+     "fold"
+    ],
+    "42o": [
+     "fold"
+    ],
+    "32o": [
+     "fold"
+    ],
+    "22": [
+     "push",
+     "call"
+    ]
+   }
+  },
+  {
+   "hero": "BB",
+   "vs": "HJ",
+   "stackBb": 40,
+   "openBb": 2,
+   "hands": {
+    "AA": [
+     "3bet"
+    ],
+    "AKs": [
+     "3bet"
+    ],
+    "AQs": [
+     "3bet",
+     "call"
+    ],
+    "AJs": [
+     "push",
+     "call"
+    ],
+    "ATs": [
+     "call"
+    ],
+    "A9s": [
+     "call"
+    ],
+    "A8s": [
+     "call"
+    ],
+    "A7s": [
+     "call"
+    ],
+    "A6s": [
+     "call"
+    ],
+    "A5s": [
+     "call"
+    ],
+    "A4s": [
+     "call"
+    ],
+    "A3s": [
+     "call"
+    ],
+    "A2s": [
+     "call"
+    ],
+    "AKo": [
+     "3bet"
+    ],
+    "KK": [
+     "3bet"
+    ],
+    "KQs": [
+     "call"
+    ],
+    "KJs": [
+     "call"
+    ],
+    "KTs": [
+     "call"
+    ],
+    "K9s": [
+     "call"
+    ],
+    "K8s": [
+     "call"
+    ],
+    "K7s": [
+     "call"
+    ],
+    "K6s": [
+     "call"
+    ],
+    "K5s": [
+     "call"
+    ],
+    "K4s": [
+     "3bet",
+     "call"
+    ],
+    "K3s": [
+     "3bet",
+     "call"
+    ],
+    "K2s": [
+     "call"
+    ],
+    "AQo": [
+     "3bet",
+     "call"
+    ],
+    "KQo": [
+     "call"
+    ],
+    "QQ": [
+     "3bet"
+    ],
+    "QJs": [
+     "call"
+    ],
+    "QTs": [
+     "call"
+    ],
+    "Q9s": [
+     "call"
+    ],
+    "Q8s": [
+     "call"
+    ],
+    "Q7s": [
+     "call"
+    ],
+    "Q6s": [
+     "call"
+    ],
+    "Q5s": [
+     "call"
+    ],
+    "Q4s": [
+     "call"
+    ],
+    "Q3s": [
+     "call"
+    ],
+    "Q2s": [
+     "call"
+    ],
+    "AJo": [
+     "push",
+     "call"
+    ],
+    "KJo": [
+     "call"
+    ],
+    "QJo": [
+     "call"
+    ],
+    "JJ": [
+     "3bet"
+    ],
+    "JTs": [
+     "call"
+    ],
+    "J9s": [
+     "call"
+    ],
+    "J8s": [
+     "call"
+    ],
+    "J7s": [
+     "call"
+    ],
+    "J6s": [
+     "call"
+    ],
+    "J5s": [
+     "call"
+    ],
+    "J4s": [
+     "call"
+    ],
+    "J3s": [
+     "call"
+    ],
+    "J2s": [
+     "call"
+    ],
+    "ATo": [
+     "call"
+    ],
+    "KTo": [
+     "call"
+    ],
+    "QTo": [
+     "call"
+    ],
+    "JTo": [
+     "call"
+    ],
+    "TT": [
+     "3bet",
+     "call"
+    ],
+    "T9s": [
+     "call"
+    ],
+    "T8s": [
+     "call"
+    ],
+    "T7s": [
+     "call"
+    ],
+    "T6s": [
+     "3bet",
+     "call"
+    ],
+    "T5s": [
+     "call"
+    ],
+    "T4s": [
+     "call"
+    ],
+    "T3s": [
+     "call"
+    ],
+    "T2s": [
+     "call"
+    ],
+    "A9o": [
+     "call"
+    ],
+    "K9o": [
+     "call"
+    ],
+    "Q9o": [
+     "call"
+    ],
+    "J9o": [
+     "call"
+    ],
+    "T9o": [
+     "call"
+    ],
+    "99": [
+     "push",
+     "call"
+    ],
+    "98s": [
+     "call"
+    ],
+    "97s": [
+     "call"
+    ],
+    "96s": [
+     "3bet",
+     "call"
+    ],
+    "95s": [
+     "call"
+    ],
+    "94s": [
+     "call"
+    ],
+    "93s": [
+     "call"
+    ],
+    "92s": [
+     "call"
+    ],
+    "A8o": [
+     "call"
+    ],
+    "K8o": [
+     "call"
+    ],
+    "Q8o": [
+     "call"
+    ],
+    "J8o": [
+     "call"
+    ],
+    "T8o": [
+     "call"
+    ],
+    "98o": [
+     "call"
+    ],
+    "88": [
+     "push",
+     "call"
+    ],
+    "87s": [
+     "call"
+    ],
+    "86s": [
+     "call"
+    ],
+    "85s": [
+     "call"
+    ],
+    "84s": [
+     "call"
+    ],
+    "83s": [
+     "call"
+    ],
+    "82s": [
+     "call"
+    ],
+    "A7o": [
+     "call"
+    ],
+    "K7o": [
+     "call"
+    ],
+    "Q7o": [
+     "foldReg"
+    ],
+    "J7o": [
+     "foldReg"
+    ],
+    "T7o": [
+     "callFish"
+    ],
+    "97o": [
+     "call"
+    ],
+    "87o": [
+     "call"
+    ],
+    "77": [
+     "call"
+    ],
+    "76s": [
+     "call"
+    ],
+    "75s": [
+     "call"
+    ],
+    "74s": [
+     "call"
+    ],
+    "73s": [
+     "call"
+    ],
+    "72s": [
+     "call"
+    ],
+    "A6o": [
+     "call"
+    ],
+    "K6o": [
+     "call"
+    ],
+    "Q6o": [
+     "callFish"
+    ],
+    "J6o": [
+     "fold"
+    ],
+    "T6o": [
+     "fold"
+    ],
+    "96o": [
+     "callFish"
+    ],
+    "86o": [
+     "call"
+    ],
+    "76o": [
+     "call"
+    ],
+    "66": [
+     "call"
+    ],
+    "65s": [
+     "call"
+    ],
+    "64s": [
+     "call"
+    ],
+    "63s": [
+     "call"
+    ],
+    "62s": [
+     "call"
+    ],
+    "A5o": [
+     "3bet",
+     "call"
+    ],
+    "K5o": [
+     "foldReg"
+    ],
+    "Q5o": [
+     "callFish"
+    ],
+    "J5o": [
+     "fold"
+    ],
+    "T5o": [
+     "fold"
+    ],
+    "95o": [
+     "fold"
+    ],
+    "85o": [
+     "fold"
+    ],
+    "75o": [
+     "call"
+    ],
+    "65o": [
+     "call"
+    ],
+    "55": [
+     "call"
+    ],
+    "54s": [
+     "call"
+    ],
+    "53s": [
+     "call"
+    ],
+    "52s": [
+     "call"
+    ],
+    "A4o": [
+     "3bet",
+     "call"
+    ],
+    "K4o": [
+     "foldReg"
+    ],
+    "Q4o": [
+     "fold"
+    ],
+    "J4o": [
+     "fold"
+    ],
+    "T4o": [
+     "fold"
+    ],
+    "94o": [
+     "fold"
+    ],
+    "84o": [
+     "fold"
+    ],
+    "74o": [
+     "fold"
+    ],
+    "64o": [
+     "call"
+    ],
+    "54o": [
+     "call"
+    ],
+    "44": [
+     "call"
+    ],
+    "43s": [
+     "call"
+    ],
+    "42s": [
+     "call"
+    ],
+    "A3o": [
+     "call"
+    ],
+    "K3o": [
+     "callFish"
+    ],
+    "Q3o": [
+     "fold"
+    ],
+    "J3o": [
+     "fold"
+    ],
+    "T3o": [
+     "fold"
+    ],
+    "93o": [
+     "fold"
+    ],
+    "83o": [
+     "fold"
+    ],
+    "73o": [
+     "fold"
+    ],
+    "63o": [
+     "fold"
+    ],
+    "53o": [
+     "call"
+    ],
+    "43o": [
+     "callFish"
+    ],
+    "33": [
+     "call"
+    ],
+    "32s": [
+     "call"
+    ],
+    "A2o": [
+     "call"
+    ],
+    "K2o": [
+     "callFish"
+    ],
+    "Q2o": [
+     "fold"
+    ],
+    "J2o": [
+     "fold"
+    ],
+    "T2o": [
+     "fold"
+    ],
+    "92o": [
+     "fold"
+    ],
+    "82o": [
+     "fold"
+    ],
+    "72o": [
+     "fold"
+    ],
+    "62o": [
+     "fold"
+    ],
+    "52o": [
+     "fold"
+    ],
+    "42o": [
+     "fold"
+    ],
+    "32o": [
+     "fold"
+    ],
+    "22": [
+     "call"
+    ]
+   }
+  },
+  {
+   "hero": "BB",
+   "vs": "HJ",
+   "stackBb": 40,
+   "openBb": 2.5,
+   "hands": {
+    "AA": [
+     "3bet"
+    ],
+    "AKs": [
+     "3bet"
+    ],
+    "AQs": [
+     "3bet"
+    ],
+    "AJs": [
+     "call"
+    ],
+    "ATs": [
+     "call"
+    ],
+    "A9s": [
+     "call"
+    ],
+    "A8s": [
+     "call"
+    ],
+    "A7s": [
+     "call"
+    ],
+    "A6s": [
+     "call"
+    ],
+    "A5s": [
+     "push",
+     "call"
+    ],
+    "A4s": [
+     "3bet",
+     "call"
+    ],
+    "A3s": [
+     "3bet",
+     "call"
+    ],
+    "A2s": [
+     "3bet",
+     "call"
+    ],
+    "AKo": [
+     "3bet"
+    ],
+    "KK": [
+     "3bet"
+    ],
+    "KQs": [
+     "call"
+    ],
+    "KJs": [
+     "call"
+    ],
+    "KTs": [
+     "call"
+    ],
+    "K9s": [
+     "call"
+    ],
+    "K8s": [
+     "call"
+    ],
+    "K7s": [
+     "call"
+    ],
+    "K6s": [
+     "call"
+    ],
+    "K5s": [
+     "call"
+    ],
+    "K4s": [
+     "3bet",
+     "call"
+    ],
+    "K3s": [
+     "3bet",
+     "call"
+    ],
+    "K2s": [
+     "3bet",
+     "call"
+    ],
+    "AQo": [
+     "3bet",
+     "call"
+    ],
+    "KQo": [
+     "call"
+    ],
+    "QQ": [
+     "3bet"
+    ],
+    "QJs": [
+     "call"
+    ],
+    "QTs": [
+     "call"
+    ],
+    "Q9s": [
+     "call"
+    ],
+    "Q8s": [
+     "call"
+    ],
+    "Q7s": [
+     "call"
+    ],
+    "Q6s": [
+     "call"
+    ],
+    "Q5s": [
+     "call"
+    ],
+    "Q4s": [
+     "call"
+    ],
+    "Q3s": [
+     "call"
+    ],
+    "Q2s": [
+     "call"
+    ],
+    "AJo": [
+     "push",
+     "call"
+    ],
+    "KJo": [
+     "call"
+    ],
+    "QJo": [
+     "call"
+    ],
+    "JJ": [
+     "3bet"
+    ],
+    "JTs": [
+     "call"
+    ],
+    "J9s": [
+     "call"
+    ],
+    "J8s": [
+     "call"
+    ],
+    "J7s": [
+     "call"
+    ],
+    "J6s": [
+     "call"
+    ],
+    "J5s": [
+     "call"
+    ],
+    "J4s": [
+     "call"
+    ],
+    "J3s": [
+     "call"
+    ],
+    "J2s": [
+     "call"
+    ],
+    "ATo": [
+     "call"
+    ],
+    "KTo": [
+     "call"
+    ],
+    "QTo": [
+     "call"
+    ],
+    "JTo": [
+     "call"
+    ],
+    "TT": [
+     "3bet"
+    ],
+    "T9s": [
+     "call"
+    ],
+    "T8s": [
+     "call"
+    ],
+    "T7s": [
+     "call"
+    ],
+    "T6s": [
+     "call"
+    ],
+    "T5s": [
+     "call"
+    ],
+    "T4s": [
+     "call"
+    ],
+    "T3s": [
+     "call"
+    ],
+    "T2s": [
+     "call"
+    ],
+    "A9o": [
+     "call"
+    ],
+    "K9o": [
+     "call"
+    ],
+    "Q9o": [
+     "call"
+    ],
+    "J9o": [
+     "call"
+    ],
+    "T9o": [
+     "call"
+    ],
+    "99": [
+     "push",
+     "call"
+    ],
+    "98s": [
+     "call"
+    ],
+    "97s": [
+     "call"
+    ],
+    "96s": [
+     "call"
+    ],
+    "95s": [
+     "call"
+    ],
+    "94s": [
+     "call"
+    ],
+    "93s": [
+     "call"
+    ],
+    "92s": [
+     "call"
+    ],
+    "A8o": [
+     "call"
+    ],
+    "K8o": [
+     "call"
+    ],
+    "Q8o": [
+     "foldReg"
+    ],
+    "J8o": [
+     "foldReg"
+    ],
+    "T8o": [
+     "call"
+    ],
+    "98o": [
+     "call"
+    ],
+    "88": [
+     "push",
+     "call"
+    ],
+    "87s": [
+     "call"
+    ],
+    "86s": [
+     "call"
+    ],
+    "85s": [
+     "call"
+    ],
+    "84s": [
+     "call"
+    ],
+    "83s": [
+     "call"
+    ],
+    "82s": [
+     "foldReg"
+    ],
+    "A7o": [
+     "call"
+    ],
+    "K7o": [
+     "3bet",
+     "foldReg"
+    ],
+    "Q7o": [
+     "callFish"
+    ],
+    "J7o": [
+     "callFish"
+    ],
+    "T7o": [
+     "callFish"
+    ],
+    "97o": [
+     "call"
+    ],
+    "87o": [
+     "call"
+    ],
+    "77": [
+     "push",
+     "call"
+    ],
+    "76s": [
+     "call"
+    ],
+    "75s": [
+     "call"
+    ],
+    "74s": [
+     "call"
+    ],
+    "73s": [
+     "call"
+    ],
+    "72s": [
+     "foldReg"
+    ],
+    "A6o": [
+     "call"
+    ],
+    "K6o": [
+     "foldReg"
+    ],
+    "Q6o": [
+     "fold"
+    ],
+    "J6o": [
+     "fold"
+    ],
+    "T6o": [
+     "fold"
+    ],
+    "96o": [
+     "fold"
+    ],
+    "86o": [
+     "callFish"
+    ],
+    "76o": [
+     "call"
+    ],
+    "66": [
+     "push",
+     "call"
+    ],
+    "65s": [
+     "call"
+    ],
+    "64s": [
+     "call"
+    ],
+    "63s": [
+     "call"
+    ],
+    "62s": [
+     "call"
+    ],
+    "A5o": [
+     "3bet",
+     "call"
+    ],
+    "K5o": [
+     "callFish"
+    ],
+    "Q5o": [
+     "fold"
+    ],
+    "J5o": [
+     "fold"
+    ],
+    "T5o": [
+     "fold"
+    ],
+    "95o": [
+     "fold"
+    ],
+    "85o": [
+     "fold"
+    ],
+    "75o": [
+     "callFish"
+    ],
+    "65o": [
+     "call"
+    ],
+    "55": [
+     "call"
+    ],
+    "54s": [
+     "call"
+    ],
+    "53s": [
+     "call"
+    ],
+    "52s": [
+     "call"
+    ],
+    "A4o": [
+     "3bet",
+     "call"
+    ],
+    "K4o": [
+     "callFish"
+    ],
+    "Q4o": [
+     "fold"
+    ],
+    "J4o": [
+     "fold"
+    ],
+    "T4o": [
+     "fold"
+    ],
+    "94o": [
+     "fold"
+    ],
+    "84o": [
+     "fold"
+    ],
+    "74o": [
+     "fold"
+    ],
+    "64o": [
+     "callFish"
+    ],
+    "54o": [
+     "callFish"
+    ],
+    "44": [
+     "call"
+    ],
+    "43s": [
+     "call"
+    ],
+    "42s": [
+     "call"
+    ],
+    "A3o": [
+     "foldReg"
+    ],
+    "K3o": [
+     "fold"
+    ],
+    "Q3o": [
+     "fold"
+    ],
+    "J3o": [
+     "fold"
+    ],
+    "T3o": [
+     "fold"
+    ],
+    "93o": [
+     "fold"
+    ],
+    "83o": [
+     "fold"
+    ],
+    "73o": [
+     "fold"
+    ],
+    "63o": [
+     "fold"
+    ],
+    "53o": [
+     "fold"
+    ],
+    "43o": [
+     "fold"
+    ],
+    "33": [
+     "call"
+    ],
+    "32s": [
+     "call"
+    ],
+    "A2o": [
+     "foldReg"
+    ],
+    "K2o": [
+     "fold"
+    ],
+    "Q2o": [
+     "fold"
+    ],
+    "J2o": [
+     "fold"
+    ],
+    "T2o": [
+     "fold"
+    ],
+    "92o": [
+     "fold"
+    ],
+    "82o": [
+     "fold"
+    ],
+    "72o": [
+     "fold"
+    ],
+    "62o": [
+     "fold"
+    ],
+    "52o": [
+     "fold"
+    ],
+    "42o": [
+     "fold"
+    ],
+    "32o": [
+     "fold"
+    ],
+    "22": [
+     "call"
+    ]
+   }
+  },
+  {
+   "hero": "BB",
+   "vs": "HJ",
+   "stackBb": 25,
+   "openBb": null,
+   "hands": {
+    "AA": [
+     "3bet"
+    ],
+    "AKs": [
+     "3bet"
+    ],
+    "AQs": [
+     "3bet"
+    ],
+    "AJs": [
+     "call"
+    ],
+    "ATs": [
+     "call"
+    ],
+    "A9s": [
+     "call"
+    ],
+    "A8s": [
+     "call"
+    ],
+    "A7s": [
+     "call"
+    ],
+    "A6s": [
+     "call"
+    ],
+    "A5s": [
+     "call"
+    ],
+    "A4s": [
+     "call"
+    ],
+    "A3s": [
+     "call"
+    ],
+    "A2s": [
+     "call"
+    ],
+    "AKo": [
+     "push"
+    ],
+    "KK": [
+     "3bet"
+    ],
+    "KQs": [
+     "call"
+    ],
+    "KJs": [
+     "call"
+    ],
+    "KTs": [
+     "push",
+     "call"
+    ],
+    "K9s": [
+     "push",
+     "call"
+    ],
+    "K8s": [
+     "call"
+    ],
+    "K7s": [
+     "call"
+    ],
+    "K6s": [
+     "call"
+    ],
+    "K5s": [
+     "call"
+    ],
+    "K4s": [
+     "call"
+    ],
+    "K3s": [
+     "call"
+    ],
+    "K2s": [
+     "call"
+    ],
+    "AQo": [
+     "push"
+    ],
+    "KQo": [
+     "call"
+    ],
+    "QQ": [
+     "3bet"
+    ],
+    "QJs": [
+     "call"
+    ],
+    "QTs": [
+     "push",
+     "call"
+    ],
+    "Q9s": [
+     "call"
+    ],
+    "Q8s": [
+     "call"
+    ],
+    "Q7s": [
+     "call"
+    ],
+    "Q6s": [
+     "call"
+    ],
+    "Q5s": [
+     "call"
+    ],
+    "Q4s": [
+     "call"
+    ],
+    "Q3s": [
+     "call"
+    ],
+    "Q2s": [
+     "call"
+    ],
+    "AJo": [
+     "push"
+    ],
+    "KJo": [
+     "call"
+    ],
+    "QJo": [
+     "call"
+    ],
+    "JJ": [
+     "3bet"
+    ],
+    "JTs": [
+     "push",
+     "call"
+    ],
+    "J9s": [
+     "call"
+    ],
+    "J8s": [
+     "call"
+    ],
+    "J7s": [
+     "call"
+    ],
+    "J6s": [
+     "call"
+    ],
+    "J5s": [
+     "call"
+    ],
+    "J4s": [
+     "call"
+    ],
+    "J3s": [
+     "call"
+    ],
+    "J2s": [
+     "call"
+    ],
+    "ATo": [
+     "call"
+    ],
+    "KTo": [
+     "call"
+    ],
+    "QTo": [
+     "call"
+    ],
+    "JTo": [
+     "call"
+    ],
+    "TT": [
+     "push"
+    ],
+    "T9s": [
+     "call"
+    ],
+    "T8s": [
+     "call"
+    ],
+    "T7s": [
+     "call"
+    ],
+    "T6s": [
+     "call"
+    ],
+    "T5s": [
+     "call"
+    ],
+    "T4s": [
+     "call"
+    ],
+    "T3s": [
+     "call"
+    ],
+    "T2s": [
+     "call"
+    ],
+    "A9o": [
+     "call"
+    ],
+    "K9o": [
+     "call"
+    ],
+    "Q9o": [
+     "call"
+    ],
+    "J9o": [
+     "call"
+    ],
+    "T9o": [
+     "call"
+    ],
+    "99": [
+     "push"
+    ],
+    "98s": [
+     "call"
+    ],
+    "97s": [
+     "call"
+    ],
+    "96s": [
+     "call"
+    ],
+    "95s": [
+     "call"
+    ],
+    "94s": [
+     "call"
+    ],
+    "93s": [
+     "call"
+    ],
+    "92s": [
+     "call"
+    ],
+    "A8o": [
+     "call"
+    ],
+    "K8o": [
+     "call"
+    ],
+    "Q8o": [
+     "call"
+    ],
+    "J8o": [
+     "call"
+    ],
+    "T8o": [
+     "call"
+    ],
+    "98o": [
+     "call"
+    ],
+    "88": [
+     "push"
+    ],
+    "87s": [
+     "call"
+    ],
+    "86s": [
+     "call"
+    ],
+    "85s": [
+     "call"
+    ],
+    "84s": [
+     "call"
+    ],
+    "83s": [
+     "call"
+    ],
+    "82s": [
+     "call"
+    ],
+    "A7o": [
+     "call"
+    ],
+    "K7o": [
+     "call"
+    ],
+    "Q7o": [
+     "foldReg"
+    ],
+    "J7o": [
+     "call"
+    ],
+    "T7o": [
+     "call"
+    ],
+    "97o": [
+     "call"
+    ],
+    "87o": [
+     "call"
+    ],
+    "77": [
+     "push",
+     "call"
+    ],
+    "76s": [
+     "call"
+    ],
+    "75s": [
+     "call"
+    ],
+    "74s": [
+     "call"
+    ],
+    "73s": [
+     "call"
+    ],
+    "72s": [
+     "call"
+    ],
+    "A6o": [
+     "call"
+    ],
+    "K6o": [
+     "call"
+    ],
+    "Q6o": [
+     "foldReg"
+    ],
+    "J6o": [
+     "callFish"
+    ],
+    "T6o": [
+     "callFish"
+    ],
+    "96o": [
+     "foldReg"
+    ],
+    "86o": [
+     "call"
+    ],
+    "76o": [
+     "call"
+    ],
+    "66": [
+     "push",
+     "call"
+    ],
+    "65s": [
+     "call"
+    ],
+    "64s": [
+     "call"
+    ],
+    "63s": [
+     "call"
+    ],
+    "62s": [
+     "call"
+    ],
+    "A5o": [
+     "call"
+    ],
+    "K5o": [
+     "call"
+    ],
+    "Q5o": [
+     "callFish"
+    ],
+    "J5o": [
+     "fold"
+    ],
+    "T5o": [
+     "fold"
+    ],
+    "95o": [
+     "fold"
+    ],
+    "85o": [
+     "callFish"
+    ],
+    "75o": [
+     "call"
+    ],
+    "65o": [
+     "call"
+    ],
+    "55": [
+     "push",
+     "call"
+    ],
+    "54s": [
+     "call"
+    ],
+    "53s": [
+     "call"
+    ],
+    "52s": [
+     "call"
+    ],
+    "A4o": [
+     "call"
+    ],
+    "K4o": [
+     "foldReg"
+    ],
+    "Q4o": [
+     "callFish"
+    ],
+    "J4o": [
+     "fold"
+    ],
+    "T4o": [
+     "fold"
+    ],
+    "94o": [
+     "fold"
+    ],
+    "84o": [
+     "fold"
+    ],
+    "74o": [
+     "fold"
+    ],
+    "64o": [
+     "call"
+    ],
+    "54o": [
+     "call"
+    ],
+    "44": [
+     "push",
+     "call"
+    ],
+    "43s": [
+     "call"
+    ],
+    "42s": [
+     "call"
+    ],
+    "A3o": [
+     "call"
+    ],
+    "K3o": [
+     "foldReg"
+    ],
+    "Q3o": [
+     "fold"
+    ],
+    "J3o": [
+     "fold"
+    ],
+    "T3o": [
+     "fold"
+    ],
+    "93o": [
+     "fold"
+    ],
+    "83o": [
+     "fold"
+    ],
+    "73o": [
+     "fold"
+    ],
+    "63o": [
+     "callFish"
+    ],
+    "53o": [
+     "call"
+    ],
+    "43o": [
+     "foldReg"
+    ],
+    "33": [
+     "push",
+     "call"
+    ],
+    "32s": [
+     "call"
+    ],
+    "A2o": [
+     "call"
+    ],
+    "K2o": [
+     "callFish"
+    ],
+    "Q2o": [
+     "fold"
+    ],
+    "J2o": [
+     "fold"
+    ],
+    "T2o": [
+     "fold"
+    ],
+    "92o": [
+     "fold"
+    ],
+    "82o": [
+     "fold"
+    ],
+    "72o": [
+     "fold"
+    ],
+    "62o": [
+     "fold"
+    ],
+    "52o": [
+     "fold"
+    ],
+    "42o": [
+     "fold"
+    ],
+    "32o": [
+     "fold"
+    ],
+    "22": [
+     "push",
+     "call"
+    ]
+   }
+  },
+  {
+   "hero": "BB",
+   "vs": "CO",
+   "stackBb": 40,
+   "openBb": 2,
+   "hands": {
+    "AA": [
+     "3bet"
+    ],
+    "AKs": [
+     "3bet"
+    ],
+    "AQs": [
+     "3bet"
+    ],
+    "AJs": [
+     "call",
+     "3bet"
+    ],
+    "ATs": [
+     "call"
+    ],
+    "A9s": [
+     "call"
+    ],
+    "A8s": [
+     "call"
+    ],
+    "A7s": [
+     "call"
+    ],
+    "A6s": [
+     "call"
+    ],
+    "A5s": [
+     "call"
+    ],
+    "A4s": [
+     "call"
+    ],
+    "A3s": [
+     "call",
+     "push"
+    ],
+    "A2s": [
+     "call",
+     "push"
+    ],
+    "AKo": [
+     "3bet"
+    ],
+    "KK": [
+     "3bet"
+    ],
+    "KQs": [
+     "call"
+    ],
+    "KJs": [
+     "call"
+    ],
+    "KTs": [
+     "call"
+    ],
+    "K9s": [
+     "call"
+    ],
+    "K8s": [
+     "call"
+    ],
+    "K7s": [
+     "call"
+    ],
+    "K6s": [
+     "call"
+    ],
+    "K5s": [
+     "call"
+    ],
+    "K4s": [
+     "call"
+    ],
+    "K3s": [
+     "call"
+    ],
+    "K2s": [
+     "call"
+    ],
+    "AQo": [
+     "3bet",
+     "push"
+    ],
+    "KQo": [
+     "call"
+    ],
+    "QQ": [
+     "3bet"
+    ],
+    "QJs": [
+     "call"
+    ],
+    "QTs": [
+     "call"
+    ],
+    "Q9s": [
+     "call"
+    ],
+    "Q8s": [
+     "call"
+    ],
+    "Q7s": [
+     "call"
+    ],
+    "Q6s": [
+     "call"
+    ],
+    "Q5s": [
+     "call"
+    ],
+    "Q4s": [
+     "call"
+    ],
+    "Q3s": [
+     "call"
+    ],
+    "Q2s": [
+     "call"
+    ],
+    "AJo": [
+     "call",
+     "push"
+    ],
+    "KJo": [
+     "call"
+    ],
+    "QJo": [
+     "call"
+    ],
+    "JJ": [
+     "3bet"
+    ],
+    "JTs": [
+     "call"
+    ],
+    "J9s": [
+     "call"
+    ],
+    "J8s": [
+     "call"
+    ],
+    "J7s": [
+     "call"
+    ],
+    "J6s": [
+     "call"
+    ],
+    "J5s": [
+     "call"
+    ],
+    "J4s": [
+     "call"
+    ],
+    "J3s": [
+     "call"
+    ],
+    "J2s": [
+     "call"
+    ],
+    "ATo": [
+     "call"
+    ],
+    "KTo": [
+     "call"
+    ],
+    "QTo": [
+     "call"
+    ],
+    "JTo": [
+     "call"
+    ],
+    "TT": [
+     "3bet"
+    ],
+    "T9s": [
+     "call"
+    ],
+    "T8s": [
+     "call"
+    ],
+    "T7s": [
+     "call"
+    ],
+    "T6s": [
+     "call",
+     "3bet"
+    ],
+    "T5s": [
+     "call"
+    ],
+    "T4s": [
+     "call"
+    ],
+    "T3s": [
+     "call"
+    ],
+    "T2s": [
+     "call"
+    ],
+    "A9o": [
+     "call"
+    ],
+    "K9o": [
+     "call"
+    ],
+    "Q9o": [
+     "call"
+    ],
+    "J9o": [
+     "call"
+    ],
+    "T9o": [
+     "call"
+    ],
+    "99": [
+     "push"
+    ],
+    "98s": [
+     "call"
+    ],
+    "97s": [
+     "call"
+    ],
+    "96s": [
+     "call",
+     "3bet"
+    ],
+    "95s": [
+     "call"
+    ],
+    "94s": [
+     "call"
+    ],
+    "93s": [
+     "call"
+    ],
+    "92s": [
+     "call"
+    ],
+    "A8o": [
+     "call"
+    ],
+    "K8o": [
+     "call"
+    ],
+    "Q8o": [
+     "call"
+    ],
+    "J8o": [
+     "call"
+    ],
+    "T8o": [
+     "call"
+    ],
+    "98o": [
+     "call"
+    ],
+    "88": [
+     "push"
+    ],
+    "87s": [
+     "call"
+    ],
+    "86s": [
+     "call"
+    ],
+    "85s": [
+     "call"
+    ],
+    "84s": [
+     "call"
+    ],
+    "83s": [
+     "call"
+    ],
+    "82s": [
+     "call"
+    ],
+    "A7o": [
+     "call"
+    ],
+    "K7o": [
+     "call"
+    ],
+    "Q7o": [
+     "call"
+    ],
+    "J7o": [
+     "call"
+    ],
+    "T7o": [
+     "call"
+    ],
+    "97o": [
+     "call"
+    ],
+    "87o": [
+     "call"
+    ],
+    "77": [
+     "call"
+    ],
+    "76s": [
+     "call"
+    ],
+    "75s": [
+     "call"
+    ],
+    "74s": [
+     "call"
+    ],
+    "73s": [
+     "call"
+    ],
+    "72s": [
+     "call"
+    ],
+    "A6o": [
+     "call"
+    ],
+    "K6o": [
+     "call"
+    ],
+    "Q6o": [
+     "foldReg"
+    ],
+    "J6o": [
+     "foldReg"
+    ],
+    "T6o": [
+     "foldReg"
+    ],
+    "96o": [
+     "foldReg"
+    ],
+    "86o": [
+     "call"
+    ],
+    "76o": [
+     "call"
+    ],
+    "66": [
+     "call"
+    ],
+    "65s": [
+     "call"
+    ],
+    "64s": [
+     "call"
+    ],
+    "63s": [
+     "call"
+    ],
+    "62s": [
+     "call"
+    ],
+    "A5o": [
+     "call"
+    ],
+    "K5o": [
+     "call"
+    ],
+    "Q5o": [
+     "foldReg"
+    ],
+    "J5o": [
+     "callFish"
+    ],
+    "T5o": [
+     "fold"
+    ],
+    "95o": [
+     "fold"
+    ],
+    "85o": [
+     "callFish"
+    ],
+    "75o": [
+     "call"
+    ],
+    "65o": [
+     "call"
+    ],
+    "55": [
+     "call"
+    ],
+    "54s": [
+     "call"
+    ],
+    "53s": [
+     "call"
+    ],
+    "52s": [
+     "call"
+    ],
+    "A4o": [
+     "call",
+     "3bet"
+    ],
+    "K4o": [
+     "foldReg"
+    ],
+    "Q4o": [
+     "foldReg"
+    ],
+    "J4o": [
+     "callFish"
+    ],
+    "T4o": [
+     "fold"
+    ],
+    "94o": [
+     "fold"
+    ],
+    "84o": [
+     "callFish"
+    ],
+    "74o": [
+     "callFish"
+    ],
+    "64o": [
+     "callFish"
+    ],
+    "54o": [
+     "call"
+    ],
+    "44": [
+     "call",
+     "push"
+    ],
+    "43s": [
+     "call"
+    ],
+    "42s": [
+     "call"
+    ],
+    "A3o": [
+     "call",
+     "3bet"
+    ],
+    "K3o": [
+     "foldReg"
+    ],
+    "Q3o": [
+     "callFish"
+    ],
+    "J3o": [
+     "callFish"
+    ],
+    "T3o": [
+     "fold"
+    ],
+    "93o": [
+     "fold"
+    ],
+    "83o": [
+     "fold"
+    ],
+    "73o": [
+     "fold"
+    ],
+    "63o": [
+     "fold"
+    ],
+    "53o": [
+     "foldReg"
+    ],
+    "43o": [
+     "callFish"
+    ],
+    "33": [
+     "call",
+     "push"
+    ],
+    "32s": [
+     "call"
+    ],
+    "A2o": [
+     "call",
+     "3bet"
+    ],
+    "K2o": [
+     "foldReg"
+    ],
+    "Q2o": [
+     "callFish"
+    ],
+    "J2o": [
+     "callFish"
+    ],
+    "T2o": [
+     "fold"
+    ],
+    "92o": [
+     "fold"
+    ],
+    "82o": [
+     "fold"
+    ],
+    "72o": [
+     "fold"
+    ],
+    "62o": [
+     "fold"
+    ],
+    "52o": [
+     "fold"
+    ],
+    "42o": [
+     "fold"
+    ],
+    "32o": [
+     "fold"
+    ],
+    "22": [
+     "call",
+     "push"
+    ]
+   }
+  },
+  {
+   "hero": "BB",
+   "vs": "CO",
+   "stackBb": 25,
+   "openBb": 2,
+   "hands": {
+    "AA": [
+     "3bet"
+    ],
+    "AKs": [
+     "3bet"
+    ],
+    "AQs": [
+     "3bet"
+    ],
+    "AJs": [
+     "3bet"
+    ],
+    "ATs": [
+     "push",
+     "call"
+    ],
+    "A9s": [
+     "call"
+    ],
+    "A8s": [
+     "call"
+    ],
+    "A7s": [
+     "call"
+    ],
+    "A6s": [
+     "call"
+    ],
+    "A5s": [
+     "push",
+     "call"
+    ],
+    "A4s": [
+     "push",
+     "call"
+    ],
+    "A3s": [
+     "push"
+    ],
+    "A2s": [
+     "push"
+    ],
+    "AKo": [
+     "push"
+    ],
+    "KK": [
+     "3bet"
+    ],
+    "KQs": [
+     "call"
+    ],
+    "KJs": [
+     "call"
+    ],
+    "KTs": [
+     "call"
+    ],
+    "K9s": [
+     "push",
+     "call"
+    ],
+    "K8s": [
+     "push",
+     "call"
+    ],
+    "K7s": [
+     "push",
+     "call"
+    ],
+    "K6s": [
+     "call"
+    ],
+    "K5s": [
+     "call"
+    ],
+    "K4s": [
+     "call"
+    ],
+    "K3s": [
+     "call"
+    ],
+    "K2s": [
+     "call"
+    ],
+    "AQo": [
+     "push"
+    ],
+    "KQo": [
+     "call",
+     "push"
+    ],
+    "QQ": [
+     "3bet"
+    ],
+    "QJs": [
+     "call"
+    ],
+    "QTs": [
+     "push",
+     "call"
+    ],
+    "Q9s": [
+     "push",
+     "call"
+    ],
+    "Q8s": [
+     "call"
+    ],
+    "Q7s": [
+     "call"
+    ],
+    "Q6s": [
+     "call"
+    ],
+    "Q5s": [
+     "call"
+    ],
+    "Q4s": [
+     "call"
+    ],
+    "Q3s": [
+     "call"
+    ],
+    "Q2s": [
+     "call"
+    ],
+    "AJo": [
+     "push"
+    ],
+    "KJo": [
+     "call"
+    ],
+    "QJo": [
+     "call"
+    ],
+    "JJ": [
+     "3bet"
+    ],
+    "JTs": [
+     "push",
+     "call"
+    ],
+    "J9s": [
+     "push",
+     "call"
+    ],
+    "J8s": [
+     "call"
+    ],
+    "J7s": [
+     "call"
+    ],
+    "J6s": [
+     "call"
+    ],
+    "J5s": [
+     "call"
+    ],
+    "J4s": [
+     "call"
+    ],
+    "J3s": [
+     "call"
+    ],
+    "J2s": [
+     "call"
+    ],
+    "ATo": [
+     "push",
+     "call"
+    ],
+    "KTo": [
+     "call"
+    ],
+    "QTo": [
+     "call"
+    ],
+    "JTo": [
+     "call"
+    ],
+    "TT": [
+     "3bet"
+    ],
+    "T9s": [
+     "call"
+    ],
+    "T8s": [
+     "call"
+    ],
+    "T7s": [
+     "call"
+    ],
+    "T6s": [
+     "call"
+    ],
+    "T5s": [
+     "call"
+    ],
+    "T4s": [
+     "call"
+    ],
+    "T3s": [
+     "call"
+    ],
+    "T2s": [
+     "call"
+    ],
+    "A9o": [
+     "call"
+    ],
+    "K9o": [
+     "call"
+    ],
+    "Q9o": [
+     "call"
+    ],
+    "J9o": [
+     "call"
+    ],
+    "T9o": [
+     "call"
+    ],
+    "99": [
+     "push"
+    ],
+    "98s": [
+     "call"
+    ],
+    "97s": [
+     "call"
+    ],
+    "96s": [
+     "call"
+    ],
+    "95s": [
+     "call"
+    ],
+    "94s": [
+     "call"
+    ],
+    "93s": [
+     "call"
+    ],
+    "92s": [
+     "call"
+    ],
+    "A8o": [
+     "call"
+    ],
+    "K8o": [
+     "call"
+    ],
+    "Q8o": [
+     "call"
+    ],
+    "J8o": [
+     "call"
+    ],
+    "T8o": [
+     "call"
+    ],
+    "98o": [
+     "call"
+    ],
+    "88": [
+     "push"
+    ],
+    "87s": [
+     "call"
+    ],
+    "86s": [
+     "call"
+    ],
+    "85s": [
+     "call"
+    ],
+    "84s": [
+     "call"
+    ],
+    "83s": [
+     "call"
+    ],
+    "82s": [
+     "call"
+    ],
+    "A7o": [
+     "call"
+    ],
+    "K7o": [
+     "call"
+    ],
+    "Q7o": [
+     "call"
+    ],
+    "J7o": [
+     "call"
+    ],
+    "T7o": [
+     "call"
+    ],
+    "97o": [
+     "call"
+    ],
+    "87o": [
+     "call"
+    ],
+    "77": [
+     "push"
+    ],
+    "76s": [
+     "call"
+    ],
+    "75s": [
+     "call"
+    ],
+    "74s": [
+     "call"
+    ],
+    "73s": [
+     "call"
+    ],
+    "72s": [
+     "call"
+    ],
+    "A6o": [
+     "call"
+    ],
+    "K6o": [
+     "call"
+    ],
+    "Q6o": [
+     "call",
+     "3bet"
+    ],
+    "J6o": [
+     "call",
+     "3bet"
+    ],
+    "T6o": [
+     "foldReg"
+    ],
+    "96o": [
+     "foldReg"
+    ],
+    "86o": [
+     "call"
+    ],
+    "76o": [
+     "call"
+    ],
+    "66": [
+     "push"
+    ],
+    "65s": [
+     "call"
+    ],
+    "64s": [
+     "call"
+    ],
+    "63s": [
+     "call"
+    ],
+    "62s": [
+     "call"
+    ],
+    "A5o": [
+     "push"
+    ],
+    "K5o": [
+     "call",
+     "3bet"
+    ],
+    "Q5o": [
+     "foldReg"
+    ],
+    "J5o": [
+     "foldReg"
+    ],
+    "T5o": [
+     "fold"
+    ],
+    "95o": [
+     "fold"
+    ],
+    "85o": [
+     "callFish"
+    ],
+    "75o": [
+     "call"
+    ],
+    "65o": [
+     "call"
+    ],
+    "55": [
+     "push"
+    ],
+    "54s": [
+     "call"
+    ],
+    "53s": [
+     "call"
+    ],
+    "52s": [
+     "call"
+    ],
+    "A4o": [
+     "push"
+    ],
+    "K4o": [
+     "call",
+     "3bet"
+    ],
+    "Q4o": [
+     "foldReg"
+    ],
+    "J4o": [
+     "callFish"
+    ],
+    "T4o": [
+     "fold"
+    ],
+    "94o": [
+     "fold"
+    ],
+    "84o": [
+     "callFish"
+    ],
+    "74o": [
+     "callFish"
+    ],
+    "64o": [
+     "foldReg"
+    ],
+    "54o": [
+     "call"
+    ],
+    "44": [
+     "push"
+    ],
+    "43s": [
+     "call"
+    ],
+    "42s": [
+     "call"
+    ],
+    "A3o": [
+     "call",
+     "push"
+    ],
+    "K3o": [
+     "foldReg"
+    ],
+    "Q3o": [
+     "foldReg"
+    ],
+    "J3o": [
+     "callFish"
+    ],
+    "T3o": [
+     "fold"
+    ],
+    "93o": [
+     "fold"
+    ],
+    "83o": [
+     "fold"
+    ],
+    "73o": [
+     "fold"
+    ],
+    "63o": [
+     "callFish"
+    ],
+    "53o": [
+     "call"
+    ],
+    "43o": [
+     "callFish"
+    ],
+    "33": [
+     "push"
+    ],
+    "32s": [
+     "call"
+    ],
+    "A2o": [
+     "call",
+     "3bet"
+    ],
+    "K2o": [
+     "foldReg"
+    ],
+    "Q2o": [
+     "callFish"
+    ],
+    "J2o": [
+     "callFish"
+    ],
+    "T2o": [
+     "fold"
+    ],
+    "92o": [
+     "fold"
+    ],
+    "82o": [
+     "fold"
+    ],
+    "72o": [
+     "fold"
+    ],
+    "62o": [
+     "fold"
+    ],
+    "52o": [
+     "fold"
+    ],
+    "42o": [
+     "fold"
+    ],
+    "32o": [
+     "fold"
+    ],
+    "22": [
+     "push"
+    ]
+   }
+  },
+  {
+   "hero": "BB",
+   "vs": "BTN",
+   "stackBb": 40,
+   "openBb": 2,
+   "hands": {
+    "AA": [
+     "3bet"
+    ],
+    "AKs": [
+     "3bet"
+    ],
+    "AQs": [
+     "3bet"
+    ],
+    "AJs": [
+     "3bet"
+    ],
+    "ATs": [
+     "call"
+    ],
+    "A9s": [
+     "call"
+    ],
+    "A8s": [
+     "call"
+    ],
+    "A7s": [
+     "call"
+    ],
+    "A6s": [
+     "call"
+    ],
+    "A5s": [
+     "call"
+    ],
+    "A4s": [
+     "call"
+    ],
+    "A3s": [
+     "call"
+    ],
+    "A2s": [
+     "call"
+    ],
+    "AKo": [
+     "3bet"
+    ],
+    "KK": [
+     "3bet"
+    ],
+    "KQs": [
+     "3bet"
+    ],
+    "KJs": [
+     "call"
+    ],
+    "KTs": [
+     "call"
+    ],
+    "K9s": [
+     "call"
+    ],
+    "K8s": [
+     "call"
+    ],
+    "K7s": [
+     "call"
+    ],
+    "K6s": [
+     "call"
+    ],
+    "K5s": [
+     "call"
+    ],
+    "K4s": [
+     "call"
+    ],
+    "K3s": [
+     "call"
+    ],
+    "K2s": [
+     "call"
+    ],
+    "AQo": [
+     "push"
+    ],
+    "KQo": [
+     "call"
+    ],
+    "QQ": [
+     "3bet"
+    ],
+    "QJs": [
+     "call"
+    ],
+    "QTs": [
+     "call"
+    ],
+    "Q9s": [
+     "call"
+    ],
+    "Q8s": [
+     "call"
+    ],
+    "Q7s": [
+     "call"
+    ],
+    "Q6s": [
+     "call"
+    ],
+    "Q5s": [
+     "call"
+    ],
+    "Q4s": [
+     "call"
+    ],
+    "Q3s": [
+     "call"
+    ],
+    "Q2s": [
+     "call"
+    ],
+    "AJo": [
+     "push"
+    ],
+    "KJo": [
+     "call"
+    ],
+    "QJo": [
+     "call"
+    ],
+    "JJ": [
+     "3bet"
+    ],
+    "JTs": [
+     "call"
+    ],
+    "J9s": [
+     "call"
+    ],
+    "J8s": [
+     "call"
+    ],
+    "J7s": [
+     "call"
+    ],
+    "J6s": [
+     "call"
+    ],
+    "J5s": [
+     "call"
+    ],
+    "J4s": [
+     "call"
+    ],
+    "J3s": [
+     "call"
+    ],
+    "J2s": [
+     "call"
+    ],
+    "ATo": [
+     "call"
+    ],
+    "KTo": [
+     "call"
+    ],
+    "QTo": [
+     "call"
+    ],
+    "JTo": [
+     "call"
+    ],
+    "TT": [
+     "3bet"
+    ],
+    "T9s": [
+     "call"
+    ],
+    "T8s": [
+     "call"
+    ],
+    "T7s": [
+     "call"
+    ],
+    "T6s": [
+     "call",
+     "3bet"
+    ],
+    "T5s": [
+     "call"
+    ],
+    "T4s": [
+     "call"
+    ],
+    "T3s": [
+     "call"
+    ],
+    "T2s": [
+     "call"
+    ],
+    "A9o": [
+     "call"
+    ],
+    "K9o": [
+     "call"
+    ],
+    "Q9o": [
+     "call"
+    ],
+    "J9o": [
+     "call"
+    ],
+    "T9o": [
+     "call"
+    ],
+    "99": [
+     "3bet"
+    ],
+    "98s": [
+     "call"
+    ],
+    "97s": [
+     "call"
+    ],
+    "96s": [
+     "call",
+     "3bet"
+    ],
+    "95s": [
+     "call"
+    ],
+    "94s": [
+     "call"
+    ],
+    "93s": [
+     "call"
+    ],
+    "92s": [
+     "call"
+    ],
+    "A8o": [
+     "call"
+    ],
+    "K8o": [
+     "call"
+    ],
+    "Q8o": [
+     "call"
+    ],
+    "J8o": [
+     "call"
+    ],
+    "T8o": [
+     "call"
+    ],
+    "98o": [
+     "call"
+    ],
+    "88": [
+     "push"
+    ],
+    "87s": [
+     "call"
+    ],
+    "86s": [
+     "call"
+    ],
+    "85s": [
+     "call"
+    ],
+    "84s": [
+     "call"
+    ],
+    "83s": [
+     "call"
+    ],
+    "82s": [
+     "call"
+    ],
+    "A7o": [
+     "call"
+    ],
+    "K7o": [
+     "call"
+    ],
+    "Q7o": [
+     "call"
+    ],
+    "J7o": [
+     "call"
+    ],
+    "T7o": [
+     "call"
+    ],
+    "97o": [
+     "call"
+    ],
+    "87o": [
+     "call"
+    ],
+    "77": [
+     "push"
+    ],
+    "76s": [
+     "call"
+    ],
+    "75s": [
+     "call"
+    ],
+    "74s": [
+     "call"
+    ],
+    "73s": [
+     "call"
+    ],
+    "72s": [
+     "call"
+    ],
+    "A6o": [
+     "call"
+    ],
+    "K6o": [
+     "call"
+    ],
+    "Q6o": [
+     "call",
+     "3bet"
+    ],
+    "J6o": [
+     "foldReg"
+    ],
+    "T6o": [
+     "call",
+     "3bet"
+    ],
+    "96o": [
+     "call"
+    ],
+    "86o": [
+     "call"
+    ],
+    "76o": [
+     "call"
+    ],
+    "66": [
+     "push"
+    ],
+    "65s": [
+     "call"
+    ],
+    "64s": [
+     "call"
+    ],
+    "63s": [
+     "call"
+    ],
+    "62s": [
+     "call"
+    ],
+    "A5o": [
+     "push"
+    ],
+    "K5o": [
+     "call"
+    ],
+    "Q5o": [
+     "call",
+     "3bet"
+    ],
+    "J5o": [
+     "foldReg"
+    ],
+    "T5o": [
+     "callFish"
+    ],
+    "95o": [
+     "callFish"
+    ],
+    "85o": [
+     "foldReg"
+    ],
+    "75o": [
+     "call"
+    ],
+    "65o": [
+     "call"
+    ],
+    "55": [
+     "push"
+    ],
+    "54s": [
+     "call"
+    ],
+    "53s": [
+     "call"
+    ],
+    "52s": [
+     "call"
+    ],
+    "A4o": [
+     "call"
+    ],
+    "K4o": [
+     "call"
+    ],
+    "Q4o": [
+     "foldReg"
+    ],
+    "J4o": [
+     "foldReg"
+    ],
+    "T4o": [
+     "callFish"
+    ],
+    "94o": [
+     "fold"
+    ],
+    "84o": [
+     "callFish"
+    ],
+    "74o": [
+     "foldReg"
+    ],
+    "64o": [
+     "call"
+    ],
+    "54o": [
+     "call"
+    ],
+    "44": [
+     "push"
+    ],
+    "43s": [
+     "call"
+    ],
+    "42s": [
+     "call",
+     "3bet"
+    ],
+    "A3o": [
+     "call"
+    ],
+    "K3o": [
+     "call"
+    ],
+    "Q3o": [
+     "foldReg"
+    ],
+    "J3o": [
+     "foldReg"
+    ],
+    "T3o": [
+     "fold"
+    ],
+    "93o": [
+     "fold"
+    ],
+    "83o": [
+     "fold"
+    ],
+    "73o": [
+     "callFish"
+    ],
+    "63o": [
+     "callFish"
+    ],
+    "53o": [
+     "foldReg"
+    ],
+    "43o": [
+     "foldReg"
+    ],
+    "33": [
+     "push"
+    ],
+    "32s": [
+     "call",
+     "3bet"
+    ],
+    "A2o": [
+     "call"
+    ],
+    "K2o": [
+     "call",
+     "3bet"
+    ],
+    "Q2o": [
+     "foldReg"
+    ],
+    "J2o": [
+     "foldReg"
+    ],
+    "T2o": [
+     "fold"
+    ],
+    "92o": [
+     "fold"
+    ],
+    "82o": [
+     "fold"
+    ],
+    "72o": [
+     "fold"
+    ],
+    "62o": [
+     "fold"
+    ],
+    "52o": [
+     "callFish"
+    ],
+    "42o": [
+     "callFish"
+    ],
+    "32o": [
+     "fold"
+    ],
+    "22": [
+     "push"
+    ]
+   }
+  },
+  {
+   "hero": "BB",
+   "vs": "BTN",
+   "stackBb": 35,
+   "openBb": 2,
+   "hands": {
+    "AA": [
+     "3bet"
+    ],
+    "AKs": [
+     "3bet"
+    ],
+    "AQs": [
+     "3bet"
+    ],
+    "AJs": [
+     "3bet"
+    ],
+    "ATs": [
+     "3bet"
+    ],
+    "A9s": [
+     "call"
+    ],
+    "A8s": [
+     "call"
+    ],
+    "A7s": [
+     "call"
+    ],
+    "A6s": [
+     "call"
+    ],
+    "A5s": [
+     "call"
+    ],
+    "A4s": [
+     "call"
+    ],
+    "A3s": [
+     "call",
+     "push"
+    ],
+    "A2s": [
+     "call",
+     "push"
+    ],
+    "AKo": [
+     "3bet"
+    ],
+    "KK": [
+     "3bet"
+    ],
+    "KQs": [
+     "3bet"
+    ],
+    "KJs": [
+     "call"
+    ],
+    "KTs": [
+     "call"
+    ],
+    "K9s": [
+     "call"
+    ],
+    "K8s": [
+     "call"
+    ],
+    "K7s": [
+     "call"
+    ],
+    "K6s": [
+     "call"
+    ],
+    "K5s": [
+     "call"
+    ],
+    "K4s": [
+     "call"
+    ],
+    "K3s": [
+     "call"
+    ],
+    "K2s": [
+     "call"
+    ],
+    "AQo": [
+     "push"
+    ],
+    "KQo": [
+     "call"
+    ],
+    "QQ": [
+     "3bet"
+    ],
+    "QJs": [
+     "call"
+    ],
+    "QTs": [
+     "call"
+    ],
+    "Q9s": [
+     "call"
+    ],
+    "Q8s": [
+     "call"
+    ],
+    "Q7s": [
+     "call"
+    ],
+    "Q6s": [
+     "call"
+    ],
+    "Q5s": [
+     "call"
+    ],
+    "Q4s": [
+     "call"
+    ],
+    "Q3s": [
+     "call"
+    ],
+    "Q2s": [
+     "call"
+    ],
+    "AJo": [
+     "push"
+    ],
+    "KJo": [
+     "call"
+    ],
+    "QJo": [
+     "call"
+    ],
+    "JJ": [
+     "3bet"
+    ],
+    "JTs": [
+     "call"
+    ],
+    "J9s": [
+     "call"
+    ],
+    "J8s": [
+     "call"
+    ],
+    "J7s": [
+     "call"
+    ],
+    "J6s": [
+     "call"
+    ],
+    "J5s": [
+     "call"
+    ],
+    "J4s": [
+     "call"
+    ],
+    "J3s": [
+     "call"
+    ],
+    "J2s": [
+     "call"
+    ],
+    "ATo": [
+     "call",
+     "push"
+    ],
+    "KTo": [
+     "call"
+    ],
+    "QTo": [
+     "call"
+    ],
+    "JTo": [
+     "call"
+    ],
+    "TT": [
+     "3bet"
+    ],
+    "T9s": [
+     "call"
+    ],
+    "T8s": [
+     "call"
+    ],
+    "T7s": [
+     "call"
+    ],
+    "T6s": [
+     "call"
+    ],
+    "T5s": [
+     "call"
+    ],
+    "T4s": [
+     "call"
+    ],
+    "T3s": [
+     "call"
+    ],
+    "T2s": [
+     "call"
+    ],
+    "A9o": [
+     "call"
+    ],
+    "K9o": [
+     "call"
+    ],
+    "Q9o": [
+     "call"
+    ],
+    "J9o": [
+     "call"
+    ],
+    "T9o": [
+     "call"
+    ],
+    "99": [
+     "3bet"
+    ],
+    "98s": [
+     "call"
+    ],
+    "97s": [
+     "call"
+    ],
+    "96s": [
+     "call"
+    ],
+    "95s": [
+     "call"
+    ],
+    "94s": [
+     "call"
+    ],
+    "93s": [
+     "call"
+    ],
+    "92s": [
+     "call"
+    ],
+    "A8o": [
+     "call"
+    ],
+    "K8o": [
+     "call"
+    ],
+    "Q8o": [
+     "call"
+    ],
+    "J8o": [
+     "call"
+    ],
+    "T8o": [
+     "call"
+    ],
+    "98o": [
+     "call"
+    ],
+    "88": [
+     "push"
+    ],
+    "87s": [
+     "call"
+    ],
+    "86s": [
+     "call"
+    ],
+    "85s": [
+     "call"
+    ],
+    "84s": [
+     "call"
+    ],
+    "83s": [
+     "call"
+    ],
+    "82s": [
+     "call"
+    ],
+    "A7o": [
+     "call"
+    ],
+    "K7o": [
+     "call"
+    ],
+    "Q7o": [
+     "call"
+    ],
+    "J7o": [
+     "call"
+    ],
+    "T7o": [
+     "call"
+    ],
+    "97o": [
+     "call"
+    ],
+    "87o": [
+     "call"
+    ],
+    "77": [
+     "push"
+    ],
+    "76s": [
+     "call"
+    ],
+    "75s": [
+     "call"
+    ],
+    "74s": [
+     "call"
+    ],
+    "73s": [
+     "call"
+    ],
+    "72s": [
+     "call"
+    ],
+    "A6o": [
+     "call"
+    ],
+    "K6o": [
+     "call"
+    ],
+    "Q6o": [
+     "call",
+     "3bet"
+    ],
+    "J6o": [
+     "foldReg"
+    ],
+    "T6o": [
+     "call",
+     "3bet"
+    ],
+    "96o": [
+     "call"
+    ],
+    "86o": [
+     "call"
+    ],
+    "76o": [
+     "call"
+    ],
+    "66": [
+     "push"
+    ],
+    "65s": [
+     "call"
+    ],
+    "64s": [
+     "call"
+    ],
+    "63s": [
+     "call"
+    ],
+    "62s": [
+     "call"
+    ],
+    "A5o": [
+     "push"
+    ],
+    "K5o": [
+     "call"
+    ],
+    "Q5o": [
+     "call",
+     "3bet"
+    ],
+    "J5o": [
+     "foldReg"
+    ],
+    "T5o": [
+     "callFish"
+    ],
+    "95o": [
+     "callFish"
+    ],
+    "85o": [
+     "foldReg"
+    ],
+    "75o": [
+     "call"
+    ],
+    "65o": [
+     "call"
+    ],
+    "55": [
+     "push"
+    ],
+    "54s": [
+     "call"
+    ],
+    "53s": [
+     "call"
+    ],
+    "52s": [
+     "call"
+    ],
+    "A4o": [
+     "push"
+    ],
+    "K4o": [
+     "call"
+    ],
+    "Q4o": [
+     "foldReg"
+    ],
+    "J4o": [
+     "foldReg"
+    ],
+    "T4o": [
+     "callFish"
+    ],
+    "94o": [
+     "fold"
+    ],
+    "84o": [
+     "callFish"
+    ],
+    "74o": [
+     "foldReg"
+    ],
+    "64o": [
+     "call"
+    ],
+    "54o": [
+     "call"
+    ],
+    "44": [
+     "push"
+    ],
+    "43s": [
+     "call"
+    ],
+    "42s": [
+     "call"
+    ],
+    "A3o": [
+     "push"
+    ],
+    "K3o": [
+     "call",
+     "3bet"
+    ],
+    "Q3o": [
+     "foldReg"
+    ],
+    "J3o": [
+     "foldReg"
+    ],
+    "T3o": [
+     "callFish"
+    ],
+    "93o": [
+     "fold"
+    ],
+    "83o": [
+     "fold"
+    ],
+    "73o": [
+     "callFish"
+    ],
+    "63o": [
+     "callFish"
+    ],
+    "53o": [
+     "foldReg"
+    ],
+    "43o": [
+     "foldReg"
+    ],
+    "33": [
+     "push"
+    ],
+    "32s": [
+     "call"
+    ],
+    "A2o": [
+     "call"
+    ],
+    "K2o": [
+     "call",
+     "3bet"
+    ],
+    "Q2o": [
+     "foldReg"
+    ],
+    "J2o": [
+     "foldReg"
+    ],
+    "T2o": [
+     "callFish"
+    ],
+    "92o": [
+     "fold"
+    ],
+    "82o": [
+     "fold"
+    ],
+    "72o": [
+     "fold"
+    ],
+    "62o": [
+     "fold"
+    ],
+    "52o": [
+     "callFish"
+    ],
+    "42o": [
+     "callFish"
+    ],
+    "32o": [
+     "fold"
+    ],
+    "22": [
+     "push"
+    ]
+   }
+  },
+  {
+   "hero": "BB",
+   "vs": "BTN",
+   "stackBb": 25,
+   "openBb": 2,
+   "hands": {
+    "AA": [
+     "3bet"
+    ],
+    "AKs": [
+     "3bet"
+    ],
+    "AQs": [
+     "3bet"
+    ],
+    "AJs": [
+     "push",
+     "3bet"
+    ],
+    "ATs": [
+     "push"
+    ],
+    "A9s": [
+     "call"
+    ],
+    "A8s": [
+     "call"
+    ],
+    "A7s": [
+     "call"
+    ],
+    "A6s": [
+     "call"
+    ],
+    "A5s": [
+     "call"
+    ],
+    "A4s": [
+     "push"
+    ],
+    "A3s": [
+     "push"
+    ],
+    "A2s": [
+     "push"
+    ],
+    "AKo": [
+     "3bet"
+    ],
+    "KK": [
+     "3bet"
+    ],
+    "KQs": [
+     "call"
+    ],
+    "KJs": [
+     "call"
+    ],
+    "KTs": [
+     "call"
+    ],
+    "K9s": [
+     "push"
+    ],
+    "K8s": [
+     "push"
+    ],
+    "K7s": [
+     "push"
+    ],
+    "K6s": [
+     "push"
+    ],
+    "K5s": [
+     "push"
+    ],
+    "K4s": [
+     "call"
+    ],
+    "K3s": [
+     "call"
+    ],
+    "K2s": [
+     "call"
+    ],
+    "AQo": [
+     "push",
+     "3bet"
+    ],
+    "KQo": [
+     "push"
+    ],
+    "QQ": [
+     "3bet"
+    ],
+    "QJs": [
+     "call"
+    ],
+    "QTs": [
+     "call"
+    ],
+    "Q9s": [
+     "push"
+    ],
+    "Q8s": [
+     "call"
+    ],
+    "Q7s": [
+     "call"
+    ],
+    "Q6s": [
+     "call"
+    ],
+    "Q5s": [
+     "call"
+    ],
+    "Q4s": [
+     "call"
+    ],
+    "Q3s": [
+     "call"
+    ],
+    "Q2s": [
+     "call"
+    ],
+    "AJo": [
+     "push"
+    ],
+    "KJo": [
+     "call"
+    ],
+    "QJo": [
+     "call"
+    ],
+    "JJ": [
+     "3bet"
+    ],
+    "JTs": [
+     "push"
+    ],
+    "J9s": [
+     "push"
+    ],
+    "J8s": [
+     "call"
+    ],
+    "J7s": [
+     "call"
+    ],
+    "J6s": [
+     "call"
+    ],
+    "J5s": [
+     "call"
+    ],
+    "J4s": [
+     "call"
+    ],
+    "J3s": [
+     "call"
+    ],
+    "J2s": [
+     "call"
+    ],
+    "ATo": [
+     "push"
+    ],
+    "KTo": [
+     "call"
+    ],
+    "QTo": [
+     "call"
+    ],
+    "JTo": [
+     "call"
+    ],
+    "TT": [
+     "3bet"
+    ],
+    "T9s": [
+     "push"
+    ],
+    "T8s": [
+     "call"
+    ],
+    "T7s": [
+     "call"
+    ],
+    "T6s": [
+     "call"
+    ],
+    "T5s": [
+     "call"
+    ],
+    "T4s": [
+     "call"
+    ],
+    "T3s": [
+     "call"
+    ],
+    "T2s": [
+     "call"
+    ],
+    "A9o": [
+     "push"
+    ],
+    "K9o": [
+     "call"
+    ],
+    "Q9o": [
+     "call"
+    ],
+    "J9o": [
+     "call"
+    ],
+    "T9o": [
+     "call"
+    ],
+    "99": [
+     "push"
+    ],
+    "98s": [
+     "call"
+    ],
+    "97s": [
+     "call"
+    ],
+    "96s": [
+     "call"
+    ],
+    "95s": [
+     "call"
+    ],
+    "94s": [
+     "call"
+    ],
+    "93s": [
+     "call"
+    ],
+    "92s": [
+     "call"
+    ],
+    "A8o": [
+     "call"
+    ],
+    "K8o": [
+     "call"
+    ],
+    "Q8o": [
+     "call"
+    ],
+    "J8o": [
+     "call"
+    ],
+    "T8o": [
+     "call"
+    ],
+    "98o": [
+     "call"
+    ],
+    "88": [
+     "push"
+    ],
+    "87s": [
+     "call"
+    ],
+    "86s": [
+     "call"
+    ],
+    "85s": [
+     "call"
+    ],
+    "84s": [
+     "call"
+    ],
+    "83s": [
+     "call"
+    ],
+    "82s": [
+     "call"
+    ],
+    "A7o": [
+     "call"
+    ],
+    "K7o": [
+     "call"
+    ],
+    "Q7o": [
+     "call"
+    ],
+    "J7o": [
+     "call"
+    ],
+    "T7o": [
+     "call"
+    ],
+    "97o": [
+     "call"
+    ],
+    "87o": [
+     "call"
+    ],
+    "77": [
+     "push"
+    ],
+    "76s": [
+     "call"
+    ],
+    "75s": [
+     "call"
+    ],
+    "74s": [
+     "call"
+    ],
+    "73s": [
+     "call"
+    ],
+    "72s": [
+     "call"
+    ],
+    "A6o": [
+     "call"
+    ],
+    "K6o": [
+     "call"
+    ],
+    "Q6o": [
+     "call"
+    ],
+    "J6o": [
+     "call",
+     "3bet"
+    ],
+    "T6o": [
+     "call"
+    ],
+    "96o": [
+     "call"
+    ],
+    "86o": [
+     "call"
+    ],
+    "76o": [
+     "call"
+    ],
+    "66": [
+     "push"
+    ],
+    "65s": [
+     "call"
+    ],
+    "64s": [
+     "call"
+    ],
+    "63s": [
+     "call"
+    ],
+    "62s": [
+     "call"
+    ],
+    "A5o": [
+     "push"
+    ],
+    "K5o": [
+     "call"
+    ],
+    "Q5o": [
+     "call",
+     "3bet"
+    ],
+    "J5o": [
+     "foldReg"
+    ],
+    "T5o": [
+     "callFish"
+    ],
+    "95o": [
+     "call"
+    ],
+    "85o": [
+     "call"
+    ],
+    "75o": [
+     "call"
+    ],
+    "65o": [
+     "call"
+    ],
+    "55": [
+     "push"
+    ],
+    "54s": [
+     "call"
+    ],
+    "53s": [
+     "call"
+    ],
+    "52s": [
+     "call"
+    ],
+    "A4o": [
+     "push"
+    ],
+    "K4o": [
+     "call"
+    ],
+    "Q4o": [
+     "call",
+     "3bet"
+    ],
+    "J4o": [
+     "foldReg"
+    ],
+    "T4o": [
+     "callFish"
+    ],
+    "94o": [
+     "fold"
+    ],
+    "84o": [
+     "callFish"
+    ],
+    "74o": [
+     "callFish"
+    ],
+    "64o": [
+     "call"
+    ],
+    "54o": [
+     "call"
+    ],
+    "44": [
+     "push"
+    ],
+    "43s": [
+     "call"
+    ],
+    "42s": [
+     "call"
+    ],
+    "A3o": [
+     "push"
+    ],
+    "K3o": [
+     "call",
+     "3bet"
+    ],
+    "Q3o": [
+     "call",
+     "3bet"
+    ],
+    "J3o": [
+     "foldReg"
+    ],
+    "T3o": [
+     "callFish"
+    ],
+    "93o": [
+     "fold"
+    ],
+    "83o": [
+     "fold"
+    ],
+    "73o": [
+     "fold"
+    ],
+    "63o": [
+     "callFish"
+    ],
+    "53o": [
+     "call"
+    ],
+    "43o": [
+     "foldReg"
+    ],
+    "33": [
+     "push"
+    ],
+    "32s": [
+     "call"
+    ],
+    "A2o": [
+     "push"
+    ],
+    "K2o": [
+     "call",
+     "3bet"
+    ],
+    "Q2o": [
+     "foldReg"
+    ],
+    "J2o": [
+     "foldReg"
+    ],
+    "T2o": [
+     "callFish"
+    ],
+    "92o": [
+     "fold"
+    ],
+    "82o": [
+     "fold"
+    ],
+    "72o": [
+     "fold"
+    ],
+    "62o": [
+     "fold"
+    ],
+    "52o": [
+     "callFish"
+    ],
+    "42o": [
+     "callFish"
+    ],
+    "32o": [
+     "fold"
+    ],
+    "22": [
+     "push"
+    ]
+   }
+  }
+ ]
+}
