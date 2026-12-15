@@ -31,7 +31,7 @@ describe("safePath", () => {
 
   it("a percent-encoded control char stays encoded inside the path (no new host)", () => {
     expect(safePath("/%09/evil.com", "/")).toBe("/%09/evil.com");
-    expect(new URL(safePath("/%09/evil.com", "/"), "https://pokerlife.ru").host).toBe("pokerlife.ru");
+    expect(new URL(safePath("/%09/evil.com", "/"), "https://poker-loop.com").host).toBe("poker-loop.com");
   });
 
   it("an already-decoded %09 (a real tab) is rejected", () => {

@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { sendTelegram, setTelegramFetch, telegramText } from "./telegram";
 import { sendPush, setPushSender, type PushSender } from "./push";
 
-const n = { title: "🔴 <Lex> в эфире", body: "Turbo & co", url: "https://pokerlife.ru/streams/x" };
+const n = { title: "🔴 <Lex> в эфире", body: "Turbo & co", url: "https://poker-loop.com/streams/x" };
 
 afterEach(() => {
   setTelegramFetch(null);
@@ -13,8 +13,8 @@ afterEach(() => {
 
 describe("telegram", () => {
   it("HTML text: bold title, body, link; names escaped", () => {
-    expect(telegramText(n)).toBe("<b>🔴 &lt;Lex&gt; в эфире</b>\nTurbo &amp; co\n\nhttps://pokerlife.ru/streams/x");
-    expect(telegramText({ ...n, body: null })).toBe("<b>🔴 &lt;Lex&gt; в эфире</b>\n\nhttps://pokerlife.ru/streams/x");
+    expect(telegramText(n)).toBe("<b>🔴 &lt;Lex&gt; в эфире</b>\nTurbo &amp; co\n\nhttps://poker-loop.com/streams/x");
+    expect(telegramText({ ...n, body: null })).toBe("<b>🔴 &lt;Lex&gt; в эфире</b>\n\nhttps://poker-loop.com/streams/x");
   });
 
   it("posts sendMessage to the user's chat", async () => {

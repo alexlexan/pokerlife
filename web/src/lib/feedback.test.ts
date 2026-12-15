@@ -45,8 +45,8 @@ describe("telegramContact", () => {
 
 describe("shortPageUrl", () => {
   it("host + path", () => {
-    expect(shortPageUrl("https://pokerlife.ru/ru/players/x?tab=1#a")).toBe("pokerlife.ru/ru/players/x");
-    expect(shortPageUrl("https://pokerlife.ru/")).toBe("pokerlife.ru");
+    expect(shortPageUrl("https://poker-loop.com/ru/players/x?tab=1#a")).toBe("poker-loop.com/ru/players/x");
+    expect(shortPageUrl("https://poker-loop.com/")).toBe("poker-loop.com");
   });
 });
 

@@ -129,7 +129,7 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.NAMESPACE }}/${{ matrix.app }}:${{ needs.plan.outputs.environment }}-latest
           build-args: |
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
-            NEXT_PUBLIC_SITE_HOSTS=${{ vars.NEXT_PUBLIC_SITE_HOSTS || 'pokerlife.ru,www.pokerlife.ru' }}
+            NEXT_PUBLIC_SITE_HOSTS=${{ vars.NEXT_PUBLIC_SITE_HOSTS || 'poker-loop.com,www.poker-loop.com' }}
             NEXT_PUBLIC_PARTNERS_EMAIL=${{ vars.NEXT_PUBLIC_PARTNERS_EMAIL }}
             NEXT_PUBLIC_PARTNERS_TELEGRAM=${{ vars.NEXT_PUBLIC_PARTNERS_TELEGRAM }}
           cache-from: type=gha,scope=${{ matrix.app }}-${{ needs.plan.outputs.environment }}

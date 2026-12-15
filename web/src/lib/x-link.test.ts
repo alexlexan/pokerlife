@@ -33,11 +33,11 @@ describe("linkReturn", () => {
 });
 
 describe("fallbackReturn", () => {
-  const origin = "https://pokerlife.ru";
+  const origin = "https://poker-loop.com";
   it("/en/me for an English visitor (our Referer or NEXT_LOCALE=en), else /me", () => {
-    expect(fallbackReturn("https://pokerlife.ru/en/me", undefined, origin)).toBe("/en/me");
+    expect(fallbackReturn("https://poker-loop.com/en/me", undefined, origin)).toBe("/en/me");
     expect(fallbackReturn(null, "en", origin)).toBe("/en/me");
-    expect(fallbackReturn("https://pokerlife.ru/me", "ru", origin)).toBe("/me");
+    expect(fallbackReturn("https://poker-loop.com/me", "ru", origin)).toBe("/me");
     expect(fallbackReturn("https://x.com/en/i/oauth2", undefined, origin)).toBe("/me");
     expect(fallbackReturn("junk", undefined, origin)).toBe("/me");
     expect(fallbackReturn(null, undefined, origin)).toBe("/me");

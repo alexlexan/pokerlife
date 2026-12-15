@@ -3,7 +3,7 @@ import { routing } from "@/i18n/routing";
 
 export type Locale = (typeof routing.locales)[number];
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://pokerlife.ru").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://poker-loop.com").replace(/\/$/, "");
 export const SITE_NAME = "PokerLoop";
 
 export const OG_LOCALE: Record<Locale, string> = { ru: "ru_RU", en: "en_US" };

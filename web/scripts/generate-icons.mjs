@@ -107,7 +107,7 @@ function ogSvg({ line1, line2 }) {
   <text x="80" y="150" font-family="Arial Black, Helvetica Neue, Arial" font-weight="900" font-size="64" fill="#FFFFFF" letter-spacing="-2">PokerLoop</text>
   <text x="80" y="400" font-family="Helvetica Neue, Arial" font-weight="700" font-size="56" fill="#FFFFFF">${line1}</text>
   <text x="80" y="470" font-family="Helvetica Neue, Arial" font-weight="700" font-size="56" fill="${BRAND}">${line2}</text>
-  <text x="80" y="560" font-family="Helvetica Neue, Arial" font-size="28" fill="#FFFFFF" fill-opacity="0.55">pokerlife.ru</text>
+  <text x="80" y="560" font-family="Helvetica Neue, Arial" font-size="28" fill="#FFFFFF" fill-opacity="0.55">poker-loop.com</text>
 </svg>`;
 }
 await mkdir("public/og", { recursive: true });

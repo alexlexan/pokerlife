@@ -45,7 +45,7 @@ beforeEach(() => {
   vi.stubEnv("VAPID_PUBLIC_KEY", "BPub");
   vi.stubEnv("VAPID_PRIVATE_KEY", "priv");
   vi.stubEnv("VAPID_SUBJECT", "mailto:a@b.c");
-  vi.stubEnv("FRONTEND_URL", "https://pokerlife.ru");
+  vi.stubEnv("FRONTEND_URL", "https://poker-loop.com");
   testLimiter.reset();
   resetBotUsername();
   tgReplies.length = 0;

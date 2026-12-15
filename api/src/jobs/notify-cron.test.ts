@@ -16,7 +16,7 @@ import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 
 const NOW = new Date("2026-12-12T12:00:00Z");
 const row = (o: Record<string, unknown> = {}) => ({
-  id: "n1", userId: "u1", kind: "NEW_POST", dedupeKey: "post:p1", title: "T", body: null, url: "https://pokerlife.ru/posts/x", createdAt: NOW, ...o,
+  id: "n1", userId: "u1", kind: "NEW_POST", dedupeKey: "post:p1", title: "T", body: null, url: "https://poker-loop.com/posts/x", createdAt: NOW, ...o,
 });
 const user = (o: Record<string, unknown> = {}) => ({
   id: "u1", telegramId: "777", notificationSettings: null, pushSubscriptions: [{ id: "d1", endpoint: "https://fcm.googleapis.com/fcm/send/d1", p256dh: "k", auth: "a" }], ...o,

@@ -586,7 +586,7 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
       ]);
       const { lessons, corrupt } = parseLessonsLog(lessonsRaw);
       const lines = buildDigest({
-        now: new Date(), siteUrl: process.env.SITE_URL ?? "https://pokerlife.ru", recent, cards, extra, lastRun, lessons, lessonsCorrupt: corrupt,
+        now: new Date(), siteUrl: process.env.SITE_URL ?? "https://poker-loop.com", recent, cards, extra, lastRun, lessons, lessonsCorrupt: corrupt,
       });
       await writeDigest(notionHttpFromEnv(), pageId, lines);
       // the lines are on the page now: a stale file must not leak into the next run's digest (readExtraFile checked the path)

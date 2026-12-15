@@ -104,7 +104,7 @@ services:
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
         # Twitch embed `parent` hosts (see .env.example); inlined into the client bundle at build time
-        NEXT_PUBLIC_SITE_HOSTS: ${NEXT_PUBLIC_SITE_HOSTS:-pokerlife.ru,www.pokerlife.ru}
+        NEXT_PUBLIC_SITE_HOSTS: ${NEXT_PUBLIC_SITE_HOSTS:-poker-loop.com,www.poker-loop.com}
         # /partners «Напрямую» block (see .env.example); both empty = the block is hidden
         NEXT_PUBLIC_PARTNERS_EMAIL: ${NEXT_PUBLIC_PARTNERS_EMAIL:-}
         NEXT_PUBLIC_PARTNERS_TELEGRAM: ${NEXT_PUBLIC_PARTNERS_TELEGRAM:-}

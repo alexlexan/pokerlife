@@ -15,16 +15,16 @@ describe("localePath", () => {
 describe("alternates", () => {
   it("links both languages with x-default to Russian", () => {
     expect(alternates("/players", "en")).toEqual({
-      canonical: "https://pokerlife.ru/en/players",
+      canonical: "https://poker-loop.com/en/players",
       languages: {
-        en: "https://pokerlife.ru/en/players",
-        ru: "https://pokerlife.ru/players",
-        "x-default": "https://pokerlife.ru/players",
+        en: "https://poker-loop.com/en/players",
+        ru: "https://poker-loop.com/players",
+        "x-default": "https://poker-loop.com/players",
       },
     });
   });
   it("points an untranslated locale's canonical at the original and drops hreflang", () => {
-    expect(alternates("/posts/x", "en", ["ru"])).toEqual({ canonical: "https://pokerlife.ru/posts/x" });
+    expect(alternates("/posts/x", "en", ["ru"])).toEqual({ canonical: "https://poker-loop.com/posts/x" });
   });
 });
 
@@ -40,27 +40,27 @@ describe("metaDescription", () => {
 });
 
 describe("isInternalHref", () => {
-  const site = "https://pokerlife.ru";
+  const site = "https://poker-loop.com";
   it("relative paths and anchors are ours", () => {
     expect(isInternalHref("/posts/abc", site)).toBe(true);
     expect(isInternalHref("#comments", site)).toBe(true);
     expect(isInternalHref("players/ivan", site)).toBe(true);
   });
   it("our host, with or without www", () => {
-    expect(isInternalHref("https://pokerlife.ru/en/events", site)).toBe(true);
-    expect(isInternalHref("https://www.pokerlife.ru/", site)).toBe(true);
+    expect(isInternalHref("https://poker-loop.com/en/events", site)).toBe(true);
+    expect(isInternalHref("https://www.poker-loop.com/", site)).toBe(true);
   });
   it("other hosts, protocol-relative and non-http links are external", () => {
     expect(isInternalHref("https://t.me/pokerlife", site)).toBe(false);
-    expect(isInternalHref("//evil.example/pokerlife.ru", site)).toBe(false);
-    expect(isInternalHref("https://pokerlife.ru.evil.example/", site)).toBe(false);
-    expect(isInternalHref("mailto:hi@pokerlife.ru", site)).toBe(false);
+    expect(isInternalHref("//evil.example/poker-loop.com", site)).toBe(false);
+    expect(isInternalHref("https://poker-loop.com.evil.example/", site)).toBe(false);
+    expect(isInternalHref("mailto:hi@poker-loop.com", site)).toBe(false);
     expect(isInternalHref(undefined, site)).toBe(false);
   });
 });
 
 describe("internalRoute", () => {
-  const site = "https://pokerlife.ru";
+  const site = "https://poker-loop.com";
   it("bare paths keep the current locale", () => {
     expect(internalRoute("/players/ivan", site)).toEqual({ href: "/players/ivan" });
     expect(internalRoute("/posts/a?x=1#c", site)).toEqual({ href: "/posts/a?x=1#c" });
@@ -73,8 +73,8 @@ describe("internalRoute", () => {
     expect(internalRoute("/english", site)).toEqual({ href: "/english" });
   });
   it("our absolute URLs lose the origin", () => {
-    expect(internalRoute("https://www.pokerlife.ru/en/players/ivan#r", site)).toEqual({ href: "/players/ivan#r", locale: "en" });
-    expect(internalRoute("https://pokerlife.ru/", site)).toEqual({ href: "/" });
+    expect(internalRoute("https://www.poker-loop.com/en/players/ivan#r", site)).toEqual({ href: "/players/ivan#r", locale: "en" });
+    expect(internalRoute("https://poker-loop.com/", site)).toEqual({ href: "/" });
   });
   it("external links, anchors and relative paths are not routes", () => {
     expect(internalRoute("https://t.me/pokerlife", site)).toBeNull();

@@ -1,6 +1,6 @@
 # PokerLife — web
 
-Next.js 16 (App Router) frontend of pokerlife.ru: news feed, players, events/series, streams. RU (default) / EN.
+Next.js 16 (App Router) frontend of poker-loop.com: news feed, players, events/series, streams. RU (default) / EN.
 Before writing code read `AGENTS.md` (this Next.js differs from older versions).
 
 ## Stack
