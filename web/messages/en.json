@@ -1344,10 +1344,6 @@
         ],
         "simpleEven": "If you'd rather not mix, play {action}.",
         "sources": {
-          "spr": {
-            "label": "Charts: SPR Poker",
-            "url": "https://youtu.be/HoHpO5SXd68"
-          },
           "gto": {
             "label": "Solution: GTO Wizard",
             "url": "https://gtowizard.com",

@@ -212,14 +212,14 @@ export function RangesView() {
               title={title}
             />
           </div>
-          {(chart.source === "spr" || chart.source === "gto") && (
+          {chart.source === "gto" && (
             <a
-              href={t(`sources.${chart.source}.url`)}
+              href={t("sources.gto.url")}
               target="_blank"
               rel="noopener"
               className={cn("mt-2.5 inline-block rounded-sm text-xs text-muted-foreground hover:text-ink", FOCUS_RING)}
             >
-              {t(chart.amateur ? `sources.${chart.source}.amateur` : `sources.${chart.source}.label`)}
+              {t(chart.amateur ? "sources.gto.amateur" : "sources.gto.label")}
             </a>
           )}
         </section>
