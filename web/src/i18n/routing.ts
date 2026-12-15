@@ -2,15 +2,18 @@ import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
   locales: ["en", "ru"],
-  defaultLocale: "ru",
-  // Russian lives at the root (poker-loop.com/players), English under /en.
-  localePrefix: "as-needed",
+  defaultLocale: "en",
+  // Every page carries its language: /en/players, /ru/players. The bare root (and any old unprefixed link) is sent
+  // to the visitor's language below.
+  localePrefix: "always",
   // hreflang/canonical come from page metadata (src/lib/seo.ts): a post without an English
   // translation must not advertise an /en alternate, which the middleware header would.
   alternateLinks: false,
-  // The URL alone decides the language: no Accept-Language/cookie redirect from / to /en
-  // (crawlers sending English headers must still index the Russian root).
-  localeDetection: false,
+  // An unprefixed URL goes to the NEXT_LOCALE cookie's language, else Accept-Language's, else English (crawlers come
+  // without the header). Choosing a language in the switcher writes NEXT_LOCALE, which beats the browser's language from
+  // then on (next-intl sets it only when the choice differs from Accept-Language).
+  localeDetection: true,
+  localeCookie: { maxAge: 60 * 60 * 24 * 365 },
 });
 
 /**

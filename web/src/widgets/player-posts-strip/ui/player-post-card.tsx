@@ -72,7 +72,7 @@ export const PlayerPostCard = ({ post, onOpen }: PlayerPostCardProps) => {
               urls={post.mediaUrls}
               poster={post.posterUrl}
               author={{ name: view.sourceName, photoUrl: view.sourceAvatar }}
-              alt=""
+              alt={view.sourceName}
               sizes="84px"
               box={1}
               playBadge={false}

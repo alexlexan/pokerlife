@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import { alternates, internalRoute, isInternalHref, localePath, metaDescription } from "./seo";
 
 describe("localePath", () => {
-  it("keeps Russian at the root", () => {
-    expect(localePath("/", "ru")).toBe("/");
-    expect(localePath("/players", "ru")).toBe("/players");
+  it("prefixes Russian", () => {
+    expect(localePath("/", "ru")).toBe("/ru");
+    expect(localePath("/players", "ru")).toBe("/ru/players");
   });
   it("prefixes English", () => {
     expect(localePath("/", "en")).toBe("/en");
@@ -13,18 +13,18 @@ describe("localePath", () => {
 });
 
 describe("alternates", () => {
-  it("links both languages with x-default to Russian", () => {
+  it("links both languages with x-default to English", () => {
     expect(alternates("/players", "en")).toEqual({
       canonical: "https://poker-loop.com/en/players",
       languages: {
         en: "https://poker-loop.com/en/players",
-        ru: "https://poker-loop.com/players",
-        "x-default": "https://poker-loop.com/players",
+        ru: "https://poker-loop.com/ru/players",
+        "x-default": "https://poker-loop.com/en/players",
       },
     });
   });
   it("points an untranslated locale's canonical at the original and drops hreflang", () => {
-    expect(alternates("/posts/x", "en", ["ru"])).toEqual({ canonical: "https://poker-loop.com/posts/x" });
+    expect(alternates("/posts/x", "en", ["ru"])).toEqual({ canonical: "https://poker-loop.com/ru/posts/x" });
   });
 });
 

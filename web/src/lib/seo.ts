@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localePrefix } from "@/i18n/paths";
 import { routing } from "@/i18n/routing";
 
 export type Locale = (typeof routing.locales)[number];
@@ -8,10 +9,9 @@ export const SITE_NAME = "PokerLoop";
 
 export const OG_LOCALE: Record<Locale, string> = { ru: "ru_RU", en: "en_US" };
 
-/** Path as the router serves it: "/players" → "/players" (ru) or "/en/players". */
+/** Path as the router serves it: "/players" → "/ru/players" or "/en/players"; "/" → "/ru", "/en". */
 export function localePath(path: string, locale: Locale): string {
-  const clean = path === "/" ? "" : path;
-  return locale === routing.defaultLocale ? clean || "/" : `/${locale}${clean}`;
+  return `${localePrefix(locale)}${path === "/" ? "" : path}`;
 }
 
 /** A link that stays on this site (relative, an anchor, or our host with/without www): open it in the same tab. */
@@ -61,14 +61,14 @@ export function absoluteUrl(path: string, locale: Locale): string {
 
 /**
  * canonical + hreflang for a page that exists in `available` locales.
- * A locale outside `available` (e.g. /en for an untranslated post) points its canonical at the default one.
+ * A locale outside `available` (e.g. /en for an untranslated post) points its canonical at an available one.
  */
 export function alternates(
   path: string,
   locale: Locale,
   available: readonly Locale[] = routing.locales,
 ): Metadata["alternates"] {
-  const own = available.includes(locale) ? locale : routing.defaultLocale;
+  const own = available.includes(locale) ? locale : available.includes(routing.defaultLocale) ? routing.defaultLocale : available[0];
   const languages: Record<string, string> = {};
   if (available.length > 1) {
     for (const l of available) languages[l] = absoluteUrl(path, l);

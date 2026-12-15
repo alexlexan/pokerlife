@@ -5,9 +5,9 @@ describe("referral links", () => {
   it("builds the link on the site", () => {
     expect(referralUrl("k7f3m2ab", "https://poker-loop.com")).toBe("https://poker-loop.com/r/k7f3m2ab");
   });
-  it("English links go through /en", () => {
+  it("a locale prefixes the link", () => {
     expect(referralUrl("k7f3m2ab", "https://poker-loop.com", "en")).toBe("https://poker-loop.com/en/r/k7f3m2ab");
-    expect(referralUrl("k7f3m2ab", "https://poker-loop.com", "ru")).toBe("https://poker-loop.com/r/k7f3m2ab");
+    expect(referralUrl("k7f3m2ab", "https://poker-loop.com", "ru")).toBe("https://poker-loop.com/ru/r/k7f3m2ab");
   });
   it("share intents carry the encoded link and text", () => {
     const s = shareLinks("https://poker-loop.com/r/k7f3m2ab", "Прогнозы на покер");

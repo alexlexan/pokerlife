@@ -60,7 +60,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </ErrorBoundary>
       )}
       <div className={PAGE}>
-        <h1 className="sr-only">{t("siteTitle")}</h1>
+        <h1 className="eyebrow mb-3 text-muted-foreground md:mb-4">{t("siteTitle")}</h1>
         {!english && (
           <ErrorBoundary>
             <StoriesSection />
