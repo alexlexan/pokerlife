@@ -21,8 +21,11 @@ import { cn } from "@/lib/utils";
  * «Ближайшее событие», picked on the server so the tile is in the first HTML (no layout jump on hydration).
  * Statuses come from the API (derived from the dates); the client only adds the "in N days" caption.
  * An API failure just leaves the tile out.
+ * Its own query client: the festival lists (every event of every series, ~100 KB) must not go into the page's
+ * dehydrated state — no client component on the home page reads them, the tile gets the one festival as a prop.
  */
-async function loadNextFestival(qc: ReturnType<typeof makeQueryClient>) {
+async function loadNextFestival() {
+  const qc = makeQueryClient();
   const of = (status: "ONGOING" | "UPCOMING") => qc.fetchQuery(festivalsQuery(status, revalidate(60, [TAG.festivals, TAG.home]))).catch(() => []);
   const [ongoing, upcoming] = await Promise.all([of("ONGOING"), of("UPCOMING")]);
   return homeFestival([...ongoing, ...upcoming], Date.now());
@@ -36,7 +39,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const qc = makeQueryClient();
   // prefetch* never throw: a failed query is left out of the dehydrated state and the client retries it.
   const [nextFestival] = await Promise.all([
-    loadNextFestival(qc),
+    loadNextFestival(),
     english ? null : qc.prefetchQuery(storiesQuery({}, revalidate(60, [TAG.stories, TAG.home]))),
     qc.prefetchQuery(streamsQuery(revalidate(60, [TAG.streams, TAG.home]))),
     qc.prefetchQuery(monthPlayersQuery(revalidate(300, [TAG.players, TAG.home]))),

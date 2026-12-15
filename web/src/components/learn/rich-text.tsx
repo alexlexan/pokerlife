@@ -1,4 +1,5 @@
 // Inline learn text: **bold**, [label](/learn/omaha) links and {Ah} cards (CardChip).
+import { Fragment } from "react";
 import { Link } from "@/i18n/navigation";
 import { splitRich } from "@/lib/learn/cards";
 import { CardChip } from "./card-chip";
@@ -18,7 +19,8 @@ export function RichText({ text }: { text: string }) {
             {p.v}
           </Link>
         ) : (
-          <span key={i}>{p.v}</span>
+          // plain text needs no element: the glossary index renders ~300 of these
+          <Fragment key={i}>{p.v}</Fragment>
         ),
       )}
     </>
