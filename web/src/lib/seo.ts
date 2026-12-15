@@ -6,6 +6,9 @@ export type Locale = (typeof routing.locales)[number];
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://poker-loop.com").replace(/\/$/, "");
 export const SITE_NAME = "PokerLoop";
+/** What the site is, in English, for structured data (search engines and AI assistants read it); public/llms.txt says the same at length. */
+export const SITE_ABOUT =
+  "PokerLoop is an international poker media site in English and Russian: news, player profiles with live results, the tournament and festival calendar, live streams and poker lessons, plus a social feed of posts from the players themselves.";
 
 export const OG_LOCALE: Record<Locale, string> = { ru: "ru_RU", en: "en_US" };
 

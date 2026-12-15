@@ -3,7 +3,7 @@ import { Onest, Unbounded } from "next/font/google";
 import "../globals.css";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/seo/json-ld";
-import { OG_LOCALE, SITE_NAME, SITE_URL, absoluteUrl, alternates, type Locale } from "@/lib/seo";
+import { OG_LOCALE, SITE_ABOUT, SITE_NAME, SITE_URL, absoluteUrl, alternates, type Locale } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { Providers } from "@/components/providers";
@@ -94,6 +94,7 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   const messages = await getMessages();
+  const description = (await getTranslations({ locale, namespace: "seo" }))("siteDescription");
 
   return (
     <html
@@ -118,6 +119,8 @@ export default async function LocaleLayout({
               name: SITE_NAME,
               url: SITE_URL,
               logo: `${SITE_URL}/icons/icon-512.png`,
+              // one description for every page: what the site is, not the page's language
+              description: SITE_ABOUT,
             },
             {
               "@context": "https://schema.org",
@@ -125,7 +128,9 @@ export default async function LocaleLayout({
               "@id": `${SITE_URL}/#website`,
               name: SITE_NAME,
               url: absoluteUrl("/", locale as Locale),
-              inLanguage: locale,
+              // the site as a whole is bilingual; the page's own language is <html lang>
+              inLanguage: routing.locales,
+              description,
               publisher: { "@id": `${SITE_URL}/#organization` },
             },
           ]}
