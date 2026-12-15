@@ -10,6 +10,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Chip } from "@/components/ui/chip";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { CHARTS, DEFAULT_SPOT, findChart, spotsWith } from "@/lib/learn/ranges/charts";
+import { withHero, withSituation, withStack } from "@/lib/learn/ranges/pick";
 import { HANDS, type Hand } from "@/lib/learn/ranges/hands";
 import {
   ACTIONS,
@@ -41,14 +42,11 @@ const DEFAULT_QUERY = spotToQuery(DEFAULT_STATE);
 /** Situations on the segment; «vs3bet» has no charts yet and is always disabled. */
 const SITUATION_ITEMS = ["open", "vsOpen", "vs3bet"] as const;
 
-const spotOf = (c: Chart): Spot => (c.villain ? { stack: c.stack, situation: c.situation, hero: c.hero, villain: c.villain } : { stack: c.stack, situation: c.situation, hero: c.hero });
 /** A spot with its chart; an opponent type the chart has no layer for falls back to «default». */
 const settle = (spot: Spot, opp: Opponent): RangeState | null => {
   const chart = findChart(spot);
   return chart ? { spot, opp: hasLayer(chart, opp) ? opp : "default" } : null;
 };
-/** Of the given charts, the one with the current hero and opener, else the first. */
-const closest = (charts: Chart[], spot: Spot) => charts.find((c) => c.hero === spot.hero && c.villain === spot.villain) ?? charts[0];
 const isMixed = (chart: Chart, h: Hand, opp: Opponent) => ACTIONS.filter((a) => (mixOf(chart, h, opp)[a] ?? 0) > 0).length > 1;
 
 const SEGMENT = "disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:text-muted-foreground";
@@ -59,6 +57,8 @@ export function RangesView() {
   const searchParams = useSearchParams();
   const switchId = useId();
   const switchTextId = useId();
+  const heroRowId = useId();
+  const villainRowId = useId();
   const wide = useMediaQuery("(min-width: 1024px)", true);
 
   const [state, setState] = useState<RangeState>(() => {
@@ -80,25 +80,20 @@ export function RangesView() {
   const normal = spotToQuery(state);
   useQuerySync(normal === DEFAULT_QUERY ? "" : normal, RANGE_KEYS);
 
-  const go = (next: Spot) => setState((s) => settle(next, s.opp) ?? s);
+  const go = (next: Spot | null) => next && setState((s) => settle(next, s.opp) ?? s);
 
   const situationCharts = (sit: string) => (sit === "vs3bet" ? [] : spotsWith({ situation: sit as Situation }));
-  const pickSituation = (sit: Situation) => {
-    const here = spotsWith({ situation: sit, stack: spot.stack });
-    const c = closest(here.length ? here : spotsWith({ situation: sit }), spot);
-    if (c) go(spotOf(c));
-  };
-  const pickStack = (stack: Stack) => {
-    const c = closest(spotsWith({ situation: spot.situation, stack }), spot);
-    if (c) go(spotOf(c));
-  };
-  /** A click on seat p: an earlier seat becomes the opener, a later one (or the hero's) the hero. */
-  const pickSeat = (p: Position): Spot | null => {
-    const later = POSITIONS.indexOf(p) >= POSITIONS.indexOf(spot.hero);
-    // in «vs open» the opener sits before the hero, so it stays valid when the hero moves later
-    const next: Spot = spot.situation === "vsOpen" && !later ? { ...spot, villain: p } : { ...spot, hero: p };
-    return findChart(next) ? next : null;
-  };
+  const pickSituation = (sit: Situation) => go(withSituation(CHARTS, spot, sit));
+  const pickStack = (stack: Stack) => go(withStack(CHARTS, spot, stack));
+  /** The spot with this hero (opener kept when possible) or with this opener; null when there is no chart. */
+  const heroSpot = (p: Position) => withHero(CHARTS, spot, p);
+  const villainSpot = (p: Position): Spot | null => (findChart({ ...spot, villain: p }) ? { ...spot, villain: p } : null);
+  /** A click on seat p: in «vs open» an earlier seat becomes the opener; otherwise the seat becomes the hero. */
+  const pickSeat = (p: Position): Spot | null =>
+    spot.situation === "vsOpen" && POSITIONS.indexOf(p) < POSITIONS.indexOf(spot.hero) ? villainSpot(p) : heroSpot(p);
+  // BB never opens; the opener sits before the hero
+  const heroSeats = POSITIONS.filter((p) => spot.situation === "vsOpen" || p !== "BB");
+  const villainSeats = POSITIONS.filter((p) => POSITIONS.indexOf(p) < POSITIONS.indexOf(spot.hero));
 
   const pct = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const tot = useMemo(() => totals(chart, opp, simple), [chart, opp, simple]);
@@ -142,6 +137,33 @@ export function RangesView() {
             );
           })}
         </div>
+      </div>
+
+      <div className="mt-4 flex flex-col gap-3 md:mt-5">
+        <SeatRow id={heroRowId} label={t("heroLabel")}>
+          {heroSeats.map((p) => {
+            const off = !heroSpot(p);
+            return (
+              <Chip key={p} active={spot.hero === p} disabled={off} className={SEGMENT} onClick={() => go(heroSpot(p))}>
+                {p}
+                {off && <span className="text-xs-plus font-normal opacity-80">{t("soon")}</span>}
+              </Chip>
+            );
+          })}
+        </SeatRow>
+        {spot.situation === "vsOpen" && (
+          <SeatRow id={villainRowId} label={t("villainLabel")}>
+            {villainSeats.map((p) => {
+              const off = !villainSpot(p);
+              return (
+                <Chip key={p} active={spot.villain === p} disabled={off} className={SEGMENT} onClick={() => go(villainSpot(p))}>
+                  {p}
+                  {off && <span className="text-xs-plus font-normal opacity-80">{t("soon")}</span>}
+                </Chip>
+              );
+            })}
+          </SeatRow>
+        )}
       </div>
 
       <div className="mt-4 md:mt-5">
@@ -248,6 +270,20 @@ export function RangesView() {
           </SheetContent>
         </Sheet>
       )}
+    </div>
+  );
+}
+
+/** A labelled row of seat chips; below md the label sits above and the chips scroll sideways. */
+function SeatRow({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5 md:flex-row md:items-center md:gap-3">
+      <span id={id} className="shrink-0 text-13 text-muted-foreground md:w-[110px]">
+        {label}
+      </span>
+      <div role="group" aria-labelledby={id} className="no-scrollbar -mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
+        {children}
+      </div>
     </div>
   );
 }

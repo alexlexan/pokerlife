@@ -2,7 +2,7 @@
 // before the hero fold, the hero's seat is highlighted and the seats after it are still to act. The stack on a seat is
 // what is left behind the blinds (SB −0.5, BB −1). A seat is a button when a click on it opens another spot with a
 // chart; the hero's and the opener's seats are inert but keep their highlight.
-// lg+: seats with › arrows (and a hint on xl); below lg: 8 short chips in a row and a one-line summary.
+// lg+: seats with › arrows; below lg: 8 short chips in a row and a one-line summary.
 "use client";
 import { useLocale, useTranslations } from "next-intl";
 import { POSITIONS, type Position, type Spot } from "@/lib/learn/ranges/model";
@@ -76,7 +76,6 @@ export function SpotChain({ spot, pick, onPick }: { spot: Spot; pick: (p: Positi
             )}
           </span>
         ))}
-        <span className="ml-auto max-w-[160px] text-right max-xl:hidden text-13 leading-snug text-muted-foreground">{t("hint")}</span>
       </div>
       <div className="lg:hidden">
         <div className="grid grid-cols-8 gap-1">{POSITIONS.map((p) => seat(p, true))}</div>

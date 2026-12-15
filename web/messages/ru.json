@@ -1266,6 +1266,8 @@
           "vs3bet": "Против 3-бета"
         },
         "stackLabel": "Стек",
+        "heroLabel": "Ваша позиция",
+        "villainLabel": "Рейз с",
         "soon": "скоро",
         "opponent": {
           "label": "Соперник",
@@ -1278,7 +1280,6 @@
           "fold": "Фолд",
           "hero": "Ваш ход",
           "next": "—",
-          "hint": "Клик по месту меняет спот",
           "summary": "{villain} рейз 2 · ваш ход на {hero}"
         },
         "chartTitle": "{hero} против рейза {villain}",

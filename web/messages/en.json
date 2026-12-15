@@ -1266,6 +1266,8 @@
           "vs3bet": "Vs 3-bet"
         },
         "stackLabel": "Stack",
+        "heroLabel": "Your position",
+        "villainLabel": "Raise from",
         "soon": "soon",
         "opponent": {
           "label": "Opponent",
@@ -1278,7 +1280,6 @@
           "fold": "Fold",
           "hero": "Your move",
           "next": "—",
-          "hint": "Click a seat to change the spot",
           "summary": "{villain} raises 2 · your move in the {hero}"
         },
         "chartTitle": "{hero} vs {villain} raise",
