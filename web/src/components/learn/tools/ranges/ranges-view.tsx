@@ -57,8 +57,6 @@ export function RangesView() {
   const searchParams = useSearchParams();
   const switchId = useId();
   const switchTextId = useId();
-  const heroRowId = useId();
-  const villainRowId = useId();
   const wide = useMediaQuery("(min-width: 1024px)", true);
 
   const [state, setState] = useState<RangeState>(() => {
@@ -115,8 +113,8 @@ export function RangesView() {
 
   return (
     <div className="mt-5 md:mt-6">
-      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:gap-x-6 lg:justify-end">
-        <div role="group" aria-label={t("situation.label")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 md:gap-2.5 md:p-[18px]">
+        <ControlRow label={t("situation.label")}>
           {SITUATION_ITEMS.map((sit) => {
             const off = situationCharts(sit).length === 0;
             return (
@@ -126,8 +124,8 @@ export function RangesView() {
               </Chip>
             );
           })}
-        </div>
-        <div role="group" aria-label={t("stackLabel")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
+        </ControlRow>
+        <ControlRow label={t("stackLabel")}>
           {STACKS.map((s) => {
             const off = spotsWith({ situation: spot.situation, stack: s }).length === 0;
             return (
@@ -137,11 +135,8 @@ export function RangesView() {
               </Chip>
             );
           })}
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-col gap-3 md:mt-5">
-        <SeatRow id={heroRowId} label={t("heroLabel")}>
+        </ControlRow>
+        <ControlRow label={t("heroLabel")}>
           {heroSeats.map((p) => {
             const off = !heroSpot(p);
             return (
@@ -151,9 +146,9 @@ export function RangesView() {
               </Chip>
             );
           })}
-        </SeatRow>
+        </ControlRow>
         {spot.situation === "vsOpen" && (
-          <SeatRow id={villainRowId} label={t("villainLabel")}>
+          <ControlRow label={t("villainLabel")}>
             {villainSeats.map((p) => {
               const off = !villainSpot(p);
               return (
@@ -163,7 +158,7 @@ export function RangesView() {
                 </Chip>
               );
             })}
-          </SeatRow>
+          </ControlRow>
         )}
       </div>
 
@@ -276,11 +271,13 @@ export function RangesView() {
   );
 }
 
-/** A labelled row of seat chips; below md the label sits above and the chips scroll sideways. */
-function SeatRow({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
+/** One labelled row of the controls panel (situation, stack, seats): the labels share one column on desktop; below md
+ * the label sits above and the chips scroll sideways. */
+function ControlRow({ label, children }: { label: string; children: React.ReactNode }) {
+  const id = useId();
   return (
     <div className="flex flex-col gap-1.5 md:flex-row md:items-center md:gap-3">
-      <span id={id} className="shrink-0 text-13 text-muted-foreground md:w-[110px]">
+      <span id={id} className="shrink-0 text-13 text-muted-foreground md:w-[120px]">
         {label}
       </span>
       <div role="group" aria-labelledby={id} className="no-scrollbar -mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
