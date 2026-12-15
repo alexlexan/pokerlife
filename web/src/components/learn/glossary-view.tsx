@@ -6,7 +6,7 @@
 // Page weight: the props carry each text once (see/popular/rules are slugs and hrefs resolved here), and the
 // DefinedTermSet JSON-LD is built here from the items, so it is in the HTML but not again in the RSC payload.
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import type { CardSpec, GlossaryCategory, Rich } from "@/content/learn/types";
 import { Link } from "@/i18n/navigation";
 import { glossaryTermSet } from "@/lib/learn/glossary-json-ld";
@@ -99,12 +99,12 @@ function TermCard({
             <>
               {t("rules")}{" "}
               {rules.map((href, i) => (
-                <span key={href}>
+                <Fragment key={href}>
                   {i > 0 && " · "}
                   <Link href={href} className="font-semibold text-brand-text hover:underline">
                     {ruleLabels[href]}
                   </Link>
-                </span>
+                </Fragment>
               ))}
               {see.length > 0 && " · "}
             </>
@@ -113,12 +113,12 @@ function TermCard({
             <>
               {t("see")}{" "}
               {see.map((slug, i) => (
-                <span key={slug}>
+                <Fragment key={slug}>
                   {i > 0 && " · "}
                   <Link href={`/learn/glossary/${slug}`} className="font-semibold text-brand-text hover:underline">
                     {names.get(slug)!.en}
                   </Link>
-                </span>
+                </Fragment>
               ))}
             </>
           )}
@@ -260,7 +260,8 @@ export function GlossaryView({
               key={g.letter}
               id={letterId(g.letter)}
               aria-label={g.letter}
-              className="scroll-mt-44 md:mt-[18px] md:grid md:scroll-mt-24 md:grid-cols-[52px_minmax(0,1fr)] md:gap-3 md:border-t md:border-line md:pt-4"
+              // off-screen letters skip layout and paint (~300 cards); `auto` keeps each one's last real height
+              className="scroll-mt-44 [contain-intrinsic-size:auto_800px] [content-visibility:auto] md:mt-[18px] md:grid md:scroll-mt-24 md:grid-cols-[52px_minmax(0,1fr)] md:gap-3 md:border-t md:border-line md:pt-4"
             >
               <h2
                 className={cn(
