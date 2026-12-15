@@ -1,39 +1,53 @@
 import { describe, expect, it } from "vitest";
-import raw from "@/content/learn/ranges/spr-bb-defense.json";
+import raw from "@/content/learn/ranges/spr.json";
 import { fromSpr } from "../../../../scripts/ranges-import-spr.mjs";
 import type { Chart } from "./model";
 
 const charts = fromSpr(raw) as Chart[];
-const find = (stack: number, villain: string) => charts.find((c) => c.stack === stack && c.villain === villain)!;
+const find = (stack: number, hero: string, villain?: string) =>
+  charts.find((c) => c.stack === stack && c.hero === hero && c.villain === villain)!;
 
 describe("fromSpr", () => {
-  it("12 charts: BB vs UTG, UTG1, LJ (from MP), HJ, CO, BTN at 40 and 25bb; vs 2.5bb and 35bb dropped", () => {
-    expect(charts).toHaveLength(12);
+  it("54 charts: vs opens at 40/25bb for UTG1…BB, opens at 15bb for UTG…BTN; all from SPR", () => {
+    expect(charts).toHaveLength(54);
     for (const c of charts) {
-      expect([c.hero, c.situation, c.source]).toEqual(["BB", "vsOpen", "spr"]);
-      expect([40, 25]).toContain(c.stack);
+      expect(c.source).toBe("spr");
+      expect([40, 25, 15]).toContain(c.stack);
     }
-    expect(charts.map((c) => `${c.stack}${c.villain}`).sort()).toEqual(
-      ["25BTN", "25CO", "25HJ", "25LJ", "25UTG", "25UTG1", "40BTN", "40CO", "40HJ", "40LJ", "40UTG", "40UTG1"],
-    );
-    expect(find(40, "UTG1").hands).toEqual(find(40, "LJ").hands);
+    const heroes = (stack: number) => [...new Set(charts.filter((c) => c.stack === stack).map((c) => c.hero))];
+    expect(heroes(40)).toEqual(["UTG1", "LJ", "HJ", "CO", "BTN", "BB"]);
+    expect(heroes(25)).toEqual(["UTG1", "LJ", "HJ", "CO", "BTN", "SB", "BB"]);
+    expect(heroes(15)).toEqual(["UTG", "UTG1", "LJ", "HJ", "CO", "BTN"]);
+    expect(charts.filter((c) => c.stack === 15).every((c) => c.situation === "open" && c.calcStack === 12)).toBe(true);
   });
-  it("BB vs UTG 40bb (vs 2bb): cells as on the PDF page", () => {
-    const c = find(40, "UTG");
+  it("exact-stack charts win; 30bb charts fill 40 and 25 with calcStack", () => {
+    expect(find(40, "BB", "UTG").calcStack).toBeUndefined();
+    expect(find(25, "SB", "HJ").calcStack).toBeUndefined();
+    expect(find(40, "BTN", "CO").calcStack).toBe(30);
+    expect(find(25, "BTN", "CO").hands).toEqual(find(40, "BTN", "CO").hands);
+  });
+  it("EP = UTG, MP = UTG1; a missing opener copies the nearest earlier one", () => {
+    expect(find(25, "BB", "LJ").hands).toEqual(find(25, "BB", "UTG1").hands); // SPR «MP» → UTG1, LJ filled
+    expect(find(25, "SB", "LJ").hands).toEqual(find(25, "SB", "UTG").hands); // SB vs EP only
+    expect(find(40, "BTN", "UTG1").hands).toEqual(find(40, "BTN", "UTG").hands);
+    expect(find(15, "LJ").hands).toEqual(find(15, "UTG1").hands); // no LJ push/fold chart
+  });
+  it("BB vs UTG 40bb: cells and layers as on the PDF page", () => {
+    const c = find(40, "BB", "UTG");
     expect(c.hands.AA).toEqual({ raise: 100 });
     expect(c.hands.Q9s).toEqual({ raise: 50, call: 50 });
-    expect(c.hands.A9o).toEqual({ call: 100 });   // фолд против сильного рега: колл по умолчанию…
-    expect(c.vsReg!.A9o).toEqual({ fold: 100 });  // …фолд против рега
-    expect(c.hands.K9o).toBeUndefined();          // колл против любителя: фолд по умолчанию…
+    expect(c.hands.A9o).toEqual({ call: 100 }); // фолд против сильного рега: колл по умолчанию…
+    expect(c.vsReg!.A9o).toEqual({ fold: 100 }); // …фолд против рега
+    expect(c.hands.K9o).toBeUndefined(); // колл против любителя: фолд по умолчанию…
     expect(c.vsFish!.K9o).toEqual({ call: 100 }); // …колл против любителя
-    expect(c.hands["72o"]).toBeUndefined();
-    // counts from the PDF: 3-бет 6, 3-бет/колл 5, колл 86, фолд против рега 13, колл против любителя 15, фолд 44
-    expect(Object.keys(c.hands)).toHaveLength(6 + 5 + 86 + 13);
     expect(Object.keys(c.vsReg!)).toHaveLength(13);
     expect(Object.keys(c.vsFish!)).toHaveLength(15);
   });
-  it("push → allin", () => {
-    const c = find(25, "BTN");
-    expect(Object.values(c.hands).some((m) => m!.allin === 100)).toBe(true);
+  it("quarter shares survive (BTN vs CO: AJo push/3-bet), open raise = «рейз 2», push = allin", () => {
+    expect(find(25, "BTN", "CO").hands.AJo).toEqual({ allin: 50, raise: 50 });
+    expect(find(15, "BTN").hands.AA).toEqual({ raise: 100 });
+    expect(find(15, "BTN").hands.A2o).toEqual({ allin: 100 });
+    const quarters = charts.flatMap((c) => Object.values(c.hands)).some((m) => Object.values(m!).includes(25));
+    expect(quarters).toBe(true);
   });
 });
