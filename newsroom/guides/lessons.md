@@ -15,6 +15,7 @@
 - Выплаты за места - через place pays, а не пересказом русской фразы о том, кто получит меньше всех. «The ninth-place finisher gets the least for making the final table: $4,000.» → «Ninth place pays $4,000, the smallest final-table payout.»
 - Перехватил инициативу (в хедз-апе) - took control или took over, не калька seized the initiative. «Hagstrom quickly seized the initiative» → «Hagstrom quickly took control»
 - Русский смайлик-скобка в EN - :) после знака препинания, не голая скобка. «Rematch for a million, shall we?)» → «Rematch for a million, shall we? :)»
+- Дали посмотреть на пакет для фишек (дошёл до запаковки) - got to bag chips, не калька got to see the chip bag. «I got to see the chip bag once again, but I bagged a really short stack» → «I got to bag chips once again, but it's a really short stack»
 
 ## Переводчик (RU)
 
