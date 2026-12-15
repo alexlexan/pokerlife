@@ -1285,6 +1285,7 @@
         "chartTitle": "{hero} vs {villain} raise",
         "chartTitleOpen": "Open from {hero}",
         "plays": "Playing {pct} of hands",
+        "calcStack": "Chart computed for {n}bb",
         "hover": "hover a cell to see the split",
         "actions": {
           "allin": "All-in",

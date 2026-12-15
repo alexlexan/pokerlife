@@ -22,6 +22,8 @@ export type Chart = Spot & {
   vsFish?: Partial<Record<Hand, Mix>>;
   vsReg?: Partial<Record<Hand, Mix>>;
   source: "spr" | "pokerlife";
+  /** The stack the source chart was computed for, when it is shown under another one (a 30bb chart at 25 and 40bb). */
+  calcStack?: number;
 };
 
 const FOLD: Mix = { fold: 100 };

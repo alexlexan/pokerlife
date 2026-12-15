@@ -1285,6 +1285,7 @@
         "chartTitle": "{hero} против рейза {villain}",
         "chartTitleOpen": "Опен с {hero}",
         "plays": "Играем {pct} рук",
+        "calcStack": "Чарт рассчитан на {n}bb",
         "hover": "наведите на клетку, чтобы увидеть доли",
         "actions": {
           "allin": "Олл-ин",

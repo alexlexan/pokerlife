@@ -179,6 +179,7 @@ export function RangesView() {
                 {t("plays", { pct: `${pct.format(100 - (tot.fold / 1326) * 100)}%` })}
                 <span className="max-md:hidden"> · {t("hover")}</span>
               </p>
+              {chart.calcStack != null && <p className="mt-0.5 text-xs text-muted-foreground">{t("calcStack", { n: chart.calcStack })}</p>}
             </div>
             {opps.length > 1 && (
               <div role="group" aria-label={t("opponent.label")} className="no-scrollbar flex gap-2 overflow-x-auto">

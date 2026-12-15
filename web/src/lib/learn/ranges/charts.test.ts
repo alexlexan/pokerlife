@@ -14,6 +14,7 @@ describe("charts.json", () => {
       expect(POSITIONS).toContain(c.hero);
       if (c.situation === "vsOpen") expect(POSITIONS.indexOf(c.villain!), key).toBeLessThan(POSITIONS.indexOf(c.hero));
       else expect(c.villain, key).toBeUndefined();
+      if (c.calcStack !== undefined) expect(typeof c.calcStack === "number" && c.calcStack > 0, key).toBe(true);
       for (const layer of [c.hands, c.vsFish ?? {}, c.vsReg ?? {}])
         for (const [h, m] of Object.entries(layer)) {
           expect(isHand(h), `${key} ${h}`).toBe(true);
@@ -24,6 +25,6 @@ describe("charts.json", () => {
   it("findChart, spotsWith and the default spot", () => {
     expect(findChart(DEFAULT_SPOT)).toBeDefined();
     expect(findChart({ stack: 100, situation: "vsOpen", hero: "BB", villain: "UTG" })).toBeUndefined();
-    expect(spotsWith({ stack: 40, situation: "vsOpen" }).map((c) => c.villain)).toEqual(["UTG", "UTG1", "LJ", "HJ", "CO", "BTN"]);
+    expect(spotsWith({ stack: 40, situation: "vsOpen", hero: "BB" }).map((c) => c.villain)).toEqual(["UTG", "UTG1", "LJ", "HJ", "CO", "BTN"]);
   });
 });
