@@ -6,9 +6,9 @@ import { ACTIONS, type Action, type Chart } from "@/lib/learn/ranges/model";
 import { cn } from "@/lib/utils";
 import { ACT_BG } from "./range-matrix";
 
-/** The action's name; a raise in an open spot is «Рейз 2», not «3-бет». */
-export const actionLabel = (t: (k: string) => string, a: Action, chart: Chart) =>
-  t(a === "raise" && chart.situation === "open" ? "actions.raiseOpen" : `actions.${a}`);
+/** The action's name; a raise in an open spot is «Рейз 2» (or the chart's own size), not «3-бет». */
+export const actionLabel = (t: (k: string, v?: Record<string, number>) => string, a: Action, chart: Chart) =>
+  a === "raise" && chart.situation === "open" ? t("actions.raiseOpen", { n: chart.raiseTo ?? 2 }) : t(`actions.${a}`);
 
 /** `tot` — combos per action (`totals(chart, opp, simple)`, computed once by the view). */
 export function ActionTiles({ chart, tot }: { chart: Chart; tot: Record<Action, number> }) {

@@ -1,6 +1,7 @@
 // web/scripts/ranges-import-spr.mjs — one-off: SPR Poker preflop chart PDFs (cells measured from the pages into
-// src/content/learn/ranges/spr.json, shares rounded to 25%) → our charts in src/content/learn/ranges/charts.json.
-// Run from web/: node scripts/ranges-import-spr.mjs. After that charts.json is edited by hand — rerunning
+// src/content/learn/ranges/spr.json, shares rounded to 25%) and GTO Wizard solutions the owner may use
+// (src/content/learn/ranges/gto.json, exact shares; rounded here to 25%) → our charts in
+// src/content/learn/ranges/charts.json. Run from web/: node scripts/ranges-import-spr.mjs. After that charts.json is edited by hand — rerunning
 // overwrites those edits, so the script refuses when charts.json exists (pass --force to overwrite).
 //
 // Owner decisions (2026-12-15): our stacks stay 100/40/25/15; a 30bb chart is shown at 25 and 40bb where there is no
@@ -82,13 +83,51 @@ export function fromSpr(raw) {
       all.set(keyOf(copy), copy);
     }
   }
-  return [...all.values()].sort(
+  return sortCharts([...all.values()]);
+}
+
+/** Shares 0..1 of the non-fold actions → our mix in quarters (largest remainder, so it sums to 100); null = fold. */
+export function quarters(cell) {
+  const shares = { ...cell, fold: Math.max(0, 1 - Object.values(cell).reduce((a, b) => a + b, 0)) };
+  const units = Object.fromEntries(Object.entries(shares).map(([a, v]) => [a, Math.floor(v * 4 + 1e-9)]));
+  let left = 4 - Object.values(units).reduce((a, b) => a + b, 0);
+  for (const a of Object.keys(shares).sort((x, y) => (shares[y] * 4 - units[y]) - (shares[x] * 4 - units[x]) || ORDER.indexOf(x) - ORDER.indexOf(y))) {
+    if (left-- <= 0) break;
+    units[a]++;
+  }
+  if (units.fold === 4) return null;
+  return Object.fromEntries(ORDER.filter((a) => units[a]).map((a) => [a, units[a] * 25]));
+}
+
+/** GTO Wizard charts are taken as they are (exact stacks, no gap filling), shares rounded to quarters. */
+export function fromGto(raw) {
+  return raw.charts.map((c) => {
+    const hands = {};
+    for (const [hand, cell] of Object.entries(c.hands)) {
+      const m = quarters(cell);
+      if (m) hands[hand] = m;
+    }
+    return {
+      stack: c.stack, situation: c.situation, hero: c.hero, ...(c.villain ? { villain: c.villain } : {}), source: "gto",
+      ...(c.raiseTo ? { raiseTo: c.raiseTo } : {}), hands,
+    };
+  });
+}
+
+const sortCharts = (list) =>
+  list.sort(
     (a, b) =>
       b.stack - a.stack ||
       a.situation.localeCompare(b.situation) ||
       idx(a.hero) - idx(b.hero) ||
       idx(a.villain ?? "UTG") - idx(b.villain ?? "UTG"),
   );
+
+/** All sources; a GTO chart replaces an SPR one for the same spot. */
+export function buildCharts(spr, gto) {
+  const all = new Map(fromSpr(spr).map((c) => [keyOf(c), c]));
+  for (const c of fromGto(gto)) all.set(keyOf(c), c);
+  return sortCharts([...all.values()]);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -98,8 +137,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error("charts.json exists and may hold hand edits — pass --force to overwrite");
     process.exit(1);
   }
-  const raw = JSON.parse(readFileSync(new URL("spr.json", dir), "utf8"));
-  const charts = fromSpr(raw);
+  const read = (f) => JSON.parse(readFileSync(new URL(f, dir), "utf8"));
+  const charts = buildCharts(read("spr.json"), read("gto.json"));
   writeFileSync(out, `${JSON.stringify({ updated: new Date().toISOString().slice(0, 10), charts }, null, 1)}\n`);
   console.log(`charts.json: ${charts.length} charts`);
 }

@@ -1257,7 +1257,7 @@
       "ranges": {
         "title": "Preflop charts",
         "seoTitle": "Preflop charts for tournaments — opens and answering a raise",
-        "description": "MTT preflop charts: which hands to open and how to answer an open from every position at 40, 25 and 15bb, with adjustments against recreational players and strong regs.",
+        "description": "MTT preflop charts: which hands to open and how to answer an open from every position at 100, 40, 25 and 15bb, with adjustments against recreational players and strong regs.",
         "lead": "Which hands to open and how to answer a raise — by position and stack. Tournament, 8 players at the table.",
         "situation": {
           "label": "Situation",
@@ -1290,7 +1290,7 @@
         "actions": {
           "allin": "All-in",
           "raise": "3-bet",
-          "raiseOpen": "Raise 2",
+          "raiseOpen": "Raise {n, number}",
           "call": "Call",
           "limp": "Limp",
           "fold": "Fold"
@@ -1306,8 +1306,6 @@
         "pure": "Always {action}.",
         "mainOnly": "Main action only",
         "mainOnlyText": "One colour per hand — easier to remember",
-        "source": "Charts: SPR Poker",
-        "sourceUrl": "https://youtu.be/HoHpO5SXd68",
         "notes": [
           {
             "title": "How to read the chart",
@@ -1347,7 +1345,7 @@
         "faq": [
           {
             "q": "Where do these charts come from?",
-            "a": "The charts are by the SPR Poker school, used with their permission. They are meant for the early and middle stages of tournaments. Some were computed for 30bb or 12bb — that is noted under the chart title."
+            "a": "The 100bb opens are GTO Wizard solutions, used with their permission. The other charts are by the SPR Poker school, also with permission; they are meant for the early and middle stages of tournaments, and some were computed for 30bb or 12bb — that is noted under the chart title."
           },
           {
             "q": "What does a two-colour cell mean?",
@@ -1358,7 +1356,17 @@
             "a": "No: near the money and at the final table ICM applies and you should play tighter. These charts are for the early and middle stages."
           }
         ],
-        "simpleEven": "If you'd rather not mix, play {action}."
+        "simpleEven": "If you'd rather not mix, play {action}.",
+        "sources": {
+          "spr": {
+            "label": "Charts: SPR Poker",
+            "url": "https://youtu.be/HoHpO5SXd68"
+          },
+          "gto": {
+            "label": "Solution: GTO Wizard",
+            "url": "https://gtowizard.com"
+          }
+        }
       }
     },
     "hand": {

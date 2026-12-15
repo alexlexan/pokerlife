@@ -21,7 +21,9 @@ export type Chart = Spot & {
   hands: Partial<Record<Hand, Mix>>;
   vsFish?: Partial<Record<Hand, Mix>>;
   vsReg?: Partial<Record<Hand, Mix>>;
-  source: "spr" | "pokerlife";
+  source: "spr" | "gto" | "pokerlife";
+  /** Open size in bb when it is not 2 (GTO Wizard opens 2.1–2.5, SB 3.5). */
+  raiseTo?: number;
   /** The stack the source chart was computed for, when it is shown under another one (a 30bb chart at 25 and 40bb). */
   calcStack?: number;
 };
