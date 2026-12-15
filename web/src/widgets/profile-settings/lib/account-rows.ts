@@ -1,4 +1,5 @@
 import { accountErrorKey } from "@/features/link-accounts";
+import { localePrefix } from "@/i18n/paths";
 import type { AccountsDto } from "@/types/api";
 
 export type AccountKind = "google" | "telegram" | "x";
@@ -40,5 +41,5 @@ export const withoutLinkParams = (pathname: string, search: string): string | nu
   return rest ? `${pathname}?${rest}` : pathname;
 };
 
-/** /me in the locale (Russian has no prefix): where the X callback returns. */
-export const mePath = (locale: string) => (locale === "ru" ? "/me" : `/${locale}/me`);
+/** /me in the locale (the default one has no prefix): where the X callback returns. */
+export const mePath = (locale: string) => `${localePrefix(locale)}/me`;

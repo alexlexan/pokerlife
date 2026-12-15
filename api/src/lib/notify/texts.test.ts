@@ -7,7 +7,7 @@ describe("frontendBase / absoluteUrl", () => {
   it("first FRONTEND_URL value, no trailing slash; /en prefix for en", () => {
     vi.stubEnv("FRONTEND_URL", "https://poker-loop.com/, https://www.poker-loop.com");
     expect(frontendBase()).toBe("https://poker-loop.com");
-    expect(absoluteUrl("/posts/a", "ru")).toBe("https://poker-loop.com/posts/a");
+    expect(absoluteUrl("/posts/a", "ru")).toBe("https://poker-loop.com/ru/posts/a");
     expect(absoluteUrl("/posts/a", "en")).toBe("https://poker-loop.com/en/posts/a");
   });
   it("defaults to localhost:3000", () => {

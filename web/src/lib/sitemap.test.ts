@@ -87,12 +87,12 @@ describe("localizedEntries", () => {
   it("one entry per locale with hreflang alternates, escaped URLs and images", () => {
     const entries = localizedEntries("/players/a&b", ["ru", "en"], { lastModified: "2026-12-01", priority: 0.7, images: ["https://x/a.jpg?w=1&h=2"] });
     expect(entries).toHaveLength(2);
-    expect(entries[0].url).toMatch(/\/players\/a&amp;b$/);
+    expect(entries[0].url).toMatch(/\/ru\/players\/a&amp;b$/);
     expect(entries[1].url).toMatch(/\/en\/players\/a&amp;b$/);
     expect(entries[0].alternates!.languages).toEqual({
       ru: entries[0].url,
       en: entries[1].url,
-      "x-default": entries[0].url,
+      "x-default": entries[1].url,
     });
     expect(entries[1].alternates).toEqual(entries[0].alternates);
     expect(entries[0].images).toEqual(["https://x/a.jpg?w=1&amp;h=2"]);
