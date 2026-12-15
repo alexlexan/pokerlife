@@ -63,7 +63,7 @@ export function RangeMatrix({ chart, opp, simple, pinned, hovered, onPin, onHove
               aria-hidden
               className={cn(
                 "absolute top-px left-0.5 text-[7.5px] font-semibold tracking-[-0.02em] md:top-1 md:left-1.5 md:text-[11.5px]",
-                folds ? "font-medium text-muted-foreground" : "text-ink dark:[text-shadow:0_1px_2px_rgb(0_0_0/.45)]",
+                folds ? "font-medium text-muted-foreground" : "text-white [text-shadow:0_1px_2px_rgb(0_0_0/.35)] dark:text-ink dark:[text-shadow:0_1px_2px_rgb(0_0_0/.45)]",
               )}
             >
               {h}

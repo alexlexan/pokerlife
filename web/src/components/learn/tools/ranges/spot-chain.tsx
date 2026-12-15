@@ -4,7 +4,7 @@
 // chart; the hero's and the opener's seats are inert but keep their highlight.
 // lg+: seats with › arrows (and a hint on xl); below lg: 8 short chips in a row and a one-line summary.
 "use client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { POSITIONS, type Position, type Spot } from "@/lib/learn/ranges/model";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,7 @@ const stackOf = (spot: Spot, p: Position) => (p === "SB" ? spot.stack - 0.5 : p 
 /** `pick(p)` → the spot a click on seat p opens, or null when there is no chart for it. */
 export function SpotChain({ spot, pick, onPick }: { spot: Spot; pick: (p: Position) => Spot | null; onPick: (s: Spot) => void }) {
   const t = useTranslations("learn.tools.ranges.chain");
+  const num = new Intl.NumberFormat(useLocale());
   const act = (s: State) => (s === "raise" ? t("raise") : s === "fold" ? t("fold") : s === "hero" ? t("hero") : t("next"));
   const seat = (p: Position, compact: boolean) => {
     const s = stateOf(spot, p);
@@ -47,7 +48,7 @@ export function SpotChain({ spot, pick, onPick }: { spot: Spot; pick: (p: Positi
           <>
             <span className="flex items-baseline justify-between gap-2">
               <b className="text-13">{p}</b>
-              <span className="text-xs-plus text-muted-foreground tabular-nums">{stackOf(spot, p)}</span>
+              <span className="text-xs-plus text-muted-foreground tabular-nums">{num.format(stackOf(spot, p))}</span>
             </span>
             <span
               className={cn(
