@@ -1,0 +1,13 @@
+{
+  "note": "PokerLife's amateur version of GTO Wizard 100bb opens (owner asked 2026-12-15 to narrow them). Opens except SB: a hand the solver raises ≥ minRaise% is always raised, the rest folds. Then the hands in `fold` are folded: weak suited kings/queens from early seats, weak offsuit hands from late ones. SB keeps the solver's limp/raise mixes, only its trash offsuit hands fold.",
+  "minRaise": 75,
+  "fold": {
+    "100/open/UTG": ["K8s", "K9s", "Q9s", "J9s", "T8s"],
+    "100/open/UTG1": ["K7s", "K8s", "Q9s", "T8s"],
+    "100/open/LJ": ["K5s", "K6s", "K7s", "Q8s", "J8s"],
+    "100/open/HJ": ["K2s", "K3s", "K4s", "K5s", "Q5s", "Q6s", "QTo", "JTo"],
+    "100/open/CO": ["K9o", "T9o"],
+    "100/open/BTN": ["K5o", "K6o", "K7o", "Q8o", "J8o", "T8o", "98o", "87o"],
+    "100/open/SB": ["84o", "93o", "94o", "95o", "J2o", "J3o", "J4o", "J5o", "J6o", "J7o", "T2o", "T3o", "T4o", "T5o", "T6o"]
+  }
+}

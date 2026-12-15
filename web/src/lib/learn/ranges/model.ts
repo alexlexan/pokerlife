@@ -24,6 +24,8 @@ export type Chart = Spot & {
   source: "spr" | "gto" | "pokerlife";
   /** Open size in bb when it is not 2 (GTO Wizard opens 2.1–2.5, SB 3.5). */
   raiseTo?: number;
+  /** A GTO chart narrowed and simplified by us for amateurs (rules in content/learn/ranges/amateur.json). */
+  amateur?: boolean;
   /** The stack the source chart was computed for, when it is shown under another one (a 30bb chart at 25 and 40bb). */
   calcStack?: number;
 };

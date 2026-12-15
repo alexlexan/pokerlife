@@ -223,7 +223,7 @@ export function RangesView() {
               rel="noopener"
               className={cn("mt-2.5 inline-block rounded-sm text-xs text-muted-foreground hover:text-ink", FOCUS_RING)}
             >
-              {t(`sources.${chart.source}.label`)}
+              {t(chart.amateur ? `sources.${chart.source}.amateur` : `sources.${chart.source}.label`)}
             </a>
           )}
         </section>

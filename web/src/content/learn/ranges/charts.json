@@ -8,10 +8,6 @@
    "source": "gto",
    "raiseTo": 2.1,
    "hands": {
-    "33": {
-     "raise": 25,
-     "fold": 75
-    },
     "44": {
      "raise": 100
     },
@@ -29,26 +25,6 @@
     },
     "99": {
      "raise": 100
-    },
-    "54s": {
-     "raise": 50,
-     "fold": 50
-    },
-    "65s": {
-     "raise": 50,
-     "fold": 50
-    },
-    "76s": {
-     "raise": 25,
-     "fold": 75
-    },
-    "98s": {
-     "raise": 25,
-     "fold": 75
-    },
-    "A2s": {
-     "raise": 50,
-     "fold": 50
     },
     "A3s": {
      "raise": 100
@@ -92,14 +68,7 @@
     "AQs": {
      "raise": 100
     },
-    "ATo": {
-     "raise": 25,
-     "fold": 75
-    },
     "ATs": {
-     "raise": 100
-    },
-    "J9s": {
      "raise": 100
     },
     "JJ": {
@@ -107,20 +76,6 @@
     },
     "JTs": {
      "raise": 100
-    },
-    "K7s": {
-     "raise": 50,
-     "fold": 50
-    },
-    "K8s": {
-     "raise": 100
-    },
-    "K9s": {
-     "raise": 100
-    },
-    "KJo": {
-     "raise": 25,
-     "fold": 75
     },
     "KJs": {
      "raise": 100
@@ -137,9 +92,6 @@
     "KTs": {
      "raise": 100
     },
-    "Q9s": {
-     "raise": 100
-    },
     "QJs": {
      "raise": 100
     },
@@ -149,16 +101,14 @@
     "QTs": {
      "raise": 100
     },
-    "T8s": {
-     "raise": 100
-    },
     "T9s": {
      "raise": 100
     },
     "TT": {
      "raise": 100
     }
-   }
+   },
+   "amateur": true
   },
   {
    "stack": 100,
@@ -188,21 +138,8 @@
     "99": {
      "raise": 100
     },
-    "54s": {
-     "raise": 50,
-     "fold": 50
-    },
     "65s": {
-     "raise": 75,
-     "fold": 25
-    },
-    "76s": {
-     "raise": 50,
-     "fold": 50
-    },
-    "87s": {
-     "raise": 25,
-     "fold": 75
+     "raise": 100
     },
     "98s": {
      "raise": 100
@@ -264,33 +201,14 @@
     "JJ": {
      "raise": 100
     },
-    "JTo": {
-     "raise": 25,
-     "fold": 75
-    },
     "JTs": {
-     "raise": 100
-    },
-    "K5s": {
-     "raise": 50,
-     "fold": 50
-    },
-    "K6s": {
-     "raise": 25,
-     "fold": 75
-    },
-    "K7s": {
-     "raise": 100
-    },
-    "K8s": {
      "raise": 100
     },
     "K9s": {
      "raise": 100
     },
     "KJo": {
-     "raise": 75,
-     "fold": 25
+     "raise": 100
     },
     "KJs": {
      "raise": 100
@@ -307,13 +225,6 @@
     "KTs": {
      "raise": 100
     },
-    "Q9s": {
-     "raise": 100
-    },
-    "QJo": {
-     "raise": 25,
-     "fold": 75
-    },
     "QJs": {
      "raise": 100
     },
@@ -323,16 +234,14 @@
     "QTs": {
      "raise": 100
     },
-    "T8s": {
-     "raise": 100
-    },
     "T9s": {
      "raise": 100
     },
     "TT": {
      "raise": 100
     }
-   }
+   },
+   "amateur": true
   },
   {
    "stack": 100,
@@ -341,10 +250,6 @@
    "source": "gto",
    "raiseTo": 2.1,
    "hands": {
-    "22": {
-     "raise": 50,
-     "fold": 50
-    },
     "33": {
      "raise": 100
     },
@@ -367,23 +272,19 @@
      "raise": 100
     },
     "54s": {
-     "raise": 75,
-     "fold": 25
+     "raise": 100
     },
     "65s": {
      "raise": 100
     },
     "76s": {
-     "raise": 75,
-     "fold": 25
+     "raise": 100
     },
     "87s": {
-     "raise": 75,
-     "fold": 25
+     "raise": 100
     },
     "97s": {
-     "raise": 75,
-     "fold": 25
+     "raise": 100
     },
     "98s": {
      "raise": 100
@@ -439,29 +340,13 @@
     "ATs": {
      "raise": 100
     },
-    "J8s": {
-     "raise": 100
-    },
     "J9s": {
      "raise": 100
     },
     "JJ": {
      "raise": 100
     },
-    "JTo": {
-     "raise": 50,
-     "fold": 50
-    },
     "JTs": {
-     "raise": 100
-    },
-    "K5s": {
-     "raise": 100
-    },
-    "K6s": {
-     "raise": 100
-    },
-    "K7s": {
      "raise": 100
     },
     "K8s": {
@@ -485,32 +370,20 @@
     "KQs": {
      "raise": 100
     },
-    "KTo": {
-     "raise": 50,
-     "fold": 50
-    },
     "KTs": {
-     "raise": 100
-    },
-    "Q8s": {
      "raise": 100
     },
     "Q9s": {
      "raise": 100
     },
     "QJo": {
-     "raise": 75,
-     "fold": 25
+     "raise": 100
     },
     "QJs": {
      "raise": 100
     },
     "QQ": {
      "raise": 100
-    },
-    "QTo": {
-     "raise": 25,
-     "fold": 75
     },
     "QTs": {
      "raise": 100
@@ -524,7 +397,8 @@
     "TT": {
      "raise": 100
     }
-   }
+   },
+   "amateur": true
   },
   {
    "stack": 100,
@@ -563,16 +437,11 @@
     "65s": {
      "raise": 100
     },
-    "75s": {
-     "raise": 50,
-     "fold": 50
-    },
     "76s": {
      "raise": 100
     },
     "86s": {
-     "raise": 75,
-     "fold": 25
+     "raise": 100
     },
     "87s": {
      "raise": 100
@@ -600,10 +469,6 @@
     },
     "A7s": {
      "raise": 100
-    },
-    "A8o": {
-     "raise": 25,
-     "fold": 75
     },
     "A8s": {
      "raise": 100
@@ -650,20 +515,7 @@
     "JJ": {
      "raise": 100
     },
-    "JTo": {
-     "raise": 100
-    },
     "JTs": {
-     "raise": 100
-    },
-    "K3s": {
-     "raise": 75,
-     "fold": 25
-    },
-    "K4s": {
-     "raise": 100
-    },
-    "K5s": {
      "raise": 100
     },
     "K6s": {
@@ -699,14 +551,6 @@
     "KTs": {
      "raise": 100
     },
-    "Q5s": {
-     "raise": 50,
-     "fold": 50
-    },
-    "Q6s": {
-     "raise": 75,
-     "fold": 25
-    },
     "Q7s": {
      "raise": 100
     },
@@ -725,9 +569,6 @@
     "QQ": {
      "raise": 100
     },
-    "QTo": {
-     "raise": 100
-    },
     "QTs": {
      "raise": 100
     },
@@ -743,7 +584,8 @@
     "TT": {
      "raise": 100
     }
-   }
+   },
+   "amateur": true
   },
   {
    "stack": 100,
@@ -780,8 +622,7 @@
      "raise": 100
     },
     "64s": {
-     "raise": 75,
-     "fold": 25
+     "raise": 100
     },
     "65s": {
      "raise": 100
@@ -885,10 +726,6 @@
     "J8s": {
      "raise": 100
     },
-    "J9o": {
-     "raise": 25,
-     "fold": 75
-    },
     "J9s": {
      "raise": 100
     },
@@ -920,9 +757,6 @@
      "raise": 100
     },
     "K8s": {
-     "raise": 100
-    },
-    "K9o": {
      "raise": 100
     },
     "K9s": {
@@ -967,10 +801,6 @@
     "Q8s": {
      "raise": 100
     },
-    "Q9o": {
-     "raise": 50,
-     "fold": 50
-    },
     "Q9s": {
      "raise": 100
     },
@@ -998,16 +828,14 @@
     "T8s": {
      "raise": 100
     },
-    "T9o": {
-     "raise": 100
-    },
     "T9s": {
      "raise": 100
     },
     "TT": {
      "raise": 100
     }
-   }
+   },
+   "amateur": true
   },
   {
    "stack": 100,
@@ -1070,9 +898,6 @@
     "86s": {
      "raise": 100
     },
-    "87o": {
-     "raise": 100
-    },
     "87s": {
      "raise": 100
     },
@@ -1082,14 +907,7 @@
     "96s": {
      "raise": 100
     },
-    "97o": {
-     "raise": 50,
-     "fold": 50
-    },
     "97s": {
-     "raise": 100
-    },
-    "98o": {
      "raise": 100
     },
     "98s": {
@@ -1188,9 +1006,6 @@
     "J7s": {
      "raise": 100
     },
-    "J8o": {
-     "raise": 100
-    },
     "J8s": {
      "raise": 100
     },
@@ -1218,19 +1033,10 @@
     "K4s": {
      "raise": 100
     },
-    "K5o": {
-     "raise": 100
-    },
     "K5s": {
      "raise": 100
     },
-    "K6o": {
-     "raise": 100
-    },
     "K6s": {
-     "raise": 100
-    },
-    "K7o": {
      "raise": 100
     },
     "K7s": {
@@ -1284,14 +1090,7 @@
     "Q6s": {
      "raise": 100
     },
-    "Q7o": {
-     "raise": 50,
-     "fold": 50
-    },
     "Q7s": {
-     "raise": 100
-    },
-    "Q8o": {
      "raise": 100
     },
     "Q8s": {
@@ -1330,14 +1129,7 @@
     "T6s": {
      "raise": 100
     },
-    "T7o": {
-     "raise": 50,
-     "fold": 50
-    },
     "T7s": {
-     "raise": 100
-    },
-    "T8o": {
      "raise": 100
     },
     "T8s": {
@@ -1352,7 +1144,8 @@
     "TT": {
      "raise": 100
     }
-   }
+   },
+   "amateur": true
   },
   {
    "stack": 100,
@@ -1472,9 +1265,6 @@
     "83s": {
      "limp": 100
     },
-    "84o": {
-     "limp": 100
-    },
     "84s": {
      "raise": 25,
      "limp": 75
@@ -1501,20 +1291,10 @@
     "92s": {
      "limp": 100
     },
-    "93o": {
-     "limp": 50,
-     "fold": 50
-    },
     "93s": {
      "limp": 100
     },
-    "94o": {
-     "limp": 100
-    },
     "94s": {
-     "limp": 100
-    },
-    "95o": {
      "limp": 100
     },
     "95s": {
@@ -1629,39 +1409,21 @@
      "raise": 75,
      "limp": 25
     },
-    "J2o": {
-     "limp": 100
-    },
     "J2s": {
      "raise": 25,
      "limp": 75
-    },
-    "J3o": {
-     "limp": 100
     },
     "J3s": {
      "raise": 25,
      "limp": 75
     },
-    "J4o": {
-     "limp": 100
-    },
     "J4s": {
-     "limp": 100
-    },
-    "J5o": {
      "limp": 100
     },
     "J5s": {
      "limp": 100
     },
-    "J6o": {
-     "limp": 100
-    },
     "J6s": {
-     "limp": 100
-    },
-    "J7o": {
      "limp": 100
     },
     "J7s": {
@@ -1836,34 +1598,19 @@
      "raise": 50,
      "limp": 50
     },
-    "T2o": {
-     "limp": 100
-    },
     "T2s": {
      "raise": 25,
      "limp": 75
-    },
-    "T3o": {
-     "limp": 100
     },
     "T3s": {
      "raise": 25,
      "limp": 75
     },
-    "T4o": {
-     "limp": 100
-    },
     "T4s": {
      "raise": 50,
      "limp": 50
     },
-    "T5o": {
-     "limp": 100
-    },
     "T5s": {
-     "limp": 100
-    },
-    "T6o": {
      "limp": 100
     },
     "T6s": {
@@ -1894,7 +1641,8 @@
      "raise": 25,
      "limp": 75
     }
-   }
+   },
+   "amateur": true
   },
   {
    "stack": 40,

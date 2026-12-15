@@ -123,10 +123,25 @@ const sortCharts = (list) =>
       idx(a.villain ?? "UTG") - idx(b.villain ?? "UTG"),
   );
 
-/** All sources; a GTO chart replaces an SPR one for the same spot. */
-export function buildCharts(spr, gto) {
+/** Our amateur version of a GTO chart (rules in amateur.json): opens other than SB become pure — raised when the
+ * solver raises at least `minRaise`%, folded otherwise; then the listed hands fold. */
+export function amateur(c, rules) {
+  const fold = rules.fold[[c.stack, c.situation, c.hero, c.villain].filter(Boolean).join("/")];
+  const pure = c.situation === "open" && c.hero !== "SB";
+  if (!fold && !pure) return c;
+  const hands = {};
+  for (const [hand, m] of Object.entries(c.hands)) {
+    if (fold?.includes(hand)) continue;
+    if (!pure) hands[hand] = m;
+    else if ((m.raise ?? 0) + (m.allin ?? 0) >= rules.minRaise) hands[hand] = m.allin > m.raise ? { allin: 100 } : { raise: 100 };
+  }
+  return { ...c, hands, amateur: true };
+}
+
+/** All sources; a GTO chart (in our amateur version) replaces an SPR one for the same spot. */
+export function buildCharts(spr, gto, rules) {
   const all = new Map(fromSpr(spr).map((c) => [keyOf(c), c]));
-  for (const c of fromGto(gto)) all.set(keyOf(c), c);
+  for (const c of fromGto(gto)) all.set(keyOf(c), amateur(c, rules));
   return sortCharts([...all.values()]);
 }
 
@@ -138,7 +153,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   const read = (f) => JSON.parse(readFileSync(new URL(f, dir), "utf8"));
-  const charts = buildCharts(read("spr.json"), read("gto.json"));
+  const charts = buildCharts(read("spr.json"), read("gto.json"), read("amateur.json"));
   writeFileSync(out, `${JSON.stringify({ updated: new Date().toISOString().slice(0, 10), charts }, null, 1)}\n`);
   console.log(`charts.json: ${charts.length} charts`);
 }
