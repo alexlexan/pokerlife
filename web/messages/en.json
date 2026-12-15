@@ -1256,8 +1256,8 @@
       },
       "ranges": {
         "title": "Preflop charts",
-        "seoTitle": "Preflop charts for tournaments — big blind defense",
-        "description": "MTT preflop charts: how to defend the big blind against an open from every position at 40 and 25bb, with adjustments against recreational players and strong regs.",
+        "seoTitle": "Preflop charts for tournaments — opens and answering a raise",
+        "description": "MTT preflop charts: which hands to open and how to answer an open from every position at 40, 25 and 15bb, with adjustments against recreational players and strong regs.",
         "lead": "Which hands to open and how to answer a raise — by position and stack. Tournament, 8 players at the table.",
         "situation": {
           "label": "Situation",
@@ -1347,7 +1347,7 @@
         "faq": [
           {
             "q": "Where do these charts come from?",
-            "a": "The big blind defense charts are by the SPR Poker school, used with their permission. They are meant for the early and middle stages of tournaments."
+            "a": "The charts are by the SPR Poker school, used with their permission. They are meant for the early and middle stages of tournaments. Some were computed for 30bb or 12bb — that is noted under the chart title."
           },
           {
             "q": "What does a two-colour cell mean?",
@@ -1357,7 +1357,8 @@
             "q": "Do the charts work on the bubble or at the final table?",
             "a": "No: near the money and at the final table ICM applies and you should play tighter. These charts are for the early and middle stages."
           }
-        ]
+        ],
+        "simpleEven": "If you'd rather not mix, play {action}."
       }
     },
     "hand": {

@@ -15,6 +15,8 @@ export function HandMix({ chart, opp, hand, className }: { chart: Chart; opp: Op
   const parts = ACTIONS.filter((a) => (mix[a] ?? 0) > 0);
   const kind = hand.length === 2 ? "pair" : hand[2] === "s" ? "suited" : "offsuit";
   const main = actionLabel(t, mainAction(mix), chart).toLowerCase();
+  /** Two or more top shares are equal: «чаще» would be wrong, so just name the action to stick to. */
+  const even = parts.filter((a) => mix[a] === Math.max(...parts.map((b) => mix[b] ?? 0))).length > 1;
   const fill = (a: Action) => (a === "fold" ? "bg-muted-foreground" : ACT_BG[a]);
   return (
     <div className={cn("rounded-2xl border border-line bg-surface p-4 md:p-[18px]", className)}>
@@ -52,7 +54,7 @@ export function HandMix({ chart, opp, hand, className }: { chart: Chart; opp: Op
       <p className="mt-3.5 border-t border-line pt-3.5 text-[13.5px] leading-relaxed text-ink/80">
         {parts.length > 1 ? (
           <>
-            <b className="text-ink">{t("simple")}</b> {t("simpleText", { action: main })}
+            <b className="text-ink">{t("simple")}</b> {t(even ? "simpleEven" : "simpleText", { action: main })}
           </>
         ) : (
           t("pure", { action: main })
