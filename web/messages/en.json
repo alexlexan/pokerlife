@@ -1037,6 +1037,10 @@
         "icm": {
           "name": "ICM calculator",
           "text": "What each stack at a final table is worth in money."
+        },
+        "ranges": {
+          "name": "Preflop charts",
+          "text": "Which hands to play and how to answer a raise — by position and stack."
         }
       },
       "banner": {
@@ -1049,6 +1053,11 @@
           "title": "Run ICM",
           "text": "Enter stacks and payouts to see what each stack is worth in money.",
           "cta": "Open the ICM calculator"
+        },
+        "ranges": {
+          "title": "See it in the charts",
+          "text": "Which hands to play here — by position and stack.",
+          "cta": "Open the charts"
         }
       },
       "equity": {
@@ -1242,6 +1251,110 @@
           {
             "q": "What is a chip chop?",
             "a": "Everyone gets the min cash, and the rest of the pool is split in proportion to chips. The \"vs chip chop\" column shows how much a player gains or loses under ICM compared with such a deal."
+          }
+        ]
+      },
+      "ranges": {
+        "title": "Preflop charts",
+        "seoTitle": "Preflop charts for tournaments — big blind defense",
+        "description": "MTT preflop charts: how to defend the big blind against an open from every position at 40 and 25bb, with adjustments against recreational players and strong regs.",
+        "lead": "Which hands to open and how to answer a raise — by position and stack. Tournament, 8 players at the table.",
+        "situation": {
+          "label": "Situation",
+          "open": "Open",
+          "vsOpen": "Vs open",
+          "vs3bet": "Vs 3-bet"
+        },
+        "stackLabel": "Stack",
+        "soon": "soon",
+        "opponent": {
+          "label": "Opponent",
+          "default": "Typical",
+          "fish": "Recreational",
+          "reg": "Strong reg"
+        },
+        "chain": {
+          "raise": "Raise 2",
+          "fold": "Fold",
+          "hero": "Your move",
+          "next": "—",
+          "hint": "Click a seat to change the spot",
+          "summary": "{villain} raises 2 · your move in the {hero}"
+        },
+        "chartTitle": "{hero} vs {villain} raise",
+        "chartTitleOpen": "Open from {hero}",
+        "plays": "Playing {pct} of hands",
+        "hover": "hover a cell to see the split",
+        "actions": {
+          "allin": "All-in",
+          "raise": "3-bet",
+          "raiseOpen": "Raise 2",
+          "call": "Call",
+          "limp": "Limp",
+          "fold": "Fold"
+        },
+        "whole": "Whole range",
+        "combos": "{n} combos",
+        "suited": "suited",
+        "offsuit": "offsuit",
+        "pair": "pair",
+        "mixed": "mixed hand",
+        "simple": "Keep it simple:",
+        "simpleText": "mostly {action}. If you'd rather not mix, always do that.",
+        "pure": "Always {action}.",
+        "mainOnly": "Main action only",
+        "mainOnlyText": "One colour per hand — easier to remember",
+        "source": "Charts: SPR Poker",
+        "sourceUrl": "https://youtu.be/HoHpO5SXd68",
+        "noChart": "No chart for this spot yet.",
+        "notes": [
+          {
+            "title": "How to read the chart",
+            "text": "Each cell is one hand. Suited hands above the diagonal, offsuit below, pairs on it. Colours show how often a hand takes each action.",
+            "links": [
+              [
+                "Range",
+                "/learn/glossary/range"
+              ]
+            ]
+          },
+          {
+            "title": "Why so tight against early seats",
+            "text": "Early positions open only strong hands. Weak calls against them are dominated, so more hands go into the muck.",
+            "links": [
+              [
+                "3-bet",
+                "/learn/glossary/3-bet"
+              ]
+            ]
+          },
+          {
+            "title": "Recreational vs strong reg",
+            "text": "Against a recreational player you can defend wider — they make more mistakes after the flop. Against a strong reg some borderline hands are better folded.",
+            "links": [
+              [
+                "Push/fold",
+                "/learn/glossary/push-fold"
+              ],
+              [
+                "Equity calculator",
+                "/learn/tools/equity"
+              ]
+            ]
+          }
+        ],
+        "faq": [
+          {
+            "q": "Where do these charts come from?",
+            "a": "The big blind defense charts are by the SPR Poker school, used with their permission. They are meant for the early and middle stages of tournaments."
+          },
+          {
+            "q": "What does a two-colour cell mean?",
+            "a": "The hand is played more than one way — say half the time 3-bet, half the time call. Both choices are close; if you'd rather not mix, turn on «Main action only»."
+          },
+          {
+            "q": "Do the charts work on the bubble or at the final table?",
+            "a": "No: near the money and at the final table ICM applies and you should play tighter. These charts are for the early and middle stages."
           }
         ]
       }
