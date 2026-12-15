@@ -5306,6 +5306,1179 @@
   {
    "stack": 40,
    "situation": "vsOpen",
+   "hero": "SB",
+   "villain": "UTG",
+   "source": "spr",
+   "hands": {
+    "22": {
+     "call": 100
+    },
+    "33": {
+     "call": 100
+    },
+    "44": {
+     "call": 100
+    },
+    "55": {
+     "call": 100
+    },
+    "66": {
+     "call": 100
+    },
+    "77": {
+     "call": 100
+    },
+    "88": {
+     "call": 100
+    },
+    "99": {
+     "call": 100
+    },
+    "AA": {
+     "raise": 100
+    },
+    "AKs": {
+     "raise": 100
+    },
+    "AQs": {
+     "call": 100
+    },
+    "AJs": {
+     "call": 100
+    },
+    "ATs": {
+     "call": 100
+    },
+    "A9s": {
+     "call": 100
+    },
+    "A8s": {
+     "call": 100
+    },
+    "A7s": {
+     "call": 100
+    },
+    "A6s": {
+     "raise": 100
+    },
+    "A5s": {
+     "raise": 100
+    },
+    "A4s": {
+     "raise": 100
+    },
+    "A3s": {
+     "raise": 50,
+     "call": 50
+    },
+    "A2s": {
+     "raise": 50,
+     "call": 50
+    },
+    "AKo": {
+     "raise": 100
+    },
+    "KK": {
+     "raise": 100
+    },
+    "KQs": {
+     "call": 100
+    },
+    "KJs": {
+     "call": 100
+    },
+    "KTs": {
+     "call": 100
+    },
+    "K9s": {
+     "raise": 50,
+     "call": 50
+    },
+    "AQo": {
+     "call": 100
+    },
+    "KQo": {
+     "call": 100
+    },
+    "QQ": {
+     "raise": 100
+    },
+    "QJs": {
+     "call": 100
+    },
+    "QTs": {
+     "call": 100
+    },
+    "Q9s": {
+     "raise": 50,
+     "call": 50
+    },
+    "AJo": {
+     "call": 100
+    },
+    "JJ": {
+     "raise": 100
+    },
+    "JTs": {
+     "call": 100
+    },
+    "J9s": {
+     "raise": 50,
+     "call": 50
+    },
+    "ATo": {
+     "raise": 50,
+     "call": 50
+    },
+    "TT": {
+     "raise": 100
+    },
+    "T9s": {
+     "call": 100
+    },
+    "98s": {
+     "call": 100
+    },
+    "87s": {
+     "call": 100
+    }
+   },
+   "vsFish": {
+    "KJo": {
+     "call": 100
+    },
+    "T8s": {
+     "call": 100
+    },
+    "97s": {
+     "call": 100
+    },
+    "76s": {
+     "call": 100
+    },
+    "65s": {
+     "call": 100
+    },
+    "54s": {
+     "call": 100
+    }
+   },
+   "vsReg": {
+    "A3s": {
+     "raise": 50,
+     "fold": 50
+    },
+    "A2s": {
+     "raise": 50,
+     "fold": 50
+    },
+    "ATo": {
+     "raise": 50,
+     "fold": 50
+    }
+   }
+  },
+  {
+   "stack": 40,
+   "situation": "vsOpen",
+   "hero": "SB",
+   "villain": "UTG1",
+   "source": "spr",
+   "hands": {
+    "22": {
+     "call": 100
+    },
+    "33": {
+     "call": 100
+    },
+    "44": {
+     "call": 100
+    },
+    "55": {
+     "call": 100
+    },
+    "66": {
+     "call": 100
+    },
+    "77": {
+     "call": 100
+    },
+    "88": {
+     "call": 100
+    },
+    "99": {
+     "call": 100
+    },
+    "AA": {
+     "raise": 100
+    },
+    "AKs": {
+     "raise": 100
+    },
+    "AQs": {
+     "call": 100
+    },
+    "AJs": {
+     "call": 100
+    },
+    "ATs": {
+     "call": 100
+    },
+    "A9s": {
+     "call": 100
+    },
+    "A8s": {
+     "call": 100
+    },
+    "A7s": {
+     "call": 100
+    },
+    "A6s": {
+     "raise": 100
+    },
+    "A5s": {
+     "raise": 100
+    },
+    "A4s": {
+     "raise": 100
+    },
+    "A3s": {
+     "raise": 50,
+     "call": 50
+    },
+    "A2s": {
+     "raise": 50,
+     "call": 50
+    },
+    "AKo": {
+     "raise": 100
+    },
+    "KK": {
+     "raise": 100
+    },
+    "KQs": {
+     "call": 100
+    },
+    "KJs": {
+     "call": 100
+    },
+    "KTs": {
+     "call": 100
+    },
+    "K9s": {
+     "raise": 50,
+     "call": 50
+    },
+    "AQo": {
+     "call": 100
+    },
+    "KQo": {
+     "call": 100
+    },
+    "QQ": {
+     "raise": 100
+    },
+    "QJs": {
+     "call": 100
+    },
+    "QTs": {
+     "call": 100
+    },
+    "Q9s": {
+     "raise": 50,
+     "call": 50
+    },
+    "AJo": {
+     "call": 100
+    },
+    "JJ": {
+     "raise": 100
+    },
+    "JTs": {
+     "call": 100
+    },
+    "J9s": {
+     "raise": 50,
+     "call": 50
+    },
+    "ATo": {
+     "raise": 50,
+     "call": 50
+    },
+    "TT": {
+     "raise": 100
+    },
+    "T9s": {
+     "call": 100
+    },
+    "98s": {
+     "call": 100
+    },
+    "87s": {
+     "call": 100
+    }
+   },
+   "vsFish": {
+    "KJo": {
+     "call": 100
+    },
+    "T8s": {
+     "call": 100
+    },
+    "97s": {
+     "call": 100
+    },
+    "76s": {
+     "call": 100
+    },
+    "65s": {
+     "call": 100
+    },
+    "54s": {
+     "call": 100
+    }
+   },
+   "vsReg": {
+    "A3s": {
+     "raise": 50,
+     "fold": 50
+    },
+    "A2s": {
+     "raise": 50,
+     "fold": 50
+    },
+    "ATo": {
+     "raise": 50,
+     "fold": 50
+    }
+   }
+  },
+  {
+   "stack": 40,
+   "situation": "vsOpen",
+   "hero": "SB",
+   "villain": "LJ",
+   "source": "spr",
+   "hands": {
+    "22": {
+     "call": 100
+    },
+    "33": {
+     "call": 100
+    },
+    "44": {
+     "call": 100
+    },
+    "55": {
+     "call": 100
+    },
+    "66": {
+     "call": 100
+    },
+    "77": {
+     "call": 100
+    },
+    "88": {
+     "call": 100
+    },
+    "99": {
+     "call": 100
+    },
+    "AA": {
+     "raise": 100
+    },
+    "AKs": {
+     "raise": 100
+    },
+    "AQs": {
+     "call": 100
+    },
+    "AJs": {
+     "call": 100
+    },
+    "ATs": {
+     "call": 100
+    },
+    "A9s": {
+     "call": 100
+    },
+    "A8s": {
+     "call": 100
+    },
+    "A7s": {
+     "call": 100
+    },
+    "A6s": {
+     "raise": 100
+    },
+    "A5s": {
+     "raise": 100
+    },
+    "A4s": {
+     "raise": 100
+    },
+    "A3s": {
+     "raise": 50,
+     "call": 50
+    },
+    "A2s": {
+     "raise": 50,
+     "call": 50
+    },
+    "AKo": {
+     "raise": 100
+    },
+    "KK": {
+     "raise": 100
+    },
+    "KQs": {
+     "call": 100
+    },
+    "KJs": {
+     "call": 100
+    },
+    "KTs": {
+     "call": 100
+    },
+    "K9s": {
+     "raise": 50,
+     "call": 50
+    },
+    "AQo": {
+     "call": 100
+    },
+    "KQo": {
+     "call": 100
+    },
+    "QQ": {
+     "raise": 100
+    },
+    "QJs": {
+     "call": 100
+    },
+    "QTs": {
+     "call": 100
+    },
+    "Q9s": {
+     "raise": 50,
+     "call": 50
+    },
+    "AJo": {
+     "call": 100
+    },
+    "JJ": {
+     "raise": 100
+    },
+    "JTs": {
+     "call": 100
+    },
+    "J9s": {
+     "raise": 50,
+     "call": 50
+    },
+    "ATo": {
+     "raise": 50,
+     "call": 50
+    },
+    "TT": {
+     "raise": 100
+    },
+    "T9s": {
+     "call": 100
+    },
+    "98s": {
+     "call": 100
+    },
+    "87s": {
+     "call": 100
+    }
+   },
+   "vsFish": {
+    "KJo": {
+     "call": 100
+    },
+    "T8s": {
+     "call": 100
+    },
+    "97s": {
+     "call": 100
+    },
+    "76s": {
+     "call": 100
+    },
+    "65s": {
+     "call": 100
+    },
+    "54s": {
+     "call": 100
+    }
+   },
+   "vsReg": {
+    "A3s": {
+     "raise": 50,
+     "fold": 50
+    },
+    "A2s": {
+     "raise": 50,
+     "fold": 50
+    },
+    "ATo": {
+     "raise": 50,
+     "fold": 50
+    }
+   }
+  },
+  {
+   "stack": 40,
+   "situation": "vsOpen",
+   "hero": "SB",
+   "villain": "HJ",
+   "source": "spr",
+   "hands": {
+    "22": {
+     "call": 100
+    },
+    "33": {
+     "call": 100
+    },
+    "44": {
+     "call": 100
+    },
+    "55": {
+     "call": 100
+    },
+    "66": {
+     "call": 100
+    },
+    "77": {
+     "call": 100
+    },
+    "88": {
+     "call": 100
+    },
+    "99": {
+     "raise": 50,
+     "call": 50
+    },
+    "AA": {
+     "raise": 100
+    },
+    "AKs": {
+     "raise": 100
+    },
+    "AQs": {
+     "raise": 100
+    },
+    "AJs": {
+     "call": 100
+    },
+    "ATs": {
+     "call": 100
+    },
+    "A9s": {
+     "call": 100
+    },
+    "A8s": {
+     "call": 100
+    },
+    "A7s": {
+     "call": 100
+    },
+    "A6s": {
+     "call": 100
+    },
+    "A5s": {
+     "call": 100
+    },
+    "A4s": {
+     "raise": 100
+    },
+    "A3s": {
+     "raise": 100
+    },
+    "A2s": {
+     "raise": 100
+    },
+    "AKo": {
+     "raise": 100
+    },
+    "KK": {
+     "raise": 100
+    },
+    "KQs": {
+     "call": 100
+    },
+    "KJs": {
+     "call": 100
+    },
+    "KTs": {
+     "call": 100
+    },
+    "K9s": {
+     "call": 100
+    },
+    "K8s": {
+     "raise": 50,
+     "call": 50
+    },
+    "AQo": {
+     "raise": 50,
+     "call": 50
+    },
+    "KQo": {
+     "call": 100
+    },
+    "QQ": {
+     "raise": 100
+    },
+    "QJs": {
+     "call": 100
+    },
+    "QTs": {
+     "call": 100
+    },
+    "Q9s": {
+     "call": 100
+    },
+    "Q8s": {
+     "raise": 50,
+     "call": 50
+    },
+    "AJo": {
+     "call": 100
+    },
+    "KJo": {
+     "raise": 50,
+     "call": 50
+    },
+    "JJ": {
+     "raise": 100
+    },
+    "JTs": {
+     "call": 100
+    },
+    "J9s": {
+     "call": 100
+    },
+    "J8s": {
+     "raise": 50,
+     "call": 50
+    },
+    "ATo": {
+     "raise": 50,
+     "call": 50
+    },
+    "TT": {
+     "raise": 100
+    },
+    "T9s": {
+     "call": 100
+    },
+    "T8s": {
+     "call": 100
+    },
+    "98s": {
+     "call": 100
+    },
+    "87s": {
+     "call": 100
+    },
+    "76s": {
+     "call": 100
+    },
+    "65s": {
+     "call": 100
+    },
+    "54s": {
+     "call": 100
+    }
+   },
+   "vsFish": {
+    "K7s": {
+     "call": 100
+    },
+    "K6s": {
+     "call": 100
+    },
+    "QJo": {
+     "call": 100
+    },
+    "KTo": {
+     "call": 100
+    },
+    "97s": {
+     "call": 100
+    },
+    "86s": {
+     "call": 100
+    },
+    "75s": {
+     "call": 100
+    }
+   },
+   "vsReg": {
+    "T8s": {
+     "call": 50,
+     "fold": 50
+    },
+    "65s": {
+     "call": 50,
+     "fold": 50
+    },
+    "54s": {
+     "call": 50,
+     "fold": 50
+    }
+   }
+  },
+  {
+   "stack": 40,
+   "situation": "vsOpen",
+   "hero": "SB",
+   "villain": "CO",
+   "source": "spr",
+   "hands": {
+    "22": {
+     "call": 100
+    },
+    "33": {
+     "call": 100
+    },
+    "44": {
+     "call": 100
+    },
+    "55": {
+     "call": 100
+    },
+    "66": {
+     "call": 100
+    },
+    "77": {
+     "call": 100
+    },
+    "88": {
+     "raise": 50,
+     "call": 50
+    },
+    "99": {
+     "raise": 100
+    },
+    "AA": {
+     "raise": 100
+    },
+    "AKs": {
+     "raise": 100
+    },
+    "AQs": {
+     "raise": 100
+    },
+    "AJs": {
+     "call": 100
+    },
+    "ATs": {
+     "call": 100
+    },
+    "A9s": {
+     "call": 100
+    },
+    "A8s": {
+     "call": 100
+    },
+    "A7s": {
+     "call": 100
+    },
+    "A6s": {
+     "call": 100
+    },
+    "A5s": {
+     "call": 100
+    },
+    "A4s": {
+     "call": 100
+    },
+    "A3s": {
+     "raise": 100
+    },
+    "A2s": {
+     "raise": 100
+    },
+    "AKo": {
+     "raise": 100
+    },
+    "KK": {
+     "raise": 100
+    },
+    "KQs": {
+     "call": 100
+    },
+    "KJs": {
+     "call": 100
+    },
+    "KTs": {
+     "call": 100
+    },
+    "K9s": {
+     "call": 100
+    },
+    "K8s": {
+     "raise": 50,
+     "call": 50
+    },
+    "K7s": {
+     "raise": 50,
+     "call": 50
+    },
+    "AQo": {
+     "raise": 100
+    },
+    "KQo": {
+     "call": 100
+    },
+    "QQ": {
+     "raise": 100
+    },
+    "QJs": {
+     "call": 100
+    },
+    "QTs": {
+     "call": 100
+    },
+    "Q9s": {
+     "call": 100
+    },
+    "Q8s": {
+     "raise": 50,
+     "call": 50
+    },
+    "AJo": {
+     "raise": 50,
+     "call": 50
+    },
+    "KJo": {
+     "call": 100
+    },
+    "QJo": {
+     "raise": 50,
+     "call": 50
+    },
+    "JJ": {
+     "raise": 100
+    },
+    "JTs": {
+     "call": 100
+    },
+    "J9s": {
+     "call": 100
+    },
+    "J8s": {
+     "call": 100
+    },
+    "ATo": {
+     "raise": 50,
+     "call": 50
+    },
+    "KTo": {
+     "raise": 50,
+     "call": 50
+    },
+    "TT": {
+     "raise": 100
+    },
+    "T9s": {
+     "call": 100
+    },
+    "T8s": {
+     "call": 100
+    },
+    "A9o": {
+     "raise": 50,
+     "call": 50
+    },
+    "98s": {
+     "call": 100
+    },
+    "97s": {
+     "call": 100
+    },
+    "87s": {
+     "call": 100
+    },
+    "76s": {
+     "call": 100
+    },
+    "65s": {
+     "call": 100
+    },
+    "54s": {
+     "call": 100
+    }
+   },
+   "vsFish": {
+    "K6s": {
+     "call": 100
+    },
+    "K5s": {
+     "call": 100
+    },
+    "QTo": {
+     "call": 100
+    },
+    "JTo": {
+     "call": 100
+    },
+    "86s": {
+     "call": 100
+    },
+    "75s": {
+     "call": 100
+    }
+   },
+   "vsReg": {
+    "A9o": {
+     "raise": 50,
+     "fold": 50
+    },
+    "97s": {
+     "call": 50,
+     "fold": 50
+    },
+    "54s": {
+     "call": 50,
+     "fold": 50
+    }
+   }
+  },
+  {
+   "stack": 40,
+   "situation": "vsOpen",
+   "hero": "SB",
+   "villain": "BTN",
+   "source": "spr",
+   "hands": {
+    "22": {
+     "call": 100
+    },
+    "33": {
+     "call": 100
+    },
+    "44": {
+     "call": 100
+    },
+    "55": {
+     "call": 100
+    },
+    "66": {
+     "call": 100
+    },
+    "77": {
+     "call": 100
+    },
+    "88": {
+     "raise": 100
+    },
+    "99": {
+     "raise": 100
+    },
+    "AA": {
+     "raise": 100
+    },
+    "AKs": {
+     "raise": 100
+    },
+    "AQs": {
+     "raise": 100
+    },
+    "AJs": {
+     "raise": 100
+    },
+    "ATs": {
+     "call": 100
+    },
+    "A9s": {
+     "call": 100
+    },
+    "A8s": {
+     "call": 100
+    },
+    "A7s": {
+     "call": 100
+    },
+    "A6s": {
+     "call": 100
+    },
+    "A5s": {
+     "call": 100
+    },
+    "A4s": {
+     "call": 100
+    },
+    "A3s": {
+     "call": 100
+    },
+    "A2s": {
+     "raise": 100
+    },
+    "AKo": {
+     "raise": 100
+    },
+    "KK": {
+     "raise": 100
+    },
+    "KQs": {
+     "call": 100
+    },
+    "KJs": {
+     "call": 100
+    },
+    "KTs": {
+     "call": 100
+    },
+    "K9s": {
+     "call": 100
+    },
+    "K8s": {
+     "call": 100
+    },
+    "K7s": {
+     "raise": 100
+    },
+    "K6s": {
+     "raise": 100
+    },
+    "AQo": {
+     "raise": 100
+    },
+    "KQo": {
+     "call": 100
+    },
+    "QQ": {
+     "raise": 100
+    },
+    "QJs": {
+     "call": 100
+    },
+    "QTs": {
+     "call": 100
+    },
+    "Q9s": {
+     "call": 100
+    },
+    "Q8s": {
+     "call": 100
+    },
+    "Q7s": {
+     "raise": 100
+    },
+    "AJo": {
+     "raise": 100
+    },
+    "KJo": {
+     "call": 100
+    },
+    "QJo": {
+     "call": 100
+    },
+    "JJ": {
+     "raise": 100
+    },
+    "JTs": {
+     "call": 100
+    },
+    "J9s": {
+     "call": 100
+    },
+    "J8s": {
+     "call": 100
+    },
+    "ATo": {
+     "call": 100
+    },
+    "KTo": {
+     "raise": 50,
+     "call": 50
+    },
+    "JTo": {
+     "raise": 50,
+     "call": 50
+    },
+    "TT": {
+     "raise": 100
+    },
+    "T9s": {
+     "call": 100
+    },
+    "T8s": {
+     "call": 100
+    },
+    "A9o": {
+     "raise": 100
+    },
+    "98s": {
+     "call": 100
+    },
+    "97s": {
+     "call": 100
+    },
+    "A8o": {
+     "raise": 50,
+     "call": 50
+    },
+    "87s": {
+     "call": 100
+    },
+    "76s": {
+     "raise": 50,
+     "call": 50
+    },
+    "65s": {
+     "raise": 100
+    },
+    "A5o": {
+     "raise": 50,
+     "call": 50
+    }
+   },
+   "vsFish": {
+    "K5s": {
+     "call": 100
+    },
+    "K4s": {
+     "call": 100
+    },
+    "QTo": {
+     "call": 100
+    },
+    "T7s": {
+     "call": 100
+    },
+    "86s": {
+     "call": 100
+    },
+    "75s": {
+     "call": 100
+    },
+    "54s": {
+     "call": 100
+    }
+   },
+   "vsReg": {
+    "JTo": {
+     "raise": 50,
+     "fold": 50
+    },
+    "A8o": {
+     "raise": 50,
+     "fold": 50
+    },
+    "A5o": {
+     "raise": 50,
+     "fold": 50
+    }
+   }
+  },
+  {
+   "stack": 40,
+   "situation": "vsOpen",
    "hero": "BB",
    "villain": "UTG",
    "source": "spr",

@@ -36,7 +36,7 @@ describe("fromGto", () => {
   });
   it("buildCharts adds their amateur versions to the SPR charts", () => {
     const all = buildCharts(spr, gto, rules) as Chart[];
-    expect(all).toHaveLength(54 + 14);
+    expect(all).toHaveLength(60 + 14);
     const opens = all.filter((c) => c.source === "gto");
     expect(opens).toHaveLength(14);
     expect(opens.every((c) => c.amateur)).toBe(true);

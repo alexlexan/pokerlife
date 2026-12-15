@@ -8,14 +8,14 @@ const find = (stack: number, hero: string, villain?: string) =>
   charts.find((c) => c.stack === stack && c.hero === hero && c.villain === villain)!;
 
 describe("fromSpr", () => {
-  it("54 charts: vs opens at 40/25bb for UTG1…BB, opens at 15bb for UTG…BTN; all from SPR", () => {
-    expect(charts).toHaveLength(54);
+  it("60 charts: vs opens at 40/25bb for UTG1…BB, opens at 15bb for UTG…BTN; all from SPR", () => {
+    expect(charts).toHaveLength(60);
     for (const c of charts) {
       expect(c.source).toBe("spr");
       expect([40, 25, 15]).toContain(c.stack);
     }
     const heroes = (stack: number) => [...new Set(charts.filter((c) => c.stack === stack).map((c) => c.hero))];
-    expect(heroes(40)).toEqual(["UTG1", "LJ", "HJ", "CO", "BTN", "BB"]);
+    expect(heroes(40)).toEqual(["UTG1", "LJ", "HJ", "CO", "BTN", "SB", "BB"]);
     expect(heroes(25)).toEqual(["UTG1", "LJ", "HJ", "CO", "BTN", "SB", "BB"]);
     expect(heroes(15)).toEqual(["UTG", "UTG1", "LJ", "HJ", "CO", "BTN"]);
     expect(charts.filter((c) => c.stack === 15).every((c) => c.situation === "open" && c.calcStack === 12)).toBe(true);
@@ -23,6 +23,9 @@ describe("fromSpr", () => {
   it("exact-stack charts win; 30bb charts fill 40 and 25 with calcStack", () => {
     expect(find(40, "BB", "UTG").calcStack).toBeUndefined();
     expect(find(25, "SB", "HJ").calcStack).toBeUndefined();
+    expect(find(40, "SB", "HJ").calcStack).toBeUndefined(); // SB has its own 40bb (Chip EV) pages
+    expect(find(40, "SB", "UTG").hands.A3s).toEqual({ raise: 50, call: 50 }); // 3-бет / фолд против рега
+    expect(find(40, "SB", "UTG").vsReg!.A3s).toEqual({ raise: 50, fold: 50 });
     expect(find(40, "BTN", "CO").calcStack).toBe(30);
     expect(find(25, "BTN", "CO").hands).toEqual(find(40, "BTN", "CO").hands);
   });
