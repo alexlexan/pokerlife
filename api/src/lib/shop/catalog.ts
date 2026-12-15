@@ -35,9 +35,9 @@ const cos = (slot: CosmeticSlot, id: string, title: string, titleEn: string, pri
 
 export const CATALOG: readonly ShopItem[] = [
   ticket(5, 1000, 40), ticket(10, 2000, 15), ticket(25, 5000, 4), ticket(50, 10000, 1),
-  merch("tshirt", "Футболка PokerLife", "PokerLife T-shirt", 18000),
-  merch("cap", "Кепка PokerLife", "PokerLife cap", 18000),
-  merch("hoodie", "Худи PokerLife", "PokerLife hoodie", 60000),
+  merch("tshirt", "Футболка PokerLoop", "PokerLoop T-shirt", 18000),
+  merch("cap", "Кепка PokerLoop", "PokerLoop cap", 18000),
+  merch("hoodie", "Худи PokerLoop", "PokerLoop hoodie", 60000),
   // frames 1–16
   cos("FRAME", "frame-felt", "Сукно", "Felt", 300),
   cos("FRAME", "frame-bronze", "Бронза · I", "Bronze · I", 500),

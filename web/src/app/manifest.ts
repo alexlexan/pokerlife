@@ -5,8 +5,8 @@ const GROUND = "#0A0910";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "PokerLife",
-    short_name: "PokerLife",
+    name: "PokerLoop",
+    short_name: "PokerLoop",
     description: "Покерные новости, игроки, турниры и стримы",
     lang: "ru",
     start_url: "/",

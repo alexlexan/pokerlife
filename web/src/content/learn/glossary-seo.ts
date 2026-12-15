@@ -2,7 +2,7 @@
 // (SEO plan, top 20). Every other term gets them from the template in lib/learn/term-seo.ts. A description may only
 // promise what the term page shows: the definition, the example, related terms and «Где почитать».
 // The second block only fixes a thin template description (or title). Titles ≤48 chars (the layout adds
-// " | PokerLife"), descriptions ≤155; term-seo.test.ts checks both.
+// " | PokerLoop"), descriptions ≤155; term-seo.test.ts checks both.
 type Meta = { title?: string; description?: string };
 
 export const TERM_SEO: Record<string, { ru?: Meta; en?: Meta }> = {

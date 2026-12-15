@@ -24,7 +24,7 @@ export function Header() {
       <div className={cn(PAGE, "flex h-14 items-center gap-3 md:h-[68px] md:gap-4 xl:gap-8")}>
         <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-[-0.03em] md:text-xl">
           <Spade className="size-5 fill-brand text-brand drop-shadow-[0_0_10px_color-mix(in_srgb,var(--accent-brand)_55%,transparent)]" />
-          <span className="md:max-lg:sr-only">PokerLife</span>
+          <span className="md:max-lg:sr-only">PokerLoop</span>
         </Link>
 
         {/* 768–1279px: tighter items and no «Главная» (the logo links home); 768–1023px also just the spade of the

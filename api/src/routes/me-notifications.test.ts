@@ -51,7 +51,7 @@ beforeEach(() => {
   tgReplies.length = 0;
   setTelegramFetch((async (url: string) => {
     tgReplies.push(url);
-    if (url.endsWith("/getMe")) return new Response(JSON.stringify({ ok: true, result: { username: "PokerLifeBot" } }));
+    if (url.endsWith("/getMe")) return new Response(JSON.stringify({ ok: true, result: { username: "PokerLoopBot" } }));
     return new Response(JSON.stringify({ ok: true }));
   }) as unknown as typeof fetch);
   setPushSender({ sendNotification: async () => ({}) });
@@ -105,7 +105,7 @@ const getSpec = (me = meRow()): FakeSpec => ({
 describe("GET /notifications/config", () => {
   it("the VAPID public key, Telegram on and the bot's username (getMe, cached)", async () => {
     const r = await call({}, "/notifications/config", "GET", undefined, false);
-    expect(exact(notificationsConfigSchema, r.body)).toEqual({ vapidPublicKey: "BPub", telegram: true, telegramBot: "PokerLifeBot" });
+    expect(exact(notificationsConfigSchema, r.body)).toEqual({ vapidPublicKey: "BPub", telegram: true, telegramBot: "PokerLoopBot" });
     await call({}, "/notifications/config", "GET", undefined, false);
     expect(tgReplies.filter((u) => u.endsWith("/getMe"))).toHaveLength(1);
   });

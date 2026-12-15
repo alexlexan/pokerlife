@@ -14,7 +14,7 @@ export { glossarySetId, glossaryTermSet } from "./glossary-json-ld";
 /** First publication of the learn section: `datePublished` of every page (pages carry only `updated`). */
 export const LEARN_PUBLISHED = "2026-12-11";
 
-/** PokerLife as author and publisher: name and url inline (Google reads them without resolving the `@id`). */
+/** PokerLoop as author and publisher: name and url inline (Google reads them without resolving the `@id`). */
 const ORGANIZATION = { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL };
 
 const RESOURCE_TYPE: Record<Locale, string> = { ru: "Правила игры", en: "Game rules" };

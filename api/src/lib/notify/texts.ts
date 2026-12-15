@@ -62,6 +62,6 @@ export function bigResultText(
 
 export function testText(locale: Locale): NotificationText {
   return locale === "en"
-    ? { title: "PokerLife test notification", body: "Notifications work on this channel" }
-    : { title: "Тестовое уведомление PokerLife", body: "Уведомления в этом канале работают" };
+    ? { title: "PokerLoop test notification", body: "Notifications work on this channel" }
+    : { title: "Тестовое уведомление PokerLoop", body: "Уведомления в этом канале работают" };
 }

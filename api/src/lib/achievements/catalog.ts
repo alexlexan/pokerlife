@@ -105,7 +105,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     tiers: [t(1, 10, "Эфир ночью, между 2:00 и 6:00 UTC", "Watched live between 2 and 6 a.m. UTC")], icon: "owl", rarity: "standard", quest: true, dailyCap: 1, dwellSec: 300 },
   { key: "anniversary", number: 12, section: "REGULARITY", title: "Год с нами", titleEn: "A year with us",
     description: "Год со дня регистрации", descriptionEn: "One year since you signed up",
-    tiers: [t(1, 200, "Год на PokerLife", "A year on PokerLife")], icon: "party-popper", rarity: "standard" },
+    tiers: [t(1, 200, "Год на PokerLoop", "A year on PokerLoop")], icon: "party-popper", rarity: "standard" },
   // Обучение
   { key: "quiz-master", number: 13, section: "LEARNING", title: "Знаток", titleEn: "Expert",
     description: "Пройди квиз «Кто выиграл?» без ошибок", descriptionEn: "Get a perfect score on the “Who won?” quiz",

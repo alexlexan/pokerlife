@@ -252,7 +252,7 @@
       "copied": "Link copied",
       "error": "Could not load the link",
       "share": "Share:",
-      "shareText": "I'm predicting poker tournaments on PokerLife — join me",
+      "shareText": "I'm predicting poker tournaments on PokerLoop — join me",
       "friends": "{count, plural, one {# friend} other {# friends}}"
     },
     "history": {
@@ -320,7 +320,7 @@
       "error": "Couldn't load your follows.",
       "suggestTitle": "You may like",
       "suggestSub": "Similar to the ones you follow",
-      "suggestSubNew": "Popular on PokerLife",
+      "suggestSubNew": "Popular on PokerLoop",
       "allPlayers": "All players",
       "kind": {
         "player": "Player",
@@ -390,8 +390,8 @@
         "x": "X unlinked."
       },
       "errors": {
-        "takenTelegram": "This Telegram is already linked to another PokerLife account.",
-        "takenX": "This X account is already linked to another PokerLife account.",
+        "takenTelegram": "This Telegram is already linked to another PokerLoop account.",
+        "takenX": "This X account is already linked to another PokerLoop account.",
         "invalidTelegram": "Telegram didn't confirm the sign-in — please try again.",
         "telegramOff": "Telegram is unavailable right now.",
         "lastLogin": "Telegram is your only way to sign in, so it can't be unlinked.",
@@ -422,7 +422,7 @@
         "browserSub": "Push on this device",
         "telegram": "In Telegram",
         "telegramBot": "Bot @{bot}",
-        "telegramBotDefault": "PokerLife bot",
+        "telegramBotDefault": "PokerLoop bot",
         "email": "By email",
         "emailSub": "Daily digest",
         "soon": "Soon"
@@ -591,7 +591,7 @@
     "deleteConfirmHint": "Press again to delete the comment"
   },
   "seo": {
-    "siteTitle": "PokerLife — poker news, players, tournaments and streams",
+    "siteTitle": "PokerLoop — poker news, players, stories and streams",
     "siteDescription": "Poker news, player profiles and results, tournament and festival schedule, live streams. Live and online poker for recreational players.",
     "players": {
       "title": "Poker players — profiles, results and earnings",
@@ -607,8 +607,8 @@
     },
     "player": {
       "title": "{name} — poker player, results and earnings",
-      "description": "{name}: {total} in earnings, best result {best}. Tournament results, stats and player news on PokerLife.",
-      "descriptionShort": "{name}: tournament results, stats and player news on PokerLife."
+      "description": "{name}: {total} in earnings, best result {best}. Tournament results, stats and player news on PokerLoop.",
+      "descriptionShort": "{name}: tournament results, stats and player news on PokerLoop."
     },
     "post": {
       "title": "{title}"
@@ -620,16 +620,16 @@
     "stream": {
       "title": "{name} — watch the stream online",
       "titleLive": "{name} — live now",
-      "description": "{name}: {details}. Watch the poker stream on PokerLife."
+      "description": "{name}: {details}. Watch the poker stream on PokerLoop."
     },
     "partners": {
-      "title": "For partners — advertising and special projects on PokerLife",
-      "description": "Poker series media partnerships, special projects, streams and Telegram channels in the PokerLife feed. Send a request — we reply within one business day."
+      "title": "For partners — advertising and special projects on PokerLoop",
+      "description": "Poker series media partnerships, special projects, streams and Telegram channels in the PokerLoop feed. Send a request — we reply within one business day."
     }
   },
   "footer": {
     "label": "Site links",
-    "tagline": "Poker news, players and tournaments — RU · EN",
+    "tagline": "Stay in the loop. News. Players. Stories. Streams",
     "sections": "Sections",
     "service": "Service",
     "partners": "For partners",
@@ -724,7 +724,7 @@
         "other": "Other"
       },
       "text": "Briefly about the task",
-      "textPlaceholder": "The project, dates, what you want from PokerLife",
+      "textPlaceholder": "The project, dates, what you want from PokerLoop",
       "textRequired": "Describe the task in a couple of sentences",
       "submit": "Send request",
       "sending": "Sending…",
@@ -865,7 +865,7 @@
       "retry": "Send again",
       "balance": "Your balance: {points, plural, one {# point} other {# points}}",
       "spend": "Spend points on predictions",
-      "guestWhy": "PokerLife points are what you stake on tournament predictions: call it right and your balance grows.",
+      "guestWhy": "PokerLoop points are what you stake on tournament predictions: call it right and your balance grows.",
       "best": "Your best: {n} of {total}",
       "claimAwarded": "Your 10 of 10 from before you signed in counts: +10 points added.",
       "claimAlready": "Your 10 of 10 from before you signed in counts, but the bonus was already received.",
@@ -1339,7 +1339,7 @@
     "updated": "Updated {date}"
   },
   "signIn": {
-    "title": "Sign in to PokerLife",
+    "title": "Sign in to PokerLoop",
     "subtitle": "Sign in to like, comment, follow players and make predictions.",
     "google": "Sign in with Google",
     "telegram": "Sign in with Telegram",
@@ -1348,9 +1348,9 @@
   },
   "shop": {
     "badgeRank": "“Ocean” badge, rank {rank} of 10",
-    "eyebrow": "PokerLife points · free, no money",
+    "eyebrow": "PokerLoop points · free, no money",
     "title": "Shop",
-    "lead": "You earn points for what you already do on the site. Trade them for tournament tickets, PokerLife merch and profile looks. New rewards are coming.",
+    "lead": "You earn points for what you already do on the site. Trade them for tournament tickets, PokerLoop merch and profile looks. New rewards are coming.",
     "balance": "Your balance",
     "toTicket": "To a ${usd} ticket",
     "toTicketLeft": "{n} to go",
@@ -1400,7 +1400,7 @@
       "equip": "Equip",
       "unequip": "Remove",
       "needsPrev": "“{prev}” first",
-      "ticketLabel": "PokerLife · ticket",
+      "ticketLabel": "PokerLoop · ticket",
       "ticketSub": "buy-in or backing",
       "equipError": "Didn't work, try again"
     },
@@ -1416,7 +1416,7 @@
     "rules": "Points can't be bought or cashed out. Prizes per month are limited, what's left is on the card; new ones arrive on the 1st. Prizes need an account older than 30 days. Tickets and backing are issued within 3 days.",
     "loadError": "The shop didn't load right now. Try refreshing the page a bit later.",
     "itemSub": {
-      "merch-tshirt": "Cotton, PokerLife print on the chest, sizes S–XXL",
+      "merch-tshirt": "Cotton, PokerLoop print on the chest, sizes S–XXL",
       "merch-cap": "Black, embroidered chip, one size",
       "merch-hoodie": "Heavy cotton, print on the back, sizes S–XXL",
       "frame-neon": "A thin pink ring with a glow",
@@ -1487,7 +1487,7 @@
     "title": "Achievements",
     "lead": "Achievements can't be bought — only earned. Each one puts a badge in your profile showcase, and every level pays points. Levels: <bronze>bronze</bronze> → <silver>silver</silver> → <gold>gold</gold>. Challenges with a <take>Join</take> button only count once you’ve joined them.",
     "leadShort": "Earned, never bought: a badge for your profile showcase and points for every level. “Join” challenges count once you join them.",
-    "description": "PokerLife challenges: predictions, the daily bonus, the quiz, comments and friends. Every level gives points and a profile badge.",
+    "description": "PokerLoop challenges: predictions, the daily bonus, the quiz, comments and friends. Every level gives points and a profile badge.",
     "back": "← Back",
     "earned": "Earned",
     "earnedOf": "of {total}",

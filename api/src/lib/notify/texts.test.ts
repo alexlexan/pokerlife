@@ -53,7 +53,7 @@ describe("texts", () => {
     expect(bigResultText("en", { player: "Lex", place: 3, event: null, prizeUsd: null }).title).toBe("🏆 Lex: 3rd place");
   });
   it("test", () => {
-    expect(testText("ru").title).toBe("Тестовое уведомление PokerLife");
-    expect(testText("en").title).toBe("PokerLife test notification");
+    expect(testText("ru").title).toBe("Тестовое уведомление PokerLoop");
+    expect(testText("en").title).toBe("PokerLoop test notification");
   });
 });

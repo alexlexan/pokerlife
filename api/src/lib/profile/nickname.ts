@@ -26,7 +26,7 @@ export function checkNickname(raw: string): NicknameCheck {
   if (!/^[a-zA-Zа-яА-ЯёЁ0-9 _.-]+$/.test(v)) return { ok: false, error: "bad_chars" };
   if (!/^[a-zA-Zа-яА-ЯёЁ]/.test(v)) return { ok: false, error: "must_start_with_letter" };
   const key = nicknameKey(v);
-  if (RESERVED.has(key) || key.startsWith("pokerlife")) return { ok: false, error: "reserved" };
+  if (RESERVED.has(key) || key.startsWith("pokerlife") || key.startsWith("pokerloop")) return { ok: false, error: "reserved" };
   if (v.split(/[ _.-]+/).some((w) => w && isProfane(w)) || isProfane(key)) return { ok: false, error: "profane" };
   return { ok: true, nickname: v, key };
 }

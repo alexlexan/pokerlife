@@ -25,10 +25,10 @@ async function allMeta() {
 }
 
 describe("learn metadata", () => {
-  it(`titles ≤${TITLE_MAX} chars (≤60 with " | PokerLife"), descriptions ≤${DESCRIPTION_MAX}, no «…»`, async () => {
+  it(`titles ≤${TITLE_MAX} chars (≤60 with " | PokerLoop"), descriptions ≤${DESCRIPTION_MAX}, no «…»`, async () => {
     for (const m of await allMeta()) {
       expect(m.title.length, `${m.id}: ${m.title}`).toBeLessThanOrEqual(TITLE_MAX);
-      expect(m.title.length + " | PokerLife".length, m.id).toBeLessThanOrEqual(60);
+      expect(m.title.length + " | PokerLoop".length, m.id).toBeLessThanOrEqual(60);
       expect(m.description.length, `${m.id}: ${m.description}`).toBeLessThanOrEqual(DESCRIPTION_MAX);
       expect(m.description.length, `${m.id}: thin description`).toBeGreaterThanOrEqual(60);
       expect(m.description, m.id).not.toMatch(/…|\.\.\./);

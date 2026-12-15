@@ -148,7 +148,7 @@ export function StoryViewer({
       <div className="absolute inset-0 bg-[radial-gradient(600px_460px_at_50%_48%,color-mix(in_srgb,var(--accent-brand)_14%,transparent),transparent_70%)]" />
 
       <div className="absolute left-8 top-6 hidden items-center gap-2 font-display text-xl font-bold tracking-[-0.03em] md:flex">
-        <Spade className="size-5 fill-brand text-brand" /> PokerLife
+        <Spade className="size-5 fill-brand text-brand" /> PokerLoop
       </div>
       <button
         type="button"

@@ -1,4 +1,4 @@
-// Doop PlayingCard (czu306yxvv): rank + suit on a cream face, red for hearts/diamonds; "xx" = the PokerLife back.
+// Doop PlayingCard (czu306yxvv): rank + suit on a cream face, red for hearts/diamonds; "xx" = the PokerLoop back.
 // sm — board/hole cards on a table, md — hand rankings. dim greys a card outside the best hand, win lifts it.
 import { useTranslations } from "next-intl";
 import type { CSSProperties } from "react";

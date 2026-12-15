@@ -148,7 +148,7 @@ const hub = {
   },
   quiz: {
     title: "Quizzes: Who Won?",
-    text: "Hold'em, Omaha, short deck and razz, 10 hands each. You get +10 points once per quiz: the first time you score 10 out of 10 in it. They go to your PokerLife points balance (you can stake them on predictions).",
+    text: "Hold'em, Omaha, short deck and razz, 10 hands each. You get +10 points once per quiz: the first time you score 10 out of 10 in it. They go to your PokerLoop points balance (you can stake them on predictions).",
     cta: "Take the quiz",
     cards: [{ c: "Jc", state: "dim" }, { c: "Jd", state: "win" }, "xx"],
   },
