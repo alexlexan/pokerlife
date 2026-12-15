@@ -1345,7 +1345,7 @@
         "faq": [
           {
             "q": "Where do these charts come from?",
-            "a": "We built the 100bb opens from GTO Wizard solutions (used with their permission), cutting weak hands and mixed decisions so the charts are easier for amateurs to play. The other charts are by the SPR Poker school, also with permission; they are meant for the early and middle stages of tournaments, and some were computed for 30bb or 12bb — that is noted under the chart title."
+            "a": "We built the 100 and 40bb opens from GTO Wizard solutions (used with their permission), cutting weak hands and mixed decisions so the charts are easier for amateurs to play. The other charts are by the SPR Poker school, also with permission; they are meant for the early and middle stages of tournaments, and some were computed for 30bb or 12bb — that is noted under the chart title."
           },
           {
             "q": "What does a two-colour cell mean?",

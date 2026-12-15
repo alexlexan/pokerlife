@@ -6,7 +6,7 @@ import { amateur, buildCharts, fromGto, quarters } from "../../../../scripts/ran
 import { totals, type Chart } from "./model";
 
 const charts = fromGto(gto) as Chart[];
-const open = (hero: string) => charts.find((c) => c.hero === hero)!;
+const open = (hero: string, stack = 100) => charts.find((c) => c.hero === hero && c.stack === stack)!;
 
 describe("quarters", () => {
   it("rounds shares to 25% by largest remainder, the rest folds; a tiny share is a fold", () => {
@@ -18,11 +18,12 @@ describe("quarters", () => {
 });
 
 describe("fromGto", () => {
-  it("100bb opens for UTG…SB with the solver's open size", () => {
-    expect(charts.map((c) => [c.hero, c.raiseTo])).toEqual([
-      ["UTG", 2.1], ["UTG1", 2.1], ["LJ", 2.1], ["HJ", 2.1], ["CO", 2.2], ["BTN", 2.5], ["SB", 3.5],
+  it("100 and 40bb opens for UTG…SB with the solver's open size", () => {
+    expect(charts.map((c) => [c.stack, c.hero, c.raiseTo])).toEqual([
+      [100, "UTG", 2.1], [100, "UTG1", 2.1], [100, "LJ", 2.1], [100, "HJ", 2.1], [100, "CO", 2.2], [100, "BTN", 2.5], [100, "SB", 3.5],
+      [40, "UTG", 2], [40, "UTG1", 2], [40, "LJ", 2], [40, "HJ", 2], [40, "CO", 2], [40, "BTN", 2.1], [40, "SB", 3],
     ]);
-    for (const c of charts) expect([c.stack, c.situation, c.source]).toEqual([100, "open", "gto"]);
+    for (const c of charts) expect([c.situation, c.source]).toEqual(["open", "gto"]);
   });
   it("rounded ranges stay within a point of the solver's (UTG 16.9%, BTN 54.4%)", () => {
     expect((totals(open("UTG")).raise / 1326) * 100).toBeCloseTo(16.9, 0);
@@ -35,10 +36,11 @@ describe("fromGto", () => {
   });
   it("buildCharts adds their amateur versions to the SPR charts", () => {
     const all = buildCharts(spr, gto, rules) as Chart[];
-    expect(all).toHaveLength(54 + 7);
-    expect(all.slice(0, 7).map((c) => [c.hero, c.amateur])).toEqual(
-      ["UTG", "UTG1", "LJ", "HJ", "CO", "BTN", "SB"].map((h) => [h, true]),
-    );
+    expect(all).toHaveLength(54 + 14);
+    const opens = all.filter((c) => c.source === "gto");
+    expect(opens).toHaveLength(14);
+    expect(opens.every((c) => c.amateur)).toBe(true);
+    expect(all.filter((c) => c.stack === 40 && c.situation === "open").map((c) => c.hero)).toEqual(["UTG", "UTG1", "LJ", "HJ", "CO", "BTN", "SB"]);
   });
 });
 
@@ -56,6 +58,13 @@ describe("amateur", () => {
   it("each open is narrower than the solver's, BTN 54% → 46%", () => {
     for (const h of ["UTG", "UTG1", "LJ", "HJ", "CO", "BTN"]) expect(totals(am(h)).raise).toBeLessThan(totals(open(h)).raise);
     expect((totals(am("BTN")).raise / 1326) * 100).toBeCloseTo(46, 0);
+  });
+  it("40bb opens get the same treatment: narrower, pure, listed hands out", () => {
+    const am40 = (hero: string) => amateur(open(hero, 40), rules) as Chart;
+    for (const h of ["UTG", "UTG1", "LJ", "HJ", "CO", "BTN"]) expect(totals(am40(h)).raise).toBeLessThan(totals(open(h, 40)).raise);
+    expect(open("UTG", 40).hands.ATo).toEqual({ raise: 100 });
+    expect(am40("UTG").hands.ATo).toBeUndefined();
+    expect(am40("SB").hands.J5o).toBeUndefined();
   });
   it("SB keeps the solver's mixes, only trash offsuit folds", () => {
     expect(am("SB").hands.AA).toEqual(open("SB").hands.AA);
