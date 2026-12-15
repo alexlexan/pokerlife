@@ -14,6 +14,8 @@
 - Когда доиграют финал - plays out (on December 15), не play down: play down to значит играть до N игроков. «The final table will play down on December 15» → «The final table plays out on December 15»
 - Выплаты за места - через place pays, а не пересказом русской фразы о том, кто получит меньше всех. «The ninth-place finisher gets the least for making the final table: $4,000.» → «Ninth place pays $4,000, the smallest final-table payout.»
 - Перехватил инициативу (в хедз-апе) - took control или took over, не калька seized the initiative. «Hagstrom quickly seized the initiative» → «Hagstrom quickly took control»
+- Русский смайлик-скобка в EN - :) после знака препинания, не голая скобка. «Rematch for a million, shall we?)» → «Rematch for a million, shall we? :)»
+- Дали посмотреть на пакет для фишек (дошёл до запаковки) - got to bag chips, не калька got to see the chip bag. «I got to see the chip bag once again, but I bagged a really short stack» → «I got to bag chips once again, but it's a really short stack»
 
 ## Переводчик (RU)
 
@@ -22,6 +24,9 @@
 - I join the X Show (гость шоу или эфира) - я в гостях у X, не калька я присоединяюсь к. «и я присоединяюсь к WSOP Countdown Show, чтобы поговорить о гонке» → «а я в гостях у WSOP Countdown Show: говорим о гонке за игрока года»
 - stone bubble (ровно баббл) - просто баббл, не калька самый баббл. «Самый баббл: два больших стека.» → «Баббл, два больших стека.»
 - value bet - вэлью-ставка; bets for a small size - делает небольшую ставку, не ставит небольшую сумму. «а Рип ставит небольшую сумму на пустом ривере. Барт объясняет, почему счёл это блефом, а не ставкой на вэлью.» → «а Рип делает небольшую ставку на пустом ривере. Барт объясняет, почему счёл это блефом, а не вэлью-ставкой.»
+- Poker player X перед именем не переводи как Игрок X - на покерном сайте это лишнее, начинай с имени. «Игрок Джереми Браун вытащил самый крупный баунти» → «Джереми Браун вытащил самый крупный баунти»
+- Хендл бренда или рума из X - название бренда словами с пробелами, не склеенный хендл; спонсор турнира - на X, не от X. «Super Gold Million за $400 от ClubWPTGold» → «Super Gold Million за $400 на ClubWPT Gold»
+- Interviews with X from the Y (где записано) - не нанизывай два с подряд: интервью с X, записанные на Y. «Интервью с Филом Хелмутом, Дженнифер Тилли и Дэниелом Кейтсом с WSOP Paradise!» → «интервью с Филом Хелмутом, Дженнифер Тилли и Дэниелом Кейтсом, записанные на WSOP Paradise!»
 
 ## Заголовки TG-постов
 - Два места в одном заголовке (в турнире и в рейтинге) разводи глаголами, иначе третий и второй читаются как противоречие. «Дииб — третий и теперь второй в гонке за игрока года WSOP» → «Дииб финишировал третьим и стал вторым в гонке за игрока года WSOP»
