@@ -1,0 +1,20 @@
+# PokerLoop
+
+> PokerLoop is an international poker media site in English and Russian: news, player profiles with live results, the tournament and festival calendar, live streams and poker lessons, plus a social feed of posts from the players themselves.
+
+PokerLoop is for recreational poker players and fans who follow the pros, the big series (EPT, WSOP, Triton and others) and poker streams. Both languages are full versions of the site: every page lives under /en/ (English) or /ru/ (Russian), and the bare root sends a visitor to their language.
+
+Stories are picked and edited by the PokerLoop newsroom; players' own posts come from their public channels and pass the same editing. Tournament results and earnings are based on The Hendon Mob database.
+
+## Sections
+
+- [News](https://poker-loop.com/en): the main feed — tournament news, big cashes, interviews, poker life
+- [Players](https://poker-loop.com/en/players): player profiles with live tournament earnings, best results and their posts
+- [Events](https://poker-loop.com/en/events): calendar of poker festivals and series, with schedules and live coverage
+- [Streams](https://poker-loop.com/en/streams): who is live on Twitch and YouTube right now
+- [Learn](https://poker-loop.com/en/learn): poker rules, hand rankings, a glossary of poker terms, quizzes and tools (equity and ICM calculators)
+- [Predictions](https://poker-loop.com/en/predictions): free prediction markets on poker events, played for site points
+
+## Russian version
+
+- [PokerLoop на русском](https://poker-loop.com/ru)
