@@ -39,6 +39,10 @@
   --color-line: var(--line);
   --color-brand: var(--accent-brand);
   --color-brand-foreground: var(--accent-brand-ink);
+  --color-act-allin: var(--act-allin);
+  --color-act-raise: var(--act-raise);
+  --color-act-call: var(--act-call);
+  --color-act-fold: var(--act-fold);
   --color-live: var(--live);
   --color-live-foreground: var(--live-ink);
   --color-live-text: var(--live-text);
@@ -88,6 +92,10 @@
   --ground: #f6f6f4;
   --surface: #ffffff;
   --surface-2: #eeeeeb;
+  --act-allin: #b0174f;
+  --act-raise: #e8247a;
+  --act-call: #1fa36b;
+  --act-fold: #e4e4e0;
   --ink: #17171a;
   --muted-ink: #66666c; /* 5.3:1 on ground, 4.9:1 on surface-2 */
   --line: #e4e4e0;
@@ -144,6 +152,10 @@
   --ground: #0a0910;
   --surface: #14121c;
   --surface-2: #1e1a2a;
+  --act-allin: #b0174f;
+  --act-raise: #ff3d8b;
+  --act-call: #35c98a;
+  --act-fold: #231f31;
   --ink: #f4f1fa;
   --muted-ink: #8f89a3;
   --line: #2b2638;
