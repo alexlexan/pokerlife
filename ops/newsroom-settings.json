@@ -1,6 +1,12 @@
 {
   "model": "opus[1m]",
   "effortLevel": "medium",
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "Opening and reading public pages of thehendonmob.com in Chrome (navigate to its search, player, event and festival pages; get_page_text, find and javascript_tool that only read the page) is routine newsroom research: read-only, no login, no forms submitted"
+    ]
+  },
   "permissions": {
     "deny": [
       "Read(**/.env*)",
