@@ -17674,6 +17674,484 @@
      "allin": 100
     }
    }
+  },
+  {
+   "stack": 15,
+   "situation": "open",
+   "hero": "SB",
+   "source": "gto",
+   "raiseTo": 2.5,
+   "hands": {
+    "22": {
+     "allin": 100
+    },
+    "33": {
+     "allin": 100
+    },
+    "44": {
+     "allin": 100
+    },
+    "55": {
+     "allin": 100
+    },
+    "66": {
+     "limp": 100
+    },
+    "77": {
+     "raise": 25,
+     "limp": 75
+    },
+    "88": {
+     "raise": 50,
+     "limp": 50
+    },
+    "99": {
+     "raise": 50,
+     "limp": 50
+    },
+    "AA": {
+     "raise": 100
+    },
+    "KK": {
+     "raise": 75,
+     "limp": 25
+    },
+    "QQ": {
+     "raise": 50,
+     "limp": 50
+    },
+    "JJ": {
+     "raise": 50,
+     "limp": 50
+    },
+    "TT": {
+     "raise": 50,
+     "limp": 50
+    },
+    "AKs": {
+     "limp": 100
+    },
+    "AKo": {
+     "allin": 50,
+     "limp": 50
+    },
+    "AQs": {
+     "raise": 25,
+     "limp": 75
+    },
+    "AQo": {
+     "allin": 100
+    },
+    "AJs": {
+     "limp": 100
+    },
+    "AJo": {
+     "allin": 100
+    },
+    "ATs": {
+     "limp": 100
+    },
+    "ATo": {
+     "allin": 100
+    },
+    "A9s": {
+     "limp": 100
+    },
+    "A9o": {
+     "allin": 100
+    },
+    "A8s": {
+     "limp": 100
+    },
+    "A8o": {
+     "allin": 100
+    },
+    "A7s": {
+     "raise": 50,
+     "limp": 50
+    },
+    "A7o": {
+     "allin": 100
+    },
+    "A6s": {
+     "allin": 25,
+     "raise": 50,
+     "limp": 25
+    },
+    "A6o": {
+     "allin": 100
+    },
+    "A5s": {
+     "limp": 100
+    },
+    "A5o": {
+     "allin": 100
+    },
+    "A4s": {
+     "limp": 100
+    },
+    "A4o": {
+     "allin": 100
+    },
+    "A3s": {
+     "allin": 50,
+     "limp": 50
+    },
+    "A3o": {
+     "allin": 100
+    },
+    "A2s": {
+     "allin": 100
+    },
+    "A2o": {
+     "allin": 100
+    },
+    "KQs": {
+     "raise": 25,
+     "limp": 75
+    },
+    "KQo": {
+     "raise": 25,
+     "limp": 75
+    },
+    "KJs": {
+     "raise": 100
+    },
+    "KJo": {
+     "allin": 25,
+     "raise": 25,
+     "limp": 50
+    },
+    "KTs": {
+     "limp": 100
+    },
+    "KTo": {
+     "allin": 75,
+     "raise": 25
+    },
+    "K9s": {
+     "raise": 50,
+     "limp": 50
+    },
+    "K9o": {
+     "allin": 100
+    },
+    "K8s": {
+     "limp": 100
+    },
+    "K8o": {
+     "allin": 75,
+     "raise": 25
+    },
+    "K7s": {
+     "limp": 100
+    },
+    "K7o": {
+     "allin": 100
+    },
+    "K6s": {
+     "allin": 25,
+     "raise": 50,
+     "limp": 25
+    },
+    "K6o": {
+     "allin": 100
+    },
+    "K5s": {
+     "allin": 25,
+     "limp": 75
+    },
+    "K5o": {
+     "allin": 75,
+     "limp": 25
+    },
+    "K4s": {
+     "allin": 100
+    },
+    "K4o": {
+     "limp": 100
+    },
+    "K3s": {
+     "limp": 100
+    },
+    "K3o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "K2s": {
+     "limp": 100
+    },
+    "K2o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "QJs": {
+     "limp": 100
+    },
+    "QJo": {
+     "allin": 100
+    },
+    "QTs": {
+     "limp": 100
+    },
+    "QTo": {
+     "raise": 25,
+     "limp": 75
+    },
+    "Q9s": {
+     "limp": 100
+    },
+    "Q9o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "Q8s": {
+     "limp": 100
+    },
+    "Q8o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "Q7s": {
+     "limp": 100
+    },
+    "Q7o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "Q6s": {
+     "allin": 100
+    },
+    "Q6o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "Q5s": {
+     "allin": 100
+    },
+    "Q5o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "Q4s": {
+     "allin": 100
+    },
+    "Q4o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "Q3s": {
+     "limp": 100
+    },
+    "Q3o": {
+     "limp": 100
+    },
+    "Q2s": {
+     "limp": 100
+    },
+    "Q2o": {
+     "limp": 100
+    },
+    "JTs": {
+     "limp": 100
+    },
+    "JTo": {
+     "raise": 25,
+     "limp": 75
+    },
+    "J9s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "J9o": {
+     "limp": 100
+    },
+    "J8s": {
+     "limp": 100
+    },
+    "J8o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "J7s": {
+     "limp": 100
+    },
+    "J6s": {
+     "limp": 100
+    },
+    "J5s": {
+     "allin": 100
+    },
+    "J4s": {
+     "limp": 100
+    },
+    "J3s": {
+     "limp": 100
+    },
+    "J2s": {
+     "limp": 100
+    },
+    "T9s": {
+     "raise": 75,
+     "limp": 25
+    },
+    "T9o": {
+     "allin": 25,
+     "limp": 75
+    },
+    "T8s": {
+     "limp": 100
+    },
+    "T8o": {
+     "allin": 25,
+     "limp": 75
+    },
+    "T7s": {
+     "allin": 100
+    },
+    "T7o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "T6s": {
+     "allin": 100
+    },
+    "T5s": {
+     "limp": 100
+    },
+    "T4s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "T3s": {
+     "raise": 75,
+     "limp": 25
+    },
+    "T2s": {
+     "limp": 100
+    },
+    "98s": {
+     "allin": 25,
+     "raise": 50,
+     "limp": 25
+    },
+    "98o": {
+     "allin": 25,
+     "limp": 75
+    },
+    "97s": {
+     "allin": 100
+    },
+    "97o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "96s": {
+     "allin": 100
+    },
+    "95s": {
+     "limp": 100
+    },
+    "94s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "93s": {
+     "raise": 50,
+     "limp": 50
+    },
+    "92s": {
+     "limp": 100
+    },
+    "87s": {
+     "allin": 100
+    },
+    "87o": {
+     "allin": 50,
+     "limp": 50
+    },
+    "86s": {
+     "allin": 100
+    },
+    "86o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "85s": {
+     "allin": 25,
+     "limp": 75
+    },
+    "84s": {
+     "raise": 50,
+     "limp": 50
+    },
+    "83s": {
+     "limp": 100
+    },
+    "82s": {
+     "limp": 100
+    },
+    "76s": {
+     "allin": 100
+    },
+    "76o": {
+     "limp": 100
+    },
+    "75s": {
+     "allin": 50,
+     "limp": 50
+    },
+    "74s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "73s": {
+     "limp": 100
+    },
+    "72s": {
+     "limp": 100
+    },
+    "65s": {
+     "allin": 100
+    },
+    "65o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "64s": {
+     "limp": 100
+    },
+    "63s": {
+     "limp": 100
+    },
+    "62s": {
+     "limp": 100
+    },
+    "54s": {
+     "limp": 100
+    },
+    "54o": {
+     "limp": 100
+    },
+    "53s": {
+     "limp": 100
+    },
+    "52s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "43s": {
+     "limp": 100
+    },
+    "42s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "32s": {
+     "limp": 100
+    }
+   },
+   "amateur": true
   }
  ]
 }
