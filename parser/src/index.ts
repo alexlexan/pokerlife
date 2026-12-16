@@ -7,6 +7,7 @@ import { syncStory } from "./stories/sync";
 import { getConfig, setConfig, getTgChannels, getMediaChannels } from "./lib/api";
 import { channelKey, migrateLegacyState } from "./lib/tgState";
 import { processChannelMessages } from "./telegram/process";
+import { planSeries } from "./telegram/series";
 import { runXPoll, xSettings } from "./x/run";
 import { serialTask } from "./lib/serialTask";
 import { pingLiveness, pollOutcome, type PollOutcome } from "./lib/liveness";
@@ -79,7 +80,19 @@ async function pollTelegram(): Promise<PollOutcome> {
     const minId = Number(await getConfig(key)) || 0;
 
     try {
-      const messages = await fetchChannelMessages(client, username, 50, minId);
+      let messages = await fetchChannelMessages(client, username, 50, minId);
+
+      // player channels: messages posted in a row are one series (merged after moderation, `nr tg merge`); a series
+      // still open waits for the next poll — no cards, position unchanged — so it is never split between two polls
+      let seriesOf = new Map<string, string>();
+      if (playerSlug) {
+        const plan = planSeries(messages, new Date());
+        seriesOf = plan.seriesOf;
+        if (plan.holdFrom !== null) {
+          console.log(`[tg] @${username}: ${messages.length - plan.holdFrom} message(s) from #${messages[plan.holdFrom].id} wait — the channel is still posting`);
+          messages = messages.slice(0, plan.holdFrom);
+        }
+      }
 
       if (messages.length === 0) {
         console.log(`[tg] No new messages in @${username}`);
@@ -104,6 +117,7 @@ async function pollTelegram(): Promise<PollOutcome> {
           transcription: msg.transcription,
           mediaUrls: msg.mediaUrls,
           date: msg.date,
+          series: seriesOf.get(msg.id),
         }),
         savePosition: (lastId) => setConfig(key, String(lastId)),
       });

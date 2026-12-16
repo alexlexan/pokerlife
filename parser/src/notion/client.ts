@@ -21,18 +21,20 @@ export interface CreatePostParams {
   sourceUrl?: string;
   /** Where the post came from, for the card's log (default «TG-канал <tgChannelId>»). */
   via?: string;
+  /** The series this message belongs to (its first message id; telegram/series.ts). */
+  series?: string;
 }
 
 const rt = (s: string) => ({ rich_text: s ? [{ type: "text", text: { content: sliceSafe(s, 2000) } }] : [] });
 
 /** New TG message → desk card (Flow=tg, Status=draft) with the text under ## RU or ## EN. */
 export async function createNotionPost(params: CreatePostParams): Promise<string> {
-  const { tgMessageId, tgChannelId, playerSlug, mediaSourceSlug, text, transcription, mediaUrls, date, reviewReason, sourceUrl, via } = params;
+  const { tgMessageId, tgChannelId, playerSlug, mediaSourceSlug, text, transcription, mediaUrls, date, reviewReason, sourceUrl, via, series } = params;
   const status = reviewReason ? "review" : "draft";
   const http = createNotionHttp({ token: process.env.NOTION_TOKEN! });
   const lang = detectLang(text || transcription || "");
   const body = [text, transcription ? `🎙 Транскрипция:\n${transcription}` : ""].filter(Boolean).join("\n\n");
-  const sections = { ru: lang === "ru" ? body : null, en: lang === "en" ? body : null, sources: sourceUrl ? [sourceUrl] : [], media: [], log: [`${new Date().toISOString()} · parser · ${status} · ${via ?? `TG-канал ${tgChannelId}`}${reviewReason ? ` · ${reviewReason}` : ""}`] };
+  const sections = { ru: lang === "ru" ? body : null, en: lang === "en" ? body : null, sources: sourceUrl ? [sourceUrl] : [], media: [], log: [`${new Date().toISOString()} · parser · ${status} · ${via ?? `TG-канал ${tgChannelId}`}${series ? ` · серия ${series}` : ""}${reviewReason ? ` · ${reviewReason}` : ""}`] };
 
   const allBlocks = SECTION_ORDER.flatMap((k) => [headingBlock(k), ...renderSection(k, sections)]);
   const page = await http.request("POST", "/pages", {
@@ -45,6 +47,8 @@ export async function createNotionPost(params: CreatePostParams): Promise<string
       [P.mediaSourceSlug]: rt(mediaSourceSlug ?? ""),
       [P.mediaUrls]: rt(JSON.stringify(mediaUrls)),
       [P.tgDate]: { date: { start: date.toISOString() } },
+      // only when set: a database without TgSeries (before `nr-admin notion setup`) still takes posts on their own
+      ...(series ? { [P.tgSeries]: rt(series) } : {}),
     },
     children: allBlocks.slice(0, 100),
   });

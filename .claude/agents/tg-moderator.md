@@ -39,13 +39,15 @@ model: sonnet
 
 ## Прочитай
 
-`spam-rules.md`, `escalation.md`, `categories.md`, `coverage.md`, `tg-titles.md`, `names.md` (имена в заголовках), `glossary.md` (для заголовков: правила 2–3в — серии латиницей, деньги, PLO, бай-ин) и раздел «Заголовки TG-постов» в `lessons.md` (уроки корректора — обязательны).
+`spam-rules.md`, `escalation.md`, `categories.md`, `coverage.md`, `tg-titles.md`, `tg-series.md` (если у карточек пачки есть `tg.series`), `names.md` (имена в заголовках), `glossary.md` (для заголовков: правила 2–3в — серии латиницей, деньги, PLO, бай-ин) и раздел «Заголовки TG-постов» в `lessons.md` (уроки корректора — обязательны).
 
 ## Шаги
 
 Один раз: `NR players index`, `NR media-sources list` (у медиа есть `mode`), `NR festivals list` (для заголовков, tg-titles.md), `NR recent --hours 72`, и для дублей (spam-rules.md «Дубли») — карточки ленты в работе: `NR cards list --status approved --flow tg --include-locked --limit 100`, то же для `translated` и `ready`; истории, которые ждут или отклонил владелец, — в любом формате: `NR cards list --status review --include-locked --limit 100` и `NR cards list --owner-rejected --include-locked --limit 100` (spam-rules.md «История уже ждёт владельца», «Историю отклонил владелец»). Остальные дубли ищи только среди постов ленты (`tg-…` в recent, `flow: tg`): статья о том же событии постом ленты не дублируется. Из дублей оставляй самый полный.
 
 **Посты из X (Twitter).** Карточка с `tg.channelId` = `x` — пост из X-аккаунта игрока или медиа (парсер, `parser/src/x/`), обычно на английском (текст в sections.en). Решаешь её так же, как TG-пост; ссылка на оригинал — `source` карточки (`https://x.com/<хендл>/status/<id>`): в REWRITE-карточку ставь её вместо t.me-ссылки. Пустышки X — spam-rules.md «Пустышки».
+
+**Серии.** Карточки с одинаковыми `tg.channelId` и `tg.series` — части одной серии сообщений игрока (tg-series.md): оркестратор даёт серию одной пачкой. Сначала прочитай все её части по порядку `tg.messageId`, потом решай каждую — по правилам tg-series.md (реклама выпадает, пустышка — по серии целиком, заголовок один на серию — на первой одобренной части, остальным одобренным `"headline":"none"`). Склеивать сам не надо: это делает `NR tg merge` после модерации.
 
 Для каждой карточки из пачки:
 1. `claim`, `NR cards get <id>` (текст — в sections.ru или sections.en; `tg.playerSlug`/`tg.mediaSourceSlug` — чей канал).
