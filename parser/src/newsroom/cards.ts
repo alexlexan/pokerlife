@@ -10,6 +10,9 @@ import { Sections, SectionKey, SECTION_ORDER, parseBody, renderSection, headingB
 export const OWNER_REJECTED = "отклонено владельцем";
 export const OWNER_REJECTED_DAYS = 7;
 
+/** How far back `listSeries` looks: a series is merged within hours; older ones are done or stuck (cleanup). */
+export const SERIES_DAYS = 7;
+
 /** Writers + photo can exceed an hour on one card. */
 export const LOCK_TTL_MS = 2 * 60 * 60 * 1000;
 
@@ -32,6 +35,8 @@ export interface CardsRepo {
   /** unknownPlayers: only cards (not rejected) that name players missing from the base. */
   list(q: { status?: Status; flow?: Flow; limit?: number; includeLocked?: boolean; unknownPlayers?: boolean; ownerRejected?: boolean }): Promise<Card[]>;
   listAll(): Promise<Card[]>;
+  /** TG cards with a series id (TgSeries), created in the last SERIES_DAYS, any status; [] before the property exists. */
+  listSeries(): Promise<Card[]>;
   get(id: string): Promise<CardFull>;
   /** Properties only (one GET, no body). */
   getCard(id: string): Promise<Card>;
@@ -49,7 +54,7 @@ const SECTION_KEYS: (keyof Omit<Sections, "log">)[] = ["ru", "en", "sources", "m
  * Card properties added after the database was first set up (`nr-admin notion setup` adds them). A database that
  * lacks one still works: writes go without it (with a warning) instead of failing the whole card.
  */
-const OPTIONAL_PROPS = [P.unknownPlayers, P.stampedStatus, P.statusChangedAt, P.claims];
+const OPTIONAL_PROPS = [P.unknownPlayers, P.stampedStatus, P.statusChangedAt, P.claims, P.tgSeries];
 
 /** The optional property a Notion 400 says does not exist ("X is not a property that exists", "Could not find property … X"). */
 export function missingOptionalProp(e: unknown): string | null {
@@ -238,6 +243,20 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
 
     async listAll() {
       return query(undefined, 10_000);
+    },
+
+    async listSeries() {
+      const since = new Date(now().getTime() - SERIES_DAYS * 86_400_000).toISOString();
+      try {
+        return await query({ and: [
+          { property: P.tgSeries, rich_text: { is_not_empty: true } },
+          { timestamp: "created_time", created_time: { on_or_after: since } },
+        ] }, 10_000);
+      } catch (e) {
+        if (missingOptionalProp(e) !== P.tgSeries) throw e;
+        noteMissing(P.tgSeries);
+        return [];
+      }
     },
 
     getCard,

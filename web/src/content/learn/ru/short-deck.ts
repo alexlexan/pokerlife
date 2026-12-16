@@ -237,7 +237,14 @@ const page = {
     {
       id: "quiz",
       title: "Проверьте себя",
-      blocks: [{ t: "quizBanner" }],
+      blocks: [
+        {
+          t: "quizBanner",
+          title: "Кто выиграл в шорт-деке?",
+          text: "10 раздач на вскрытии: флеш старше фулл-хауса, а A-6-7-8-9 — стрит.",
+          href: "/learn/quiz/short-deck",
+        },
+      ],
     },
   ],
   faq: [

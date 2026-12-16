@@ -15,7 +15,7 @@ describe("buildDigest", () => {
   it("summarises published, review and rejection reasons", () => {
     const lines = buildDigest({
       now: new Date("2026-11-30T12:00:00.000Z"),
-      siteUrl: "https://pokerlife.ru",
+      siteUrl: "https://poker-loop.com",
       recent: [
         { slug: "a", title: "Пост А", excerpt: "", createdAt: "2026-11-30T09:00:00.000Z" },
         { slug: "b", title: null, excerpt: "Текст поста Б длинный", createdAt: "2026-11-25T09:00:00.000Z" },
@@ -32,7 +32,7 @@ describe("buildDigest", () => {
       { type: "heading", text: "Обновлено 30.11.2026 12:00 UTC" },
       { type: "text", text: "Последний запуск: нет данных" },
       { type: "heading", text: "Опубликовано за сутки: 1 · за неделю: 2" },
-      { type: "link", text: "Пост А", url: "https://pokerlife.ru/ru/posts/a" },
+      { type: "link", text: "Пост А", url: "https://poker-loop.com/ru/posts/a" },
       { type: "heading", text: "Ждёт решения: 1" },
       { type: "link", text: "Обвинение в читинге — обвинение реального человека", url: "https://www.notion.so/1f2e3d4caaaabbbbcccc0123456789ab" },
       { type: "heading", text: "Причины отклонения" },
@@ -46,7 +46,7 @@ describe("buildDigest", () => {
   it("lists cards with an unknown status under «Ждёт решения»", () => {
     const lines = buildDigest({
       now: new Date("2026-11-30T12:00:00.000Z"),
-      siteUrl: "https://pokerlife.ru",
+      siteUrl: "https://poker-loop.com",
       recent: [],
       cards: [
         card({ title: "Загадка", status: "draft", unknownStatus: "Zzz" }),
@@ -63,7 +63,7 @@ describe("buildDigest", () => {
 describe("buildDigest health", () => {
   it("shows the last run, stuck cards and new lessons", () => {
     const lines = buildDigest({
-      now: new Date("2026-12-10T12:00:00Z"), siteUrl: "https://pokerlife.ru", recent: [], extra: [],
+      now: new Date("2026-12-10T12:00:00Z"), siteUrl: "https://poker-loop.com", recent: [], extra: [],
       cards: [card({ id: "s", status: "review", title: "T", reviewReason: "застряла в written больше 48 ч" })],
       lastRun: "2026-12-10T08:00:00Z", lessons: ["abc123 author: three-handed — втроём"],
     });
@@ -100,7 +100,7 @@ describe("headline", () => {
 });
 
 describe("last run", () => {
-  const base = { siteUrl: "https://pokerlife.ru", recent: [], cards: [], extra: [] };
+  const base = { siteUrl: "https://poker-loop.com", recent: [], cards: [], extra: [] };
   const runLine = (lastRun: string | null, now = "2026-12-10T12:00:00Z") =>
     buildDigest({ ...base, now: new Date(now), lastRun }).filter((l) => l.text.startsWith("Последний") || l.text.startsWith("Предыдущий")).map((l) => l.text);
 

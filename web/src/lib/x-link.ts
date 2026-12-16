@@ -2,6 +2,9 @@
 // Client id and secret stay on the web server; the API reads the X account with the user's access token
 // (POST /me/accounts/x) and does not store the token.
 import { createHash, randomBytes } from "node:crypto";
+import { hasLocale } from "next-intl";
+import { localePrefix, prefixOf } from "@/i18n/paths";
+import { routing } from "@/i18n/routing";
 import { safePath } from "@/shared/lib/safe-path";
 
 export const X_LINK_COOKIE = "x_link";
@@ -16,15 +19,15 @@ const DEFAULT_RETURN = "/me";
 export const linkReturn = (raw: string | null | undefined): string => safePath(raw, DEFAULT_RETURN);
 
 /**
- * Where the callback goes when its cookie is gone (expired, other browser): /en/me if the visitor came from our
- * English pages (Referer on our origin) or next-intl's NEXT_LOCALE cookie says en, else /me.
+ * Where the callback goes when its cookie is gone (expired, other browser): /me in next-intl's NEXT_LOCALE cookie
+ * locale, else in the locale of the page the visitor came from (Referer on our origin), else /me (the middleware picks the language).
  */
 export function fallbackReturn(referer: string | null, localeCookie: string | undefined, origin: string): string {
-  if (localeCookie === "en") return "/en/me";
+  if (hasLocale(routing.locales, localeCookie)) return `${localePrefix(localeCookie)}${DEFAULT_RETURN}`;
   if (referer) {
     try {
       const u = new URL(referer);
-      if (u.origin === origin && (u.pathname === "/en" || u.pathname.startsWith("/en/"))) return "/en/me";
+      if (u.origin === origin) return `${prefixOf(u.pathname)}${DEFAULT_RETURN}`;
     } catch {
       /* not a URL */
     }
@@ -37,9 +40,9 @@ export function returnWith(ret: string, key: string, value: string): string {
   return `${ret}${ret.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}`;
 }
 
-/** The sign-in page in the locale of `ret` (/en/… → /en/sign-in), coming back to `ret`. */
+/** The sign-in page in the locale of `ret` (/ru/… → /ru/sign-in), coming back to `ret`. */
 export function signInPath(ret: string): string {
-  const prefix = ret === "/en" || ret.startsWith("/en/") || ret.startsWith("/en?") ? "/en" : "";
+  const prefix = prefixOf(ret);
   return `${prefix}/sign-in?callbackUrl=${encodeURIComponent(ret)}`;
 }
 

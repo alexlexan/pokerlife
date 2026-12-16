@@ -7,6 +7,7 @@ import { agentApiFromEnv } from "./agentApi";
 import { notionHttpFromEnv } from "./notion/http";
 import { cardsRepoFromEnv } from "./cards";
 import { publishCard } from "./publish";
+import { mergeSeries, unmergedSiblings, withoutUnmerged } from "./tgSeries";
 import { loadConfig } from "./config";
 import { mergeSeen, filterUnseen } from "./seen";
 import { cleanTmp } from "./tmp";
@@ -99,6 +100,7 @@ media add --json '{url, sourceUrl?, credit?, kind?, playerSlug?, festivalSlug?, 
 media backfill-dims [--limit N]   (operator: parser/bin/nr-admin; library rows without width get width/height read from the file on our CDN → {checked, updated, failed:[{id,url,error}]})
 recent [--hours N]
 tg info <username> [--avatar]   (operator: parser/bin/nr-admin; reads the channel over the TG session, no Chrome: {username, title, about, subscribers, lastMessageId, broadcast}; --avatar: also uploads the channel photo to our CDN + media library (tag avatar) → avatarUrl, null when there is no photo)
+tg merge   (TG series — a player's messages posted in a row, card field tg.series: merges the approved cards of every series whose cards are all moderated into the first of them, the rest → rejected «склеено в <id>»; safe to repeat; {merged, waiting}. Rules: newsroom/guides/tg-series.md)
 tg position <username> [--set N]   (read or set the TG reading position; N = last message id already read; --set: operator, parser/bin/nr-admin)
 config show
 state get|set <key> [--value V]
@@ -228,20 +230,35 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
   const pos = () => needPos(positional, 0, cmd === "state get" || cmd === "state set" ? "<key>" : cmd.includes("upload") ? "<url>" : cmd.startsWith("cards") ? "<id>" : "<slug>/<id>");
 
   switch (cmd) {
-    case "cards list":
-      return repo().list({
+    case "cards list": {
+      const r = repo();
+      const includeLocked = flags["include-locked"] === true;
+      const cards = await r.list({
         status: parseEnum("status", flags.status, STATUSES),
         flow: parseEnum("flow", flags.flow, FLOWS),
         limit: parseLimit(flags.limit),
-        includeLocked: flags["include-locked"] === true,
+        includeLocked,
         unknownPlayers: flags["unknown-players"] === true,
         ownerRejected: flags["owner-rejected"] === true,
       });
+      // parts of a TG series not merged yet wait for `tg merge` like locked cards: nobody translates or publishes them
+      if (includeLocked || !cards.some((c) => c.tg.series && c.status !== "draft")) return cards;
+      return withoutUnmerged(cards, await r.listSeries());
+    }
     case "cards get": return repo().get(pos());
     case "cards claim": return repo().claim(pos(), need(flags, "agent"));
     case "cards create": return repo().create(readJsonInput(flags), need(flags, "agent"), need(flags, "note"));
     case "cards update": return repo().update(pos(), readJsonInput(flags), need(flags, "agent"), need(flags, "note"));
-    case "cards publish": return publishCard(repo(), api(), pos(), need(flags, "agent"), { publish: loadConfig().publish });
+    case "cards publish": {
+      const r = repo();
+      const card = await r.getCard(pos());
+      if (card.tg.series) {
+        const waiting = unmergedSiblings(card, await r.listSeries());
+        if (waiting.length) throw new Error(`TG series ${card.tg.series} is not merged yet (messages ${waiting.map((c) => c.tg.messageId).join(", ")}): run \`tg merge\` first`);
+      }
+      return publishCard(r, api(), pos(), need(flags, "agent"), { publish: loadConfig().publish });
+    }
+    case "tg merge": return mergeSeries(repo());
 
     case "cards check-translation": {
       // --json/--json-file: the same draft the next `cards update` will save — checked before it is written
@@ -586,7 +603,7 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
       ]);
       const { lessons, corrupt } = parseLessonsLog(lessonsRaw);
       const lines = buildDigest({
-        now: new Date(), siteUrl: process.env.SITE_URL ?? "https://pokerlife.ru", recent, cards, extra, lastRun, lessons, lessonsCorrupt: corrupt,
+        now: new Date(), siteUrl: process.env.SITE_URL ?? "https://poker-loop.com", recent, cards, extra, lastRun, lessons, lessonsCorrupt: corrupt,
       });
       await writeDigest(notionHttpFromEnv(), pageId, lines);
       // the lines are on the page now: a stale file must not leak into the next run's digest (readExtraFile checked the path)

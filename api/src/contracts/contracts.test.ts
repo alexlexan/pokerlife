@@ -42,7 +42,7 @@ import { monthRangeUTC } from "../lib/aggregates";
 import { likeToggleSchema, postSchema, postStatsSchema, postSummarySchema } from "./posts";
 import { monthPlayerSchema, playerDetailSchema, playerFollowersSchema, playerSchema } from "./players";
 import { playerResultSchema } from "./common";
-import { quizSchema } from "./learn";
+import { quizReasonSchema, quizSchema } from "./learn";
 import { festivalDetailSchema, festivalResultSchema, festivalSchema } from "./festivals";
 import { eventDetailSchema, eventSchema } from "./events";
 import { streamDetailSchema, streamSchema } from "./streams";
@@ -421,11 +421,33 @@ describe("learn", () => {
     expectContract(quizSchema, body);
     expect(body.deals).toHaveLength(10);
   });
+  it("GET /learn/quiz?game= for every game", async () => {
+    for (const game of ["holdem", "omaha", "short-deck", "razz", "stud", "omaha-hi-lo"]) {
+      const body = await call({}, `/learn/quiz?game=${game}`);
+      expectContract(quizSchema, body);
+      expect(body.game).toBe(game);
+    }
+  });
+  it("\"low\" is a razz best hand and a razz tie, never a high-hand reason", () => {
+    expect(quizReasonSchema.safeParse({ kind: "same", category: "low", shared: 2 }).success).toBe(true);
+    expect(quizReasonSchema.safeParse({ kind: "category", win: "low", lose: "pair" }).success).toBe(false);
+    expect(quizReasonSchema.safeParse({ kind: "board", category: "low" }).success).toBe(false);
+    expect(quizReasonSchema.safeParse({
+      kind: "rank", category: "low", part: "card", win: "A", lose: "K", pos: 1, shared: 1,
+    }).success).toBe(false);
+  });
 });
 
 describe("generated web types", () => {
   it("web/src/types/contracts.d.ts is up to date (run `npm run contracts`)", () => {
     const file = readFileSync(join(__dirname, "../../../web/src/types/contracts.d.ts"), "utf8");
     expect(file).toBe(emitContracts());
+  });
+});
+
+describe("emitContracts: arrays", () => {
+  it("parenthesizes a nullable object element", () => {
+    const out = emitContracts({ X: z.object({ a: z.array(z.object({ b: z.string() }).nullable()) }) });
+    expect(out).toMatch(/a: \(\{[\s\S]*\} \| null\)\[\];/);
   });
 });

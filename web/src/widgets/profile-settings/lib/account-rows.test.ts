@@ -54,8 +54,8 @@ describe("withoutLinkParams", () => {
 });
 
 describe("mePath", () => {
-  it("Russian at the root, other locales prefixed", () => {
-    expect(mePath("ru")).toBe("/me");
+  it("every locale prefixed", () => {
+    expect(mePath("ru")).toBe("/ru/me");
     expect(mePath("en")).toBe("/en/me");
   });
 });

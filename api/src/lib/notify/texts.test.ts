@@ -5,10 +5,10 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("frontendBase / absoluteUrl", () => {
   it("first FRONTEND_URL value, no trailing slash; /en prefix for en", () => {
-    vi.stubEnv("FRONTEND_URL", "https://pokerlife.ru/, https://www.pokerlife.ru");
-    expect(frontendBase()).toBe("https://pokerlife.ru");
-    expect(absoluteUrl("/posts/a", "ru")).toBe("https://pokerlife.ru/posts/a");
-    expect(absoluteUrl("/posts/a", "en")).toBe("https://pokerlife.ru/en/posts/a");
+    vi.stubEnv("FRONTEND_URL", "https://poker-loop.com/, https://www.poker-loop.com");
+    expect(frontendBase()).toBe("https://poker-loop.com");
+    expect(absoluteUrl("/posts/a", "ru")).toBe("https://poker-loop.com/ru/posts/a");
+    expect(absoluteUrl("/posts/a", "en")).toBe("https://poker-loop.com/en/posts/a");
   });
   it("defaults to localhost:3000", () => {
     vi.stubEnv("FRONTEND_URL", "");
@@ -53,7 +53,7 @@ describe("texts", () => {
     expect(bigResultText("en", { player: "Lex", place: 3, event: null, prizeUsd: null }).title).toBe("🏆 Lex: 3rd place");
   });
   it("test", () => {
-    expect(testText("ru").title).toBe("Тестовое уведомление PokerLife");
-    expect(testText("en").title).toBe("PokerLife test notification");
+    expect(testText("ru").title).toBe("Тестовое уведомление PokerLoop");
+    expect(testText("en").title).toBe("PokerLoop test notification");
   });
 });

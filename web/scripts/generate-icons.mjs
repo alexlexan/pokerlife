@@ -80,8 +80,8 @@ console.log("icons written");
 
 // ── Default Open Graph cards (1200×630), one per language ─────────────────────
 const OG = {
-  ru: { line1: "Покерные новости,", line2: "игроки, турниры и стримы" },
-  en: { line1: "Poker news,", line2: "players, tournaments and streams" },
+  ru: { line1: "Stay in the loop.", line2: "Новости. Игроки. Истории. Стримы" },
+  en: { line1: "Stay in the loop.", line2: "News. Players. Stories. Streams" },
 };
 const k = 7.2; // spade scale
 function ogSvg({ line1, line2 }) {
@@ -104,10 +104,10 @@ function ogSvg({ line1, line2 }) {
     <g filter="url(#g)" opacity="0.7" fill="${BRAND}" stroke="${BRAND}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SPADE}</g>
     <g fill="${BRAND}" stroke="${BRAND}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SPADE}</g>
   </g>
-  <text x="80" y="150" font-family="Arial Black, Helvetica Neue, Arial" font-weight="900" font-size="64" fill="#FFFFFF" letter-spacing="-2">PokerLife</text>
+  <text x="80" y="150" font-family="Arial Black, Helvetica Neue, Arial" font-weight="900" font-size="64" fill="#FFFFFF" letter-spacing="-2">PokerLoop</text>
   <text x="80" y="400" font-family="Helvetica Neue, Arial" font-weight="700" font-size="56" fill="#FFFFFF">${line1}</text>
   <text x="80" y="470" font-family="Helvetica Neue, Arial" font-weight="700" font-size="56" fill="${BRAND}">${line2}</text>
-  <text x="80" y="560" font-family="Helvetica Neue, Arial" font-size="28" fill="#FFFFFF" fill-opacity="0.55">pokerlife.ru</text>
+  <text x="80" y="560" font-family="Helvetica Neue, Arial" font-size="28" fill="#FFFFFF" fill-opacity="0.55">poker-loop.com</text>
 </svg>`;
 }
 await mkdir("public/og", { recursive: true });

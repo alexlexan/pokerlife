@@ -10,7 +10,7 @@ import { FOLLOW_GRID } from "./follow-grid";
 
 type SuggestionsProps = {
   items: FollowItem[];
-  /** The user follows nobody yet: «Популярное на PokerLife» instead of «Похожи на тех…». */
+  /** The user follows nobody yet: «Популярное на PokerLoop» instead of «Похожи на тех…». */
   fresh: boolean;
 };
 

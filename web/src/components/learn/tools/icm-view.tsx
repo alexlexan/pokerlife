@@ -1,0 +1,85 @@
+// The ICM calculator screen (Doop «ICM-калькулятор» desktop / mobile). State — players and payouts as typed — lives in
+// the query string (?s=&p=&n=, normalised by icmToQuery) and is restored from it; a broken query opens «Финалка».
+// The untouched «Финалка» keeps a bare URL. xl: payouts 320px | stacks; below xl the payouts sit above the table.
+"use client";
+import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Chip } from "@/components/ui/chip";
+import { pill } from "@/components/ui/pill";
+import { useMoney } from "@/lib/learn/tools/format";
+import { PRESETS, icmView, parseAmount, type IcmPlayer, type IcmState } from "@/lib/learn/tools/icm-state";
+import { ICM_KEYS, icmFromQuery, icmToQuery } from "@/lib/learn/tools/url";
+import { useCopyLink } from "@/lib/learn/tools/use-copy-link";
+import { useQuerySync } from "@/lib/learn/tools/use-query-sync";
+import { cn } from "@/lib/utils";
+import { IcmPayouts } from "./icm-payouts";
+import { IcmStacks } from "./icm-stacks";
+
+type Preset = keyof typeof PRESETS;
+const PRESET_KEYS = Object.keys(PRESETS) as Preset[];
+const DEFAULT_QUERY = icmToQuery(PRESETS.final);
+
+export const IcmView = () => {
+  const t = useTranslations("learn.tools.icm");
+  const searchParams = useSearchParams();
+  const { amount } = useMoney();
+
+  // amounts are shown grouped («4 850 000»); what the user types stays as typed until the input loses focus
+  const pretty = (s: IcmState): IcmState => {
+    const fmt = (x: string) => {
+      const n = parseAmount(x);
+      return n === null ? x : amount(n);
+    };
+    return { players: s.players.map((p) => ({ ...p, stack: fmt(p.stack) })), payouts: s.payouts.map(fmt) };
+  };
+  const [state, setState] = useState<IcmState>(() => pretty(icmFromQuery(new URLSearchParams(searchParams.toString())) ?? PRESETS.final));
+
+  // Query ← state; the untouched «Финалка» has no params of its own.
+  const normal = icmToQuery(state);
+  useQuerySync(normal === DEFAULT_QUERY ? "" : normal, ICM_KEYS);
+
+  const view = useMemo(() => icmView(state), [state]);
+  const ok = "rows" in view ? view : null;
+  const active = PRESET_KEYS.find((k) => icmToQuery(PRESETS[k]) === normal);
+
+  const { copied, copy } = useCopyLink(normal);
+
+  return (
+    <div className="mt-5 md:mt-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="group" aria-label={t("presetsLabel")} className="no-scrollbar flex gap-2 overflow-x-auto">
+          {PRESET_KEYS.map((k) => (
+            <Chip key={k} active={active === k} onClick={() => setState(pretty(PRESETS[k]))}>
+              {t(`presets.${k}`)}
+            </Chip>
+          ))}
+        </div>
+        <button type="button" className={cn(pill({ tone: "ghost", size: "sm" }), "max-md:hidden")} onClick={copy}>
+          <span aria-live="polite">{copied ? t("copied") : t("copy")}</span>
+        </button>
+      </div>
+
+      <div className="mt-5 grid grid-cols-1 gap-5 md:gap-6 xl:grid-cols-[320px_minmax(0,1fr)] xl:items-start">
+        <IcmPayouts
+          payouts={state.payouts}
+          pool={view.pool}
+          ignored={ok?.ignored ?? []}
+          rising={view.rising}
+          onChange={(payouts) => setState((s) => ({ ...s, payouts }))}
+        />
+        <IcmStacks
+          players={state.players}
+          view={view}
+          onChange={(players: IcmPlayer[]) => setState((s) => ({ ...s, players }))}
+          onClear={() => setState(PRESETS.blank)}
+          className="md:rounded-2xl md:border md:border-line md:bg-surface md:p-5"
+        />
+      </div>
+
+      <button type="button" className={cn(pill({ tone: "ghost", size: "sm" }), "mt-4 w-full md:hidden")} onClick={copy}>
+        <span aria-live="polite">{copied ? t("copied") : t("copy")}</span>
+      </button>
+    </div>
+  );
+};

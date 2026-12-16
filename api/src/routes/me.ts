@@ -8,7 +8,9 @@ import { sendError } from "../lib/httpError";
 import { z } from "zod";
 import { applyPoints, grantSignupBonus } from "../lib/points/ledger";
 import { verifyQuiz } from "../lib/learn/quiz";
-import { quizAnswerSchema } from "../contracts/learn";
+import { quizGameSchema, quizRunAnswerSchema } from "../contracts/learn";
+import { QUIZ_GAMES } from "../lib/learn/quiz-games";
+import { gameOfQuizKey, quizKey } from "../lib/learn/quiz-keys";
 import { checkin, checkinKey } from "../lib/points/checkin";
 import { creditReferrer, lockUsers, lockWithInviter } from "../lib/points/referral";
 import { onQuizPassed } from "../lib/achievements/on-daily";
@@ -19,7 +21,7 @@ import { checkNickname, nicknameChangeAvailableAt, nicknameKey } from "../lib/pr
 import { USER_FACE, publicUser } from "../lib/profile/public-user";
 import { deleteKey, ownKeyOf, s3Configured, uploadBuffer } from "../lib/s3";
 import { createRateLimiter } from "../lib/feedback";
-import { AVATAR_MAX_BYTES, sniffImage } from "../lib/profile/avatar";
+import { AVATAR_MAX_BYTES, AVATAR_MAX_PIXELS, AvatarError, normalizeAvatar, sniffImage } from "../lib/profile/avatar";
 import meActivityRouter from "./me-activity";
 import meSubscriptionsRouter from "./me-subscriptions";
 import meAccountsRouter from "./me-accounts";
@@ -72,10 +74,12 @@ router.post("/checkin", asyncHandler(async (req: AuthRequest, res) => {
 
 export const QUIZ_POINTS = 10;
 const quizBody = z.object({
-  answers: z.array(z.object({ id: z.string().max(20), answer: quizAnswerSchema })).max(20),
+  game: quizGameSchema.default("holdem"),
+  answers: z.array(z.object({ id: z.string().max(20), answer: quizRunAnswerSchema })).max(20),
 });
 
-// POST /me/quiz — rebuilds each deal from its id and grades the answers (verifyQuiz); +10 once per user for the first 10/10
+// POST /me/quiz {game?, answers} — rebuilds each deal of the game (no game → hold'em) from its id and grades the
+// answers (verifyQuiz); +10 once per user and game for the first 10/10 (key: lib/learn/quiz-keys.ts)
 router.post("/quiz", asyncHandler(async (req: AuthRequest, res) => {
   if (req.userBanned) {
     sendError(res, 403, "banned", "Banned users cannot earn points");
@@ -83,23 +87,33 @@ router.post("/quiz", asyncHandler(async (req: AuthRequest, res) => {
   }
   const parsed = quizBody.safeParse(req.body);
   if (!parsed.success) {
-    sendError(res, 400, "invalid_body", "answers: [{id, answer}]");
+    sendError(res, 400, "invalid_body", "{game?: holdem | omaha | short-deck | razz | stud | omaha-hi-lo, answers: [{id, answer | [step answers]}]}");
     return;
   }
   const userId = req.userId!;
-  const perfect = verifyQuiz(parsed.data.answers);
+  const { game, answers } = parsed.data;
+  const perfect = verifyQuiz(answers, game);
+  const key = quizKey(game, userId);
   const result = await prisma.$transaction(async (tx) => {
     await lockWithInviter(tx, userId);
     await grantSignupBonus(tx, userId);
     const awarded = perfect
-      ? await applyPoints(tx, { userId, delta: QUIZ_POINTS, reason: "QUIZ", key: `quiz:${userId}` })
+      ? await applyPoints(tx, { userId, delta: QUIZ_POINTS, reason: "QUIZ", key })
       : false;
-    if (awarded) await creditReferrer(tx, { friendId: userId, earned: QUIZ_POINTS, source: "QUIZ", sourceKey: `quiz:${userId}` });
-    if (perfect) await onQuizPassed(tx, { userId, now: new Date() });
+    if (awarded) await creditReferrer(tx, { friendId: userId, earned: QUIZ_POINTS, source: "QUIZ", sourceKey: key });
+    if (perfect) await onQuizPassed(tx, { userId, game, now: new Date() });
     const u = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { points: true } });
     return { perfect, awarded, points: u.points };
   });
   res.json(result);
+}));
+
+// GET /me/quizzes — the games whose quiz the user has passed 10/10 (their +10 QUIZ entries in the ledger)
+router.get("/quizzes", asyncHandler(async (req: AuthRequest, res) => {
+  const userId = req.userId!;
+  const rows = await prisma.pointsEntry.findMany({ where: { userId, reason: "QUIZ" }, select: { key: true } });
+  const passed = new Set(rows.map((r) => gameOfQuizKey(r.key, userId)));
+  res.json({ passed: QUIZ_GAMES.filter((g) => passed.has(g)) });
 }));
 
 // GET /me/stakes?market=<slug> — own stakes, newest first (50)
@@ -214,7 +228,7 @@ router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
 /** Avatar changes per user: 10 an hour (each one is a new file on the CDN). */
 export const avatarLimiter = createRateLimiter({ limit: 10, windowMs: 60 * 60_000 });
 
-// PUT /me/avatar — raw image body (the web sends a 512² WebP); stored on our CDN
+// PUT /me/avatar — raw image body (WebP/PNG/JPEG ≤ 1 MB); re-encoded to a 512² WebP and stored on our CDN
 router.put(
   "/avatar",
   express.raw({ type: ["image/webp", "image/png", "image/jpeg"], limit: AVATAR_MAX_BYTES }),
@@ -228,8 +242,7 @@ router.put(
       return;
     }
     const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-    const kind = sniffImage(body);
-    if (!kind) {
+    if (!sniffImage(body)) {
       sendError(res, 400, "bad_image", "Send a WebP, PNG or JPEG");
       return;
     }
@@ -237,15 +250,26 @@ router.put(
       sendError(res, 429, "rate_limited", "Too many avatar changes — try again later");
       return;
     }
-    avatarLimiter.hit(req.userId!);
-    // a new key every time (the CDN caches by URL); the previous file is deleted once the new one is saved
-    const before = await prisma.user.findUnique({ where: { id: req.userId! }, select: { avatarUrl: true } });
-    const key = `avatars/${req.userId}/${randomUUID()}.${kind.ext}`;
-    const url = await uploadBuffer(body, key, kind.type);
+    avatarLimiter.hit(req.userId!); // every decode counts, a failing one too (sharp work on the libuv pool)
+    let img;
+    try {
+      img = await normalizeAvatar(body); // what is stored is always our 512² WebP, never the uploaded bytes
+    } catch (e) {
+      if (!(e instanceof AvatarError)) throw e;
+      if (e.code === "image_too_large") sendError(res, 400, "image_too_large", `At most ${AVATAR_MAX_PIXELS} pixels`);
+      else sendError(res, 400, "bad_image", "Send a WebP, PNG or JPEG");
+      return;
+    }
+    // a new key every time (the CDN caches by URL); the replaced file is deleted once the new one is saved
+    const key = `avatars/${req.userId}/${randomUUID()}.${img.ext}`;
+    const url = await uploadBuffer(img.body, key, img.type);
     let u;
+    let replaced: string | null | undefined;
     try {
       u = await prisma.$transaction(async (tx) => {
         await lockUsers(tx, [req.userId!]);
+        // read under the lock: with two racing uploads each deletes exactly the file it replaced
+        replaced = (await tx.user.findUnique({ where: { id: req.userId! }, select: { avatarUrl: true } }))?.avatarUrl;
         const row = await tx.user.update({ where: { id: req.userId! }, data: { avatarUrl: url }, select: PROFILE_SELECT });
         await recount(tx, "insider", req.userId!); // «Свой человек»
         return row;
@@ -254,7 +278,7 @@ router.put(
       void deleteKey(key); // not saved: the new file would be an orphan on the CDN (the previous avatar stays)
       throw e;
     }
-    const old = ownKeyOf(before?.avatarUrl, `avatars/${req.userId}/`);
+    const old = ownKeyOf(replaced, `avatars/${req.userId}/`);
     if (old) void deleteKey(old);
     res.json(profileDto(u, new Date()));
   }),
@@ -262,9 +286,13 @@ router.put(
 
 // DELETE /me/avatar — back to the Google picture; our uploaded file is deleted from the CDN
 router.delete("/avatar", asyncHandler(async (req: AuthRequest, res) => {
-  const before = await prisma.user.findUnique({ where: { id: req.userId! }, select: { avatarUrl: true } });
-  const u = await prisma.user.update({ where: { id: req.userId! }, data: { avatarUrl: null }, select: PROFILE_SELECT });
-  const old = ownKeyOf(before?.avatarUrl, `avatars/${req.userId}/`);
+  let replaced: string | null | undefined;
+  const u = await prisma.$transaction(async (tx) => {
+    await lockUsers(tx, [req.userId!]);
+    replaced = (await tx.user.findUnique({ where: { id: req.userId! }, select: { avatarUrl: true } }))?.avatarUrl;
+    return tx.user.update({ where: { id: req.userId! }, data: { avatarUrl: null }, select: PROFILE_SELECT });
+  });
+  const old = ownKeyOf(replaced, `avatars/${req.userId}/`);
   if (old) void deleteKey(old);
   res.json(profileDto(u, new Date()));
 }));

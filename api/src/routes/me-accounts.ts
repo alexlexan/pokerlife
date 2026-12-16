@@ -58,14 +58,14 @@ const isUniqueViolation = (e: unknown) => e instanceof Prisma.PrismaClientKnownR
 async function linkX(res: Response, userId: string, x: { id: string; username: string }) {
   const owner = await prisma.user.findUnique({ where: { xId: x.id }, select: { id: true } });
   if (owner && owner.id !== userId) {
-    sendError(res, 409, "account_taken", "This account is linked to another PokerLife user");
+    sendError(res, 409, "account_taken", "This account is linked to another PokerLoop user");
     return null;
   }
   try {
     return toDto(await prisma.user.update({ where: { id: userId }, data: { xId: x.id, xUsername: x.username }, select: SELECT }));
   } catch (e) {
     if (!isUniqueViolation(e)) throw e;
-    sendError(res, 409, "account_taken", "This account is linked to another PokerLife user");
+    sendError(res, 409, "account_taken", "This account is linked to another PokerLoop user");
     return null;
   }
 }
@@ -99,7 +99,7 @@ router.post("/accounts/telegram", asyncHandler(async (req: AuthRequest, res) => 
     return;
   }
   if (holder && !isEmptyTelegramAccount(holder)) {
-    sendError(res, 409, "account_taken", "This account is linked to another PokerLife user");
+    sendError(res, 409, "account_taken", "This account is linked to another PokerLoop user");
     return;
   }
   try {
@@ -118,7 +118,7 @@ router.post("/accounts/telegram", asyncHandler(async (req: AuthRequest, res) => 
     res.json(toDto(row));
   } catch (e) {
     if (!isUniqueViolation(e)) throw e;
-    sendError(res, 409, "account_taken", "This account is linked to another PokerLife user");
+    sendError(res, 409, "account_taken", "This account is linked to another PokerLoop user");
   }
 }));
 

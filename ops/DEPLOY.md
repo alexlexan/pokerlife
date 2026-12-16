@@ -31,7 +31,7 @@ Database: PostgreSQL 16 `ultimate-twila` (1 node), database `novpsdb`, user `adm
 private `ultimate-twila.azoqwk.svc.novps.internal:16050`, max 22 connections. No PgBouncer: `DIRECT_DATABASE_URL`
 is not needed (prisma.config.ts falls back to `DATABASE_URL`). Keep api at 1 replica (`STREAMS_CRON`).
 
-Temporary addresses until the pokerlife.ru domains are attached:
+Temporary addresses until the poker-loop.com domains are attached:
 
 | | public | private (between resources) |
 |---|---|---|
@@ -71,11 +71,11 @@ top-up: they are the hard ceiling if the code ever miscounts.
 - web `X_CLIENT_ID`, `X_CLIENT_SECRET` — runtime env read by the server, so a restart is enough (no rebuild). The X
   callback is built from `NEXTAUTH_URL` (or `AUTH_URL`).
 - Telegram bot: in @BotFather `/newbot` (gives the token), then `/setdomain` → the site's domain (e.g.
-  `pokerlife.ru`); the login popup works only on that domain. The same bot later sends notifications.
+  `poker-loop.com`); the login popup works only on that domain. The same bot later sends notifications.
 - X app (developer.x.com → the app → User authentication settings): App permissions **Read**, Type of App **Web App,
   Automated App or Bot** (confidential client), Callback URI `https://<domain>/api/link/x/callback`, Website URL
   `https://<domain>`. Keys and tokens → OAuth 2.0 Client ID and Client Secret → `X_CLIENT_ID`, `X_CLIENT_SECRET`.
-  When the domain changes (e.g. switching to pokerlife.ru), update the callback and `/setdomain` too.
+  When the domain changes (e.g. switching to poker-loop.com), update the callback and `/setdomain` too.
 - The api rate-limits failed Telegram checks per visitor IP, which the web reads from the `X-Real-IP` request header.
 
 **Notifications (/me «Уведомления»), api only** — the web needs no new env; unset = that channel's tile is disabled:
@@ -92,9 +92,9 @@ top-up: they are the hard ceiling if the code ever miscounts.
 Empty `SYNC_SECRET` / `AGENT_SECRET` / `REVALIDATE_SECRET` make the api reject those calls (fail closed) — never set
 them to a guessable placeholder. Generate each with `openssl rand -base64 48`.
 
-## Switching to pokerlife.ru
+## Switching to poker-loop.com
 
-Resource → Settings → Domain: `pokerlife.ru` + `www.pokerlife.ru` on web, `api.pokerlife.ru` on api; DNS as the
+Resource → Settings → Domain: `poker-loop.com` + `www.poker-loop.com` on web, `api.poker-loop.com` on api; DNS as the
 dialog says. Then update `FRONTEND_URL`, `NEXTAUTH_URL`, `NEXT_PUBLIC_API_URL` (granite and the GitHub Environment),
 `NEXT_PUBLIC_SITE_HOSTS` (GitHub Environment), the Google OAuth redirect URI, the Telegram bot domain (`/setdomain`) and
 the X callback URI, and run the build for web.

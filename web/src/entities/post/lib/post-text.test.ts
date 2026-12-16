@@ -62,11 +62,11 @@ describe("postSourceName", () => {
   });
   it("falls back to the media source, then the site", () => {
     expect(postSourceName({ origin: "TG", player: null, mediaSource }, "ru")).toBe("PokerNews");
-    expect(postSourceName({ origin: "TG", player: null, mediaSource: null }, "ru")).toBe("PokerLife");
+    expect(postSourceName({ origin: "TG", player: null, mediaSource: null }, "ru")).toBe("PokerLoop");
   });
-  it("our articles are PokerLife's even when they name a player", () => {
-    expect(postSourceName({ origin: "WEB", player, mediaSource: null }, "ru")).toBe("PokerLife");
-    expect(postSourceName({ origin: "DATA", player, mediaSource: null }, "ru")).toBe("PokerLife");
+  it("our articles are PokerLoop's even when they name a player", () => {
+    expect(postSourceName({ origin: "WEB", player, mediaSource: null }, "ru")).toBe("PokerLoop");
+    expect(postSourceName({ origin: "DATA", player, mediaSource: null }, "ru")).toBe("PokerLoop");
   });
 });
 
@@ -144,8 +144,8 @@ describe("parseCredit", () => {
     expect(parseCredit("  Фото —  WSOP ")).toEqual({ kind: "photo", source: "WSOP" });
   });
   it("generated images keep the illustration label", () => {
-    expect(parseCredit("Иллюстрация: PokerLife")).toEqual({ kind: "illustration", source: "PokerLife" });
-    expect(parseCredit("Illustration: PokerLife")).toEqual({ kind: "illustration", source: "PokerLife" });
+    expect(parseCredit("Иллюстрация: PokerLoop")).toEqual({ kind: "illustration", source: "PokerLoop" });
+    expect(parseCredit("Illustration: PokerLoop")).toEqual({ kind: "illustration", source: "PokerLoop" });
   });
   it("nothing to show", () => {
     expect(parseCredit(null)).toBeNull();

@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
 import type { AddressInfo } from "net";
 import type { Server } from "http";
 import express from "express";
+import sharp from "sharp";
 import jwt from "jsonwebtoken";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
@@ -13,10 +14,10 @@ const rc = vi.hoisted(() => ({ recount: vi.fn() }));
 vi.mock("../lib/achievements/recount", () => rc);
 const bf = vi.hoisted(() => ({ ensureAchievements: vi.fn().mockResolvedValue(false) }));
 vi.mock("../lib/achievements/backfill", () => bf);
-const s3 = vi.hoisted(() => ({ on: true, uploads: [] as { key: string; type: string }[], deleted: [] as string[] }));
+const s3 = vi.hoisted(() => ({ on: true, uploads: [] as { key: string; type: string }[], bodies: [] as Buffer[], deleted: [] as string[] }));
 vi.mock("../lib/s3", () => ({
   s3Configured: () => s3.on,
-  uploadBuffer: async (_b: Buffer, key: string, type: string) => { s3.uploads.push({ key, type }); return `https://cdn.test/${key}`; },
+  uploadBuffer: async (b: Buffer, key: string, type: string) => { s3.uploads.push({ key, type }); s3.bodies.push(b); return `https://cdn.test/${key}`; },
   ownKeyOf: (url: string | null | undefined, prefix: string) => {
     const key = url?.startsWith("https://cdn.test/") ? url.slice("https://cdn.test/".length) : null;
     return key?.startsWith(prefix) ? key : null;
@@ -37,7 +38,7 @@ import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
 import { resetUserCache } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { checkinSchema, myPointsSchema, myStakesSchema } from "../contracts/markets";
-import { quizResultSchema } from "../contracts/learn";
+import { myQuizzesSchema, quizResultSchema } from "../contracts/learn";
 import { myProfileSchema } from "../contracts/profile";
 import { Prisma } from "../generated/prisma/client";
 import { answerOf, pickQuiz } from "../lib/learn/quiz";
@@ -282,6 +283,89 @@ describe("POST /me/quiz", () => {
   it("needs sign-in", async () => {
     expect((await call({}, "/me/quiz", "POST", false, { answers: right })).status).toBe(401);
   });
+  const razz = pickQuiz(() => 0.3, "razz").map((d) => ({ id: d.id, answer: d.answer }));
+  it("another game: +10 and the referral share under quiz:<game>:<user>, onQuizPassed with the game", async () => {
+    daily.onQuizPassed.mockClear();
+    const inserts: unknown[][] = [];
+    const r = await call({
+      $executeRaw: (a: { sql: string; values: unknown[] }) => { if (a.sql.includes("INSERT")) inserts.push(a.values); return 1; },
+      "user.findUniqueOrThrow": { points: 120 },
+      "user.findUnique": { bannedAt: null, referredById: "inviter", referredBy: { bannedAt: null } },
+    }, "/me/quiz", "POST", true, { game: "razz", answers: razz });
+    expect(quizResultSchema.parse(r.body)).toEqual({ perfect: true, awarded: true, points: 120 });
+    const own = inserts.find((v) => v.includes("quiz:razz:u1"));
+    expect(own).toContain(10);
+    expect(own).toContain("QUIZ");
+    expect(inserts.find((v) => v.includes("ref:quiz:razz:u1"))).toContain("inviter");
+    expect(inserts.some((v) => v.includes("quiz:u1"))).toBe(false);
+    expect(daily.onQuizPassed).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ userId: "u1", game: "razz" }));
+  });
+  it("no game is hold'em: onQuizPassed gets game holdem", async () => {
+    daily.onQuizPassed.mockClear();
+    await call({ $executeRaw: 1, "user.findUniqueOrThrow": { points: 120 }, "user.findUnique": null }, "/me/quiz", "POST", true, { answers: right });
+    expect(daily.onQuizPassed).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ game: "holdem" }));
+  });
+  it("deals of another game are not a 10/10", async () => {
+    const r = await call({ $executeRaw: 0, "user.findUniqueOrThrow": { points: 120 } }, "/me/quiz", "POST", true, { game: "omaha", answers: razz });
+    expect(r.body).toEqual({ perfect: false, awarded: false, points: 120 });
+    const h = await call({ $executeRaw: 0, "user.findUniqueOrThrow": { points: 120 } }, "/me/quiz", "POST", true, { answers: razz });
+    expect(h.body.perfect).toBe(false);
+  });
+  it("an unknown game → 400", async () => {
+    const r = await call({}, "/me/quiz", "POST", true, { game: "poker", answers: right });
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe("invalid_body");
+  });
+  const stud = pickQuiz(() => 0.3, "stud").map((d) => ({ id: d.id, answer: d.answer }));
+  const hiLo = pickQuiz(() => 0.3, "omaha-hi-lo");
+  it("stud: single correct answers are a 10/10", async () => {
+    const r = await call({
+      $executeRaw: 1, "user.findUniqueOrThrow": { points: 120 }, "user.findUnique": null,
+    }, "/me/quiz", "POST", true, { game: "stud", answers: stud });
+    expect(quizResultSchema.parse(r.body)).toEqual({ perfect: true, awarded: true, points: 120 });
+  });
+  it("omaha-hi-lo: an answer per step is a 10/10 under quiz:omaha-hi-lo:<user>", async () => {
+    const inserts: unknown[][] = [];
+    const answers = hiLo.map((d) => ({ id: d.id, answer: d.steps.map((s) => s.answer) }));
+    const r = await call({
+      $executeRaw: (a: { sql: string; values: unknown[] }) => { if (a.sql.includes("INSERT")) inserts.push(a.values); return 1; },
+      "user.findUniqueOrThrow": { points: 120 },
+      "user.findUnique": null,
+    }, "/me/quiz", "POST", true, { game: "omaha-hi-lo", answers });
+    expect(quizResultSchema.parse(r.body)).toEqual({ perfect: true, awarded: true, points: 120 });
+    expect(inserts.find((v) => v.includes("quiz:omaha-hi-lo:u1"))).toContain("QUIZ");
+  });
+  it("omaha-hi-lo: single (hi-only) answers are not a 10/10", async () => {
+    const answers = hiLo.map((d) => ({ id: d.id, answer: d.steps[0].answer }));
+    const r = await call({ $executeRaw: 0, "user.findUniqueOrThrow": { points: 120 } }, "/me/quiz", "POST", true, { game: "omaha-hi-lo", answers });
+    expect(r.body).toEqual({ perfect: false, awarded: false, points: 120 });
+  });
+  it("an answer array longer than two → 400", async () => {
+    const answers = hiLo.map((d) => ({ id: d.id, answer: ["none", "none", "none"] }));
+    const r = await call({}, "/me/quiz", "POST", true, { game: "omaha-hi-lo", answers });
+    expect(r.status).toBe(400);
+  });
+});
+
+describe("GET /me/quizzes", () => {
+  it("the games passed 10/10, from the user's QUIZ ledger entries, in game order", async () => {
+    let where: unknown;
+    const r = await call({
+      "pointsEntry.findMany": (a: { where: unknown }) => {
+        where = a.where;
+        return [{ key: "quiz:razz:u1" }, { key: "quiz:u1" }, { key: "quiz:poker:u1" }];
+      },
+    }, "/me/quizzes");
+    expect(r.status).toBe(200);
+    expect(myQuizzesSchema.parse(r.body)).toEqual({ passed: ["holdem", "razz"] });
+    expect(where).toEqual({ userId: "u1", reason: "QUIZ" });
+  });
+  it("none passed → []", async () => {
+    expect((await call({ "pointsEntry.findMany": [] }, "/me/quizzes")).body).toEqual({ passed: [] });
+  });
+  it("needs sign-in", async () => {
+    expect((await call({}, "/me/quizzes", "GET", false)).status).toBe(401);
+  });
 });
 
 /** findUniqueOrThrow fixture answering `first` the first time and `then` after. */
@@ -412,7 +496,18 @@ async function upload(spec: FakeSpec, body: Buffer, type = "image/webp", bannedA
   const res = await fetch(base + "/me/avatar", { method: "PUT", headers: { authorization: `Bearer ${token}`, "content-type": type }, body });
   return { status: res.status, body: await res.json() };
 }
-const WEBP = Buffer.concat([Buffer.from("RIFF"), Buffer.alloc(4), Buffer.from("WEBPVP8 "), Buffer.alloc(64)]);
+// real images (sharp decodes and re-encodes every upload)
+const img = (width: number, height: number) => sharp({ create: { width, height, channels: 3, background: { r: 200, g: 40, b: 40 } } });
+let WEBP: Buffer;
+let BOMB: Buffer;
+let GPS_JPEG: Buffer;
+beforeAll(async () => {
+  WEBP = await img(64, 64).webp().toBuffer();
+  BOMB = await img(4200, 4200).png({ compressionLevel: 9 }).toBuffer(); // 17.6 Mpx, a few KB on the wire
+  GPS_JPEG = await img(800, 400).jpeg()
+    .withMetadata({ orientation: 6, exif: { IFD0: { Copyright: "secret", Make: "Phone" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "55/1 45/1 0/1" } } })
+    .toBuffer();
+});
 const avatarRow = { nickname: null, nicknameChangedAt: null, name: "Ann", avatarUrl: null, image: null, frameId: null, nickStyleId: null, badgeId: null, email: "a@b.c", createdAt: new Date("2026-11-01T10:00:00Z") };
 
 describe("/me/avatar", () => {
@@ -438,6 +533,50 @@ describe("/me/avatar", () => {
     const r = await upload({}, Buffer.from("<svg/>"));
     expect(r.status).toBe(400);
     expect(r.body.error).toBe("bad_image");
+  });
+  it("PUT re-encodes the upload: a 512² WebP, center-cropped, EXIF/GPS stripped", async () => {
+    s3.on = true; s3.uploads = []; s3.bodies = [];
+    avatarLimiter.reset();
+    const r = await upload({ "user.update": { ...avatarRow, avatarUrl: "x" } }, GPS_JPEG, "image/jpeg");
+    expect(r.status).toBe(200);
+    expect(s3.uploads[0].key).toMatch(/^avatars\/u1\/[0-9a-f-]{36}\.webp$/);
+    expect(s3.uploads[0].type).toBe("image/webp");
+    const meta = await sharp(s3.bodies[0]).metadata();
+    expect(meta).toMatchObject({ format: "webp", width: 512, height: 512 });
+    expect(meta.exif).toBeUndefined();
+    expect(meta.icc).toBeUndefined();
+    expect(meta.orientation).toBeUndefined();
+  });
+  it("PUT a decompression bomb (over 4096² pixels) -> 400 image_too_large, nothing uploaded", async () => {
+    s3.on = true; s3.uploads = [];
+    avatarLimiter.reset();
+    expect(BOMB.length).toBeLessThan(1024 * 1024);
+    const r = await upload({}, BOMB, "image/png");
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe("image_too_large");
+    expect(s3.uploads).toEqual([]);
+  });
+  it("PUT a truncated image with valid magic bytes -> 400 bad_image", async () => {
+    s3.on = true; s3.uploads = [];
+    avatarLimiter.reset();
+    const r = await upload({}, Buffer.concat([Buffer.from("RIFF"), Buffer.alloc(4), Buffer.from("WEBPVP8 "), Buffer.alloc(64)]));
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe("bad_image");
+    expect(s3.uploads).toEqual([]);
+  });
+  it("PUT reads the replaced avatar inside the transaction, after the user row is locked", async () => {
+    s3.on = true; s3.uploads = []; s3.deleted = [];
+    avatarLimiter.reset();
+    const order: string[] = [];
+    let current = "https://cdn.test/avatars/u1/stale.webp";
+    await upload({
+      $queryRaw: (sql: string) => { if (sql.includes("FOR UPDATE")) { order.push("lock"); current = "https://cdn.test/avatars/u1/raced.webp"; } return []; },
+      "user.findUnique": () => { order.push("read"); return { avatarUrl: current }; },
+      "user.update": { ...avatarRow, avatarUrl: "x" },
+    }, WEBP);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(order.slice(order.indexOf("lock"))).toContain("read");
+    expect(s3.deleted).toEqual(["avatars/u1/raced.webp"]);
   });
   it("PUT over 1 MB -> 413", async () => {
     s3.on = true;
@@ -477,6 +616,15 @@ describe("/me/avatar", () => {
     expect(r.status).toBe(500);
     await new Promise((res) => setTimeout(res, 0));
     expect(s3.deleted).toEqual([s3.uploads[0].key]);
+  });
+  it("PUT: images that fail to decode count toward the limit too (each one costs a decode)", async () => {
+    s3.on = true; s3.uploads = [];
+    avatarLimiter.reset();
+    for (let i = 0; i < 10; i++) expect((await upload({}, BOMB, "image/png")).body.error).toBe("image_too_large");
+    const r = await upload({ "user.update": { ...avatarRow, avatarUrl: "x" } }, WEBP);
+    expect(r.status).toBe(429);
+    expect(s3.uploads).toEqual([]);
+    avatarLimiter.reset();
   });
   it("PUT: the 11th change within an hour -> 429", async () => {
     s3.on = true;

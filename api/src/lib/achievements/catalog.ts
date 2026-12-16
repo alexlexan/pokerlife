@@ -1,6 +1,6 @@
 // api/src/lib/achievements/catalog.ts — every achievement of the design (27; #28 GOAT is hidden). Code, not a table.
 // Design: Doop «§ 8 Очки» dcNNcTIh2C; `number` = the card's number there. 5a: computed from stored data;
-// 5b: opt-in quests (quest: true) counted from activity marks (lib/quests); «Микс-игрок» soon.
+// 5b: opt-in quests (quest: true) counted from activity marks (lib/quests).
 
 export type AchievementSection = "PREDICTIONS" | "REGULARITY" | "LEARNING" | "COMMUNITY" | "SITE" | "SPECIAL";
 export type AchievementRarity = "standard" | "special";
@@ -105,7 +105,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     tiers: [t(1, 10, "Эфир ночью, между 2:00 и 6:00 UTC", "Watched live between 2 and 6 a.m. UTC")], icon: "owl", rarity: "standard", quest: true, dailyCap: 1, dwellSec: 300 },
   { key: "anniversary", number: 12, section: "REGULARITY", title: "Год с нами", titleEn: "A year with us",
     description: "Год со дня регистрации", descriptionEn: "One year since you signed up",
-    tiers: [t(1, 200, "Год на PokerLife", "A year on PokerLife")], icon: "party-popper", rarity: "standard" },
+    tiers: [t(1, 200, "Год на PokerLoop", "A year on PokerLoop")], icon: "party-popper", rarity: "standard" },
   // Обучение
   { key: "quiz-master", number: 13, section: "LEARNING", title: "Знаток", titleEn: "Expert",
     description: "Пройди квиз «Кто выиграл?» без ошибок", descriptionEn: "Get a perfect score on the “Who won?” quiz",
@@ -124,8 +124,8 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
       t(100, 30, "100 терминов в словаре", "100 glossary terms looked up"),
     ], icon: "magnifying-glass-tilted-left", rarity: "standard", quest: true, dailyCap: 40, dwellSec: 5 },
   { key: "mix-player", number: 16, section: "LEARNING", title: "Микс-игрок", titleEn: "Mixed games player",
-    description: "Пройди квизы по трём разным играм", descriptionEn: "Pass quizzes on three different games",
-    tiers: [t(3, 80, "Квизы по трём разным играм", "Quizzes on three different games")], icon: "joker", rarity: "standard", soon: true },
+    description: "Пройди без ошибок квизы по трём разным играм", descriptionEn: "Get a perfect score on quizzes for three different games",
+    tiers: [t(3, 80, "Квизы по трём разным играм", "Quizzes on three different games")], icon: "joker", rarity: "standard" },
   // Сообщество
   { key: "first-word", number: 17, section: "COMMUNITY", title: "Первое слово", titleEn: "First word",
     description: "Оставь первый комментарий", descriptionEn: "Post your first comment",

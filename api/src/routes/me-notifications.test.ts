@@ -17,7 +17,7 @@ import { resetUserCache } from "../lib/users";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 import { myNotificationsSchema, notificationsConfigSchema, notificationTestSchema, pushDevicesSchema } from "../contracts/notifications";
 import { resetBotUsername, setTelegramFetch } from "../lib/notify/telegram";
-import { setPushSender } from "../lib/notify/push";
+import { pushEndpointAllowed, setPushSender } from "../lib/notify/push";
 
 const SECRET = "me-notifications-test-secret";
 process.env.API_JWT_SECRET = SECRET;
@@ -45,13 +45,13 @@ beforeEach(() => {
   vi.stubEnv("VAPID_PUBLIC_KEY", "BPub");
   vi.stubEnv("VAPID_PRIVATE_KEY", "priv");
   vi.stubEnv("VAPID_SUBJECT", "mailto:a@b.c");
-  vi.stubEnv("FRONTEND_URL", "https://pokerlife.ru");
+  vi.stubEnv("FRONTEND_URL", "https://poker-loop.com");
   testLimiter.reset();
   resetBotUsername();
   tgReplies.length = 0;
   setTelegramFetch((async (url: string) => {
     tgReplies.push(url);
-    if (url.endsWith("/getMe")) return new Response(JSON.stringify({ ok: true, result: { username: "PokerLifeBot" } }));
+    if (url.endsWith("/getMe")) return new Response(JSON.stringify({ ok: true, result: { username: "PokerLoopBot" } }));
     return new Response(JSON.stringify({ ok: true }));
   }) as unknown as typeof fetch);
   setPushSender({ sendNotification: async () => ({}) });
@@ -105,7 +105,7 @@ const getSpec = (me = meRow()): FakeSpec => ({
 describe("GET /notifications/config", () => {
   it("the VAPID public key, Telegram on and the bot's username (getMe, cached)", async () => {
     const r = await call({}, "/notifications/config", "GET", undefined, false);
-    expect(exact(notificationsConfigSchema, r.body)).toEqual({ vapidPublicKey: "BPub", telegram: true, telegramBot: "PokerLifeBot" });
+    expect(exact(notificationsConfigSchema, r.body)).toEqual({ vapidPublicKey: "BPub", telegram: true, telegramBot: "PokerLoopBot" });
     await call({}, "/notifications/config", "GET", undefined, false);
     expect(tgReplies.filter((u) => u.endsWith("/getMe"))).toHaveLength(1);
   });
@@ -208,6 +208,27 @@ describe("/me/push-subscriptions", () => {
   ])("POST 400: %s", async (_n, b) => {
     const r = await call({}, "/me/push-subscriptions", "POST", b);
     expect(r.status).toBe(400);
+  });
+  it.each([
+    "https://fcm.googleapis.com/fcm/send/abc:APA91b", // Chrome, Edge, Opera, Brave
+    "https://fcm.googleapis.com/wp/abc", // Chrome (VAPID-only endpoints)
+    "https://updates.push.services.mozilla.com/wpush/v2/gAAAA", // Firefox
+    "https://wns2-db5p.notify.windows.com/w/?token=BQYAAA", // Edge legacy (WNS)
+    "https://web.push.apple.com/QGuQyavXutnMH", // Safari 16+, iOS 16.4+ home-screen apps
+  ])("push endpoint of a real browser is allowed: %s", (e) => {
+    expect(pushEndpointAllowed(e)).toBe(true);
+  });
+  it.each([
+    "https://storage.googleapis.com/bucket/x", // any Google API host is not a push service
+    "https://www.googleapis.com/x",
+    "https://evil.mozaws.net/x",
+    "https://anything.mozilla.com/x",
+    "https://api.push.apple.com/3/device/x",
+    "https://notify.windows.com.evil.example/x",
+    "https://fcm.googleapis.com.evil.example/x",
+    "https://fcm.googleapis.com:8443/x",
+  ])("push endpoint outside the browsers' push services is refused: %s", (e) => {
+    expect(pushEndpointAllowed(e)).toBe(false);
   });
   it("DELETE removes this user's device by endpoint", async () => {
     const del = vi.fn((_a: unknown) => ({ count: 1 }));

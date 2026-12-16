@@ -71,9 +71,9 @@ describe("streams", () => {
     expect(playerChannelUrl("YOUTUBE", [yt], null)).toBeNull();
   });
   it("twitchParents merges env hosts and the current host", () => {
-    expect(twitchParents(" pokerlife.ru, www.pokerlife.ru ,", "localhost")).toEqual(["pokerlife.ru", "www.pokerlife.ru", "localhost"]);
-    expect(twitchParents(undefined, "pokerlife.ru")).toEqual(["pokerlife.ru"]);
-    expect(twitchParents("pokerlife.ru", "POKERLIFE.RU")).toEqual(["pokerlife.ru"]);
+    expect(twitchParents(" poker-loop.com, www.poker-loop.com ,", "localhost")).toEqual(["poker-loop.com", "www.poker-loop.com", "localhost"]);
+    expect(twitchParents(undefined, "poker-loop.com")).toEqual(["poker-loop.com"]);
+    expect(twitchParents("poker-loop.com", "POKER-LOOP.COM")).toEqual(["poker-loop.com"]);
   });
   it("embedSrc: Twitch with every parent, YouTube nocookie by video id, nothing offline", () => {
     expect(embedSrc(stream({ isLive: true, channelId: "pokerstars" }), ["a.ru", "localhost"])).toBe(

@@ -32,6 +32,7 @@ export const DESK_PROPERTIES: Record<string, any> = {
   [P.unknownPlayers]: { rich_text: {} },
   // required, not optional: a write without it would silently lose the moderator's decision
   [P.headline]: { select: { options: HEADLINES.map((name) => ({ name })) } },
+  [P.tgSeries]: { rich_text: {} },
 };
 
 /** PATCH /databases body (properties part) that brings `db` to the desk schema. Empty = nothing to do. */

@@ -1,5 +1,5 @@
 /**
- * Base URL of the PokerLife API. On the server (SSR, sitemap, metadata) it is the address inside Docker
+ * Base URL of the PokerLoop API. On the server (SSR, sitemap, metadata) it is the address inside Docker
  * (API_INTERNAL_URL=http://api:4000): no TLS hop, no nginx rate limit keyed on the VPS's own IP.
  * In the browser it is the public NEXT_PUBLIC_API_URL.
  */

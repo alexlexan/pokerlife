@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Bug, Spade } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { NAV_ITEMS } from "@/components/header";
+import { NAV_ITEMS } from "@/components/header-nav";
 import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
 import { PAGE, FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-2">
           <Link href="/" className={cn("flex w-fit items-center gap-2 font-display text-[22px] font-bold tracking-[-0.03em]", FOCUS_RING)}>
             <Spade className="size-5 fill-brand text-brand" />
-            PokerLife
+            PokerLoop
           </Link>
           <p className="text-sm text-muted-foreground">{t("tagline")}</p>
         </div>
@@ -51,7 +51,7 @@ export function SiteFooter() {
         </nav>
 
         <p className="border-t border-line pt-4 text-xs text-muted-foreground md:col-span-2">
-          © {new Date().getFullYear()} PokerLife · 18+
+          © {new Date().getFullYear()} PokerLoop · 18+
         </p>
       </div>
       <FeedbackDialog open={bugOpen} onOpenChange={setBugOpen} />

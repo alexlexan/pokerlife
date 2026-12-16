@@ -89,7 +89,7 @@ export function clientContext(): { pageUrl: string; userAgent: string; viewport:
   };
 }
 
-/** "pokerlife.ru/ru/players/x" — the page shown in the dialog (no scheme, no query). */
+/** "poker-loop.com/ru/players/x" — the page shown in the dialog (no scheme, no query). */
 export function shortPageUrl(href: string): string {
   try {
     const u = new URL(href);

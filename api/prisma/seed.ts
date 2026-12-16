@@ -125,7 +125,7 @@ const festivals = [
 
 // Standalone events (no festival)
 const standaloneEvents = [
-  { slug: "seed-pokerlife-cup", nameEn: "PokerLife Cup", nameRu: "Кубок PokerLife", series: "PokerLife", location: "Sochi", country: "Russia", buyIn: 1100, currency: "USD", start: 30, end: 34, status: EventStatus.UPCOMING },
+  { slug: "seed-pokerlife-cup", nameEn: "PokerLoop Cup", nameRu: "Кубок PokerLoop", series: "PokerLoop", location: "Sochi", country: "Russia", buyIn: 1100, currency: "USD", start: 30, end: 34, status: EventStatus.UPCOMING },
   { slug: "seed-red-dragon-macau", nameEn: "Red Dragon Main Event", nameRu: "Red Dragon — Главное событие", series: "APT", location: "Macau", country: "China", buyIn: 3000, currency: "USD", start: -30, end: -25, prizePool: 4_100_000, status: EventStatus.FINISHED },
 ];
 
@@ -174,7 +174,7 @@ const posts: SeedPost[] = [
   { slug: "seed-post-7", category: PostCategory.HIGHLIGHTS, player: "seed-alexey-morozov", hoursAgo: 40, images: 1,
     text: "Второе место в Super Main — $1.48M. Немного обидно, но результат отличный!" },
   { slug: "seed-post-8", category: PostCategory.EVENTS, media: "seed-poker-news", hoursAgo: 52,
-    text: "Кубок PokerLife пройдёт в Сочи в конце месяца. Бай-ин $1,100, гарантия $500K. Регистрация уже открыта." },
+    text: "Кубок PokerLoop пройдёт в Сочи в конце месяца. Бай-ин $1,100, гарантия $500K. Регистрация уже открыта." },
   { slug: "seed-post-9", category: PostCategory.LIFE, player: "seed-dmitry-orlov", hoursAgo: 70, images: 4,
     text: "Макао встретил жарой и огнями. Готовимся к Red Dragon 🐉" },
   { slug: "seed-post-10", category: PostCategory.ANALYSIS, player: "seed-nikita-smirnov", hoursAgo: 90,

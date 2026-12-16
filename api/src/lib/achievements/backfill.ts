@@ -5,7 +5,8 @@ import { prisma } from "../prisma";
 import { ACHIEVEMENTS } from "./catalog";
 import { anniversaryReached, FIRST_USERS, insiderSteps } from "./evaluate";
 import { checkinHistoryUpdates, predictionUpdates, type Pools } from "./history";
-import { countBughunter, countFan, countRecruits, countSoul } from "./counters";
+import { countBughunter, countFan, countMixPlayer, countRecruits, countSoul } from "./counters";
+import { quizKey } from "../learn/quiz-keys";
 import { applyUpdates, loadRows } from "./progress";
 import type { Update } from "./rows";
 
@@ -41,8 +42,9 @@ export async function ensureAchievements(userId: string, now = new Date()): Prom
       ? await tx.market.groupBy({ by: ["festivalId"], where: { festivalId: { in: festivals }, status: { in: [...COUNTED] } }, _count: { _all: true } })
       : [];
     const checkins = await tx.pointsEntry.findMany({ where: { userId, reason: "CHECKIN" }, select: { key: true, createdAt: true } });
-    const quiz = await tx.pointsEntry.findUnique({ where: { key: `quiz:${userId}` }, select: { id: true } });
+    const quiz = await tx.pointsEntry.findUnique({ where: { key: quizKey("holdem", userId) }, select: { id: true } });
     const comment = await tx.comment.findFirst({ where: { userId, status: "VISIBLE" }, select: { id: true } });
+    const quizzes = await countMixPlayer(tx, userId);
     const soul = await countSoul(tx, userId);
     const recruits = await countRecruits(tx, userId);
     const fan = await countFan(tx, userId);
@@ -57,6 +59,7 @@ export async function ensureAchievements(userId: string, now = new Date()): Prom
       ...checkinHistoryUpdates(checkins),
       { key: "anniversary", set: anniversaryReached(u.createdAt, now) ? 1 : 0 },
       { key: "quiz-master", set: quiz ? 1 : 0 },
+      { key: "mix-player", set: quizzes },
       { key: "first-word", set: comment ? 1 : 0 },
       { key: "soul", set: soul },
       { key: "recruiter", set: recruits },

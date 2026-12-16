@@ -1,11 +1,11 @@
 // Doop QuizOption (cu10v9ono4): an answer of «Кто выиграл?» — the player's name and two cards. Lives in the sticky
 // answer bar; after the answer the bar shows the result instead, so the option has no reveal states. On short screens
-// (globals.css `short`) only the name shows.
+// (globals.css `short`) only the name shows; `wideCards` (Omaha's four) show from md only, a phone column is too narrow.
 import type { ReactNode } from "react";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
-export function QuizOption({ name, cards, onClick }: { name: string; cards?: ReactNode; onClick?: () => void }) {
+export function QuizOption({ name, cards, wideCards, onClick }: { name: string; cards?: ReactNode; wideCards?: boolean; onClick?: () => void }) {
   return (
     <button
       type="button"
@@ -18,7 +18,7 @@ export function QuizOption({ name, cards, onClick }: { name: string; cards?: Rea
         FOCUS_RING,
       )}
     >
-      {cards && <span className="flex flex-none gap-[3px] md:order-first short:hidden">{cards}</span>}
+      {cards && <span className={cn("flex flex-none gap-[3px] md:order-first short:hidden", wideCards && "max-md:hidden")}>{cards}</span>}
       <b className="order-first text-sm font-semibold md:order-none md:text-[15px]">{name}</b>
     </button>
   );

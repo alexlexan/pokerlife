@@ -8,7 +8,7 @@ import type { GlossaryTerm } from "@/content/learn/types";
 import type { Locale } from "@/lib/seo";
 import { richToPlain } from "./cards";
 
-/** The layout appends " | PokerLife" (12 chars): 48 keeps the rendered title within 60. */
+/** The layout appends " | PokerLoop" (12 chars): 48 keeps the rendered title within 60. */
 export const TITLE_MAX = 48;
 export const DESCRIPTION_MAX = 155;
 /** Shorter descriptions get a closing line about what else the page has. */

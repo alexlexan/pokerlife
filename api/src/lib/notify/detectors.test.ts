@@ -14,10 +14,10 @@ const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 
-/** Default settings (no row) unless given. */
-const user = (id: string, settings: Record<string, unknown> | null = null, locale = "ru") => ({
-  id, locale,
-  notificationSettings: settings && { streams: true, news: true, bigResults: true, quietFrom: 0, quietTo: 540, timezone: "Europe/Moscow", ...settings },
+/** Default settings (no row) unless given; linked Telegram, no push device unless given. */
+const user = (id: string, settings: Record<string, unknown> | null = null, locale = "ru", reach: { telegramId?: string | null; pushSubscriptions?: { id: string }[] } = {}) => ({
+  id, locale, telegramId: `tg-${id}`, pushSubscriptions: [] as { id: string }[], ...reach,
+  notificationSettings: settings && { telegram: true, push: true, streams: true, news: true, bigResults: true, quietFrom: 0, quietTo: 540, timezone: "Europe/Moscow", ...settings },
 });
 
 type Calls = { created: any[]; subsWhere: any[]; updates: any[] };
@@ -44,7 +44,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
   vi.stubEnv("TELEGRAM_BOT_TOKEN", "1:x");
-  vi.stubEnv("FRONTEND_URL", "https://pokerlife.ru");
+  vi.stubEnv("FRONTEND_URL", "https://poker-loop.com");
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -67,8 +67,31 @@ describe("enqueue", () => {
     });
     expect(n).toBe(3);
     expect(calls.created.map((r) => r.userId)).toEqual(["a", "c", "d"]);
-    expect(calls.created[0]).toMatchObject({ kind: "NEW_POST", dedupeKey: "post:p1", title: "ru", url: "https://pokerlife.ru/posts/x", sendAfter: NOW });
-    expect(calls.created[2]).toMatchObject({ title: "en", url: "https://pokerlife.ru/en/posts/x", sendAfter: new Date("2026-12-12T13:00:00Z") });
+    expect(calls.created[0]).toMatchObject({ kind: "NEW_POST", dedupeKey: "post:p1", title: "ru", url: "https://poker-loop.com/ru/posts/x", sendAfter: NOW });
+    expect(calls.created[2]).toMatchObject({ title: "en", url: "https://poker-loop.com/en/posts/x", sendAfter: new Date("2026-12-12T13:00:00Z") });
+  });
+
+  it("only users with a usable channel get a row: Telegram (on, linked, bot configured) or push (on, a device, VAPID configured)", async () => {
+    const dev = [{ id: "d1" }];
+    const users = [
+      user("tg"), // Telegram linked, default settings
+      user("unlinked", null, "ru", { telegramId: null }), // nowhere to send
+      user("tgOff", { telegram: false }), // Telegram switched off, no device
+      user("pushOnly", { telegram: false }, "ru", { telegramId: null, pushSubscriptions: dev }),
+      user("pushOff", { push: false }, "ru", { telegramId: null, pushSubscriptions: dev }),
+    ];
+    const run = async () => {
+      const calls = db({}, users, []);
+      await enqueue({ kind: "TEST", dedupeKey: "k", userIds: users.map((u) => u.id), topic: null, now: NOW, build: () => ({ title: "t", body: null, path: "/" }) });
+      return calls.created.map((r) => r.userId);
+    };
+    expect(await run()).toEqual(["tg"]); // bot only: push devices are useless without VAPID
+    vi.stubEnv("VAPID_PUBLIC_KEY", "pub");
+    vi.stubEnv("VAPID_PRIVATE_KEY", "priv");
+    vi.stubEnv("VAPID_SUBJECT", "mailto:a@b.c");
+    expect(await run()).toEqual(["tg", "pushOnly"]);
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", "");
+    expect(await run()).toEqual(["pushOnly"]);
   });
 
   it("writes in chunks of 1000 rows", async () => {
@@ -103,9 +126,9 @@ describe("notifyStreamsLive", () => {
     expect(calls.created).toHaveLength(2);
     expect(calls.created[0]).toMatchObject({
       userId: "a", kind: "STREAM_LIVE", dedupeKey: "live:player:p1:2026-12-12T11:58:00.000Z", title: "🔴 Лекс в эфире", body: "Turbo",
-      url: "https://pokerlife.ru/streams/twitch-lex",
+      url: "https://poker-loop.com/ru/streams/twitch-lex",
     });
-    expect(calls.created[1]).toMatchObject({ title: "🔴 Lex is live", url: "https://pokerlife.ru/en/streams/twitch-lex" });
+    expect(calls.created[1]).toMatchObject({ title: "🔴 Lex is live", url: "https://poker-loop.com/en/streams/twitch-lex" });
   });
 
   it("a channel without a player: only its own followers; no startedAt → the day as the session", async () => {
@@ -121,7 +144,7 @@ describe("notifyStreamsLive", () => {
       "stream.findMany": [stream({ playerId: "p1", player: both }), stream({ id: "s2", slug: "youtube-lex", playerId: "p1", player: both })],
     }, [user("a")], [{ userId: "a" }]);
     await notifyStreamsLive([{ id: "s1", prevLastLiveAt: null }, { id: "s2", prevLastLiveAt: null }]);
-    expect(calls.created.map((r) => r.url)).toEqual(["https://pokerlife.ru/streams/twitch-lex"]);
+    expect(calls.created.map((r) => r.url)).toEqual(["https://poker-loop.com/ru/streams/twitch-lex"]);
 
     calls = db({ "stream.findMany": [stream({ id: "s2", playerId: "p1", player: both })] }, [user("a")], [{ userId: "a" }]);
     await notifyStreamsLive([{ id: "s2", prevLastLiveAt: null }]);
@@ -168,8 +191,8 @@ describe("scanPosts", () => {
     expect(updates[0]).toEqual({ where: { published: true, notifiedAt: null, insertedAt: { lt: ago(NEW_POST_MAX_AGE_MS) } }, data: { notifiedAt: NOW } });
     expect(calls.subsWhere[0]).toEqual({ notify: true, OR: [{ playerId: { in: ["pl1", "pl2"] } }, { mediaSourceId: "m1" }] });
     expect(calls.created.map((r) => [r.userId, r.dedupeKey, r.title, r.body, r.url])).toEqual([
-      ["a", "post:p1", "Лекс выиграл", "Лекс", "https://pokerlife.ru/posts/lex-wins"],
-      ["b", "post:p1", "Лекс выиграл", "Лекс", "https://pokerlife.ru/posts/lex-wins"],
+      ["a", "post:p1", "Лекс выиграл", "Лекс", "https://poker-loop.com/ru/posts/lex-wins"],
+      ["b", "post:p1", "Лекс выиграл", "Лекс", "https://poker-loop.com/ru/posts/lex-wins"],
     ]);
     expect(updates[1]).toEqual({ where: { id: "p1", notifiedAt: null }, data: { notifiedAt: NOW } });
   });
@@ -248,7 +271,7 @@ describe("scanResults", () => {
     // a Hendon Mob id outlives a re-imported row: the key uses it when there is one
     expect(calls.created.map((r) => r.dedupeKey)).toEqual(["result:r1", "result:pl1:hm-77"]);
     expect(calls.created[0].title.replace(/\s/g, " ")).toBe("🏆 Лекс: 1 место в Main Event — $50 000");
-    expect(calls.created[0].url).toBe("https://pokerlife.ru/players/lex");
+    expect(calls.created[0].url).toBe("https://poker-loop.com/ru/players/lex");
     expect(updates.at(-1)).toEqual({ where: { id: { in: ["r1", "r2", "r3", "r4", "r5"] }, notifiedAt: null }, data: { notifiedAt: NOW } });
   });
 

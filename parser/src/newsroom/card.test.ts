@@ -59,7 +59,7 @@ describe("cardFromPage", () => {
       unknownPlayers: [],
       headline: null,
       unknownStatus: null,
-      tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: ["https://s3/a.jpg"], date: null },
+      tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: ["https://s3/a.jpg"], date: null, series: null },
       createdAt: "2026-11-30T10:00:00.000Z",
       lastEditedAt: "2026-11-30T11:00:00.000Z",
     });

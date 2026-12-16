@@ -34,7 +34,7 @@ export default function GlobalError({
           textAlign: "center",
         }}
       >
-        <title>PokerLife</title>
+        <title>PokerLoop</title>
         <main style={{ maxWidth: 480 }}>
           <h1 style={{ fontSize: 28, lineHeight: 1.2, margin: "0 0 12px" }}>Что-то пошло не так</h1>
           <p style={{ margin: "0 0 4px", color: "#a1a1aa" }}>Попробуйте обновить страницу через минуту.</p>

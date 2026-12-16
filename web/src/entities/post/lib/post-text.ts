@@ -31,14 +31,14 @@ export const postText = (post: PostTexts, locale: string): string | null => {
   return (locale === "en" && post.excerptEn) || post.excerpt || null;
 };
 
-/** Avatar of our own posts (articles, and any post with no player or media source): the PokerLife logo. */
+/** Avatar of our own posts (articles, and any post with no player or media source): the PokerLoop logo. */
 export const SITE_AVATAR = "/icons/icon-192.png";
 
 type SourcePost = Pick<Post, "origin" | "player" | "mediaSource">;
 
 /**
  * Who wrote the post. Only a TG post has an outside author: the player's own channel, else a media channel.
- * Our articles (WEB, DATA) are PokerLife's even when `player` is set — there it is the player the story is about.
+ * Our articles (WEB, DATA) are PokerLoop's even when `player` is set — there it is the player the story is about.
  */
 const postAuthor = (post: SourcePost) =>
   post.origin !== "TG" ? null : post.player ? { player: post.player } : post.mediaSource ? { media: post.mediaSource } : null;
@@ -55,7 +55,7 @@ export const postSourceAvatar = (post: SourcePost): string | null => {
 export const postSourceName = (post: SourcePost, locale: string): string => {
   const author = postAuthor(post);
   if (author?.player) return localName(author.player, locale);
-  return author?.media?.name ?? "PokerLife";
+  return author?.media?.name ?? "PokerLoop";
 };
 
 /** A first line longer than this is treated as a paragraph, not a headline. */

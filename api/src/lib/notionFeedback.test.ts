@@ -3,7 +3,7 @@ import { buildFeedbackPage, createFeedbackPage, feedbackTitle, resetNotionFeedba
 
 const fb = (over: Partial<FeedbackForNotion> = {}): FeedbackForNotion => ({
   id: "fb1", kind: "PARTNER", status: "NEW", text: "Проводим Baltic Poker Festival\nхотим анонс", contact: "@baltic_poker",
-  name: "Станислав", company: "Baltic Poker Festival", interest: ["series", "streams"], pageUrl: "https://pokerlife.ru/ru/partners",
+  name: "Станислав", company: "Baltic Poker Festival", interest: ["series", "streams"], pageUrl: "https://poker-loop.com/ru/partners",
   userAgent: "Chrome 142 · macOS", viewport: "1440x900", screenshotUrl: null, createdAt: new Date("2026-12-02T10:00:00Z"), user: null,
   ...over,
 });
@@ -20,7 +20,7 @@ describe("buildFeedbackPage", () => {
     expect(p["Имя"].rich_text[0].text.content).toBe("Станислав");
     expect(p["Компания"].rich_text[0].text.content).toBe("Baltic Poker Festival");
     expect(p["Интерес"].rich_text[0].text.content).toBe("Серия, Стримы");
-    expect(p["Страница"]).toEqual({ url: "https://pokerlife.ru/ru/partners" });
+    expect(p["Страница"]).toEqual({ url: "https://poker-loop.com/ru/partners" });
     expect(p["Браузер"].rich_text[0].text.content).toBe("Chrome 142 · macOS · 1440x900");
     expect(p["Создано"]).toEqual({ date: { start: "2026-12-02T10:00:00.000Z" } });
     expect(p).not.toHaveProperty("Пользователь");

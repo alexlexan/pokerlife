@@ -11,6 +11,11 @@
     "closeMenu": "Close menu",
     "predictionsHint": "Markets and leaderboard",
     "learnHint": "Rules, hand rankings, glossary",
+    "learnBasics": "Poker basics",
+    "learnBasicsHint": "Game rules, hand rankings, glossary",
+    "learnTools": "Calculators",
+    "learnToolsHint": "Run a hand or a final table",
+    "learnSections": "Learn sections",
     "language": "Language",
     "theme": "Theme"
   },
@@ -37,6 +42,7 @@
     "nextEvent": "Featured series",
     "noLive": "No live streams right now",
     "allStreams": "All streams →",
+    "latestNews": "Latest news",
     "subscriptions": "My subscriptions",
     "calendar": "Calendar",
     "all": "All",
@@ -246,7 +252,7 @@
       "copied": "Link copied",
       "error": "Could not load the link",
       "share": "Share:",
-      "shareText": "I'm predicting poker tournaments on PokerLife — join me",
+      "shareText": "I'm predicting poker tournaments on PokerLoop — join me",
       "friends": "{count, plural, one {# friend} other {# friends}}"
     },
     "history": {
@@ -314,7 +320,7 @@
       "error": "Couldn't load your follows.",
       "suggestTitle": "You may like",
       "suggestSub": "Similar to the ones you follow",
-      "suggestSubNew": "Popular on PokerLife",
+      "suggestSubNew": "Popular on PokerLoop",
       "allPlayers": "All players",
       "kind": {
         "player": "Player",
@@ -384,8 +390,8 @@
         "x": "X unlinked."
       },
       "errors": {
-        "takenTelegram": "This Telegram is already linked to another PokerLife account.",
-        "takenX": "This X account is already linked to another PokerLife account.",
+        "takenTelegram": "This Telegram is already linked to another PokerLoop account.",
+        "takenX": "This X account is already linked to another PokerLoop account.",
         "invalidTelegram": "Telegram didn't confirm the sign-in — please try again.",
         "telegramOff": "Telegram is unavailable right now.",
         "lastLogin": "Telegram is your only way to sign in, so it can't be unlinked.",
@@ -416,7 +422,7 @@
         "browserSub": "Push on this device",
         "telegram": "In Telegram",
         "telegramBot": "Bot @{bot}",
-        "telegramBotDefault": "PokerLife bot",
+        "telegramBotDefault": "PokerLoop bot",
         "email": "By email",
         "emailSub": "Daily digest",
         "soon": "Soon"
@@ -585,7 +591,7 @@
     "deleteConfirmHint": "Press again to delete the comment"
   },
   "seo": {
-    "siteTitle": "PokerLife — poker news, players, tournaments and streams",
+    "siteTitle": "PokerLoop — poker news, players, stories and streams",
     "siteDescription": "Poker news, player profiles and results, tournament and festival schedule, live streams. Live and online poker for recreational players.",
     "players": {
       "title": "Poker players — profiles, results and earnings",
@@ -601,8 +607,8 @@
     },
     "player": {
       "title": "{name} — poker player, results and earnings",
-      "description": "{name}: {total} in earnings, best result {best}. Tournament results, stats and player news on PokerLife.",
-      "descriptionShort": "{name}: tournament results, stats and player news on PokerLife."
+      "description": "{name}: {total} in earnings, best result {best}. Tournament results, stats and player news on PokerLoop.",
+      "descriptionShort": "{name}: tournament results, stats and player news on PokerLoop."
     },
     "post": {
       "title": "{title}"
@@ -614,16 +620,16 @@
     "stream": {
       "title": "{name} — watch the stream online",
       "titleLive": "{name} — live now",
-      "description": "{name}: {details}. Watch the poker stream on PokerLife."
+      "description": "{name}: {details}. Watch the poker stream on PokerLoop."
     },
     "partners": {
-      "title": "For partners — advertising and special projects on PokerLife",
-      "description": "Poker series media partnerships, special projects, streams and Telegram channels in the PokerLife feed. Send a request — we reply within one business day."
+      "title": "For partners — advertising and special projects on PokerLoop",
+      "description": "Poker series media partnerships, special projects, streams and Telegram channels in the PokerLoop feed. Send a request — we reply within one business day."
     }
   },
   "footer": {
     "label": "Site links",
-    "tagline": "Poker news, players and tournaments — RU · EN",
+    "tagline": "Stay in the loop. News. Players. Stories. Streams",
     "sections": "Sections",
     "service": "Service",
     "partners": "For partners",
@@ -718,7 +724,7 @@
         "other": "Other"
       },
       "text": "Briefly about the task",
-      "textPlaceholder": "The project, dates, what you want from PokerLife",
+      "textPlaceholder": "The project, dates, what you want from PokerLoop",
       "textRequired": "Describe the task in a couple of sentences",
       "submit": "Send request",
       "sending": "Sending…",
@@ -805,31 +811,26 @@
     },
     "quizBanner": {
       "title": "Who won?",
-      "text": "Test yourself on hold'em hands: 10 hands, pick the winner.",
+      "text": "Test yourself on Hold'em, Omaha, short deck and razz hands: 10 hands in each quiz.",
       "cta": "Take the quiz"
     },
     "quiz": {
-      "title": "Quiz: Who Won?",
       "exit": "Leave the quiz",
       "progress": "Hand {n} of {total}",
-      "question": "Who takes the pot?",
-      "questionHint": "The river is out and all three are at showdown. Pick the winner below or tap a player at the table.",
       "split": "Split pot",
       "splitShort": "Split",
       "correct": "Right: {name} takes the pot",
       "correctSplit": "Right: the pot is split",
       "wrong": "Not quite: {name} takes the pot",
       "wrongSplit": "Not quite: the pot is split",
-      "revealHint": "The five cards of the winning hand are highlighted.",
       "why": "Why",
       "next": "Next hand",
       "nextShort": "Next",
       "finish": "See results",
-      "done": "Quiz: Who Won? · completed",
+      "done": "{name} · quiz completed",
       "score": "{n} of {total}",
       "scorePerfect": "10 of 10, perfect!",
       "scoreAlmost": "{n} of 10, almost perfect. One hand away from the bonus.",
-      "scoreTry": "{n} of 10. Review the hand rankings and try again.",
       "bonus": "+10 points",
       "bonusWaiting": "waiting for a 10 of 10",
       "bonusAwarded": "added to your balance",
@@ -845,9 +846,7 @@
       "dealMiss": "Hand {n}: wrong",
       "review": "Review →",
       "again": "Play again",
-      "repeatHands": "Review hand rankings",
       "loadError": "Couldn't load the hands. Please try again.",
-      "shortTitle": "Who won?",
       "exitShort": "Leave",
       "rules": "Rules",
       "street": "Showdown",
@@ -860,30 +859,497 @@
       "yourPickSplit": "Your answer: split pot",
       "winner": "takes the pot",
       "splitter": "splits the pot",
-      "description": "Poker quiz: 10 Texas Hold'em hands at showdown. Pick who takes the pot, see why, and check how well you know the hand rankings.",
-      "seoTitle": "Poker quiz: who wins the hand?",
       "answers": "Answers",
       "sending": "sending your result…",
       "bonusBanned": "not credited: the account is banned",
       "retry": "Send again",
       "balance": "Your balance: {points, plural, one {# point} other {# points}}",
       "spend": "Spend points on predictions",
-      "guestWhy": "PokerLife points are what you stake on tournament predictions: call it right and your balance grows.",
+      "guestWhy": "PokerLoop points are what you stake on tournament predictions: call it right and your balance grows.",
       "best": "Your best: {n} of {total}",
       "claimAwarded": "Your 10 of 10 from before you signed in counts: +10 points added.",
       "claimAlready": "Your 10 of 10 from before you signed in counts, but the bonus was already received.",
       "claimFailed": "Couldn't count your result from before you signed in.",
       "claimClose": "Close",
-      "introTitle": "How the quiz works",
-      "intro": "Ten Texas Hold'em hands, all three players already at showdown: five community cards on the table and two hole cards each. Decide who has the best five-card hand, or mark the pot as split. After each answer the winner's cards light up and one line explains what decided the hand: the hand ranking, a kicker, the second pair or the top card. Hands and seats change on every run. Your first 10 of 10 earns +10 points.",
       "introLinks": "Worth a look before you start:",
-      "linkHands": "Poker hand rankings in order",
-      "linkHoldem": "Texas Hold'em rules",
       "reason": {
         "category": "{win, select, high_card {High card} pair {A pair} two_pair {Two pair} trips {Three of a kind} straight {A straight} flush {A flush} full_house {A full house} quads {Four of a kind} straight_flush {A straight flush} royal_flush {A royal flush} other {{winLabel}}} beats {lose, select, high_card {high card} pair {a pair} two_pair {two pair} trips {three of a kind} straight {a straight} flush {a flush} full_house {a full house} quads {four of a kind} straight_flush {a straight flush} other {{loseLabel}}}.",
         "rank": "{shared, plural, =3 {All three have} other {Both have}} {category, select, high_card {high card} pair {a pair} two_pair {two pair} trips {three of a kind} straight {a straight} flush {a flush} full_house {a full house} quads {four of a kind} straight_flush {a straight flush} royal_flush {a royal flush} other {the same hand}} — {part, select, pair {the pair} top_pair {the top pair} second_pair {the second pair} trips {the three of a kind} fh_trips {the three of a kind} fh_pair {the pair} quads {the four of a kind} top {the top card} card {the {pos, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} card} kicker {the kicker} other {a card}} decides: {win} vs {lose}.",
         "board": "The board plays: no one beats the five community cards.",
-        "same": "{shared, plural, =3 {All three players} other {Both winners}} have the same five-card hand by rank ({hand}), so the pot is split."
+        "same": "{shared, plural, =3 {All three players} other {Both winners}} have the same five-card hand by rank ({hand}), so the pot is split.",
+        "low": "{pos, select, 1 {The lower hand is {win, select, 5 {five} 6 {six} 7 {seven} 8 {eight} 9 {nine} 10 {ten} J {jack} Q {queen} K {king} other {{win}}}-high} other {The top cards are equal — the {pos, select, 2 {second} 3 {third} 4 {fourth} other {fifth}} card decides}}: {win} vs {lose}.",
+        "sameLow": "The same five low cards — the pot is split.",
+        "categoryUp": "{win, select, high_card {High card} pair {A pair} two_pair {Two pair} trips {Three of a kind} quads {Four of a kind} other {{winLabel}}} beats {lose, select, high_card {high card} pair {a pair} two_pair {two pair} trips {three of a kind} other {{loseLabel}}}.",
+        "bringIn": "The lowest door card is {win, select, A {an ace} 2 {a deuce} 3 {a trey} 4 {a four} 5 {a five} 6 {a six} 7 {a seven} 8 {an eight} 9 {a nine} 10 {a ten} J {a jack} Q {a queen} K {a king} other {{win}}}: {win} vs {lose}.",
+        "bringInSuit": "Both door cards are {rank, select, A {aces} 2 {deuces} 3 {treys} 4 {fours} 5 {fives} 6 {sixes} 7 {sevens} 8 {eights} 9 {nines} 10 {tens} J {jacks} Q {queens} K {kings} other {{rank}s}} — the suit decides: {win} is lower than {lose}.",
+        "up": "{category, select, pair {{pos, select, 1 {The higher pair} other {Pairs are equal — the kicker decides}}} two_pair {{pos, select, 1 {The higher top pair} 2 {The top pairs are equal — the second pair decides} other {Both pairs are equal — the kicker decides}}} trips {{pos, select, 1 {The higher three of a kind} other {Three of a kind is equal — the kicker decides}}} quads {{pos, select, 1 {The higher four of a kind} other {Four of a kind is equal — the kicker decides}}} other {{pos, select, 1 {High card} other {The top cards are equal — the {pos, select, 2 {second} 3 {third} other {fourth}} card decides}}}}: {win} vs {lose}.",
+        "lowHalf": "{pos, select, 1 {The lower low is {win, select, 5 {five} 6 {six} 7 {seven} 8 {eight} other {{win}}}-high} other {The top cards are equal — the next one decides}}: {win} vs {lose}.",
+        "sameLowHalf": "{shared, plural, =3 {All three have} other {Two players have}} the same low — the low is split.",
+        "noLow": "No low: {why, select, board {fewer than three different cards eight or lower on the board} other {nobody has two low cards in hand}}.",
+        "onlyLow": "Only one player made a low."
+      },
+      "links": {
+        "hand-rankings": "Poker hand rankings in order",
+        "texas-holdem": "Texas Hold'em rules",
+        "omaha": "Omaha rules",
+        "short-deck": "Short deck rules",
+        "razz": "Razz rules",
+        "seven-card-stud": "Seven-card stud rules",
+        "omaha-hi-lo": "Omaha Hi-Lo rules"
+      },
+      "hub": {
+        "title": "Quizzes",
+        "lead": "Showdown hands in six games: decide who takes the pot. 10 hands in each quiz, +10 points for your first 10 of 10.",
+        "seoTitle": "Poker quizzes: Hold'em, Omaha, short deck, razz, stud and Omaha Hi-Lo",
+        "description": "Poker quizzes on real hands: Hold'em, Omaha, short deck, razz, stud and Omaha Hi-Lo. 10 hands in each — pick the answer and see why.",
+        "deals": "10 hands",
+        "passed": "10/10",
+        "passedLabel": "passed 10 of 10",
+        "bonus": "+10 points",
+        "mix": "Get a perfect score on quizzes for three different games — the «Mixed games player» achievement and +80 points."
+      },
+      "games": {
+        "holdem": {
+          "name": "Hold'em",
+          "title": "Hold'em: who won?",
+          "question": "Who won?",
+          "ask": "Who takes the pot?",
+          "questionHint": "The river is out and all three are at showdown. Pick the winner below or tap a player at the table.",
+          "revealHint": "The five cards of the winning hand are highlighted.",
+          "hub": "Two cards in hand, five on the board. Find the best five.",
+          "seoTitle": "Poker quiz: who wins the hand?",
+          "description": "Poker quiz: 10 Texas Hold'em hands at showdown. Pick who takes the pot, see why, and check how well you know the hand rankings.",
+          "introTitle": "How the quiz works",
+          "intro": "Ten Texas Hold'em hands, all three players already at showdown: five community cards on the table and two hole cards each. Decide who has the best five-card hand, or mark the pot as split. After each answer the winner's cards light up and one line explains what decided the hand: the hand ranking, a kicker, the second pair or the top card. Hands and seats change on every run. Your first 10 of 10 earns +10 points.",
+          "rulesLink": "Review hand rankings",
+          "scoreTry": "{n} of 10. Review the hand rankings and try again."
+        },
+        "omaha": {
+          "name": "Omaha",
+          "title": "Omaha: who won?",
+          "question": "Who won?",
+          "ask": "Who takes the pot?",
+          "questionHint": "The river is out and all three are at showdown. An Omaha hand is exactly two hole cards and three from the board. Pick the winner below or tap a player at the table.",
+          "revealHint": "The five cards of the winning hand are highlighted: two from the hand, three from the board.",
+          "hub": "Four cards in hand, but exactly two play. One card of a suit makes no flush.",
+          "seoTitle": "Omaha quiz: who wins the hand?",
+          "description": "Omaha poker quiz: 10 hands at showdown. Pick who takes the pot, and remember: a hand is two hole cards and three from the board.",
+          "introTitle": "How the Omaha quiz works",
+          "intro": "Ten Omaha hands, all three players already at showdown: five community cards on the table and four hole cards each. The key rule: a hand is made of exactly two hole cards and three from the board. So one card of a suit in hand makes no flush, four straight cards on the board are not yet a straight, and trips in hand play only as a pair. Decide who has the best hand, or mark the pot as split. After each answer the cards that played light up and one line explains what decided the hand. Hands and seats change on every run. Your first 10 of 10 earns +10 points.",
+          "rulesLink": "Review Omaha rules",
+          "scoreTry": "{n} of 10. Review the Omaha rules and try again."
+        },
+        "short-deck": {
+          "name": "Short deck",
+          "title": "Short deck: who won?",
+          "question": "Who won?",
+          "ask": "Who takes the pot?",
+          "questionHint": "The river is out and all three are at showdown. The deck has 36 cards, six through ace. Pick the winner below or tap a player at the table.",
+          "revealHint": "The five cards of the winning hand are highlighted.",
+          "note": "A flush beats a full house · A-6-7-8-9 is a straight",
+          "hub": "No twos to fives: a flush beats a full house, A-6-7-8-9 is a straight.",
+          "seoTitle": "Short deck quiz: who wins the hand?",
+          "description": "Short deck poker quiz: 10 hands at showdown. Pick who takes the pot — here a flush beats a full house and A-6-7-8-9 is a straight.",
+          "introTitle": "How the short deck quiz works",
+          "intro": "Ten short deck hands, all three players already at showdown. It is hold'em with a 36-card deck: no twos, threes, fours or fives. So the rankings shift a little: a flush beats a full house, and an ace with a six, seven, eight and nine is the lowest straight. Decide who has the best hand, or mark the pot as split. After each answer the winner's cards light up and one line explains what decided the hand. Hands and seats change on every run. Your first 10 of 10 earns +10 points.",
+          "rulesLink": "Review short deck rules",
+          "scoreTry": "{n} of 10. Review the short deck rules and try again."
+        },
+        "razz": {
+          "name": "Razz",
+          "title": "Razz: whose hand is lower?",
+          "question": "Whose hand is lower?",
+          "ask": "Whose hand is lower?",
+          "questionHint": "Seventh street, all three at showdown. The lowest five-card hand wins: the ace is low, straights and flushes don't count, pairs hurt. Pick the winner below or tap a player.",
+          "revealHint": "Each player's five low cards are highlighted.",
+          "hub": "Seven cards each, the lowest five wins. The ace is low.",
+          "seoTitle": "Razz quiz: whose hand is lower?",
+          "description": "Razz poker quiz: 10 hands at showdown, seven cards each. Find the lowest hand: the ace is low, straights and flushes don't count.",
+          "introTitle": "How the razz quiz works",
+          "intro": "Ten razz hands at showdown: each of the three players has seven cards, with no community cards. The lowest hand of five different ranks wins. The ace is low, straights and flushes don't count, pairs hurt. Hands are compared from the top card down: 8-6-4-3-2 is lower than 8-7-3-2-A. Decide whose hand is lower, or mark the pot as split. After each answer every player's five low cards light up and one line explains what decided the hand. Hands and seats change on every run. Your first 10 of 10 earns +10 points.",
+          "rulesLink": "Review razz rules",
+          "scoreTry": "{n} of 10. Review the razz rules and try again."
+        },
+        "stud": {
+          "name": "Stud",
+          "title": "Stud: who acts first?",
+          "question": "Who acts first?",
+          "ask": "Who acts first?",
+          "questionHint": "Two cards down, the rest face up. On third street the lowest door card pays the bring-in: the ace is high, equal ranks go by suit (♣ < ♦ < ♥ < ♠). Later the best open hand acts first. Pick a player below or tap a row.",
+          "revealHint": "The open cards that decided who acts first are highlighted.",
+          "hub": "Two cards down, the rest face up. The lowest card pays the bring-in, then the best open hand acts first.",
+          "seoTitle": "Stud quiz: who acts first?",
+          "description": "Seven-card stud poker quiz: 10 deals on streets 3 to 6. Find who pays the bring-in and whose open hand acts first.",
+          "introTitle": "How the stud quiz works",
+          "intro": "Ten seven-card stud deals on streets three to six: each player has two cards down and the rest face up, and only the open cards are shown. Name who acts first. On third street the player with the lowest door card pays the bring-in: the ace is high, and equal ranks go by suit, clubs lowest, then diamonds, hearts and spades. From fourth street the best open hand acts first: straights and flushes made of open cards don't count. After each answer the open cards that decided it light up and one line explains why. Hands and seats change on every run. Your first 10 of 10 earns +10 points.",
+          "rulesLink": "Review stud rules",
+          "scoreTry": "{n} of 10. Review the stud rules and try again."
+        },
+        "omaha-hi-lo": {
+          "name": "Omaha Hi-Lo",
+          "title": "Omaha Hi-Lo: who takes what?",
+          "question": "Who takes what?",
+          "ask": "Who takes what?",
+          "questionHint": "The pot is split between the best high hand and the best low (eight or better). Both use exactly two hole cards and three from the board. If nobody has a low, the high takes the whole pot. Answer in turn: the high first, then the low.",
+          "revealHint": "The high winner's cards are highlighted; each seat shows its high and low.",
+          "hub": "The pot is split between the best high and the best low (eight or better). And sometimes there is no low.",
+          "seoTitle": "Omaha Hi-Lo quiz: who takes the high and the low?",
+          "description": "Omaha Hi-Lo poker quiz: 10 hands at showdown. Find who takes the high and who takes the low, and remember: a low is two hole cards and three from the board.",
+          "introTitle": "How the Omaha Hi-Lo quiz works",
+          "intro": "Ten Omaha Hi-Lo hands at showdown: five community cards on the table and four hole cards each. The pot is split between the best high hand and the best low. A low is five cards of different ranks, eight or lower; the ace is low, and straights and flushes don't hurt it. Both high and low use exactly two hole cards and three from the board. If nobody has a low, the high takes the whole pot. Answer in turn: who takes the high, then who takes the low, or mark that there is no low. After each answer the cards that played light up and two lines explain what decided the high and the low. Hands and seats change on every run. Your first 10 of 10 earns +10 points.",
+          "rulesLink": "Review Omaha Hi-Lo rules",
+          "scoreTry": "{n} of 10. Review the Omaha Hi-Lo rules and try again."
+        }
+      },
+      "streetN": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} street",
+      "bringInLabel": "bring-in",
+      "upLabel": "{category, select, pair {pair of {of}} two_pair {two pair} trips {three {of}} quads {four {of}} other {{cards}}}",
+      "ranksOf": "{rank, select, A {aces} K {kings} Q {queens} J {jacks} T {tens} 9 {nines} 8 {eights} 7 {sevens} 6 {sixes} 5 {fives} 4 {fours} 3 {threes} other {deuces}}",
+      "correctFirst": "Right: {name} acts first",
+      "wrongFirst": "Not quite: {name} acts first",
+      "missFirst": "{name} acts first",
+      "half": "{kind, select, none {{half, select, hi {no high} other {no low}}} split {{half, select, hi {hi} other {lo}} — split} other {{half, select, hi {hi} other {lo}} — {name}}}",
+      "hiLo": "{right, select, all {Right: {hi}, {lo}} hi {Not quite: hi right, {lo}} lo {Not quite: lo right, {hi}} other {Not quite: {hi}, {lo}}}",
+      "yourPickSteps": "Your answer: {pick}",
+      "noLowLine": "no low",
+      "steps": {
+        "hi": "Who takes the high?",
+        "lo": "Who takes the low?"
+      },
+      "stepTitle": {
+        "hi": "High",
+        "lo": "Low"
+      },
+      "splitHalf": "Split",
+      "noLow": "No low",
+      "pickedStep": "{key, select, hi {High} other {Low}}: {kind, select, split {split} none {none} other {{name}}}",
+      "changeStep": "Change your answer: {key, select, hi {who takes the high} other {who takes the low}}",
+      "stepWinner": "{key, select, first {{third, select, yes {pays the bring-in} other {acts first}}} hi {{split, select, yes {splits the high} other {takes the high}}} other {{split, select, yes {splits the low} other {takes the low}}}}"
+    },
+    "tools": {
+      "hub": {
+        "title": "Tools",
+        "lead": "Calculators for hand reviews and final tables — free, no sign-up.",
+        "equity": {
+          "name": "Equity calculator",
+          "text": "Odds for up to 9 hands in Hold'em and Omaha on any street."
+        },
+        "icm": {
+          "name": "ICM calculator",
+          "text": "What each stack at a final table is worth in money."
+        },
+        "ranges": {
+          "name": "Preflop charts",
+          "text": "Which hands to play and how to answer a raise — by position and stack."
+        }
+      },
+      "banner": {
+        "equity": {
+          "title": "Run the numbers",
+          "text": "Deal the hands in the equity calculator and see the odds on every street.",
+          "cta": "Open the calculator"
+        },
+        "icm": {
+          "title": "Run ICM",
+          "text": "Enter stacks and payouts to see what each stack is worth in money.",
+          "cta": "Open the ICM calculator"
+        },
+        "ranges": {
+          "title": "See it in the charts",
+          "text": "Which hands to play here — by position and stack.",
+          "cta": "Open the charts"
+        }
+      },
+      "equity": {
+        "title": "Equity calculator",
+        "seoTitle": "Poker equity calculator — Hold'em and Omaha, up to 9 hands",
+        "description": "Free poker odds calculator: up to 9 hands in Hold'em, PLO4 and PLO5, preflop, on the flop, turn and river. Runs right in your browser.",
+        "lead": "Deal cards to up to 9 players and, if you like, a board — see each hand's chance to win the pot. Runs right in your browser.",
+        "games": {
+          "nlh": "Hold'em",
+          "plo4": "Omaha 4",
+          "plo5": "Omaha 5"
+        },
+        "table": "Table · 9 seats",
+        "tableCards": "Table · 9 seats · {n, plural, one {# card} other {# cards}}",
+        "board": "Board",
+        "boardHint": "Flop · turn and river optional",
+        "odds": "Odds",
+        "favourite": "favourite",
+        "seat": "Player {n}",
+        "add": "Add a hand",
+        "addSeat": "add",
+        "addCards": "+ {n, plural, one {# card} other {# cards}}",
+        "needCards": "{n, plural, one {# more card} other {# more cards}} needed.",
+        "win": "Win {p}",
+        "tie": "Tie {p}",
+        "won": "Wins with {hand}",
+        "exact": "Exact · {n, plural, one {# runout} other {# runouts}}",
+        "sim": "Simulation · {n}K deals",
+        "calculating": "calculating…",
+        "needHands": "Give at least two players their cards.",
+        "needFlop": "The board has 1–2 cards: add the whole flop.",
+        "omahaRule": "In Omaha you play exactly 2 cards from your hand and 3 from the board — three of a kind in your hand or a lone suited card make nothing.",
+        "deck": "Deck",
+        "pickFor": "Card {i} of {n} for player {seat}",
+        "pickBoard": "Board card {i}",
+        "deckHint": "Grey — already on the table",
+        "suits": {
+          "s": "Spades",
+          "h": "Hearts",
+          "d": "Diamonds",
+          "c": "Clubs"
+        },
+        "done": "Done",
+        "random": "Random hands",
+        "clear": "Clear",
+        "removeCard": "Remove {card}",
+        "copy": "Copy link",
+        "copied": "Link copied",
+        "explain": "Equity = wins + share of ties. When there are too many runouts we simulate: the error is about 0.1%.",
+        "notes": [
+          {
+            "title": "What equity is",
+            "text": "The share of the pot a hand \"owns\" if it is played to showdown with no more betting. 60% means that on average the hand takes 60 of every 100 chips in the pot.",
+            "links": [
+              [
+                "Equity",
+                "/learn/glossary/equity"
+              ],
+              [
+                "Outs",
+                "/learn/glossary/outs"
+              ]
+            ]
+          },
+          {
+            "title": "Why compare it with the pot",
+            "text": "If a call costs a smaller share of the pot than your equity, the call wins in the long run. That is what pot odds are.",
+            "links": [
+              [
+                "Pot odds",
+                "/learn/glossary/pot-odds"
+              ],
+              [
+                "Call",
+                "/learn/glossary/call"
+              ]
+            ]
+          },
+          {
+            "title": "Tournament final?",
+            "text": "In a tournament chips ≠ money: before an all-in at the final table, check what your stack is worth in dollars.",
+            "links": [
+              [
+                "ICM calculator",
+                "/learn/tools/icm"
+              ]
+            ]
+          }
+        ],
+        "faq": [
+          {
+            "q": "How is equity calculated?",
+            "a": "We go through every way the rest of the board can run out, and when there are too many we deal hundreds of thousands of random runouts. A hand's equity is the share of runouts it wins plus its share of ties."
+          },
+          {
+            "q": "How is Omaha different?",
+            "a": "In Omaha a hand is made from exactly two hole cards and three board cards. The calculator checks every such combination, so a single suited card in hand does not make a flush."
+          },
+          {
+            "q": "Why do the percentages add up to 100?",
+            "a": "Someone always takes the pot: on a tie it is split evenly between the hands, and each gets its share."
+          }
+        ]
+      },
+      "icm": {
+        "title": "ICM calculator",
+        "seoTitle": "ICM calculator for poker tournaments — 2–9 players",
+        "description": "What each stack at a final table is worth in money: the ICM (Malmuth–Harville) model compared with a chip chop, for 2 to 9 players.",
+        "lead": "What each stack at a final table is worth in money. Enter stacks for 2 to 9 players and the payouts — calculated with the Malmuth–Harville model, right in your browser.",
+        "presetsLabel": "Presets",
+        "presets": {
+          "final": "9-handed final",
+          "bubble": "Bubble",
+          "blank": "Blank"
+        },
+        "payouts": "Payouts",
+        "place": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} place",
+        "pool": "Prize pool",
+        "pasteHint": "You can paste a payout list from a news story or the tournament site — one amount per line.",
+        "ignored": "not used: fewer players",
+        "rising": "Pays more than the place above",
+        "stacks": "Stack values",
+        "chips": "{n, plural, one {# chip} other {# chips}} in play",
+        "addPlayer": "+ Player",
+        "maxPlayers": "9 max",
+        "remove": "Remove player",
+        "clear": "Clear",
+        "cols": {
+          "player": "Player",
+          "stack": "Stack",
+          "share": "Chips",
+          "icm": "ICM",
+          "diff": "vs chip chop"
+        },
+        "total": "Total",
+        "edit": "Edit",
+        "needPlayers": "Enter stacks for at least two players.",
+        "playerN": "Player {n}",
+        "nameLabel": "Player {n} name",
+        "stackLabel": "Player {n} stack",
+        "payoutLabel": "Payout for {n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} place",
+        "legend": "ICM · vs chip chop · chips",
+        "copy": "Copy link",
+        "copied": "Link copied",
+        "done": "Done",
+        "notes": [
+          {
+            "title": "What ICM is",
+            "text": "The model works out how likely each player is to finish in each place from their share of chips, and turns that into money.",
+            "links": [
+              [
+                "ICM",
+                "/learn/glossary/icm"
+              ]
+            ]
+          },
+          {
+            "title": "Why the leader gets less",
+            "text": "There is only one first place, but everyone gets the min cash. So the chip leader's share of the money is smaller than their share of chips, and short stacks are worth more under ICM.",
+            "links": [
+              [
+                "Bubble",
+                "/learn/glossary/bubble"
+              ]
+            ]
+          },
+          {
+            "title": "Final table deals",
+            "text": "A chip chop splits the prize money in proportion to chips and favours the leaders. An ICM deal is fairer to short stacks — the right-hand column shows the difference.",
+            "links": [
+              [
+                "Chop",
+                "/learn/glossary/chop"
+              ],
+              [
+                "Equity calculator",
+                "/learn/tools/equity"
+              ]
+            ]
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can I calculate three players instead of nine?",
+            "a": "Yes: 2 to 9 players. If there are more payouts than players, only the places from first down to the last one taken count."
+          },
+          {
+            "q": "How do I calculate the bubble?",
+            "a": "Enter more players than paid places: places without a payout get $0."
+          },
+          {
+            "q": "What is a chip chop?",
+            "a": "Everyone gets the min cash, and the rest of the pool is split in proportion to chips. The \"vs chip chop\" column shows how much a player gains or loses under ICM compared with such a deal."
+          }
+        ]
+      },
+      "ranges": {
+        "title": "Preflop charts",
+        "seoTitle": "Preflop charts for tournaments — opens and answering a raise",
+        "description": "MTT preflop charts: which hands to open and how to answer an open from every position at 100, 40, 25 and 15bb, with adjustments against recreational players and strong regs.",
+        "lead": "Which hands to open and how to answer a raise — by position and stack. Tournament, 8 players at the table.",
+        "situation": {
+          "label": "Situation",
+          "open": "Open",
+          "vsOpen": "Vs open",
+          "vs3bet": "Vs 3-bet"
+        },
+        "stackLabel": "Stack",
+        "heroLabel": "Your position",
+        "villainLabel": "Raise from",
+        "soon": "soon",
+        "opponent": {
+          "label": "Opponent",
+          "default": "Typical",
+          "fish": "Recreational",
+          "reg": "Strong reg"
+        },
+        "chain": {
+          "raise": "Raise 2",
+          "fold": "Fold",
+          "hero": "Your move",
+          "next": "—",
+          "summary": "{villain} raises 2 · your move in the {hero}"
+        },
+        "chartTitle": "{hero} vs {villain} raise",
+        "chartTitleOpen": "Open from {hero}",
+        "plays": "Playing {pct} of hands",
+        "calcStack": "Chart computed for {n}bb",
+        "hover": "hover a cell to see the split",
+        "actions": {
+          "allin": "All-in",
+          "raise": "3-bet",
+          "raiseOpen": "Raise {n, number}",
+          "call": "Call",
+          "limp": "Limp",
+          "fold": "Fold"
+        },
+        "whole": "Whole range",
+        "combos": "{n} combos",
+        "suited": "suited",
+        "offsuit": "offsuit",
+        "pair": "pair",
+        "mixed": "mixed hand",
+        "simple": "Keep it simple:",
+        "simpleText": "mostly {action}. If you'd rather not mix, always do that.",
+        "pure": "Always {action}.",
+        "mainOnly": "Main action only",
+        "mainOnlyText": "One colour per hand — easier to remember",
+        "notes": [
+          {
+            "title": "How to read the chart",
+            "text": "Each cell is one hand. Suited hands above the diagonal, offsuit below, pairs on it. Colours show how often a hand takes each action.",
+            "links": [
+              [
+                "Range",
+                "/learn/glossary/range"
+              ]
+            ]
+          },
+          {
+            "title": "Why so tight against early seats",
+            "text": "Early positions open only strong hands. Weak calls against them are dominated, so more hands go into the muck.",
+            "links": [
+              [
+                "3-bet",
+                "/learn/glossary/3-bet"
+              ]
+            ]
+          },
+          {
+            "title": "Recreational vs strong reg",
+            "text": "Against a recreational player you can defend wider — they make more mistakes after the flop. Against a strong reg some borderline hands are better folded.",
+            "links": [
+              [
+                "Push/fold",
+                "/learn/glossary/push-fold"
+              ],
+              [
+                "Equity calculator",
+                "/learn/tools/equity"
+              ]
+            ]
+          }
+        ],
+        "simpleEven": "If you'd rather not mix, play {action}.",
+        "sources": {
+          "gto": {
+            "label": "Solution: GTO Wizard",
+            "url": "https://gtowizard.com",
+            "amateur": "Based on a GTO Wizard solution, simplified for amateurs"
+          }
+        }
       }
     },
     "hand": {
@@ -896,7 +1362,8 @@
       "full_house": "Full house",
       "quads": "Four of a kind",
       "straight_flush": "Straight flush",
-      "royal_flush": "Royal flush"
+      "royal_flush": "Royal flush",
+      "low": "Low"
     },
     "glossary": {
       "title": "Poker glossary",
@@ -978,7 +1445,7 @@
     "updated": "Updated {date}"
   },
   "signIn": {
-    "title": "Sign in to PokerLife",
+    "title": "Sign in to PokerLoop",
     "subtitle": "Sign in to like, comment, follow players and make predictions.",
     "google": "Sign in with Google",
     "telegram": "Sign in with Telegram",
@@ -987,9 +1454,9 @@
   },
   "shop": {
     "badgeRank": "“Ocean” badge, rank {rank} of 10",
-    "eyebrow": "PokerLife points · free, no money",
+    "eyebrow": "PokerLoop points · free, no money",
     "title": "Shop",
-    "lead": "You earn points for what you already do on the site. Trade them for tournament tickets, PokerLife merch and profile looks. New rewards are coming.",
+    "lead": "You earn points for what you already do on the site. Trade them for tournament tickets, PokerLoop merch and profile looks. New rewards are coming.",
     "balance": "Your balance",
     "toTicket": "To a ${usd} ticket",
     "toTicketLeft": "{n} to go",
@@ -1039,7 +1506,7 @@
       "equip": "Equip",
       "unequip": "Remove",
       "needsPrev": "“{prev}” first",
-      "ticketLabel": "PokerLife · ticket",
+      "ticketLabel": "PokerLoop · ticket",
       "ticketSub": "buy-in or backing",
       "equipError": "Didn't work, try again"
     },
@@ -1055,7 +1522,7 @@
     "rules": "Points can't be bought or cashed out. Prizes per month are limited, what's left is on the card; new ones arrive on the 1st. Prizes need an account older than 30 days. Tickets and backing are issued within 3 days.",
     "loadError": "The shop didn't load right now. Try refreshing the page a bit later.",
     "itemSub": {
-      "merch-tshirt": "Cotton, PokerLife print on the chest, sizes S–XXL",
+      "merch-tshirt": "Cotton, PokerLoop print on the chest, sizes S–XXL",
       "merch-cap": "Black, embroidered chip, one size",
       "merch-hoodie": "Heavy cotton, print on the back, sizes S–XXL",
       "frame-neon": "A thin pink ring with a glow",
@@ -1126,7 +1593,7 @@
     "title": "Achievements",
     "lead": "Achievements can't be bought — only earned. Each one puts a badge in your profile showcase, and every level pays points. Levels: <bronze>bronze</bronze> → <silver>silver</silver> → <gold>gold</gold>. Challenges with a <take>Join</take> button only count once you’ve joined them.",
     "leadShort": "Earned, never bought: a badge for your profile showcase and points for every level. “Join” challenges count once you join them.",
-    "description": "PokerLife challenges: predictions, the daily bonus, the quiz, comments and friends. Every level gives points and a profile badge.",
+    "description": "PokerLoop challenges: predictions, the daily bonus, the quiz, comments and friends. Every level gives points and a profile badge.",
     "back": "← Back",
     "earned": "Earned",
     "earnedOf": "of {total}",

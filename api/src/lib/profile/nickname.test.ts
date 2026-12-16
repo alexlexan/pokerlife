@@ -30,7 +30,7 @@ describe("checkNickname", () => {
   it("rejects reserved names and anything starting with pokerlife, by the key", () => {
     expect(checkNickname("Admin")).toEqual({ ok: false, error: "reserved" });
     expect(checkNickname("Pokerlife Team")).toEqual({ ok: false, error: "reserved" });
-    expect(checkNickname("PokerLife_team")).toEqual({ ok: false, error: "reserved" });
+    expect(checkNickname("PokerLoop_team")).toEqual({ ok: false, error: "reserved" });
   });
   it("rejects profanity in a word or the whole key", () => {
     expect(checkNickname("fuck_you")).toEqual({ ok: false, error: "profane" });

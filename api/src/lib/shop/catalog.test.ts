@@ -7,7 +7,7 @@ describe("catalog", () => {
   });
   it("prices tickets at the approved rate and the whole $500 as monthly stock", () => {
     const t = CATALOG.filter((i) => i.category === "TOURNEY");
-    expect(t.map((i) => [i.usd, i.price, i.monthlyStock])).toEqual([[5, 1500, 40], [10, 3000, 15], [25, 7500, 4], [50, 15000, 1]]);
+    expect(t.map((i) => [i.usd, i.price, i.monthlyStock])).toEqual([[5, 1000, 40], [10, 2000, 15], [25, 5000, 4], [50, 10000, 1]]);
     expect(t.reduce((s, i) => s + i.usd! * i.monthlyStock!, 0)).toBe(500);
   });
   it("lists merch as soon", () => {
@@ -27,7 +27,7 @@ describe("catalog", () => {
     expect(OCEAN.map((i) => i.price)).toEqual([300, 600, 1000, 1500, 2500, 4000, 6000, 10000, 15000, 25000]);
   });
   it("finds items and tells prizes from cosmetics", () => {
-    expect(itemById("ticket-5")?.price).toBe(1500);
+    expect(itemById("ticket-5")?.price).toBe(1000);
     expect(itemById("nope")).toBeUndefined();
     expect(isPrize(itemById("ticket-5")!)).toBe(true);
     expect(isPrize(itemById("merch-cap")!)).toBe(true);

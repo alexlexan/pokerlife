@@ -27,7 +27,7 @@ export const P = {
   attempts: "Attempts", tgMessageId: "TgMessageId", tgChannelId: "TgChannelId", playerSlug: "PlayerSlug",
   mediaSourceSlug: "MediaSourceSlug", mediaUrls: "MediaUrls", tgDate: "TgDate",
   statusChangedAt: "StatusChangedAt", claims: "Claims", stampedStatus: "StampedStatus",
-  unknownPlayers: "UnknownPlayers", headline: "Headline",
+  unknownPlayers: "UnknownPlayers", headline: "Headline", tgSeries: "TgSeries",
 } as const;
 
 export interface Card {
@@ -62,7 +62,9 @@ export interface Card {
   headline: Headline | null;
   /** Raw Notion status that is not in STATUSES (card is treated as "review"); null normally. */
   unknownStatus: string | null;
-  tg: { messageId: string | null; channelId: string | null; playerSlug: string | null; mediaSourceSlug: string | null; mediaUrls: string[]; date: string | null };
+  /** series: TG cards of a player channel posted in a row (parser/src/telegram/series.ts) — the series id (its first
+   *  message id); null = a post on its own. `nr tg merge` merges the approved cards of a series into one. */
+  tg: { messageId: string | null; channelId: string | null; playerSlug: string | null; mediaSourceSlug: string | null; mediaUrls: string[]; date: string | null; series: string | null };
   createdAt: string;
   lastEditedAt: string;
 }
@@ -70,7 +72,11 @@ export interface Card {
 export type CardProps = Partial<Pick<Card,
   "title" | "titleEn" | "status" | "flow" | "category" | "players" | "festival" | "priority" |
   "source" | "image" | "reviewReason" | "postSlug" | "lockedBy" | "lockedAt" | "attempts" | "mainPlayer" |
-  "statusChangedAt" | "claims" | "stampedStatus" | "unknownPlayers" | "headline">>;
+  "statusChangedAt" | "claims" | "stampedStatus" | "unknownPlayers" | "headline">> & {
+  /** Our own code only (validate.ts never lets an agent pass them): the TG media list and series id (tg merge). */
+  tgMediaUrls?: string[];
+  tgSeries?: string | null;
+};
 
 const plain = (arr: any[] | undefined) => (arr ?? []).map((t) => t.plain_text ?? t.text?.content ?? "").join("");
 const textOrNull = (p: any) => {
@@ -121,6 +127,7 @@ export function cardFromPage(page: any): Card {
       mediaSourceSlug: textOrNull(props[P.mediaSourceSlug]),
       mediaUrls,
       date: props[P.tgDate]?.date?.start ?? null,
+      series: textOrNull(props[P.tgSeries]),
     },
     createdAt: page.created_time,
     lastEditedAt: page.last_edited_time,
@@ -152,6 +159,8 @@ export function cardPropsPatch(patch: CardProps): Record<string, unknown> {
   if (patch.stampedStatus !== undefined) out[P.stampedStatus] = rt(patch.stampedStatus);
   if (patch.unknownPlayers !== undefined) out[P.unknownPlayers] = rt(patch.unknownPlayers.join("\n"));
   if (patch.headline !== undefined) out[P.headline] = { select: patch.headline ? { name: patch.headline } : null };
+  if (patch.tgMediaUrls !== undefined) out[P.mediaUrls] = rt(JSON.stringify(patch.tgMediaUrls));
+  if (patch.tgSeries !== undefined) out[P.tgSeries] = rt(patch.tgSeries);
   return out;
 }
 

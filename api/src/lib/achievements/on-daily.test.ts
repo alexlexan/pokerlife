@@ -77,9 +77,26 @@ describe("onCheckin early bird", () => {
 
 describe("quiz and comment", () => {
   it("set their single tier once", async () => {
-    const { tx, saved } = db({});
-    await onQuizPassed(tx, { userId: "u1", now });
+    const { tx, saved } = db({ "pointsEntry.count": 1 });
+    await onQuizPassed(tx, { userId: "u1", game: "holdem", now });
     await onCommentCreated(tx, { userId: "u1", now });
-    expect(saved.map(([, k]) => k)).toEqual(["quiz-master", "first-word"]);
+    expect(saved.map(([, k]) => k)).toEqual(["quiz-master", "mix-player", "first-word"]);
+  });
+  it("«Микс-игрок» counts the user's QUIZ ledger entries; «Знаток» is hold'em only", async () => {
+    let where: unknown;
+    const { tx, saved } = db({ "pointsEntry.count": (a: { where: unknown }) => { where = a.where; return 3; } });
+    await onQuizPassed(tx, { userId: "u1", game: "razz", now });
+    expect(where).toEqual({ userId: "u1", reason: "QUIZ" });
+    expect(saved.map(([, k, u]) => [k, u.progress, u.tier])).toEqual([["mix-player", 3, 1]]);
+  });
+  it("hold'em sets both", async () => {
+    const { tx, saved } = db({ "pointsEntry.count": 2 });
+    await onQuizPassed(tx, { userId: "u1", game: "holdem", now });
+    expect(saved.map(([, k, u]) => [k, u.progress])).toEqual([["quiz-master", 1], ["mix-player", 2]]);
+  });
+  it("an uncounted user is left to the backfill", async () => {
+    const { tx, saved } = db({}, { u1: false });
+    await onQuizPassed(tx, { userId: "u1", game: "omaha", now });
+    expect(saved).toEqual([]);
   });
 });

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import type { Block, CardSpec, VersusSide } from "@/content/learn/types";
 import { Link } from "@/i18n/navigation";
 import { specCode, specState } from "@/lib/learn/cards";
+import { quizBannerHref } from "@/lib/learn/quiz-games";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import { CardChip } from "./card-chip";
@@ -14,6 +15,18 @@ import { RichText } from "./rich-text";
 
 /** Body text of a learn page (also used for the lead and FAQ answers). */
 export const PROSE = "text-[15px] leading-[1.65] text-ink/82 md:text-base md:leading-[1.7]";
+
+/** The brand-tinted banner frame (QuizBanner, ToolBanner): text left, CTA right from md. */
+export const BANNER = cn(
+  "flex flex-col gap-3.5 rounded-lg border border-brand/40 p-[18px] md:flex-row md:items-center md:gap-6 md:p-6",
+  "bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent-brand)_22%,var(--surface)),var(--surface)_75%)]",
+  "md:bg-[linear-gradient(100deg,color-mix(in_srgb,var(--accent-brand)_22%,var(--surface)),var(--surface)_70%)]",
+);
+/** The banner's call-to-action pill. */
+export const BANNER_CTA = cn(
+  "inline-flex h-11 items-center justify-center rounded-full bg-brand-solid px-5 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90",
+  FOCUS_RING,
+);
 
 const PANEL = "rounded-[14px] border border-line bg-surface";
 
@@ -65,10 +78,14 @@ function Cell({ n, title, text, cards }: { n?: string; title?: string; text: str
   );
 }
 
-/** «Квиз «Кто выиграл?»» banner: in a page (`text` overrides the default line) and, with cards and an h2, on the hub. */
+/**
+ * The quiz banner: in a page (`text` overrides the default line, `href` leads to its game's quiz, else the quiz hub)
+ * and, with cards and an h2, on the learn hub.
+ */
 export function QuizBanner({
   text,
   title,
+  href,
   cta,
   cards,
   heading = false,
@@ -76,6 +93,7 @@ export function QuizBanner({
 }: {
   text?: string;
   title?: string;
+  href?: string;
   cta?: string;
   cards?: CardSpec[];
   heading?: boolean;
@@ -85,12 +103,7 @@ export function QuizBanner({
   const Title = heading ? "h2" : "b";
   return (
     <div
-      className={cn(
-        "mt-5 flex flex-col gap-3.5 rounded-lg border border-brand/40 p-[18px] md:flex-row md:items-center md:gap-6 md:p-6",
-        className,
-        "bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent-brand)_22%,var(--surface)),var(--surface)_75%)]",
-        "md:bg-[linear-gradient(100deg,color-mix(in_srgb,var(--accent-brand)_22%,var(--surface)),var(--surface)_70%)]",
-      )}
+      className={cn(BANNER, "mt-5", className)}
     >
       {cards?.length ? (
         <div aria-hidden className="flex flex-none">
@@ -108,11 +121,8 @@ export function QuizBanner({
         </p>
       </div>
       <Link
-        href="/learn/quiz"
-        className={cn(
-          "inline-flex h-11 items-center justify-center rounded-full bg-brand-solid px-5 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90",
-          FOCUS_RING,
-        )}
+        href={quizBannerHref(href)}
+        className={BANNER_CTA}
       >
         {cta ?? t("cta")}
       </Link>
@@ -346,7 +356,7 @@ function BlockView({ b }: { b: Block }) {
         </div>
       );
     case "quizBanner":
-      return <QuizBanner title={b.title} text={b.text} />;
+      return <QuizBanner title={b.title} text={b.text} href={b.href} />;
   }
 }
 

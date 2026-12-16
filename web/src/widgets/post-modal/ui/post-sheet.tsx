@@ -19,7 +19,7 @@ type PostSheetProps = ModalNav & {
 
 /**
  * An opened post with its comments: the desktop overlay or the mobile sheet. While the post is open the tab shows
- * its title (same «<title> | PokerLife» as the post page; the intercepted route keeps the page underneath's).
+ * its title (same «<title> | PokerLoop» as the post page; the intercepted route keeps the page underneath's).
  */
 export const PostSheet = ({ post, full, ...nav }: PostSheetProps) => {
   const desktop = useIsDesktop();

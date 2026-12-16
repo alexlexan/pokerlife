@@ -11,8 +11,8 @@ export function frontendBase(): string {
   return first || "http://localhost:3000";
 }
 
-/** Absolute link to a site path (`/posts/x`); English pages live under /en (next-intl, localePrefix as-needed). */
-export const absoluteUrl = (path: string, locale: Locale): string => `${frontendBase()}${locale === "en" ? "/en" : ""}${path}`;
+/** Absolute link to a site path (`/posts/x`); every page carries its language: /ru/…, /en/… (next-intl, localePrefix always). */
+export const absoluteUrl = (path: string, locale: Locale): string => `${frontendBase()}/${locale}${path}`;
 
 /** For Telegram's parse_mode HTML. */
 export const escapeHtml = (s: string): string =>
@@ -62,6 +62,6 @@ export function bigResultText(
 
 export function testText(locale: Locale): NotificationText {
   return locale === "en"
-    ? { title: "PokerLife test notification", body: "Notifications work on this channel" }
-    : { title: "Тестовое уведомление PokerLife", body: "Уведомления в этом канале работают" };
+    ? { title: "PokerLoop test notification", body: "Notifications work on this channel" }
+    : { title: "Тестовое уведомление PokerLoop", body: "Уведомления в этом канале работают" };
 }

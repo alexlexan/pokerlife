@@ -110,12 +110,12 @@ describe("POST /feedback", () => {
   it("saves a bug report with page, browser and viewport; anonymous → no user", async () => {
     const saved: { data?: Record<string, unknown> } = {};
     const r = await send(
-      { kind: "BUG", text: "  Кнопка не работает  ", pageUrl: "https://pokerlife.ru/ru/players", userAgent: "Mozilla/5.0", viewport: "1440x900", contact: "a@b.c" },
+      { kind: "BUG", text: "  Кнопка не работает  ", pageUrl: "https://poker-loop.com/ru/players", userAgent: "Mozilla/5.0", viewport: "1440x900", contact: "a@b.c" },
       { db: spec(saved) },
     );
     expect(r.status).toBe(201);
     expect(feedbackCreatedSchema.parse(r.body)).toEqual({ ok: true });
-    expect(saved.data).toMatchObject({ kind: "BUG", text: "Кнопка не работает", pageUrl: "https://pokerlife.ru/ru/players", viewport: "1440x900", contact: "a@b.c" });
+    expect(saved.data).toMatchObject({ kind: "BUG", text: "Кнопка не работает", pageUrl: "https://poker-loop.com/ru/players", viewport: "1440x900", contact: "a@b.c" });
     expect(saved.data).not.toHaveProperty("userId");
   });
 

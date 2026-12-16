@@ -27,6 +27,9 @@ export async function countRecruits(tx: Tx, userId: string): Promise<number> {
   return r[0]?.n ?? 0;
 }
 
+/** «Микс-игрок»: quizzes passed 10/10 — one QUIZ ledger entry per user and game (lib/learn/quiz-keys.ts). */
+export const countMixPlayer = (tx: Tx, userId: string) => tx.pointsEntry.count({ where: { userId, reason: "QUIZ" } });
+
 export const countFan = (tx: Tx, userId: string) => tx.subscription.count({ where: { userId, playerId: { not: null } } });
 
 export const countBughunter = (tx: Tx, userId: string) =>

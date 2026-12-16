@@ -1,13 +1,14 @@
+import { prefixOf } from "@/i18n/paths";
 import { safePath } from "../lib/safe-path";
 
-const SIGN_IN = /^(\/en)?\/sign-in\/?$/;
+const SIGN_IN = /^(\/[a-z]{2})?\/sign-in\/?$/;
 
 /**
- * The sign-in page (app/[locale]/sign-in) in the locale of `pathname` (Russian has no prefix, English is /en),
+ * The sign-in page (app/[locale]/sign-in) in the locale of `pathname` (/ru/…, /en/…),
  * coming back to the current page. On the sign-in page itself it keeps that page's callbackUrl.
  */
 export const signInHref = (pathname: string, search: string): string => {
-  const prefix = pathname === "/en" || pathname.startsWith("/en/") ? "/en" : "";
+  const prefix = prefixOf(pathname);
   const back = SIGN_IN.test(pathname)
     ? safePath(new URLSearchParams(search).get("callbackUrl"), "/")
     : `${pathname}${search}`;

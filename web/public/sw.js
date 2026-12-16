@@ -1,4 +1,4 @@
-// PokerLife service worker: browser push only (no caching, no offline). Registered by the «Уведомления» card on /me
+// PokerLoop service worker: browser push only (no caching, no offline). Registered by the «Уведомления» card on /me
 // (features/notification-settings, usePushDevice). The API (api/src/lib/notify/push.ts) sends JSON {title, body, url}.
 
 self.addEventListener("install", () => self.skipWaiting());
@@ -12,7 +12,7 @@ self.addEventListener("push", (event) => {
     data = { body: event.data ? event.data.text() : "" };
   }
   if (!data || typeof data !== "object") data = {};
-  const title = typeof data.title === "string" && data.title ? data.title : "PokerLife";
+  const title = typeof data.title === "string" && data.title ? data.title : "PokerLoop";
   event.waitUntil(
     self.registration.showNotification(title, {
       body: typeof data.body === "string" ? data.body : undefined,

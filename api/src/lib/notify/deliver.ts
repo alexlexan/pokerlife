@@ -22,6 +22,35 @@ export type DeliveryUser = {
   pushSubscriptions: { id: string; endpoint: string; p256dh: string; auth: string }[];
 };
 
+/** What usableChannels needs to know about a user (enqueue selects REACH_SELECT; DeliveryUser fits too). */
+export type Reachable = {
+  telegramId: string | null;
+  notificationSettings: { telegram: boolean; push: boolean } | null;
+  pushSubscriptions: unknown[];
+};
+/** Enough to decide reachability: one device tells «has push» (enqueue checks every follower). */
+export const REACH_SELECT = {
+  telegramId: true,
+  notificationSettings: { select: { telegram: true, push: true } },
+  pushSubscriptions: { select: { id: true }, take: 1 },
+} as const;
+
+/**
+ * The one rule for «can this user get a notification now», per channel: the server has the channel's env, the user's
+ * switch is on (no settings row = on), and there is somewhere to send it. deliver() sends through exactly these;
+ * enqueue() queues only users with at least one.
+ */
+export function usableChannels(u: Reachable): { telegram: boolean; push: boolean } {
+  return {
+    telegram: !!telegramBotToken() && !!u.telegramId && (u.notificationSettings?.telegram ?? true),
+    push: !!vapidConfig() && u.pushSubscriptions.length > 0 && (u.notificationSettings?.push ?? true),
+  };
+}
+export const reachable = (u: Reachable): boolean => {
+  const c = usableChannels(u);
+  return c.telegram || c.push;
+};
+
 /** off = not usable (nothing tried); blocked = the bot is blocked / every device is gone (no point retrying). */
 export type ChannelResult = "ok" | "off" | "blocked" | "error";
 /** pushError: the push service's answer when push failed («403: …»), for the test send. */
@@ -30,7 +59,7 @@ export type Delivery = { telegram: ChannelResult; push: ChannelResult; pushError
 export async function deliver(u: DeliveryUser, m: Message, now = new Date()): Promise<Delivery> {
   const out: Delivery = { telegram: "off", push: "off" };
   const token = telegramBotToken();
-  if (token && u.telegramId && (u.notificationSettings?.telegram ?? true)) {
+  if (token && u.telegramId && usableChannels(u).telegram) {
     out.telegram = await sendTelegram(token, u.telegramId, m);
     if (out.telegram === "blocked") {
       const data = { telegram: false, telegramBlockedAt: now };
@@ -39,7 +68,7 @@ export async function deliver(u: DeliveryUser, m: Message, now = new Date()): Pr
     }
   }
   const vapid = vapidConfig();
-  if (vapid && u.pushSubscriptions.length && (u.notificationSettings?.push ?? true)) {
+  if (vapid && usableChannels(u).push) {
     const r = await sendPush(u.pushSubscriptions, m, vapid);
     if (r.gone.length) {
       await prisma.pushSubscription.deleteMany({ where: { id: { in: r.gone } } });

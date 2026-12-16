@@ -34,9 +34,9 @@ describe("buyItem — prizes", () => {
     const exec = db({ "shopOrder.create": (a: { data: unknown }) => { created.push(a.data); return { id: "o1" }; } });
     const r = await buyItem({ userId: "u1", itemId: "ticket-5", requestId: "r1", details: "nick: river_rat", now });
     expect(r).toEqual({ kind: "order", orderId: "o1", points: 5000 });
-    expect(created[0]).toMatchObject({ userId: "u1", itemId: "ticket-5", price: 1500, month: "2026-12", requestId: "r1", details: "nick: river_rat" });
+    expect(created[0]).toMatchObject({ userId: "u1", itemId: "ticket-5", price: 1000, month: "2026-12", requestId: "r1", details: "nick: river_rat" });
     expect(exec.some((q) => q.sql.includes("pg_advisory_xact_lock"))).toBe(true);
-    expect(exec.find((q) => q.sql.includes("INSERT INTO \"PointsEntry\""))!.values).toEqual(expect.arrayContaining([-1500, "SPEND", "shop:r1"]));
+    expect(exec.find((q) => q.sql.includes("INSERT INTO \"PointsEntry\""))!.values).toEqual(expect.arrayContaining([-1000, "SPEND", "shop:r1"]));
   });
 
   it("takes the lock before anything else", async () => {

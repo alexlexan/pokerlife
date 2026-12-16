@@ -11,6 +11,7 @@ import { glossarySetId, learnBreadcrumb } from "@/lib/learn/json-ld";
 import { absoluteUrl, localePath, type Locale } from "@/lib/seo";
 import { FOCUS_RING, PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
+import { TERM_TOOLS } from "@/lib/learn/tools/term-tools";
 import { Blocks, QuizBanner } from "./blocks";
 import { CardChip } from "./card-chip";
 import { Faq } from "./faq";
@@ -18,6 +19,7 @@ import { letterOf } from "@/lib/learn/glossary-sort";
 import { LetterRail } from "./letter-rail";
 import { RichText } from "./rich-text";
 import { TermOfDay } from "./term-of-day";
+import { ToolBanner } from "./tools/tool-banner";
 
 export interface TermLink {
   slug: string;
@@ -70,6 +72,7 @@ export function TermView({
   const sections = term.page?.[locale] ?? [];
   const faq = term.page?.faq[locale] ?? [];
   const example = term.example;
+  const tool = Object.hasOwn(TERM_TOOLS, term.slug) ? TERM_TOOLS[term.slug] : null;
   const inlineExample = example && /\{[2-9TJQKA][shdc]\}/.test(example.caption[locale]);
   const url = absoluteUrl(`/learn/glossary/${term.slug}`, locale);
 
@@ -176,6 +179,7 @@ export function TermView({
             </section>
           )}
 
+          {tool && <ToolBanner tool={tool} className={SECTION} />}
           {term.cat === "hands" && <QuizBanner heading className={SECTION} />}
 
           {(prev || next) && (

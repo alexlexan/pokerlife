@@ -9,18 +9,31 @@ const h = vi.hoisted(() => ({
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
 vi.mock("../lib/notify/detectors", () => ({ scanPosts: h.scanPosts, scanResults: h.scanResults }));
 
-import { dispatch, resetNotifyState, startNotifyCron, stopNotifyCron, STREAM_LIVE_MAX_AGE_MS, RETRY_MS, BATCH, MAX_ATTEMPTS, CONCURRENCY } from "./notify-cron";
+import { dispatch, resetNotifyState, startNotifyCron, stopNotifyCron, STREAM_LIVE_MAX_AGE_MS, RETRY_MS, BATCH, MAX_ATTEMPTS, CONCURRENCY, RUN_BUDGET_MS } from "./notify-cron";
 import { setTelegramFetch } from "../lib/notify/telegram";
 import { setPushSender } from "../lib/notify/push";
 import { fakePrisma, type FakeSpec } from "../../test/fakePrisma";
 
 const NOW = new Date("2026-12-12T12:00:00Z");
 const row = (o: Record<string, unknown> = {}) => ({
-  id: "n1", userId: "u1", kind: "NEW_POST", title: "T", body: null, url: "https://pokerlife.ru/posts/x", createdAt: NOW, ...o,
+  id: "n1", userId: "u1", kind: "NEW_POST", dedupeKey: "post:p1", title: "T", body: null, url: "https://poker-loop.com/posts/x", createdAt: NOW, ...o,
 });
 const user = (o: Record<string, unknown> = {}) => ({
-  id: "u1", telegramId: "777", notificationSettings: null, pushSubscriptions: [{ id: "d1", endpoint: "https://push/d1", p256dh: "k", auth: "a" }], ...o,
+  id: "u1", telegramId: "777", notificationSettings: null, pushSubscriptions: [{ id: "d1", endpoint: "https://fcm.googleapis.com/fcm/send/d1", p256dh: "k", auth: "a" }], ...o,
 });
+
+/** A settings row (defaults of the schema) with overrides. */
+const settings = (o: Record<string, unknown> = {}) => ({
+  telegram: true, push: true, streams: true, news: true, bigResults: true, quietFrom: 0, quietTo: 540, timezone: "Europe/Moscow", ...o,
+});
+/** Quiet 23:00–09:00 Moscow (UTC+3). */
+const NIGHT = { quietFrom: 23 * 60, quietTo: 9 * 60, timezone: "Europe/Moscow" };
+
+/** The targets are still there: post p1 is published and every user follows its player with the bell on. */
+const TARGETS_LIVE: FakeSpec = {
+  "post.findMany": [{ id: "p1", published: true, playerId: "pl1", mediaSourceId: null, players: [] }],
+  "subscription.findMany": (args: any) => args.where.userId.in.map((userId: string) => ({ userId, playerId: "pl1", mediaSourceId: null, streamId: null, notify: true })),
+};
 
 let tgStatus: number;
 let pushError: number | null;
@@ -38,12 +51,13 @@ function db(rows: unknown[], users: unknown[], spec: FakeSpec = {}) {
     "notification.deleteMany": { count: 0 },
     $queryRaw: (sql: string, values: unknown[]) => {
       claims.push({ sql, values });
-      return rows;
+      return claims.length === 1 ? rows : []; // the dispatcher claims until the outbox is drained
     },
     "user.findMany": users,
     "notification.update": (args: any) => { updates.push(args); return {}; },
     "notificationSettings.upsert": (args: any) => { settingsUpserts.push(args); return {}; },
     "pushSubscription.deleteMany": (args: any) => { deletedDevices.push(args.where); return { count: 1 }; },
+    ...TARGETS_LIVE,
     ...spec,
   });
 }
@@ -96,6 +110,7 @@ describe("dispatch", () => {
     expect(sql).toContain(`WHERE "sentAt" IS NULL AND "sendAfter" <= now() AND attempts < ?`);
     expect(sql).toContain(`ORDER BY (kind = 'STREAM_LIVE') DESC, "sendAfter" LIMIT ? FOR UPDATE SKIP LOCKED`);
     expect(sql).toContain("RETURNING");
+    expect(sql).toContain('"dedupeKey"');
     expect(claims[0].values).toEqual([MAX_ATTEMPTS, BATCH]);
   });
 
@@ -103,7 +118,7 @@ describe("dispatch", () => {
     setTelegramFetch((async () => { throw new Error("must not send"); }) as unknown as typeof fetch);
     setPushSender({ sendNotification: async () => { throw new Error("must not send"); } });
     db([row({ id: "a", kind: "NEW_POST" }), row({ id: "b", kind: "STREAM_LIVE" }), row({ id: "c", kind: "BIG_RESULT" })],
-      [user({ notificationSettings: { telegram: true, push: true, news: false, streams: false, bigResults: false } })]);
+      [user({ notificationSettings: settings({ news: false, streams: false, bigResults: false }) })]);
     await dispatch();
     expect(updates.map((u) => [u.where.id, u.data])).toEqual([["b", { sentAt: NOW, channels: [] }], ["a", { sentAt: NOW, channels: [] }], ["c", { sentAt: NOW, channels: [] }]]);
   });
@@ -144,8 +159,8 @@ describe("dispatch", () => {
     const rows = users.flatMap((u) => [row({ id: `${u.id}-1`, userId: u.id }), row({ id: `${u.id}-2`, userId: u.id })]);
     db(rows, users);
     h.db = fakePrisma({
-      "notification.deleteMany": { count: 0 }, $queryRaw: rows, "user.findMany": users,
-      "notification.update": () => ({}),
+      "notification.deleteMany": { count: 0 }, $queryRaw: (() => { let n = 0; return () => (n++ ? [] : rows); })(), "user.findMany": users,
+      "notification.update": () => ({}), ...TARGETS_LIVE,
     });
     const r = await dispatch();
     expect(r.sent).toBe(50);
@@ -153,8 +168,30 @@ describe("dispatch", () => {
     expect(userOverlap).toBe(false);
   });
 
+  it("claims batch after batch until the outbox is drained", async () => {
+    const batches = [[row({ id: "a" })], [row({ id: "b" })], [row({ id: "c" })]];
+    db([], [user()], { $queryRaw: (sql: string, values: unknown[]) => { claims.push({ sql, values }); return batches.shift() ?? []; } });
+    expect(await dispatch()).toEqual({ sent: 3, retried: 0 });
+    expect(claims).toHaveLength(4);
+    expect(updates.map((u) => u.where.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("stops claiming once the run's time budget is spent (the next tick goes on)", async () => {
+    let n = 0;
+    db([], [user()], {
+      $queryRaw: (sql: string, values: unknown[]) => {
+        claims.push({ sql, values });
+        if (n++) vi.setSystemTime(new Date(Date.now() + 20_000)); // each batch takes 20 s
+        return [row({ id: `r${n}` })];
+      },
+    });
+    await dispatch();
+    expect(RUN_BUDGET_MS).toBeLessThan(60_000);
+    expect(claims.length).toBe(Math.ceil(RUN_BUDGET_MS / 20_000) + 1);
+  });
+
   it("switches respected: telegram off, push off → no usable channel → marked sent with no channels", async () => {
-    db([row()], [user({ notificationSettings: { telegram: false, push: false, streams: true, news: true, bigResults: true } })]);
+    db([row()], [user({ notificationSettings: settings({ telegram: false, push: false }) })]);
     await dispatch();
     expect(updates[0].data).toEqual({ sentAt: NOW, channels: [] });
   });
@@ -165,6 +202,24 @@ describe("dispatch", () => {
     db([row()], [user()]);
     expect(await dispatch()).toEqual({ sent: 0, retried: 1 });
     expect(updates[0].data).toEqual({ attempts: { increment: 1 }, sendAfter: new Date(NOW.getTime() + RETRY_MS) });
+  });
+
+  it("a retry that would land in quiet hours waits for their end (22:58 failure → 09:00, not 23:03)", async () => {
+    vi.setSystemTime(new Date("2026-12-12T19:58:00Z")); // 22:58 Moscow
+    tgStatus = 500;
+    pushError = 500;
+    db([row({ createdAt: new Date() })], [user({ notificationSettings: settings(NIGHT) })]);
+    expect(await dispatch()).toEqual({ sent: 0, retried: 1 });
+    expect(updates[0].data).toEqual({ attempts: { increment: 1 }, sendAfter: new Date("2026-12-13T06:00:00Z") });
+  });
+
+  it("a row claimed inside quiet hours (a lease that ran out after a crash) is put off to their end, not sent", async () => {
+    setTelegramFetch((async () => { throw new Error("must not send"); }) as unknown as typeof fetch);
+    setPushSender({ sendNotification: async () => { throw new Error("must not send"); } });
+    vi.setSystemTime(new Date("2026-12-12T20:05:00Z")); // 23:05 Moscow
+    db([row({ createdAt: new Date("2026-12-12T19:50:00Z") })], [user({ notificationSettings: settings(NIGHT) })]);
+    expect(await dispatch()).toEqual({ sent: 0, retried: 0 });
+    expect(updates).toEqual([{ where: { id: "n1" }, data: { sendAfter: new Date("2026-12-13T06:00:00Z") } }]);
   });
 
   it("one channel works: sent", async () => {
@@ -191,6 +246,20 @@ describe("dispatch", () => {
     db([row({ kind: "STREAM_LIVE", createdAt: new Date(NOW.getTime() - STREAM_LIVE_MAX_AGE_MS - 1) })], [user()]);
     await dispatch();
     expect(updates[0].data).toEqual({ sentAt: NOW, channels: [] });
+  });
+
+  it("a row whose target is gone (post unpublished, unfollowed) is dropped unsent — marked sent with no channels", async () => {
+    setTelegramFetch((async () => { throw new Error("must not send"); }) as unknown as typeof fetch);
+    setPushSender({ sendNotification: async () => { throw new Error("must not send"); } });
+    db([row({ id: "a", dedupeKey: "post:p1" }), row({ id: "b", dedupeKey: "post:p2" })], [user()], {
+      "post.findMany": [
+        { id: "p1", published: true, playerId: "pl1", mediaSourceId: null, players: [] },
+        { id: "p2", published: false, playerId: "pl1", mediaSourceId: null, players: [] },
+      ],
+      "subscription.findMany": [{ userId: "u1", playerId: "pl1", mediaSourceId: null, streamId: null, notify: false }], // bell off since
+    });
+    expect(await dispatch()).toEqual({ sent: 0, retried: 0 });
+    expect(updates).toEqual([{ where: { id: "a" }, data: { sentAt: NOW, channels: [] } }, { where: { id: "b" }, data: { sentAt: NOW, channels: [] } }]);
   });
 
   it("no channel configured: scanners run, the outbox is not read", async () => {

@@ -1,7 +1,8 @@
 "use client";
 
-// A guest's 10/10 (sessionStorage, lib/learn/quiz-state.ts) is claimed on whatever page the guest signs in, once:
-// takePendingRun removes the run before the POST, so a second caller (QuizRun on the quiz page) finds nothing.
+// A guest's 10/10 (sessionStorage, lib/learn/quiz-state.ts: the game and the answers) is claimed on whatever page the
+// guest signs in, once: takePendingRun removes the run before the POST, so a second caller (QuizRun on the quiz page)
+// finds nothing.
 // Signing out or switching account drops the run unsent (claimAction). The result shows as a small notice.
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
