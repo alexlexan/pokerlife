@@ -18,10 +18,11 @@ describe("quarters", () => {
 });
 
 describe("fromGto", () => {
-  it("100 and 40bb opens for UTG…SB with the solver's open size", () => {
+  it("100, 40 and 25bb opens for UTG…SB with the solver's open size", () => {
     expect(charts.map((c) => [c.stack, c.hero, c.raiseTo])).toEqual([
       [100, "UTG", 2.1], [100, "UTG1", 2.1], [100, "LJ", 2.1], [100, "HJ", 2.1], [100, "CO", 2.2], [100, "BTN", 2.5], [100, "SB", 3.5],
       [40, "UTG", 2], [40, "UTG1", 2], [40, "LJ", 2], [40, "HJ", 2], [40, "CO", 2], [40, "BTN", 2.1], [40, "SB", 3],
+      [25, "UTG", 2], [25, "UTG1", 2], [25, "LJ", 2], [25, "HJ", 2], [25, "CO", 2], [25, "BTN", 2], [25, "SB", 3],
     ]);
     for (const c of charts) expect([c.situation, c.source]).toEqual(["open", "gto"]);
   });
@@ -36,9 +37,9 @@ describe("fromGto", () => {
   });
   it("buildCharts adds their amateur versions to the SPR charts", () => {
     const all = buildCharts(spr, gto, rules) as Chart[];
-    expect(all).toHaveLength(60 + 14);
+    expect(all).toHaveLength(60 + 21);
     const opens = all.filter((c) => c.source === "gto");
-    expect(opens).toHaveLength(14);
+    expect(opens).toHaveLength(21);
     expect(opens.every((c) => c.amateur)).toBe(true);
     expect(all.filter((c) => c.stack === 40 && c.situation === "open").map((c) => c.hero)).toEqual(["UTG", "UTG1", "LJ", "HJ", "CO", "BTN", "SB"]);
   });
@@ -65,6 +66,12 @@ describe("amateur", () => {
     expect(open("UTG", 40).hands.ATo).toEqual({ raise: 100 });
     expect(am40("UTG").hands.ATo).toBeUndefined();
     expect(am40("SB").hands.J5o).toBeUndefined();
+  });
+  it("25bb SB keeps its shoves (22, A9o all-in) and drops the trash", () => {
+    const sb = amateur(open("SB", 25), rules) as Chart;
+    expect(sb.hands["22"]).toEqual({ allin: 100 });
+    expect(sb.hands.A9o).toEqual({ allin: 100 });
+    expect(sb.hands.J4o).toBeUndefined();
   });
   it("SB keeps the solver's mixes, only trash offsuit folds", () => {
     expect(am("SB").hands.AA).toEqual(open("SB").hands.AA);

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "charts": [
   {
    "stack": 100,
@@ -9333,6 +9333,1545 @@
      "fold": 100
     }
    }
+  },
+  {
+   "stack": 25,
+   "situation": "open",
+   "hero": "UTG",
+   "source": "gto",
+   "raiseTo": 2,
+   "hands": {
+    "55": {
+     "raise": 100
+    },
+    "66": {
+     "raise": 100
+    },
+    "77": {
+     "raise": 100
+    },
+    "88": {
+     "raise": 100
+    },
+    "99": {
+     "raise": 100
+    },
+    "A3s": {
+     "raise": 100
+    },
+    "A4s": {
+     "raise": 100
+    },
+    "A5s": {
+     "raise": 100
+    },
+    "A6s": {
+     "raise": 100
+    },
+    "A7s": {
+     "raise": 100
+    },
+    "A8s": {
+     "raise": 100
+    },
+    "A9s": {
+     "raise": 100
+    },
+    "AA": {
+     "raise": 100
+    },
+    "AJo": {
+     "raise": 100
+    },
+    "AJs": {
+     "raise": 100
+    },
+    "AKo": {
+     "raise": 100
+    },
+    "AKs": {
+     "raise": 100
+    },
+    "AQo": {
+     "raise": 100
+    },
+    "AQs": {
+     "raise": 100
+    },
+    "ATs": {
+     "raise": 100
+    },
+    "JJ": {
+     "raise": 100
+    },
+    "JTs": {
+     "raise": 100
+    },
+    "KJo": {
+     "raise": 100
+    },
+    "KJs": {
+     "raise": 100
+    },
+    "KK": {
+     "raise": 100
+    },
+    "KQo": {
+     "raise": 100
+    },
+    "KQs": {
+     "raise": 100
+    },
+    "KTs": {
+     "raise": 100
+    },
+    "QJs": {
+     "raise": 100
+    },
+    "QQ": {
+     "raise": 100
+    },
+    "QTs": {
+     "raise": 100
+    },
+    "T9s": {
+     "raise": 100
+    },
+    "TT": {
+     "raise": 100
+    }
+   },
+   "amateur": true
+  },
+  {
+   "stack": 25,
+   "situation": "open",
+   "hero": "UTG1",
+   "source": "gto",
+   "raiseTo": 2,
+   "hands": {
+    "55": {
+     "raise": 100
+    },
+    "66": {
+     "raise": 100
+    },
+    "77": {
+     "raise": 100
+    },
+    "88": {
+     "raise": 100
+    },
+    "99": {
+     "raise": 100
+    },
+    "98s": {
+     "raise": 100
+    },
+    "A2s": {
+     "raise": 100
+    },
+    "A3s": {
+     "raise": 100
+    },
+    "A4s": {
+     "raise": 100
+    },
+    "A5s": {
+     "raise": 100
+    },
+    "A6s": {
+     "raise": 100
+    },
+    "A7s": {
+     "raise": 100
+    },
+    "A8s": {
+     "raise": 100
+    },
+    "A9s": {
+     "raise": 100
+    },
+    "AA": {
+     "raise": 100
+    },
+    "AJo": {
+     "raise": 100
+    },
+    "AJs": {
+     "raise": 100
+    },
+    "AKo": {
+     "raise": 100
+    },
+    "AKs": {
+     "raise": 100
+    },
+    "AQo": {
+     "raise": 100
+    },
+    "AQs": {
+     "raise": 100
+    },
+    "ATo": {
+     "raise": 100
+    },
+    "ATs": {
+     "raise": 100
+    },
+    "J9s": {
+     "raise": 100
+    },
+    "JJ": {
+     "raise": 100
+    },
+    "JTs": {
+     "raise": 100
+    },
+    "K9s": {
+     "raise": 100
+    },
+    "KJo": {
+     "raise": 100
+    },
+    "KJs": {
+     "raise": 100
+    },
+    "KK": {
+     "raise": 100
+    },
+    "KQo": {
+     "raise": 100
+    },
+    "KQs": {
+     "raise": 100
+    },
+    "KTo": {
+     "raise": 100
+    },
+    "KTs": {
+     "raise": 100
+    },
+    "QJo": {
+     "raise": 100
+    },
+    "QJs": {
+     "raise": 100
+    },
+    "QQ": {
+     "raise": 100
+    },
+    "QTs": {
+     "raise": 100
+    },
+    "T9s": {
+     "raise": 100
+    },
+    "TT": {
+     "raise": 100
+    }
+   },
+   "amateur": true
+  },
+  {
+   "stack": 25,
+   "situation": "open",
+   "hero": "LJ",
+   "source": "gto",
+   "raiseTo": 2,
+   "hands": {
+    "44": {
+     "raise": 100
+    },
+    "55": {
+     "raise": 100
+    },
+    "66": {
+     "raise": 100
+    },
+    "77": {
+     "raise": 100
+    },
+    "88": {
+     "raise": 100
+    },
+    "99": {
+     "raise": 100
+    },
+    "76s": {
+     "raise": 100
+    },
+    "87s": {
+     "raise": 100
+    },
+    "98s": {
+     "raise": 100
+    },
+    "A2s": {
+     "raise": 100
+    },
+    "A3s": {
+     "raise": 100
+    },
+    "A4s": {
+     "raise": 100
+    },
+    "A5s": {
+     "raise": 100
+    },
+    "A6s": {
+     "raise": 100
+    },
+    "A7s": {
+     "raise": 100
+    },
+    "A8s": {
+     "raise": 100
+    },
+    "A9s": {
+     "raise": 100
+    },
+    "AA": {
+     "raise": 100
+    },
+    "AJo": {
+     "raise": 100
+    },
+    "AJs": {
+     "raise": 100
+    },
+    "AKo": {
+     "raise": 100
+    },
+    "AKs": {
+     "raise": 100
+    },
+    "AQo": {
+     "raise": 100
+    },
+    "AQs": {
+     "raise": 100
+    },
+    "ATo": {
+     "raise": 100
+    },
+    "ATs": {
+     "raise": 100
+    },
+    "J9s": {
+     "raise": 100
+    },
+    "JJ": {
+     "raise": 100
+    },
+    "JTs": {
+     "raise": 100
+    },
+    "K8s": {
+     "raise": 100
+    },
+    "K9s": {
+     "raise": 100
+    },
+    "KJo": {
+     "raise": 100
+    },
+    "KJs": {
+     "raise": 100
+    },
+    "KK": {
+     "raise": 100
+    },
+    "KQo": {
+     "raise": 100
+    },
+    "KQs": {
+     "raise": 100
+    },
+    "KTo": {
+     "raise": 100
+    },
+    "KTs": {
+     "raise": 100
+    },
+    "Q9s": {
+     "raise": 100
+    },
+    "QJo": {
+     "raise": 100
+    },
+    "QJs": {
+     "raise": 100
+    },
+    "QQ": {
+     "raise": 100
+    },
+    "QTo": {
+     "raise": 100
+    },
+    "QTs": {
+     "raise": 100
+    },
+    "T8s": {
+     "raise": 100
+    },
+    "T9s": {
+     "raise": 100
+    },
+    "TT": {
+     "raise": 100
+    }
+   },
+   "amateur": true
+  },
+  {
+   "stack": 25,
+   "situation": "open",
+   "hero": "HJ",
+   "source": "gto",
+   "raiseTo": 2,
+   "hands": {
+    "44": {
+     "raise": 100
+    },
+    "55": {
+     "raise": 100
+    },
+    "66": {
+     "raise": 100
+    },
+    "77": {
+     "raise": 100
+    },
+    "88": {
+     "raise": 100
+    },
+    "99": {
+     "raise": 100
+    },
+    "76s": {
+     "raise": 100
+    },
+    "87s": {
+     "raise": 100
+    },
+    "97s": {
+     "raise": 100
+    },
+    "98s": {
+     "raise": 100
+    },
+    "A2s": {
+     "raise": 100
+    },
+    "A3s": {
+     "raise": 100
+    },
+    "A4s": {
+     "raise": 100
+    },
+    "A5s": {
+     "raise": 100
+    },
+    "A6s": {
+     "raise": 100
+    },
+    "A7s": {
+     "raise": 100
+    },
+    "A8o": {
+     "raise": 100
+    },
+    "A8s": {
+     "raise": 100
+    },
+    "A9o": {
+     "raise": 100
+    },
+    "A9s": {
+     "raise": 100
+    },
+    "AA": {
+     "raise": 100
+    },
+    "AJo": {
+     "raise": 100
+    },
+    "AJs": {
+     "raise": 100
+    },
+    "AKo": {
+     "raise": 100
+    },
+    "AKs": {
+     "raise": 100
+    },
+    "AQo": {
+     "raise": 100
+    },
+    "AQs": {
+     "raise": 100
+    },
+    "ATo": {
+     "raise": 100
+    },
+    "ATs": {
+     "raise": 100
+    },
+    "J8s": {
+     "raise": 100
+    },
+    "J9s": {
+     "raise": 100
+    },
+    "JJ": {
+     "raise": 100
+    },
+    "JTs": {
+     "raise": 100
+    },
+    "K6s": {
+     "raise": 100
+    },
+    "K7s": {
+     "raise": 100
+    },
+    "K8s": {
+     "raise": 100
+    },
+    "K9s": {
+     "raise": 100
+    },
+    "KJo": {
+     "raise": 100
+    },
+    "KJs": {
+     "raise": 100
+    },
+    "KK": {
+     "raise": 100
+    },
+    "KQo": {
+     "raise": 100
+    },
+    "KQs": {
+     "raise": 100
+    },
+    "KTo": {
+     "raise": 100
+    },
+    "KTs": {
+     "raise": 100
+    },
+    "Q8s": {
+     "raise": 100
+    },
+    "Q9s": {
+     "raise": 100
+    },
+    "QJo": {
+     "raise": 100
+    },
+    "QJs": {
+     "raise": 100
+    },
+    "QQ": {
+     "raise": 100
+    },
+    "QTs": {
+     "raise": 100
+    },
+    "T8s": {
+     "raise": 100
+    },
+    "T9s": {
+     "raise": 100
+    },
+    "TT": {
+     "raise": 100
+    }
+   },
+   "amateur": true
+  },
+  {
+   "stack": 25,
+   "situation": "open",
+   "hero": "CO",
+   "source": "gto",
+   "raiseTo": 2,
+   "hands": {
+    "44": {
+     "raise": 100
+    },
+    "55": {
+     "raise": 100
+    },
+    "66": {
+     "raise": 100
+    },
+    "77": {
+     "raise": 100
+    },
+    "88": {
+     "raise": 100
+    },
+    "99": {
+     "raise": 100
+    },
+    "65s": {
+     "raise": 100
+    },
+    "76s": {
+     "raise": 100
+    },
+    "86s": {
+     "raise": 100
+    },
+    "87s": {
+     "raise": 100
+    },
+    "97s": {
+     "raise": 100
+    },
+    "98s": {
+     "raise": 100
+    },
+    "A2s": {
+     "raise": 100
+    },
+    "A3s": {
+     "raise": 100
+    },
+    "A4s": {
+     "raise": 100
+    },
+    "A5o": {
+     "raise": 100
+    },
+    "A5s": {
+     "raise": 100
+    },
+    "A6o": {
+     "raise": 100
+    },
+    "A6s": {
+     "raise": 100
+    },
+    "A7o": {
+     "raise": 100
+    },
+    "A7s": {
+     "raise": 100
+    },
+    "A8o": {
+     "raise": 100
+    },
+    "A8s": {
+     "raise": 100
+    },
+    "A9o": {
+     "raise": 100
+    },
+    "A9s": {
+     "raise": 100
+    },
+    "AA": {
+     "raise": 100
+    },
+    "AJo": {
+     "raise": 100
+    },
+    "AJs": {
+     "raise": 100
+    },
+    "AKo": {
+     "raise": 100
+    },
+    "AKs": {
+     "raise": 100
+    },
+    "AQo": {
+     "raise": 100
+    },
+    "AQs": {
+     "raise": 100
+    },
+    "ATo": {
+     "raise": 100
+    },
+    "ATs": {
+     "raise": 100
+    },
+    "J7s": {
+     "raise": 100
+    },
+    "J8s": {
+     "raise": 100
+    },
+    "J9s": {
+     "raise": 100
+    },
+    "JJ": {
+     "raise": 100
+    },
+    "JTo": {
+     "raise": 100
+    },
+    "JTs": {
+     "raise": 100
+    },
+    "K3s": {
+     "raise": 100
+    },
+    "K4s": {
+     "raise": 100
+    },
+    "K5s": {
+     "raise": 100
+    },
+    "K6s": {
+     "raise": 100
+    },
+    "K7s": {
+     "raise": 100
+    },
+    "K8s": {
+     "raise": 100
+    },
+    "K9s": {
+     "raise": 100
+    },
+    "KJo": {
+     "raise": 100
+    },
+    "KJs": {
+     "raise": 100
+    },
+    "KK": {
+     "raise": 100
+    },
+    "KQo": {
+     "raise": 100
+    },
+    "KQs": {
+     "raise": 100
+    },
+    "KTo": {
+     "raise": 100
+    },
+    "KTs": {
+     "raise": 100
+    },
+    "Q5s": {
+     "raise": 100
+    },
+    "Q6s": {
+     "raise": 100
+    },
+    "Q7s": {
+     "raise": 100
+    },
+    "Q8s": {
+     "raise": 100
+    },
+    "Q9s": {
+     "raise": 100
+    },
+    "QJo": {
+     "raise": 100
+    },
+    "QJs": {
+     "raise": 100
+    },
+    "QQ": {
+     "raise": 100
+    },
+    "QTo": {
+     "raise": 100
+    },
+    "QTs": {
+     "raise": 100
+    },
+    "T7s": {
+     "raise": 100
+    },
+    "T8s": {
+     "raise": 100
+    },
+    "T9s": {
+     "raise": 100
+    },
+    "TT": {
+     "raise": 100
+    }
+   },
+   "amateur": true
+  },
+  {
+   "stack": 25,
+   "situation": "open",
+   "hero": "BTN",
+   "source": "gto",
+   "raiseTo": 2,
+   "hands": {
+    "44": {
+     "raise": 100
+    },
+    "55": {
+     "raise": 100
+    },
+    "66": {
+     "raise": 100
+    },
+    "77": {
+     "raise": 100
+    },
+    "88": {
+     "raise": 100
+    },
+    "99": {
+     "raise": 100
+    },
+    "65s": {
+     "raise": 100
+    },
+    "75s": {
+     "raise": 100
+    },
+    "76s": {
+     "raise": 100
+    },
+    "86s": {
+     "raise": 100
+    },
+    "87s": {
+     "raise": 100
+    },
+    "96s": {
+     "raise": 100
+    },
+    "97s": {
+     "raise": 100
+    },
+    "98s": {
+     "raise": 100
+    },
+    "A2o": {
+     "raise": 100
+    },
+    "A2s": {
+     "raise": 100
+    },
+    "A3o": {
+     "raise": 100
+    },
+    "A3s": {
+     "raise": 100
+    },
+    "A4o": {
+     "raise": 100
+    },
+    "A4s": {
+     "raise": 100
+    },
+    "A5o": {
+     "raise": 100
+    },
+    "A5s": {
+     "raise": 100
+    },
+    "A6o": {
+     "raise": 100
+    },
+    "A6s": {
+     "raise": 100
+    },
+    "A7o": {
+     "raise": 100
+    },
+    "A7s": {
+     "raise": 100
+    },
+    "A8o": {
+     "raise": 100
+    },
+    "A8s": {
+     "raise": 100
+    },
+    "A9o": {
+     "raise": 100
+    },
+    "A9s": {
+     "raise": 100
+    },
+    "AA": {
+     "raise": 100
+    },
+    "AJo": {
+     "raise": 100
+    },
+    "AJs": {
+     "raise": 100
+    },
+    "AKo": {
+     "raise": 100
+    },
+    "AKs": {
+     "raise": 100
+    },
+    "AQo": {
+     "raise": 100
+    },
+    "AQs": {
+     "raise": 100
+    },
+    "ATo": {
+     "raise": 100
+    },
+    "ATs": {
+     "raise": 100
+    },
+    "J4s": {
+     "raise": 100
+    },
+    "J5s": {
+     "raise": 100
+    },
+    "J6s": {
+     "raise": 100
+    },
+    "J7s": {
+     "raise": 100
+    },
+    "J8s": {
+     "raise": 100
+    },
+    "J9o": {
+     "raise": 100
+    },
+    "J9s": {
+     "raise": 100
+    },
+    "JJ": {
+     "raise": 100
+    },
+    "JTo": {
+     "raise": 100
+    },
+    "JTs": {
+     "raise": 100
+    },
+    "K2s": {
+     "raise": 100
+    },
+    "K3s": {
+     "raise": 100
+    },
+    "K4s": {
+     "raise": 100
+    },
+    "K5s": {
+     "raise": 100
+    },
+    "K6s": {
+     "raise": 100
+    },
+    "K7s": {
+     "raise": 100
+    },
+    "K8o": {
+     "raise": 100
+    },
+    "K8s": {
+     "raise": 100
+    },
+    "K9o": {
+     "raise": 100
+    },
+    "K9s": {
+     "raise": 100
+    },
+    "KJo": {
+     "raise": 100
+    },
+    "KJs": {
+     "raise": 100
+    },
+    "KK": {
+     "raise": 100
+    },
+    "KQo": {
+     "raise": 100
+    },
+    "KQs": {
+     "raise": 100
+    },
+    "KTo": {
+     "raise": 100
+    },
+    "KTs": {
+     "raise": 100
+    },
+    "Q3s": {
+     "raise": 100
+    },
+    "Q4s": {
+     "raise": 100
+    },
+    "Q5s": {
+     "raise": 100
+    },
+    "Q6s": {
+     "raise": 100
+    },
+    "Q7s": {
+     "raise": 100
+    },
+    "Q8s": {
+     "raise": 100
+    },
+    "Q9o": {
+     "raise": 100
+    },
+    "Q9s": {
+     "raise": 100
+    },
+    "QJo": {
+     "raise": 100
+    },
+    "QJs": {
+     "raise": 100
+    },
+    "QQ": {
+     "raise": 100
+    },
+    "QTo": {
+     "raise": 100
+    },
+    "QTs": {
+     "raise": 100
+    },
+    "T5s": {
+     "raise": 100
+    },
+    "T6s": {
+     "raise": 100
+    },
+    "T7s": {
+     "raise": 100
+    },
+    "T8s": {
+     "raise": 100
+    },
+    "T9o": {
+     "raise": 100
+    },
+    "T9s": {
+     "raise": 100
+    },
+    "TT": {
+     "raise": 100
+    }
+   },
+   "amateur": true
+  },
+  {
+   "stack": 25,
+   "situation": "open",
+   "hero": "SB",
+   "source": "gto",
+   "raiseTo": 3,
+   "hands": {
+    "22": {
+     "allin": 100
+    },
+    "33": {
+     "allin": 100
+    },
+    "44": {
+     "allin": 25,
+     "limp": 75
+    },
+    "55": {
+     "raise": 50,
+     "limp": 50
+    },
+    "66": {
+     "raise": 25,
+     "limp": 75
+    },
+    "77": {
+     "raise": 50,
+     "limp": 50
+    },
+    "88": {
+     "raise": 25,
+     "limp": 75
+    },
+    "99": {
+     "raise": 75,
+     "limp": 25
+    },
+    "32s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "42s": {
+     "limp": 100
+    },
+    "43s": {
+     "raise": 50,
+     "limp": 50
+    },
+    "52s": {
+     "limp": 100
+    },
+    "53s": {
+     "raise": 50,
+     "limp": 50
+    },
+    "54o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "54s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "62s": {
+     "limp": 100
+    },
+    "63s": {
+     "limp": 100
+    },
+    "64s": {
+     "raise": 50,
+     "limp": 50
+    },
+    "65o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "65s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "72s": {
+     "limp": 100
+    },
+    "73s": {
+     "raise": 75,
+     "limp": 25
+    },
+    "74s": {
+     "limp": 100
+    },
+    "75o": {
+     "limp": 100
+    },
+    "75s": {
+     "raise": 50,
+     "limp": 50
+    },
+    "76o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "76s": {
+     "limp": 100
+    },
+    "82s": {
+     "limp": 100
+    },
+    "83s": {
+     "raise": 50,
+     "limp": 50
+    },
+    "84s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "85s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "86o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "86s": {
+     "limp": 100
+    },
+    "87o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "87s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "92s": {
+     "raise": 50,
+     "limp": 50
+    },
+    "93s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "94s": {
+     "raise": 50,
+     "limp": 50
+    },
+    "95s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "96s": {
+     "raise": 50,
+     "limp": 50
+    },
+    "97o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "97s": {
+     "limp": 100
+    },
+    "98o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "98s": {
+     "limp": 100
+    },
+    "A2o": {
+     "limp": 100
+    },
+    "A2s": {
+     "limp": 100
+    },
+    "A3o": {
+     "allin": 50,
+     "limp": 50
+    },
+    "A3s": {
+     "limp": 100
+    },
+    "A4o": {
+     "allin": 25,
+     "raise": 25,
+     "limp": 50
+    },
+    "A4s": {
+     "limp": 100
+    },
+    "A5o": {
+     "allin": 25,
+     "raise": 50,
+     "limp": 25
+    },
+    "A5s": {
+     "limp": 100
+    },
+    "A6o": {
+     "allin": 50,
+     "raise": 50
+    },
+    "A6s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "A7o": {
+     "allin": 100
+    },
+    "A7s": {
+     "raise": 100
+    },
+    "A8o": {
+     "allin": 100
+    },
+    "A8s": {
+     "raise": 100
+    },
+    "A9o": {
+     "allin": 100
+    },
+    "A9s": {
+     "raise": 75,
+     "limp": 25
+    },
+    "AA": {
+     "raise": 100
+    },
+    "AJo": {
+     "limp": 100
+    },
+    "AJs": {
+     "raise": 100
+    },
+    "AKo": {
+     "raise": 50,
+     "limp": 50
+    },
+    "AKs": {
+     "raise": 100
+    },
+    "AQo": {
+     "limp": 100
+    },
+    "AQs": {
+     "raise": 100
+    },
+    "ATo": {
+     "limp": 100
+    },
+    "ATs": {
+     "raise": 100
+    },
+    "J2s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "J3s": {
+     "raise": 75,
+     "limp": 25
+    },
+    "J4s": {
+     "limp": 100
+    },
+    "J5s": {
+     "raise": 25,
+     "limp": 75
+    },
+    "J6s": {
+     "limp": 100
+    },
+    "J7s": {
+     "limp": 100
+    },
+    "J8o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "J8s": {
+     "limp": 100
+    },
+    "J9o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "J9s": {
+     "limp": 100
+    },
+    "JJ": {
+     "raise": 75,
+     "limp": 25
+    },
+    "JTo": {
+     "limp": 100
+    },
+    "JTs": {
+     "raise": 100
+    },
+    "K2o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "K2s": {
+     "limp": 100
+    },
+    "K3o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "K3s": {
+     "limp": 100
+    },
+    "K4o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "K4s": {
+     "limp": 100
+    },
+    "K5o": {
+     "allin": 25,
+     "raise": 25,
+     "limp": 50
+    },
+    "K5s": {
+     "limp": 100
+    },
+    "K6o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "K6s": {
+     "limp": 100
+    },
+    "K7o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "K7s": {
+     "limp": 100
+    },
+    "K8o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "K8s": {
+     "limp": 100
+    },
+    "K9o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "K9s": {
+     "limp": 100
+    },
+    "KJo": {
+     "raise": 50,
+     "limp": 50
+    },
+    "KJs": {
+     "raise": 100
+    },
+    "KK": {
+     "raise": 100
+    },
+    "KQo": {
+     "raise": 75,
+     "limp": 25
+    },
+    "KQs": {
+     "raise": 100
+    },
+    "KTo": {
+     "raise": 50,
+     "limp": 50
+    },
+    "KTs": {
+     "raise": 25,
+     "limp": 75
+    },
+    "Q2o": {
+     "limp": 100
+    },
+    "Q2s": {
+     "limp": 100
+    },
+    "Q3o": {
+     "limp": 100
+    },
+    "Q3s": {
+     "limp": 100
+    },
+    "Q4o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "Q4s": {
+     "limp": 100
+    },
+    "Q5o": {
+     "raise": 75,
+     "limp": 25
+    },
+    "Q5s": {
+     "limp": 100
+    },
+    "Q6o": {
+     "allin": 25,
+     "raise": 25,
+     "limp": 50
+    },
+    "Q6s": {
+     "limp": 100
+    },
+    "Q7o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "Q7s": {
+     "limp": 100
+    },
+    "Q8o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "Q8s": {
+     "limp": 100
+    },
+    "Q9o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "Q9s": {
+     "limp": 100
+    },
+    "QJo": {
+     "raise": 75,
+     "limp": 25
+    },
+    "QJs": {
+     "limp": 100
+    },
+    "QQ": {
+     "raise": 100
+    },
+    "QTo": {
+     "raise": 50,
+     "limp": 50
+    },
+    "QTs": {
+     "limp": 100
+    },
+    "T2s": {
+     "raise": 50,
+     "limp": 50
+    },
+    "T3s": {
+     "raise": 75,
+     "limp": 25
+    },
+    "T4s": {
+     "raise": 50,
+     "limp": 50
+    },
+    "T5s": {
+     "limp": 100
+    },
+    "T6s": {
+     "limp": 100
+    },
+    "T7o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "T7s": {
+     "limp": 100
+    },
+    "T8o": {
+     "raise": 50,
+     "limp": 50
+    },
+    "T8s": {
+     "limp": 100
+    },
+    "T9o": {
+     "raise": 25,
+     "limp": 75
+    },
+    "T9s": {
+     "raise": 75,
+     "limp": 25
+    },
+    "TT": {
+     "raise": 100
+    }
+   },
+   "amateur": true
   },
   {
    "stack": 25,
