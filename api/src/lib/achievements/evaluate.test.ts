@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   anniversaryReached, anniversaryWindows, championLevel, checkinUpdates, insiderSteps, marketResult, monthsToRun,
-  monthStartUtc, seasonStart, settleUpdates, shownProgress, utcDate, utcHour, utcMonth, wholeFestivalDone, winnerShare,
+  MIN_ACHIEVEMENT_STAKE, monthStartUtc, seasonStart, settleUpdates, shownProgress, utcDate, utcHour, utcMonth, wholeFestivalDone, winnerShare,
 } from "./evaluate";
 
 describe("marketResult", () => {
@@ -31,6 +31,12 @@ describe("settleUpdates", () => {
   });
   it("a loss only resets the run", () => {
     expect(settleUpdates({ result: "LOSS", staked: 900, share: 0.01 }, 7)).toEqual([{ key: "sniper", current: 0 }]);
+  });
+  it(`a stake below MIN_ACHIEVEMENT_STAKE (${MIN_ACHIEVEMENT_STAKE}) neither counts nor breaks the run`, () => {
+    expect(MIN_ACHIEVEMENT_STAKE).toBe(10);
+    expect(settleUpdates({ result: "WIN", staked: 9, share: 0.01 }, 2)).toEqual([]);
+    expect(settleUpdates({ result: "LOSS", staked: 9, share: 0.01 }, 2)).toEqual([]);
+    expect(settleUpdates({ result: "WIN", staked: 10, share: 0.5 }, 0)).toEqual([{ key: "bullseye", add: 1 }, { key: "sniper", set: 1, current: 1 }]);
   });
 });
 

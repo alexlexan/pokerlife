@@ -5,6 +5,7 @@
 // id `key|ref#start`, so the queue keeps the start and the final mark apart.
 import type { QuestTarget } from "../lib/targets";
 import { DWELL_START, dwellStep, type Dwell } from "./dwell";
+import { START_SUFFIX } from "./queue";
 
 export type Track = { ids: string; dwell: Map<string, Dwell>; done: Set<string>; started: Set<string> };
 
@@ -29,7 +30,7 @@ export const trackTick = (
     if (t.done.has(id)) continue;
     if (x.night && !t.started.has(id)) {
       t.started.add(id);
-      out.push({ key: x.key, ref: x.ref, night: true, id: `${id}#start` });
+      out.push({ key: x.key, ref: x.ref, night: true, id: `${id}${START_SUFFIX}` });
     }
     const d = dwellStep(t.dwell.get(id) ?? DWELL_START, now, visible);
     t.dwell.set(id, d);

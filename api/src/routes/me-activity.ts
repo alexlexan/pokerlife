@@ -10,6 +10,8 @@ import { MARKET_SELECT, effectiveStatus, marketDto } from "../lib/points/market"
 import { USER_FACE, publicUser } from "../lib/profile/public-user";
 import { Prisma } from "../generated/prisma/client";
 import { canLinkReferrer } from "../lib/referral/claim";
+import { lockUsers } from "../lib/points/referral";
+import { recount } from "../lib/achievements/recount";
 import { isRefCode, newRefCode } from "../lib/referral/code";
 import { itemById } from "../lib/shop/catalog";
 import { achievementByKey } from "../lib/achievements/catalog";
@@ -171,14 +173,26 @@ router.post("/referrer", asyncHandler(async (req: AuthRequest, res) => {
     res.json({ linked: false, reason: check.reason });
     return;
   }
-  // One atomic write: "IS NULL" — two tabs claiming at once link once; NOT EXISTS — two users claiming each other
-  // at once can't both win (a cycle), since the second UPDATE sees the first one's row.
+  // One transaction: both rows FOR UPDATE in id order, then the check again on what is committed now — two tabs
+  // link once, and two users claiming each other at once can't both win (a cycle): the second waits for the first's
+  // lock and re-reads its referredById. lockUsers comes before any write (the recount locks the inviter FOR UPDATE).
   const inviterId = inviter!.id;
-  const count = await prisma.$executeRaw`
-    UPDATE "User" SET "referredById" = ${inviterId}, "referredAt" = ${now}
-    WHERE "id" = ${userId} AND "referredById" IS NULL
-      AND NOT EXISTS (SELECT 1 FROM "User" WHERE "id" = ${inviterId} AND "referredById" = ${userId})`;
-  res.json(count ? { linked: true, reason: null } : { linked: false, reason: "already" });
+  const reason = await prisma.$transaction(async (tx) => {
+    await lockUsers(tx, [userId, inviterId]);
+    const rows = await tx.user.findMany({
+      where: { id: { in: [userId, inviterId] } },
+      select: { id: true, referredById: true, createdAt: true, bannedAt: true },
+    });
+    const meNow = rows.find((u) => u.id === userId);
+    const again = meNow ? canLinkReferrer(meNow, rows.find((u) => u.id === inviterId) ?? null, now) : { ok: false as const, reason: "unknown" as const };
+    if (!again.ok) return again.reason;
+    const { count } = await tx.user.updateMany({ where: { id: userId, referredById: null }, data: { referredById: inviterId, referredAt: now } });
+    if (!count) return "already" as const;
+    // «Рекрутер»: a friend who already has 3+ bonus days counts at once (lib/achievements/on-daily.ts recounts later days)
+    await recount(tx, "recruiter", inviterId, now);
+    return null;
+  });
+  res.json(reason ? { linked: false, reason } : { linked: true, reason: null });
 }));
 
 // GET /me/counts — numbers for the /me tab badges

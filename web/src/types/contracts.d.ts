@@ -1471,6 +1471,8 @@ export type QuestMark = {
   key: QuestKey;
   /** post id | stream id | festival id | game slug | term slug; night-session: s:<streamId> | f:<festivalId> */
   ref: string;
+  /** night-session only: the start mark (sent when the page opens). A mark without it is the final one: with no valid start on the server it starts now and is answered too_fast (resend after retryIn) */
+  start?: boolean;
 };
 
 export type QuestMarksBody = {
@@ -1482,7 +1484,7 @@ export type QuestMarkStatus = "counted" | "duplicate" | "capped" | "too_fast" | 
 export type QuestMarkResult = {
   key: string;
   ref: string;
-  /** Final except too_fast: the client never resends an answered mark. capped = over today's limit. too_fast = the quest's pace has no slot yet (one per dwellSec of wall time), or a night-session mark came sooner than dwellSec after its start: keep the mark, resend after retryIn. started = night-session: the first mark of a ref this night, stored as its start; a mark of the same ref dwellSec later (same night) counts */
+  /** Final except too_fast: the client never resends an answered mark. capped = over today's limit. too_fast = the quest's pace has no slot yet (one per dwellSec of wall time), or a night-session mark came sooner than dwellSec after its start (or a final one with no start yet): keep the mark, resend after retryIn. started = night-session: the start mark of a ref this night, stored as its start; a mark of the same ref dwellSec later (same night) counts */
   status: "counted" | "duplicate" | "capped" | "too_fast" | "not_taken" | "finished" | "invalid" | "not_live" | "not_night" | "started";
   progress: number;
   /** The next tier's threshold (the last once all are reached) */

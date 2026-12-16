@@ -17,6 +17,13 @@ export type QueueState = { day: string; sent: string[]; pending: QuestMark[] };
 export const EMPTY_QUEUE: QueueState = { day: "", sent: [], pending: [] };
 
 export const idOf = (m: MarkIn): string => m.id ?? `${m.key}|${m.ref}`;
+
+/** The id suffix of «Ночная сессия»'s start mark (track.ts). */
+export const START_SUFFIX = "#start";
+/** What goes to the server: key and ref, plus `start: true` on a night start mark (a final mark without its start on
+ *  the server is answered too_fast, not burned). */
+export const toWire = (m: MarkIn): { key: string; ref: string; start?: true } =>
+  m.id?.endsWith(START_SUFFIX) ? { key: m.key, ref: m.ref, start: true } : { key: m.key, ref: m.ref };
 export const utcDay = (now: number): string => new Date(now).toISOString().slice(0, 10);
 
 /** A new UTC day forgets `sent`; marks older than 3 days are dropped. */

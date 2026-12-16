@@ -4,6 +4,13 @@ import type { Update } from "./rows";
 
 const DAY_MS = 86_400_000;
 export const BIG_STAKE = 500;
+/**
+ * The prediction achievements (Первый прогноз, В точку, Снайпер, Против толпы, Крупная ставка, Ран гуд, Весь фестиваль,
+ * Весь сезон) count a market only when the user's total stake on it is at least this much (owner, 2026-12-14). A market
+ * below it is skipped like a void one: it neither advances nor breaks the «Снайпер» run.
+ */
+export const MIN_ACHIEVEMENT_STAKE = 10;
+export const countsForAchievements = (staked: number): boolean => staked >= MIN_ACHIEVEMENT_STAKE;
 export const CROWD_SHARE = 0.2;
 export const LUCKY_SHARE = 0.05;
 export const EARLY_HOUR = 8;
@@ -26,8 +33,9 @@ export function winnerShare(stakes: Line[], winnerId: string): number {
   return total > 0 ? won / total : 0;
 }
 
-/** Updates for one user in one settled market. `sniperCurrent` = their running streak before it. */
+/** Updates for one user in one settled market. `sniperCurrent` = their running streak before it. `staked` = their total on it. */
 export function settleUpdates(f: { result: MarketResult; staked: number; share: number }, sniperCurrent: number): Update[] {
+  if (!countsForAchievements(f.staked)) return [];
   if (f.result === "LOSS") return [{ key: "sniper", current: 0 }];
   const run = sniperCurrent + 1;
   const ups: Update[] = [{ key: "bullseye", add: 1 }, { key: "sniper", set: run, current: run }];

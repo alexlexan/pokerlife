@@ -28,11 +28,21 @@ export async function lockUsers(tx: Tx, ids: Iterable<string | null | undefined>
   await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ANY(${list}) ORDER BY "id" FOR UPDATE`;
 }
 
-/** Locks the user and their inviter (if any) in id order: for a check-in or quiz that may credit the inviter. Returns the inviter id. */
+/**
+ * Locks the user and their inviter (if any) in id order: for a check-in or quiz that may credit the inviter. Returns the
+ * inviter id, as it is under the lock.
+ * The first read is unlocked: POST /me/referrer may link an inviter while we wait for the user's row. So it is read
+ * again under the lock; a changed value can only be a new link (referredById is set once, from null), so the new
+ * inviter is locked then, after the user — out of id order, but only in this one-off race (a deadlock there is caught
+ * by Postgres and rolls back one transaction, never a wrong balance).
+ */
 export async function lockWithInviter(tx: Tx, userId: string): Promise<string | null> {
-  const u = await tx.user.findUnique({ where: { id: userId }, select: { referredById: true } });
-  await lockUsers(tx, [userId, u?.referredById]);
-  return u?.referredById ?? null;
+  const read = async () => (await tx.user.findUnique({ where: { id: userId }, select: { referredById: true } }))?.referredById ?? null;
+  const before = await read();
+  await lockUsers(tx, [userId, before]);
+  const now = await read();
+  if (now !== before) await lockUsers(tx, [now]);
+  return now;
 }
 
 /**

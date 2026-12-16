@@ -7,6 +7,8 @@ import jwt from "jsonwebtoken";
 
 const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../lib/prisma", () => ({ get prisma() { return h.db; } }));
+const rc = vi.hoisted(() => ({ recount: vi.fn() }));
+vi.mock("../lib/achievements/recount", () => rc);
 
 import meActivityRouter from "./me-activity";
 import { requireAuth } from "../middleware/auth";
@@ -203,24 +205,48 @@ describe("GET /me/referrals", () => {
 });
 
 describe("POST /me/referrer", () => {
-  it("links a new user to the inviter by code — one conditional UPDATE (not yet linked, no cycle)", async () => {
-    let write: { sql: string; values: unknown[] } | undefined;
+  const meRow = { id: "u1", referredById: null, createdAt: new Date() };
+  const inviterRow = { id: "u9", bannedAt: null, referredById: null };
+  /** Inside the claim's transaction: both rows as re-read under the lock. */
+  const locked = (me: Record<string, unknown> = {}, inviter: Record<string, unknown> = {}) =>
+    [{ ...meRow, bannedAt: null, ...me }, { ...inviterRow, createdAt: new Date(), ...inviter }];
+
+  it("links in one transaction: both users locked (id order), re-read, linked, the inviter's «Рекрутер» recounted", async () => {
+    const ops: string[] = [];
+    rc.recount.mockReset();
+    rc.recount.mockImplementation((_tx: unknown, key: string, id: string) => { ops.push(`recount ${key} ${id}`); });
+    let data: unknown;
     const r = await call({
-      "user.findUniqueOrThrow": { id: "u1", referredById: null, createdAt: new Date() },
-      "user.findUnique": { id: "u9", bannedAt: null, referredById: null },
-      $executeRaw: (a: { sql: string; values: unknown[] }) => { write = a; return 1; },
+      "user.findUniqueOrThrow": meRow,
+      "user.findUnique": inviterRow,
+      $queryRaw: (sql: string, values: unknown[]) => { ops.push(`${sql.includes("FOR UPDATE") ? "lock" : sql} ${JSON.stringify(values)}`); return []; },
+      "user.findMany": () => { ops.push("read"); return locked(); },
+      "user.updateMany": (a: { where: unknown; data: unknown }) => { ops.push("update"); data = a; return { count: 1 }; },
     }, "/me/referrer", "POST", true, { code: "k7f3m2ab" });
     expect(r.body).toEqual({ linked: true, reason: null });
-    expect(write!.sql).toMatch(/UPDATE "User" SET "referredById" = \?, "referredAt" = \?/);
-    expect(write!.sql).toContain('"referredById" IS NULL');
-    expect(write!.sql).toMatch(/NOT EXISTS \(SELECT 1 FROM "User" WHERE "id" = \? AND "referredById" = \?\)/);
-    expect(write!.values).toEqual(["u9", expect.any(Date), "u1", "u9", "u1"]);
+    expect(ops).toEqual(['lock [["u1","u9"]]', "read", "update", "recount recruiter u9"]);
+    expect(data).toMatchObject({ where: { id: "u1", referredById: null }, data: { referredById: "u9", referredAt: expect.any(Date) } });
   });
-  it("0 rows updated (another tab linked first, or the inviter just linked to me) → already", async () => {
+  it("the inviter linked to me meanwhile (re-read under the lock) → cycle, nothing written", async () => {
+    rc.recount.mockReset();
+    const update = vi.fn();
     const r = await call({
-      "user.findUniqueOrThrow": { id: "u1", referredById: null, createdAt: new Date() },
-      "user.findUnique": { id: "u9", bannedAt: null, referredById: null },
-      $executeRaw: 0,
+      "user.findUniqueOrThrow": meRow,
+      "user.findUnique": inviterRow,
+      $queryRaw: [],
+      "user.findMany": locked({}, { referredById: "u1" }),
+      "user.updateMany": update,
+    }, "/me/referrer", "POST", true, { code: "k7f3m2ab" });
+    expect(r.body).toEqual({ linked: false, reason: "cycle" });
+    expect(update).not.toHaveBeenCalled();
+    expect(rc.recount).not.toHaveBeenCalled();
+  });
+  it("another tab linked first (re-read) → already", async () => {
+    const r = await call({
+      "user.findUniqueOrThrow": meRow,
+      "user.findUnique": inviterRow,
+      $queryRaw: [],
+      "user.findMany": locked({ referredById: "u7" }),
     }, "/me/referrer", "POST", true, { code: "k7f3m2ab" });
     expect(r.body).toEqual({ linked: false, reason: "already" });
   });

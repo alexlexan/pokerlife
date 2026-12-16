@@ -3,7 +3,7 @@
 // in the queue and goes with the next flush (timer) or the next visit.
 import { ApiError, apiFetchWithError } from "@/lib/api";
 import type { QuestMarkResult, QuestMarksResult } from "@/types/api";
-import { dropBatch, enqueue, nextBatch, parseQueue, rollDay, settle, type MarkIn, type QueueState } from "./queue";
+import { dropBatch, enqueue, nextBatch, parseQueue, rollDay, settle, toWire, type MarkIn, type QueueState } from "./queue";
 
 /** Fired after a mark is queued: the flusher sends it at once. */
 export const MARK_EVENT = "pl:quest-mark";
@@ -53,7 +53,7 @@ export const flushMarks = async (account: string, token: string): Promise<{ stat
   try {
     const r = await apiFetchWithError<QuestMarksResult>("/me/quests/marks", token, {
       method: "POST",
-      body: JSON.stringify({ items: batch.map(({ key, ref }) => ({ key, ref })) }),
+      body: JSON.stringify({ items: batch.map(toWire) }),
     });
     save(account, settle(load(account), batch, r.results, Date.now()));
     for (const x of r.results) results.set(`${x.key}|${x.ref}`, x);
