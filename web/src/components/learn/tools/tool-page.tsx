@@ -1,5 +1,5 @@
 // The server frame of a calculator page (/learn/tools/equity, /learn/tools/icm): breadcrumb, h1 and lead, the
-// client calculator inside Suspense (it reads the query string), the notes, the FAQ and the JSON-LD
+// client calculator inside Suspense (it reads the query string), the notes, the FAQ (when the tool has one) and the JSON-LD
 // (WebApplication + FAQPage + breadcrumb). Texts come from `learn.tools.<tool>`. There is no /learn/tools page: the
 // breadcrumb goes straight to /learn.
 import type { Metadata } from "next";
@@ -91,10 +91,12 @@ export const ToolPage = async ({ tool, locale, children }: ToolPageProps) => {
         ))}
       </ul>
 
-      <section className="mx-auto mt-10 max-w-[880px] md:mt-14">
-        <h2 className="text-[21px] leading-[1.2] md:text-[28px]">{tLearn("faq")}</h2>
-        <Faq items={t.raw("faq") as LearnPage["faq"]} />
-      </section>
+      {t.has("faq") && (
+        <section className="mx-auto mt-10 max-w-[880px] md:mt-14">
+          <h2 className="text-[21px] leading-[1.2] md:text-[28px]">{tLearn("faq")}</h2>
+          <Faq items={t.raw("faq") as LearnPage["faq"]} />
+        </section>
+      )}
     </div>
   );
 };

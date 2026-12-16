@@ -3,13 +3,22 @@ import { describe, expect, it } from "vitest";
 import { GLOSSARY } from "@/content/learn/glossary";
 import ru from "../../../../messages/ru.json";
 import en from "../../../../messages/en.json";
-import { TERM_TOOLS, TOOL_PATH, TOOLS } from "./term-tools";
+import { TERM_TOOLS, TOOL_EXAMPLE, TOOL_PATH, TOOLS } from "./term-tools";
 
 const slugs = new Set(GLOSSARY.map((t) => t.slug));
 
 describe("TERM_TOOLS", () => {
   it("points only at existing glossary slugs", () => {
     for (const slug of Object.keys(TERM_TOOLS)) expect(slugs.has(slug), slug).toBe(true);
+  });
+});
+
+describe("ranges tool", () => {
+  it("ranges: a tool with its path, example and glossary terms", () => {
+    expect(TOOLS).toContain("ranges");
+    expect(TOOL_PATH.ranges).toBe("/learn/tools/ranges");
+    expect(TOOL_EXAMPLE.ranges).toBe("/learn/tools/ranges?stack=25&sit=vsOpen&hero=BB&vs=BTN");
+    for (const slug of ["range", "3-bet", "open-raise", "push-fold"]) expect(TERM_TOOLS[slug]).toBe("ranges");
   });
 });
 

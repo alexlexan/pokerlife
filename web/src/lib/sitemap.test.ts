@@ -154,11 +154,11 @@ describe("learnEntries", () => {
       expect(urls).toContain(absoluteUrl(path, "ru"));
       expect(urls).toContain(absoluteUrl(path, "en"));
     }
-    expect(urls).toHaveLength(28); // + 2 tools × 2 locales
+    expect(urls).toHaveLength(30); // + 3 tools × 2 locales
   });
-  it("lists both tools in every locale with TOOLS_UPDATED", () => {
+  it("lists every tool in every locale with TOOLS_UPDATED", () => {
     const e = learnEntries(["omaha"]);
-    for (const path of ["/learn/tools/equity", "/learn/tools/icm"]) {
+    for (const path of ["/learn/tools/equity", "/learn/tools/icm", "/learn/tools/ranges"]) {
       expect(e.filter((x) => x.url.endsWith(path))).toHaveLength(2);
       expect(e.find((x) => x.url === absoluteUrl(path, "en"))!.lastModified).toBe(TOOLS_UPDATED);
     }
