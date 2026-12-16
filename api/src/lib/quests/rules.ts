@@ -84,8 +84,9 @@ export function dedupeRef(key: QuestKey, ref: string, ctx: RefContext, now: Date
 }
 
 /** «Ночная сессия» proves its time on the page on the server: the first mark of a ref this night is stored as a pending
- *  UserQuestRef (`pending:<ref>`, its createdAt = the start) and answered `started`; a mark of the same ref at least
- *  dwellSec later, the same night, counts. Pending rows go with the quest's refs when it finishes. */
+ *  UserQuestRef (`pending:<ref>`, its createdAt = the start) and answered `started` (the site's start mark, `start: true`)
+ *  or `too_fast` for the whole dwell (a final mark whose start got lost); a mark of the same ref at least dwellSec later,
+ *  the same night, counts. Pending rows go with the quest's refs when it finishes. */
 export const pendingRef = (ref: string): string => `pending:${ref}`;
 export type NightStep = { step: "start" } | { step: "wait"; retryIn: number } | { step: "count" };
 /** What a night mark (already checked: night now, live) does, given its pending start (null: none). */

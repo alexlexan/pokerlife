@@ -12,6 +12,7 @@ import { Prisma } from "../generated/prisma/client";
 import { LINK_MAX_AGE_SEC, telegramBody, telegramBotToken, verifyTelegramAuth } from "../lib/telegram/verify";
 import type { accountsSchema } from "../contracts/accounts";
 import { recount } from "../lib/achievements/recount";
+import { lockUsers } from "../lib/points/referral";
 
 const router = Router();
 
@@ -103,10 +104,13 @@ router.post("/accounts/telegram", asyncHandler(async (req: AuthRequest, res) => 
   }
   try {
     const row = await prisma.$transaction(async (tx) => {
+      // my row FOR UPDATE first: the recount locks it FOR UPDATE, and a weaker lock taken before (the update's) would
+      // deadlock against a parallel transaction holding KEY SHARE on it (a stake's ledger insert)
+      await lockUsers(tx, [userId]);
       // an empty Telegram-first sign-up (or the account a Telegram session made after an unlink): drop it, take its id
       if (holder) await tx.user.delete({ where: { id: holder.id } });
       const linked = await tx.user.update({ where: { id: userId }, data: { telegramId: tg.id, telegramUsername: tg.username }, select: SELECT });
-      await recount(tx, "insider", userId); // «Свой человек»: the update above already holds this user's row
+      await recount(tx, "insider", userId); // «Свой человек»: this user's row is locked above
       return linked;
     });
     if (holder) forgetUser(holder.id);

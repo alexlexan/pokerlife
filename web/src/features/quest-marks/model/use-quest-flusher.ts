@@ -1,7 +1,8 @@
 "use client";
 // Sends queued marks: on load (what the last visit left), right after a new mark, and every 20 s while the tab is
 // visible. After an answer my quests get the new counters at once (cards, plates, the trackers' list) and my
-// achievements and quests are refetched; points and the points history («Ачивка: …» on /me) too when a tier paid.
+// quests are refetched, my achievements when a mark counted; points and the points history («Ачивка: …» on /me) too
+// when a tier paid.
 import { useEffect } from "react";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { MY_ACHIEVEMENTS_KEY, MY_QUESTS_KEY } from "@/entities/achievement";
@@ -28,9 +29,10 @@ const applyResults = (old: MyQuests | undefined, results: QuestMarkResult[]): My
   };
 };
 
-/** After an answer: my achievements and quests; points and the points history when a tier paid. */
-export const refreshAfterMarks = (qc: QueryClient, results: readonly Pick<QuestMarkResult, "points">[]) => {
-  void qc.invalidateQueries({ queryKey: MY_ACHIEVEMENTS_KEY });
+/** After an answer: my quests; my achievements when a mark counted (the key prefixes several queries: not on every
+ *  flush); points and the points history when a tier paid. */
+export const refreshAfterMarks = (qc: QueryClient, results: readonly Pick<QuestMarkResult, "points" | "status">[]) => {
+  if (results.some((r) => r.status === "counted")) void qc.invalidateQueries({ queryKey: MY_ACHIEVEMENTS_KEY });
   void qc.invalidateQueries({ queryKey: MY_QUESTS_KEY });
   if (results.some((r) => r.points > 0)) {
     void qc.invalidateQueries({ queryKey: MY_POINTS_KEY });

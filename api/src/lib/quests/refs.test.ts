@@ -15,7 +15,16 @@ beforeEach(() => {
   calls = [];
   postWhere = [];
   h.db = fakePrisma({
-    "stream.findMany": () => { calls.push("streams"); return [{ id: "s1", startedAt: new Date(1765000000000) }, { id: "s2", startedAt: null }]; },
+    "stream.findMany": () => {
+      calls.push("streams");
+      const fresh = new Date(now.getTime() - 60_000);
+      return [
+        { id: "s1", isLive: true, startedAt: new Date(1765000000000), lastChecked: fresh },
+        { id: "s2", isLive: true, startedAt: null, lastChecked: fresh },
+        { id: "s3", isLive: true, startedAt: null, lastChecked: new Date(now.getTime() - 11 * 60_000) }, // stale: the checker stopped
+        { id: "s4", isLive: true, startedAt: null, lastChecked: null },
+      ];
+    },
     "festival.findMany": () => {
       calls.push("festivals");
       return [
@@ -37,6 +46,11 @@ describe("refContext", () => {
     expect([...c.streams]).toEqual([["s1", 1765000000000], ["s2", null]]);
     expect([...c.festivals]).toEqual(["f1"]);
     expect(c.games.has("texas-holdem")).toBe(true);
+  });
+  it("a stale live flag (not confirmed by the checker for 10+ minutes, as on the site) is not live", async () => {
+    const c = await refContext([{ key: "viewer", ref: "s3" }], now);
+    expect(c.streams.has("s3")).toBe(false);
+    expect(c.streams.has("s4")).toBe(false);
   });
   it("the live snapshot is read once a minute for the whole process", async () => {
     await refContext([{ key: "fan-live", ref: "f1" }], now);

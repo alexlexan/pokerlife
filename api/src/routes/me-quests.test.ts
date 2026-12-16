@@ -91,9 +91,11 @@ describe("POST /me/quests/marks", () => {
   it("night-session: the start answers `started`, the mark sent too soon after it too_fast with retryIn (the contract)", async () => {
     const base = { key: "night-session", ref: "s:s1", progress: 0, target: 1, tier: 0, points: 0, today: 0, dailyCap: 1 };
     mk.applyMarks.mockResolvedValue([{ ...base, status: "started", retryIn: 0 }, { ...base, status: "too_fast", retryIn: 300 }]);
-    const r = await call("POST", "/me/quests/marks", { items: [{ key: "night-session", ref: "s:s1" }, { key: "night-session", ref: "s:s1" }] });
+    const r = await call("POST", "/me/quests/marks", { items: [{ key: "night-session", ref: "s:s1", start: true }, { key: "night-session", ref: "s:s1" }] });
     expect(r.status).toBe(200);
     expect(questMarksResultSchema.parse(r.body).results.map((x) => [x.status, x.retryIn])).toEqual([["started", 0], ["too_fast", 300]]);
+    // the start flag reaches the service (a final mark has none)
+    expect(mk.applyMarks).toHaveBeenCalledWith("u1", [{ key: "night-session", ref: "s:s1", start: true }, { key: "night-session", ref: "s:s1" }]);
   });
   it("400 on a bad body: unknown key, bad ref, more than 20 items", async () => {
     expect((await call("POST", "/me/quests/marks", { items: [{ key: "goat", ref: "x" }] })).status).toBe(400);

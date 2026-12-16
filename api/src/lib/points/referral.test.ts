@@ -1,6 +1,6 @@
 // api/src/lib/points/referral.test.ts
 import { describe, it, expect } from "vitest";
-import { creditReferrer, referralShare } from "./referral";
+import { creditReferrer, lockWithInviter, referralShare } from "./referral";
 import { fakePrisma } from "../../../test/fakePrisma";
 
 describe("referralShare", () => {
@@ -55,5 +55,25 @@ describe("creditReferrer", () => {
     const { tx, writes } = db(undefined);
     expect(await creditReferrer(tx, { ...base, earned: 9 })).toBe(0);
     expect(writes).toHaveLength(0);
+  });
+});
+
+describe("lockWithInviter", () => {
+  /** reads: what each user.findUnique of the friend answers, in turn. Returns the lock calls (sorted id lists). */
+  async function run(reads: (string | null)[]) {
+    const locks: unknown[] = [];
+    let i = 0;
+    const tx = fakePrisma({
+      "user.findUnique": () => ({ referredById: reads[Math.min(i++, reads.length - 1)] }),
+      $queryRaw: (_sql: string, values: unknown[]) => { locks.push(values[0]); return []; },
+    });
+    return { inviter: await lockWithInviter(tx, "u5"), locks };
+  }
+  it("locks the friend and the inviter in id order, re-reads under the lock", async () => {
+    expect(await run(["u1"])).toEqual({ inviter: "u1", locks: [["u1", "u5"]] });
+    expect(await run([null])).toEqual({ inviter: null, locks: [["u5"]] });
+  });
+  it("race: the referral was linked while we waited for the friend's row → the new inviter is locked and returned", async () => {
+    expect(await run([null, "u1"])).toEqual({ inviter: "u1", locks: [["u5"], ["u1"]] });
   });
 });
