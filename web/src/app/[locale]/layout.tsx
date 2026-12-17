@@ -127,7 +127,9 @@ export default async function LocaleLayout({
               "@type": "WebSite",
               "@id": `${SITE_URL}/#website`,
               name: SITE_NAME,
-              url: absoluteUrl("/", locale as Locale),
+              alternateName: ["Poker Loop", new URL(SITE_URL).host],
+              // Google takes the site name only from a WebSite whose url is the domain root, not /en or /ru
+              url: `${SITE_URL}/`,
               // the site as a whole is bilingual; the page's own language is <html lang>
               inLanguage: routing.locales,
               description,
