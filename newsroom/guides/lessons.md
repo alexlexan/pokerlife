@@ -22,6 +22,7 @@
 - Раз в месяц или два (раз в один-два месяца) - once every month or two, не once or twice a month: это значит один-два раза в месяц. «The main championships run once or twice a month» → «The main championships run once every month or two»
 - Лимит кэш-игры (NL2000, NL500) оставляй записью лимита, не превращай в сумму со знаком доллара. «NL $2,000 HIGH STAKES» → «NL2000 HIGH STAKES»
 - Рейз с одной фишкой в запасе - raised, leaving N behind; не shoved: shove значит олл-ин, и shoved ... raising to противоречит сам себе. «Deeb shoved his last seven big blinds from the first seat, raising to 1,875,000» → «Down to seven big blinds, Deeb raised to 1,875,000 under the gun»
+- Повод свежий (интервью вышло по свежему поводу) - It comes just days after, не калька The timing is fresh. «The timing is fresh: a few days ago the Dane won» → «It comes just days after the Dane won»
 
 ## Переводчик (RU)
 
