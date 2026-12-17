@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
+import { track } from "@/shared/lib/analytics";
 import { MY_POINTS_HISTORY_KEY, MY_POINTS_KEY } from "@/entities/points";
 import { MY_SHOP_KEY, SHOP_KEY } from "@/entities/shop";
 import type { BuyBody, BuyResult, MyPoints, MyShop } from "@/types/api";
@@ -13,7 +14,13 @@ export const useBuyItem = () => {
   return useMutation({
     mutationFn: (body: BuyBody) =>
       apiFetchWithError<BuyResult>("/me/shop/buy", token, { method: "POST", body: JSON.stringify(body) }),
-    onSuccess: (r) => {
+    onSuccess: (r, body) => {
+      const before = qc.getQueryData<MyPoints>(MY_POINTS_KEY)?.points;
+      track("spend_virtual_currency", {
+        item_name: body.itemId,
+        virtual_currency_name: "points",
+        ...(before !== undefined && before > r.points ? { value: before - r.points } : {}),
+      });
       qc.setQueryData<MyPoints>(MY_POINTS_KEY, (old) => (old ? { ...old, points: r.points } : old));
       qc.setQueryData<MyShop>(MY_SHOP_KEY, (old) =>
         old && (r.kind === "cosmetic" ? { ...old, points: r.points, owned: [...old.owned, r.itemId] } : { ...old, points: r.points }),

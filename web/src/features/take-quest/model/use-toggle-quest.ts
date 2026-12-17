@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { MY_ACHIEVEMENTS_KEY, MY_QUESTS_KEY } from "@/entities/achievement";
 import { apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
+import { track } from "@/shared/lib/analytics";
 import type { MyAchievements, QuestToggle } from "@/types/api";
 
 type ToggleQuestArgs = { key: string; take: boolean };
@@ -15,7 +16,8 @@ export const useToggleQuest = () => {
   return useMutation({
     mutationFn: ({ key, take }: ToggleQuestArgs) =>
       apiFetchWithError<QuestToggle>(`/me/quests/${encodeURIComponent(key)}/${take ? "take" : "drop"}`, token, { method: "POST" }),
-    onSuccess: ({ item }) => {
+    onSuccess: ({ item }, { key, take }) => {
+      if (take) track("take_quest", { quest_id: key });
       qc.setQueryData<MyAchievements>(MY_ACHIEVEMENTS_KEY, (old) =>
         old ? { ...old, items: [...old.items.filter((i) => i.key !== item.key), item] } : old,
       );

@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { MY_POINTS_KEY } from "@/entities/points";
 import { ApiError, apiFetchWithError } from "@/lib/api";
 import type { MyPoints, MyStakes, StakePlaced } from "@/types/api";
+import { track } from "@/shared/lib/analytics";
 
 function useToken(): string | undefined {
   const { data: session } = useSession();
@@ -31,7 +32,8 @@ export function usePlaceStake(slug: string) {
         method: "POST",
         body: JSON.stringify(v),
       }),
-    onSuccess: (r) => {
+    onSuccess: (r, v) => {
+      track("place_prediction", { market_id: slug, value: v.amount });
       qc.setQueryData<MyPoints>(MY_POINTS_KEY, (old) => (old ? { ...old, points: r.balance } : old));
       void qc.invalidateQueries({ queryKey: ["me"] });
       void qc.invalidateQueries({ queryKey: ["market", slug] });

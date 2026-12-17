@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
+import { track } from "@/shared/lib/analytics";
 import { EQUIPPED_FIELD, MY_SHOP_KEY } from "@/entities/shop";
 import { MY_PROFILE_KEY } from "@/entities/user";
 import type { EquipBody, MyProfile, MyShop } from "@/types/api";
@@ -34,6 +35,9 @@ export const useEquip = () => {
     onError: (_e, _body, ctx) => {
       if (ctx?.prevShop) qc.setQueryData(MY_SHOP_KEY, ctx.prevShop);
       if (ctx?.prevProfile) qc.setQueryData(MY_PROFILE_KEY, ctx.prevProfile);
+    },
+    onSuccess: (_r, body) => {
+      if (body.itemId) track("equip_item", { item_id: body.itemId, slot: body.slot });
     },
     onSettled: () => {
       // my face is server data in exactly these: ["comments", postId], ["leaderboard"], ["market", slug] (recent
