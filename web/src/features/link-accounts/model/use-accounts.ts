@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
+import { track } from "@/shared/lib/analytics";
 import type { AccountsDto } from "@/types/api";
 import type { LinkProvider } from "../lib/account-error";
 import type { TelegramWidgetUser } from "./telegram-user";
@@ -26,7 +27,10 @@ export const useLinkTelegram = () => {
   return useMutation({
     mutationFn: (user: TelegramWidgetUser) =>
       apiFetchWithError<AccountsDto>("/me/accounts/telegram", token, { method: "POST", body: JSON.stringify(user) }),
-    onSuccess: (dto) => qc.setQueryData(ACCOUNTS_KEY, dto),
+    onSuccess: (dto) => {
+      qc.setQueryData(ACCOUNTS_KEY, dto);
+      track("link_account", { provider: "telegram" });
+    },
   });
 };
 

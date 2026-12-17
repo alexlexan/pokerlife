@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiBase } from "@/lib/api-url";
 import { ApiError, apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
+import { track } from "@/shared/lib/analytics";
 import { MY_ACHIEVEMENTS_KEY } from "@/entities/achievement";
 import { MY_PROFILE_KEY } from "@/entities/user";
 import type { MyProfile } from "@/types/api";
@@ -39,7 +40,10 @@ export const useUploadAvatar = () => {
       }
       return (await res.json()) as MyProfile;
     },
-    onSuccess: onProfile,
+    onSuccess: (profile) => {
+      onProfile(profile);
+      track("profile_update", { field: "avatar" });
+    },
   });
 };
 
@@ -48,6 +52,9 @@ export const useDeleteAvatar = () => {
   const onProfile = useOnProfile();
   return useMutation({
     mutationFn: () => apiFetchWithError<MyProfile>("/me/avatar", token, { method: "DELETE" }),
-    onSuccess: onProfile,
+    onSuccess: (profile) => {
+      onProfile(profile);
+      track("profile_update", { field: "avatar" });
+    },
   });
 };

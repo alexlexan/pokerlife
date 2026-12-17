@@ -4,6 +4,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
+import { track } from "@/shared/lib/analytics";
 import { MY_ACHIEVEMENTS_KEY } from "@/entities/achievement";
 import { MY_PROFILE_KEY } from "@/entities/user";
 import type { MyProfile } from "@/types/api";
@@ -15,6 +16,7 @@ export const useUpdateNickname = () => {
     mutationFn: (nickname: string) =>
       apiFetchWithError<MyProfile>("/me/profile", token, { method: "PATCH", body: JSON.stringify({ nickname }) }),
     onSuccess: (profile) => {
+      track("profile_update", { field: "nickname" });
       qc.setQueryData(MY_PROFILE_KEY, profile);
       // names in comments / leaderboard / stakes are server data: refetch what is on screen
       // deliberate: names/avatars show in many server lists; only active queries refetch
