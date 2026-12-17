@@ -13,7 +13,8 @@ monorepo into one image tag (`alexlexan-pokerlife:main`), so web and parser ran 
 GitHub setup (repo Settings): secrets `NOVPS_REGISTRY_USERNAME` / `NOVPS_REGISTRY_PASSWORD` — an access key of
 registry namespace `pokerlife` (granite → Registry → pokerlife → access keys; keys are per namespace);
 Environment `production` → variables `NEXT_PUBLIC_API_URL` (api public URL), `NEXT_PUBLIC_SITE_HOSTS`
-(web host(s), comma-separated), optional `NEXT_PUBLIC_PARTNERS_EMAIL`, `NEXT_PUBLIC_PARTNERS_TELEGRAM`.
+(web host(s), comma-separated), optional `NEXT_PUBLIC_PARTNERS_EMAIL`, `NEXT_PUBLIC_PARTNERS_TELEGRAM`,
+`NEXT_PUBLIC_GA_ID` (GA4 measurement id `G-…`; empty = no analytics).
 
 ## Resources
 

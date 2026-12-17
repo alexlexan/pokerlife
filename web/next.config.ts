@@ -15,16 +15,17 @@ const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL || "http://localhost:4
  * force every page dynamic). Embeds: YouTube and Twitch players (oauth.telegram.org frames kept for Telegram).
  * Images/video: any https (post media, avatars, thumbnails). Workers: only our /sw.js (browser push); its push
  * subscription goes to the API (connect-src), the push service itself is reached by the browser, not by the page.
+ * Google Analytics 4: gtag.js from googletagmanager.com, hits to *.google-analytics.com (regional hosts included).
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://telegram.org${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://telegram.org https://www.googletagmanager.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
   "font-src 'self' data:",
   "worker-src 'self'",
-  `connect-src 'self' ${apiOrigin} https://oauth.telegram.org${isDev ? " ws: http://localhost:*" : ""}`,
+  `connect-src 'self' ${apiOrigin} https://oauth.telegram.org https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com${isDev ? " ws: http://localhost:*" : ""}`,
   "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.twitch.tv https://clips.twitch.tv https://oauth.telegram.org",
   "object-src 'none'",
   "base-uri 'self'",

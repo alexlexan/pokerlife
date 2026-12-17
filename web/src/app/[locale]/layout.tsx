@@ -14,6 +14,10 @@ import { ReferralClaim } from "@/features/claim-referral";
 import { QuestMarksFlusher } from "@/features/quest-marks";
 import { FEED_VIEW_SCRIPT } from "@/features/feed-view";
 import { AchievementNotices } from "@/widgets/achievement-notices";
+import { GoogleAnalytics } from "@next/third-parties/google";
+
+/** GA4 measurement id (G-…), baked in at build; unset (local dev, test builds) — no analytics at all. */
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 /**
  * Runs in <head> before the first paint: applies the theme next-themes stored ("theme" in localStorage, default
@@ -151,6 +155,7 @@ export default async function LocaleLayout({
           {modal}
         </Providers>
       </body>
+      {GA_ID && <GoogleAnalytics gaId={GA_ID} />}
     </html>
   );
 }

@@ -132,6 +132,7 @@ jobs:
             NEXT_PUBLIC_SITE_HOSTS=${{ vars.NEXT_PUBLIC_SITE_HOSTS || 'poker-loop.com,www.poker-loop.com' }}
             NEXT_PUBLIC_PARTNERS_EMAIL=${{ vars.NEXT_PUBLIC_PARTNERS_EMAIL }}
             NEXT_PUBLIC_PARTNERS_TELEGRAM=${{ vars.NEXT_PUBLIC_PARTNERS_TELEGRAM }}
+            NEXT_PUBLIC_GA_ID=${{ vars.NEXT_PUBLIC_GA_ID }}
           cache-from: type=gha,scope=${{ matrix.app }}-${{ needs.plan.outputs.environment }}
           cache-to: type=gha,scope=${{ matrix.app }}-${{ needs.plan.outputs.environment }},mode=max
 
