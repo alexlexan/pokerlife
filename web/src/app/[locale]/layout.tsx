@@ -11,6 +11,7 @@ import { Header } from "@/components/header";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { ReferralClaim } from "@/features/claim-referral";
+import { LoginTracker } from "@/features/track-login";
 import { QuestMarksFlusher } from "@/features/quest-marks";
 import { FEED_VIEW_SCRIPT } from "@/features/feed-view";
 import { AchievementNotices } from "@/widgets/achievement-notices";
@@ -145,6 +146,7 @@ export default async function LocaleLayout({
         <div aria-hidden className="app-grain" />
         <Providers messages={messages} locale={locale}>
           <ReferralClaim />
+          <LoginTracker />
           <QuestMarksFlusher />
           <Header />
           <main className="flex-1">{children}</main>

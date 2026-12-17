@@ -8,6 +8,7 @@ import { Tile } from "@/components/ui/tile";
 import { cn } from "@/lib/utils";
 import { GoogleIcon, TelegramIcon, useTelegramLogin, type TelegramWidgetUser } from "@/features/link-accounts";
 import { safePath } from "@/shared/lib/safe-path";
+import { rememberLoginMethod } from "@/shared/lib/analytics/login-method";
 
 type SignInViewProps = {
   /** Already a same-site path (page.tsx); checked again before navigating. */
@@ -33,6 +34,7 @@ export const SignInView = ({ callbackUrl, telegramBotId, failed }: SignInViewPro
     if (!user) return; // the visitor closed the popup
     setBusy(true);
     setError(null);
+    rememberLoginMethod("telegram");
     const res = await signIn("telegram", { ...widgetFields(user), redirect: false, redirectTo: target });
     if (res?.ok && !res.error) {
       window.location.assign(target);
@@ -50,7 +52,10 @@ export const SignInView = ({ callbackUrl, telegramBotId, failed }: SignInViewPro
         type="button"
         className={cn(pill({ tone: "ghost" }), "mt-6 w-full")}
         disabled={busy}
-        onClick={() => void signIn("google", { redirectTo: target })}
+        onClick={() => {
+          rememberLoginMethod("google");
+          void signIn("google", { redirectTo: target });
+        }}
       >
         <GoogleIcon className="size-[18px]" />
         {t("google")}
