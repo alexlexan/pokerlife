@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
+import { track } from "@/shared/lib/analytics";
 import type { MyFollows, SubscriptionNotify } from "@/types/api";
 import { MY_FOLLOWS_KEY, setFollowNotify } from "./cache";
 
@@ -22,6 +23,7 @@ export const useToggleNotify = () => {
       return { previous };
     },
     onError: (_err, _vars, context) => qc.setQueryData(MY_FOLLOWS_KEY, context?.previous),
+    onSuccess: (_r, { notify }) => track("toggle_notify", { on: notify }),
     onSettled: () => qc.invalidateQueries({ queryKey: MY_FOLLOWS_KEY }),
   });
 };

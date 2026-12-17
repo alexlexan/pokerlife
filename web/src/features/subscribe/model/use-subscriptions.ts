@@ -7,6 +7,7 @@ import { followersKey } from "@/entities/player";
 import type { PostsFilters } from "@/entities/post";
 import type { Subscription } from "@/types/api";
 import { useAccessToken } from "@/shared/api";
+import { track } from "@/shared/lib/analytics";
 import { MY_FOLLOWS_KEY, addPendingSubscription, bumpFollowers, removeSubscription } from "./cache";
 
 export type SubscriptionTarget = { playerId?: string; mediaSourceId?: string; streamId?: string };
@@ -28,6 +29,16 @@ const requireToken = (token: string | undefined): string => {
   if (!token) throw new Error("Not authenticated");
   return token;
 };
+
+/** The GA4 target of a subscription body (exactly one id is set). */
+const subscribeTarget = (b: SubscriptionTarget) =>
+  b.playerId
+    ? ({ target_type: "player", target_id: b.playerId } as const)
+    : b.mediaSourceId
+      ? ({ target_type: "media", target_id: b.mediaSourceId } as const)
+      : b.streamId
+        ? ({ target_type: "stream", target_id: b.streamId } as const)
+        : null;
 
 /**
  * Subscribe / unsubscribe. Optimistic: the button flips (a pending subscription) and a player's followers
@@ -71,6 +82,10 @@ export const useToggleSubscription = () => {
     onError: (_err, body, context) => {
       queryClient.setQueryData(SUBSCRIPTIONS, context?.previous);
       if (body.playerId) bumpFollowers(queryClient, body.playerId, -1);
+    },
+    onSuccess: (_sub, body) => {
+      const target = subscribeTarget(body);
+      if (target) track("subscribe", target);
     },
     onSettled: (_data, _err, body) => settle(body.playerId),
   });

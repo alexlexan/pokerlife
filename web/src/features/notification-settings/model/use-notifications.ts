@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tansta
 import { MY_FOLLOWS_KEY } from "@/entities/follow";
 import { ApiError, apiFetch, apiFetchWithError } from "@/lib/api";
 import { useAccessToken } from "@/shared/api";
+import { track } from "@/shared/lib/analytics";
 import type {
   MyNotifications,
   NotificationLocale,
@@ -64,6 +65,7 @@ export const usePatchNotifications = () => {
     onError: (_err, _body, context) => {
       if (lastPatch(qc)) qc.setQueryData(NOTIFICATIONS_KEY, context?.previous);
     },
+    onSuccess: () => track("notification_settings", {}),
     onSettled: (dto) => settle(qc, dto),
   });
 };
@@ -90,6 +92,7 @@ export const useToggleBell = () => {
       setBell(qc, id, notify);
     },
     onError: (_err, { id, notify }) => setBell(qc, id, !notify),
+    onSuccess: (_r, { notify }) => track("toggle_notify", { on: notify }),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
       void qc.invalidateQueries({ queryKey: MY_FOLLOWS_KEY });
