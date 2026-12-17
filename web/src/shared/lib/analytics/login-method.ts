@@ -3,15 +3,15 @@
 type Method = "google" | "telegram";
 const KEY = "pl_login_method";
 
-export function rememberLoginMethod(method: Method, store: Storage | undefined = globalThis.sessionStorage) {
+export const rememberLoginMethod = (method: Method, store: Storage | undefined = globalThis.sessionStorage) => {
   try {
     store?.setItem(KEY, method);
   } catch {
     // private mode, quota: no login event, nothing else breaks
   }
-}
+};
 
-export function takeLoginMethod(store: Storage | undefined = globalThis.sessionStorage): Method | null {
+export const takeLoginMethod = (store: Storage | undefined = globalThis.sessionStorage): Method | null => {
   try {
     const v = store?.getItem(KEY) ?? null;
     store?.removeItem(KEY);
@@ -19,4 +19,4 @@ export function takeLoginMethod(store: Storage | undefined = globalThis.sessionS
   } catch {
     return null;
   }
-}
+};
