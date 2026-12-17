@@ -24,19 +24,20 @@ Rejected alternatives: a global `MutationCache` hook with `meta.event` (non-muta
 | Sign in (Google, Telegram) | `login` | `method` | sign-in view + post-return flush |
 | Like a post | `like_post` | `post_id`, `liked` | `features/like-post` |
 | Comment / react to a comment | `comment` / `comment_reaction` | `post_id` | `features/comments` |
-| Open a post | `select_content` | `content_type: "post"`, `item_id` | `features/open-post` |
 | Subscribe, notifications on a subscription | `subscribe` / `toggle_notify` | `target_type`, `target_id`, `on` | `features/subscribe` |
-| Share / copy a link | `share` | `method`, `content_type`, `item_id` | share and copy-link call sites |
-| Invite a friend (copy referral link) | `invite` | — | `features/invite-friends` |
+| Copy a calculator link | `share` | `method: "copy_link"`, `content_type: "calculator"`, `item_id` (path) | `lib/learn/tools/use-copy-link` |
+| Invite a friend (copy or share the referral link) | `invite` | `method: copy \| telegram \| x \| whatsapp` | `features/invite-friends` |
 | Daily check-in | `daily_checkin` | — | `features/daily-checkin` |
 | Take a quest | `take_quest` | `quest_id` | `features/take-quest` |
 | Buy in the shop | `spend_virtual_currency` | `item_name` (item id), `value`, `virtual_currency_name: "points"` | `features/buy-item` |
 | Equip a cosmetic | `equip_item` | `item_id` | `features/equip-cosmetic` |
 | Change nickname / avatar | `profile_update` | `field` | `features/edit-nickname`, `features/change-avatar` |
-| Link an account | `link_account` | `provider` | `features/link-accounts` |
+| Link Telegram | `link_account` | `provider: "telegram"` | `features/link-accounts` |
 | Place a prediction | `place_prediction` | `market_id` | predictions |
-| Finish a quiz / learn game | `quiz_complete` / `game_complete` | `quiz_id` or `game_id`, `score` | `hooks/use-quiz`, learn games |
+| Finish a quiz | `quiz_complete` | `quiz_id` (game), `score`, `total` | `learn/quiz/quiz-view` |
 | Change notification settings | `notification_settings` | — | `features/notification-settings` |
+
+Not tracked on purpose: opening a post (the modal changes the URL to `/posts/<slug>`, and GA4 enhanced measurement counts history changes as page views); post sharing (the site has no post share button); linking X (a redirect, not a mutation); separate learn games (they are the quizzes).
 
 Exact params follow what each call site already has; a call site that lacks an id sends the event without it, never a made-up value.
 
