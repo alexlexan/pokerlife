@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetchWithError } from "@/lib/api";
 import type { CommentReactBody, CommentReactResult } from "@/types/api";
 import { useAccessToken } from "@/shared/api";
+import { track } from "@/shared/lib/analytics";
 import { commentsKey, requireToken } from "../api/use-comments";
 import { putReaction, restoreReactions, writeReactions } from "./reaction-cache";
 
@@ -30,6 +31,9 @@ export const useReactComment = (postId: string, commentId: string) => {
       restoreReactions(queryClient, postId, commentId, context?.previous);
       void queryClient.invalidateQueries({ queryKey: commentsKey(postId) });
     },
-    onSuccess: ({ reactions }) => writeReactions(queryClient, postId, commentId, reactions),
+    onSuccess: ({ reactions }, { on }) => {
+      writeReactions(queryClient, postId, commentId, reactions);
+      track("comment_reaction", { post_id: postId, on });
+    },
   });
 };

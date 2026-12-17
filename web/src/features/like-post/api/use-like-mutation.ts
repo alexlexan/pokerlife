@@ -5,6 +5,7 @@ import { authApiFetch } from "@/lib/api";
 import type { LikeToggle } from "@/types/api";
 import { nextLike, restore, setLikeState, snapshotEngagement, type Counters } from "@/entities/post";
 import { useAccessToken } from "@/shared/api";
+import { track } from "@/shared/lib/analytics";
 
 type Seen = Pick<Counters, "likedByMe" | "likeCount">;
 type Context = { previous: ReturnType<typeof snapshotEngagement> };
@@ -33,7 +34,10 @@ export const useLikeMutation = (postId: string) => {
       return { previous };
     },
     // The server's answer is the truth (another tab may have toggled too)
-    onSuccess: (r) => setLikeState(queryClient, postId, r),
+    onSuccess: (r) => {
+      setLikeState(queryClient, postId, r);
+      track("like_post", { post_id: postId, liked: r.liked });
+    },
     onError: (_err, _vars, context) => restore(queryClient, context?.previous),
   });
 };

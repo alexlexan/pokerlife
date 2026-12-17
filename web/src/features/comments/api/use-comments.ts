@@ -6,6 +6,7 @@ import type { Comment, CommentDeleted, CommentReported, CommentsPage } from "@/t
 import { MY_ACHIEVEMENTS_KEY } from "@/entities/achievement";
 import { bumpComments } from "@/entities/post";
 import { useAccessToken } from "@/shared/api";
+import { track } from "@/shared/lib/analytics";
 
 const PAGE_SIZE = 30;
 
@@ -58,6 +59,7 @@ export const useAddComment = (postId: string) => {
     onMutate: () => bumpComments(queryClient, postId, 1),
     onError: () => bumpComments(queryClient, postId, -1),
     onSuccess: () => {
+      track("comment", { post_id: postId });
       void queryClient.invalidateQueries({ queryKey: MY_ACHIEVEMENTS_KEY });
       return queryClient.invalidateQueries({ queryKey: commentsKey(postId) });
     },
