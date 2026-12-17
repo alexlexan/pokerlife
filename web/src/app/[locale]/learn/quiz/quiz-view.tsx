@@ -11,6 +11,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { QuizProgress, type QuizSegment } from "@/components/learn/quiz";
 import { pill } from "@/components/ui/pill";
 import { useQuizDeals, useRunSubmit, useSubmitQuiz } from "@/hooks/use-quiz";
+import { track } from "@/shared/lib/analytics";
 import type { QuizGame } from "@/lib/learn/quiz-games";
 import { reasonText } from "@/lib/learn/quiz-reason";
 import { resultHead } from "@/lib/learn/quiz-result";
@@ -73,6 +74,13 @@ const QuizRun = ({ game, deals, autoFocus, again, loadingAgain }: QuizRunProps) 
   useEffect(() => {
     if (done) saveBest(game, score);
   }, [done, game, score]);
+  // GA4: once per run, signed in or not
+  const tracked = useRef(false);
+  useEffect(() => {
+    if (!done || tracked.current) return;
+    tracked.current = true;
+    track("quiz_complete", { quiz_id: game, score, total });
+  }, [done, game, score, total]);
 
   // Sending. A run finished signed in is sent at once. A guest's 10/10 is saved for a sign-in; if the sign-in happens
   // while this page is open (another tab), whoever takes the saved run first sends it — this effect or QuizClaim —

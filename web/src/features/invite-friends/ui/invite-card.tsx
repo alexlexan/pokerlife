@@ -6,6 +6,7 @@ import { UserAvatar } from "@/entities/user";
 import { pill } from "@/components/ui/pill";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { track } from "@/shared/lib/analytics";
 import { useMyReferrals } from "../api/use-my-referrals";
 import { referralUrl, shareLinks } from "../lib/share-links";
 import { ShareIcons } from "./share-icons";
@@ -28,6 +29,7 @@ export const InviteCard = ({ className }: InviteCardProps) => {
     if (!navigator.clipboard) return select();
     navigator.clipboard.writeText(link).then(() => {
       setCopied(true);
+      track("invite", { method: "copy" });
       setTimeout(() => setCopied(false), 2000);
     }, select);
   };
@@ -54,7 +56,11 @@ export const InviteCard = ({ className }: InviteCardProps) => {
           >
             {copied ? t("copied") : t("copy")}
           </button>
-          <ShareIcons links={shareLinks(url, t("shareText"))} label={t("share")} />
+          <ShareIcons
+            links={shareLinks(url, t("shareText"))}
+            label={t("share")}
+            onShare={(method) => track("invite", { method })}
+          />
         </>
       ) : isError ? (
         <p className="mt-5 text-sm text-muted-foreground">{t("error")}</p>

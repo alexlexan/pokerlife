@@ -6,6 +6,8 @@ import type { shareLinks } from "../lib/share-links";
 type ShareIconsProps = {
   links: ReturnType<typeof shareLinks>;
   label: string;
+  /** Called when a share link is clicked (the link still opens). */
+  onShare?: (method: "telegram" | "x" | "whatsapp") => void;
 };
 
 const XLogo = () => (
@@ -15,11 +17,11 @@ const XLogo = () => (
 );
 
 /** Round share links: Telegram, X, WhatsApp. */
-export const ShareIcons = ({ links, label }: ShareIconsProps) => {
+export const ShareIcons = ({ links, label, onShare }: ShareIconsProps) => {
   const items = [
-    { name: "Telegram", href: links.telegram, icon: <Send aria-hidden /> },
-    { name: "X", href: links.x, icon: <XLogo /> },
-    { name: "WhatsApp", href: links.whatsapp, icon: <MessageCircle aria-hidden /> },
+    { method: "telegram" as const, name: "Telegram", href: links.telegram, icon: <Send aria-hidden /> },
+    { method: "x" as const, name: "X", href: links.x, icon: <XLogo /> },
+    { method: "whatsapp" as const, name: "WhatsApp", href: links.whatsapp, icon: <MessageCircle aria-hidden /> },
   ];
   return (
     <div className="mt-4 flex items-center gap-2.5">
@@ -31,6 +33,7 @@ export const ShareIcons = ({ links, label }: ShareIconsProps) => {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={i.name}
+          onClick={() => onShare?.(i.method)}
           className={cn(pill({ tone: "ghost", size: "icon" }), "size-9")}
         >
           {i.icon}
