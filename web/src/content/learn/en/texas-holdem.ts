@@ -283,7 +283,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "[Position](/learn/glossary/position) is your seat relative to the button. The later you act, the more information you have, so experienced players play more hands from late position and fewer from early position.",
+          text: "[Position](/learn/glossary/position) is your seat relative to the button. The later you act, the more information you have, so experienced players play more hands from late position and fewer from early position. More in [Poker positions](/learn/strategy/positions).",
         },
         {
           t: "grid",
@@ -294,7 +294,7 @@ const page = {
             },
             {
               title: "Middle",
-              text: "MP (middle position) and HJ (the hijack, two seats to the right of the button), you can add medium pairs and suited Broadway cards (two cards ten or higher).",
+              text: "MP (middle, also called the [lojack](/learn/glossary/lojack), LJ) and HJ (the hijack, two seats to the right of the button), you can add more suited connectors and offsuit Broadway cards (two cards ten or higher).",
             },
             {
               title: "Late",
@@ -320,7 +320,7 @@ const page = {
             {
               title: "Speculative",
               cards: ["7h", "6h"],
-              text: "Small pairs and suited connectors (consecutive cards like 7-6): from late position.",
+              text: "Small pairs and suited connectors (consecutive cards like 7-6): mostly from late position; in our charts some of them are opened from early and middle seats already.",
             },
             { title: "Fold", cards: ["9c", "3d"], text: "Offsuit \"junk\" with no pair and no connection: almost always a fold." },
           ],
