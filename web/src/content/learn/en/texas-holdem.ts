@@ -272,7 +272,7 @@ const page = {
           t: "callout",
           tone: "tip",
           title: "Example.",
-          text: "The pot is 300 and your opponent bets 100, so now it is 400. You need to call 100, and the final pot will be 500: the call pays off if you win at least 100 / 500 = 20% of the time. With a flush draw (four cards of one suit, one short of a flush) on the turn, your chance to hit the flush on the river is about 19%: the call is right on the edge. On the flop, if you're guaranteed to see both the turn and the river (say, your opponent is already all-in), the chance is about 35%, so the call is profitable.",
+          text: "The pot is 300 and your opponent bets 100, so now it is 400. You need to call 100, and the final pot will be 500: the call pays off if you win at least 100 / 500 = 20% of the time. With a flush draw (four cards of one suit, one short of a flush) on the turn, your chance to hit the flush on the river is about 20%: the call is right on the edge. On the flop, if you're guaranteed to see both the turn and the river (say, your opponent is already all-in), the chance is about 35%, so the call is profitable.",
         },
       ],
     },
