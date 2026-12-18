@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { TermView, type TermLink, type TermRead } from "@/components/learn/term-view";
 import { GLOSSARY, glossaryTerm } from "@/content/learn/glossary";
+import { STRATEGY_SLUGS } from "@/content/learn/strategy/list";
+import { loadStrategy, loadStrategyRaw } from "@/content/learn/strategy/registry";
 import { QuestTrack, termTargets } from "@/features/quest-marks";
 import { routing } from "@/i18n/routing";
 import { letterOf } from "@/lib/learn/glossary-sort";
@@ -51,6 +53,18 @@ export default async function TermPage({ params }: Props) {
         text: r.text[locale],
       }))
     : (await ruleLinks(locale, term.rules ?? [], t("commonRules"))).map((r) => ({ href: r.href, title: r.label, text: r.text }));
+  // the article that explains this term goes first; none live (or none for the term) → unchanged
+  // (found by the raw `terms`, then only that article is loaded with its tokens resolved)
+  const raws = await Promise.all(STRATEGY_SLUGS.map((s) => loadStrategyRaw(locale, s)));
+  const owner = raws.find((p) => p?.terms.includes(slug));
+  const strategy = owner ? await loadStrategy(locale, owner.slug) : null;
+  const strategyHref = strategy ? `/learn/strategy/${strategy.slug}` : "";
+  const readsAll: TermRead[] = strategy
+    ? [
+        { href: strategyHref, title: `${t("moreInStrategy")}: ${strategy.title}`, text: strategy.card },
+        ...reads.filter((r) => r.href !== strategyHref),
+      ]
+    : reads;
 
   return (
     <>
@@ -58,7 +72,7 @@ export default async function TermPage({ params }: Props) {
         term={term}
         locale={locale}
         see={see}
-        reads={reads}
+        reads={readsAll}
         prev={link(GLOSSARY[i - 1])}
         next={link(GLOSSARY[i + 1])}
         letters={[...new Set(GLOSSARY.map((x) => letterOf(x.en)))]}

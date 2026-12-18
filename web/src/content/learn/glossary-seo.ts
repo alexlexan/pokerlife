@@ -190,12 +190,12 @@ export const TERM_SEO: Record<string, { ru?: Meta; en?: Meta }> = {
     ru: {
       title: "Тилт в покере: что это",
       description:
-        "Тилт — состояние, когда игрок после неудачи злится и начинает играть хуже: ставит лишнее и не сбрасывает слабые руки. Значение и связанные термины.",
+        "Тилт — когда эмоции, чаще всего злость после неудачи, сбивают игрока с обычной игры: он ставит лишнее и не сбрасывает слабые руки. Значение термина.",
     },
     en: {
       title: "Tilt in poker: what it means",
       description:
-        "Tilt is when a player gets angry after a setback and starts playing worse: betting too much and not folding weak hands. Meaning and related terms.",
+        "Tilt is when emotions, most often anger after a setback, knock a player off their game: betting too much and not folding weak hands. Meaning in poker.",
     },
   },
   bankroll: {

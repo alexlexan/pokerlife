@@ -13,6 +13,8 @@ import { JsonLd } from "@/components/seo/json-ld";
 import type { HubPill } from "@/content/learn/types";
 import { findTerm } from "@/content/learn/glossary";
 import { GAME_SLUGS, GUIDE_SLUGS, HUB_FEATURED, loadHub, loadTiles, type LearnTile } from "@/content/learn/registry";
+import { StrategyCard } from "@/components/learn/strategy-card";
+import { loadStrategyCards, STRATEGY_PATH } from "@/content/learn/strategy/registry";
 import { Link } from "@/i18n/navigation";
 import { specCode } from "@/lib/learn/cards";
 import { learnBreadcrumb, learnItemList } from "@/lib/learn/json-ld";
@@ -77,11 +79,13 @@ export default async function LearnHubPage({ params }: Props) {
   setRequestLocale(locale);
   const hub = await loadHub(locale);
   if (!hub) notFound();
-  const [t, tNav, games, guides] = await Promise.all([
+  const [t, tNav, tStrategy, games, guides, pathCards] = await Promise.all([
     getTranslations({ locale, namespace: "learn" }),
     getTranslations({ locale, namespace: "nav" }),
+    getTranslations({ locale, namespace: "strategy" }),
     loadTiles(locale, GAME_SLUGS),
     loadTiles(locale, GUIDE_SLUGS),
+    loadStrategyCards(locale, STRATEGY_PATH.slice(0, 4)),
   ]);
   const loc = locale as Locale;
   const meta = (g: LearnTile) => `${t(`level.${g.level}`)} · ${t("minutes", { n: g.minutes })}`;
@@ -268,6 +272,23 @@ export default async function LearnHubPage({ params }: Props) {
           ))}
         </div>
       </section>
+
+      {/* Стратегия — the first articles of the beginner path; absent until there is one */}
+      {pathCards.length > 0 && (
+        <section className={SECTION}>
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className={H2}>{tStrategy("hubBlock.title")}</h2>
+            <Link href="/learn/strategy" className={cn(MORE, FOCUS_RING)}>
+              {tStrategy("hubBlock.all")} →
+            </Link>
+          </div>
+          <div className="mt-5 grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-4">
+            {pathCards.map((c, i) => (
+              <StrategyCard key={c.slug} {...c} step={i + 1} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Комбинации + словарь */}
       <section className={cn(SECTION, "grid gap-4 lg:grid-cols-2 lg:gap-6")}>

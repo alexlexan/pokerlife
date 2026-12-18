@@ -38,7 +38,11 @@ export type Block =
   /** The quiz banner; `text` replaces the default line; `href` — its game's quiz (`/learn/quiz/omaha`), else the hub. */
   | { t: "quizBanner"; title?: string; text?: string; href?: string }
   /** Quotes from streams (glossary term page): italic blockquotes with an accent bar. */
-  | { t: "quotes"; items: Rich[] };
+  | { t: "quotes"; items: Rich[] }
+  /** Tool card (ToolCard): `text` is plain text (the card is a link); `href` is a preset (`/learn/tools/ranges?stack=100&sit=open&hero=UTG`), otherwise TOOL_PATH. */
+  | { t: "tool"; tool: "equity" | "icm" | "ranges"; text: string; href?: string }
+  /** Open-raises by position. `pct` is never written by hand: the strategy loader sets it from charts.json. */
+  | { t: "openTable"; stack: 100 | 40 | 25 | 15; rows: { hero: "UTG" | "UTG1" | "LJ" | "HJ" | "CO" | "BTN"; note: Rich; pct?: number }[] };
 
 export interface VersusSide {
   cards: CardSpec[];

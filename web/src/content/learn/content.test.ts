@@ -2,7 +2,8 @@
 import { describe, it, expect } from "vitest";
 import { PAGE_SLUGS, loadPage } from "./registry";
 import { cardCodesOf, parseCardCode, specCode } from "@/lib/learn/cards";
-import type { Block, LearnPage } from "./types";
+import { allCards } from "./test-utils";
+import type { LearnPage } from "./types";
 
 // Keys whose string values must match across locales; every other string is text and is blanked before comparing.
 const KEEP = ["t", "c", "state", "id", "tone", "size", "marker", "pos"];
@@ -10,14 +11,6 @@ const CARD = /^[2-9TJQKAx][shdcx]$/;
 // `subtitle` is dropped: the RU game page shows the English name under the h1 (h1 rule), the EN page has none.
 const strip = (p: LearnPage) =>
   JSON.stringify(p, (k, v) => (k === "subtitle" ? undefined : typeof v === "string" && !KEEP.includes(k) && !CARD.test(v) ? "" : v));
-
-const allCards = (b: Block) =>
-  b.t === "cards" ? b.cards
-  : b.t === "pokerTable" ? [...b.board, ...(b.board2 ?? []), ...b.seats.flatMap((s) => s.cards)]
-  : b.t === "handRanks" ? b.rows.flatMap((r) => r.cards)
-  : b.t === "versus" ? [...b.board, ...b.sides.flatMap((s) => s.cards)]
-  : b.t === "grid" ? b.items.flatMap((it) => it.cards ?? [])
-  : [];
 
 describe.each(PAGE_SLUGS)("%s", (slug) => {
   it("RU and EN have the same structure and cards", async () => {

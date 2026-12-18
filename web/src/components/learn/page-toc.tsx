@@ -81,12 +81,15 @@ export function PageTocAside({
   minutes,
   note,
   prereq,
+  extra,
 }: {
   items: TocItem[];
   minutes: string;
   note: string;
   /** «Нужно знать …» under the note. */
   prereq?: string;
+  /** Extra cards under the read card, inside the same sticky container (strategy: «Путь новичка»). */
+  extra?: React.ReactNode;
 }) {
   const t = useTranslations("learn");
   const active = useActiveId(items, useIsLg());
@@ -102,6 +105,7 @@ export function PageTocAside({
         <span className="block text-[12.5px] text-muted-foreground">{note}</span>
         {prereq && <span className="mt-2 block text-[12.5px] leading-snug text-muted-foreground">{prereq}</span>}
       </div>
+      {extra}
     </div>
   );
 }

@@ -266,13 +266,13 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before calling, compare two things: how much you have to put in and how big the pot will be if you win. These are your [pot odds](/learn/glossary/pot-odds). A call pays off in the long run (that is, on average, if you repeat it many times) when your chance of winning the hand (your [equity](/learn/glossary/equity)) is at least your call's share of the final pot. If it is lower, folding is better, even when you're \"almost there\". Sometimes a call is still justified by the money you expect to win on later streets if you hit: those are your [implied odds](/learn/glossary/implied-odds).",
+          text: "Before calling, compare two things: how much you have to put in and how big the pot will be if you win. These are your [pot odds](/learn/glossary/pot-odds). A call pays off in the long run (that is, on average, if you repeat it many times) when your chance of winning the hand (your [equity](/learn/glossary/equity)) is at least your call's share of the final pot. If it is lower, folding is better, even when you're \"almost there\". Sometimes a call is still justified by the money you expect to win on later streets if you hit: those are your [implied odds](/learn/glossary/implied-odds). How to count outs and odds: [Poker odds and outs](/learn/strategy/odds-and-outs).",
         },
         {
           t: "callout",
           tone: "tip",
           title: "Example.",
-          text: "The pot is 300 and your opponent bets 100, so now it is 400. You need to call 100, and the final pot will be 500: the call pays off if you win at least 100 / 500 = 20% of the time. With a flush draw (four cards of one suit, one short of a flush) on the turn, your chance to hit the flush on the river is about 19%: the call is right on the edge. On the flop, if you're guaranteed to see both the turn and the river (say, your opponent is already all-in), the chance is about 35%, so the call is profitable.",
+          text: "The pot is 300 and your opponent bets 100, so now it is 400. You need to call 100, and the final pot will be 500: the call pays off if you win at least 100 / 500 = 20% of the time. With a flush draw (four cards of one suit, one short of a flush) on the turn, your chance to hit the flush on the river is about 20%: the call is right on the edge. On the flop, if you're guaranteed to see both the turn and the river (say, your opponent is already all-in), the chance is about 35%, so the call is profitable.",
         },
       ],
     },
@@ -283,7 +283,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "[Position](/learn/glossary/position) is your seat relative to the button. The later you act, the more information you have, so experienced players play more hands from late position and fewer from early position.",
+          text: "[Position](/learn/glossary/position) is your seat relative to the button. The later you act, the more information you have, so experienced players play more hands from late position and fewer from early position. More in [Poker positions](/learn/strategy/positions).",
         },
         {
           t: "grid",
@@ -294,7 +294,7 @@ const page = {
             },
             {
               title: "Middle",
-              text: "MP (middle position) and HJ (the hijack, two seats to the right of the button), you can add medium pairs and suited Broadway cards (two cards ten or higher).",
+              text: "MP (middle, also called the [lojack](/learn/glossary/lojack), LJ) and HJ (the hijack, two seats to the right of the button), you can add more suited connectors and offsuit Broadway cards (two cards ten or higher).",
             },
             {
               title: "Late",
@@ -310,17 +310,17 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Of the 169 distinct starting hands, only a small share makes money in the long run. Beginners do best with a narrow range (the set of hands you are willing to play a certain way) that widens towards the button.",
+          text: "Of the 169 distinct starting hands, only a small share makes money in the long run. Beginners do best with a narrow range (the set of hands you are willing to play a certain way) that widens towards the button. A table of every group by position is in [Poker starting hands](/learn/strategy/starting-hands).",
         },
         {
           t: "grid",
           items: [
             { title: "Premium", cards: ["As", "Ah"], text: "AA, KK, QQ, AK: raise with them from any position." },
-            { title: "Strong", cards: ["Jc", "Jd"], text: "JJ, TT, AQ, suited AJ, suited KQ." },
+            { title: "Strong", cards: ["Jc", "Jd"], text: "JJ, TT, AQ, AJ, KQ." },
             {
               title: "Speculative",
               cards: ["7h", "6h"],
-              text: "Small pairs and suited connectors (consecutive cards like 7-6): from late position.",
+              text: "Small pairs and suited connectors (consecutive cards like 7-6): mostly from late position; in our charts some of them are opened from early and middle seats already.",
             },
             { title: "Fold", cards: ["9c", "3d"], text: "Offsuit \"junk\" with no pair and no connection: almost always a fold." },
           ],
@@ -409,7 +409,7 @@ const page = {
     },
     {
       q: "Can I check and then raise?",
-      a: "Yes, that is a check-raise, a perfectly legal and common move. It is banned only in some home games by agreement.",
+      a: "Yes, that is a check-raise, a perfectly legal and common move. Only a house rule can ban it, as in some home games and small casinos.",
     },
     {
       q: "How often do you get pocket aces?",
