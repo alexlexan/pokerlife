@@ -19,6 +19,9 @@ const ORGANIZATION = { "@type": "Organization", "@id": `${SITE_URL}/#organizatio
 
 const RESOURCE_TYPE: Record<Locale, string> = { ru: "Правила игры", en: "Game rules" };
 export const STRATEGY_RESOURCE_TYPE: Record<Locale, string> = { ru: "Стратегия", en: "Strategy guide" };
+/** The OG card of a strategy article (`[slug]/opengraph-image.tsx`); also its JSON-LD `image`. No hash suffix: the
+ *  route has no groups or parallel segments. */
+export const strategyOgImage = (slug: string, locale: Locale) => `${absoluteUrl(`/learn/strategy/${slug}`, locale)}/opengraph-image`;
 
 /**
  * A rules or guide page as an Article that is also a LearningResource; `dateModified` from `page.updated`,

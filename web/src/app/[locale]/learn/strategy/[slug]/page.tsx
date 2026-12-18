@@ -9,9 +9,9 @@ import { StrategyCard } from "@/components/learn/strategy-card";
 import { PathAside, PathNext } from "@/components/learn/strategy-path";
 import { JsonLd } from "@/components/seo/json-ld";
 import { STRATEGY_PATH, STRATEGY_SLUGS, loadStrategy, loadStrategyCards } from "@/content/learn/strategy/registry";
-import { STRATEGY_RESOURCE_TYPE, learnArticle, learnBreadcrumb } from "@/lib/learn/json-ld";
+import { STRATEGY_RESOURCE_TYPE, learnArticle, learnBreadcrumb, strategyOgImage } from "@/lib/learn/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
-import { absoluteUrl, type Locale } from "@/lib/seo";
+import type { Locale } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 export const dynamicParams = false;
@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: page.seo.description,
     type: "article",
     modifiedTime: page.updated,
+    image: "file",
   });
 }
 
@@ -53,7 +54,7 @@ export default async function StrategyArticle({ params }: Props) {
       <JsonLd
         data={[
           learnArticle(page, loc, path, tl(`level.${page.level}`), {
-            image: `${absoluteUrl(path, loc)}/opengraph-image`,
+            image: strategyOgImage(slug, loc),
             resourceType: STRATEGY_RESOURCE_TYPE[loc],
             published: page.published ?? page.updated,
           }),
