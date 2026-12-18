@@ -8,5 +8,9 @@ export const STRATEGY: readonly { slug: string; group: StrategyGroup }[] = [
   { slug: "odds-and-outs", group: "basics" },
   { slug: "bankroll", group: "basics" },
   { slug: "player-types", group: "basics" },
+  { slug: "3-bet", group: "streets" },
+  { slug: "hand-ranges", group: "streets" },
+  { slug: "c-bet", group: "streets" },
+  { slug: "bet-sizing", group: "streets" },
 ];
 export const STRATEGY_SLUGS: readonly string[] = STRATEGY.map((s) => s.slug);
