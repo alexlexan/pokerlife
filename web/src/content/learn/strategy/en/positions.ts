@@ -1,6 +1,6 @@
 // Strategy article "Poker positions" — frame v1YALQXqSr (desktop) / OZfTuFUAEd (mobile). Keep the structure identical
-// to ru/positions.ts; claims are shared with it (one list, so RU and EN can't drift).
-import { CLAIMS } from "../ru/positions";
+// to ru/positions.ts; claims live in claims/positions.ts (shared by both).
+import { CLAIMS } from "../claims/positions";
 import type { StrategyPage } from "../types";
 
 const page: StrategyPage = {
@@ -26,7 +26,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "[Position](/learn/glossary/position) is your seat relative to the button (the dealer puck). It sets the order in which you act. Preflop, the player to the left of the big blind goes first; after the flop the button always acts last, and the first to act is the nearest player still in the hand to its left. The [hold'em rules](/learn/texas-holdem#blinds) cover the order of action in detail.",
+          text: "[Position](/learn/glossary/position) is your seat relative to the button (the dealer puck). It sets the order in which you act. Preflop, the player to the left of the big blind goes first; after the flop the button always acts last, and the first to act is the nearest player still in the hand to its left. The [hold'em rules](/learn/texas-holdem#preflop) cover the order of action in detail.",
         },
         {
           t: "p",
@@ -54,8 +54,8 @@ const page: StrategyPage = {
           board: [],
           seats: [
             { pos: 1, name: "BTN · button", stack: "100bb", marker: "D", cards: [] },
-            { pos: 2, name: "SB · small blind", stack: "100bb", bet: "0.5", marker: "SB", cards: [] },
-            { pos: 3, name: "BB · big blind", stack: "100bb", bet: "1", marker: "BB", cards: [] },
+            { pos: 2, name: "SB · small blind", stack: "99.5bb", bet: "0.5", marker: "SB", cards: [] },
+            { pos: 3, name: "BB · big blind", stack: "99bb", bet: "1", marker: "BB", cards: [] },
             { pos: 4, name: "UTG · first", stack: "100bb", cards: [] },
             { pos: 5, name: "HJ · hijack", stack: "100bb", cards: [] },
             { pos: 6, name: "CO · cutoff", stack: "100bb", cards: [] },
@@ -95,14 +95,14 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "The more players still to act behind you, the more likely one of them has a strong hand. So from early positions you open only strong hands, and towards the button your [range](/learn/glossary/range) (the set of hands you play this way) grows several times over. The table shows what share of all hands is [open-raised](/learn/glossary/open-raise) from each seat when everyone before you has folded, and what each seat adds to the row above.",
+          text: "The more players still to act behind you, the more likely one of them has a strong hand. So from early positions you open only strong hands, and towards the button your [range](/learn/glossary/range) (the set of hands you play this way) grows several times over. The table shows what share of all hands is [open-raised](/learn/glossary/open-raise) from each seat when everyone before you has folded, and the main hands each seat adds to the row above.",
         },
         {
           t: "openTable",
           stack: 100,
           rows: [
             { hero: "UTG", note: "Pairs from fours up, suited aces from A3, suited [broadways](/learn/glossary/broadway) (ten through ace), AJ+ and KQ offsuit" },
-            { hero: "UTG1", note: "Threes, AT and KJ offsuit, suited K9, J9, 9-8, 6-5" },
+            { hero: "UTG1", note: "Threes, suited A2, AT and KJ offsuit, suited K9, J9, 9-8, 6-5" },
             { hero: "LJ", note: "[Suited connectors](/learn/glossary/suited-connectors) (consecutive ranks) 8-7, 7-6, 5-4, QJ offsuit" },
             { hero: "HJ", note: "Deuces, so now every pair, A9 and KT offsuit" },
             { hero: "CO", note: "A8, A7, A5, QT, JT offsuit, every suited king" },
@@ -111,7 +111,11 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "The charts are the amateur version: no tricky mixed decisions, every hand is either opened or folded. The open size grows towards the button too: to {{raise:100:UTG}} from early and middle seats, to {{raise:100:CO}} from the cutoff and to {{raise:100:BTN}} from the button.",
+          text: "Our charts are 8-max; at 6-max the first seat plays like the LJ row (same number of players behind).",
+        },
+        {
+          t: "p",
+          text: "Our 100bb open charts from UTG to the button are the amateur version: no tricky mixed decisions, every hand is either opened or folded. The open size grows towards the button too: to {{raise:100:UTG}} from early and middle seats, to {{raise:100:CO}} from the cutoff and to {{raise:100:BTN}} from the button.",
         },
         {
           t: "p",
@@ -133,7 +137,7 @@ const page: StrategyPage = {
         { t: "h3", text: "You see more" },
         {
           t: "p",
-          text: "Your opponent checks: maybe the hand is weak. They bet: you decide already knowing the size. Whoever acts first has to guess: bet and risk a raise, or check and give a free card. On every street you have one more opponent action to go on, and a hand has three streets after the flop.",
+          text: "Your opponent checks: maybe the hand is weak. They bet: you decide already knowing the size. Whoever acts first has to guess: bet and risk a raise, or check and give a free card. On every street you have one more opponent action to go on, and there are three postflop streets: flop, turn and river.",
         },
         { t: "h3", text: "You control the pot" },
         {
@@ -199,7 +203,7 @@ const page: StrategyPage = {
           t: "callout",
           tone: "tip",
           title: "Tip.",
-          text: "Don't call from the small blind just to see a flop: it costs less, but then you act first for the whole hand. If the hand isn't worth a raise, fold more often.",
+          text: "Don't call from the small blind just to see a flop: it costs more than it does the big blind, and then you act first against two players for the whole hand. Defend from here noticeably tighter than from the big blind.",
         },
       ],
     },
@@ -245,7 +249,7 @@ const page: StrategyPage = {
           t: "callout",
           tone: "warn",
           title: "Calling raises out of position",
-          text: "Calling a button raise from the small blind with a hand like {Qs}{7d} means a lot of hard decisions while acting first. In our charts this is a fold.",
+          text: "Calling a button raise from the small blind with a hand like {Qs}{7d} means a lot of hard decisions while acting first. In our 40bb charts this is a fold.",
         },
         {
           t: "callout",
@@ -267,7 +271,7 @@ const page: StrategyPage = {
     },
     {
       q: "What does UTG mean in poker?",
-      a: "Under the gun: the seat directly to the left of the big blind. This player acts first preflop knowing nothing about anyone else's hand, so they open the fewest hands, {{open:100:UTG}} in our charts.",
+      a: "Under the gun: the seat directly to the left of the big blind. This player acts first preflop knowing nothing about anyone else's hand, so they open the fewest hands, {{open:100:UTG}} in our 8-max charts.",
     },
     {
       q: "What do in position and out of position mean?",
@@ -283,6 +287,7 @@ const page: StrategyPage = {
   claims: CLAIMS,
   sources: [
     "Open shares and raise sizes: [our preflop charts](/learn/tools/ranges), a simplified amateur version of GTO Wizard charts.",
+    "Blind defence against a button open: our 40bb [charts](/learn/tools/ranges) (based on SPR charts).",
     "Position names follow the PokerLoop [glossary](/learn/glossary).",
   ],
   seo: {

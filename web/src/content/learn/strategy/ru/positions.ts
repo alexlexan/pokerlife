@@ -1,102 +1,8 @@
 // Strategy article «Позиции в покере» — frame v1YALQXqSr (desktop) / OZfTuFUAEd (mobile). Keep the structure identical
 // to en/positions.ts. Shares and raise sizes are tokens ({{open:100:BTN}}) or openTable rows (filled from charts.json);
-// every «hand X from seat Y is raise/fold» below is a chart claim (checked by strategy.test.ts).
-import type { Claim, StrategyPage } from "../types";
-
-const open = (hero: "UTG" | "UTG1" | "LJ" | "HJ" | "CO" | "BTN", hand: string, action: "raise" | "fold"): Claim => ({
-  kind: "chart",
-  spot: { stack: 100, situation: "open", hero },
-  hand,
-  action,
-});
-const vsBtn = (hero: "SB" | "BB", hand: string, action: "call" | "fold"): Claim => ({
-  kind: "chart",
-  spot: { stack: 40, situation: "vsOpen", hero, villain: "BTN" },
-  hand,
-  action,
-});
-
-export const CLAIMS: Claim[] = [
-  // Example hand: K9o.
-  open("UTG", "K9o", "fold"),
-  open("CO", "K9o", "fold"),
-  open("BTN", "K9o", "raise"),
-  // openTable, UTG.
-  open("UTG", "44", "raise"),
-  open("UTG", "33", "fold"),
-  open("UTG", "A3s", "raise"),
-  open("UTG", "A2s", "fold"),
-  open("UTG", "KQs", "raise"),
-  open("UTG", "QJs", "raise"),
-  open("UTG", "JTs", "raise"),
-  open("UTG", "AJo", "raise"),
-  open("UTG", "ATo", "fold"),
-  open("UTG", "KQo", "raise"),
-  open("UTG", "KJo", "fold"),
-  // UTG+1.
-  open("UTG1", "33", "raise"),
-  open("UTG1", "ATo", "raise"),
-  open("UTG1", "KJo", "raise"),
-  open("UTG", "K9s", "fold"),
-  open("UTG1", "K9s", "raise"),
-  open("UTG", "J9s", "fold"),
-  open("UTG1", "J9s", "raise"),
-  open("UTG", "98s", "fold"),
-  open("UTG1", "98s", "raise"),
-  open("UTG", "65s", "fold"),
-  open("UTG1", "65s", "raise"),
-  // LJ.
-  open("UTG1", "87s", "fold"),
-  open("LJ", "87s", "raise"),
-  open("UTG1", "76s", "fold"),
-  open("LJ", "76s", "raise"),
-  open("UTG1", "54s", "fold"),
-  open("LJ", "54s", "raise"),
-  open("UTG1", "QJo", "fold"),
-  open("LJ", "QJo", "raise"),
-  // HJ.
-  open("LJ", "22", "fold"),
-  open("HJ", "22", "raise"),
-  open("LJ", "A9o", "fold"),
-  open("HJ", "A9o", "raise"),
-  open("LJ", "KTo", "fold"),
-  open("HJ", "KTo", "raise"),
-  // CO.
-  open("HJ", "A8o", "fold"),
-  open("CO", "A8o", "raise"),
-  open("HJ", "A7o", "fold"),
-  open("CO", "A7o", "raise"),
-  open("HJ", "A5o", "fold"),
-  open("CO", "A5o", "raise"),
-  open("HJ", "QTo", "fold"),
-  open("CO", "QTo", "raise"),
-  open("HJ", "JTo", "fold"),
-  open("CO", "JTo", "raise"),
-  open("HJ", "K2s", "fold"),
-  open("CO", "K2s", "raise"),
-  open("CO", "A6o", "fold"),
-  // BTN.
-  open("CO", "K8o", "fold"),
-  open("BTN", "K8o", "raise"),
-  open("CO", "Q9o", "fold"),
-  open("BTN", "Q9o", "raise"),
-  open("CO", "J9o", "fold"),
-  open("BTN", "J9o", "raise"),
-  open("CO", "T9o", "fold"),
-  open("BTN", "T9o", "raise"),
-  open("BTN", "A6o", "raise"),
-  open("BTN", "A4o", "raise"),
-  open("BTN", "A3o", "raise"),
-  open("CO", "A2o", "fold"),
-  open("BTN", "A2o", "raise"),
-  open("CO", "J4s", "fold"),
-  open("BTN", "J4s", "raise"),
-  open("CO", "T5s", "fold"),
-  open("BTN", "T5s", "raise"),
-  // Blinds against a button open (40bb charts: there are no 100bb defence charts).
-  vsBtn("SB", "Q7o", "fold"),
-  vsBtn("BB", "Q7o", "call"),
-];
+// every «hand X from seat Y is raise/fold» is a chart claim in claims/positions.ts (checked by strategy.test.ts).
+import { CLAIMS } from "../claims/positions";
+import type { StrategyPage } from "../types";
 
 const page: StrategyPage = {
   slug: "positions",
@@ -122,7 +28,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "[Позиция](/learn/glossary/position) — ваше место относительно баттона (фишки дилера). Она решает, в каком порядке вы говорите. На префлопе первым ходит игрок слева от большого блайнда, а после флопа баттон всегда ходит последним, а первым — ближайший к нему слева игрок, который ещё в раздаче. Подробно порядок ходов разобран в [правилах холдема](/learn/texas-holdem#blinds).",
+          text: "[Позиция](/learn/glossary/position) — ваше место относительно баттона (фишки дилера). Она решает, в каком порядке вы говорите. На префлопе первым ходит игрок слева от большого блайнда, а после флопа баттон всегда ходит последним, а первым — ближайший к нему слева игрок, который ещё в раздаче. Подробно порядок ходов разобран в [правилах холдема](/learn/texas-holdem#preflop).",
         },
         {
           t: "p",
@@ -150,8 +56,8 @@ const page: StrategyPage = {
           board: [],
           seats: [
             { pos: 1, name: "BTN · баттон", stack: "100 бб", marker: "D", cards: [] },
-            { pos: 2, name: "SB · малый блайнд", stack: "100 бб", bet: "0,5", marker: "SB", cards: [] },
-            { pos: 3, name: "BB · большой блайнд", stack: "100 бб", bet: "1", marker: "BB", cards: [] },
+            { pos: 2, name: "SB · малый блайнд", stack: "99,5 бб", bet: "0,5", marker: "SB", cards: [] },
+            { pos: 3, name: "BB · большой блайнд", stack: "99 бб", bet: "1", marker: "BB", cards: [] },
             { pos: 4, name: "UTG · первая", stack: "100 бб", cards: [] },
             { pos: 5, name: "HJ · хайджек", stack: "100 бб", cards: [] },
             { pos: 6, name: "CO · катофф", stack: "100 бб", cards: [] },
@@ -191,14 +97,14 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "Чем больше игроков ещё говорят после вас, тем выше шанс, что у кого-то из них сильная рука. Поэтому с ранних позиций открываются только сильными руками, а к баттону [диапазон](/learn/glossary/range) (набор рук, которые вы так разыгрываете) расширяется в разы. В таблице — какую долю всех рук открывают [опен-рейзом](/learn/glossary/open-raise) с каждого места, когда все до вас сбросили, и что добавляется к рукам с прошлой строки.",
+          text: "Чем больше игроков ещё говорят после вас, тем выше шанс, что у кого-то из них сильная рука. Поэтому с ранних позиций открываются только сильными руками, а к баттону [диапазон](/learn/glossary/range) (набор рук, которые вы так разыгрываете) расширяется в разы. В таблице — какую долю всех рук открывают [опен-рейзом](/learn/glossary/open-raise) с каждого места, когда все до вас сбросили, и главные руки, которые добавляются к прошлой строке.",
         },
         {
           t: "openTable",
           stack: 100,
           rows: [
             { hero: "UTG", note: "Пары от четвёрок, одномастные тузы от A3, одномастные [бродвеи](/learn/glossary/broadway) (карты от десятки до туза), AJ+ и KQ разномастные" },
-            { hero: "UTG1", note: "Тройки, AT и KJ разномастные, одномастные K9, J9, 9-8, 6-5" },
+            { hero: "UTG1", note: "Тройки, одномастный A2, AT и KJ разномастные, одномастные K9, J9, 9-8, 6-5" },
             { hero: "LJ", note: "[Одномастные коннекторы](/learn/glossary/suited-connectors) (карты подряд) 8-7, 7-6, 5-4, QJ разномастные" },
             { hero: "HJ", note: "Двойки — теперь все пары, A9 и KT разномастные" },
             { hero: "CO", note: "A8, A7, A5, QT, JT разномастные, любые одномастные короли" },
@@ -207,7 +113,11 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Чарты — версия для любителей: в них нет сложных смешанных решений, каждая рука либо открывается, либо сбрасывается. Размер открытия тоже растёт к баттону: с ранних и средних мест — до {{raise:100:UTG}}, с катоффа — до {{raise:100:CO}}, с баттона — до {{raise:100:BTN}}.",
+          text: "Чарты — для стола на 8 мест. За столом 6-max первое место играет как строка LJ: за вами столько же игроков.",
+        },
+        {
+          t: "p",
+          text: "Чарты опенов на 100 бб с UTG по баттон — версия для любителей: в них нет сложных смешанных решений, каждая рука либо открывается, либо сбрасывается. Размер открытия тоже растёт к баттону: с ранних и средних мест — до {{raise:100:UTG}}, с катоффа — до {{raise:100:CO}}, с баттона — до {{raise:100:BTN}}.",
         },
         {
           t: "p",
@@ -229,7 +139,7 @@ const page: StrategyPage = {
         { t: "h3", text: "Вы видите больше" },
         {
           t: "p",
-          text: "Соперник прочекал — возможно, рука слабая. Поставил — вы решаете, уже зная размер ставки. Первому говорящему приходится угадывать: поставить и нарваться на рейз или прочекать и отдать бесплатную карту. На каждой улице у вас на одно действие соперника больше информации, а за раздачу таких улиц три.",
+          text: "Соперник прочекал — возможно, рука слабая. Поставил — вы решаете, уже зная размер ставки. Первому говорящему приходится угадывать: поставить и нарваться на рейз или прочекать и отдать бесплатную карту. На каждой улице у вас на одно действие соперника больше информации, а после флопа таких улиц три: флоп, тёрн и ривер.",
         },
         { t: "h3", text: "Вы контролируете банк" },
         {
@@ -295,7 +205,7 @@ const page: StrategyPage = {
           t: "callout",
           tone: "tip",
           title: "Совет.",
-          text: "Из малого блайнда не уравнивайте «за компанию»: вы доплачиваете меньше, но потом всю раздачу ходите первым. Если рука не стоит рейза — чаще сбросьте.",
+          text: "Из малого блайнда не уравнивайте «за компанию»: доплатить нужно больше, чем большому блайнду, а потом всю раздачу вы ходите первым против двоих. Защищайтесь отсюда заметно уже, чем из большого блайнда.",
         },
       ],
     },
@@ -341,7 +251,7 @@ const page: StrategyPage = {
           t: "callout",
           tone: "warn",
           title: "Уравнивать рейзы без позиции",
-          text: "Колл из малого блайнда против рейза с баттона с рукой вроде {Qs}{7d} — это много трудных решений, когда вы ходите первым. По нашим чартам здесь фолд.",
+          text: "Колл из малого блайнда против рейза с баттона с рукой вроде {Qs}{7d} — это много трудных решений, когда вы ходите первым. По нашим чартам (стек 40 бб) здесь фолд.",
         },
         {
           t: "callout",
@@ -363,7 +273,7 @@ const page: StrategyPage = {
     },
     {
       q: "Что такое UTG в покере?",
-      a: "Under the gun — «под прицелом»: место сразу слева от большого блайнда. Этот игрок первым говорит на префлопе, не зная ничего о чужих руках, поэтому открывает меньше всех — {{open:100:UTG}} рук по нашим чартам.",
+      a: "Under the gun — «под прицелом»: место сразу слева от большого блайнда. Этот игрок первым говорит на префлопе, не зная ничего о чужих руках, поэтому открывает меньше всех — {{open:100:UTG}} рук по нашим чартам для стола на 8 мест.",
     },
     {
       q: "Что значит «в позиции» и «без позиции»?",
@@ -379,6 +289,7 @@ const page: StrategyPage = {
   claims: CLAIMS,
   sources: [
     "Доли опенов и размеры рейзов — [наши чарты префлопа](/learn/tools/ranges): упрощённая для любителей версия чартов GTO Wizard.",
+    "Защита блайндов против опена с баттона — наши [чарты](/learn/tools/ranges) на 40 бб (основа — чарты SPR).",
     "Названия позиций — по [глоссарию](/learn/glossary) PokerLoop.",
   ],
   seo: {
