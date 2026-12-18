@@ -282,7 +282,7 @@ const page: StrategyPage = {
       a: "The pattern is the same: wider towards the button, tighter from early seats. The exact shares depend on the format, stacks and opponents: our charts are for tournaments, and cash ranges will be a little different.",
     },
   ],
-  related: [],
+  related: ["starting-hands", "odds-and-outs", "player-types"],
   terms: ["position", "early-position", "middle-position", "late-position", "utg", "lojack", "hijack", "cutoff", "button"],
   claims: CLAIMS,
   sources: [

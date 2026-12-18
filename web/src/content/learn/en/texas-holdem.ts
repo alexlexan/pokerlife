@@ -266,7 +266,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Before calling, compare two things: how much you have to put in and how big the pot will be if you win. These are your [pot odds](/learn/glossary/pot-odds). A call pays off in the long run (that is, on average, if you repeat it many times) when your chance of winning the hand (your [equity](/learn/glossary/equity)) is at least your call's share of the final pot. If it is lower, folding is better, even when you're \"almost there\". Sometimes a call is still justified by the money you expect to win on later streets if you hit: those are your [implied odds](/learn/glossary/implied-odds).",
+          text: "Before calling, compare two things: how much you have to put in and how big the pot will be if you win. These are your [pot odds](/learn/glossary/pot-odds). A call pays off in the long run (that is, on average, if you repeat it many times) when your chance of winning the hand (your [equity](/learn/glossary/equity)) is at least your call's share of the final pot. If it is lower, folding is better, even when you're \"almost there\". Sometimes a call is still justified by the money you expect to win on later streets if you hit: those are your [implied odds](/learn/glossary/implied-odds). How to count outs and odds: [Poker odds and outs](/learn/strategy/odds-and-outs).",
         },
         {
           t: "callout",
@@ -310,13 +310,13 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "Of the 169 distinct starting hands, only a small share makes money in the long run. Beginners do best with a narrow range (the set of hands you are willing to play a certain way) that widens towards the button.",
+          text: "Of the 169 distinct starting hands, only a small share makes money in the long run. Beginners do best with a narrow range (the set of hands you are willing to play a certain way) that widens towards the button. A table of every group by position is in [Poker starting hands](/learn/strategy/starting-hands).",
         },
         {
           t: "grid",
           items: [
             { title: "Premium", cards: ["As", "Ah"], text: "AA, KK, QQ, AK: raise with them from any position." },
-            { title: "Strong", cards: ["Jc", "Jd"], text: "JJ, TT, AQ, suited AJ, suited KQ." },
+            { title: "Strong", cards: ["Jc", "Jd"], text: "JJ, TT, AQ, AJ, KQ." },
             {
               title: "Speculative",
               cards: ["7h", "6h"],

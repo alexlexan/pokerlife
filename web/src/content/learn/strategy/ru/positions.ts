@@ -284,7 +284,7 @@ const page: StrategyPage = {
       a: "Порядок тот же: шире к баттону, уже с ранних мест. Точные доли зависят от формата, стеков и соперников: наши чарты — турнирные, и в кэше диапазоны будут немного другими.",
     },
   ],
-  related: [],
+  related: ["starting-hands", "odds-and-outs", "player-types"],
   terms: ["position", "early-position", "middle-position", "late-position", "utg", "lojack", "hijack", "cutoff", "button"],
   claims: CLAIMS,
   sources: [

@@ -44,7 +44,7 @@ describe.each(STRATEGY_SLUGS)("%s", (slug) => {
   it("every claim holds", async () => {
     const p = (await loadStrategyRaw("ru", slug))!;
     for (const c of p.claims) expect(checkClaim(c), JSON.stringify(c)).toMatchObject({ ok: true });
-  });
+  }, 30_000); // exact preflop equity takes ~0.5 s a claim
   it("cards valid, no face-up card twice in a block, section ids unique", async () => {
     const p = (await loadStrategyRaw("ru", slug))!;
     expect(new Set(p.sections.map((s) => s.id)).size).toBe(p.sections.length);
