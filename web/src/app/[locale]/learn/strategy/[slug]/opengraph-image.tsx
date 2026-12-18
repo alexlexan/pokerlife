@@ -7,11 +7,15 @@ import path from "node:path";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 import { STRATEGY_SLUGS, loadStrategy } from "@/content/learn/strategy/registry";
+import { routing } from "@/i18n/routing";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const dynamicParams = false;
-export const generateStaticParams = () => STRATEGY_SLUGS.map((slug) => ({ slug }));
+// Both params: a metadata route doesn't inherit the layout's locale params, and with only `slug` Next 16
+// prerenders no paths at all (every image 404s with dynamicParams = false).
+export const generateStaticParams = () =>
+  routing.locales.flatMap((locale) => STRATEGY_SLUGS.map((slug) => ({ locale, slug })));
 
 export default async function Image({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
