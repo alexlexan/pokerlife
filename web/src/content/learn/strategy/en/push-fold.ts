@@ -14,12 +14,12 @@ const page: StrategyPage = {
   updated: "2026-12-18",
   published: "2026-12-18",
   card: "Why a short stack shoves instead of raising, what Nash tables are, what our 15bb charts say by position, and when to call a shove.",
-  lead: "Push-fold strategy is how a short stack plays: preflop you have just two options, all-in or fold. Here is why a shove beats a normal raise with 10–15 big blinds, where Nash tables come from, what our 15bb charts say by position (they are not all shoves, by the way), and how to work out whether to call someone else's shove.",
+  lead: "Push-fold strategy is how a short stack plays: preflop you have just two options, all-in or fold. Here is why a shove beats a normal raise for most hands with 10–15 big blinds, where Nash tables come from, what our 15bb charts say by position (they are not all shoves, by the way), and how to work out whether to call someone else's shove.",
   takeaways: [
     "Push-fold is a short-stack strategy: preflop you either go all-in or fold. People usually mean stacks of about 10–15bb or less.",
     "A shove wins the blinds and antes uncontested when everyone folds, and spares you awkward decisions after a raise and on the flop.",
     "Our charts start at 15bb and are not pure push-fold: from UTG to the button they mix all-ins and open-raises, and AA–TT and AKs are raises.",
-    "The later the seat, the wider the shove: at 15bb the first seat shoves pairs down to 77, the cutoff and button down to 22.",
+    "The later the seat, the wider the shove: at 15bb the first seat shoves pairs 77–99, the cutoff every pair from 99 down to 22.",
     "To call a shove, compare your pot odds with your equity against the shover's whole range, not against one hand.",
   ],
   sections: [
@@ -33,7 +33,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "This is how a [short stack](/learn/glossary/short-stack) plays, usually in tournaments, where the blinds keep rising and sooner or later many players are down to 10–20 big blinds. There is no hard line. Our glossary says about 10–15bb or less; in a LearnWPT hand review on PokerNews the advice is to switch to push-fold from about 12bb when it folds to you in late position or in the small blind.",
+          text: "This is how a [short stack](/learn/glossary/short-stack) plays, usually in tournaments, where the blinds keep rising and sooner or later many players are down to 10–20 big blinds. There is no hard line. Our glossary puts pure push-fold at about 10bb or less, with shoves usually mixed with regular raises at 12–15bb; in a LearnWPT hand review on PokerNews the advice is to switch to push-fold from about 12bb when it folds to you in late position or in the small blind.",
         },
         {
           t: "p",
@@ -53,12 +53,12 @@ const page: StrategyPage = {
         { t: "h3", text: "You raise, they shove" },
         {
           t: "p",
-          text: "Say you have 15bb in the cutoff, blinds 0.5/1, no ante to keep it simple. You open to 2bb and the big blind (with a bigger stack) shoves. Now you need to put in 13bb more, and there is already 2 + 0.5 + 15 = 17.5bb in the pot. After your call the pot is 30.5bb, so calling pays off if you win at least 43% of the time (13 ÷ 30.5). The [pot odds](/learn/glossary/pot-odds) are so good that folding after a raise mostly just gifts your opponents 2bb, and calling means playing the same all-in, only with your opponent having made the decision for you.",
+          text: "Say you have 15bb in the cutoff, blinds 0.5/1, no ante to keep it simple. You open to 2bb and the big blind (with a bigger stack) shoves. Now you need to put in 13bb more, and there is already 2 + 0.5 + 15 = 17.5bb in the pot. After your call the pot is 30.5bb, so calling pays off if you win at least 43% of the time (13 ÷ 30.5). The [pot odds](/learn/glossary/pot-odds) are so good that folding a medium hand after a raise just gifts your opponents 2bb, and calling means playing the same all-in, only with your opponent having made the decision for you.",
         },
         { t: "h3", text: "No room after the flop" },
         {
           t: "p",
-          text: "If the big blind just calls your raise, the pot is 2 + 2 + 0.5 = 4.5bb with 13bb behind for each player. The [SPR](/learn/glossary/spr) is about 2.9 (13 ÷ 4.5): any normal flop bet takes a third of the stack, and after it you are close to [pot committed](/learn/glossary/pot-committed). There is no room to outplay anyone after the flop with a stack like that; more on how the stack and the pot drive bet size in the [bet sizing](/learn/strategy/bet-sizing) article.",
+          text: "If the big blind just calls your raise, the pot is 2 + 2 + 0.5 = 4.5bb with 13bb behind for each player. The [SPR](/learn/glossary/spr) is about 2.9 (13 ÷ 4.5): a pot-sized bet is already a third of the stack, and after two called half-pot bets the pot is bigger than what you have left (13 − 2.25 − 4.5 = 6.25bb behind with 18bb in the pot). You are almost immediately [pot committed](/learn/glossary/pot-committed). There is no room to outplay anyone after the flop with a stack like that; more on how the stack and the pot drive bet size in the [bet sizing](/learn/strategy/bet-sizing) article.",
         },
         { t: "h3", text: "Fold equity" },
         {
@@ -67,7 +67,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "The blinds on their own are a small prize. Without antes you risk 15bb to win 1.5bb, and a pure bluff with no chance to win would only break even if they folded 91% of the time (15 ÷ 16.5). But a shove almost always has [equity](/learn/glossary/equity) too: even the smallest pair is a favourite against ace-king. So a shove makes money two ways: the pot you win right away, and your chances when you do get called.",
+          text: "The blinds on their own are a small prize. Without antes you risk 15bb to win 1.5bb, and a pure bluff with no chance to win would only break even if they folded 91% of the time (15 ÷ 16.5). But a shove almost always has [equity](/learn/glossary/equity) too: even the smallest pair is a slight favourite against offsuit ace-king. So a shove makes money two ways: the pot you win right away, and your chances when you do get called.",
         },
       ],
     },
@@ -86,7 +86,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "We don't have Nash tables or charts below 15bb yet, and we won't make up numbers for them. What we have is opening charts at 15bb for every seat at an 8-max table. They are not pure push-fold: some hands are played as a normal open-raise, and the small blind limps a lot. [Solvers](/learn/glossary/solver) play this way too: in a GTO Wizard study, at 25bb and below the solver builds a shoving range next to its normal opens. So a \"15bb push-fold table\" is, strictly speaking, a simplification.",
+          text: "We don't have Nash tables or charts below 15bb yet, and we won't make up numbers for them. What we have is opening charts at 15bb for every seat at an 8-max table. They are not pure push-fold: some hands are played as a normal open-raise, and the small blind limps a lot. [Solvers](/learn/glossary/solver) play this way too: in a GTO Wizard study, at 25bb and below the solver builds a shoving range next to its normal opens, mostly from later positions. So a \"15bb push-fold table\" is, strictly speaking, a simplification.",
         },
         {
           t: "callout",
@@ -109,11 +109,11 @@ const page: StrategyPage = {
           t: "openTable",
           stack: 15,
           rows: [
-            { hero: "UTG", note: "All-in: pairs 99–77, AQo, KQs; 66 and A9o fold. Raise: AA–TT, AKs" },
+            { hero: "UTG", note: "All-in: pairs 99–77, AQo, KQs; 66 and A9o fold. Raise: AA–TT, AK, AQs, plus ATo, A5s–A8s, KQo, K9s" },
             { hero: "UTG1", note: "Pairs shove from 66, 55 folds" },
             { hero: "LJ", note: "Same as UTG1: all-in from 66, 55 folds" },
             { hero: "HJ", note: "All-in from 33, 22 still folds" },
-            { hero: "CO", note: "All-in every pair down to 22 and offsuit aces like A5o; A2o folds" },
+            { hero: "CO", note: "All-in: pairs 99–22, A5o–A9o; A4o and A3o raise, A2o folds" },
             { hero: "BTN", note: "All-in: 22, A2o, A7o, suited K6s, Q8s, J8s; K8o and 72o fold" },
           ],
         },
@@ -128,11 +128,11 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "The logic is the same as with 3-bets. A strong hand doesn't need a fold: it prefers a small raise that opponents happily shove over or call. A medium hand does need the fold: after a raise and someone else's shove it would be in an awkward spot, and shoving right away takes the cheaper answers away from your opponents. If you shove only the medium hands and raise only the strong ones, an attentive opponent will notice, so in practice many players at 15bb simply shove both; it's simpler and costs very little. Still, it's worth knowing that the chart does it differently.",
+          text: "The logic is the same as with 3-bets. A strong hand doesn't need a fold: it prefers a small raise that opponents happily shove over or call. A medium hand does need the fold: after a raise and someone else's shove it would be in an awkward spot, and shoving right away takes the cheaper answers away from your opponents. If you shove only the medium hands and raise only the strong ones, an attentive opponent will notice, so in practice many players at 15bb simply shove both because it's simpler. Still, it's worth knowing that the chart does it differently.",
         },
         {
           t: "p",
-          text: "One more detail: in late seats some weak hands go into the raise too, for example K4s on the button. That raise is cheaper than a shove: if the blinds fold, you risked 2bb, not 15. What to do with these hands when someone shoves over them the opening chart doesn't say: we have no charts for facing a 3-bet or a shove.",
+          text: "One more detail: in every seat some weaker hands go into the raise too: from UTG, for example, A5s and K9s; on the button, even K4s. That raise is cheaper than a shove: if the blinds fold, you risked 2bb, not 15. What to do with these hands when someone shoves over them the opening chart doesn't say: we have no charts for facing a 3-bet or a shove.",
         },
         {
           t: "p",
@@ -153,7 +153,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "The small blind is a special case. Only the big blind is left to act and you already have half a bet in, so it's tempting to shove very wide. But our 15bb small-blind chart (from GTO Wizard data) works differently from the other seats: its most common action is a [limp](/learn/glossary/limp), simply calling the big blind.",
+          text: "The small blind is a special case. Only the big blind is left to act and you already have half a bet in, so it's tempting to shove very wide. But our 15bb small-blind chart (from GTO Wizard data, simplified by us) works differently from the other seats: its most common action is a [limp](/learn/glossary/limp), simply calling the big blind.",
         },
         {
           t: "list",
@@ -232,7 +232,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "The effective stack is 15bb: your stack is the smaller one, so pokerfox risks not all his chips but only the call. He needs to put in 14bb, the pot after his call will be 31.5bb, so calling pays off with 44% equity or more (14 ÷ 31.5). The ante made the call a little cheaper than in the no-ante example above (46% there).",
+          text: "The effective stack is 15bb: your stack is the smaller one, so pokerfox risks not his whole stack but only the 14bb call. He needs to put in 14bb, the pot after his call will be 31.5bb, so calling pays off with 44% equity or more (14 ÷ 31.5). The ante made the call a little cheaper than in the no-ante example above (46% there).",
         },
         {
           t: "p",
@@ -284,8 +284,8 @@ const page: StrategyPage = {
         {
           t: "callout",
           tone: "warn",
-          title: "Raise-folding with 12–15bb",
-          text: "Opening to 2bb and folding to a shove loses 2bb, and more if you do it all the time. Medium hands that aren't ready to call a shove after raising are better shoved right away. Keep the normal raise for strong hands you're happy to play for the whole stack.",
+          title: "Raise-folding medium hands",
+          text: "Opening to 2bb with a medium hand and folding to a shove throws away 2bb, time after time. In our 15bb chart medium hands shove right away. The normal raise in the chart goes to the strongest hands (AA–TT, AKs) and to some weak ones, for which a small raise is cheaper than a shove (K4s on the button, for example).",
         },
         {
           t: "callout",
@@ -299,7 +299,7 @@ const page: StrategyPage = {
   faq: [
     {
       q: "What is push-fold in poker?",
-      a: "A short-stack strategy: preflop you either put in all your chips (a shove, all-in) or fold. It's mostly used in tournaments with a stack of about 10–15 big blinds or less.",
+      a: "A short-stack strategy: preflop you either put in all your chips (a shove, all-in) or fold. It's mostly used in tournaments with a stack of about 10 big blinds or less; at 12–15bb shoves are mixed with regular raises.",
     },
     {
       q: "At what stack size should you play push-fold?",
@@ -322,7 +322,7 @@ const page: StrategyPage = {
   terms: ["push-fold", "shove"],
   claims: CLAIMS,
   sources: [
-    "Shoves, raises, limps and folds by position: our [preflop charts](/learn/tools/ranges) for opens at 15bb at an 8-handed table (UTG to button computed for 12bb; the small blind from GTO Wizard data, raising to 2.5bb). We have no charts below 15bb, no charts for calling a shove and no Nash tables.",
+    "Shoves, raises, limps and folds by position: our [preflop charts](/learn/tools/ranges) for opens at 15bb at an 8-handed table (UTG to button computed for 12bb; the small blind from GTO Wizard data, simplified by us, raising to 2.5bb). We have no charts below 15bb, no charts for calling a shove and no Nash tables.",
     "Matchup equities: our [equity calculator](/learn/tools/equity), every board enumerated. The estimate of KQo against the button's shoving range: the same calculator over our 15bb button chart.",
     "Nash tables (heads-up \"shove or fold\" vs \"call or fold\", effective stack, ante versions, push-fold recommended up to around 10bb): HoldemResources.net, \"Heads-up Push/Fold Nash Equilibrium\".",
     "Push-fold from about 12bb in late position and the small blind: LearnWPT on PokerNews, \"Push or Fold? Short-Stacked With Jack-Five Suited in the Small Blind\"; bounties and fold equity: PokerNews, \"How Push-Fold Strategy Changes in Bounty Tournaments\".",

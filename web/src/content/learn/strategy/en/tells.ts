@@ -1,5 +1,5 @@
 // Strategy article "Poker tells". Keep the structure identical to ru/tells.ts. A mind article: no chart facts, so
-// claims/tells.ts is empty. Every tell is attributed to a checked source (see `sources`). Own-sizing advice must match
+// claims/tells.ts holds one chart claim (KTo BTN open at 100bb, the example). Every tell is attributed to a checked source (see `sources`). Own-sizing advice must match
 // bet-sizing.ts «tells».
 import { CLAIMS } from "../claims/tells";
 import type { StrategyPage } from "../types";
@@ -36,7 +36,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "The classic on the subject is Mike Caro's \"Caro's Book of Poker Tells\" (2003), which taught a whole generation of players. Caro's core idea is that an opponent is either acting or not. If they are acting, the rule barely changes: **strong means weak, weak means strong**. Your job is to work out whether they're acting, what they want you to do, and disappoint them.",
+          text: "The classic on the subject is Mike Caro's \"Caro's Book of Poker Tells\" (2003 edition). Caro's core idea is that an opponent is either acting or not. If they are acting, the rule barely changes: **strong means weak, weak means strong**. Your job is to work out whether they're acting, what they want you to do, and disappoint them.",
         },
         {
           t: "p",
@@ -76,13 +76,13 @@ const page: StrategyPage = {
         { t: "h3", text: "Stillness" },
         {
           t: "p",
-          text: "You'll often read that a player who freezes after betting is frequently bluffing: they're afraid to move in case they give something away. But Elwood warns that a lack of movement means little on its own — \"the lack of a poker tell is not a tell\". What matters more is when a usually calm player suddenly starts fidgeting, or a talkative one goes quiet.",
+          text: "You'll often read that a player who freezes after betting is frequently bluffing: they're afraid to move in case they give something away. But Elwood, in a different context, reminds us that \"the lack of a poker tell is not a tell\"; extra movement is what tends to mean something. What also matters is when a usually calm player suddenly starts fidgeting, or a talkative one goes quiet.",
         },
         {
           t: "callout",
           tone: "note",
           title: "Shaking hands.",
-          text: "Trembling fingers are a stress reaction, and they're hard to fake. But stress can come from a monster or from a big bluff, so without knowing the player, shaking on its own tells you little.",
+          text: "Trembling fingers when betting are hard to fake. Caro reads sudden shaking as a sign of a strong hand: bluffers, he says, usually don't tremble. But some players shake all the time, so compare with how this player normally behaves.",
         },
       ],
     },
@@ -100,7 +100,7 @@ const page: StrategyPage = {
           t: "list",
           items: [
             "**A long pause, then a bet or raise.** Most of the time this is strength. Some players know it and deliberately take their time with a bluff.",
-            "**An instant check or an instant call.** Usually weakness.",
+            "**An instant check.** Usually weakness: it looks like a pre-clicked \"check/fold\".",
             "**A check, then an instant call of a bet.** Looks like a draw: the decision was made in advance.",
             "**A long think — a [tank](/learn/glossary/tank) — and then a check.** Often a medium-strength hand that can't decide whether to bet.",
           ],
@@ -121,7 +121,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "One more detail from a PokerListings article: unusually precise amounts — 6.6 rather than 6 — are more often value bets. A bluffer, the author notes, rarely bothers to pick a precise figure.",
+          text: "One more detail from a PokerListings article: precise sizes like 6.6bb, typed in by hand instead of the standard buttons, are more often value bets. A bluffer, the author notes, rarely bothers to pick a precise figure.",
         },
         {
           t: "callout",
@@ -183,7 +183,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "A live game, 100bb stacks. You're on the button with {Kh}{Td}, pokerfox is in the big blind. On a {Kc}{9d}{5s} flop you have [top pair](/learn/glossary/top-pair) with a ten [kicker](/learn/glossary/kicker). You bet 2.5bb, he calls. Turn {2h}: you bet 5bb, he calls again. River {7c}. pokerfox leads for 10bb and, pushing his chips in, says: \"I've got nothing, just testing you.\"",
+          text: "A live game, 100bb stacks. You're on the button with {Kh}{Td}, pokerfox is in the big blind. You open to {{raise:100:BTN}} — in our charts KTo on the button at 100bb is a raise — the small blind folds and pokerfox calls. On a {Kc}{9d}{5s} flop you have [top pair](/learn/glossary/top-pair) with a ten [kicker](/learn/glossary/kicker). You bet 2.5bb, he calls. Turn {2h}: you bet 5bb, he calls again. River {7c}. pokerfox leads for 10bb and, pushing his chips in, says: \"I've got nothing, just testing you.\"",
         },
         {
           t: "pokerTable",
@@ -227,10 +227,10 @@ const page: StrategyPage = {
           t: "list",
           items: [
             "**The same routine every hand.** Look at your cards when the action reaches you, not before: Chance Kornuth notes that beginners who look early give away a massive amount of information. On the flop, look at the board, not your chips.",
-            "**One rhythm.** If you bet instantly with strong hands and think for ages with weak ones, it shows. PokerNews suggests simply taking a short pause before you act.",
+            "**One rhythm.** If you bet instantly with strong hands and think for ages with weak ones, it shows. PokerNews advises that if you act faster with strong hands, wait a few seconds — the simplest fix is the same short pause before every decision.",
             "**One bet size per spot.** Pick a size for the board and situation and bet it with both value hands and bluffs — just as in the [bet sizing](/learn/strategy/bet-sizing) article. Small bets \"when unsure\" and big ones \"when strong\" get read after a couple of showdowns.",
             "**One way of betting.** Put your chips in with the same motion every time. As PokerNews puts it, bad players often bet in a particular way when they're strong.",
-            "**Don't act.** Overacting — sighs, pointed remarks — is spotted at once by a good opponent, and in Caro's terms it's exactly \"strong means weak\". Calm, neutral behaviour is safer.",
+            "**Don't act.** Overacting — sighs, pointed remarks — is spotted at once by a good opponent: in Caro's terms, acted weakness reads as strength and acted strength as weakness. Calm, neutral behaviour is safer.",
             "**Online, no mood-based pre-actions.** If you pre-click \"check/fold\" only with weak hands, your instant check becomes a tell.",
           ],
         },
@@ -290,7 +290,7 @@ const page: StrategyPage = {
     },
     {
       q: "What are the best books on poker tells?",
-      a: "The classic is Mike Caro's \"Caro's Book of Poker Tells\" (2003). More recent are Zachary Elwood's books: \"Reading Poker Tells\" (2012), \"Verbal Poker Tells\" and \"Exploiting Poker Tells\".",
+      a: "The classic is Mike Caro's \"Caro's Book of Poker Tells\" (2003 edition). More recent are Zachary Elwood's books: \"Reading Poker Tells\" (2012), \"Verbal Poker Tells\" and \"Exploiting Poker Tells\".",
     },
   ],
   related: ["player-types", "bet-sizing", "hand-ranges"],
@@ -298,10 +298,10 @@ const page: StrategyPage = {
   claims: CLAIMS,
   sources: [
     "Definitions follow the PokerLoop [glossary](/learn/glossary).",
-    "The \"strong means weak, weak means strong\" rule and the advice to decide first whether the opponent is acting — Mike Caro, \"Mike Caro poker word is Tells\" (poker1.com; first published in 2007).",
+    "The \"strong means weak, weak means strong\" rule, the advice to decide first whether the opponent is acting, and trembling when betting — Mike Caro, \"Mike Caro poker word is Tells\" (poker1.com; first published in 2007).",
     "Elwood's tells (weak-hand statements, goading, defensive reaches, re-checking cards), Negreanu's chip glance, Kornuth on looking at cards early, Max Silver's remark and the mentions of Caro's (2003) and Elwood's (2012) books — \"Breaking Down The Most Important Tells & Live Reads in Poker\" (PokerNews, 2025).",
     "Hesitations before bets and raises — Zachary Elwood, \"Reading Poker Tells Video: Hesitations When Betting or Raising\" (PokerNews, 2016). Loud behaviour early in a hand and \"the lack of a poker tell is not a tell\" — Elwood, \"Poker Tells: A General Theory About Attention-Grabbing Behaviors, Part 2\" (PokerNews, 2015).",
-    "Online tells (timing, pre-clicked check/fold, precise amounts), freezing after a bet, shaking hands and the amateurs caveat — \"Live & Online Poker Tells You Can Often Bank On\" (PokerListings). Pausing before you act, betting the same way and looking for patterns — \"Common Poker Tells — How to Read People in Poker\" (PokerNews). \"One tell is noise\" — Nacho Cuesta's interview with PokerNews (2026).",
+    "Online tells (timing, pre-clicked check/fold, precise amounts), freezing after a bet and the amateurs caveat — \"Live & Online Poker Tells You Can Often Bank On\" (PokerListings). Pausing before you act, betting the same way and looking for patterns — \"Common Poker Tells — How to Read People in Poker\" (PokerNews). \"One tell is noise\" — Nacho Cuesta's interview with PokerNews (2026).",
     "The pot-odds arithmetic in the example works the same way as in the [odds and outs](/learn/strategy/odds-and-outs) article.",
   ],
   seo: {

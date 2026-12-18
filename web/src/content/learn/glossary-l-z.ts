@@ -612,7 +612,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Push / fold",
     ru: "пуш/фолд",
     cat: "tournaments",
-    def: { ru: "Стратегия короткого стека: примерно с 10–15 большими блайндами и меньше на префлопе либо ставят олл-ин, либо сбрасывают. Для неё есть готовые таблицы рук по позициям.", en: "A short-stack strategy: with roughly 10–15 big blinds or fewer, you either go all-in preflop or fold. There are ready-made charts of hands by position." },
+    def: { ru: "Стратегия короткого стека: на префлопе либо ставят олл-ин, либо сбрасывают. Чистый пуш/фолд — примерно с 10 большими блайндами и меньше; на 12–15 бб олл-ин обычно смешивают с обычным рейзом. Для неё есть готовые таблицы рук по позициям.", en: "A short-stack strategy: preflop you either go all-in or fold. Pure push/fold starts at roughly 10 big blinds or fewer; at 12–15bb shoves are usually mixed with regular raises. There are ready-made charts of hands by position." },
     see: ["shove", "m-ratio", "short-stack"],
   },
   {
@@ -1367,7 +1367,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Tilt",
     ru: "тилт",
     cat: "slang",
-    def: { ru: "Состояние, когда игрок после неудачи злится и начинает играть хуже: ставит лишнее и не сбрасывает слабые руки.", en: "The state in which a player, after a setback, gets angry and starts playing worse: betting too much and not folding weak hands." },
+    def: { ru: "Состояние, когда эмоции — чаще всего злость после неудачи — сбивают игрока с обычной игры: он ставит лишнее и не сбрасывает слабые руки.", en: "The state in which emotions, most often anger after a setback, knock a player off their usual game: betting too much and not folding weak hands." },
     see: ["bad-beat", "bankroll", "downswing", "leak"],
   },
   {

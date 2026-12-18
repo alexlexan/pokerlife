@@ -17,6 +17,7 @@ export const CLAIMS: Claim[] = [
   ...SEATS.flatMap((s) => open(s, "raise", ["AA", "KK", "QQ", "JJ", "TT", "AKs"])),
   // Smallest pair shoved, by seat (openTable notes).
   ...open("UTG", "allin", ["99", "88", "77", "AQo", "KQs"]),
+  ...open("UTG", "raise", ["AQs", "AKo", "ATo", "A5s", "A6s", "A7s", "A8s", "KQo", "K9s"]),
   ...open("UTG", "fold", ["66", "A9o"]),
   ...open("UTG1", "allin", ["66"]),
   ...open("UTG1", "fold", ["55"]),
@@ -24,12 +25,14 @@ export const CLAIMS: Claim[] = [
   ...open("LJ", "fold", ["55"]),
   ...open("HJ", "allin", ["33"]),
   ...open("HJ", "fold", ["22"]),
-  ...open("CO", "allin", ["22", "A5o"]),
+  ...open("CO", "allin", ["99", "88", "77", "66", "55", "44", "33", "22", "A9o", "A8o", "A7o", "A6o", "A5o"]),
+  ...open("CO", "raise", ["A4o", "A3o"]),
   ...open("CO", "fold", ["A2o"]),
   ...open("BTN", "allin", ["22", "A2o", "A7o", "K6s", "Q8s", "J8s"]),
-  ...open("BTN", "raise", ["K4s"]),
+  ...open("BTN", "allin", ["88"]),
+  ...open("BTN", "raise", ["K4s", "99"]),
   ...open("BTN", "fold", ["K8o", "72o"]),
-  // SB (GTO Wizard chart, raise to 2.5bb, many limps).
+  // SB (GTO Wizard chart simplified by us, raise to 2.5bb, many limps).
   ...open("SB", "raise", ["AA"]),
   ...open("SB", "limp", ["AKs", "66"]),
   ...open("SB", "allin", ["55", "44", "33", "22", "A2o"]),

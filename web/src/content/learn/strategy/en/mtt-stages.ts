@@ -17,7 +17,7 @@ const page: StrategyPage = {
   takeaways: [
     "Count your stack in big blinds: a tournament's stage is mainly about stack depth, not the level number.",
     "With antes there's more in the pot before the deal, so stealing the blinds pays more often and defending the big blind is cheaper.",
-    "The shorter the stacks, the worse the smallest pairs and suited connectors get, and the better high offsuit cards become.",
+    "The shorter the stacks, the worse the smallest pairs and suited connectors get, and, down to 25bb, the better high offsuit cards become.",
     "From 15bb many opens become all-ins (covered in the push/fold article); near the money, the ICM model changes decisions.",
   ],
   sections: [
@@ -125,7 +125,7 @@ const page: StrategyPage = {
             ["BTN · button", "{{open:100:BTN}}", "{{open:40:BTN}}", "{{open:25:BTN}}", "{{open:15:BTN}}"],
             ["Button open size", "{{raise:100:BTN}}", "{{raise:40:BTN}}", "{{raise:25:BTN}}", "{{raise:15:BTN}}"],
           ],
-          caption: "Share of all hands opened when everyone before you has folded, in our 8-max charts. At 15bb the share includes all-in opens.",
+          caption: "Share of all hands opened when everyone before you has folded, in our 8-max charts. At 15bb the share includes all-in opens. The 15bb UTG–button charts were computed for 12bb.",
         },
         {
           t: "p",
@@ -154,16 +154,16 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "The logic matches Harrington's: a small pair or six-five suited needs deep stacks to pay for its rare hits, and at 40bb and less there's simply not enough behind to win a big pot after you flop a set. High offsuit cards, on the other hand, win more often without help from the board and play well all-in. That's why queen-jack offsuit is a fold from UTG+1 at 100bb but an open at 40 and 25bb.",
+          text: "The logic matches Harrington's: a small pair or six-five suited needs deep stacks to pay for its rare hits, because the shorter the stack, the less you win when the hand connects. Threes drop out of the chart already at 40bb; six-five suited we fold at 40bb for simplicity, and the solver gives it up by 25bb. High offsuit cards, on the other hand, win more often without help from the board and play well all-in. That's why queen-jack offsuit is a fold from UTG+1 at 100bb but an open at 40 and 25bb.",
         },
         { t: "h3", text: "Blind defense" },
         {
           t: "p",
-          text: "Since everyone steals more, you have to [defend your blinds](/learn/glossary/blind-defense) more too. The big blind gets help from the ante and the price of a call; the small blind doesn't: it pays more to continue and acts first after the flop. In our 40bb charts against a button open, queen-seven offsuit is a call from the big blind and a fold from the small blind; king-nine offsuit is a fold from the small blind too. Really weak hands such as {7c}{2d} are folded from the big blind at both 40 and 25bb.",
+          text: "Since everyone steals more, you have to [defend your blinds](/learn/glossary/blind-defense) more too. The ante and the price of a call help the big blind more than the small blind: the small blind has to put in 1.5bb instead of 1 and acts first after the flop. In our 40bb charts against a button open, queen-seven offsuit is a call from the big blind and a fold from the small blind; king-nine offsuit is a fold from the small blind too. Really weak hands such as {7c}{2d} are folded from the big blind at both 40 and 25bb.",
         },
         {
           t: "p",
-          text: "The shorter the stack, the more of the defense is an all-in rather than a call: at 25bb the big blind shoves against the button with deuces, ace-nine and king-queen offsuit, while king-nine offsuit is still a call, as at 40bb. That answer to a steal is exactly how a short stack applies pressure: if the button folds, the 4.5bb pot is yours without a showdown.",
+          text: "The shorter the stack, the more of the defense is an all-in rather than a call: at 25bb the big blind shoves against the button with deuces (already at 40bb), ace-nine and king-queen offsuit, while king-nine offsuit is still a call, as at 40bb. That answer to a steal is exactly how a short stack applies pressure: if the button folds, the 4.5bb pot is yours without a showdown.",
         },
         {
           t: "tool",
@@ -180,7 +180,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "The late stage starts near the money. The [bubble](/learn/glossary/bubble) is when one more elimination puts everyone in the prizes, and busting there is the most painful result. Chips stop being equal to money: doubling your stack adds less to your expected prize than busting takes away. So medium stacks tighten up and big stacks lean on them with steals.",
+          text: "The late stage starts near the money. The [bubble](/learn/glossary/bubble) is when one more elimination puts everyone in the prizes, and busting there is the most painful result. The gap between chips and money becomes most visible: doubling your stack adds less to your expected prize than busting takes away. So medium stacks tighten up and big stacks lean on them with steals.",
         },
         {
           t: "p",
@@ -203,7 +203,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "We have no charts below 15bb and no charts for calling an all-in, and we say so plainly. How to play 10bb and less, when to shove first in and how to answer someone else's shove is covered in [Push/fold](/learn/strategy/push-fold); the 15bb charts are in the [ranges tool](/learn/tools/ranges?stack=15).",
+          text: "We have no charts below 15bb and no charts for calling an all-in, and we say so plainly. How to play 10bb and less, when to shove first in and how to answer someone else's shove is covered in [push-fold](/learn/strategy/push-fold); the 15bb charts are in the [ranges tool](/learn/tools/ranges?stack=15&sit=open&hero=BTN).",
         },
         {
           t: "callout",
@@ -288,7 +288,7 @@ const page: StrategyPage = {
   faq: [
     {
       q: "How should a beginner play poker tournaments?",
-      a: "Count your stack in big blinds and play the chart for your stack: tight and positional early, more steals and big blind defense in the middle, all-ins from 15bb. Near the money, factor in ICM.",
+      a: "Count your stack in big blinds and play the chart for your stack: tight and positional early, more steals and big blind defense in the middle, and from 15bb make part of your opens all-ins, as the chart shows. Near the money, factor in ICM.",
     },
     {
       q: "What is the M-ratio in poker?",

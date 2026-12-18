@@ -15,7 +15,7 @@ const page: StrategyPage = {
   updated: "2026-12-18",
   published: "2026-12-18",
   card: "Why tournament chips aren't money: a worked ICM example, the bubble factor, short, medium and big stack play, final tables and satellites.",
-  lead: "ICM poker is about one model that turns tournament chips into money. In a cash game a chip is worth exactly its face value; in a tournament it isn't: busting on the bubble costs you more than doubling up gains you. Here is how ICM is calculated on a four-stack example, how much equity you need to call an all-in on the bubble, and how short, medium and big stacks should play, at the final table and in satellites.",
+  lead: "ICM in poker is the model that turns tournament chips into money. In a cash game a chip is worth exactly its face value; in a tournament it isn't: busting on the bubble costs you more than doubling up gains you. Here is how ICM is calculated on a four-stack example, how much equity you need to call an all-in on the bubble, and how short, medium and big stacks should play, at the final table and in satellites.",
   takeaways: [
     "ICM converts stacks into money based on the payouts: a big stack is worth less than its share of the chips, a short stack more.",
     "Chips you win are worth less than chips you lose. In our bubble example the medium stack, calling the big stack's shove, risks $294.9 to gain only $109.6.",
@@ -75,7 +75,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "You can see how ICM squeezes the stacks together. The [chip leader](/learn/glossary/chip-leader) has 40% of the chips but only 33.6% of the money. The short stack has 10% of the chips but 13.3% of the money: third and even second place are well within reach if someone else busts. With just 1,000 chips, shorty is worth more than a third of pokerfox in money: $133.2 against $336.0.",
+          text: "You can see how ICM squeezes the stacks together. The [chip leader](/learn/glossary/chip-leader) has 40% of the chips but only 33.6% of the money. The short stack has 10% of the chips but 13.3% of the money: third and even second place are well within reach if someone else busts. With just 1,000 chips, shorty is worth more than a third of what pokerfox is worth: $133.2 against $336.0.",
         },
         {
           t: "tool",
@@ -121,11 +121,11 @@ const page: StrategyPage = {
             ["pokerfox, 4,000", "You, 2,000", "$336.0", "$412.4 / $235.9", "100.1 / 176.5 = 56.7%"],
             ["pokerfox, 4,000", "river_rat, 3,000", "$336.0", "$435.3 / $166.6", "169.4 / 268.7 ≈ 63%"],
           ],
-          caption: "Same bubble: $500 / $300 / $200, blinds ignored. Without ICM each of these calls pays off at 50%. Equity needed = (fold − lose) / (win − lose).",
+          caption: "Same bubble: $500 / $300 / $200, everyone else folds, blinds ignored. Without ICM each of these calls pays off at 50%. Equity needed = (fold − lose) / (win − lose).",
         },
         {
           t: "p",
-          text: "The table shows three things. First, the medium stack facing the big stack risks the most: 72.9%. GTO Wizard's article on the bubble factor also says medium stacks have the highest bubble factors: busting ahead of several short stacks costs them the most. Second, the short stack needs less against the same shove, 61.1%: it has little to lose but the chance to sneak into the money. Third, the smaller the opponent's stack compared with yours, the smaller the premium. Losing to a short stack doesn't knock you out: river_rat needs 53.7% against shorty's shove, pokerfox needs 56.7% against 2,000, but about 63% against 3,000.",
+          text: "The table shows three things. First, the medium stack facing the big stack risks the most: 72.9%. GTO Wizard's article on the bubble factor also says medium stacks have the highest bubble factors: busting ahead of several short stacks costs them the most. Second, the short stack needs less against the same shove, 61.1%: it has less money at risk, $133.2, and a double-up adds relatively more for it. Third, the smaller the opponent's stack compared with yours, the smaller the premium. Losing to a short stack doesn't knock you out: river_rat needs 53.7% against shorty's shove, pokerfox needs 56.7% against 2,000, but about 63% against 3,000.",
         },
         {
           t: "callout",
@@ -150,7 +150,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "In a PokerNews article, 888poker's Ian Simpson puts the short stack's goal near the bubble simply: survive. Every opponent who busts moves you closer to the money, and you can cash even with a single chip. But a [short stack](/learn/glossary/short-stack) has no time to wait: blinds and antes keep rising, and with 10–15 big blinds the game comes down to [push/fold](/learn/glossary/push-fold). Which hands to shove is covered in [\"Push-fold strategy\"](/learn/strategy/push-fold); our 15bb charts are in the [ranges tool](/learn/tools/ranges?stack=15). Keep in mind: our charts have no ICM adjustments, and on the bubble calling an all-in takes more equity than without ICM, as the table above shows.",
+          text: "A PokerNews breakdown of a video by 888poker's Ian Simpson puts the short stack's goal near the bubble simply: survive. Every opponent who busts moves you closer to the money, and you can cash even with a single chip. But a [short stack](/learn/glossary/short-stack) has no time to wait: blinds and antes keep rising, and the shorter the stack, the more all-ins: our 15bb charts already mix regular raises and shoves, and from about 10 big blinds down the game comes down almost entirely to [push/fold](/learn/glossary/push-fold). Which hands to shove is covered in [\"Push-fold strategy\"](/learn/strategy/push-fold); our 15bb charts are in the [ranges tool](/learn/tools/ranges?stack=15&sit=open&hero=BTN). Keep in mind: our charts have no ICM adjustments, and on the bubble calling an all-in takes more equity than without ICM, as the table above shows.",
         },
         {
           t: "h3",
@@ -158,7 +158,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "The most awkward stack on the bubble, as the table above also shows. Lose a big pot to the big stack and you're out; lose one to a short stack and you become the short stack. Simpson notes that a medium stack's marginal hands become unplayable when bigger stacks sit to its left. A medium stack opens and calls tighter, especially against players who can bust it, and is happier to tangle with short stacks: river_rat needs only 53.7% against shorty's shove.",
+          text: "The most awkward stack on the bubble, as the table above also shows. Lose a big pot to the big stack and you're out; lose one to a short stack and you become the short stack. Simpson notes that a medium stack's marginal hands become unplayable when bigger stacks sit to its left. A medium stack plays tighter: it opens less and calls less, especially against players who can bust it, and is happier to tangle with short stacks: river_rat needs only 53.7% against shorty's shove.",
         },
         {
           t: "h3",
@@ -191,13 +191,13 @@ const page: StrategyPage = {
             ["8,000 → busts", "$260.0", "$70 (5th place)", "−$190.0"],
             ["4,000", "$198.7", "$235.2", "+$36.5"],
             ["2,000", "$148.5", "$189.3", "+$40.8"],
-            ["1,000", "$111.6", "$151.8", "+$40.2"],
+            ["1,000", "$111.6", "$151.8", "+$40.3"],
           ],
           caption: "The example's made-up payouts, blinds ignored. Figures from our ICM calculator.",
         },
         {
           t: "p",
-          text: "The two biggest stacks got all-in and the second busted in fifth. The leader almost doubled his chips but gained only $72.4 in money, far less than his opponent lost: $260.0 − $70 = $190.0. The other $117.5 went to the three players who weren't even in the hand: each gained between $36.5 and $40.8. A clash between the two big stacks is a gift to the short ones. That's why final-table leaders try not to play big pots against each other without a strong hand.",
+          text: "The two biggest stacks got all-in and the second busted in fifth. The leader almost doubled his chips but gained only $72.4 in money, far less than his opponent lost: $260.0 − $70 = $190.0. The other $117.6 went to the three players who weren't even in the hand: each gained between $36.5 and $40.8. A clash between the two big stacks is a gift to the short ones. That's why final-table leaders try not to play big pots against each other without a strong hand.",
         },
         {
           t: "p",
@@ -216,7 +216,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Say the 500 stack shoves and the leader is thinking about calling. If he wins, the satellite is over and all three get a seat: $500, so +$12.8. If he loses, the stacks are 4,500 / 3,000 / 1,500 / 1,000 and the leader is worth $473.0: −$14.2. He needs about 14.2 / 27.0 ≈ 53% equity, while risking only a tenth of his stack. The 3,000 stack facing a 1,500 shove needs even more: losing drops it to $396.0, winning gets it $500, so the threshold is (465.0 − 396.0) / (500 − 396.0) ≈ 66%.",
+          text: "Say the 500 stack shoves and the leader is thinking about calling. If he wins, the satellite is over and all three get a seat: $500, so +$12.8. If he loses, the stacks are 4,500 / 3,000 / 1,500 / 1,000 and the leader is worth $473.0: −$14.3. He needs about 14.3 / 27.1 ≈ 53% equity, while risking only a tenth of his stack. The 3,000 stack facing a 1,500 shove needs even more: losing drops it to $396.0, winning gets it $500, so the threshold is (465.0 − 396.0) / (500 − 396.0) ≈ 66%.",
         },
         {
           t: "p",
@@ -255,19 +255,19 @@ const page: StrategyPage = {
           t: "callout",
           tone: "warn",
           title: "Playing the bubble like a cash game",
-          text: "QQ against AK has 56.8% equity: a call in a cash game, but in the example above the medium stack facing the big stack's shove needs 72.9%. On the bubble the calling threshold is worked out in money, not chips.",
+          text: "QQ against offsuit AK has 56.8% equity: a call in a cash game, but in the example above the medium stack facing the big stack's shove needs 72.9%. On the bubble the calling threshold is worked out in money, not chips. Before you call, ask yourself whether the opponent can knock you out.",
         },
         {
           t: "callout",
           tone: "warn",
           title: "Folding into the money at any cost",
-          text: "The opposite extreme is folding everything while the blinds eat your stack. ICM ignores rising blinds: a short stack that waits too long loses its fold equity and limps into the money with a couple of big blinds. Shoving in time is part of bubble play too.",
+          text: "The opposite extreme is folding everything while the blinds eat your stack. ICM ignores rising blinds: a short stack that waits too long loses its fold equity and makes the money with a couple of big blinds. Shoving in time is part of bubble play too.",
         },
         {
           t: "callout",
           tone: "warn",
           title: "A big stack picking fights with another big stack",
-          text: "Pressure the medium stacks, not the opponent who can take half your chips. As the final-table example shows, when two big stacks collide, everyone else collects the money.",
+          text: "Pressure the medium stacks, not the opponent who can take most of your chips. As the final-table example shows, when two big stacks collide, the players who stayed out of the hand gain the most.",
         },
       ],
     },
@@ -291,7 +291,7 @@ const page: StrategyPage = {
     },
     {
       q: "Does ICM matter heads-up?",
-      a: "Not for decisions. With two players left, second place is guaranteed and the chance of first equals the chip share, so a player's ICM value grows exactly in proportion to their chips. You play it like a cash game, in chips.",
+      a: "Not for decisions. With two players left, second place is guaranteed and the chance of first equals the chip share, so every chip is worth the same: money = second prize + chip share × (first prize − second prize). Value grows linearly, and decisions are made in chips, as in a cash game.",
     },
   ],
   related: ["push-fold", "mtt-stages", "folding"],
@@ -301,8 +301,8 @@ const page: StrategyPage = {
     "All dollar figures: our [ICM calculator](/learn/tools/icm) (the Malmuth–Harville model); equity needed, bubble factor and risk premium: arithmetic in the text. QQ vs AK and AA vs KK equities: our [equity calculator](/learn/tools/equity).",
     "History and assumptions of the model (Harville, 1973; Malmuth, 1987; equal skill): Wikipedia, \"Independent Chip Model\".",
     "Bubble factor, risk premium, the BF / (BF + 1) formula, medium stacks as the target for pressure, folding AA in a satellite: Barry Carter, \"What is the Bubble Factor in poker tournaments?\", GTO Wizard blog (2023).",
-    "Short, medium and big stack goals near the bubble: \"Master The Basics of ICM With 888poker's Ian Simpson\", PokerNews (2025); \"How ICM Boosts Your Tournament Equity and Minimizes Risk\", PokerNews and GTO Wizard (2024), which also lists ICM's limits: equal skill, no position, no rising blinds.",
-    "ICM ignores future hands, blinds and position: Barry Carter, \"When ICM Breaks Down\", GTO Wizard blog (2023).",
+    "Short, medium and big stack goals near the bubble: Matthew Pitt, \"Master The Basics of ICM With 888poker's Ian Simpson\", PokerNews (2025), a breakdown of Simpson's video; \"How ICM Boosts Your Tournament Equity and Minimizes Risk\", PokerNews and GTO Wizard (2024), which also lists ICM's limits: equal skill, no position, no rising blinds.",
+    "ICM ignores future hands and how the blinds move: Barry Carter, \"When ICM Breaks Down\", GTO Wizard blog (2023).",
     "ICM tested on real tournaments: Juho Kim, \"Empirical Validation of the Independent Chip Model\", arXiv and IEEE Conference on Games (2025).",
     "Terms follow the PokerLoop [glossary](/learn/glossary).",
   ],

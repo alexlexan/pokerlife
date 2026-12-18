@@ -16,7 +16,7 @@ const page: StrategyPage = {
   lead: "Poker [tilt](/learn/glossary/tilt) is when your emotions start making the decisions for you: after a painful hand you play extra hands, call just to see, and try to win it all back. Everyone tilts, from beginners to pros, and it can cost several buy-ins in a single session. Here are the kinds of tilt, how to spot it in yourself and in your opponents, and a simple plan that keeps you from handing out buy-ins.",
   takeaways: [
     "Tilt is any emotional state that pulls you away from your normal game. It isn't only anger: fear and euphoria count too.",
-    "The root of tilt is variance: even a strong hand loses regularly, and that isn't injustice, it's math.",
+    "A common root of tilt is variance: even a strong hand loses regularly, and that isn't injustice, it's math.",
     "Set your anti-tilt rules before you play: a stop-loss, a time limit, short breaks and reviewing hands after the session.",
     "An opponent on tilt is a reason to play a little sharper, not a reason to needle them.",
   ],
@@ -45,7 +45,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "The best-known breakdown comes from mental game coach Jared Tendler in \"The Mental Game of Poker\" (co-written with Barry Carter). He identifies seven types of tilt. In practice they overlap, and most players have one or two favourites.",
+          text: "The best-known breakdown comes from mental game coach Jared Tendler in \"The Mental Game of Poker\" (co-written with Barry Carter). He identifies seven types of tilt. In practice they overlap, and many players have their favourites.",
         },
         {
           t: "table",
@@ -63,13 +63,13 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "One type that amateurs know well isn't on that list: winner's tilt. Ed Miller in Card Player calls it \"happy tilt\": after a big win a player feels untouchable, enters pots wider than usual, rarely folds and bluffs more. The chips won tonight feel like \"house money\", and they're easy to give back.",
+          text: "One type that amateurs know well isn't on that list: winner's tilt. Ed Miller in Card Player calls it \"happy tilt\": after a big win a player enters pots wider than usual, rarely folds and, if they like to bluff, bluffs more. Miller writes that such players \"feel bulletproof\" and stop thinking clearly about their decisions.",
         },
         {
           t: "callout",
           tone: "note",
           title: "Build your tilt profile.",
-          text: "Tendler suggests writing things down right after a session, while it's fresh: what set you off, what you told yourself, how it felt physically and when you stopped thinking. After a few entries you'll see which type of tilt is yours and how it starts.",
+          text: "Tendler suggests answering a few questions right after a session, while it's fresh: what set you off, what you told yourself, how it felt physically and when you stopped thinking. Your answers add up to your tilt profile, and it's worth writing down. After a few entries you'll see which type of tilt is yours and how it starts.",
         },
       ],
     },
@@ -80,7 +80,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "From the inside, tilt is almost invisible: your decisions feel reasonable, it's just \"what the spot calls for today\". So watch what you do, not how you feel. If you recognize two or three items from this list, you're already tilting.",
+          text: "From the inside, tilt is almost invisible: your decisions feel reasonable, it's just \"what the spot calls for today\". So watch what you do, not how you feel. Rough rule: if you recognize two or three items, you're most likely already tilting.",
         },
         {
           t: "list",
@@ -107,12 +107,12 @@ const page: StrategyPage = {
     },
     {
       id: "variance",
-      title: "The root of tilt: variance",
+      title: "A common root of tilt: variance",
       toc: "Variance",
       blocks: [
         {
           t: "p",
-          text: "Most tilt grows out of one misunderstanding: the feeling that correct play should win every hand. But in poker you control your decisions, not the cards. Over a short stretch [variance](/learn/glossary/variance) decides, and even a perfectly played hand loses regularly.",
+          text: "Much tilt grows out of one misunderstanding: the feeling that correct play should win every hand. But in poker you control your decisions, not the cards. Over a short stretch [variance](/learn/glossary/variance) decides, and even a perfectly played hand loses regularly.",
         },
         {
           t: "versus",
