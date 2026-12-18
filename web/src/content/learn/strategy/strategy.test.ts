@@ -35,6 +35,12 @@ describe.each(STRATEGY_SLUGS)("%s", (slug) => {
       expect(() => mapStrings(p, (s) => resolveTokens(s, l))).not.toThrow();
     }
   });
+  it("tool-block texts are plain (the card is a link): no `](`", async () => {
+    for (const l of ["ru", "en"] as const) {
+      const p = (await loadStrategyRaw(l, slug))!;
+      for (const sec of p.sections) for (const b of sec.blocks) if (b.t === "tool") expect(b.text, `${l}: ${b.text}`).not.toContain("](");
+    }
+  });
   it("every claim holds", async () => {
     const p = (await loadStrategyRaw("ru", slug))!;
     for (const c of p.claims) expect(checkClaim(c), JSON.stringify(c)).toMatchObject({ ok: true });
@@ -88,6 +94,7 @@ it("RU and EN hubs have the same structure, seo.title fits", async () => {
   const stripHub = (h: unknown) => JSON.stringify(h, (k, v) => (typeof v === "string" && k !== "tool" ? "" : v));
   expect(stripHub(en)).toBe(stripHub(ru));
   for (const h of [ru!, en!]) {
+    for (const it of h.tools.items) expect(it.text, it.text).not.toContain("](");
     expect(h.seo.title.length, h.seo.title).toBeLessThanOrEqual(STRATEGY_TITLE_MAX);
     expect(h.seo.description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
     expect(h.seo.description.length).toBeGreaterThanOrEqual(DESCRIPTION_MIN);

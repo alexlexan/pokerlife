@@ -138,10 +138,10 @@ export function Takeaways({ items }: { items: string[] }) {
   return (
     <div className="mt-6 rounded-lg border border-brand/35 bg-[color-mix(in_srgb,var(--accent-brand)_9%,var(--surface))] px-[18px] py-5 md:mt-7 md:px-[22px]">
       <span className="text-[11px] font-bold tracking-[0.16em] text-brand-text uppercase">{t("takeaways")}</span>
-      <ol className="mt-3 grid gap-2.5">
+      <ol role="list" className="mt-3 grid gap-2.5">
         {items.map((it, i) => (
           <li key={i} className="flex gap-3 text-[15px] leading-normal">
-            <span className="grid size-6 flex-none place-items-center rounded-full bg-brand-solid text-xs font-bold text-brand-foreground">{i + 1}</span>
+            <span aria-hidden className="grid size-6 flex-none place-items-center rounded-full bg-brand-solid text-xs font-bold text-brand-foreground">{i + 1}</span>
             <span className="min-w-0">
               <RichText text={it} />
             </span>
@@ -152,8 +152,26 @@ export function Takeaways({ items }: { items: string[] }) {
   );
 }
 
-/** Link from an article to one of our tools (Doop cp95l4drkj); `href` is a preset, default the tool's page. */
-export function ToolCard({ tool, text, href }: { tool: Tool; text: string; href?: string }) {
+/**
+ * Link from an article to one of our tools (Doop cp95l4drkj); `href` is a preset, default the tool's page.
+ * `name`/`kind` override the defaults (hub: short pairs «Калькулятор / Эквити»); `compact` is arrow-only, for hub grids.
+ * `text` is plain: the whole card is a link.
+ */
+export function ToolCard({
+  tool,
+  text,
+  href,
+  name,
+  kind,
+  compact,
+}: {
+  tool: Tool;
+  text: string;
+  href?: string;
+  name?: string;
+  kind?: string;
+  compact?: boolean;
+}) {
   const t = useTranslations();
   return (
     <Link
@@ -167,56 +185,92 @@ export function ToolCard({ tool, text, href }: { tool: Tool; text: string; href?
         <LayoutGrid className="size-[22px]" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="eyebrow">{t("strategy.tool.kind")}</span>
-        <b className="text-base">{t(`learn.tools.hub.${tool}.name`)}</b>
-        <span className="text-[13.5px] leading-[1.45] text-muted-foreground">
-          <RichText text={text} />
-        </span>
+        <span className="eyebrow">{kind ?? t("strategy.tool.kind")}</span>
+        <b className="text-base">{name ?? t(`learn.tools.hub.${tool}.name`)}</b>
+        <span className="text-[13.5px] leading-[1.45] text-muted-foreground">{text}</span>
       </span>
-      <span className="flex-none text-sm font-semibold text-brand-text">{t("strategy.tool.open")} →</span>
+      <span className="flex-none text-sm font-semibold text-brand-text">
+        <span className={compact ? "sr-only" : "max-md:sr-only"}>{t("strategy.tool.open")} </span>
+        <span aria-hidden>→</span>
+      </span>
     </Link>
   );
 }
 
-/** Track width of the share bar fits this many percent; BTN at 100bb is the widest open. */
-const BAR_MAX_PCT = 60;
+/** Share bar: the track is full at this many percent (BTN at 100bb is the widest open, ~46%). */
+const BAR_MAX_PCT = 50;
 
-/** Open-raise shares by position: stacked cards on phones, a 3-column table from md (Doop OZfTuFUAEd / v1YALQXqSr). */
+function ShareBar({ pct }: { pct: number }) {
+  return (
+    <span className="h-2 flex-1 overflow-hidden rounded-full bg-line md:w-[120px] md:flex-none" aria-hidden>
+      <i className="block h-full rounded-full bg-brand-solid" style={{ width: `${Math.min(100, (pct / BAR_MAX_PCT) * 100)}%` }} />
+    </span>
+  );
+}
+
+/** Open-raise shares by position: a real table from md, separate cards on phones (Doop v1YALQXqSr / OZfTuFUAEd). */
 function OpenTable({ stack, rows }: { stack: number; rows: { hero: string; note: string; pct?: number }[] }) {
   const t = useTranslations("strategy.openTable");
+  const label = (h: string) => (h === "UTG1" ? "UTG+1" : h);
+  const checked = rows.map((r) => {
+    if (r.pct === undefined) throw new Error(`openTable ${r.hero}: pct missing — use loadStrategy`);
+    return { ...r, pct: r.pct };
+  });
   return (
     <figure className="mt-5">
-      <div className={cn(PANEL, "overflow-hidden")}>
-        <div className="hidden grid-cols-[90px_200px_1fr] bg-surface-2/60 px-3.5 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase md:grid">
-          <span>{t("position")}</span>
-          <span>{t("share")}</span>
-          <span>{t("adds")}</span>
-        </div>
-        {rows.map((r) => (
-          <div
-            key={r.hero}
-            className="grid grid-cols-[70px_1fr] gap-x-3 gap-y-1 border-t border-line px-3.5 py-3 text-sm max-md:nth-2:border-t-0 md:grid-cols-[90px_200px_1fr] md:items-center"
-          >
-            <b>{r.hero === "UTG1" ? "UTG+1" : r.hero}</b>
-            <span className="flex items-center gap-2.5">
-              {r.pct === undefined ? (
-                <span className="font-semibold text-muted-foreground">—</span>
-              ) : (
-                <>
-                  <span className="h-2 w-[120px] flex-none overflow-hidden rounded-full bg-surface-2" aria-hidden>
-                    <i className="block h-full rounded-full bg-brand-solid" style={{ width: `${Math.min(100, (r.pct / BAR_MAX_PCT) * 100)}%` }} />
-                  </span>
+      <table className="hidden w-full border-collapse text-sm md:table">
+        <thead>
+          <tr>
+            {(["position", "share", "adds"] as const).map((k) => (
+              <th
+                key={k}
+                scope="col"
+                className="border-b border-line px-3 py-2.5 text-left text-xs-plus font-semibold tracking-[0.12em] text-muted-foreground uppercase"
+              >
+                {t(k)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {checked.map((r) => (
+            <tr key={r.hero}>
+              <th scope="row" className="w-[90px] border-b border-line p-3 text-left font-bold">
+                {label(r.hero)}
+              </th>
+              <td className="w-[240px] border-b border-line p-3">
+                <span className="flex items-center gap-2.5">
+                  <ShareBar pct={r.pct} />
                   <span className="font-semibold tabular-nums">≈ {r.pct}%</span>
-                </>
-              )}
-            </span>
-            <span className="col-span-2 leading-[1.45] text-ink/82 md:col-span-1">
-              <RichText text={r.note} />
-            </span>
-          </div>
-        ))}
+                </span>
+              </td>
+              <td className="border-b border-line p-3 leading-[1.45] text-ink/82">
+                <RichText text={r.note} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="md:hidden">
+        <p className="mb-2 flex justify-between text-[10.5px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+          {t("position")} · {t("share").toLowerCase()} · {t("adds").toLowerCase()}
+        </p>
+        <div className="flex flex-col gap-2">
+          {checked.map((r) => (
+            <div key={r.hero} className={cn(PANEL, "rounded-xl px-3.5 py-3")}>
+              <div className="flex items-center gap-3">
+                <b className="w-[52px] flex-none text-sm font-bold">{label(r.hero)}</b>
+                <ShareBar pct={r.pct} />
+                <span className="w-12 flex-none text-right text-sm font-semibold tabular-nums">≈ {r.pct}%</span>
+              </div>
+              <p className="mt-2 text-[13.5px] leading-normal text-ink/80">
+                <RichText text={r.note} />
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
-      <figcaption className="mt-2 text-13 text-muted-foreground">{t("note", { stack })}</figcaption>
+      <figcaption className="mt-2.5 text-[12.5px] leading-normal text-muted-foreground">{t("note", { stack })}</figcaption>
     </figure>
   );
 }
