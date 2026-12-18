@@ -36,6 +36,7 @@
 - Прошли во 2-й день - advanced to Day 2, не advanced on Day 2: on значит уже во время дня. «552 players advanced on Day 2» → «552 players advanced to Day 2»
 - Попал в призы, поймав карту на ривере - hit on the river and made the money, не made the money by hitting a card on the river: by hitting a card звучит как перевод. «and he made the money by hitting a card on the river» → «but he hit on the river and made the money»
 - Комбинации без артикля: with middle pair, with top pair, flopped two pair; не a middle pair. «got his chips in with a middle pair against top set» → «got his chips in with middle pair against top set»
+- обнял поднял (прощание в посте) - Big hugs, не дословное Hugs and hands up. «Hugs and hands up» → «Big hugs»
 
 ## Переводчик (RU)
 
