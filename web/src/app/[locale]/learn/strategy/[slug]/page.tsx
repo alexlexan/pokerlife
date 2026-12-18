@@ -9,7 +9,7 @@ import { StrategyCard } from "@/components/learn/strategy-card";
 import { PathAside, PathNext } from "@/components/learn/strategy-path";
 import { JsonLd } from "@/components/seo/json-ld";
 import { STRATEGY_PATH, STRATEGY_SLUGS, loadStrategy, loadStrategyCards } from "@/content/learn/strategy/registry";
-import { learnArticle, learnBreadcrumb } from "@/lib/learn/json-ld";
+import { STRATEGY_RESOURCE_TYPE, learnArticle, learnBreadcrumb } from "@/lib/learn/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
 import { absoluteUrl, type Locale } from "@/lib/seo";
 
@@ -52,7 +52,11 @@ export default async function StrategyArticle({ params }: Props) {
     <>
       <JsonLd
         data={[
-          learnArticle(page, loc, path, tl(`level.${page.level}`), `${absoluteUrl(path, loc)}/opengraph-image`),
+          learnArticle(page, loc, path, tl(`level.${page.level}`), {
+            image: `${absoluteUrl(path, loc)}/opengraph-image`,
+            resourceType: STRATEGY_RESOURCE_TYPE[loc],
+            published: page.published ?? page.updated,
+          }),
           learnBreadcrumb(loc, tNav("home"), [
             [tl("title"), "/learn"],
             [t("title"), "/learn/strategy"],
@@ -62,6 +66,7 @@ export default async function StrategyArticle({ params }: Props) {
       />
       <LearnPageView
         page={page}
+        eyebrowExtra={t(`group.${page.group}`)}
         section={{ label: t("title"), href: "/learn/strategy" }}
         afterLead={<Takeaways items={page.takeaways} />}
         asideExtra={i >= 0 ? <PathAside step={i + 1} total={STRATEGY_PATH.length} nextTitle={next?.title} /> : null}

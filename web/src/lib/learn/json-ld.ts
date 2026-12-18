@@ -18,6 +18,7 @@ export const LEARN_PUBLISHED = "2026-12-11";
 const ORGANIZATION = { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL };
 
 const RESOURCE_TYPE: Record<Locale, string> = { ru: "Правила игры", en: "Game rules" };
+export const STRATEGY_RESOURCE_TYPE: Record<Locale, string> = { ru: "Стратегия", en: "Strategy guide" };
 
 /**
  * A rules or guide page as an Article that is also a LearningResource; `dateModified` from `page.updated`,
@@ -28,8 +29,15 @@ export function learnArticle(
   locale: Locale,
   path: string,
   level: string,
-  image?: string,
+  opts: {
+    image?: string;
+    /** learningResourceType; default is the rules one. */
+    resourceType?: string;
+    /** ISO date of the first publication; default is the section's launch. Never later than `updated`. */
+    published?: string;
+  } = {},
 ) {
+  const published = opts.published ?? LEARN_PUBLISHED;
   const url = absoluteUrl(path, locale);
   return {
     "@context": "https://schema.org",
@@ -38,16 +46,16 @@ export function learnArticle(
     name: page.title,
     description: page.seo.description,
     inLanguage: locale,
-    datePublished: page.updated && page.updated < LEARN_PUBLISHED ? page.updated : LEARN_PUBLISHED,
+    datePublished: page.updated && page.updated < published ? page.updated : published,
     ...(page.updated ? { dateModified: page.updated } : {}),
-    image: image ?? `${SITE_URL}/og/${locale}.png`,
+    image: opts.image ?? `${SITE_URL}/og/${locale}.png`,
     author: ORGANIZATION,
     publisher: ORGANIZATION,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     url,
     about: { "@type": "Thing", name: page.title },
     educationalLevel: level,
-    learningResourceType: RESOURCE_TYPE[locale],
+    learningResourceType: opts.resourceType ?? RESOURCE_TYPE[locale],
     timeRequired: `PT${page.minutes}M`,
     isAccessibleForFree: true,
   };

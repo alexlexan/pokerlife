@@ -1465,7 +1465,7 @@
       "note": "Shares come straight from our preflop charts: tournament, 8-handed, {stack}bb stacks, folded to you."
     },
     "group": { "basics": "Basics", "streets": "Preflop & postflop", "tournaments": "Tournaments", "mind": "Mental game" },
-    "path": { "title": "Beginner path", "step": "Step {n} of {total}", "next": "Next: {title}", "cta": "Read next" },
+    "path": { "title": "Beginner path", "step": "Step {n} of {total}", "next": "Next: {title}", "cta": "Keep reading" },
     "all": "All",
     "articles": "{n, plural, one {# article} other {# articles}}",
     "sources": "Sources and fact-check",

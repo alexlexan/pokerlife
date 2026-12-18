@@ -16,6 +16,8 @@ export type Claim =
 
 export interface StrategyPage extends Omit<LearnPage, "tile" | "related"> {
   group: StrategyGroup;
+  /** ISO date of the first publication (datePublished); defaults to `updated`. */
+  published?: string;
   /** «Key points» after the lead, 3–5 items. */
   takeaways: Rich[];
   /** Card line (hub, «Read also», «More in strategy» on glossary pages). */

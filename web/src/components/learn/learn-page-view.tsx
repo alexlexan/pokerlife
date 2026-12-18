@@ -19,6 +19,7 @@ export function LearnPageView({
   related = [],
   kind = "rules",
   section,
+  eyebrowExtra,
   afterLead,
   asideExtra,
   afterFaq,
@@ -31,6 +32,8 @@ export function LearnPageView({
   kind?: "rules" | "guide";
   /** Middle breadcrumb link and eyebrow instead of «Правила игр» (strategy: { label: "Стратегия", href: "/learn/strategy" }). */
   section?: { label: string; href: string };
+  /** Shown in the eyebrow after the section label (strategy: the group, «Основы»). */
+  eyebrowExtra?: string;
   /** «Главное» right after the lead. */
   afterLead?: React.ReactNode;
   /** «Путь новичка» card under the TOC (sticky with it). */
@@ -86,7 +89,8 @@ export function LearnPageView({
 
         <article className="min-w-0">
           <span className="eyebrow">
-            {section?.label ?? (kind === "rules" ? t("eyebrow") : t("title"))} · {level} · {minutes}
+            {section?.label ?? (kind === "rules" ? t("eyebrow") : t("title"))}
+            {eyebrowExtra && ` · ${eyebrowExtra}`} · {level} · {minutes}
           </span>
           <h1 className="mt-2 text-[28px] leading-[1.1] md:mt-3 md:text-[46px] md:leading-[1.06]">{page.h1 ?? page.title}</h1>
           {page.subtitle && <p className="mt-1.5 text-13 text-muted-foreground md:mt-2 md:text-sm">{page.subtitle}</p>}
