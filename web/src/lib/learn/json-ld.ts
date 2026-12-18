@@ -23,7 +23,13 @@ const RESOURCE_TYPE: Record<Locale, string> = { ru: "Правила игры", e
  * A rules or guide page as an Article that is also a LearningResource; `dateModified` from `page.updated`,
  * `datePublished` the section's launch (never after the modification).
  */
-export function learnArticle(page: LearnPage, locale: Locale, path: string, level: string) {
+export function learnArticle(
+  page: Omit<LearnPage, "tile" | "related"> & { related?: string[] },
+  locale: Locale,
+  path: string,
+  level: string,
+  image?: string,
+) {
   const url = absoluteUrl(path, locale);
   return {
     "@context": "https://schema.org",
@@ -34,7 +40,7 @@ export function learnArticle(page: LearnPage, locale: Locale, path: string, leve
     inLanguage: locale,
     datePublished: page.updated && page.updated < LEARN_PUBLISHED ? page.updated : LEARN_PUBLISHED,
     ...(page.updated ? { dateModified: page.updated } : {}),
-    image: `${SITE_URL}/og/${locale}.png`,
+    image: image ?? `${SITE_URL}/og/${locale}.png`,
     author: ORGANIZATION,
     publisher: ORGANIZATION,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
