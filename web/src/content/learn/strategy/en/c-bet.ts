@@ -102,7 +102,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "A [wet board](/learn/glossary/wet-board) gives many draws and made hands, mostly to the player who called. With {Ac}{Kd} you have just two [overcards](/learn/glossary/overcard) here: against {9h}{8h} your [equity](/learn/glossary/equity) is 4.7%. Betting this hand means paying to get called by better hands. On low connected flops the in-position raiser bets less often, and sizes more carefully when it does.",
+          text: "A [wet board](/learn/glossary/wet-board) gives many draws and made hands, mostly to the player who called. With {Ac}{Kd} you have just two [overcards](/learn/glossary/overcard) here: against {9h}{8h} your [equity](/learn/glossary/equity) is 4.7%. Betting this hand means paying to get called by better hands. On low connected flops the in-position raiser bets less often.",
         },
         {
           t: "p",
@@ -217,7 +217,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "You don't even have a pair. Why bet? Look at what river_rat might hold. His defending range includes K9o and K7o, and against those your ace high is nearly dead: against {Kd}{9c} you have 13.4%. It includes 87s: against {8c}{7c} you have 21.9%. Those hands will call. But many more hands, like JTo, missed: against {Jh}{Td} you have 75.7%, and still the opponent has 24.3%, a decent chance to outdraw you by the river.",
+          text: "You don't even have a pair. Why bet? Look at what river_rat might hold. His defending range includes K9o and K7o, and against those your ace high is far behind: against {Kd}{9c} you have 13.4%. It includes 87s: against {8c}{7c} you have 21.9%. Those hands will call. But many more hands, like JTo, missed: against {Jh}{Td} you have 75.7%, and still the opponent has 24.3%, a decent chance to outdraw you by the river.",
         },
         {
           t: "p",
@@ -250,7 +250,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "The worst cards for a second barrel are the ones that helped your opponent: on {Kc}{7h}{2s} that's, for example, an eight or a six: an eight gives 87s two pair and 65s a straight draw, a six gives 76o two pair. On such a turn, with no hand and no draw, check more often.",
+          text: "The worst cards for a second barrel are the ones that helped your opponent. On {Kc}{7h}{2s} that's, for example, an eight (two pair for 87s, a straight draw for 65s) or a six (two pair for 76o). On such a turn, with no hand and no draw, check more often.",
         },
         {
           t: "callout",

@@ -104,7 +104,7 @@ const page: StrategyPage = {
           t: "callout",
           tone: "tip",
           title: "Why AQs calls and A4s raises.",
-          text: "A strong hand doesn't need a fold: it wins often enough already, and calling keeps the opponent's weaker hands in the pot. A weak hand needs the fold: calling with it is expensive, while a 3-bet often takes the pot right away. That is why the 3-bet ranges in our charts are often closer to [polarized](/learn/glossary/polarized): the top of the range for value plus a few blocker bluffs, with the middle going into calls. Against a strong opener, and in spots where calling is unattractive (the small blind, for example), coaches suggest a more linear 3-bet: strong hands, no bluffs. More in the article on [hand ranges](/learn/strategy/hand-ranges).",
+          text: "A strong hand doesn't need a fold: it wins often enough already, and calling keeps the opponent's weaker hands in the pot. A weak hand needs the fold: calling with it is expensive, while a 3-bet often takes the pot right away. That is why the 3-bet ranges in our charts are often closer to [polarized](/learn/glossary/polarized): the top of the range for value plus a few blocker bluffs, with the middle going into calls. Against a strong opener, and in spots where calling is unattractive (the small blind, for example), coaches suggest a more linear 3-bet: simply the strongest hands in a row, with no separate bluffs. More in the article on [hand ranges](/learn/strategy/hand-ranges).",
         },
       ],
     },
@@ -134,7 +134,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Calling an open when you haven't put any chips in yet is a [cold call](/learn/glossary/cold-call). Calling with a strong hand instead of raising, so as not to show strength, is a [smooth call](/learn/glossary/smooth-call): at 40bb the cutoff calls an under-the-gun open with AQs. In our 40bb spots the calls are medium and small pairs and suited broadways like KQs: they play well after the flop but aren't strong enough to inflate the pot.",
+          text: "Calling an open when you haven't put any chips in yet is a [cold call](/learn/glossary/cold-call). Calling with a strong hand instead of raising, so as not to show strength, is a [smooth call](/learn/glossary/smooth-call): at 40bb the cutoff calls an under-the-gun open with AQs. The other calls in our 40bb spots are mostly pairs, suited broadways like KQs and connectors: they play well after the flop but aren't strong enough to inflate the pot.",
         },
         {
           t: "p",
@@ -232,11 +232,11 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "**In position** you can call a 3-bet wider: medium pairs, suited broadways and connectors. **Out of position** there are fewer calls, and the decision more often comes down to 4-bet or fold. A value 4-bet is the very top: big pairs and ace-king. Bluff 4-bets use hands with an ace blocker, the same A5s–A2s: the ace makes it less likely the opponent holds aces or ace-king.",
+          text: "With deep stacks (around 100bb), **in position** you can call a 3-bet wider: medium pairs, suited broadways and connectors. **Out of position** there are fewer calls, and the decision more often comes down to 4-bet or fold. A value 4-bet is the very top: big pairs and ace-king. Bluff 4-bets use hands with an ace blocker, the same A5s–A2s: the ace makes it less likely the opponent holds aces or ace-king.",
         },
         {
           t: "p",
-          text: "With a short stack it gets simpler and harsher. At 40bb, after an open to 2bb and a 3-bet to 6bb, any normal 4-bet takes a third of the stack or more, so the 4-bet here is usually just an all-in. That means facing a 3-bet you are really choosing between all-in and fold, and calling leaves few chips to play with after the flop.",
+          text: "With a short stack it gets simpler and harsher. At 40bb, after an open to 2bb and a 3-bet to 6bb, any normal 4-bet takes a third of the stack or more, so the 4-bet here is usually just an all-in. Calling is possible too, but it leaves an SPR of about 2.5 (as in the example above), so call only with a hand you are ready to get the rest in with after the flop. More often the choice comes down to two options: all-in or fold.",
         },
       ],
     },
@@ -280,7 +280,7 @@ const page: StrategyPage = {
     },
     {
       q: "What hands should I 3-bet?",
-      a: "For value: big pairs and ace-king, plus suited AQ and AJ and medium pairs against wide opens. For light 3-bets: blocker hands such as suited A5s–A2s. Exact ranges for 40bb and 25bb stacks are in our [charts](/learn/tools/ranges).",
+      a: "For value: big pairs and ace-king, plus suited AQ and AJ and medium pairs against wide opens. For light 3-bets: blocker hands such as suited A5s and A4s. Exact ranges for 40bb and 25bb stacks are in our [charts](/learn/tools/ranges).",
     },
     {
       q: "What is a squeeze in poker?",

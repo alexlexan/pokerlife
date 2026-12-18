@@ -141,11 +141,11 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Now the same hand bets 25, a quarter of the pot. Equity needed: 25 / (100 + 25 + 25) = 25 / 150 ≈ 16.7%. That's less than 19.6%, so calling with the draw is now profitable: the small bet sold them a cheap card. Against {Jh}{Th} specifically, the calculator gives {As}{Kd} 79.5% to 20.5%, a touch above the chart figure because the calculator sees both hands.",
+          text: "Now you bet 25, a quarter of the pot. Equity needed: 25 / (100 + 25 + 25) = 25 / 150 ≈ 16.7%. That's less than 19.6%, so calling with the draw is now profitable: the small bet sold them a cheap card. Against {Jh}{Th} specifically, the calculator gives {As}{Kd} 79.5% to 20.5%, a touch above the chart figure because the calculator sees both hands.",
         },
         {
           t: "p",
-          text: "On the flop protection is harder. With two cards to come, the same {Jh}{Th} on {Kh}{7h}{2c} has 39.5% against {As}{Kd}, while even a pot-sized bet only asks for 33.3%. So if it comes to an all-in on the flop, the bet doesn't \"switch off\" the draw: it has enough equity. What works instead is betting each street, so that every next card is expensive. Keep [implied odds](/learn/glossary/implied-odds) in mind too: if your opponent expects to get paid after hitting the flush, a slightly worse price is still enough for them.",
+          text: "On the flop protection is harder. With two cards to come, the same {Jh}{Th} on {Kh}{7h}{2c} has 39.5% against {As}{Kd}, while even a pot-sized bet only asks for 33.3%. So on the flop no bet makes calling with the flush draw a mistake: it has enough equity even against an all-in. What works instead is betting each street, so that every next card is expensive. Keep [implied odds](/learn/glossary/implied-odds) in mind too: if your opponent expects to get paid after hitting the flush, a slightly worse price is still enough for them.",
         },
         { t: "h3", text: "Bluffs: the same size as value" },
         {
@@ -174,7 +174,7 @@ const page: StrategyPage = {
         { t: "h3", text: "When it's too late to fold" },
         {
           t: "p",
-          text: "You bet half the pot on the flop, 500, and get called: the pot is 2,000 and each of you has 3,500 left. On the turn you bet ⅔ of the pot, about 1,350, and your opponent moves all-in. You have to call 3,500 − 1,350 = 2,150, and the final pot is 2,000 + 3,500 + 3,500 = 9,000. Equity needed: 2,150 / 9,000 ≈ 23.9%. At that price only a hand with less than ~24% equity is a fold: you are [pot committed](/learn/glossary/pot-committed).",
+          text: "You bet half the pot on the flop, 500, and get called: the pot is 2,000 and each of you has 3,500 left. On the turn you bet ⅔ of the pot, about 1,350, and your opponent moves all-in. You have to call 3,500 − 1,350 = 2,150, and the final pot is 2,000 + 3,500 + 3,500 = 9,000. Equity needed: 2,150 / 9,000 ≈ 23.9%. Only a hand with less than 24% equity is a fold, and after your two bets you rarely hold one: you are [pot committed](/learn/glossary/pot-committed).",
         },
         {
           t: "p",
@@ -214,7 +214,7 @@ const page: StrategyPage = {
         { t: "h3", text: "Blocking bet" },
         {
           t: "p",
-          text: "A [blocking bet](/learn/glossary/blocking-bet) is a small bet out of position that lets you set the price of the showdown yourself. You have a medium hand on the river, the pot is 300, and you bet 75 (¼ pot). If your opponent calls, showdown cost you 75; had you checked, they could have bet 200 and put you to a tough decision. The downside: an observant opponent answers it with a raise, and a small bet with nowhere to go turns into a fold.",
+          text: "A [blocking bet](/learn/glossary/blocking-bet) is a small bet out of position that lets you set the price of the showdown yourself. You have a medium hand on the river, the pot is 300, and you bet 75 (¼ pot). If your opponent calls, showdown cost you 75; had you checked, they could have bet 200 and put you to a tough decision. The downside: an observant opponent answers it with a raise, and with a medium hand you have to fold after putting chips in.",
         },
         { t: "h3", text: "Overbet" },
         {
