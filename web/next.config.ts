@@ -45,6 +45,12 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // The strategy OG card reads its font from src/assets at render time; standalone output only copies traced files.
+  // Keys are picomatch globs over the route path («*» matches the [locale]/[slug] segments; the metadata route may
+  // carry a trailing id segment).
+  outputFileTracingIncludes: {
+    "/*/learn/strategy/*/opengraph-image{,/**}": ["./src/assets/fonts/**"],
+  },
   async headers() {
     // The site runs behind the granite.so edge (TLS only, no nginx), so every security header comes from here.
     return [{ source: "/:path*", headers: securityHeaders }];

@@ -4,16 +4,19 @@
 // no reserved font name: src/assets/fonts/Onest-OFL.txt.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 import { STRATEGY_SLUGS, loadStrategy } from "@/content/learn/strategy/registry";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const dynamicParams = false;
 export const generateStaticParams = () => STRATEGY_SLUGS.map((slug) => ({ slug }));
 
 export default async function Image({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   const page = await loadStrategy(locale, slug);
+  if (!page) notFound();
   const font = await readFile(path.join(process.cwd(), "src/assets/fonts/Onest-Bold.ttf"));
   return new ImageResponse(
     (
@@ -33,7 +36,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         <div style={{ fontSize: 28, letterSpacing: 4, color: "#FF3D8B", textTransform: "uppercase" }}>
           {locale === "ru" ? "Стратегия покера" : "Poker strategy"}
         </div>
-        <div style={{ fontSize: 72, lineHeight: 1.05 }}>{page?.h1 ?? page?.title ?? ""}</div>
+        <div style={{ fontSize: 72, lineHeight: 1.05 }}>{page.h1 ?? page.title}</div>
         <div style={{ fontSize: 30, color: "#8F89A3" }}>PokerLoop</div>
       </div>
     ),
