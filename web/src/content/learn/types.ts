@@ -39,10 +39,10 @@ export type Block =
   | { t: "quizBanner"; title?: string; text?: string; href?: string }
   /** Quotes from streams (glossary term page): italic blockquotes with an accent bar. */
   | { t: "quotes"; items: Rich[] }
-  /** Карточка инструмента (ToolCard): `href` — пресет (`/learn/tools/ranges?stack=100&sit=open&hero=UTG`), иначе TOOL_PATH. */
+  /** Tool card (ToolCard): `href` is a preset (`/learn/tools/ranges?stack=100&sit=open&hero=UTG`), otherwise TOOL_PATH. */
   | { t: "tool"; tool: "equity" | "icm" | "ranges"; text: Rich; href?: string }
-  /** Опен-рейзы по позициям. `pct` не пишется руками: его ставит загрузчик стратегии из charts.json. */
-  | { t: "openTable"; stack: 100 | 40 | 25 | 15; rows: { hero: "UTG" | "UTG1" | "LJ" | "HJ" | "CO" | "BTN" | "SB"; note: Rich; pct?: number }[] };
+  /** Open-raises by position. `pct` is never written by hand: the strategy loader sets it from charts.json. */
+  | { t: "openTable"; stack: 100 | 40 | 25 | 15; rows: { hero: "UTG" | "UTG1" | "LJ" | "HJ" | "CO" | "BTN"; note: Rich; pct?: number }[] };
 
 export interface VersusSide {
   cards: CardSpec[];

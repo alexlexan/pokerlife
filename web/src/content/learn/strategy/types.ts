@@ -1,12 +1,12 @@
-// web/src/content/learn/strategy/types.ts — «Стратегия»: статьи и хаб. RU и EN одной статьи — одна структура
-// (strategy.test.ts), различаются только строки.
+// web/src/content/learn/strategy/types.ts — Strategy: articles and hub. RU and EN of one article share one structure
+// (strategy.test.ts); only the strings differ.
 import type { Action, Spot } from "@/lib/learn/ranges/model";
 import type { LearnPage, Rich } from "../types";
 
 export type StrategyGroup = "basics" | "streets" | "tournaments" | "mind";
 export const STRATEGY_GROUPS: readonly StrategyGroup[] = ["basics", "streets", "tournaments", "mind"];
 
-/** Факт, на котором держится текст; strategy.test.ts проверяет каждый (lib/learn/strategy/claims.ts). */
+/** A fact the text rests on; strategy.test.ts checks each one (lib/learn/strategy/claims.ts). */
 export type Claim =
   | { kind: "chart"; spot: Spot; hand: string; action: Action }
   | { kind: "outs"; outs: number; from: "flop" | "turn"; to: "next" | "river"; pct: number }
@@ -16,16 +16,16 @@ export type Claim =
 
 export interface StrategyPage extends Omit<LearnPage, "tile" | "related"> {
   group: StrategyGroup;
-  /** «Главное» после лида, 3–5 пунктов. */
+  /** «Key points» after the lead, 3–5 items. */
   takeaways: Rich[];
-  /** Строка карточки (хаб, «Читайте также», «Подробнее в стратегии» в глоссарии). */
+  /** Card line (hub, «Read also», «More in strategy» on glossary pages). */
   card: string;
-  /** 3 статьи стратегии. */
+  /** 3 strategy articles. */
   related: string[];
-  /** Слаги терминов глоссария, которые статья объясняет (их страницы ссылаются сюда). */
+  /** Glossary term slugs the article explains (their pages link here). */
   terms: string[];
   claims: Claim[];
-  /** «Источники и проверка» в конце статьи. */
+  /** «Sources and checks» at the end of the article. */
   sources: Rich[];
 }
 

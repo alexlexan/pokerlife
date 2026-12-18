@@ -18,7 +18,10 @@ export function checkClaim(c: Claim): ClaimResult {
     case "chart": {
       const chart = findChart(c.spot);
       if (!chart || !isHand(c.hand)) return { ok: false, actual: chart ? `bad hand ${c.hand}` : "no chart" };
-      const a = mainAction(mixOf(chart, c.hand));
+      const mix = mixOf(chart, c.hand);
+      const a = mainAction(mix);
+      // Mix values are percents summing to 100. Articles may only claim pure actions.
+      if ((mix[a] ?? 0) < 100) return { ok: false, actual: `mix ${JSON.stringify(mix)}` };
       return { ok: a === c.action, actual: a };
     }
     case "outs": {
@@ -34,6 +37,8 @@ export function checkClaim(c: Claim): ClaimResult {
       return { ok: oneIn === c.oneIn, actual: `1 in ${oneIn}` };
     }
     case "equity": {
+      const all = [...c.hands.flatMap((h) => cards(h)), ...cards(c.board ?? "")];
+      if (new Set(all).size !== all.length) return { ok: false, actual: "duplicate card" };
       const rows = equityExact("nlh", c.hands.map(cards), cards(c.board ?? "")).rows;
       const pct = rows.map((r) => r.equity * 100);
       return { ok: pct.length === c.pct.length && pct.every((p, i) => near(p, c.pct[i], 1)), actual: pct.map(round1).join(" / ") };
@@ -43,5 +48,6 @@ export function checkClaim(c: Claim): ClaimResult {
       return { ok: eq.length === c.equity.length && eq.every((v, i) => near(v, c.equity[i], Math.max(0.005 * c.equity[i], 0.01))), actual: eq.map(round1).join(" / ") };
     }
   }
-  return { ok: false, actual: "unknown claim" };
+  const never: never = c;
+  throw new Error(`unknown claim ${JSON.stringify(never)}`);
 }

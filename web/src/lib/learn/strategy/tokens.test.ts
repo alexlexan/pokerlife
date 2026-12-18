@@ -1,3 +1,4 @@
+// web/src/lib/learn/strategy/tokens.test.ts — {{open:…}} / {{raise:…}} tokens resolve from charts.json.
 import { describe, expect, it } from "vitest";
 import { mapStrings, resolveTokens, tokensIn } from "./tokens";
 
@@ -14,6 +15,7 @@ describe("strategy tokens", () => {
   it("throws on an unknown token", () => {
     expect(() => resolveTokens("{{open:100:XX}}", "ru")).toThrow();
     expect(() => resolveTokens("{{nope:1}}", "ru")).toThrow(/token/);
+    expect(() => resolveTokens("{{open:100:BTN:junk}}", "ru")).toThrow(/token/);
   });
   it("lists tokens and maps every string of an object", () => {
     expect(tokensIn("a {{open:100:UTG}} b {{raise:100:CO}}")).toEqual(["{{open:100:UTG}}", "{{raise:100:CO}}"]);

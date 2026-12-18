@@ -11,9 +11,10 @@ function openChart(stack: Stack, hero: Position) {
   return c;
 }
 
-/** Share of all 1326 combos opened (raise + all-in), whole percent. */
+/** Share of all 1326 combos opened (raise + all-in), whole percent. Throws for charts with limps (SB at 100bb). */
 export function openShare(stack: Stack, hero: Position): number {
   const t = totals(openChart(stack, hero));
+  if (t.limp > 0) throw new Error(`open ${stack}bb ${hero}: chart has limps, no single open share`);
   return Math.round(((t.raise + t.allin) / ALL) * 100);
 }
 

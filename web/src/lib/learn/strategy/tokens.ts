@@ -9,11 +9,13 @@ const TOKEN = /\{\{([^}]*)\}\}/g;
 const num = (n: number, locale: Locale) => (locale === "ru" ? String(n).replace(".", ",") : String(n));
 
 function value(body: string, locale: Locale): string {
-  const [kind, stackRaw, hero] = body.split(":");
+  const parts = body.split(":");
+  const [kind, stackRaw, hero] = parts;
   const stack = Number(stackRaw) as Stack;
-  if (!STACKS.includes(stack) || !POSITIONS.includes(hero as Position)) throw new Error(`bad token {{${body}}}`);
-  if (kind === "open") return `${openShare(stack, hero as Position)}%`;
-  if (kind === "raise") return locale === "ru" ? `${num(raiseTo(stack, hero as Position), locale)} бб` : `${num(raiseTo(stack, hero as Position), locale)}bb`;
+  if (parts.length !== 3 || !STACKS.includes(stack) || !POSITIONS.includes(hero as Position)) throw new Error(`bad token {{${body}}}`);
+  const pos = hero as Position;
+  if (kind === "open") return `${openShare(stack, pos)}%`;
+  if (kind === "raise") return `${num(raiseTo(stack, pos), locale)}${locale === "ru" ? " бб" : "bb"}`;
   throw new Error(`bad token {{${body}}}`);
 }
 
