@@ -348,7 +348,7 @@ const page: StrategyPage = {
   claims: CLAIMS,
   sources: [
     "Type definitions follow the PokerLoop [glossary](/learn/glossary).",
-    "Open shares and example hands come from [our preflop charts](/learn/tools/ranges): a simplified version of GTO Wizard charts for amateurs. Blind defence against a recreational player and a strong reg is the \"Opponent\" layer in the 40bb and 25bb charts (based on SPR charts).",
+    "Open shares and example hands come from [our preflop charts](/learn/tools/ranges): a simplified version of GTO Wizard charts for amateurs. Blind defence against a recreational player and a strong reg is the \"Opponent\" layer in the 40bb and 25bb charts.",
     "VPIP / PFR guides (13/9, 21/17, 29/24) are from Small Stakes No-Limit Hold'em by Ed Miller, Sunny Mehta and Matt Flynn, as cited in Jeff Hwang's Card Player article \"Profiling Opponents in the Absence of Statistical Convergence Pt. IV\" (2012), which also makes the point that VPIP and PFR converge faster than 3-bet frequency.",
     "The advice against each type was checked against \"How To Identify And Exploit Different Poker Player Types\" (PokerListings, 2026) and \"Player Profiling: Four New Poker Archetypes\" (PokerNews, 2017).",
   ],

@@ -351,7 +351,7 @@ const page: StrategyPage = {
   claims: CLAIMS,
   sources: [
     "Определения типов — по [глоссарию](/learn/glossary) PokerLoop.",
-    "Доли опенов и примеры рук — [наши чарты префлопа](/learn/tools/ranges): упрощённая для любителей версия чартов GTO Wizard. Защита блайндов против любителя и сильного рега — слои «Соперник» в чартах на 40 и 25 бб (основа — чарты SPR).",
+    "Доли опенов и примеры рук — [наши чарты префлопа](/learn/tools/ranges): упрощённая для любителей версия чартов GTO Wizard. Защита блайндов против любителя и сильного рега — слои «Соперник» в чартах на 40 и 25 бб.",
     "Ориентиры VPIP / PFR (13/9, 21/17, 29/24) — книга Эда Миллера, Санни Мехты и Мэтта Флинна «Small Stakes No-Limit Hold'em», по статье Джеффа Хуанга в Card Player «Profiling Opponents in the Absence of Statistical Convergence Pt. IV» (2012). Там же — мысль о том, что VPIP и PFR сходятся быстрее частоты 3-бета.",
     "Советы против типов сверены со статьёй «How To Identify And Exploit Different Poker Player Types» (PokerListings, 2026) и обзором архетипов «Player Profiling: Four New Poker Archetypes» (PokerNews, 2017).",
   ],

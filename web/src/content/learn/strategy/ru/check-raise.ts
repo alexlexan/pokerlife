@@ -293,7 +293,7 @@ const page: StrategyPage = {
   terms: ["check-raise", "check"],
   claims: CLAIMS,
   sources: [
-    "Опен баттона и защита большого блайнда — наши [чарты префлопа](/learn/tools/ranges) на 40 бб (опены — упрощённые для любителей чарты GTO Wizard, защита — чарты SPR).",
+    "Опен баттона и защита большого блайнда — наши [чарты префлопа](/learn/tools/ranges) на 40 бб (опены — упрощённые для любителей чарты GTO Wizard, защита — наши чарты).",
     "Эквити рук — наш [калькулятор эквити](/learn/tools/equity): точный перебор тёрнов и риверов. Шансы по аутам, цена колла и SPR — арифметика в тексте.",
     "Флопы для чек-рейза и баланс вэлью с полублефами — «What You Must Know Before Check-Raising», Upswing Poker для PokerNews (2019).",
     "Размер чек-рейза (около размера банка; при 15 бб и меньше — фолд или олл-ин) и топ-пары в чек-рейзе — Upswing Poker, «How to Check-Raise with Short Stacks Like an MTT Boss».",

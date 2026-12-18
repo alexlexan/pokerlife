@@ -335,7 +335,7 @@ const page: StrategyPage = {
   terms: ["range", "blocker", "polarized", "balanced", "linear-range", "read", "gto", "solver", "exploitative-play"],
   claims: CLAIMS,
   sources: [
-    "Диапазон опена с UTG на 100 бб — [наши чарты префлопа](/learn/tools/ranges): упрощённая для любителей версия чартов GTO Wizard; ответ большого блайнда на 40 бб — по чартам SPR.",
+    "Диапазон опена с UTG на 100 бб — [наши чарты префлопа](/learn/tools/ranges): упрощённая для любителей версия чартов GTO Wizard; ответ большого блайнда на 40 бб — по нашим чартам защиты.",
     "Эквити рук на флопе — точный перебор в нашем [калькуляторе эквити](/learn/tools/equity); число сочетаний — комбинаторика колоды из 52 карт.",
     "Когда повышать линейно, а когда поляризованно — Jonathan Little, «Polarized or Linear? The Three-Betting Decision Most Players Never Make», PokerNews.",
     "Термины — по [глоссарию](/learn/glossary) PokerLoop.",

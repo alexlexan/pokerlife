@@ -289,7 +289,7 @@ const page: StrategyPage = {
   claims: CLAIMS,
   sources: [
     "Доли опенов и размеры рейзов — [наши чарты префлопа](/learn/tools/ranges): упрощённая для любителей версия чартов GTO Wizard.",
-    "Защита блайндов против опена с баттона — наши [чарты](/learn/tools/ranges) на 40 бб (основа — чарты SPR).",
+    "Защита блайндов против опена с баттона — наши [чарты](/learn/tools/ranges) на 40 бб.",
     "Названия позиций — по [глоссарию](/learn/glossary) PokerLoop.",
   ],
   seo: {

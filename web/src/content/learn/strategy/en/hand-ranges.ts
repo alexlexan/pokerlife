@@ -333,7 +333,7 @@ const page: StrategyPage = {
   terms: ["range", "blocker", "polarized", "balanced", "linear-range", "read", "gto", "solver", "exploitative-play"],
   claims: CLAIMS,
   sources: [
-    "The 100bb UTG open range comes from [our preflop charts](/learn/tools/ranges), a version of GTO Wizard's charts simplified for recreational players; the 40bb big-blind response comes from the SPR charts.",
+    "The 100bb UTG open range comes from [our preflop charts](/learn/tools/ranges), a version of GTO Wizard's charts simplified for recreational players; the 40bb big-blind response comes from our defence charts.",
     "Flop equities are exact enumeration in our [equity calculator](/learn/tools/equity); combo counts are the combinatorics of a 52-card deck.",
     "When to raise linear and when polarized: Jonathan Little, \"Polarized or Linear? The Three-Betting Decision Most Players Never Make\", PokerNews.",
     "Terms follow the PokerLoop [glossary](/learn/glossary).",

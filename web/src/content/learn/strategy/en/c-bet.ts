@@ -331,7 +331,7 @@ const page: StrategyPage = {
   terms: ["c-bet", "board-texture", "dry-board", "wet-board", "rainbow", "monotone", "multiway-pot", "range-advantage", "nut-advantage", "barrel", "probe-bet", "donk-bet", "float"],
   claims: CLAIMS,
   sources: [
-    "Button opening and big blind defense ranges: our [preflop charts](/learn/tools/ranges) at 40bb (opens: GTO Wizard charts simplified for amateurs; defense: SPR charts).",
+    "Button opening and big blind defense ranges: our [preflop charts](/learn/tools/ranges) at 40bb (opens: GTO Wizard charts simplified for amateurs; defense: our charts).",
     "Hand equities: our [equity calculator](/learn/tools/equity), exact enumeration of turns and rivers. Outs percentages and the share of flops without a pair: combinatorics, worked out in the text.",
     "Texture and c-bet sizing: GTO Wizard blog articles \"The Mechanics of C-Bet Sizing\" (2024), \"Flop Heuristics: IP C-Betting in Cash Games\" (2023, button vs big blind) and \"Flop Heuristics: OOP C-Betting in MTTs\" (2023). These are generalizations of solver breakdowns, not exact frequencies.",
     "Multiway pots: \"4 Tips to Stop Spewing Chips in Multi-way Pots\", Upswing Poker for PokerNews (2018).",

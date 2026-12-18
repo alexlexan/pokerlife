@@ -275,7 +275,7 @@ const page: StrategyPage = {
   claims: CLAIMS,
   sources: [
     "Hand groups and opening seats: [our preflop charts](/learn/tools/ranges) at 100bb, a simplified amateur version of the GTO Wizard charts.",
-    "Play against a UTG open at 40bb: responses from the SPR charts, the UTG opening range from the GTO Wizard charts; all of it is in our [charts](/learn/tools/ranges).",
+    "Play against a UTG open at 40bb: responses from our defence charts, the UTG opening range from the GTO Wizard charts; all of it is in our [charts](/learn/tools/ranges).",
     "Equities are computed by exact enumeration in our [equity calculator](/learn/tools/equity); combo counts are the combinatorics of a 52-card deck.",
     "Terms follow the PokerLoop [glossary](/learn/glossary).",
   ],

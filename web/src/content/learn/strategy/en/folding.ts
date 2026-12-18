@@ -65,7 +65,7 @@ const page: StrategyPage = {
             ["KTo", "Fold", "Fold", "Call"],
             ["A9o", "Fold", "Fold", "Call"],
           ],
-          caption: "Our 40bb charts (based on the SPR charts), default opponent. The big blind calls: part of its bet is already in the pot, so it has the least to add.",
+          caption: "Our 40bb charts, default opponent. The big blind calls: part of its bet is already in the pot, so it has the least to add.",
         },
         {
           t: "p",
@@ -293,7 +293,7 @@ const page: StrategyPage = {
   terms: ["fold", "hero-call", "showdown-value"],
   claims: CLAIMS,
   sources: [
-    "100bb opens: [our preflop charts](/learn/tools/ranges), a version of GTO Wizard's charts simplified for recreational players. 40bb answers to an open: the SPR charts.",
+    "100bb opens: [our preflop charts](/learn/tools/ranges), a version of GTO Wizard's charts simplified for recreational players. 40bb answers to an open: our charts too.",
     "Odds by outs: combinatorics (46 unseen cards on the turn); pot odds and bluff shares are worked out in the text.",
     "How nits and calling stations play: [\"Poker player types\"](/learn/strategy/player-types) and its sources.",
     "Terms follow the PokerLoop [glossary](/learn/glossary).",

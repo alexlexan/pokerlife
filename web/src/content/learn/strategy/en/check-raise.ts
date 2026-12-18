@@ -290,7 +290,7 @@ const page: StrategyPage = {
   terms: ["check-raise", "check"],
   claims: CLAIMS,
   sources: [
-    "Button opening and big blind defense ranges: our [preflop charts](/learn/tools/ranges) at 40bb (opens: GTO Wizard charts simplified for amateurs; defense: SPR charts).",
+    "Button opening and big blind defense ranges: our [preflop charts](/learn/tools/ranges) at 40bb (opens: GTO Wizard charts simplified for amateurs; defense: our charts).",
     "Hand equities: our [equity calculator](/learn/tools/equity), exact enumeration of turns and rivers. Outs percentages, the price of a call and SPR: arithmetic in the text.",
     "Flops for check-raising and balancing value with semi-bluffs: \"What You Must Know Before Check-Raising\", Upswing Poker for PokerNews (2019).",
     "Check-raise size (about the pot; at 15bb or less, fold or shove) and top pairs in the check-raise: Upswing Poker, \"How to Check-Raise with Short Stacks Like an MTT Boss\".",

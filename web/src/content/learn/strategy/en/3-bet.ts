@@ -115,7 +115,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "Our charts for facing an open are built for 40bb and 25bb tournament stacks (based on the SPR charts) against an open to 2bb. We have no 100bb charts for facing an open; we don't publish them yet. Below are four common spots at 40bb with sample hands the chart plays with a single action. Many hands in between are mixed: a 3-bet some of the time, a call or fold the rest.",
+          text: "Our charts for facing an open are built for 40bb and 25bb tournament stacks against an open to 2bb. We have no 100bb charts for facing an open; we don't publish them yet. Below are four common spots at 40bb with sample hands the chart plays with a single action. Many hands in between are mixed: a 3-bet some of the time, a call or fold the rest.",
         },
         {
           t: "table",
@@ -291,7 +291,7 @@ const page: StrategyPage = {
   terms: ["3-bet", "4-bet", "5-bet", "re-raise", "squeeze", "cold-call", "smooth-call", "isolation"],
   claims: CLAIMS,
   sources: [
-    "3-bet, call and fold by position: our [preflop charts](/learn/tools/ranges) for facing an open at 40bb and 25bb (based on the SPR charts, against an open to 2bb; seats before the blinds use charts computed for 30bb, shared by 40bb and 25bb). We quote the main layer, without the adjustments against amateurs and regs.",
+    "3-bet, call and fold by position: our [preflop charts](/learn/tools/ranges) for facing an open at 40bb and 25bb (against an open to 2bb; seats before the blinds use charts computed for 30bb, shared by 40bb and 25bb). We quote the main layer, without the adjustments against amateurs and regs.",
     "Open shares and sizes: our 40bb opening [charts](/learn/tools/ranges), a simplified-for-amateurs version of the GTO Wizard charts.",
     "3-bet sizing (about three opens in position and four out of position): Upswing Poker, \"Bet Sizing Strategy: 8 Rules\" and \"3-Bet Preflop Strategy\" (which also covers squeeze sizing).",
     "Playing against a 3-bet: Upswing Poker, \"How to React to Preflop 3-Bets In & Out of Position\".",

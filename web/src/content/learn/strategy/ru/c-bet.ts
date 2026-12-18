@@ -333,7 +333,7 @@ const page: StrategyPage = {
   terms: ["c-bet", "board-texture", "dry-board", "wet-board", "rainbow", "monotone", "multiway-pot", "range-advantage", "nut-advantage", "barrel", "probe-bet", "donk-bet", "float"],
   claims: CLAIMS,
   sources: [
-    "Диапазоны опена с баттона и защиты большого блайнда — наши [чарты префлопа](/learn/tools/ranges) на 40 бб (опены — упрощённые для любителей чарты GTO Wizard, защита — чарты SPR).",
+    "Диапазоны опена с баттона и защиты большого блайнда — наши [чарты префлопа](/learn/tools/ranges) на 40 бб (опены — упрощённые для любителей чарты GTO Wizard, защита — наши чарты).",
     "Эквити рук — наш [калькулятор эквити](/learn/tools/equity): точный перебор тёрнов и риверов. Шансы по аутам и доля флопов без пары — комбинаторика, расчёт в тексте.",
     "Текстура и размер контбета — статьи блога GTO Wizard: «The Mechanics of C-Bet Sizing» (2024), «Flop Heuristics: IP C-Betting in Cash Games» (2023, баттон против большого блайнда) и «Flop Heuristics: OOP C-Betting in MTTs» (2023). Это обобщения разборов солвера, а не точные частоты.",
     "Мультипоты — «4 Tips to Stop Spewing Chips in Multi-way Pots», Upswing Poker для PokerNews (2018).",

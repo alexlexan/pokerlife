@@ -301,7 +301,7 @@ const page: StrategyPage = {
   terms: ["value-bet", "thin-value", "fast-play", "slowplay", "trap"],
   claims: CLAIMS,
   sources: [
-    "Button open and big blind defence vs the button: our [preflop charts](/learn/tools/ranges) at 40bb (opens: GTO Wizard charts simplified for amateurs; defence: SPR charts).",
+    "Button open and big blind defence vs the button: our [preflop charts](/learn/tools/ranges) at 40bb (opens: GTO Wizard charts simplified for amateurs; defence: our charts).",
     "Hand equity: our [equity calculator](/learn/tools/equity), exact enumeration. Combos, pot, stacks and the river value bet's profit: arithmetic in the text.",
     "Betting when you're ahead more than half the time when called, being willing to fold to a raise with thin value, and river raises at low stakes: PokerNews, \"Are You Leaving Money on the Table? 888poker's Guide to Value Betting\" (2025).",
     "When to slowplay (aggressive opponents, dry boards, heads-up): PokerNews, \"10 Hold'em Tips: Slow Playing Do's and Dont's\".",

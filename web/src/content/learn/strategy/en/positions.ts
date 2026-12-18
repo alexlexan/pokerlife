@@ -287,7 +287,7 @@ const page: StrategyPage = {
   claims: CLAIMS,
   sources: [
     "Open shares and raise sizes: [our preflop charts](/learn/tools/ranges), a simplified amateur version of GTO Wizard charts.",
-    "Blind defence against a button open: our 40bb [charts](/learn/tools/ranges) (based on SPR charts).",
+    "Blind defence against a button open: our 40bb [charts](/learn/tools/ranges).",
     "Position names follow the PokerLoop [glossary](/learn/glossary).",
   ],
   seo: {
