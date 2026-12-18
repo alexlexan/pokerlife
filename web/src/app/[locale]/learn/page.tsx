@@ -79,15 +79,15 @@ export default async function LearnHubPage({ params }: Props) {
   setRequestLocale(locale);
   const hub = await loadHub(locale);
   if (!hub) notFound();
-  const [t, tNav, tStrategy, games, guides] = await Promise.all([
+  const [t, tNav, tStrategy, games, guides, pathCards] = await Promise.all([
     getTranslations({ locale, namespace: "learn" }),
     getTranslations({ locale, namespace: "nav" }),
     getTranslations({ locale, namespace: "strategy" }),
     loadTiles(locale, GAME_SLUGS),
     loadTiles(locale, GUIDE_SLUGS),
+    loadStrategyCards(locale, STRATEGY_PATH.slice(0, 4)),
   ]);
   const loc = locale as Locale;
-  const pathCards = await loadStrategyCards(locale, STRATEGY_PATH.slice(0, 4));
   const meta = (g: LearnTile) => `${t(`level.${g.level}`)} · ${t("minutes", { n: g.minutes })}`;
   const featured = games.filter((g) => HUB_FEATURED.includes(g.slug));
   const rest = games.filter((g) => !HUB_FEATURED.includes(g.slug));
