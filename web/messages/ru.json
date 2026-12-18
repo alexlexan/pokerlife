@@ -1468,6 +1468,10 @@
     "path": { "title": "Путь новичка", "step": "Шаг {n} из {total}", "next": "Дальше: {title}", "cta": "Читать дальше" },
     "all": "Все",
     "more": "Ещё {n, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}",
+    "level": { "beginner": "Новичкам", "intermediate": "Средний", "advanced": "Продвинутым" },
+    "eyebrow": "Стратегия покера",
+    "countLabel": "{n, plural, one {статья} few {статьи} many {статей} other {статьи}} на RU и EN",
+    "pathNote": "≈ {n} {n, plural, one {минута} few {минуты} many {минут} other {минуты}} чтения, по порядку",
     "articles": "{n, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}",
     "sources": "Источники и проверка",
     "hubBlock": { "title": "Стратегия", "all": "Все статьи" }

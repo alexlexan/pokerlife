@@ -27,9 +27,12 @@ export function LevelFilter({ counts }: { counts: Record<Level | "all", number> 
     <>
       <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
         {item(null, t("strategy.all"), counts.all)}
-        {LEVELS.map((l) => item(l, t(`learn.level.${l}`), counts[l]))}
+        {LEVELS.map((l) => item(l, t(`strategy.level.${l}`), counts[l]))}
       </div>
-      {level && <style>{`[data-level]:not([data-level="${level}"]){display:none}`}</style>}
+      {level && (
+        // Unlayered, so it beats the Tailwind utilities (max-md:hidden on the extra cards).
+        <style>{`[data-level]:not([data-level="${level}"]),[data-more],[data-count],[data-section]:not(:has([data-level="${level}"])){display:none}[data-level="${level}"]{display:block}`}</style>
+      )}
     </>
   );
 }

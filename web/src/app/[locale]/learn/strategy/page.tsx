@@ -42,6 +42,7 @@ export default async function StrategyHubPage({ params }: Props) {
     getTranslations({ locale, namespace: "nav" }),
     loadStrategyCards(locale)
   ]);
+  if (cards.length === 0) notFound(); // until the first article is live (Task 12) the hub is a 404
   const loc = locale as Locale;
   const counts = {
     all: cards.length,
@@ -61,13 +62,13 @@ export default async function StrategyHubPage({ params }: Props) {
   const renderGroup = (g: (typeof groups)[number], cols: string, span: string) => {
     const extra = g.items.length - MOBILE_SHOWN;
     return (
-      <section key={g.key} className={cn("group/g", SECTION, span)}>
+      <section key={g.key} data-section className={cn("group/g", SECTION, span)}>
         <div className="flex items-baseline justify-between gap-4">
           <h2 className={H2}>{g.title}</h2>
-          <span className="text-[13px] whitespace-nowrap text-muted-foreground">{t("articles", { n: g.items.length })}</span>
+          <span data-count className="text-[13px] whitespace-nowrap text-muted-foreground">{t("articles", { n: g.items.length })}</span>
         </div>
         <p className="mt-2 text-sm text-muted-foreground md:text-[15px]">{g.lead}</p>
-        <input type="checkbox" id={`more-${g.key}`} className="sr-only" aria-label={t("more", { n: extra })} hidden={extra <= 0} />
+        {extra > 0 && <input type="checkbox" id={`more-${g.key}`} data-more className="peer sr-only md:hidden" />}
         <div className={cn("mt-5 grid gap-3 md:gap-4", cols)}>
           {g.items.map((c, i) => (
             <div key={c.slug} data-level={c.level} className={i >= MOBILE_SHOWN ? "max-md:hidden max-md:group-has-[:checked]/g:block" : undefined}>
@@ -78,7 +79,11 @@ export default async function StrategyHubPage({ params }: Props) {
         {extra > 0 && (
           <label
             htmlFor={`more-${g.key}`}
-            className="mt-3 flex h-11 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-sm font-semibold hover:border-brand/55 group-has-[:checked]/g:hidden md:hidden"
+            data-more
+            className={cn(
+              "mt-3 flex h-11 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-sm font-semibold hover:border-brand/55 group-has-[:checked]/g:hidden md:hidden",
+              "peer-focus-visible:ring-2 peer-focus-visible:ring-brand/60 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-ground",
+            )}
           >
             {t("more", { n: extra })}
           </label>
@@ -106,9 +111,9 @@ export default async function StrategyHubPage({ params }: Props) {
         <span className="text-ink">{t("title")}</span>
       </nav>
 
-      <section className="mt-5 grid gap-6 md:mt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-end lg:gap-10">
+      <section className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6 md:mt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-end lg:gap-10">
         <div>
-          <span className="eyebrow">{t("title")}</span>
+          <span className="eyebrow">{t("eyebrow")}</span>
           <h1 className="mt-3 max-w-[760px] text-[30px] leading-[1.08] md:text-[52px] md:leading-[1.04]">{hub.h1}</h1>
           <p className="mt-4 max-w-[640px] text-[15px] leading-[1.6] text-muted-foreground md:text-[17px]">
             <RichText text={hub.lead} />
@@ -120,7 +125,7 @@ export default async function StrategyHubPage({ params }: Props) {
         <div className="grid grid-cols-2 gap-3">
           <div className={TILE}>
             <b className="font-display text-2xl leading-none md:text-[28px]">{cards.length}</b>
-            <span className="mt-2 block text-[13px] leading-snug text-muted-foreground">{t("articles", { n: cards.length })}</span>
+            <span className="mt-2 block text-[13px] leading-snug text-muted-foreground">{t("countLabel", { n: cards.length })}</span>
           </div>
           {hub.stats.map((s) => (
             <div key={s.label} className={TILE}>
@@ -136,14 +141,14 @@ export default async function StrategyHubPage({ params }: Props) {
               <b className="block font-display text-lg md:text-xl">
                 {t("path.title")} — {t("articles", { n: path.length })}
               </b>
-              <span className="mt-1 block text-xs text-muted-foreground">≈ {tl("minutes", { n: pathMinutes })}</span>
+              <span className="mt-1 block text-xs text-muted-foreground">{t("pathNote", { n: pathMinutes })}</span>
             </a>
           )}
         </div>
       </section>
 
       {path.length > 0 && (
-        <section id="start" className={cn(SECTION, "scroll-mt-20 md:scroll-mt-24")}>
+        <section id="start" data-section className={cn(SECTION, "scroll-mt-20 md:scroll-mt-24")}>
           <div className="flex items-baseline justify-between gap-4">
             <h2 className={H2}>{hub.start.title}</h2>
             <span className="text-[13px] text-muted-foreground">{hub.start.note}</span>

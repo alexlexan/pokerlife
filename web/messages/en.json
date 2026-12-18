@@ -1468,6 +1468,10 @@
     "path": { "title": "Beginner path", "step": "Step {n} of {total}", "next": "Next: {title}", "cta": "Keep reading" },
     "all": "All",
     "more": "{n, plural, one {# more article} other {# more articles}}",
+    "level": { "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced" },
+    "eyebrow": "Poker strategy",
+    "countLabel": "{n, plural, one {article} other {articles}} in RU and EN",
+    "pathNote": "≈ {n} min of reading, in order",
     "articles": "{n, plural, one {# article} other {# articles}}",
     "sources": "Sources and fact-check",
     "hubBlock": { "title": "Strategy", "all": "All articles" }

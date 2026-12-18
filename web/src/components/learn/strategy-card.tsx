@@ -32,9 +32,9 @@ export function StrategyCard(p: {
       )}
     >
       <span className="flex items-center justify-between gap-2">
-        <span className="eyebrow">{t(`strategy.group.${p.group}`)}</span>
-        <span className={cn("inline-flex h-[22px] items-center rounded-full px-[9px] text-[11.5px] font-semibold", LEVEL[p.level])}>
-          {t(`learn.level.${p.level}`)}
+        <span className="eyebrow min-w-0 truncate">{t(`strategy.group.${p.group}`)}</span>
+        <span className={cn("inline-flex h-[22px] shrink-0 items-center whitespace-nowrap rounded-full px-[9px] text-[11.5px] font-semibold", LEVEL[p.level])}>
+          {t(`strategy.level.${p.level}`)}
         </span>
       </span>
       {p.step !== undefined && <i className="font-display text-[28px] leading-none text-brand-text not-italic">{p.step}</i>}
