@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { GLOSSARY, GLOSSARY_UPDATED } from "@/content/learn/glossary";
 import { PAGE_SLUGS, loadPage } from "@/content/learn/registry";
+import { STRATEGY_SLUGS } from "@/content/learn/strategy/list";
+import { loadStrategyRaw } from "@/content/learn/strategy/registry";
 import { QUIZ_GAMES } from "@/lib/learn/quiz-games";
 import { TOOL_PATH, TOOLS } from "@/lib/learn/tools/term-tools";
 import { apiBase } from "@/lib/api-url";
@@ -166,6 +168,7 @@ export function learnEntries(
   updated: Record<string, string | undefined> = {},
   glossaryUpdated?: string,
   quizUpdated?: string,
+  strategy: readonly { slug: string; updated?: string }[] = [],
 ): MetadataRoute.Sitemap {
   const dates = Object.values(updated).filter((d): d is string => !!d);
   const latest = dates.length ? dates.reduce((a, b) => (a > b ? a : b)) : undefined;
@@ -180,6 +183,15 @@ export function learnEntries(
     ),
     ...localizedEntries("/learn/glossary", undefined, { ...lastmod(glossaryUpdated), changeFrequency: "monthly", priority: 0.6 }),
     ...pages.flatMap((s) => localizedEntries(`/learn/${s}`, undefined, { ...lastmod(updated[s]), changeFrequency: "monthly", priority: 0.6 })),
+    // the strategy hub 404s without articles, so it is listed only with the first one
+    ...(strategy.length
+      ? [
+          ...localizedEntries("/learn/strategy", undefined, { ...lastmod(strategy.map((s) => s.updated).filter((d): d is string => !!d).sort().pop()), changeFrequency: "monthly", priority: 0.7 }),
+          ...strategy.flatMap((s) =>
+            localizedEntries(`/learn/strategy/${s.slug}`, undefined, { ...lastmod(s.updated), changeFrequency: "monthly", priority: 0.6 }),
+          ),
+        ]
+      : []),
     ...terms.flatMap((s) =>
       localizedEntries(`/learn/glossary/${s}`, undefined, { ...lastmod(glossaryUpdated), changeFrequency: "yearly", priority: 0.4 }),
     ),
@@ -205,6 +217,7 @@ export async function learnSitemap(): Promise<MetadataRoute.Sitemap> {
     await learnUpdated(),
     GLOSSARY_UPDATED,
     QUIZ_UPDATED,
+    await Promise.all(STRATEGY_SLUGS.map(async (s) => ({ slug: s, updated: (await loadStrategyRaw("ru", s))?.updated }))),
   );
 }
 

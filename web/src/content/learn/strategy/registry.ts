@@ -5,11 +5,10 @@ import { routing } from "@/i18n/routing";
 import { openShare } from "@/lib/learn/strategy/chart-facts";
 import { mapStrings, resolveTokens } from "@/lib/learn/strategy/tokens";
 import type { Locale } from "@/lib/seo";
-import type { StrategyGroup, StrategyHub, StrategyPage } from "./types";
+import { STRATEGY_SLUGS } from "./list";
+import type { StrategyHub, StrategyPage } from "./types";
 
-// Empty until Task 12 adds { slug: "positions", group: "basics" }.
-export const STRATEGY: readonly { slug: string; group: StrategyGroup }[] = [];
-export const STRATEGY_SLUGS: readonly string[] = STRATEGY.map((s) => s.slug);
+export { STRATEGY, STRATEGY_SLUGS } from "./list";
 /** «Путь новичка», по порядку; только живые статьи. */
 export const STRATEGY_PATH: readonly string[] = ["positions", "starting-hands", "odds-and-outs", "bankroll", "player-types"].filter((s) =>
   STRATEGY_SLUGS.includes(s),
