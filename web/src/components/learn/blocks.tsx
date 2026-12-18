@@ -1,10 +1,12 @@
 // Learn content blocks → React. Styles follow the desktop frames (hbV_WtO62y hold'em, gjdEIEa7nM hand rankings);
 // below md grids drop to 1–2 columns and tables turn into stacked cards, as in the mobile frames.
+import { LayoutGrid } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Block, CardSpec, VersusSide } from "@/content/learn/types";
 import { Link } from "@/i18n/navigation";
 import { specCode, specState } from "@/lib/learn/cards";
 import { quizBannerHref } from "@/lib/learn/quiz-games";
+import { TOOL_PATH, type Tool } from "@/lib/learn/tools/term-tools";
 import { FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import { CardChip } from "./card-chip";
@@ -127,6 +129,95 @@ export function QuizBanner({
         {cta ?? t("cta")}
       </Link>
     </div>
+  );
+}
+
+/** «Главное» box after the lead of a strategy article (Doop c7ztc9l89v). */
+export function Takeaways({ items }: { items: string[] }) {
+  const t = useTranslations("strategy");
+  return (
+    <div className="mt-6 rounded-lg border border-brand/35 bg-[color-mix(in_srgb,var(--accent-brand)_9%,var(--surface))] px-[18px] py-5 md:mt-7 md:px-[22px]">
+      <span className="text-[11px] font-bold tracking-[0.16em] text-brand-text uppercase">{t("takeaways")}</span>
+      <ol className="mt-3 grid gap-2.5">
+        {items.map((it, i) => (
+          <li key={i} className="flex gap-3 text-[15px] leading-normal">
+            <span className="grid size-6 flex-none place-items-center rounded-full bg-brand-solid text-xs font-bold text-brand-foreground">{i + 1}</span>
+            <span className="min-w-0">
+              <RichText text={it} />
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** Link from an article to one of our tools (Doop cp95l4drkj); `href` is a preset, default the tool's page. */
+export function ToolCard({ tool, text, href }: { tool: Tool; text: string; href?: string }) {
+  const t = useTranslations();
+  return (
+    <Link
+      href={href ?? TOOL_PATH[tool]}
+      className={cn(
+        "mt-5 flex items-center gap-3 rounded-lg border border-line bg-surface px-[18px] py-4 transition-colors hover:border-brand/55 md:gap-4",
+        FOCUS_RING,
+      )}
+    >
+      <span className="grid size-11 flex-none place-items-center rounded-xl bg-brand/16 text-brand-text" aria-hidden>
+        <LayoutGrid className="size-[22px]" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="eyebrow">{t("strategy.tool.kind")}</span>
+        <b className="text-base">{t(`learn.tools.hub.${tool}.name`)}</b>
+        <span className="text-[13.5px] leading-[1.45] text-muted-foreground">
+          <RichText text={text} />
+        </span>
+      </span>
+      <span className="flex-none text-sm font-semibold text-brand-text">{t("strategy.tool.open")} →</span>
+    </Link>
+  );
+}
+
+/** Track width of the share bar fits this many percent; BTN at 100bb is the widest open. */
+const BAR_MAX_PCT = 60;
+
+/** Open-raise shares by position: stacked cards on phones, a 3-column table from md (Doop OZfTuFUAEd / v1YALQXqSr). */
+function OpenTable({ stack, rows }: { stack: number; rows: { hero: string; note: string; pct?: number }[] }) {
+  const t = useTranslations("strategy.openTable");
+  return (
+    <figure className="mt-5">
+      <div className={cn(PANEL, "overflow-hidden")}>
+        <div className="hidden grid-cols-[90px_200px_1fr] bg-surface-2/60 px-3.5 py-2.5 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase md:grid">
+          <span>{t("position")}</span>
+          <span>{t("share")}</span>
+          <span>{t("adds")}</span>
+        </div>
+        {rows.map((r) => (
+          <div
+            key={r.hero}
+            className="grid grid-cols-[70px_1fr] gap-x-3 gap-y-1 border-t border-line px-3.5 py-3 text-sm max-md:nth-2:border-t-0 md:grid-cols-[90px_200px_1fr] md:items-center"
+          >
+            <b>{r.hero === "UTG1" ? "UTG+1" : r.hero}</b>
+            <span className="flex items-center gap-2.5">
+              {r.pct === undefined ? (
+                <span className="font-semibold text-muted-foreground">—</span>
+              ) : (
+                <>
+                  <span className="h-2 w-[120px] flex-none overflow-hidden rounded-full bg-surface-2" aria-hidden>
+                    <i className="block h-full rounded-full bg-brand-solid" style={{ width: `${Math.min(100, (r.pct / BAR_MAX_PCT) * 100)}%` }} />
+                  </span>
+                  <span className="font-semibold tabular-nums">≈ {r.pct}%</span>
+                </>
+              )}
+            </span>
+            <span className="col-span-2 leading-[1.45] text-ink/82 md:col-span-1">
+              <RichText text={r.note} />
+            </span>
+          </div>
+        ))}
+      </div>
+      <figcaption className="mt-2 text-13 text-muted-foreground">{t("note", { stack })}</figcaption>
+    </figure>
   );
 }
 
@@ -357,6 +448,10 @@ function BlockView({ b }: { b: Block }) {
       );
     case "quizBanner":
       return <QuizBanner title={b.title} text={b.text} href={b.href} />;
+    case "tool":
+      return <ToolCard tool={b.tool} text={b.text} href={b.href} />;
+    case "openTable":
+      return <OpenTable stack={b.stack} rows={b.rows} />;
   }
 }
 
