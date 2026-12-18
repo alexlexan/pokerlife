@@ -66,7 +66,7 @@ const LatestNewsCard = ({ post, onOpen, className }: LatestNewsCardProps) => {
     >
       {view.preview ? (
         <CardMedia
-          urls={post.mediaUrls}
+          urls={view.media}
           poster={post.posterUrl}
           author={{ name: view.sourceName, photoUrl: view.sourceAvatar }}
           alt={title}

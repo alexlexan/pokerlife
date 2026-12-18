@@ -147,6 +147,8 @@ export function postRow(over: Record<string, unknown> = {}) {
     sourceUrls: [],
     imageCredit: null,
     posterUrl: null,
+    mediaHiddenEn: [],
+    hideEn: false,
     festivalId: null,
     eventId: null,
     likeCount: 5,

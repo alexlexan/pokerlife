@@ -15,7 +15,7 @@ export const PostSheetDesktop = (props: PostSheetProps) => {
   const { post, full, view, comments, inputRef, onComment, onReply, total, date, onClose, onPrev, onNext } = props;
   const t = useTranslations("feed");
   const tc = useTranslations("comments");
-  const hasMedia = post.mediaUrls.length > 0;
+  const hasMedia = view.media.length > 0;
 
   return (
     <div
@@ -46,7 +46,7 @@ export const PostSheetDesktop = (props: PostSheetProps) => {
       >
         {hasMedia && (
           <div className="flex min-h-0 items-center justify-center overflow-hidden bg-black">
-            <PostMedia urls={post.mediaUrls} poster={post.posterUrl} alt={view.title || view.sourceName} fill />
+            <PostMedia urls={view.media} poster={post.posterUrl} alt={view.title || view.sourceName} fill />
           </div>
         )}
         <div className={cn("flex min-h-0 flex-col", hasMedia && "border-l border-ink/9")}>

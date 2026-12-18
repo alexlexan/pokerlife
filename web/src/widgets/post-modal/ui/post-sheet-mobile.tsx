@@ -22,7 +22,7 @@ export const PostSheetMobile = (props: PostSheetMobileProps) => {
   const t = useTranslations("feed");
   const tc = useTranslations("comments");
   const swipe = useSwipeNav(onPrev, onNext);
-  const hasMedia = post.mediaUrls.length > 0;
+  const hasMedia = view.media.length > 0;
 
   return (
     <div className="fixed inset-0 z-[60] flex flex-col bg-surface text-foreground" role="dialog" aria-modal="true">
@@ -44,7 +44,7 @@ export const PostSheetMobile = (props: PostSheetMobileProps) => {
           // the media has its own horizontal swipe (several photos): a swipe that starts here never changes the post
           <div data-swipe-ignore>
             <MediaFrame className="max-h-[70vh]">
-              <PostMedia urls={post.mediaUrls} poster={post.posterUrl} alt={view.title || view.sourceName} fill />
+              <PostMedia urls={view.media} poster={post.posterUrl} alt={view.title || view.sourceName} fill />
             </MediaFrame>
           </div>
         )}

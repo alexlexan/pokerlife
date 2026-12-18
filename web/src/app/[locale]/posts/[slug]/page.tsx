@@ -6,7 +6,7 @@ import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PostPageView } from "./post-page-view";
-import { isVideoUrl, postSourceName, postText, postHeadline, postSeoTitle } from "@/entities/post";
+import { isVideoUrl, postMedia, postSourceName, postText, postHeadline, postSeoTitle } from "@/entities/post";
 import { OG_LOCALE, SITE_NAME, SITE_URL, absoluteUrl, alternates, metaDescription, type Locale } from "@/lib/seo";
 import { fetchDetail } from "@/lib/server-data";
 import { PAGE } from "@/lib/ui";
@@ -26,7 +26,7 @@ function describe(post: Post, locale: Locale) {
   const source = postSourceName(post, locale);
   const path = `/posts/${post.slug}`;
   const available: Locale[] = post.textEn ? ["ru", "en"] : ["ru"];
-  const image = post.mediaUrls.find((u) => !isVideoUrl(u));
+  const image = postMedia(post, locale).find((u) => !isVideoUrl(u));
   return {
     path,
     available,

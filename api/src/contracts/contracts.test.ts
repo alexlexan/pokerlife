@@ -115,6 +115,17 @@ describe("posts", () => {
     expect(en[1]).not.toHaveProperty("excerptEn");
   });
 
+  it("GET /posts?lang=en leaves out posts that mean nothing without their hidden images (hideEn)", async () => {
+    const wheres: { where: Record<string, unknown> }[] = [];
+    const spy = { "post.findMany": (a: { where: Record<string, unknown> }) => { wheres.push(a); return [postRow()]; } };
+    await call(spy, "/posts?lang=en");
+    await call(spy, "/posts?lang=ru");
+    await call(spy, "/posts");
+    expect(wheres[0].where).toMatchObject({ hideEn: false });
+    expect(wheres[1].where).not.toHaveProperty("hideEn");
+    expect(wheres[2].where).not.toHaveProperty("hideEn");
+  });
+
   it("GET /posts/:slug anonymous and signed in", async () => {
     const anon = await call({ "post.findFirst": postRow() }, "/posts/big-win");
     expectContract(postSchema, anon);

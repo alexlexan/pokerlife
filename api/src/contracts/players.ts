@@ -57,6 +57,8 @@ export const playerPostSchema = z.object({
   untitled: z.boolean(),
   mediaUrls: z.array(z.string()),
   posterUrl: str.describe("TG posts whose media is video only: a cover image we added (credit in the post's imageCredit); null = none"),
+  mediaHiddenEn: z.array(z.string()).describe("Images of mediaUrls with Russian text: not shown on the English site"),
+  hideEn: z.boolean().describe("The post means nothing in English without its hidden images: English lists leave it out"),
   createdAt: isoDate,
   likeCount: z.int(),
   commentsCount: z.int(),

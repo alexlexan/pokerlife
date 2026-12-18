@@ -74,6 +74,10 @@ export type PostSummary = {
   mediaUrls: string[];
   /** TG posts whose media is video only: a cover image we added (credit in the post's imageCredit); null = none */
   posterUrl: string | null;
+  /** Images of mediaUrls with Russian text: not shown on the English site */
+  mediaHiddenEn: string[];
+  /** The post means nothing in English without its hidden images: English lists leave it out */
+  hideEn: boolean;
   createdAt: string;
   likeCount: number;
   commentsCount: number;
@@ -97,6 +101,10 @@ export type Post = {
   mediaUrls: string[];
   /** TG posts whose media is video only: a cover image we added (credit in the post's imageCredit); null = none */
   posterUrl: string | null;
+  /** Images of mediaUrls with Russian text: not shown on the English site */
+  mediaHiddenEn: string[];
+  /** The post means nothing in English without its hidden images: English lists leave it out */
+  hideEn: boolean;
   origin: PostOrigin;
   title: string | null;
   titleEn: string | null;
@@ -185,6 +193,10 @@ export type PlayerPost = {
   mediaUrls: string[];
   /** TG posts whose media is video only: a cover image we added (credit in the post's imageCredit); null = none */
   posterUrl: string | null;
+  /** Images of mediaUrls with Russian text: not shown on the English site */
+  mediaHiddenEn: string[];
+  /** The post means nothing in English without its hidden images: English lists leave it out */
+  hideEn: boolean;
   createdAt: string;
   likeCount: number;
   commentsCount: number;

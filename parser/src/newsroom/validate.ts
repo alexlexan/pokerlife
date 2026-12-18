@@ -7,7 +7,7 @@ const MAX_UNKNOWN = 20;
 const START_STATUSES = ["draft", "found"];
 const UPDATE_KEYS = [
   "title", "titleEn", "status", "category", "players", "mainPlayer", "festival", "priority", "source", "image",
-  "reviewReason", "ru", "en", "sources", "media", "unknownPlayers", "headline",
+  "reviewReason", "ru", "en", "sources", "media", "unknownPlayers", "headline", "mediaHiddenEn", "hideEn",
 ];
 /** A chosen TG headline: short enough for a feed card (newsroom/guides/tg-titles.md). */
 export const TG_TITLE_MAX = 70;
@@ -99,6 +99,13 @@ function checkFields(o: Record<string, any>) {
     if (!ok) throw new Error(`unknownPlayers must be an array of up to ${MAX_UNKNOWN} player names (2–80 characters, one line each); [] clears it`);
     o.unknownPlayers = [...new Set(names.map((n: string) => n.trim()))];
   }
+  if (o.mediaHiddenEn !== undefined) {
+    if (!(Array.isArray(o.mediaHiddenEn) && o.mediaHiddenEn.every(isHttp))) {
+      throw new Error("mediaHiddenEn must be an array of the card's image URLs with Russian text ([] = checked, none hidden)");
+    }
+    o.mediaHiddenEn = [...new Set(o.mediaHiddenEn)];
+  }
+  if (o.hideEn !== undefined && typeof o.hideEn !== "boolean") throw new Error("hideEn must be true or false");
   if (o.media !== undefined) {
     const ok = Array.isArray(o.media) && o.media.every((m: any) =>
       m && typeof m === "object" && isHttp(m.url) && (m.credit === undefined || typeof m.credit === "string"));

@@ -43,7 +43,7 @@ describe("planSchemaPatch", () => {
 const card = (over: Partial<Card>): Card => ({
   id: "x", title: "t", titleEn: null, status: "published", flow: "web", category: null, players: [], festival: null,
   priority: null, source: null, image: null, reviewReason: null, postSlug: null, lockedBy: null, lockedAt: null, attempts: 0,
-  statusChangedAt: null, claims: 0, stampedStatus: null, unknownStatus: null,
+  statusChangedAt: null, claims: 0, stampedStatus: null, unknownStatus: null, mediaHiddenEn: null, hideEn: false,
   tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: [], date: null },
   createdAt: "2026-11-01T00:00:00.000Z", lastEditedAt: "2026-11-01T00:00:00.000Z", ...over,
 });

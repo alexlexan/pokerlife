@@ -44,7 +44,7 @@ async function call(spec: FakeSpec, path: string, method: string, body: unknown)
 }
 
 const row = (players: string[], festival: string | null = null) => ({
-  id: "p1", slug: "big-win", origin: "WEB", title: "Big win", published: true, mediaUrls: [] as string[], imageCredit: null as string | null, posterUrl: null as string | null,
+  id: "p1", slug: "big-win", origin: "WEB", title: "Big win", published: true, mediaUrls: [] as string[], imageCredit: null as string | null, posterUrl: null as string | null, mediaHiddenEn: [] as string[], hideEn: false,
   player: players[0] ? { slug: players[0] } : null,
   players: players.map((slug) => ({ player: { slug } })),
   festival: festival ? { slug: festival } : null,

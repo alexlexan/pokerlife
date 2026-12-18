@@ -287,6 +287,11 @@ model Post {
   /// TG posts whose channel media is video only: a cover image we added (our CDN), shown before the video plays;
   /// its credit is `imageCredit`. The channel's mediaUrls stay untouched. Null = none.
   posterUrl     String?
+  /// Images of `mediaUrls` with Russian text: hidden on the English site (decided by the translator,
+  /// newsroom/guides/photos.md «Картинки на английской версии»). Always a subset of `mediaUrls`.
+  mediaHiddenEn String[]     @default([])
+  /// The post means nothing in English without its hidden images: left out of English lists (`?lang=en`).
+  hideEn        Boolean      @default(false)
   festivalId    String?
   festival      Festival?    @relation(fields: [festivalId], references: [id], onDelete: SetNull)
   eventId       String?

@@ -269,6 +269,53 @@ describe("currency on festival/event writes", () => {
   });
 });
 
+describe("GET /agent/posts?withMedia — the English-version image check of old posts", () => {
+  const cdn = "https://life-ynoig.cdn.europe.novps.app";
+  const row = (slug: string, mediaUrls: string[], at: string) => ({
+    id: `id-${slug}`, slug, origin: "TG", title: null, titleEn: null, textEn: "Day 2 recap", mediaUrls, mediaHiddenEn: [], hideEn: false, createdAt: new Date(at),
+  });
+  it("posts with images (video-only left out), oldest first from since; next = the cursor of the next page", async () => {
+    const seen: { where: unknown; take: number; cursor?: unknown; skip?: number }[] = [];
+    const rows = [row("a", [`${cdn}/a.jpg`, `${cdn}/v.mp4`], "2026-12-01T00:00:00.000Z"), row("v", [`${cdn}/v.mp4`], "2026-12-02T00:00:00.000Z")];
+    const r = await call({ "post.findMany": (a: { where: unknown; take: number }) => { seen.push(a); return rows; } },
+      "/agent/posts?withMedia=true&since=2026-11-30T00:00:00.000Z&limit=2", { headers: AGENT });
+    expect(r.status).toBe(200);
+    expect(seen[0]).toMatchObject({ where: { published: true, NOT: { mediaUrls: { isEmpty: true } }, createdAt: { gte: new Date("2026-11-30T00:00:00.000Z") } }, take: 2 });
+    expect(r.body.posts.map((p: { slug: string }) => p.slug)).toEqual(["a"]);
+    expect(r.body.posts[0]).toMatchObject({ images: [`${cdn}/a.jpg`], excerptEn: "Day 2 recap", mediaHiddenEn: [], hideEn: false });
+    expect(r.body.posts[0]).not.toHaveProperty("id");
+    expect(r.body.next).toBe("id-v");
+    await call({ "post.findMany": (a: { where: unknown; take: number; cursor?: unknown; skip?: number }) => { seen.push(a); return []; } },
+      "/agent/posts?withMedia=true&cursor=id-v&limit=2", { headers: AGENT });
+    // (createdAt, id) order with an id cursor: posts sharing one createdAt never repeat a page
+    expect(seen[1]).toMatchObject({ cursor: { id: "id-v" }, skip: 1, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
+  });
+  it("a short page is the last; a bad since is 400", async () => {
+    const r = await call({ "post.findMany": [] }, "/agent/posts?withMedia=true", { headers: AGENT });
+    expect(r.body).toEqual({ posts: [], next: null });
+    const bad = await call({ "post.findMany": [] }, "/agent/posts?withMedia=true&since=soon", { headers: AGENT });
+    expect(bad.status).toBe(400);
+  });
+});
+
+describe("PATCH /agent/posts/:slug/edit mediaHiddenEn", () => {
+  const cdn = "https://life-ynoig.cdn.europe.novps.app";
+  const post = { id: "p1", slug: "p1", origin: "TG", title: null, mediaUrls: [`${cdn}/a.jpg`], imageCredit: null, posterUrl: null, mediaHiddenEn: [], hideEn: false,
+    player: null, players: [], festival: null };
+  it("hides the post's own image on /en; a foreign url is 400", async () => {
+    let written: unknown;
+    const db = { "post.findUnique": post, "post.update": (a: { data: unknown }) => { written = a.data; return { id: "p1" }; }, "player.findMany": [] };
+    const ok = await call(db, "/agent/posts/p1/edit", { method: "PATCH", headers: AGENT, body: { mediaHiddenEn: [`${cdn}/a.jpg`], hideEn: true } });
+    expect(ok.status).toBe(200);
+    expect(written).toEqual({ mediaHiddenEn: [`${cdn}/a.jpg`], hideEn: true });
+    await call({ ...db, "post.findUnique": { ...post, mediaHiddenEn: [`${cdn}/a.jpg`], hideEn: true } }, "/agent/posts/p1/edit", {
+      method: "PATCH", headers: AGENT, body: { mediaHiddenEn: [] } });
+    expect(written).toEqual({ mediaHiddenEn: [], hideEn: false });
+    const bad = await call(db, "/agent/posts/p1/edit", { method: "PATCH", headers: AGENT, body: { mediaHiddenEn: [`${cdn}/b.jpg`] } });
+    expect(bad.status).toBe(400);
+  });
+});
+
 describe("GET /agent/posts?notionPageId — publish's lookup of an already created post", () => {
   it("returns the post made from that Notion page", async () => {
     const seen: unknown[] = [];
@@ -490,7 +537,7 @@ describe("DELETE /agent/media-sources/:slug", () => {
 
 describe("PATCH /agent/posts/:slug/edit addPlayerSlugs", () => {
   const postRow = {
-    id: "p1", slug: "p1", origin: "WEB", title: "T", mediaUrls: [], imageCredit: null, posterUrl: null,
+    id: "p1", slug: "p1", origin: "WEB", title: "T", mediaUrls: [], imageCredit: null, posterUrl: null, mediaHiddenEn: [], hideEn: false,
     player: null, players: [{ player: { slug: "a" } }], festival: null,
   };
   it("appends with skipDuplicates and never deletes the post's players", async () => {
