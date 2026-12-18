@@ -1467,6 +1467,7 @@
     "group": { "basics": "Основы", "streets": "Префлоп и постфлоп", "tournaments": "Турниры", "mind": "Голова" },
     "path": { "title": "Путь новичка", "step": "Шаг {n} из {total}", "next": "Дальше: {title}", "cta": "Читать дальше" },
     "all": "Все",
+    "more": "Ещё {n, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}",
     "articles": "{n, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}",
     "sources": "Источники и проверка",
     "hubBlock": { "title": "Стратегия", "all": "Все статьи" }
