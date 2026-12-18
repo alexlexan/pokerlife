@@ -1020,8 +1020,9 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
 }
 ```
 
-- [ ] **Step 3:** `npm run build` → без ошибок; открыть `/ru/learn/strategy/positions/opengraph-image` — карточка с кириллицей; в `<head>` статьи `og:image` указывает на неё (файловые метаданные Next приоритетнее `pageMetadata`). URL в JSON-LD (Task 9) совпадает.
-- [ ] **Step 4:** коммит `feat(learn): strategy OG image`.
+- [ ] **Step 3: метаданные.** В Next 16 файловая картинка НЕ перебивает `openGraph.images` страницы (`next/dist/lib/metadata/resolve-metadata.js`), а `pageMetadata` всегда ставит `/og/<locale>.png`. Поэтому: в `web/src/lib/page-metadata.ts` опция `image: "file"` — не задавать `openGraph.images` и `twitter.images`, оставить `twitter.card: "summary_large_image"`; тест на это в `page-metadata`-тестах (если их нет — рядом новый). Маршрут статьи передаёт `image: "file"`. URL для JSON-LD — общий хелпер `strategyOgImage(slug, locale)` = `${absoluteUrl(\`/learn/strategy/${slug}\`, locale)}/opengraph-image` (хеш-суффикса нет: нет route groups/parallel), им пользуется и маршрут вместо строки в Task 9.
+- [ ] **Step 4:** `next dev` (сборка в песочнице может упасть на `next/font/google` — тогда dev): `/ru/learn/strategy/positions/opengraph-image` — PNG с кириллицей; в `<head>` статьи `og:image` и `twitter:image` = `…/opengraph-image?<hash>`; JSON-LD `image` — тот же путь без query. Task 13 выкатывать вместе с Task 12 (иначе JSON-LD указывает на 404).
+- [ ] **Step 5:** коммит `feat(learn): strategy OG image`.
 
 ---
 
