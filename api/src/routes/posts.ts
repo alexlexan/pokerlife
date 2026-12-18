@@ -80,9 +80,12 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
     }
   }
 
+  const lang = parseLang(req.query.lang);
   const posts = await prisma.post.findMany({
     where: {
       published: true,
+      // a post that means nothing without its Russian-text images (mediaHiddenEn) stays out of the English feeds
+      ...(lang === "en" ? { hideEn: false } : {}),
       ...(safeCategory ? { category: safeCategory } : {}),
       AND: [
         // main person only: mentions do not count
@@ -97,7 +100,6 @@ router.get("/", optionalAuth, asyncHandler(async (req: AuthRequest, res) => {
     select: postSummarySelect,
   });
 
-  const lang = parseLang(req.query.lang);
   res.json(posts.map((p) => toPostSummary(p, lang)));
 }));
 

@@ -1,3 +1,4 @@
+import { visibleInLocale } from "@/entities/post";
 import { getTranslations } from "next-intl/server";
 import type { PlayerDetail } from "@/types/api";
 import { TabPanels } from "@/components/ui/tab-panels";
@@ -26,9 +27,11 @@ export const PlayerProfile = async ({ player, locale }: PlayerProfileProps) => {
   const cashes = player.resultsTotal ?? player.results.filter((r) => !r.online).length;
   const postsCount = player.postsCount ?? player.posts.length;
 
-  const postsPanel = player.posts.length ? (
+  // on /en without the posts that mean nothing without their Russian-text images
+  const posts = visibleInLocale(player.posts, locale);
+  const postsPanel = posts.length ? (
     <PlayerPosts
-      posts={player.posts}
+      posts={posts}
       player={{ id: player.id, slug: player.slug, nameEn: player.nameEn, nameRu: player.nameRu, photoUrl: player.photoUrl }}
     />
   ) : (

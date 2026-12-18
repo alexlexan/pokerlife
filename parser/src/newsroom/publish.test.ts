@@ -14,7 +14,7 @@ const baseCard: Card = {
   id: "1f2e3d4c-aaaa-bbbb-cccc-0123456789ab", title: "Кленин берёт титул", titleEn: "Klenin wins", status: "translated",
   flow: "web", category: "EVENTS", players: ["klenin"], mainPlayer: null, festival: "triton-cyprus-2026", priority: 4,
   source: "https://cardplayer.com/a", image: "https://s3/a.jpg", reviewReason: null, postSlug: null,
-  lockedBy: null, lockedAt: null, attempts: 0, statusChangedAt: null, claims: 0, stampedStatus: null, unknownStatus: null, unknownPlayers: [], headline: null,
+  lockedBy: null, lockedAt: null, attempts: 0, statusChangedAt: null, claims: 0, stampedStatus: null, unknownStatus: null, mediaHiddenEn: null, hideEn: false, unknownPlayers: [], headline: null,
   tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: [], date: null },
   createdAt: "2026-11-30T10:00:00.000Z", lastEditedAt: "2026-11-30T10:00:00.000Z",
 };
@@ -248,5 +248,27 @@ describe("publishCard in hold mode", () => {
     const repo = { get: vi.fn(async () => ({ ...web, sections: { ...web.sections, en: null } })), updateInternal: vi.fn() };
     await expect(publishCard(repo as never, { post: vi.fn() } as never, baseCard.id, "p", { publish: false })).rejects.toThrow("EN text is missing");
     expect(repo.updateInternal).not.toHaveBeenCalled();
+  });
+});
+
+describe("buildPostPayload: the English-site image check", () => {
+  const tgCard: CardFull = {
+    card: { ...baseCard, flow: "tg", title: "пост", titleEn: null, image: null, festival: null,
+      tg: { messageId: "5", channelId: "-100", playerSlug: null, mediaSourceSlug: null, mediaUrls: ["https://s3/a.jpg", "https://s3/b.jpg"], date: null } },
+    sections: { ru: "Текст", en: "Text", sources: [], media: [], log: [] },
+  };
+  it("a card never checked sends neither field (a republish keeps the post's own)", () => {
+    const p = buildPostPayload(tgCard);
+    expect(p).not.toHaveProperty("mediaHiddenEn");
+    expect(p).not.toHaveProperty("hideEn");
+  });
+  it("a checked card sends its list, limited to the post's media, and hideEn", () => {
+    const p = buildPostPayload({ ...tgCard, card: { ...tgCard.card, mediaHiddenEn: ["https://s3/b.jpg", "https://s3/gone.jpg"], hideEn: true } });
+    expect(p).toMatchObject({ mediaUrls: ["https://s3/a.jpg", "https://s3/b.jpg"], mediaHiddenEn: ["https://s3/b.jpg"], hideEn: true });
+    expect(buildPostPayload({ ...tgCard, card: { ...tgCard.card, mediaHiddenEn: [] } })).toMatchObject({ mediaHiddenEn: [], hideEn: false });
+  });
+  it("a WEB card: its image may be hidden too", () => {
+    const p = buildPostPayload({ ...web, card: { ...baseCard, mediaHiddenEn: ["https://s3/a.jpg"] } });
+    expect(p).toMatchObject({ mediaUrls: ["https://s3/a.jpg"], mediaHiddenEn: ["https://s3/a.jpg"], hideEn: false });
   });
 });

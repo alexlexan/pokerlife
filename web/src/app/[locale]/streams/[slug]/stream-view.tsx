@@ -1,5 +1,6 @@
 "use client";
 
+import { visibleInLocale } from "@/entities/post";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, ChevronLeft } from "lucide-react";
@@ -32,7 +33,7 @@ export function StreamView({ stream }: { stream: StreamDetail }) {
   const platform = PLATFORM_NAME[stream.platform];
   const duration = stream.isLive && now !== null ? liveDuration(stream.startedAt, now) : null;
   const related = stream.related;
-  const posts = stream.posts;
+  const posts = visibleInLocale(stream.posts, locale);
   const openPost = useOpenPost(`stream:${stream.slug}`, posts);
 
   const meta = [

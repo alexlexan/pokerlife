@@ -9,7 +9,7 @@ const NOW = Date.parse("2026-12-15T14:00:00Z");
 const card = (id: string, msg: number, over: Partial<Card> = {}, tg: Partial<Card["tg"]> = {}): Card => ({
   id, title: "t", titleEn: null, status: "approved", flow: "tg", category: "LIFE", players: ["filatov"], mainPlayer: "filatov",
   festival: null, priority: null, source: null, image: null, reviewReason: null, postSlug: null, lockedBy: null, lockedAt: null,
-  attempts: 0, statusChangedAt: null, claims: 0, stampedStatus: null, unknownPlayers: [], headline: null, unknownStatus: null,
+  attempts: 0, statusChangedAt: null, claims: 0, stampedStatus: null, unknownPlayers: [], headline: null, unknownStatus: null, mediaHiddenEn: null, hideEn: false,
   tg: { messageId: String(msg), channelId: "777", playerSlug: "filatov", mediaSourceSlug: null, mediaUrls: [], date: null, series: "10", ...tg },
   createdAt: "2026-12-15T13:00:00.000Z", lastEditedAt: "2026-12-15T13:00:00.000Z", ...over,
 });

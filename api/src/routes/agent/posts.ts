@@ -3,6 +3,7 @@ import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { checkEditForPost, parsePostBody, parsePostEdit, PostRefs, publishedOnUpsert, missingEnWhere } from "../../lib/agentPost";
+import { isVideoUrl } from "../../lib/mediaHosts";
 import { parseLimit } from "../../lib/paging";
 import { postSlug } from "../../lib/slug";
 import { Prisma } from "../../generated/prisma/client";
@@ -122,6 +123,7 @@ router.post("/posts", asyncHandler(async (req, res) => {
         // a cover we added to a media-less TG post after publishing (posts edit): a republish of its card has none
         delete scalar.mediaUrls;
         delete scalar.imageCredit;
+        delete scalar.mediaHiddenEn;
       }
       const before = await postPageTags(tx, existing.id);
       const post = await tx.post.update({ where: { id: existing.id }, data: scalar, select: { id: true, slug: true } });
@@ -225,7 +227,30 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
 // GET /agent/posts?notionPageId=<id> — the post made from a Notion card ([] if none): `cards publish` checks it so a
 // publish that died before the Notion update is not resent (the post may have been edited since)
 // GET /agent/posts?missingEn=true[&limit=20] — posts to translate (oldest first)
+// GET /agent/posts?withMedia=true[&since=<ISO>][&limit=50] — published posts with images (not video only), oldest first
+//   from `since` (inclusive): the English-version image check of old posts. { posts, next } — `next` is the `since` of
+//   the next page (null = done); a post on the page border may come twice, which is harmless (the check is idempotent).
 router.get("/posts", asyncHandler(async (req, res) => {
+  if (req.query.withMedia === "true") {
+    const rawSince = typeof req.query.since === "string" ? req.query.since : undefined;
+    const since = rawSince ? new Date(rawSince) : undefined;
+    if (since && Number.isNaN(since.getTime())) {
+      sendError(res, 400, "invalid_query", "since must be an ISO date");
+      return;
+    }
+    const limit = parseLimit(req.query.limit, 50, 100);
+    const rows = await prisma.post.findMany({
+      where: { published: true, NOT: { mediaUrls: { isEmpty: true } }, ...(since ? { createdAt: { gte: since } } : {}) },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: limit,
+      select: { slug: true, origin: true, title: true, titleEn: true, textEn: true, mediaUrls: true, mediaHiddenEn: true, hideEn: true, createdAt: true },
+    });
+    const posts = rows
+      .filter((p) => !p.mediaUrls.every(isVideoUrl))
+      .map(({ textEn, ...p }) => ({ ...p, images: p.mediaUrls.filter((u) => !isVideoUrl(u)), excerptEn: (textEn ?? "").slice(0, 300) }));
+    res.json({ posts, next: rows.length === limit ? rows[rows.length - 1].createdAt.toISOString() : null });
+    return;
+  }
   if (typeof req.query.notionPageId === "string" && req.query.notionPageId) {
     const posts = await prisma.post.findMany({
       where: { notionPageId: req.query.notionPageId },
@@ -236,7 +261,7 @@ router.get("/posts", asyncHandler(async (req, res) => {
     return;
   }
   if (req.query.missingEn !== "true") {
-    sendError(res, 400, "invalid_query", "pass ?missingEn=true or ?notionPageId=<id>");
+    sendError(res, 400, "invalid_query", "pass ?missingEn=true, ?withMedia=true or ?notionPageId=<id>");
     return;
   }
   const limit = parseLimit(req.query.limit, 20, 100);

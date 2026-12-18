@@ -1,6 +1,6 @@
 ---
-description: Posts — publish a story from a URL/text now, edit a published post, replace its image, hide it, translate old posts without EN.
-argument-hint: "<url | text> [player] | edit <slug> <what> | photo <slug> [what is wrong] | hide <slug> [reason] | backfill-en"
+description: Posts — publish a story from a URL/text now, edit a published post, replace its image, hide it, translate old posts without EN, check old posts' images for the English site.
+argument-hint: "<url | text> [player] | edit <slug> <what> | photo <slug> [what is wrong] | hide <slug> [reason] | backfill-en | en-images [since]"
 ---
 
 Аргументы: `$ARGUMENTS`. Прочитай `newsroom/guides/operator.md`.
@@ -24,3 +24,6 @@ argument-hint: "<url | text> [player] | edit <slug> <what> | photo <slug> [what 
 
 ## backfill-en
 `NR posts list --missing-en --limit 100` (опубликованные посты без `textEn`, старые первыми; больше 100 — повтори после прохода). Пачками по 5: `translator` с заданием «имя: translator-bf-N; посты (не карточки): <slug…>; для каждого: `NR posts get <slug>`, переведи RU → EN (title → titleEn, text → textEn) по glossary.md, names.md и lessons.md, запиши `NR posts edit <slug> --agent translator-bf-N --note 'backfill-en' --json-file /tmp/nr-translator-bf-N-<slug>.json` с `{"titleEn":"…","textEn":"…"}` (у TG-поста без title — только textEn). Если `text` уже на английском — запиши `{"text":"<перевод на RU>","textEn":"<исходный text как есть>"}` (как в конвейере для TG с EN-оригиналом; title — так же: `title` ← перевод, `titleEn` ← исходный)». Не больше 3 переводчиков одновременно. Отчёт: сколько переведено, какие не удалось.
+
+## en-images [since]
+Разовая проверка картинок уже опубликованных постов для английской версии (photos.md «Картинки на английской версии»; новые посты проверяет переводчик в конвейере). Перед запуском скажи владельцу, сколько постов на первой странице, и спроси «да». `NR posts list --with-media --limit 100` (с `--since <since>`, если дан) → `posts` и `next`. Посты, где `mediaHiddenEn` уже не пуст или `hideEn` = true, пропусти. Остальные — пачками по 10: `translator` с заданием «имя: translator-img-N; режим: только картинки (en-images); посты: <JSON с slug, images, excerptEn каждого>». Не больше 3 переводчиков одновременно. `next` не null → следующая страница `NR posts list --with-media --since <next> --limit 100`, так до конца. Отчёт: сколько постов проверено, у скольких скрыты картинки, сколько скрыто на EN целиком (`hideEn`) — со ссылками `https://poker-loop.com/en/posts/<slug>` на 5 примеров.

@@ -155,7 +155,7 @@ describe("parsePostEdit", () => {
   });
   it("mediaUrls: a non-empty list of our-CDN https URLs (with imageCredit)", () => {
     const cdn = "https://life-ynoig.cdn.europe.novps.app/assets/library/x.jpg";
-    expect(parsePostEdit({ mediaUrls: [cdn], imageCredit: "pokernews.com" })).toEqual({ data: { mediaUrls: [cdn], imageCredit: "pokernews.com" }, refs: {} });
+    expect(parsePostEdit({ mediaUrls: [cdn], imageCredit: "pokernews.com" })).toEqual({ data: { mediaUrls: [cdn], imageCredit: "pokernews.com", mediaHiddenEn: [] }, refs: {} });
     expect(parsePostEdit({ mediaUrls: ["https://evil.example.com/x.jpg"] })).toEqual({ error: expect.stringContaining("our media CDN") });
     expect(parsePostEdit({ mediaUrls: "x" })).toEqual({ error: expect.stringContaining("mediaUrls") });
   });
@@ -228,5 +228,33 @@ describe("missingEnWhere", () => {
       text: { not: null },
       OR: [{ textEn: null }, { textEn: "" }],
     });
+  });
+});
+
+describe("English version: mediaHiddenEn / hideEn", () => {
+  const a = "https://life-ynoig.cdn.europe.novps.app/a.jpg";
+  const b = "https://life-ynoig.cdn.europe.novps.app/b.jpg";
+  const base = { notionPageId: "n1", origin: "TG", text: "t", mediaUrls: [a, b] };
+
+  it("publish: a subset of the body's mediaUrls", () => {
+    expect(parsePostBody({ ...base, mediaHiddenEn: [a], hideEn: true }, "create")).toMatchObject({ data: { mediaHiddenEn: [a], hideEn: true } });
+    expect(parsePostBody({ ...base, mediaHiddenEn: ["https://life-ynoig.cdn.europe.novps.app/c.jpg"] }, "create")).toEqual({ error: expect.stringContaining("own mediaUrls") });
+    expect(parsePostBody({ notionPageId: "n1", text: "t", mediaHiddenEn: [a] }, "create")).toEqual({ error: expect.stringContaining("needs mediaUrls") });
+    expect(parsePostBody({ ...base, mediaHiddenEn: [] }, "create")).toMatchObject({ data: { mediaHiddenEn: [] } });
+    expect(parsePostBody({ ...base, hideEn: null }, "create")).toEqual({ error: expect.stringContaining("hideEn") });
+  });
+
+  it("edit: parses both; a new image resets the hidden list", () => {
+    expect(parsePostEdit({ mediaHiddenEn: [a, a], hideEn: false })).toEqual({ data: { mediaHiddenEn: [a], hideEn: false }, refs: {} });
+    expect(parsePostEdit({ mediaHiddenEn: [] })).toEqual({ data: { mediaHiddenEn: [] }, refs: {} });
+    expect(parsePostEdit({ mediaHiddenEn: "x" })).toEqual({ error: expect.stringContaining("mediaHiddenEn") });
+    expect(parsePostEdit({ hideEn: "yes" })).toEqual({ error: expect.stringContaining("hideEn") });
+  });
+
+  it("edit: the hidden images must be the post's own (any origin, channel media included)", () => {
+    const tg = { origin: "TG", title: null, mediaUrls: [a, b], imageCredit: null, posterUrl: null };
+    expect(checkEditForPost({ mediaHiddenEn: [b] }, tg)).toBeNull();
+    expect(checkEditForPost({ mediaHiddenEn: ["https://x/c.jpg"] }, tg)).toMatch(/own mediaUrls/);
+    expect(checkEditForPost({ hideEn: true }, tg)).toBeNull();
   });
 });

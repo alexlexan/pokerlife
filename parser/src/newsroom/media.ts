@@ -1,6 +1,8 @@
 // parser/src/newsroom/media.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import crypto from "crypto";
+import fs from "fs";
+import path from "path";
 import net from "net";
 import { promises as dns } from "dns";
 import OpenAI from "openai";
@@ -229,4 +231,36 @@ export async function generateImage(prompt: string, deps: { upload: Upload; clie
   const buffer = Buffer.from(b64, "base64");
   const hash = crypto.createHash("sha1").update(buffer).digest("hex").slice(0, 16);
   return deps.upload(buffer, `assets/generated/${hash}.png`, "image/png");
+}
+
+/** Hosts our media is served from — the same list as the API's (api/src/lib/mediaHosts.ts DEFAULT_MEDIA_HOSTS). */
+export const OUR_MEDIA_HOSTS = ["life-ynoig.cdn.europe.novps.app", "s3.europe.novps.app", "nl.s3.novps.app"];
+
+/**
+ * `media view <url>`: one image of OUR media (a card's or a post's) saved to a temp file so the agent can look at it
+ * with Read — the English-site image check (newsroom/guides/photos.md «Картинки на английской версии»). Only our hosts
+ * (plus the host of S3_PUBLIC_URL), https, no redirects: this never reads other sites.
+ */
+export async function viewImage(
+  url: string,
+  deps: { agent: string; dir?: string; publicUrl?: string; fetchImpl?: typeof fetch },
+): Promise<{ path: string; width: number; height: number }> {
+  let u: URL;
+  try { u = new URL(url); } catch { throw new Error(`invalid url: ${url}`); }
+  const hosts = new Set(OUR_MEDIA_HOSTS);
+  try { if (deps.publicUrl) hosts.add(new URL(deps.publicUrl).hostname.toLowerCase()); } catch { /* not a URL: defaults only */ }
+  if (u.protocol !== "https:" || !hosts.has(u.hostname.toLowerCase())) {
+    throw new Error(`media view reads only our media (https on ${[...hosts].join(", ")}), got ${url}`);
+  }
+  if (!/^[a-z0-9-]+$/i.test(deps.agent)) throw new Error("--agent must be letters, digits and dashes");
+  const res = await (deps.fetchImpl ?? fetch)(u.toString(), { redirect: "error", signal: AbortSignal.timeout(30_000) });
+  if (!res.ok) throw new Error(`download failed: ${res.status}`);
+  const buffer = await readLimited(res);
+  const type = sniffType(buffer);
+  if (!type) throw new Error("not an image (jpeg/png/webp/gif/avif)");
+  const { width, height } = displaySize(buffer, type);
+  const name = `nr-${deps.agent}-view-${crypto.createHash("sha1").update(u.toString()).digest("hex").slice(0, 12)}${EXT[type]}`;
+  const file = path.join(deps.dir ?? "/tmp", name);
+  fs.writeFileSync(file, buffer);
+  return { path: file, width, height };
 }

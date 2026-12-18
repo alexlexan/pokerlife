@@ -18,7 +18,7 @@ import { heartbeat } from "./heartbeat";
 import { HISTORY_LEFT_KEY, clearHistoryLeft, historyLeftList, markHistoryLeft, parseHistoryLeft } from "./historyLeft";
 import { NOT_FOUND_KEY, NOT_FOUND_DAYS, parseNotFound, markNotFound, recentNotFound } from "./notFound";
 import { PROGRESS_KEY, isProgressWrite, parseProgress, recordProgress, resetProgress, statusFromRun, startedSince, markDone } from "./progress";
-import { uploadFromUrl, generateImage, backfillDims } from "./media";
+import { uploadFromUrl, generateImage, backfillDims, viewImage } from "./media";
 import { roleOf } from "./imageRules";
 import { uploadBuffer } from "../lib/s3";
 import { STATUSES, FLOWS } from "./card";
@@ -38,14 +38,17 @@ cards update <id> --agent NAME --note TEXT --json '{status?,...,ru?,en?,sources?
    (priority: integer 1–5, 1 = most important (first in the queue), 5 = least; the scale: newsroom/guides/coverage.md «Приоритет»)
    (headline — TG cards only, the moderator's decision: {"headline":"title","title":"<≤70 chars>"} (EN post: "titleEn") or {"headline":"none"};
     unset = not decided. A TG titleEn is written only when headline is "title". Rules: newsroom/guides/tg-titles.md)
+   (mediaHiddenEn, hideEn — the translator's image check for the English site: {"mediaHiddenEn":[<image URLs of the card with Russian text>],"hideEn":false};
+    [] = checked, none hidden. Rules: newsroom/guides/photos.md «Картинки на английской версии»)
 cards publish <id> --agent NAME
 cards check-translation <id> [--json-file PATH]   (with the draft you are about to pass to cards update — its title/titleEn/ru/en replace the saved ones. RU↔EN parity: numbers/amounts in one language only, players named not as in players index, Cyrillic in EN, wrong quote marks; {ok, issues}. Read-only)
 posts get <slug>
 posts check-translation <slug>   (the same check for a published post)
 posts list --missing-en [--limit N]   (published posts without EN text, oldest first)
+posts list --with-media [--since ISO] [--limit N]   (published posts with images, oldest first from --since: {posts:[{slug,images,mediaHiddenEn,hideEn,excerptEn,...}], next} — next = --since of the next page, null = done)
 posts hide <slug>   (operator: parser/bin/nr-admin)
 posts edit <slug> --agent NAME --note TEXT --add-players a,b   (adds players to the post's current list, on the server — nothing else)
-posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn?,imageCredit?,mainPlayerSlug?,playerSlugs?,mediaUrls?,posterUrl?}'   (TG posts: title null = no headline, clears titleEn too; mediaUrls: WEB/DATA posts and TG posts without channel media (none, or an image we added); posterUrl: a cover for a TG post whose media is video only; our-CDN urls from media upload/find — a new image, with imageCredit)
+posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn?,imageCredit?,mainPlayerSlug?,playerSlugs?,mediaUrls?,posterUrl?,mediaHiddenEn?,hideEn?}'   (mediaHiddenEn/hideEn: the English-site image check, photos.md «Картинки на английской версии»; TG posts: title null = no headline, clears titleEn too; mediaUrls: WEB/DATA posts and TG posts without channel media (none, or an image we added); posterUrl: a cover for a TG post whose media is video only; our-CDN urls from media upload/find — a new image, with imageCredit)
 posts update <slug> --json '{...}'   (operator: parser/bin/nr-admin)
 lessons add --post SLUG --json '{section:"author"|"translator"|"translatorRu"|"headline", rule, bad, good}'   (translator = our EN, translatorRu = our RU translated from an English original (X posts); good = verbatim from the post's current RU/EN text; headline (TG posts): from its current title/titleEn, or «без заголовка» when the fix dropped it; commits lessons.md to git only on NEWSROOM_LESSONS_BRANCH, default main — elsewhere writes it uncommitted and says so)
 players index
@@ -93,6 +96,7 @@ shop cancel <orderId> --note '<why>'   (operator: parser/bin/nr-admin; refunds t
 feedback list [--status NEW|IN_PROGRESS|DONE]   (operator: parser/bin/nr-admin; site reports, oldest first; default NEW)
 feedback done <feedbackId>   (operator: parser/bin/nr-admin; the problem is fixed: DB status DONE + its Notion page «Готово»; a BUG/DATA report counts for the author's «Багхантер»; on an already DONE report it only retries Notion → already: true — run it again after notion: failed)
 media find [--player SLUG] [--festival SLUG] [--tag T] [--kind photo|generated] [--min-width PX] [--unused] [--since YYYY-MM-DD] [--url URL] [--limit N]   (ranked: unused first, then larger width, then newer; each item has usedCount, width, height)
+media view <url> --agent NAME   (one image of OUR media — a card's or a post's — saved to /tmp for Read: {path, width, height}; the English-site image check, newsroom/guides/photos.md «Картинки на английской версии»)
 media patch <id> --json '{width?, height?, tags?, credit?, sourceUrl?, playerSlug?, festivalSlug?}'   (fix a library row: size, tags (replace), credit, source, player/festival link)
 media upload <url> [--player SLUG] [--festival SLUG] [--credit TEXT] [--source-url URL] [--tag cover|portrait|avatar|post] [--kind photo|generated] [--allow-small]   (rejects images too small for the tag's role: post/cover ≥750 wide, landscape 1.2–2.4, portrait ≥500, avatar ≥200; --allow-small: operator override, parser/bin/nr-admin; the same url uploaded again updates its library row and merges tags → existed:true)
 media generate --prompt TEXT [--festival SLUG] [--tag T]   (operator: parser/bin/nr-admin; legacy OpenAI generation — agents generate only in Doop, newsroom/guides/photos.md)
@@ -282,8 +286,16 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     }
     case "posts get": return api().get(`/agent/posts/${enc(pos())}`);
     case "posts list": {
-      if (flags["missing-en"] !== true) throw new Error("posts list needs --missing-en");
       const limit = parseLimit(flags.limit);
+      if (flags["with-media"] === true) {
+        const since = typeof flags.since === "string" ? flags.since : undefined;
+        if (since !== undefined && Number.isNaN(Date.parse(since))) throw new Error("--since must be an ISO date, e.g. 2026-11-01");
+        const q = new URLSearchParams({ withMedia: "true" });
+        if (since) q.set("since", since);
+        if (limit) q.set("limit", String(limit));
+        return api().get(`/agent/posts?${q}`);
+      }
+      if (flags["missing-en"] !== true) throw new Error("posts list needs --missing-en or --with-media");
       return api().get(`/agent/posts?missingEn=true${limit ? `&limit=${limit}` : ""}`);
     }
     case "posts edit": {
@@ -440,6 +452,10 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "feedback done": return api().post(`/agent/feedback/${enc(pos())}/done`, {});
 
     case "media find": return api().get(`/agent/media?${mediaFindQuery(flags)}`);
+    case "media view": {
+      need(flags, "agent");
+      return viewImage(pos(), { agent: String(flags.agent), publicUrl: process.env.S3_PUBLIC_URL });
+    }
     case "media patch": return api().patch(`/agent/media/${enc(pos())}`, readJsonInput(flags));
     case "media upload": {
       // --allow-small takes no value, but parseArgs gives it the next word: `--allow-small <url>` must still work
