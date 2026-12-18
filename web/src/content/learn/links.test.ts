@@ -38,7 +38,7 @@ async function page(slug: string) {
 async function broken(href: string): Promise<string | null> {
   const [path, anchor, extra] = href.split("#");
   if (extra !== undefined) return "two #";
-  const m = /^\/learn(?:\/([^/?]+)(?:\/([^/?]+))?)?$/.exec(path.split("?")[0]);
+  const m = /^\/learn(?:\/([^/?]+)(?:\/([^/?]+))?)?$/.exec(path.startsWith("/learn/tools/") ? path.split("?")[0] : path);
   if (!m) return "not a learn route";
   const [, first, second] = m;
   let ids: string[] = [];
@@ -92,7 +92,8 @@ describe("learn links", () => {
       const [a, b] = await Promise.all([loadStrategyRaw("ru", slug), loadStrategyRaw("en", slug)]);
       await expectResolves(`ru/strategy/${slug}`, targets(a));
       await expectResolves(`en/strategy/${slug}`, targets(b));
-      expect(targets(b).sort(), slug).toEqual(targets(a).sort());
+      const parts = (p: StrategyPage) => [p.lead, ...p.sections, p.faq, p.takeaways, p.sources].map((x) => targets(x).sort());
+      expect(parts(b!), slug).toEqual(parts(a!));
     }
   });
 
