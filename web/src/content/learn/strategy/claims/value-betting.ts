@@ -16,9 +16,10 @@ const FLOP = "Kh 8d 4c";
 const RIVER = "Kh 8d 4c 2s 9s";
 
 export const CLAIMS: Claim[] = [
-  // Example hand: BTN opens KQo and 88 at 40bb.
+  // Example hand: BTN opens KQo, 88 and A8o at 40bb.
   btnOpen("KQo"),
   btnOpen("88"),
+  btnOpen("A8o"),
   // BB's calling range at 40bb holds every king from KJ down (K2o is mixed, so not claimed)…
   bbVsBtn("KJo", "call"),
   bbVsBtn("KTo", "call"),

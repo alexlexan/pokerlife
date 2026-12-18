@@ -218,7 +218,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "The exception is when you are [pot committed](/learn/glossary/pot-committed). That is not \"I've already invested\" but the same arithmetic: what's left of your stack is small next to the pot, so the call becomes very cheap. Say the pot is 1,000, you have 200 left, and the opponent moves all-in. You add 200, the final pot is 1,000 + 200 + 200 = 1,400, and the required equity is 200 / 1,400 ≈ 14.3%. Most hands have that much, so folding here is usually a mistake. How to avoid getting into such spots with a weak hand is covered in the section [on SPR](/learn/strategy/bet-sizing#spr).",
+          text: "The exception is when you are [pot committed](/learn/glossary/pot-committed). That is not \"I've already invested\" but the same arithmetic: what's left of your stack is small next to the pot, so the call becomes very cheap. Say the pot is 1,000, you have 200 left, and the opponent moves all-in. You add 200, the final pot is 1,000 + 200 + 200 = 1,400, and the required equity is 200 / 1,400 ≈ 14.3%. With cards still to come, almost any pair or draw has 14%, so folding here is usually a mistake. How to avoid getting into such spots with a weak hand is covered in the section [on SPR](/learn/strategy/bet-sizing#spr).",
         },
       ],
     },

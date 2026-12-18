@@ -18,7 +18,7 @@ const page: StrategyPage = {
     "A check-raise is legal: you may check and then raise an opponent's bet on any street. Most often the big blind does it against the button's c-bet.",
     "Check-raise two kinds of hands: strong made hands (two pair, straights, for value) and strong draws (as a semi-bluff). Medium hands usually call.",
     "The best flops are low and connected, the ones that hit the blind's defending range. On high flops like K-J-T, check-raise rarely.",
-    "A common size guideline is a raise to about the size of the pot: against a third-pot c-bet that's around three times the bet. With a short stack, it's all-in or call.",
+    "A common size guideline is a raise to about the size of the pot: against a third-pot c-bet that's 3–4 times the bet. With a short stack, it's all-in or fold, not a small raise.",
     "Facing a check-raise, count your pot odds, but remember the opponent's range: it holds both value hands and semi-bluffs.",
   ],
   sections: [
@@ -32,7 +32,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "It's allowed: in no-limit hold'em, after checking you may call or raise on the same street (see the [rules FAQ](/learn/texas-holdem#faq)). The only restriction you'll meet is a house rule in some private home games. In older books and among stud and draw players, the check-raise is called \"sandbagging\". Today it's a standard move, and out-of-position play is much weaker without it.",
+          text: "It's allowed: in no-limit hold'em, after checking you may call or raise on the same street (see the [rules FAQ](/learn/texas-holdem#faq)). Where it's banned, it's by house rule, in some home games and small casinos. In older books and among stud and draw players, the check-raise is called \"sandbagging\". Today it's a standard move, and out-of-position play is much weaker without it.",
         },
         {
           t: "p",
@@ -73,11 +73,11 @@ const page: StrategyPage = {
         {
           t: "cards",
           cards: ["9c", "8d", "6h"],
-          caption: "{9c}{8d}{6h}: two pairs and straights from the blind's defending range, and draws for both players.",
+          caption: "{9c}{8d}{6h}: suited two pairs and straights are in both ranges, offsuit ones only in the blind's; draws for both players.",
         },
         {
           t: "p",
-          text: "Take {9c}{8d}{6h}, the flop from the [c-bet](/learn/strategy/c-bet#texture) article where the raiser in position checks more often. Look at our 40bb charts, button against big blind. The blind calls the open with 98s, 98o, 96o and 86o, which make two pair here, and with T7o and 75o, which make a straight. The offsuit 98o, 96o, 86o, T7o and 75o aren't in the button's opening range at all. So the button never has those two pairs and straights, and the blind does.",
+          text: "Take {9c}{8d}{6h}, the flop from the [c-bet](/learn/strategy/c-bet#texture) article where the raiser in position checks more often. Look at our 40bb charts, button against big blind. The blind calls the open with 98s, 98o, 96o and 86o, which make two pair here, and with T7o and 75o, which make a straight. The offsuit 98o, 96o, 86o, T7o and 75o aren't in the button's opening range at all. The suited 98s, 96s, 86s, T7s and 75s are, and the blind calls 98s, 86s, T7s and 75s (96s sometimes). So the suited two pairs and straights are in both ranges, the offsuit ones only in the blind's: it has more of these hands on this flop.",
         },
         {
           t: "p",
@@ -85,7 +85,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "The c-bet size matters too. A GTO Wizard blog article on defending the blinds in tournaments (40bb, button vs big blind) puts it simply: the bigger the button bets, the less the blind raises. In the article's summary tables, the big blind raises about 20% of the time against a bet of 20% of the pot, and about 6% against a bet of 125% of the pot. A small c-bet means many medium hands in the raiser's range and a cheap price for your raise.",
+          text: "The c-bet size matters too. A GTO Wizard blog article on defending the blinds in tournaments (40bb, button vs big blind) puts it simply: the bigger the button bets, the less the blind raises. In the article's summary tables, the big blind raises about 20% of the time against a bet of 20% of the pot, and about 6% against a bet of 125% of the pot. The Upswing Poker article for PokerNews explains why: a small c-bet usually comes from a wide range with many medium hands, and against it the big blind can check-raise more often.",
         },
       ],
     },
@@ -125,11 +125,11 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "There's no exact number, but there is a common guideline. Upswing Poker's article on check-raising in tournaments says a check-raise should be roughly equal to the pot. In their example, 2bb is bet into a 6bb flop pot and the raise is to 6bb. Against a third-pot c-bet that's about three times the opponent's bet, hence the familiar rule of thumb \"raise three times the bet\".",
+          text: "There's no exact number, but there is a common guideline. Upswing Poker's article on check-raising in tournaments says a check-raise should be roughly the size of the pot (in the article's examples, from the pot before the bet to the pot including the bet). Against a third-pot c-bet that's 3–4 times the opponent's bet; it often gets shortened to the rule of thumb \"raise three times the bet\".",
         },
         {
           t: "p",
-          text: "The GTO Wizard blog warns against anchoring: don't size your raise as a multiple of the opponent's bet. Look at the pot and the stacks. The more chips are already in the pot relative to the stack, the faster a check-raise commits you. With a short stack, Upswing's advice against a c-bet is to fold or go all-in (a [shove](/learn/glossary/shove)). Rule of thumb: if a check-raise would leave you less than a pot behind, just go all-in.",
+          text: "The GTO Wizard blog warns against anchoring: don't size your raise as a multiple of the opponent's bet. Look at the pot and the stacks. The more chips are already in the pot relative to the stack, the faster a check-raise commits you. With a short stack (about 15bb or less), Upswing's advice against a c-bet is to fold or go all-in (a [shove](/learn/glossary/shove)). Our own estimate: if a check-raise would leave you less than a pot behind (SPR below 1), just go all-in.",
         },
         {
           t: "p",
@@ -148,7 +148,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "The flop is {9c}{8d}{6h}: you have top two pair. You act first and check. pokerfox bets 1.5bb, about a third of the pot. You raise to 4.5bb: three times his bet and nearly the size of the pot before it.",
+          text: "The flop is {9c}{8d}{6h}: you have top two pair. You act first and check. pokerfox bets 1.5bb, about a third of the pot. You raise to 4.5bb: nearly the size of the pot before his bet, and three times the bet.",
         },
         {
           t: "pokerTable",
@@ -174,7 +174,7 @@ const page: StrategyPage = {
           t: "callout",
           tone: "note",
           title: "What your hand fears.",
-          text: "Against the set {6s}{6d} two pair has only 22.8%. The button does have such hands, so a check-raise with two pair isn't a guaranteed win: it's a bet that his range holds far more overpairs and draws than sets.",
+          text: "Against the set {6s}{6d} two pair has only 22.8%. Only the button has sets (suited two pairs and straights are in both ranges), so a check-raise with two pair isn't a guaranteed win: it's a bet that his range holds far more overpairs and draws than sets.",
         },
       ],
     },
@@ -217,9 +217,9 @@ const page: StrategyPage = {
         {
           t: "list",
           items: [
-            "**Fold** hands that almost never win. {Ac}{Kc} on {9c}{8d}{6h} has 8.3% against two pair: two [overcards](/learn/glossary/overcard) are worth little here.",
+            "**Fold** hands that almost never win. {Ac}{Kd} on {9c}{8d}{6h} has 4.7% against the two pair {9h}{8h}: two [overcards](/learn/glossary/overcard) are worth little here.",
             "**Call** with overpairs and strong draws when the price is right. An overpair has about 28% against two pair, but against the straight {Td}{7d} {Jc}{Js} has only 4.8%. So a call isn't a promise to go all the way: on the turn, look again at the card and at what the opponent does.",
-            "**[Re-raise](/learn/glossary/re-raise)**: at 40bb it's effectively all-in. Do it with the strongest hands (for the button, sets) and sometimes with strong draws that don't want to face a turn bet.",
+            "**[Re-raise](/learn/glossary/re-raise)**: at 40bb it's effectively all-in. Do it with the strongest hands (for the button, sets, plus the suited two pairs and straights: 98s, T7s, 75s) and sometimes with strong draws that don't want to face a turn bet.",
           ],
         },
         {
@@ -235,11 +235,11 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "On the turn a check-raise is a bigger move: the pot is larger, and the raise often puts the whole stack at risk. A GTO Wizard blog article on turn check-raises advises raising vulnerable value hands, two pair and lower straights, and semi-bluffing mainly with weaker combo draws and pair-plus-draw hands. At shallower stack depths, the same article says, a turn check-raise is mostly all-in. And if the turn changed nothing and the opponent's betting range is polarized, the turn check-raise can be dropped almost entirely.",
+          text: "On the turn a check-raise is a bigger move: the pot is larger, and the raise often puts the whole stack at risk. A GTO Wizard blog article on turn check-raises puts it this way: at shallower stacks (30bb in the article) a turn check-raise is mostly all-in, with vulnerable value, two pair and lower straights, and bluffs mainly from weaker combo draws and pair-plus-draw hands. At 100bb it's the reverse: the very top of the range goes into the raise, and the bluffs are stronger draws. And if the turn changed nothing and the opponent's betting range is polarized, the turn check-raise can be dropped almost entirely.",
         },
         {
           t: "p",
-          text: "On the river there are no draws left: a [polarized](/learn/glossary/polarized) check-raise is either a very strong hand or a pure bluff with no showdown value. That's the most expensive kind of bluff. Rule of thumb for amateurs: check-raise the river mainly for value, and bluff rarely enough that every bluff is thought through (more in the [bluffing](/learn/strategy/bluffing) article).",
+          text: "On the river there are no draws left: a [polarized](/learn/glossary/polarized) check-raise is either a very strong hand or a pure bluff with no showdown value. That's one of the most expensive kinds of bluff. Rule of thumb for amateurs: check-raise the river mainly for value, and bluff rarely enough that every bluff is thought through (more in the [bluffing](/learn/strategy/bluffing) article).",
         },
       ],
     },
@@ -263,7 +263,7 @@ const page: StrategyPage = {
           t: "callout",
           tone: "warn",
           title: "A check-raise you can't follow through",
-          text: "With a short stack a small check-raise leaves a little behind, and you can no longer fold to the opponent's shove. If your stack is small, decide at once: all-in or call.",
+          text: "With a short stack a small check-raise leaves a little behind, and you can no longer fold to the opponent's shove. If your stack is small, decide at once: all-in, call or fold, but not a small raise.",
         },
       ],
     },
@@ -275,11 +275,11 @@ const page: StrategyPage = {
     },
     {
       q: "Is check-raising allowed?",
-      a: "Yes, in no-limit hold'em it's a normal, legal move. Only house rules in some private home games ban it. Older poker literature called it \"sandbagging\".",
+      a: "Yes, in no-limit hold'em it's a normal, legal move. Where it's banned, it's by house rule, in some home games and small casinos. Older poker literature called it \"sandbagging\".",
     },
     {
       q: "How much should you check-raise?",
-      a: "A common guideline (Upswing Poker) is about the size of the pot: against a third-pot c-bet that's around three times the bet. With a short stack, players more often go all-in or just call instead of raising.",
+      a: "A common guideline (Upswing Poker) is a raise to about the size of the pot: against a third-pot c-bet that's 3–4 times the bet. With a short stack, it's all-in or fold, not a small raise.",
     },
     {
       q: "What do you do when you get check-raised?",
@@ -293,7 +293,7 @@ const page: StrategyPage = {
     "Button opening and big blind defense ranges: our [preflop charts](/learn/tools/ranges) at 40bb (opens: GTO Wizard charts simplified for amateurs; defense: SPR charts).",
     "Hand equities: our [equity calculator](/learn/tools/equity), exact enumeration of turns and rivers. Outs percentages, the price of a call and SPR: arithmetic in the text.",
     "Flops for check-raising and balancing value with semi-bluffs: \"What You Must Know Before Check-Raising\", Upswing Poker for PokerNews (2019).",
-    "Check-raise size (about the pot; with a short stack, fold or shove) and top pairs in the check-raise: Upswing Poker, \"How to Check-Raise with Short Stacks Like an MTT Boss\".",
+    "Check-raise size (about the pot; at 15bb or less, fold or shove) and top pairs in the check-raise: Upswing Poker, \"How to Check-Raise with Short Stacks Like an MTT Boss\".",
     "Check-raise frequency by c-bet size and the advice not to size a raise as a multiple of the bet: GTO Wizard blog, \"Flop Heuristics for Defending the Blinds in MTTs\" (2023, 40bb). Turn check-raises: GTO Wizard blog, \"Turn Check-Raise Heuristics\" (2024).",
     "Legality and the old name \"sandbagging\": the \"Check-raise\" article on English Wikipedia.",
     "Term definitions: the PokerLoop [glossary](/learn/glossary).",

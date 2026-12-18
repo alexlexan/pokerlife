@@ -17,7 +17,7 @@ const page: StrategyPage = {
   takeaways: [
     "A value bet pays off when worse hands call it more often than better ones. Before you bet, name actual hands: \"what calls that's worse than me?\" and \"what raises or calls that's better?\"",
     "On the river the rule is simple: if more than half the hands that call are weaker than yours, betting beats checking. If almost everything that calls has you beat, it's no longer value.",
-    "The hand decides how many streets to bet: top pair on a dry board can often take two or three bets, a set all three and the all-in, a middle pair one or none.",
+    "The hand decides how many streets to bet: top pair on a dry board can often take two or three bets, a set all three, and the all-in if the opponent raises, a middle pair one or none.",
     "By default, play strong hands fast, with bets. Save slowplaying for dry boards, aggressive opponents and heads-up pots.",
     "Use the size you picked for the spot; against a calling station, go bigger. More in the bet sizing article.",
   ],
@@ -76,7 +76,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "pokerfox checks and you bet 1.5bb, about a third of the pot, the usual size on a dry board (more in [\"C-bet strategy\"](/learn/strategy/c-bet#sizing)). pokerfox calls. The turn is the {2s}: the board has barely changed, and the same check gives the same answer, the worse kings will continue. pokerfox checks again, you bet 4bb, about half of the 7.7bb pot, and he calls again.",
+          text: "pokerfox checks and you bet 1.5bb, about a third of the pot, the usual size on a dry board (more in [\"C-bet strategy\"](/learn/strategy/c-bet#sizing)). pokerfox calls. The turn is the {2s}: the board has barely changed (except that K2 now has two pair), and the same check gives the same answer, the worse kings will continue. pokerfox checks again, you bet 4bb, about half of the 7.7bb pot, and he calls again.",
         },
       ],
     },
@@ -103,18 +103,18 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "To keep it simple, assume only kings got this far: with top pair he called the flop and the turn. Which of them are worse than you: KJ, KT, K7, K6, K5, K3, each 2 remaining kings × 4 cards = 8 combos, 6 × 8 = 48 in all. Better than you are the two pairs: K9, K8, K4 and K2. One card of each of those ranks is already on the board, so each has 2 × 3 = 6 combos, 24 at most. KQo splits the pot: 5 combos.",
+          text: "To keep it simple, assume only kings got this far: with top pair he called the flop and the turn. Which of them are worse than you: KJ, KT, K7, K6, K5, K3, each 2 remaining kings × 4 cards = 8 combos, 6 × 8 = 48 in all. Better than you are the two pairs: K9, K8, K4 and K2. One card of each of those ranks is already on the board, so each has 2 × 3 = 6 combos. But the chart calls K2o only half the time (the rest it 3-bets), so K2 is 2 suited combos plus about half of the 4 offsuit ones, about 4. That makes about 6 + 6 + 6 + 4 = 22 better hands. KQo splits the pot: 5 combos.",
         },
         {
           t: "p",
-          text: "If all of them call, you win on average (48 × 8 − 24 × 8) / 77 ≈ 2.5bb per call compared with checking. Against {Kc}{Jc} you now have 100%, against {Kd}{9h} 0%: on the river hands no longer change, the only question is who calls. The bet pays as long as more than half of the callers are worse than you. Here, leaving out the ties, it's 48 of 72, exactly two thirds, provided the worse kings really do call. If pokerfox folds K3 and K5 to a half-pot bet, the margin shrinks and the decision gets close.",
+          text: "If all of them call, you win on average (48 − 22) × 8 / 75 ≈ 2.8bb per call compared with checking. Against {Kc}{Jc} you now have 100%, against {Kd}{9h} 0%: on the river hands no longer change, the only question is who calls. The bet pays as long as more than half of the callers are worse than you. Here, leaving out the ties, it's 48 of 70, about 70%, provided the worse kings really do call. If pokerfox folds K3 and K5 to a half-pot bet, the margin shrinks and the decision gets close.",
         },
         { t: "h3", text: "How many streets to bet with different hands" },
         {
           t: "table",
           head: ["Your hand on {Kh}{8d}{4c}", "Streets of value", "Why"],
           rows: [
-            ["A set of eights {8s}{8c}", "Three, and happy to get all-in", "Beats pokerfox's whole calling range on the flop; the goal is to get the whole stack in by the river"],
+            ["A set of eights {8s}{8c}", "Three, and you're happy to get all-in", "Beats pokerfox's whole calling range. The goal is a bigger pot, and the whole stack by the river if he raises or the turn and river bets get bigger"],
             ["Top pair {Ks}{Qd}", "Two; the river depends on the card and the opponent", "Many worse kings, but each bet filters out weak hands while the better ones stay"],
             ["Second pair, e.g. A8", "One or none", "Worse hands rarely call, every king is better. This is [showdown value](/learn/glossary/showdown-value): get to showdown cheaply"],
           ],
@@ -122,7 +122,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "With a set, the whole stack is the natural goal. But the [SPR](/learn/glossary/spr) on this flop is 37.9 / 4.7 ≈ 8, and three bets of a third to half the pot won't get the stack in by the river: with a set you're glad when the opponent raises, and you take the pot to all-in yourself. How to plan your stack with SPR is in [\"Poker bet sizing\"](/learn/strategy/bet-sizing#spr). Top pair has no such goal: it does well against worse kings, not against everything willing to put in 40bb.",
+          text: "With a set, the whole stack is the natural goal. But the [SPR](/learn/glossary/spr) on this flop is 37.9 / 4.7 ≈ 8, and three bets of a third to half the pot won't get the stack in by the river. So with a set you welcome a raise, which takes the pot to all-in, and if he only calls, you can bet bigger on the turn and river. How to plan your stack with SPR is in [\"Poker bet sizing\"](/learn/strategy/bet-sizing#spr). Top pair has no such goal: it does well against worse kings, not against everything willing to put in 40bb.",
         },
       ],
     },
@@ -133,7 +133,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "**Thin value** is a bet with a hand only slightly stronger than the hands willing to call it: some of the calls come from better hands, and the profit per bet is small. Our river bet with KQ is exactly that: about 2.5bb won per call on an 8bb bet.",
+          text: "**[Thin value](/learn/glossary/thin-value)** is a bet with a hand only slightly stronger than the hands willing to call it: some of the calls come from better hands, and the profit per bet is small. Our river bet with KQ is exactly that: about 2.8bb won per call on an 8bb bet.",
         },
         {
           t: "p",
@@ -141,7 +141,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "**Going for value too thin** means betting when most of the hands that call have you beat. The classic case is second pair on the river: with A8 on our {Kh}{8d}{4c}{2s}{9s} board, only eights with a worse kicker are worse and call, while every king and every nine is better. That bet loses to a check. The other trap is a [multiway pot](/learn/glossary/multiway-pot): the more opponents, the likelier someone has a better hand, so thin value is rarely bet there (see [\"C-bet strategy\"](/learn/strategy/c-bet#when)).",
+          text: "**Going for value too thin** means betting when most of the hands that call have you beat. The classic case is second pair on the river: with A8 on our {Kh}{8d}{4c}{2s}{9s} board, only eights with a worse kicker, and now and then fours or deuces, are worse and call, while every king and every nine is better. That bet loses to a check. The other trap is a [multiway pot](/learn/glossary/multiway-pot): the more opponents, the likelier someone has a better hand, so thin value is rarely bet there (see [\"C-bet strategy\"](/learn/strategy/c-bet#when)).",
         },
       ],
     },
@@ -206,7 +206,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Against pokerfox, in position on {Kh}{8d}{4c}, both options with a set are reasonable. But if a calling station were in his seat, slowplaying would be a mistake: he doesn't bet, he calls, so the betting is up to you.",
+          text: "Against pokerfox on {Kh}{8d}{4c}, the default with a set is to bet: the worse kings will call. Checking on a dry board costs little but gains nothing either: pokerfox isn't the aggressor and is unlikely to bet himself. And if a calling station were in his seat, slowplaying would be a mistake: he doesn't bet, he calls, so the betting is up to you.",
         },
       ],
     },
@@ -298,12 +298,12 @@ const page: StrategyPage = {
     },
   ],
   related: ["bet-sizing", "bluffing", "player-types"],
-  terms: ["value-bet", "fast-play", "slowplay", "trap"],
+  terms: ["value-bet", "thin-value", "fast-play", "slowplay", "trap"],
   claims: CLAIMS,
   sources: [
     "Button open and big blind defence vs the button: our [preflop charts](/learn/tools/ranges) at 40bb (opens: GTO Wizard charts simplified for amateurs; defence: SPR charts).",
     "Hand equity: our [equity calculator](/learn/tools/equity), exact enumeration. Combos, pot, stacks and the river value bet's profit: arithmetic in the text.",
-    "Betting when you're ahead more than half the time when called, being willing to fold to a raise with thin value, and river raises at low stakes: PokerNews, \"What Is Value Betting in Poker and Why It Matters\" (888poker, 2025).",
+    "Betting when you're ahead more than half the time when called, being willing to fold to a raise with thin value, and river raises at low stakes: PokerNews, \"Are You Leaving Money on the Table? 888poker's Guide to Value Betting\" (2025).",
     "When to slowplay (aggressive opponents, dry boards, heads-up): PokerNews, \"10 Hold'em Tips: Slow Playing Do's and Dont's\".",
     "Bet sizing guidelines on dry and wet boards (GTO Wizard, Upswing Poker): with references in [\"C-bet strategy\"](/learn/strategy/c-bet) and [\"Poker bet sizing\"](/learn/strategy/bet-sizing).",
     "Term definitions: the PokerLoop [glossary](/learn/glossary).",

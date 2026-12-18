@@ -278,8 +278,8 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "блокер",
     cat: "hands",
     def: {
-      ru: "Карта у вас на руке, которая уменьшает число сильных комбинаций у соперника. Если у вас туз червей, а на столе три червы, у соперника не может быть натс-флеша — хороший повод для блефа.",
-      en: "A card in your hand that reduces the number of strong combinations your opponent can have. If you hold the ace of hearts and three hearts are on board, the opponent can't have the nut flush, which makes it a good spot to bluff.",
+      ru: "Карта у вас на руке, которая уменьшает число сильных комбинаций у соперника. Если у вас туз червей, а на столе три червы, натс-флеша у соперника нет — полезная карта для блефа.",
+      en: "A card in your hand that reduces the number of strong combinations your opponent can have. If you hold the ace of hearts and three hearts are on board, the opponent can't have the nut flush, which makes it a useful card to bluff with.",
     },
     see: ["nuts", "4-bet"],
     rules: ["omaha"],

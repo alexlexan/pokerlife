@@ -304,6 +304,7 @@ export const TERM_SLUGS: readonly string[] = [
   "tag-lag",
   "tank",
   "tell",
+  "thin-value",
   "third-street",
   "tight",
   "tilt",

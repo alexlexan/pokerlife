@@ -409,7 +409,7 @@ const page = {
     },
     {
       q: "Can I check and then raise?",
-      a: "Yes, that is a check-raise, a perfectly legal and common move. It is banned only in some home games by agreement.",
+      a: "Yes, that is a check-raise, a perfectly legal and common move. Only a house rule can ban it, as in some home games and small casinos.",
     },
     {
       q: "How often do you get pocket aces?",

@@ -9,7 +9,6 @@ const page: StrategyPage = {
   group: "streets",
   title: "Bluffs and semi-bluffs",
   h1: "How to bluff in poker: when to bluff and with what",
-  subtitle: "Блеф в покере",
   level: "intermediate",
   minutes: 12,
   updated: "2026-12-18",
@@ -19,7 +18,7 @@ const page: StrategyPage = {
   takeaways: [
     "Without bluffs your bets are easy to read: if you only bet strong hands, your opponent folds everything weaker and pays you off only when he has you beat.",
     "A bluff of X into a pot of P shows an instant profit if your opponent folds more than X / (P + X): 33.3% at half pot, 40% at ⅔ pot, 50% at pot.",
-    "A semi-bluff beats a pure bluff: when it gets called, the draw can still come in. With 9 outs on the turn, a ¾-pot bet needs about 21% folds instead of 43%.",
+    "A semi-bluff beats a pure bluff: when it gets called, the draw can still come in. With 9 outs on the turn, a ¾-pot bet already profits at 21% folds (a pure bluff needs 43%), and beats a free check in position from about 36%.",
     "Bluff with hands that have no showdown value, with draws and with blockers to your opponent's strong hands: heads-up, on scare cards and when your line tells a believable story.",
     "Don't bluff a calling station: he doesn't fold. Against a nit your first bets work more often, but his call or raise is your cue to stop.",
   ],
@@ -58,11 +57,11 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "It's the turn, the pot is 100, and you have a [flush draw](/learn/glossary/flush-draw) and nothing else. You bet 75 (¾ pot). A flush draw has 9 [outs](/learn/glossary/outs), a 19.6% chance to hit on the river. If your opponent calls, you win his 75 plus the pot of 100 19.6% of the time and lose your 75 the other 80.4%: 0.196 × 175 − 0.804 × 75 ≈ 34.3 − 60.3 = −26. If he folds, you take the 100.",
+          text: "It's the turn, you're in position and your opponent has checked. The pot is 100, and you have a [flush draw](/learn/glossary/flush-draw) and nothing else. You bet 75 (¾ pot). A flush draw has 9 [outs](/learn/glossary/outs), a 19.6% chance to hit on the river. If your opponent calls, you win his 75 plus the pot of 100 19.6% of the time and lose your 75 the other 80.4%: 0.196 × 175 − 0.804 × 75 ≈ 34.3 − 60.3 = −26. If he folds, you take the 100.",
         },
         {
           t: "p",
-          text: "The bet breaks even when the fold share F gives F × 100 = (1 − F) × 26, so F = 26 / 126 ≈ 21%. A pure bluff of the same size needs 75 / (100 + 75) ≈ 42.9% folds, twice as many. The math is simplified: it ignores the river, where a made flush can win another bet ([implied odds](/learn/glossary/implied-odds)) and a missed one can give up. But it gets the size of the gap right.",
+          text: "The bet breaks even when the fold share F gives F × 100 = (1 − F) × 26, so F = 26 / 126 ≈ 21%. That's the \"better than giving up\" threshold. But you're in position and can check behind, seeing the river for free, so checking is worth about 0.196 × 100 ≈ 19.6. The bet has to beat the check: 100F − 26 × (1 − F) = 126F − 26 ≥ 19.6, so F ≥ 45.6 / 126 ≈ 36%. A pure bluff of the same size needs 75 / (100 + 75) ≈ 42.9% folds, twice what the semi-bluff needs. The math is simplified: it ignores the river, where a made flush can win another bet ([implied odds](/learn/glossary/implied-odds)) and a missed one can give up. But it gets the size of the gap right.",
         },
         {
           t: "callout",
@@ -146,7 +145,7 @@ const page: StrategyPage = {
         { t: "h3", text: "Scare cards" },
         {
           t: "p",
-          text: "A [scare card](/learn/glossary/scare-card), such as an ace or king on the turn, a third card of a suit, or a card that completes a straight, changes the picture. If it fits your range better than your opponent's, it's a good card to bluff on. If it is more likely to have helped him (say, a low card that gives him two pair), check without a hand. More in the section on the [second barrel](/learn/strategy/c-bet#turn).",
+          text: "A [scare card](/learn/glossary/scare-card), such as an ace or king on the turn, a third card of a suit, or a card that completes a straight, changes the picture. If it fits your range better than your opponent's, it's a good card to bluff on. If the card is more likely to have helped him (say, a low card that gives him two pair), check without a hand. More in the section on the [second barrel](/learn/strategy/c-bet#turn).",
         },
         { t: "h3", text: "Fewer opponents" },
         {
@@ -176,7 +175,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "Most bluffs start with a [c-bet](/learn/strategy/c-bet) on the flop. If your opponent calls, the next bet on the turn, the second [barrel](/learn/glossary/barrel), needs a reason: the turn added equity to your hand or scares your opponent. The third barrel on the river is a pure bluff: the draw has either come in or it hasn't.",
+          text: "Most bluffs start with a [c-bet](/learn/strategy/c-bet) on the flop. If your opponent calls, the next bet on the turn, the second [barrel](/learn/glossary/barrel), needs a reason: the turn added equity to your hand or scares your opponent. A third-barrel bluff on the river is a pure bluff: the draw has either come in or it hasn't.",
         },
         {
           t: "p",
@@ -191,7 +190,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "Stacks are 100bb. You open the button to {{raise:100:BTN}} with {Ah}{Qd}; in our 100bb charts this hand is always a raise from the button. The small blind folds, the big blind calls. The pot is 5.5bb.",
+          text: "Stacks are 100bb. You open the button to {{raise:100:BTN}} with {Ah}{Qd}; in our 100bb charts this hand is always a raise from the button. The small blind folds, and pokerfox calls in the big blind. The pot is 5.5bb.",
         },
         {
           t: "p",
@@ -278,7 +277,7 @@ const page: StrategyPage = {
     },
     {
       q: "What is the difference between a bluff and a semi-bluff?",
-      a: "A semi-bluff is a bet with a draw on the flop or turn. It wins two ways: your opponent folds right away, or the draw comes in later. So it needs fewer folds: with a flush draw on the turn, a ¾-pot bet needs about 21% folds, a pure bluff 42.9%.",
+      a: "A semi-bluff is a bet with a draw on the flop or turn. It wins two ways: your opponent folds right away, or the draw comes in later. So it needs fewer folds: with a flush draw on the turn, a ¾-pot bet profits at 21% folds, while a pure bluff needs 42.9%. But if you're in position and can check to the river for free, the bet only beats checking from about 36% folds.",
     },
     {
       q: "How often does a bluff need to work?",
