@@ -82,7 +82,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "A [dry board](/learn/glossary/dry-board) offers almost no draws, and a [rainbow](/learn/glossary/rainbow) flop of three different suits rules out flush draws. The king hits the raiser's range better. According to solver breakdowns on the GTO Wizard blog, the in-position preflop raiser bets rainbow flops and high-card flops most often, and uses a small size on dry boards.",
+          text: "A [dry board](/learn/glossary/dry-board) offers almost no draws, and a [rainbow](/learn/glossary/rainbow) flop of three different suits rules out flush draws. The king hits the raiser's range better. According to solver breakdowns on the GTO Wizard blog, the in-position preflop raiser bets most often on rainbow flops and on king-high or queen-high flops (ace-high flops less often), and on disconnected boards the most common size is a third of the pot.",
         },
         { t: "h3", text: "A paired flop" },
         {
@@ -92,7 +92,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Per the same GTO Wizard breakdowns, paired flops get bet even more often than unpaired ones, usually with a small bet of about a third of the pot. The opponent often misses, and a big bet is rarely needed.",
+          text: "Per the same breakdowns, paired flops get bet even more often than unpaired ones, usually with a small bet: in GTO Wizard's \"The Mechanics of C-Bet Sizing\", a bet of about a third of the pot dominates on {Qh}{Qc}{6d}. The opponent often misses, and a big bet is rarely needed.",
         },
         { t: "h3", text: "A wet, low, connected flop" },
         {
@@ -106,7 +106,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "But on a wet flop you can have a draw too. {Ah}{Kh} on {Jh}{8h}{3c} is a [nut flush draw](/learn/glossary/nut-flush-draw) plus two overcards: 9 hearts + 3 aces + 3 kings = 15 outs. Against top pair {Jc}{Tc} this hand has 51.7%, so you're even slightly ahead. The same AK without hearts against the same hand has 25.3%. The flush draw alone comes in on the turn 19.1% of the time, and 35.0% by the river if you see both cards. So on wet flops, strong hands and strong draws bet, and empty hands check more.",
+          text: "But on a wet flop you can have a draw too. {Ah}{Kh} on {Jh}{8h}{3c} is a [nut flush draw](/learn/glossary/nut-flush-draw) plus two overcards: 9 hearts + 3 aces + 3 kings = 15 outs. Against top pair {Jc}{Tc} this hand has 51.7%, so you're even slightly ahead. The same AK without the flush draw, {Ah}{Kd}, has 25.3% against the same hand. The flush draw alone comes in on the turn 19.1% of the time, and 35.0% by the river if you see both cards. So on wet flops, strong hands and strong draws bet, and empty hands check more.",
         },
         { t: "h3", text: "A monotone flop" },
         {
@@ -144,12 +144,12 @@ const page: StrategyPage = {
         { t: "h3", text: "Position" },
         {
           t: "p",
-          text: "In [position](/learn/glossary/position) (acting after your opponent) a c-bet is easier: you bet after seeing their check, and if you check behind you see the turn for free (more in the article on [positions](/learn/strategy/positions#why-last)). Out of position a check guarantees nothing: the opponent can bet. In GTO Wizard's article on out-of-position c-betting in tournaments (an early-position raiser against an in-position caller), the solver bets only about half its range on average against a button caller and leans more on checking. Rule of thumb: out of position, c-bet less often and check some strong hands too, so your check doesn't mean \"I give up\".",
+          text: "In [position](/learn/glossary/position) (acting after your opponent) a c-bet is easier: you bet after seeing their check, and if you check behind you see the turn for free (more in the article on [positions](/learn/strategy/positions#why-last)). Out of position a check guarantees nothing: the opponent can bet. In GTO Wizard's article on out-of-position c-betting in tournaments (an early-position raiser against an in-position caller), the solver at 40bb bets about half its range even against a button caller, and less than a third against early-position callers. Rule of thumb: out of position, c-bet less often and check some strong hands too, so your check doesn't mean \"I give up\".",
         },
         { t: "h3", text: "Multiway pots" },
         {
           t: "p",
-          text: "The more opponents see the flop, the more likely at least one of them hit it. A rough estimate: if each of two opponents misses 67.6% of the time, both miss about 0.676 × 0.676 ≈ 46% of the time (ignoring that their cards depend on each other). Upswing Poker's article on multiway pots for PokerNews advises value betting only strong hands, cutting back on bluffs, and keeping a c-bet small, about a third of the pot, when you do make one.",
+          text: "The more opponents see the flop, the more likely at least one of them hit it. A rough estimate: if each of two opponents misses 67.6% of the time, both miss about 0.676 × 0.676 ≈ 46% of the time (ignoring that their cards depend on each other). Upswing Poker's article on multiway pots for PokerNews advises value betting with stronger hands and hardly ever betting thin value, cutting back on bluffs, and keeping a c-bet small, about a third of the pot, when you do make one.",
         },
         { t: "h3", text: "Opponent type" },
         {
@@ -179,7 +179,7 @@ const page: StrategyPage = {
           items: [
             "**Dry flops: a small bet**, about a third of the pot. The opponent holds almost nothing, and a big bet would only fold the hands that would fold to a small one anyway.",
             "**Flops with draws: bigger.** In GTO Wizard's breakdown of {Kh}{Jh}{7d}, the common sizes are three quarters of the pot and more than the pot: the opponent has many draws, and continuing with them should cost a lot.",
-            "**Very wet and monotone flops: smaller and less often again.** Both players have strong hands, and building the pot doesn't pay.",
+            "**Monotone flops: less often and smaller.** Either player can have a flush, and building the pot doesn't pay. On low connected flops the raiser bets less often, but not necessarily smaller.",
           ],
         },
         {
@@ -201,7 +201,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "A tournament, everyone has 40bb. You're on the button with {As}{Qd} and open to {{raise:40:BTN}}: in our charts AQo is a raise from the button at this stack. The small blind folds, river_rat in the big blind calls. The pot is 2.1 + 2.1 + 0.5 = 4.7bb. The flop is {Kc}{7h}{2s}, river_rat checks, and you bet 1.5bb, about a third of the pot.",
+          text: "A tournament, everyone has 40bb, no antes for simplicity. You're on the button with {As}{Qd} and open to {{raise:40:BTN}}: in our charts AQo is a raise from the button at this stack. The small blind folds, river_rat in the big blind calls. The pot is 2.1 + 2.1 + 0.5 = 4.7bb. The flop is {Kc}{7h}{2s}, river_rat checks, and you bet 1.5bb, about a third of the pot.",
         },
         {
           t: "pokerTable",
@@ -250,7 +250,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "The worst cards for a second barrel are the ones that helped your opponent: on {Kc}{7h}{2s} that's, for example, an eight or a six, which give two pair or a straight draw to hands like 87s, 86s and 65s from their range. On such a turn, with no hand and no draw, check more often.",
+          text: "The worst cards for a second barrel are the ones that helped your opponent: on {Kc}{7h}{2s} that's, for example, an eight or a six: an eight gives 87s two pair and 65s a straight draw, a six gives 76o two pair. On such a turn, with no hand and no draw, check more often.",
         },
         {
           t: "callout",
@@ -312,7 +312,7 @@ const page: StrategyPage = {
     },
     {
       q: "What size should a c-bet be?",
-      a: "A common guideline from solver breakdowns (GTO Wizard blog): on dry flops, a small bet of about a third of the pot; on flops with many draws, bigger, from three quarters of the pot; on very wet and monotone flops, smaller and less often. In multiway pots, also about a third of the pot.",
+      a: "A common guideline from solver breakdowns (GTO Wizard blog): on dry flops, a small bet of about a third of the pot; on flops with high cards and draws, bigger, from three quarters of the pot; on monotone flops, less often and smaller; on low connected flops, less often. In multiway pots, also about a third of the pot.",
     },
     {
       q: "When should you not c-bet?",

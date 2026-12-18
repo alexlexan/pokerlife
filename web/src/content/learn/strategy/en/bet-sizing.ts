@@ -17,8 +17,8 @@ const page: StrategyPage = {
   takeaways: [
     "Think of a bet as a fraction of the pot, not a number of chips: ⅓, ½, ⅔, pot, overbet. That way the same size works the same at any blinds.",
     "A bet of X into a pot of P asks your opponent for X / (P + 2X) equity: a third of the pot needs 20%, half 25%, pot 33.3%. A bluff pays off if they fold more than X / (P + X) of the time.",
-    "Pick the size for the job: bigger with a strong hand against players who call a lot; against a draw, big enough that calling costs more than its chances; with a bluff, the smallest size that gets the fold.",
-    "Watch the SPR: with a stack of 4 pots, three bets of about half the pot get everything in by the river. Once most of your stack is in, it's too late to fold to a shove.",
+    "Pick the size for the job, but for the whole spot rather than for each hand: you bet that size with both value hands and bluffs. Against a draw, big enough that calling costs more than its chances; against players who call a lot, bigger and with almost no bluffs.",
+    "Watch the SPR: with a stack of 4 pots, three bets of about half the pot get everything in by the river. Once nearly half your stack is in the pot and calling a shove costs about a quarter, it's too late to fold.",
   ],
   sections: [
     {
@@ -28,7 +28,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "It's easier to measure a bet in fractions of the pot than in chips. \"I bet 300\" means nothing until you know what was in the middle: into 900 it's a third, into 300 it's the whole pot. A fraction of the pot works the same at any blinds and stacks, so from here on every size is a fraction.",
+          text: "It's easier to measure a bet in fractions of the pot than in chips. \"I bet 300\" means nothing until you know what was in the middle: into 900 it's a third, into 300 it's the whole pot. A fraction of the pot works the same at any blinds, so from here on every size is a fraction.",
         },
         {
           t: "table",
@@ -112,16 +112,16 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "Postflop, the size follows from the question \"why am I betting?\". There are three goals: get called by worse hands, make a draw pay the wrong price, and make better hands fold. Each has its own size.",
+          text: "Postflop, the size follows from the question \"why am I betting?\". There are three goals: get called by worse hands, make a draw pay the wrong price, and make better hands fold. The goal suggests the size for the whole spot, and you bet that size with both your value hands and your bluffs.",
         },
         {
           t: "p",
-          text: "A guideline training sites often give: on dry boards with few draws, small bets of about 25–35% of the pot; on wet boards with lots of draws, big ones of about 55–80%. That isn't our calculation but a general recommendation (source below); against a specific opponent and stack the right size can differ.",
+          text: "A guideline from Upswing Poker: on dry boards with almost no draws, small bets of about 25–35% of the pot; on wet boards with lots of draws, big ones of about 55–80%. The big size applies when you do bet a wet board: on low, connected boards the caller's range is often stronger, so check more often (more in [\"C-bet strategy\"](/learn/strategy/c-bet#texture)). That isn't our calculation but a general recommendation (source below); against a specific opponent and stack the right size can differ.",
         },
         { t: "h3", text: "Value: bigger against players who call" },
         {
           t: "p",
-          text: "A [value bet](/learn/glossary/value-bet) makes money when worse hands call. The bigger the bet, the more you win per call, but the fewer hands will pay it. Against a regular that's a balance. Against a [calling station](/learn/glossary/calling-station), who calls with much the same hands whatever you bet, the balance shifts: bet bigger. How to play against this type is in [\"Poker player types\"](/learn/strategy/player-types#types).",
+          text: "A [value bet](/learn/glossary/value-bet) makes money when worse hands call. The bigger the bet, the more you win per call, but the fewer hands will pay it. Against a regular that's a balance. Against a [calling station](/learn/glossary/calling-station), who calls with much the same hands whatever you bet, the balance shifts: bet bigger and bluff very little. How to play against this type is in [\"Poker player types\"](/learn/strategy/player-types#types).",
         },
         { t: "h3", text: "Protection: a bet that takes the odds away from a draw" },
         {
@@ -147,10 +147,10 @@ const page: StrategyPage = {
           t: "p",
           text: "On the flop protection is harder. With two cards to come, the same {Jh}{Th} on {Kh}{7h}{2c} has 39.5% against {As}{Kd}, while even a pot-sized bet only asks for 33.3%. So if it comes to an all-in on the flop, the bet doesn't \"switch off\" the draw: it has enough equity. What works instead is betting each street, so that every next card is expensive. Keep [implied odds](/learn/glossary/implied-odds) in mind too: if your opponent expects to get paid after hitting the flush, a slightly worse price is still enough for them.",
         },
-        { t: "h3", text: "Bluffs: the smallest size that works" },
+        { t: "h3", text: "Bluffs: the same size as value" },
         {
           t: "p",
-          text: "A bluff needs a fold, and the smaller the bet, the less often your opponent has to fold (see the table above). So size a bluff at exactly what makes your opponent fold enough of their hands, no bigger. A [semi-bluff](/learn/glossary/semi-bluff) has two ways to win: [fold equity](/learn/glossary/fold-equity) takes some pots right away, and when you're called the draw can still come in. Against a calling station, don't bluff at any size: they don't fold.",
+          text: "A bluff needs a fold, and the smaller the bet, the less often your opponent has to fold (see the table above). But you don't pick a separate size for a bluff: it uses the size already chosen for the spot, or it gives your hand away (see below). What the size changes is how many bluffs you can add: at a third of the pot you need folds a quarter of the time, at pot you need half. A [semi-bluff](/learn/glossary/semi-bluff) has two ways to win: [fold equity](/learn/glossary/fold-equity) takes some pots right away, and when you're called the draw can still come in. Against a calling station, don't bluff at any size: they don't fold.",
         },
         {
           t: "p",
@@ -174,7 +174,7 @@ const page: StrategyPage = {
         { t: "h3", text: "When it's too late to fold" },
         {
           t: "p",
-          text: "You bet half the pot on the flop, 500, and get called: the pot is 2,000 and each of you has 3,500 left. On the turn you bet ⅔ of the pot, about 1,350, and your opponent moves all-in. You have to call 3,500 − 1,350 = 2,150, and the final pot is 2,000 + 3,500 + 3,500 = 9,000. Equity needed: 2,150 / 9,000 ≈ 23.9%. At that price only a hand that almost never wins is a fold: you are [pot committed](/learn/glossary/pot-committed).",
+          text: "You bet half the pot on the flop, 500, and get called: the pot is 2,000 and each of you has 3,500 left. On the turn you bet ⅔ of the pot, about 1,350, and your opponent moves all-in. You have to call 3,500 − 1,350 = 2,150, and the final pot is 2,000 + 3,500 + 3,500 = 9,000. Equity needed: 2,150 / 9,000 ≈ 23.9%. At that price only a hand with less than ~24% equity is a fold: you are [pot committed](/learn/glossary/pot-committed).",
         },
         {
           t: "p",
@@ -209,7 +209,7 @@ const page: StrategyPage = {
         { t: "h3", text: "Min-raise" },
         {
           t: "p",
-          text: "A [min-raise](/learn/glossary/min-raise) is the smallest legal raise: an increase equal to the previous bet. With blinds of 50/100, a preflop min-raise is to 200. Postflop it gives your opponent a great price: you bet 100 into 300 and get raised to 200, so you call 100 more for a final pot of 300 + 100 + 200 + 100 = 700, which needs 100 / 700 ≈ 14.3% equity. A min-raise knocks almost nobody out of the pot, so know why you are inviting your opponent to continue.",
+          text: "A [min-raise](/learn/glossary/min-raise) is the smallest legal raise: an increase equal to the previous bet. With blinds of 50/100, a preflop min-raise is to 200. Postflop it gives your opponent a great price: they bet 100 into 300 and you raise to 200, so they call 100 more for a final pot of 300 + 100 + 200 + 100 = 700, which needs only 100 / 700 ≈ 14.3% equity. A raise like that knocks almost nobody out of the pot, so when you min-raise, know why you are inviting your opponent to continue.",
         },
         { t: "h3", text: "Blocking bet" },
         {
@@ -219,7 +219,7 @@ const page: StrategyPage = {
         { t: "h3", text: "Overbet" },
         {
           t: "p",
-          text: "An [overbet](/learn/glossary/overbet) is a bet larger than the pot. One and a half pots, 450 into 300: your opponent calls if their equity is at least 450 / (300 + 450 + 450) = 450 / 1,200 = 37.5%, and a bluff pays off if they fold more than 450 / 750 = 60% of the time. Medium hands don't want to pay that price, so an overbet comes from a [polarized](/learn/glossary/polarized) range: the nuts or a bluff. Training material recommends it on boards that favor your range over your opponent's.",
+          text: "An [overbet](/learn/glossary/overbet) is a bet larger than the pot. One and a half pots, 450 into 300: your opponent calls if their equity is at least 450 / (300 + 450 + 450) = 450 / 1,200 = 37.5%, and a bluff pays off if they fold more than 450 / 750 = 60% of the time. Medium hands don't want to pay that price, so an overbet comes from a [polarized](/learn/glossary/polarized) range: the nuts or a bluff. Upswing recommends overbetting on boards where you have the nut advantage: the strongest hands are more often yours than your opponent's.",
         },
       ],
     },
@@ -266,7 +266,7 @@ const page: StrategyPage = {
   faq: [
     {
       q: "What bet size should I use in poker?",
-      a: "Start from the goal. A value bet should be a size worse hands will call; against a draw, a size where the equity needed is above its chances; a bluff, the smallest size that gets a fold. A common guideline: about a third of the pot on dry boards and ½–¾ on wet ones.",
+      a: "Start from the goal and pick one size for the whole spot: you bet it with both value hands and bluffs. Against a draw, a size where the equity needed is above its chances; against a calling station, bigger and with almost no bluffs. Upswing Poker's guideline: about 25–35% of the pot on dry boards and roughly 55–80% on wet ones.",
     },
     {
       q: "How do I work out the equity I need to call?",
@@ -291,8 +291,8 @@ const page: StrategyPage = {
   sources: [
     "Open-raise sizes: our [range charts](/learn/tools/ranges) (8-max tournament, 100bb and 40bb).",
     "Equity needed, bluff break-even, SPR and geometric sizing: arithmetic in the text; flush-draw odds: combinatorics from 46 unknown cards; hand equity: our [equity calculator](/learn/tools/equity).",
-    "Postflop sizing guidelines (25–35% of the pot on dry boards, 55–80% on wet ones), 3-bets of about 3× in position and 4× out of position, overbets with a polarized range: Upswing Poker, \"Bet Sizing Strategy: 8 Rules for Choosing the Perfect Size\" (upswingpoker.com/bet-size-strategy-tips-rules); 3× and 4× 3-bets also PokerNews, \"These Common Bet Sizing Mistakes Might Be Killing Your Profits\".",
-    "Bet size as a live tell and the blocking bet: PokerNews, \"10 Hold'em Tips: Bet Sizing\".",
+    "Postflop sizing guidelines (25–35% of the pot on dry boards, 55–80% on wet ones), 3-bets of about 3× in position and 4× out of position, overbets with a polarized range and a nut advantage: Upswing Poker, \"Bet Sizing Strategy: 8 Rules to Help You Choose the Perfect Bet Size\" (upswingpoker.com/bet-size-strategy-tips-rules); 3× and 4× 3-bets also PokerNews, \"These Common Bet Sizing Mistakes Might Be Killing Your Profits\".",
+    "Bet size as a live tell: PokerNews, \"10 Hold'em Tips: Bet Sizing\".",
     "Term definitions: the PokerLoop [glossary](/learn/glossary).",
   ],
   seo: {

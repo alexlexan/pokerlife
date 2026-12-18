@@ -65,7 +65,7 @@ const page: StrategyPage = {
           t: "list",
           items: [
             "**Value.** With a strong hand you want the pot to grow now, while your opponent is willing to pay with weaker hands. More on this in the next section.",
-            "**[Fold equity](/learn/glossary/fold-equity).** An open is a wide [range](/learn/glossary/range), and most of it can't stand a raise. Every time the raiser folds, you take the pot without a fight.",
+            "**[Fold equity](/learn/glossary/fold-equity).** An open, especially from a late position, is a wide [range](/learn/glossary/range), and most of it can't stand a raise. Every time the raiser folds, you take the pot without a fight.",
             "**Initiative.** The last player to raise looks stronger, and after the flop it is easier for them to take the pot with a bet, for example a [c-bet](/learn/glossary/c-bet).",
             "**Fewer players.** After a 3-bet the blinds and everyone else fold more often than after a call, so you play heads-up more often instead of three-way.",
             "**Short stacks.** The fewer chips behind, the sooner the pot gets big relative to the stacks. At 40bb a 3-bet often settles the hand right away: little room is left to maneuver after it.",
@@ -94,7 +94,7 @@ const page: StrategyPage = {
         { t: "h3", text: "Light 3-bets: blocker hands" },
         {
           t: "p",
-          text: "Light 3-bets are hands too weak to call that still play fine if they do get called. The best candidates are suited aces from A5s down. The ace is a [blocker](/learn/glossary/blocker): it cuts the number of strong hands your opponent can hold. Without an ace in your hand they can have 6 combos of AA and 16 of AK; with one, only 3 and 12. And when called, the hand can still make a straight or a flush.",
+          text: "Light 3-bets are hands too weak to call that still play fine if they do get called. Suited aces are good candidates; in our charts the cutoff against under the gun 3-bets A4s and A5s most often. The ace is a [blocker](/learn/glossary/blocker): it cuts the number of strong hands your opponent can hold. Without an ace in your hand they can have 6 combos of AA and 16 of AK; with one, only 3 and 12. And when called, the hand can still make a straight or a flush.",
         },
         {
           t: "p",
@@ -104,7 +104,7 @@ const page: StrategyPage = {
           t: "callout",
           tone: "tip",
           title: "Why AQs calls and A4s raises.",
-          text: "A strong hand doesn't need a fold: it wins often enough already, and calling keeps the opponent's weaker hands in the pot. A weak hand needs the fold: calling with it is expensive, while a 3-bet often takes the pot right away. That makes the 3-bet range [polarized](/learn/glossary/polarized): the top of the range for value plus a few blocker bluffs, with the middle going into calls.",
+          text: "A strong hand doesn't need a fold: it wins often enough already, and calling keeps the opponent's weaker hands in the pot. A weak hand needs the fold: calling with it is expensive, while a 3-bet often takes the pot right away. That is why the 3-bet ranges in our charts are often closer to [polarized](/learn/glossary/polarized): the top of the range for value plus a few blocker bluffs, with the middle going into calls. Against a strong opener, and in spots where calling is unattractive (the small blind, for example), coaches suggest a more linear 3-bet: strong hands, no bluffs. More in the article on [hand ranges](/learn/strategy/hand-ranges).",
         },
       ],
     },
@@ -134,7 +134,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Calling an open when you haven't put any chips in yet is a [cold call](/learn/glossary/cold-call). Just calling where you could have raised is a [smooth call](/learn/glossary/smooth-call). In our 40bb spots these calls are medium pairs and suited broadways like KQs: they play well after the flop but aren't strong enough to inflate the pot.",
+          text: "Calling an open when you haven't put any chips in yet is a [cold call](/learn/glossary/cold-call). Calling with a strong hand instead of raising, so as not to show strength, is a [smooth call](/learn/glossary/smooth-call): at 40bb the cutoff calls an under-the-gun open with AQs. In our 40bb spots the calls are medium and small pairs and suited broadways like KQs: they play well after the flop but aren't strong enough to inflate the pot.",
         },
         {
           t: "p",
@@ -143,8 +143,8 @@ const page: StrategyPage = {
         {
           t: "tool",
           tool: "ranges",
-          text: "Open the button-vs-cutoff spot at 40bb and compare it with 25bb: you'll see which 3-bets turn into all-ins.",
-          href: "/learn/tools/ranges?stack=40&sit=vsOpen&hero=BTN&vs=CO",
+          text: "Open the big-blind-vs-button-open spot at 40bb and compare it with 25bb: you'll see which 3-bets and calls turn into all-ins.",
+          href: "/learn/tools/ranges?stack=40&sit=vsOpen&hero=BB&vs=BTN",
         },
       ],
     },
@@ -167,7 +167,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "That last case is a [squeeze](/learn/glossary/squeeze): a 3-bet after one player opens and another calls. The raiser is caught between two opponents, and the caller has shown by calling that they usually don't hold a 3-betting hand. So a squeeze often takes a pot that already holds chips from two players.",
+          text: "That last case is a [squeeze](/learn/glossary/squeeze): a 3-bet after one player opens and one or more others call. The raiser is caught between two opponents, and the caller has shown by calling that they usually don't hold a 3-betting hand. So a squeeze often takes a pot that already holds chips from two players.",
         },
         {
           t: "p",
@@ -209,7 +209,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "After the call each of you has 34bb behind and the pot is 13.5bb: an [SPR](/learn/glossary/spr) of about 2.5 (34 ÷ 13.5). At that SPR, top pair with a good kicker is already a hand you're happy to get all the chips in with. Flop a queen or an ace and you can plan to play for stacks. Miss, and you still have the initiative and position: a c-bet will often take the pot, and there is more on that in the [c-bet](/learn/strategy/c-bet) article.",
+          text: "After the call each of you has 34bb behind and the pot is 13.5bb: an [SPR](/learn/glossary/spr) of about 2.5 (34 ÷ 13.5). At that SPR, top pair with a good kicker is already a hand you're happy to get all the chips in with. Make top pair, an ace or a queen on a flop with no higher card, and you can plan to play for stacks. Miss, and you still have the initiative and position: a c-bet will often take the pot, and there is more on that in the [c-bet](/learn/strategy/c-bet) article.",
         },
       ],
     },
@@ -248,7 +248,7 @@ const page: StrategyPage = {
           t: "callout",
           tone: "warn",
           title: "Light 3-betting any two cards",
-          text: "A 3-bet bluff works with hands that have a blocker or a chance to make a strong hand. {Qd}{4c} on the button against a cutoff open is a fold in our 40bb chart, not a 3-bet: with no ace and no flush or straight potential, you have nothing to play with when you get called.",
+          text: "A 3-bet bluff works with hands that have a blocker or a chance to make a strong hand. {Qd}{4c} on the button against a cutoff open is a fold in our 40bb chart, not a 3-bet: with no ace and little flush or straight potential, you have nothing to play with when you get called.",
         },
         {
           t: "callout",
@@ -284,7 +284,7 @@ const page: StrategyPage = {
     },
     {
       q: "What is a squeeze in poker?",
-      a: "A 3-bet after one player opens and another calls. The raiser is caught between two opponents and the caller is usually weaker, so a squeeze often takes the pot right away.",
+      a: "A 3-bet after one player opens and one or more others call. The raiser is caught between two opponents and the caller is usually weaker, so a squeeze often takes the pot right away.",
     },
   ],
   related: ["hand-ranges", "positions", "starting-hands"],

@@ -102,7 +102,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Every card you can see, on the board or in your hand, removes some of your opponent's combos. That is the [blocker](/learn/glossary/blocker) effect (card removal). The count is simple: multiply how many cards of each rank are still unseen.",
+          text: "Every card you can see, on the board or in your hand, removes some of your opponent's combos. This is called card removal; a card in your hand that does it is a [blocker](/learn/glossary/blocker). The count is simple: multiply how many cards of each rank are still unseen.",
         },
         {
           t: "table",
@@ -119,7 +119,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "The practical takeaway: when the flop has an ace and you hold an ace with a kicker, your opponent has far fewer strong aces than it feels like: 8 combos of AK out of 16, and a single combo of a set of aces. The same count helps you pick bluffs: a card that blocks your opponent's strong hands makes a call from them less likely.",
+          text: "The practical takeaway: when the flop has an ace and you hold an ace with a kicker (not a king), your opponent has far fewer strong aces than it feels like: 8 combos of AK out of 16, and a single combo of a set of aces. The same count helps you pick bluffs: a card that blocks your opponent's strong hands makes a call from them less likely.",
         },
       ],
     },
@@ -150,7 +150,7 @@ const page: StrategyPage = {
             ["The same king-queen", "KQs, KQo", "2 + 4 = 6", "Chop"],
             ["King with a lower kicker", "KJs, KTs", "2 + 2 = 4", "Behind"],
             ["Pocket pairs below the king", "QQ–88, 66–44", "3 + 6 × 7 = 45", "Behind"],
-            ["No pair", "Suited aces, AQo, AJo, QJs, QTs, JTs, T9s", "73", "Behind"],
+            ["No pair or a weaker pair", "Suited aces, AQo, AJo, QJs, QTs, JTs, T9s", "73", "Behind"],
           ],
           caption: "18 + 6 + 4 + 45 + 73 = 146. On this flop KQ is ahead of 122 of the 146 combos, about 84% of the range.",
         },
@@ -170,10 +170,10 @@ const page: StrategyPage = {
           pot: "175",
           board: ["Ks", "7d", "2c", "3h", "2d"],
           seats: [
-            { pos: 1, name: "You", stack: "950", state: "active", cards: ["Kh", "Qh"] },
-            { pos: 4, name: "pokerfox", stack: "875", bet: "75", cards: ["xx", "xx"] },
+            { pos: 1, name: "You", state: "active", cards: ["Kh", "Qh"] },
+            { pos: 4, name: "pokerfox", bet: "75", cards: ["xx", "xx"] },
           ],
-          caption: "Illustrative chips: both stacks started at 1,000, and the small blind is left out for simplicity. There were 100 in the pot before the bet; pokerfox bets 75.",
+          caption: "Simplified numbers: there were 100 chips in the pot before the bet, and pokerfox bets 75, three quarters of the pot. What matters for the decision is the bet relative to the pot, not the chips themselves.",
         },
         {
           t: "p",
@@ -270,7 +270,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "[GTO](/learn/glossary/gto) (game theory optimal) is a set of balanced ranges that can't be beaten even by someone who knows it in advance. Solvers compute it, and our open charts are built on GTO Wizard solutions (simplified for recreational players). GTO is a good baseline when you know nothing about your opponent.",
+          text: "[GTO](/learn/glossary/gto) (game theory optimal) is a set of balanced ranges that can't be exploited even by someone who knows it in advance. Solvers compute it, and our open charts are built on GTO Wizard solutions (simplified for recreational players). GTO is a good baseline when you know nothing about your opponent.",
         },
         {
           t: "p",
