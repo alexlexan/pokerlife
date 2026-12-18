@@ -30,6 +30,7 @@
 - Рейз с одной фишкой в запасе - raised, leaving N behind; не shoved: shove значит олл-ин, и shoved ... raising to противоречит сам себе. «Deeb shoved his last seven big blinds from the first seat, raising to 1,875,000» → «Down to seven big blinds, Deeb raised to 1,875,000 under the gun»
 - Повод свежий (интервью вышло по свежему поводу) - It comes just days after, не калька The timing is fresh. «The timing is fresh: a few days ago the Dane won» → «It comes just days after the Dane won»
 - Прошли во 2-й день - advanced to Day 2, не advanced on Day 2: on значит уже во время дня. «552 players advanced on Day 2» → «552 players advanced to Day 2»
+- Попал в призы, поймав карту на ривере - hit on the river and made the money, не made the money by hitting a card on the river: by hitting a card звучит как перевод. «and he made the money by hitting a card on the river» → «but he hit on the river and made the money»
 
 ## Переводчик (RU)
 
