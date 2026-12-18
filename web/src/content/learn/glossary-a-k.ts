@@ -1688,7 +1688,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Средняя позиция перед катоффом (иногда её считают поздней), то есть второе место справа от баттона. Отсюда уже можно открывать заметно шире, чем из ранних позиций.",
       en: "The middle position before the cutoff (sometimes counted as late), i.e. the second seat to the right of the button. From here you can already open noticeably wider than from early positions.",
     },
-    see: ["cutoff", "steal"],
+    see: ["cutoff", "lojack", "steal"],
     rules: ["texas-holdem"],
   },
   {

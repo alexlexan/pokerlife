@@ -172,6 +172,7 @@ export const TERM_SLUGS: readonly string[] = [
   "live-card",
   "live-hand",
   "live-one",
+  "lojack",
   "loose",
   "lowball",
   "made-hand",

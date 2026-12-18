@@ -83,6 +83,19 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     see: ["fish", "whale", "donkey"],
   },
   {
+    slug: "lojack",
+    en: "Lojack",
+    ru: "лоджек, LJ",
+    cat: "table",
+    def: {
+      ru: "Место справа от хайджека, третье справа от баттона. Вместе с хайджеком это средняя позиция (LJ ещё называют MP); в 6-max лоджеком иногда называют первое место, то есть UTG.",
+      en: "The seat to the right of the hijack, third to the right of the button. Together with the hijack it makes up middle position (LJ is also called MP); in 6-max, the first seat (UTG) is sometimes called the lojack.",
+    },
+    also: ["Lowjack", "LJ"],
+    see: ["hijack", "utg", "middle-position", "cutoff"],
+    rules: ["texas-holdem"],
+  },
+  {
     slug: "loose",
     en: "Loose",
     ru: "луз",
@@ -143,7 +156,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "средняя позиция",
     cat: "table",
     def: { ru: "Места между ранними и поздними позициями. Отсюда открывают больше рук, чем с UTG, но меньше, чем с баттона.", en: "The seats between early and late position. You open more hands from here than from UTG, but fewer than from the button." },
-    see: ["early-position", "late-position", "position"],
+    see: ["early-position", "late-position", "lojack", "hijack", "position"],
     rules: ["texas-holdem"],
   },
   {
