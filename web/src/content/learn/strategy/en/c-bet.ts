@@ -116,7 +116,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "On a monotone flop, per the GTO Wizard breakdowns, both betting frequency and bet size drop sharply. Either player can have a flush, and every further spade changes the picture again.",
+          text: "On a [monotone](/learn/glossary/monotone) flop, per the GTO Wizard breakdowns, both betting frequency and bet size drop sharply. Either player can have a flush, and every further spade changes the picture again.",
         },
         {
           t: "table",
@@ -149,7 +149,7 @@ const page: StrategyPage = {
         { t: "h3", text: "Multiway pots" },
         {
           t: "p",
-          text: "The more opponents see the flop, the more likely at least one of them hit it. A rough estimate: if each of two opponents misses 67.6% of the time, both miss about 0.676 × 0.676 ≈ 46% of the time (ignoring that their cards depend on each other). Upswing Poker's article on multiway pots for PokerNews advises value betting with stronger hands and hardly ever betting thin value, cutting back on bluffs, and keeping a c-bet small, about a third of the pot, when you do make one.",
+          text: "The more opponents see the flop (a [multiway pot](/learn/glossary/multiway-pot)), the more likely at least one of them hit it. A rough estimate: if each of two opponents misses 67.6% of the time, both miss about 0.676 × 0.676 ≈ 46% of the time (ignoring that their cards depend on each other). Upswing Poker's article on multiway pots for PokerNews advises value betting with stronger hands and hardly ever betting thin value, cutting back on bluffs, and keeping a c-bet small, about a third of the pot, when you do make one.",
         },
         { t: "h3", text: "Opponent type" },
         {
@@ -172,7 +172,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "There is no single \"correct\" size. GTO Wizard's article \"The Mechanics of C-Bet Sizing\" names nut advantage (who more often holds the very strongest hands) and the value of [fold equity](/learn/glossary/fold-equity) as the main reasons to bet big. Overall range advantage affects frequency more than size: the bigger it is, the more often you bet.",
+          text: "There is no single \"correct\" size. GTO Wizard's article \"The Mechanics of C-Bet Sizing\" names [nut advantage](/learn/glossary/nut-advantage) (who more often holds the very strongest hands) and the value of [fold equity](/learn/glossary/fold-equity) as the main reasons to bet big. Overall [range advantage](/learn/glossary/range-advantage) affects frequency more than size: the bigger it is, the more often you bet.",
         },
         {
           t: "list",
@@ -328,7 +328,7 @@ const page: StrategyPage = {
     },
   ],
   related: ["bet-sizing", "hand-ranges", "positions"],
-  terms: ["c-bet", "board-texture", "dry-board", "wet-board", "rainbow", "barrel", "probe-bet", "donk-bet", "float"],
+  terms: ["c-bet", "board-texture", "dry-board", "wet-board", "rainbow", "monotone", "multiway-pot", "range-advantage", "nut-advantage", "barrel", "probe-bet", "donk-bet", "float"],
   claims: CLAIMS,
   sources: [
     "Button opening and big blind defense ranges: our [preflop charts](/learn/tools/ranges) at 40bb (opens: GTO Wizard charts simplified for amateurs; defense: SPR charts).",

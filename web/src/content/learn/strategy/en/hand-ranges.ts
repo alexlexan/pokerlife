@@ -247,7 +247,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "Ranges differ not just in width but in shape. A **linear** range is the best hands in order, top down, with no gaps. A **polarized** range is strong hands and bluffs, with the medium hands taken out: those take a different action, usually a call or a check.",
+          text: "Ranges differ not just in width but in shape. A **[linear](/learn/glossary/linear-range)** range is the best hands in order, top down, with no gaps. A **polarized** range is strong hands and bluffs, with the medium hands taken out: those take a different action, usually a call or a check.",
         },
         {
           t: "p",
@@ -255,7 +255,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Shape matters most on the river. A big bet is often polarized: a medium hand has no reason to bet big, since better hands fold and worse ones pay little. A small bet more often points to a wide, merged range: medium hands betting for value against even weaker ones.",
+          text: "Shape matters most on the river. A big bet is often polarized: a medium hand has no reason to bet big, since better hands fold and worse ones pay little. A small bet more often points to a wide linear range (also called merged): medium hands betting for value against even weaker ones.",
         },
         {
           t: "p",
@@ -330,7 +330,7 @@ const page: StrategyPage = {
     },
   ],
   related: ["3-bet", "starting-hands", "odds-and-outs"],
-  terms: ["range", "blocker", "polarized", "balanced", "read", "gto", "solver", "exploitative-play"],
+  terms: ["range", "blocker", "polarized", "balanced", "linear-range", "read", "gto", "solver", "exploitative-play"],
   claims: CLAIMS,
   sources: [
     "The 100bb UTG open range comes from [our preflop charts](/learn/tools/ranges), a version of GTO Wizard's charts simplified for recreational players; the 40bb big-blind response comes from the SPR charts.",

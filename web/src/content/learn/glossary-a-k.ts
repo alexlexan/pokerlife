@@ -342,7 +342,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "How coordinated the community cards are: whether they include pairs, suited cards or connected ranks. Texture determines who the board helps and what bet size to use.",
     },
     also: ["Texture"],
-    see: ["dry-board", "wet-board"],
+    see: ["dry-board", "wet-board", "monotone"],
     rules: ["texas-holdem"],
   },
   {
@@ -565,7 +565,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: 'A flop bet by the player who made the last preflop raise: they "continue" their story of strength. It works often because the opponent usually misses the flop.',
     },
     also: ["Continuation bet"],
-    see: ["donk-bet", "dry-board"],
+    see: ["donk-bet", "dry-board", "range-advantage", "multiway-pot"],
     rules: ["texas-holdem"],
   },
   {
@@ -1630,7 +1630,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Игра один на один. Финал турнира почти всегда — хедз-ап двух последних игроков.",
       en: "Playing one on one. A tournament almost always ends heads-up between the last two players.",
     },
-    see: ["final-table"],
+    see: ["final-table", "multiway-pot"],
     rules: ["texas-holdem"],
   },
   {

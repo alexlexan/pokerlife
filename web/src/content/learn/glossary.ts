@@ -1,4 +1,4 @@
-// web/src/content/learn/glossary.ts — the whole glossary (300 terms; the first 255 from frame OPK4V8rqib) in sort order: letter by letter,
+// web/src/content/learn/glossary.ts — the whole glossary (306 terms; the first 255 from frame OPK4V8rqib) in sort order: letter by letter,
 // ignoring spaces, hyphens and slashes (digit headwords first). The data lives in the two halves.
 import { sortKey } from "@/lib/learn/glossary-sort";
 import { GLOSSARY_A_K } from "./glossary-a-k";
@@ -22,7 +22,7 @@ export function findTerm(name: string): GlossaryTerm | undefined {
 }
 
 /** Last edit of the glossary content: the sitemap's lastmod for the index and every term. Bump it with the content. */
-export const GLOSSARY_UPDATED = "2026-12-11";
+export const GLOSSARY_UPDATED = "2026-12-18";
 
 /** «Чаще всего ищут» on the index (fixed list from the frame). */
 export const GLOSSARY_POPULAR = ["nuts", "bubble", "kicker", "3-bet", "re-entry"] as const;

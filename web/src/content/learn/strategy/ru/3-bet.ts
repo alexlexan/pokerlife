@@ -31,7 +31,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "[3-бет](/learn/glossary/3-bet) — это второе повышение в круге ставок, то есть [ре-рейз](/learn/glossary/re-raise) после первого рейза. Название идёт от счёта ставок. На префлопе первой ставкой считается большой блайнд, второй — [опен-рейз](/learn/glossary/open-raise), а первый ре-рейз — уже третья ставка, отсюда «3-бет». Повышение в ответ на 3-бет — [4-бет](/learn/glossary/4-bet), дальше — 5-бет.",
+          text: "[3-бет](/learn/glossary/3-bet) — это второе повышение в круге ставок, то есть [ре-рейз](/learn/glossary/re-raise) после первого рейза. Название идёт от счёта ставок. На префлопе первой ставкой считается большой блайнд, второй — [опен-рейз](/learn/glossary/open-raise), а первый ре-рейз — уже третья ставка, отсюда «3-бет». Повышение в ответ на 3-бет — [4-бет](/learn/glossary/4-bet), дальше — [5-бет](/learn/glossary/5-bet).",
         },
         {
           t: "list",
@@ -290,7 +290,7 @@ const page: StrategyPage = {
     },
   ],
   related: ["hand-ranges", "positions", "starting-hands"],
-  terms: ["3-bet", "4-bet", "re-raise", "squeeze", "cold-call", "smooth-call", "isolation"],
+  terms: ["3-bet", "4-bet", "5-bet", "re-raise", "squeeze", "cold-call", "smooth-call", "isolation"],
   claims: CLAIMS,
   sources: [
     "3-бет, колл и фолд по позициям — наши [чарты префлопа](/learn/tools/ranges) против опена на 40 и 25 бб (основа — чарты SPR, против опена до 2 бб; для мест до блайндов чарты посчитаны на 30 бб и общие для 40 и 25 бб). Цитируем основной слой чартов, без поправок против любителя и рега.",

@@ -219,7 +219,7 @@ const page: StrategyPage = {
         { t: "h3", text: "Overbet" },
         {
           t: "p",
-          text: "An [overbet](/learn/glossary/overbet) is a bet larger than the pot. One and a half pots, 450 into 300: your opponent calls if their equity is at least 450 / (300 + 450 + 450) = 450 / 1,200 = 37.5%, and a bluff pays off if they fold more than 450 / 750 = 60% of the time. Medium hands don't want to pay that price, so an overbet comes from a [polarized](/learn/glossary/polarized) range: the nuts or a bluff. Upswing recommends overbetting on boards where you have the nut advantage: the strongest hands are more often yours than your opponent's.",
+          text: "An [overbet](/learn/glossary/overbet) is a bet larger than the pot. One and a half pots, 450 into 300: your opponent calls if their equity is at least 450 / (300 + 450 + 450) = 450 / 1,200 = 37.5%, and a bluff pays off if they fold more than 450 / 750 = 60% of the time. Medium hands don't want to pay that price, so an overbet comes from a [polarized](/learn/glossary/polarized) range: the nuts or a bluff. Upswing recommends overbetting on boards where you have the [nut advantage](/learn/glossary/nut-advantage): the strongest hands are more often yours than your opponent's.",
         },
       ],
     },

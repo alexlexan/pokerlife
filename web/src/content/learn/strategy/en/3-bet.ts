@@ -29,7 +29,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "A [3-bet](/learn/glossary/3-bet) is the second raise in a betting round, a [re-raise](/learn/glossary/re-raise) after the first raise. The name comes from counting bets. Preflop the big blind counts as the first bet, the [open raise](/learn/glossary/open-raise) as the second, and the first re-raise is the third bet, hence \"3-bet\". A raise over a 3-bet is a [4-bet](/learn/glossary/4-bet), and the next one a 5-bet.",
+          text: "A [3-bet](/learn/glossary/3-bet) is the second raise in a betting round, a [re-raise](/learn/glossary/re-raise) after the first raise. The name comes from counting bets. Preflop the big blind counts as the first bet, the [open raise](/learn/glossary/open-raise) as the second, and the first re-raise is the third bet, hence \"3-bet\". A raise over a 3-bet is a [4-bet](/learn/glossary/4-bet), and the next one a [5-bet](/learn/glossary/5-bet).",
         },
         {
           t: "list",
@@ -288,7 +288,7 @@ const page: StrategyPage = {
     },
   ],
   related: ["hand-ranges", "positions", "starting-hands"],
-  terms: ["3-bet", "4-bet", "re-raise", "squeeze", "cold-call", "smooth-call", "isolation"],
+  terms: ["3-bet", "4-bet", "5-bet", "re-raise", "squeeze", "cold-call", "smooth-call", "isolation"],
   claims: CLAIMS,
   sources: [
     "3-bet, call and fold by position: our [preflop charts](/learn/tools/ranges) for facing an open at 40bb and 25bb (based on the SPR charts, against an open to 2bb; seats before the blinds use charts computed for 30bb, shared by 40bb and 25bb). We quote the main layer, without the adjustments against amateurs and regs.",

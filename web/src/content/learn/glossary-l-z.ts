@@ -48,6 +48,18 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     rules: ["texas-holdem"],
   },
   {
+    slug: "linear-range",
+    en: "Linear range",
+    ru: "линейный диапазон",
+    cat: "slang",
+    def: {
+      ru: "Диапазон из лучших рук подряд, сверху вниз, без пропусков: к сильным рукам добавляют средние, а не блефы. Противоположность — поляризованный диапазон. Опен-рейз обычно близок к линейному: открывают верхние руки, а слабее сбрасывают. По-английски такой диапазон ещё называют merged или condensed.",
+      en: "A range made of the best hands in a row, from the top down, with no gaps: medium hands are added to the strong ones instead of bluffs. The opposite is a polarized range. An open raise is usually close to linear: you open the top hands and fold the rest. It's also called a merged or condensed range.",
+    },
+    also: ["Linear", "Merged range", "Merge", "Condensed range"],
+    see: ["polarized", "range", "3-bet"],
+  },
+  {
     slug: "live-blind",
     en: "Live blind",
     ru: "живой блайнд",
@@ -212,6 +224,20 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     rules: ["horse", "8-game", "big-bet-mix", "dealers-choice"],
   },
   {
+    slug: "monotone",
+    en: "Monotone",
+    ru: "монотонный флоп",
+    cat: "hands",
+    def: {
+      ru: "Флоп из трёх карт одной масти. Флеш может быть уже на флопе, а четвёртая карта этой масти снова меняет расклад. Поэтому контбет на таком флопе ставят реже и меньшим размером.",
+      en: "A flop with all three cards of one suit. Someone may already have a flush, and a fourth card of that suit changes the picture again. That's why c-bets on such a flop are made less often and smaller.",
+    },
+    also: ["Monotone flop", "Monotone board"],
+    see: ["rainbow", "wet-board", "board-texture", "c-bet"],
+    example: { cards: ["Js", "8s", "4s"], caption: { ru: "{Js}{8s}{4s} — одна масть", en: "{Js}{8s}{4s}: one suit" } },
+    rules: ["texas-holdem"],
+  },
+  {
     slug: "monster",
     en: "Monster",
     ru: "монстр",
@@ -227,6 +253,19 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "tournaments",
     def: { ru: "Сколько кругов игрок продержится, если будет только платить блайнды и анте: стек делят на сумму малого, большого блайнда и всех анте. При M меньше 10 пора играть агрессивнее, при M около 5 и ниже — почти только олл-ин или фолд.", en: "How many rounds a player can last paying only the blinds and antes: the stack divided by the sum of the small blind, big blind and all antes. Below an M of 10 it's time to play more aggressively; around 5 or lower it's almost only all-in or fold." },
     see: ["stack", "push-fold", "short-stack", "effective-stack"],
+  },
+  {
+    slug: "multiway-pot",
+    en: "Multiway pot",
+    ru: "мультипот, мультивей",
+    cat: "table",
+    def: {
+      ru: "Банк, за который борются три игрока и больше, — обычно когда флоп увидели трое и больше. Чем больше соперников, тем выше шанс, что кто-то из них попал. Поэтому в мультипоте блефуют реже, на вэлью ставят руками посильнее, а контбет, если ставят, делают маленьким — около трети банка.",
+      en: "A pot contested by three or more players, usually when three or more see the flop. The more opponents, the higher the chance one of them has hit. So in a multiway pot you bluff less, value bet with stronger hands, and if you c-bet at all, you bet small, about a third of the pot.",
+    },
+    also: ["Multi-way pot", "Multiway"],
+    see: ["heads-up", "c-bet", "bluff"],
+    rules: ["texas-holdem"],
   },
   {
     slug: "muck",
@@ -267,6 +306,17 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     rules: ["learn", "texas-holdem", "omaha", "big-bet-mix"],
   },
   {
+    slug: "nut-advantage",
+    en: "Nut advantage",
+    ru: "преимущество в натсах",
+    cat: "slang",
+    def: {
+      ru: "Когда самые сильные руки на этой доске чаще бывают у одного игрока, чем у соперника. Это одна из главных причин ставить крупно, вплоть до овербета, а частоту ставок больше определяет преимущество в диапазоне. Одно преимущество может быть у игрока и без другого.",
+      en: "When the very strongest hands on a given board are more often in one player's range than in the opponent's. It's one of the main reasons to bet big, up to an overbet, while how often to bet depends more on the range advantage. A player can have one advantage without the other.",
+    },
+    see: ["range-advantage", "nuts", "overbet", "polarized"],
+  },
+  {
     slug: "nut-flush-draw",
     en: "Nut flush draw",
     ru: "натс-флеш-дро",
@@ -282,7 +332,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "натс",
     cat: "hands",
     def: { ru: "Лучшая возможная рука на данном столе. На столе с тремя червами натс — обычно флеш с тузом этой масти.", en: "The best possible hand on a given board. On a board with three hearts, the nuts is usually the flush with the ace of that suit." },
-    see: ["nut-flush-draw", "freerolling"],
+    see: ["nut-flush-draw", "nut-advantage", "freerolling"],
     rules: ["hand-rankings", "texas-holdem"],
   },
   {
@@ -404,7 +454,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "овербет",
     cat: "actions",
     def: { ru: "Ставка больше размера банка. Её обычно делают с поляризованным диапазоном — очень сильной рукой или блефом, — и она давит на средние руки соперника.", en: "A bet larger than the pot. It's usually made with a polarized range, a very strong hand or a bluff, and it puts pressure on the middle of an opponent's range." },
-    see: ["bet", "bluff"],
+    see: ["bet", "bluff", "nut-advantage"],
     rules: ["texas-holdem"],
   },
   {
@@ -477,7 +527,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "поляризованный диапазон",
     cat: "slang",
     def: { ru: "Диапазон из очень сильных рук и блефов без средних рук. Так часто выглядят крупные ставки и овербеты на ривере: либо натс, либо ничего.", en: "A range of very strong hands and bluffs with no medium-strength hands. Big bets and overbets on the river often look like this: either the nuts or nothing." },
-    see: ["range", "bluff-catcher", "overbet"],
+    see: ["range", "linear-range", "bluff-catcher", "overbet"],
   },
   {
     slug: "position",
@@ -632,7 +682,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "рейнбоу, радуга",
     cat: "hands",
     def: { ru: "Флоп из карт трёх разных мастей. Флеш-дро на таком флопе ни у кого нет — собрать флеш можно только раннер-раннер.", en: "A flop of three different suits. Nobody has a flush draw on such a flop: a flush can only come runner-runner." },
-    see: ["dry-board", "runner-runner"],
+    see: ["dry-board", "monotone", "runner-runner"],
     example: { cards: ["Ks", "8d", "3c"], caption: { ru: "{Ks}{8d}{3c} — три масти", en: "{Ks}{8d}{3c}: three suits" } },
     rules: ["texas-holdem"],
   },
@@ -669,8 +719,19 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "рейндж, диапазон",
     cat: "slang",
     def: { ru: "Все руки, которые игрок может иметь в данной ситуации. Сильные игроки думают не «у него тузы», а «в его рейндже пары, сильные тузы и одномастные бродвеи».", en: "All the hands a player can have in a given situation. Strong players don't think \"he has aces\" but \"his range includes pairs, strong aces and suited broadways\"." },
-    see: ["gto", "blocker"],
+    see: ["gto", "blocker", "polarized", "linear-range", "range-advantage"],
     rules: ["texas-holdem"],
+  },
+  {
+    slug: "range-advantage",
+    en: "Range advantage",
+    ru: "преимущество в диапазоне",
+    cat: "slang",
+    def: {
+      ru: "Когда диапазон одного игрока на этой доске в целом сильнее, чем у соперника: в среднем у него больше эквити. Чем больше преимущество в диапазоне, тем чаще выгодно ставить, например контбетить; на размер ставки сильнее влияет преимущество в натсах. На флопе K-7-2 разных мастей оно обычно у того, кто повышал префлоп: старшие пары почти все у него.",
+      en: "When one player's range is stronger overall on a given board than the opponent's: on average it holds more equity. The bigger the range advantage, the more often it pays to bet, for example to c-bet; bet size depends more on the nut advantage. On a rainbow K-7-2 flop it usually belongs to the preflop raiser, who holds almost all the big pairs.",
+    },
+    see: ["nut-advantage", "c-bet", "range", "board-texture"],
   },
   {
     slug: "ratholing",
@@ -1487,7 +1548,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "мокрый, дро-хэви борд",
     cat: "hands",
     def: { ru: "Общие карты, которые дают много дро: две-три карты одной масти, карты подряд. Например, {Jh}{Th}{9c}. На таком борде расклад может сильно поменяться к риверу.", en: "Community cards that give many draws: two or three cards of one suit, cards in sequence. For example, {Jh}{Th}{9c}. On such a board the picture can change a lot by the river." },
-    see: ["dry-board", "board-texture", "slowplay"],
+    see: ["dry-board", "monotone", "board-texture", "slowplay"],
     rules: ["texas-holdem"],
   },
   {
@@ -1553,7 +1614,17 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     ru: "4-бет",
     cat: "actions",
     def: { ru: "Повышение в ответ на 3-бет — третий рейз в круге ставок. На префлопе 4-бет обычно показывает очень сильную руку или смелый блеф с блокером вроде туза.", en: "A raise in response to a 3-bet, the third raise in a betting round. Preflop a 4-bet usually shows a very strong hand or a bold bluff with a blocker such as an ace." },
-    see: ["3-bet", "blocker"],
+    see: ["3-bet", "5-bet", "blocker"],
+    rules: ["texas-holdem"],
+  },
+  {
+    slug: "5-bet",
+    en: "5-bet",
+    ru: "5-бет",
+    cat: "actions",
+    def: { ru: "Повышение в ответ на 4-бет — четвёртый рейз в круге ставок. На префлопе 5-бет встречается редко, и при обычных стеках это чаще всего уже олл-ин.", en: "A raise in response to a 4-bet, the fourth raise in a betting round. Preflop it's rare, and with typical stacks it's usually already an all-in." },
+    also: ["Five-bet"],
+    see: ["4-bet", "3-bet", "all-in"],
     rules: ["texas-holdem"],
   },
   {
