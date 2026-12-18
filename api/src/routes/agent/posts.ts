@@ -2,7 +2,7 @@
 import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
-import { checkEditForPost, parsePostBody, parsePostEdit, PostRefs, publishedOnUpsert, missingEnWhere } from "../../lib/agentPost";
+import { checkEditForPost, hideEnAfterEdit, parsePostBody, parsePostEdit, PostRefs, publishedOnUpsert, missingEnWhere } from "../../lib/agentPost";
 import { isVideoUrl } from "../../lib/mediaHosts";
 import { parseLimit } from "../../lib/paging";
 import { postSlug } from "../../lib/slug";
@@ -197,7 +197,7 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
   const result = await prisma.$transaction(async (tx) => {
     const existing = await tx.post.findUnique({
       where: { slug },
-      select: { id: true, origin: true, title: true, mediaUrls: true, imageCredit: true, posterUrl: true },
+      select: { id: true, origin: true, title: true, mediaUrls: true, imageCredit: true, posterUrl: true, mediaHiddenEn: true, hideEn: true },
     });
     if (!existing) return { status: 404 as const, error: "Post not found" };
     const invalid = checkEditForPost(parsed.data, existing);
@@ -205,7 +205,8 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
     const resolved = await resolveRefs(tx, parsed.refs);
     if (resolved.missing.length) return { status: 400 as const, error: `unknown: ${resolved.missing.join(", ")}` };
     const before = await postPageTags(tx, existing.id);
-    await tx.post.update({ where: { id: existing.id }, data: { ...parsed.data, ...relationData(resolved) } });
+    const hideEn = hideEnAfterEdit(parsed.data, existing);
+    await tx.post.update({ where: { id: existing.id }, data: { ...parsed.data, ...(hideEn === false ? { hideEn } : {}), ...relationData(resolved) } });
     await setPlayers(tx, existing.id, resolved.playerIds);
     // additions only: the rows the post has stay (a parallel edit adding another player is not lost)
     if (resolved.addPlayerIds?.length) {
@@ -227,9 +228,10 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
 // GET /agent/posts?notionPageId=<id> — the post made from a Notion card ([] if none): `cards publish` checks it so a
 // publish that died before the Notion update is not resent (the post may have been edited since)
 // GET /agent/posts?missingEn=true[&limit=20] — posts to translate (oldest first)
-// GET /agent/posts?withMedia=true[&since=<ISO>][&limit=50] — published posts with images (not video only), oldest first
-//   from `since` (inclusive): the English-version image check of old posts. { posts, next } — `next` is the `since` of
-//   the next page (null = done); a post on the page border may come twice, which is harmless (the check is idempotent).
+// GET /agent/posts?withMedia=true[&since=<ISO>][&cursor=<id>][&limit=50] — published posts with images (not video
+//   only), oldest first from `since` (inclusive): the English-version image check of old posts. { posts, next } — `next`
+//   is the `cursor` of the next page (the last row's id; null = done). Paged on (createdAt, id): posts sharing one
+//   createdAt never repeat a page.
 router.get("/posts", asyncHandler(async (req, res) => {
   if (req.query.withMedia === "true") {
     const rawSince = typeof req.query.since === "string" ? req.query.since : undefined;
@@ -238,17 +240,19 @@ router.get("/posts", asyncHandler(async (req, res) => {
       sendError(res, 400, "invalid_query", "since must be an ISO date");
       return;
     }
+    const cursor = typeof req.query.cursor === "string" && req.query.cursor ? req.query.cursor : undefined;
     const limit = parseLimit(req.query.limit, 50, 100);
     const rows = await prisma.post.findMany({
       where: { published: true, NOT: { mediaUrls: { isEmpty: true } }, ...(since ? { createdAt: { gte: since } } : {}) },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       take: limit,
-      select: { slug: true, origin: true, title: true, titleEn: true, textEn: true, mediaUrls: true, mediaHiddenEn: true, hideEn: true, createdAt: true },
+      ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+      select: { id: true, slug: true, origin: true, title: true, titleEn: true, textEn: true, mediaUrls: true, mediaHiddenEn: true, hideEn: true, createdAt: true },
     });
     const posts = rows
       .filter((p) => !p.mediaUrls.every(isVideoUrl))
-      .map(({ textEn, ...p }) => ({ ...p, images: p.mediaUrls.filter((u) => !isVideoUrl(u)), excerptEn: (textEn ?? "").slice(0, 300) }));
-    res.json({ posts, next: rows.length === limit ? rows[rows.length - 1].createdAt.toISOString() : null });
+      .map(({ textEn, id: _id, ...p }) => ({ ...p, images: p.mediaUrls.filter((u) => !isVideoUrl(u)), excerptEn: (textEn ?? "").slice(0, 300) }));
+    res.json({ posts, next: rows.length === limit ? rows[rows.length - 1].id : null });
     return;
   }
   if (typeof req.query.notionPageId === "string" && req.query.notionPageId) {

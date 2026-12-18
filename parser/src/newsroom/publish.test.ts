@@ -262,9 +262,11 @@ describe("buildPostPayload: the English-site image check", () => {
     expect(p).not.toHaveProperty("mediaHiddenEn");
     expect(p).not.toHaveProperty("hideEn");
   });
-  it("a checked card sends its list, limited to the post's media, and hideEn", () => {
+  it("a checked card sends its list, limited to the post's media, and hideEn only while every image is hidden", () => {
     const p = buildPostPayload({ ...tgCard, card: { ...tgCard.card, mediaHiddenEn: ["https://s3/b.jpg", "https://s3/gone.jpg"], hideEn: true } });
-    expect(p).toMatchObject({ mediaUrls: ["https://s3/a.jpg", "https://s3/b.jpg"], mediaHiddenEn: ["https://s3/b.jpg"], hideEn: true });
+    expect(p).toMatchObject({ mediaUrls: ["https://s3/a.jpg", "https://s3/b.jpg"], mediaHiddenEn: ["https://s3/b.jpg"], hideEn: false });
+    const all = buildPostPayload({ ...tgCard, card: { ...tgCard.card, mediaHiddenEn: ["https://s3/a.jpg", "https://s3/b.jpg"], hideEn: true } });
+    expect(all).toMatchObject({ hideEn: true });
     expect(buildPostPayload({ ...tgCard, card: { ...tgCard.card, mediaHiddenEn: [] } })).toMatchObject({ mediaHiddenEn: [], hideEn: false });
   });
   it("a WEB card: its image may be hidden too", () => {

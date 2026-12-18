@@ -1,6 +1,6 @@
 // api/src/lib/agentPost.test.ts
 import { describe, it, expect } from "vitest";
-import { parsePostBody, publishedOnUpsert, parsePostEdit, missingEnWhere, checkEditForPost } from "./agentPost";
+import { parsePostBody, publishedOnUpsert, parsePostEdit, missingEnWhere, checkEditForPost, hideEnAfterEdit } from "./agentPost";
 
 describe("parsePostBody", () => {
   it("TG headline decision: untitled clears title/titleEn; a TG title marks the post titled", () => {
@@ -155,7 +155,7 @@ describe("parsePostEdit", () => {
   });
   it("mediaUrls: a non-empty list of our-CDN https URLs (with imageCredit)", () => {
     const cdn = "https://life-ynoig.cdn.europe.novps.app/assets/library/x.jpg";
-    expect(parsePostEdit({ mediaUrls: [cdn], imageCredit: "pokernews.com" })).toEqual({ data: { mediaUrls: [cdn], imageCredit: "pokernews.com", mediaHiddenEn: [] }, refs: {} });
+    expect(parsePostEdit({ mediaUrls: [cdn], imageCredit: "pokernews.com" })).toEqual({ data: { mediaUrls: [cdn], imageCredit: "pokernews.com", mediaHiddenEn: [], hideEn: false }, refs: {} });
     expect(parsePostEdit({ mediaUrls: ["https://evil.example.com/x.jpg"] })).toEqual({ error: expect.stringContaining("our media CDN") });
     expect(parsePostEdit({ mediaUrls: "x" })).toEqual({ error: expect.stringContaining("mediaUrls") });
   });
@@ -237,7 +237,9 @@ describe("English version: mediaHiddenEn / hideEn", () => {
   const base = { notionPageId: "n1", origin: "TG", text: "t", mediaUrls: [a, b] };
 
   it("publish: a subset of the body's mediaUrls", () => {
-    expect(parsePostBody({ ...base, mediaHiddenEn: [a], hideEn: true }, "create")).toMatchObject({ data: { mediaHiddenEn: [a], hideEn: true } });
+    expect(parsePostBody({ ...base, mediaHiddenEn: [a, b], hideEn: true }, "create")).toMatchObject({ data: { mediaHiddenEn: [a, b], hideEn: true } });
+    expect(parsePostBody({ ...base, mediaHiddenEn: [a], hideEn: true }, "create")).toEqual({ error: expect.stringContaining("every image") });
+    expect(parsePostBody({ ...base, hideEn: true }, "create")).toEqual({ error: expect.stringContaining("every image") });
     expect(parsePostBody({ ...base, mediaHiddenEn: ["https://life-ynoig.cdn.europe.novps.app/c.jpg"] }, "create")).toEqual({ error: expect.stringContaining("own mediaUrls") });
     expect(parsePostBody({ notionPageId: "n1", text: "t", mediaHiddenEn: [a] }, "create")).toEqual({ error: expect.stringContaining("needs mediaUrls") });
     expect(parsePostBody({ ...base, mediaHiddenEn: [] }, "create")).toMatchObject({ data: { mediaHiddenEn: [] } });
@@ -246,6 +248,7 @@ describe("English version: mediaHiddenEn / hideEn", () => {
 
   it("edit: parses both; a new image resets the hidden list", () => {
     expect(parsePostEdit({ mediaHiddenEn: [a, a], hideEn: false })).toEqual({ data: { mediaHiddenEn: [a], hideEn: false }, refs: {} });
+    expect(parsePostEdit({ mediaUrls: [a], imageCredit: "X" })).toEqual({ data: { mediaUrls: [a], imageCredit: "X", mediaHiddenEn: [], hideEn: false }, refs: {} });
     expect(parsePostEdit({ mediaHiddenEn: [] })).toEqual({ data: { mediaHiddenEn: [] }, refs: {} });
     expect(parsePostEdit({ mediaHiddenEn: "x" })).toEqual({ error: expect.stringContaining("mediaHiddenEn") });
     expect(parsePostEdit({ hideEn: "yes" })).toEqual({ error: expect.stringContaining("hideEn") });
@@ -255,6 +258,18 @@ describe("English version: mediaHiddenEn / hideEn", () => {
     const tg = { origin: "TG", title: null, mediaUrls: [a, b], imageCredit: null, posterUrl: null };
     expect(checkEditForPost({ mediaHiddenEn: [b] }, tg)).toBeNull();
     expect(checkEditForPost({ mediaHiddenEn: ["https://x/c.jpg"] }, tg)).toMatch(/own mediaUrls/);
-    expect(checkEditForPost({ hideEn: true }, tg)).toBeNull();
+    expect(checkEditForPost({ hideEn: true }, tg)).toMatch(/every image/);
+    expect(checkEditForPost({ hideEn: true }, { ...tg, mediaHiddenEn: [a, b] })).toBeNull();
+    expect(checkEditForPost({ hideEn: true, mediaHiddenEn: [a, b] }, tg)).toBeNull();
+    expect(checkEditForPost({ hideEn: true }, { ...tg, mediaUrls: [a, "https://x/v.mp4"], mediaHiddenEn: [a] })).toBeNull();
+  });
+
+  it("a hidden list that no longer covers every image brings the post back into English lists", () => {
+    const post = { mediaUrls: [a, b], mediaHiddenEn: [a, b], hideEn: true };
+    expect(hideEnAfterEdit({ mediaHiddenEn: [a] }, post)).toBe(false);
+    expect(hideEnAfterEdit({ mediaHiddenEn: [a, b] }, post)).toBeUndefined();
+    expect(hideEnAfterEdit({ textEn: "x" }, post)).toBeUndefined();
+    expect(hideEnAfterEdit({ mediaHiddenEn: [] }, { ...post, hideEn: false })).toBeUndefined();
+    expect(hideEnAfterEdit({ mediaHiddenEn: [], hideEn: true }, post)).toBeUndefined();
   });
 });

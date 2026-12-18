@@ -509,7 +509,7 @@ describe("checkTgImage", () => {
 });
 
 describe("mediaHiddenEn (images hidden on the English site)", () => {
-  const card = { tg: { messageId: "1", channelId: "2", playerSlug: null, mediaSourceSlug: null, mediaUrls: ["https://s3/a.jpg", "https://s3/v.mp4"], date: null, series: null }, image: null };
+  const card = { mediaHiddenEn: null, tg: { messageId: "1", channelId: "2", playerSlug: null, mediaSourceSlug: null, mediaUrls: ["https://s3/a.jpg", "https://s3/v.mp4"], date: null, series: null }, image: null };
   it("lists only the card's own images, never a video", () => {
     expect(() => checkHiddenEn(card, [], { mediaHiddenEn: ["https://s3/a.jpg"] })).not.toThrow();
     expect(() => checkHiddenEn(card, [{ url: "https://s3/b.jpg" }], { mediaHiddenEn: ["https://s3/b.jpg"] })).not.toThrow();
@@ -517,6 +517,13 @@ describe("mediaHiddenEn (images hidden on the English site)", () => {
     expect(() => checkHiddenEn(card, [], { mediaHiddenEn: ["https://s3/c.jpg"] })).toThrow(/only this card's images/);
     expect(() => checkHiddenEn(card, [], { image: "https://s3/c.jpg", mediaHiddenEn: ["https://s3/c.jpg"] })).not.toThrow();
     expect(() => checkHiddenEn(card, [], { mediaHiddenEn: [] })).not.toThrow();
+  });
+  it("hideEn: true only with every image hidden", () => {
+    const c = { ...card, mediaHiddenEn: null };
+    expect(() => checkHiddenEn(c, [], { mediaHiddenEn: ["https://s3/a.jpg"], hideEn: true })).not.toThrow();
+    expect(() => checkHiddenEn(c, [{ url: "https://s3/b.jpg" }], { mediaHiddenEn: ["https://s3/a.jpg"], hideEn: true })).toThrow(/every image/);
+    expect(() => checkHiddenEn(c, [], { hideEn: true })).toThrow(/every image/);
+    expect(() => checkHiddenEn({ ...c, mediaHiddenEn: ["https://s3/a.jpg"] }, [], { hideEn: true })).not.toThrow();
   });
   it("cards update writes the check and reads it back; a stray URL is refused", async () => {
     const { http } = fakeNotion();

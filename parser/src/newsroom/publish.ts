@@ -29,8 +29,13 @@ export function buildPostPayload(full: CardFull): Record<string, unknown> {
  */
 export function englishMedia(card: Pick<Card, "mediaHiddenEn" | "hideEn">, mediaUrls: unknown): Record<string, unknown> {
   if (card.mediaHiddenEn == null) return {};
-  const urls = new Set(Array.isArray(mediaUrls) ? (mediaUrls as string[]) : []);
-  return { mediaHiddenEn: card.mediaHiddenEn.filter((u) => urls.has(u)), hideEn: card.hideEn };
+  const all = Array.isArray(mediaUrls) ? (mediaUrls as string[]) : [];
+  const urls = new Set(all);
+  const hidden = card.mediaHiddenEn.filter((u) => urls.has(u));
+  // hideEn only while every image the post gets is hidden (its media may have changed since the check: a TG merge)
+  const images = all.filter((u) => !isVideoUrl(u));
+  const allHidden = images.length > 0 && images.every((u) => hidden.includes(u));
+  return { mediaHiddenEn: hidden, hideEn: card.hideEn && allHidden };
 }
 
 function postBody({ card, sections }: CardFull): Record<string, unknown> {

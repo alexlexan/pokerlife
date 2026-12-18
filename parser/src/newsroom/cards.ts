@@ -77,11 +77,15 @@ export function cardImages(card: Pick<Card, "tg" | "image">, media: MediaItem[])
 }
 
 /** mediaHiddenEn lists only the card's own images (photos.md «Картинки на английской версии»); `media` — after this patch. */
-export function checkHiddenEn(current: Pick<Card, "tg" | "image">, media: MediaItem[], patch: CardPatch): void {
-  if (!patch.mediaHiddenEn?.length) return;
-  const own = new Set(cardImages({ ...current, image: patch.image !== undefined ? patch.image : current.image }, media));
-  const stray = patch.mediaHiddenEn.find((u) => !own.has(u));
+export function checkHiddenEn(current: Pick<Card, "tg" | "image" | "mediaHiddenEn">, media: MediaItem[], patch: CardPatch): void {
+  const images = cardImages({ ...current, image: patch.image !== undefined ? patch.image : current.image }, media);
+  const own = new Set(images);
+  const hidden = patch.mediaHiddenEn !== undefined ? patch.mediaHiddenEn ?? [] : current.mediaHiddenEn ?? [];
+  const stray = (patch.mediaHiddenEn ?? []).find((u) => !own.has(u));
   if (stray !== undefined) throw new Error(`mediaHiddenEn must list only this card's images (tg.mediaUrls, media, image; not video), got ${stray}`);
+  if (patch.hideEn === true && !(images.length > 0 && images.every((u) => hidden.includes(u)))) {
+    throw new Error("hideEn: true only when every image of the card is in mediaHiddenEn (a post whose images still show stays in the English lists)");
+  }
 }
 
 /** A TG card with the channel's own photos never gets our image; no media or video only may (photos.md «TG-посты без фото»). */
@@ -313,7 +317,7 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       if (isLockedByOther(current, agent, now().getTime())) throw new Error(`locked by ${current.lockedBy}`);
       checkHeadline(current, valid);
       checkTgImage(current, valid);
-      if (valid.mediaHiddenEn?.length) checkHiddenEn(current, valid.media ?? parseBody(await listChildren(id)).sections.media, valid);
+      if (valid.mediaHiddenEn?.length || valid.hideEn === true) checkHiddenEn(current, valid.media ?? parseBody(await listChildren(id)).sections.media, valid);
       return write(current, valid, agent, note);
     },
 

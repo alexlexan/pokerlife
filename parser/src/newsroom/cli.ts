@@ -45,7 +45,7 @@ cards check-translation <id> [--json-file PATH]   (with the draft you are about 
 posts get <slug>
 posts check-translation <slug>   (the same check for a published post)
 posts list --missing-en [--limit N]   (published posts without EN text, oldest first)
-posts list --with-media [--since ISO] [--limit N]   (published posts with images, oldest first from --since: {posts:[{slug,images,mediaHiddenEn,hideEn,excerptEn,...}], next} — next = --since of the next page, null = done)
+posts list --with-media [--since ISO] [--cursor ID] [--limit N]   (published posts with images, oldest first from --since: {posts:[{slug,images,mediaHiddenEn,hideEn,excerptEn,...}], next} — next page: the same call with --cursor <next>; next null = done)
 posts hide <slug>   (operator: parser/bin/nr-admin)
 posts edit <slug> --agent NAME --note TEXT --add-players a,b   (adds players to the post's current list, on the server — nothing else)
 posts edit <slug> --agent NAME --note TEXT --json '{title?,titleEn?,text?,textEn?,imageCredit?,mainPlayerSlug?,playerSlugs?,mediaUrls?,posterUrl?,mediaHiddenEn?,hideEn?}'   (mediaHiddenEn/hideEn: the English-site image check, photos.md «Картинки на английской версии»; TG posts: title null = no headline, clears titleEn too; mediaUrls: WEB/DATA posts and TG posts without channel media (none, or an image we added); posterUrl: a cover for a TG post whose media is video only; our-CDN urls from media upload/find — a new image, with imageCredit)
@@ -292,6 +292,7 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
         if (since !== undefined && Number.isNaN(Date.parse(since))) throw new Error("--since must be an ISO date, e.g. 2026-11-01");
         const q = new URLSearchParams({ withMedia: "true" });
         if (since) q.set("since", since);
+        if (typeof flags.cursor === "string" && flags.cursor) q.set("cursor", flags.cursor);
         if (limit) q.set("limit", String(limit));
         return api().get(`/agent/posts?${q}`);
       }

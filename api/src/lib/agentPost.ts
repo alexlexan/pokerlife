@@ -78,6 +78,9 @@ export function parsePostBody(body: Record<string, unknown>, mode: "create" | "u
   if (data.posterUrl && data.origin !== undefined && data.origin !== "TG") return { error: "posterUrl is only for TG posts with video-only media" };
   const hiddenErr = hiddenEnError(data.mediaHiddenEn as string[] | undefined, data.mediaUrls as string[] | undefined);
   if (hiddenErr) return { error: hiddenErr };
+  if (data.hideEn === true && !hideEnAllowed((data.mediaHiddenEn as string[] | undefined) ?? [], (data.mediaUrls as string[] | undefined) ?? [])) {
+    return { error: "hideEn needs every image of the post hidden: mediaUrls and mediaHiddenEn in the same body, each image listed" };
+  }
   const bad = ((data.sourceUrls as string[] | undefined) ?? []).find((u) => !/^https?:\/\/\S+$/.test(u));
   if (bad !== undefined) return { error: `sourceUrls must contain only http(s) URLs, got ${JSON.stringify(bad)}` };
   if (mode === "create") {
@@ -115,6 +118,16 @@ export function hiddenEnError(hidden: string[] | undefined, mediaUrls: string[] 
   const own = new Set(mediaUrls);
   const stray = hidden.find((u) => !own.has(u));
   return stray === undefined ? null : `mediaHiddenEn must list only the post's own mediaUrls, got ${JSON.stringify(stray)}`;
+}
+
+/**
+ * hideEn (the post is left out of English lists) only when every image of the post is hidden on /en: a post whose
+ * images still show there is never dropped from the English feeds. Videos do not count (they carry no text we check).
+ */
+export function hideEnAllowed(hidden: string[], mediaUrls: string[]): boolean {
+  const images = mediaUrls.filter((u) => !isVideoUrl(u));
+  const set = new Set(hidden);
+  return images.length > 0 && images.every((u) => set.has(u));
 }
 
 /** Visibility after POST /agent/posts: a republish never re-shows a post the owner hid. */
@@ -205,10 +218,12 @@ export function parsePostEdit(body: Record<string, unknown>): { data: Record<str
   if (mediaHiddenEn) out.mediaHiddenEn = mediaHiddenEn;
   else if (mediaUrls) out.mediaHiddenEn = [];
   if (hideEn !== undefined) out.hideEn = hideEn;
+  // a new image hides nothing, so the post is back in the English lists (unless this edit decides otherwise)
+  else if (mediaUrls) out.hideEn = false;
   return { data: out, refs };
 }
 
-type MediaState = { mediaUrls?: string[]; imageCredit?: string | null; posterUrl?: string | null };
+type MediaState = { mediaUrls?: string[]; imageCredit?: string | null; posterUrl?: string | null; mediaHiddenEn?: string[]; hideEn?: boolean };
 
 /**
  * A TG post whose mediaUrls came from the channel. Only an image we added as the post's media has a credit and no
@@ -223,6 +238,16 @@ export function hasChannelMedia(post: MediaState): boolean {
 /** A TG post whose channel media is video only: it may get a cover (posterUrl). */
 export function isVideoOnly(post: MediaState): boolean {
   return !!post.mediaUrls?.length && post.mediaUrls.every(isVideoUrl);
+}
+
+/**
+ * hideEn after an edit that did not set it: a post whose hidden list no longer covers its images (fewer hidden) goes
+ * back into the English lists. undefined = leave as is.
+ */
+export function hideEnAfterEdit(data: Record<string, unknown>, post: MediaState): false | undefined {
+  if (data.hideEn !== undefined || !post.hideEn || post.mediaUrls === undefined) return undefined;
+  const hidden = (data.mediaHiddenEn as string[] | undefined) ?? post.mediaHiddenEn ?? [];
+  return hideEnAllowed(hidden, (data.mediaUrls as string[] | undefined) ?? post.mediaUrls) ? undefined : false;
 }
 
 /**
@@ -245,6 +270,12 @@ export function checkEditForPost(
   if (Array.isArray(data.mediaHiddenEn) && post.mediaUrls !== undefined) {
     const err = hiddenEnError(data.mediaHiddenEn as string[], (data.mediaUrls as string[] | undefined) ?? post.mediaUrls);
     if (err) return err;
+  }
+  if (data.hideEn === true && post.mediaUrls !== undefined) {
+    const hidden = (data.mediaHiddenEn as string[] | undefined) ?? post.mediaHiddenEn ?? [];
+    if (!hideEnAllowed(hidden, (data.mediaUrls as string[] | undefined) ?? post.mediaUrls)) {
+      return "hideEn needs every image of the post hidden (mediaHiddenEn lists each of them)";
+    }
   }
   if (typeof data.titleEn === "string" && !("title" in data) && !post.title) {
     return "titleEn needs a title: set title (RU) in the same edit";
