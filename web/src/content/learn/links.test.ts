@@ -3,8 +3,10 @@
 import { describe, it, expect } from "vitest";
 import { GLOSSARY, glossaryTerm } from "./glossary";
 import { PAGE_SLUGS, loadHub, loadPage } from "./registry";
+import { STRATEGY_SLUGS, loadStrategyHub, loadStrategyRaw } from "./strategy/registry";
 import { isQuizGame } from "@/lib/learn/quiz-games";
 import type { LearnPage } from "./types";
+import type { StrategyPage } from "./strategy/types";
 
 const LINK = /\]\((\/learn[^)\s]*)\)/g;
 /** `[label](/learn/…)` targets in rich text plus `href` fields (hub cards and pills), in document order. */
@@ -20,7 +22,13 @@ function targets(x: unknown): string[] {
   return out;
 }
 
+const TOOLS = ["equity", "icm", "ranges"];
 const pages = new Map<string, LearnPage>();
+const strategyPages = new Map<string, StrategyPage>();
+async function strategyPage(slug: string) {
+  if (!strategyPages.has(slug)) strategyPages.set(slug, (await loadStrategyRaw("ru", slug))!);
+  return strategyPages.get(slug)!;
+}
 async function page(slug: string) {
   if (!pages.has(slug)) pages.set(slug, (await loadPage("ru", slug))!);
   return pages.get(slug)!;
@@ -30,13 +38,19 @@ async function page(slug: string) {
 async function broken(href: string): Promise<string | null> {
   const [path, anchor, extra] = href.split("#");
   if (extra !== undefined) return "two #";
-  const m = /^\/learn(?:\/([^/?]+)(?:\/([^/?]+))?)?$/.exec(path);
+  const m = /^\/learn(?:\/([^/?]+)(?:\/([^/?]+))?)?$/.exec(path.split("?")[0]);
   if (!m) return "not a learn route";
   const [, first, second] = m;
   let ids: string[] = [];
   if (!first) ids = [];
   else if (first === "quiz" && (!second || isQuizGame(second))) ids = [];
   else if (first === "glossary" && !second) ids = [];
+  else if (first === "tools" && second && TOOLS.includes(second)) ids = [];
+  else if (first === "strategy" && !second) ids = [];
+  else if (first === "strategy" && STRATEGY_SLUGS.includes(second!)) {
+    const p = await strategyPage(second!);
+    ids = [...p.sections.map((s) => s.id), ...(p.faq.length ? ["faq"] : [])];
+  }
   else if (first === "glossary") {
     const t = glossaryTerm(second!);
     if (!t) return `no term ${second}`;
@@ -67,6 +81,26 @@ describe("learn links", () => {
     await expectResolves("ru/hub", targets(ru));
     await expectResolves("en/hub", targets(en));
     expect(targets(en).sort()).toEqual(targets(ru).sort());
+  });
+
+  it("strategy hub and articles: links resolve, RU and EN link the same targets", async () => {
+    const [ru, en] = await Promise.all([loadStrategyHub("ru"), loadStrategyHub("en")]);
+    await expectResolves("ru/strategy hub", targets(ru));
+    await expectResolves("en/strategy hub", targets(en));
+    expect(targets(en).sort()).toEqual(targets(ru).sort());
+    for (const slug of STRATEGY_SLUGS) {
+      const [a, b] = await Promise.all([loadStrategyRaw("ru", slug), loadStrategyRaw("en", slug)]);
+      await expectResolves(`ru/strategy/${slug}`, targets(a));
+      await expectResolves(`en/strategy/${slug}`, targets(b));
+      expect(targets(b).sort(), slug).toEqual(targets(a).sort());
+    }
+  });
+
+  it("strategy and tool links: known targets resolve, bad ones don't", async () => {
+    expect(await broken("/learn/strategy")).toBeNull();
+    expect(await broken("/learn/tools/equity?hands=AhKh")).toBeNull();
+    expect(await broken("/learn/tools/nope")).toMatch(/no page/);
+    expect(await broken("/learn/strategy/nope")).toMatch(/no page/);
   });
 
   it("glossary links resolve and match across languages", async () => {
