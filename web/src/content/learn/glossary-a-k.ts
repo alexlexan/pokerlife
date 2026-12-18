@@ -630,8 +630,8 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "флип",
     cat: "slang",
     def: {
-      ru: "Олл-ин, где у соперников почти равные шансы, обычно пара против двух старших карт: дамы против туза с королём — примерно 55 на 45. Как подбросить монетку.",
-      en: "An all-in where both sides have nearly equal chances, usually a pair against two overcards: queens against ace-king are about 55 to 45. Like tossing a coin.",
+      ru: "Олл-ин, где у соперников почти равные шансы, обычно пара против двух старших карт: дамы против туза с королём — примерно 57 на 43. Как подбросить монетку.",
+      en: "An all-in where both sides have nearly equal chances, usually a pair against two overcards: queens against ace-king are about 57 to 43. Like tossing a coin.",
     },
     see: ["equity", "overcard", "even-money", "pocket-pair"],
   },
@@ -983,8 +983,8 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "эквити",
     cat: "slang",
     def: {
-      ru: "Ваша доля банка по шансам на победу, если бы карты раздали до конца. У флеш-дро на флопе против топ-пары эквити около 35%.",
-      en: "Your share of the pot according to your chances of winning if all the cards were dealt out. A flush draw on the flop against top pair has about 35% equity.",
+      ru: "Ваша доля банка по шансам на победу, если бы карты раздали до конца. У флеш-дро на флопе против топ-пары эквити около 35% по аутам; против конкретной руки калькулятор часто даёт больше — с учётом раннер-раннер.",
+      en: "Your share of the pot according to your chances of winning if all the cards were dealt out. A flush draw on the flop against top pair has about 35% equity by its outs; against a specific hand the calculator often shows more, counting runner-runner.",
     },
     see: ["ev", "fold-equity", "outs", "underdog"],
     rules: ["texas-holdem"],

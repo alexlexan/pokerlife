@@ -81,7 +81,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Here you have two draws at once, to a flush and to a straight: a [combo draw](/learn/glossary/combo-draw). The key is not to count a card twice. There are 9 hearts and four each of tens and fives, but {Th} and {5h} are already among the hearts. So it's 9 + 3 + 3 = 15, not 9 + 8 = 17.",
+          text: "Here you have two draws at once, to a flush and to a straight: a [combo draw](/learn/glossary/combo-draw). The key is not to count a card twice. There are 9 hearts and four each of tens and fives, but {Th} and {5h} are already among the hearts. So it's 9 + 3 + 3 = 15, not 9 + 8 = 17. A draw like this is the favourite even against an [overpair](/learn/glossary/overpair): against {Ks}{Kd} its [equity](/learn/glossary/equity) (your share of the pot by chance of winning) is 56.3%.",
         },
         { t: "h3", text: "Backdoor: two cards in a row" },
         {
@@ -112,18 +112,18 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Two [overcards](/learn/glossary/overcard) against [top pair](/learn/glossary/top-pair) means 3 aces and 3 queens. Against {Js}{Tc} they work: ace-queen's [equity](/learn/glossary/equity) (its share of the pot by chance of winning) is 23.3%, close to the 24.1% the chart gives for 6 outs. But against {Jd}{8d} the opponent already has [two pair](/learn/glossary/two-pair), and your pair of aces loses to it. Almost no outs are left, and the equity drops to 6.6%, mostly from runner-runner hands.",
+          text: "Two [overcards](/learn/glossary/overcard) against [top pair](/learn/glossary/top-pair) means 3 aces and 3 queens. Against {Js}{Tc} they work: ace-queen's equity is 23.3%, close to the 24.1% the chart gives for 6 outs. But against {Jd}{8d} the opponent already has [two pair](/learn/glossary/two-pair), and your pair of aces loses to it. Not a single out is left: all of the 6.6% equity comes from runner-runner hands.",
         },
         { t: "h3", text: "A straight draw against the opponent's flush draw" },
         {
           t: "p",
-          text: "You hold {9c}{8c} on {7h}{6h}{Kd}: an open-ended straight draw, 8 outs. But if the opponent holds {Kh}{Qh}, then {Th} and {5h} make your straight and their flush. You have 6 clean outs, and even after making the straight on the turn you can still lose to a flush on the river. The calculator shows 20.3%. Against {Ks}{Qd} on a board without two hearts ({7h}{6s}{Kd}), the same draw is worth 34.2%: more than one and a half times as much, all because of two dirty outs.",
+          text: "You hold {9c}{8c} on {7h}{6h}{Kd}: an open-ended straight draw, 8 outs. But if the opponent holds {Kh}{Qh}, then {Th} and {5h} make your straight and their flush. You have 6 clean outs, and even after making the straight on the turn you can still lose to a flush on the river. The calculator shows 20.3%. Against {Ks}{Qd} on a board without two hearts ({7h}{6s}{Kd}), the same draw is worth 34.2%: more than one and a half times as much. It's all down to the opponent's flush draw: two dirty outs plus the risk of a flush on the river.",
         },
         {
           t: "callout",
           tone: "tip",
           title: "When you can't see the opponent's cards.",
-          text: "Count in full only the outs to a strong hand that is hard to beat. Count overcards and outs to a low flush or straight that may also make the opponent's hand as half, or not at all if the opponent is aggressive and likely to have a strong hand.",
+          text: "A rough rule of thumb: count in full only the outs to a strong hand that is hard to beat. Count overcards and outs to a low flush or straight that may also make the opponent's hand as half, or not at all if the opponent is aggressive and likely to have a strong hand.",
         },
       ],
     },
@@ -178,7 +178,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "With few outs the rule is off by a fraction of a percent, but the more outs you have, the more \"× 4\" overshoots: with a 15-out combo draw it promises 60%, while the truth is 54.1%. The reason is the same as above: the turn and the river don't add up, because you can't make an already made hand a second time. So for big draws take the number from the chart, and keep the rule for quick estimates.",
+          text: "With few outs the rule is off by about 1–2 percentage points, but the more outs you have, the more \"× 4\" overshoots: with a 15-out combo draw it promises 60%, while the truth is 54.1%. The reason is the same as above: the turn and the river don't add up, because you can't make an already made hand a second time. So for big draws take the number from the chart, and keep the rule for quick estimates.",
         },
       ],
     },
@@ -193,7 +193,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Our flush draw {Jh}{Th} on {Kh}{7h}{2c} wins 39.5% against {As}{Kd} in the calculator: more than the chart's 35.0%. The difference is runner-runner hands: two pair or trips with jacks and tens, a straight with a queen and an ace. On the {4s} turn they're gone, and the calculator shows 20.5% while the chart says 19.6%. This time the difference is something else: the calculator knows the opponent's two cards, so there are 44 unknown cards rather than 46, and the chance is 9 / 44 ≈ 20.5%. At the table you can't see the opponent's cards, which is why the chart counts from 47 and 46.",
+          text: "Our flush draw {Jh}{Th} on {Kh}{7h}{2c} wins 39.5% against {As}{Kd} in the calculator: more than the chart's 35.0%. There are two reasons. First, the calculator knows the opponent's two cards, so on the flop there are 45 unknown cards rather than 47, and the chance of making the flush by the river is 1 − 36/45 × 35/44 ≈ 36.4%. Second, runner-runner hands: two pair or trips with jacks and tens, straights with a queen and an ace or a queen and a nine. On the {4s} turn only the first reason is left: 44 unknown cards rather than 46, so the calculator shows 9 / 44 ≈ 20.5% while the chart says 19.6%. At the table you can't see the opponent's cards, which is why the chart counts from 47 and 46.",
         },
         {
           t: "tool",
@@ -248,7 +248,7 @@ const page: StrategyPage = {
         { t: "h3", text: "Chances as a ratio" },
         {
           t: "p",
-          text: "Chances are often written not as percentages but as a ratio, [odds](/learn/glossary/odds): how many times you miss for each time you hit. With a flush draw on the turn you miss with 46 − 9 = 37 cards and hit with 9: 37 to 9 ≈ 4.1 to 1. A bet of 50 into 100 lays you 150 to 50 = 3 to 1. The odds against you (4.1 to 1) are longer than the pot offers (3 to 1), so you fold, just as with percentages. Converting a ratio to a percentage is easy: 3 to 1 is 1 / (3 + 1) = 25%.",
+          text: "Chances are often written not as percentages but as a ratio, [odds](/learn/glossary/odds): how many times you miss for each time you hit. With a flush draw on the turn, with one card to come, you miss with 46 − 9 = 37 cards and hit with 9: 37 to 9 ≈ 4.1 to 1. A bet of 50 into 100 lays you 150 to 50 = 3 to 1. The odds against you (4.1 to 1) are longer than the pot offers (3 to 1), so you fold, just as with percentages. Converting a ratio to a percentage is easy: 3 to 1 is 1 / (3 + 1) = 25%.",
         },
       ],
     },
@@ -307,11 +307,11 @@ const page: StrategyPage = {
     },
     {
       q: "What are the odds of making a flush?",
-      a: "With a flush draw (9 outs): 19.1% on the turn, 19.6% on the river if the turn missed, and 35.0% from the flop by the river if you see both cards. With a backdoor flush draw on the flop: about 4%, 10/47 × 9/46.",
+      a: "With a flush draw (9 outs): 19.1% from the flop on the turn, 19.6% from the turn on the river if the turn missed, and 35.0% from the flop by the river if you see both cards. With a backdoor flush draw on the flop: about 4%, 10/47 × 9/46.",
     },
     {
       q: "What are the odds of making a straight?",
-      a: "With an open-ended straight draw (8 outs): 17.0% on the turn, 17.4% on the river and 31.5% from the flop by the river. With a gutshot (4 outs): 8.5%, 8.7% and 16.5%.",
+      a: "With an open-ended straight draw (8 outs): 17.0% from the flop on the turn, 17.4% from the turn on the river and 31.5% from the flop by the river. With a gutshot (4 outs): 8.5%, 8.7% and 16.5%.",
     },
     {
       q: "How do you compare your odds with the pot?",

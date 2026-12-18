@@ -290,7 +290,7 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     en: "Odds",
     ru: "шансы, оддсы",
     cat: "slang",
-    def: { ru: "Шансы в виде соотношения: сколько раз событие не случится на один раз, когда случится. У гатшота на тёрне 43 карты против 4 — примерно 11 к 1. Их сравнивают с пот-оддсами, чтобы понять, выгоден ли колл.", en: "Chances expressed as a ratio: how many times an event won't happen for each time it will. A gutshot on the turn is 43 cards against 4, roughly 11 to 1. You compare it with the pot odds to see whether a call is profitable." },
+    def: { ru: "Шансы в виде соотношения: сколько раз событие не случится на один раз, когда случится. У гатшота на флопе, до тёрна, 43 карты против 4 — примерно 11 к 1. Их сравнивают с пот-оддсами, чтобы понять, выгоден ли колл.", en: "Chances expressed as a ratio: how many times an event won't happen for each time it will. A gutshot on the flop, with the turn to come, is 43 cards against 4, roughly 11 to 1. You compare it with the pot odds to see whether a call is profitable." },
     see: ["pot-odds", "outs"],
     rules: ["texas-holdem"],
   },

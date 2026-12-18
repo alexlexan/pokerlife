@@ -87,7 +87,7 @@ const page: StrategyPage = {
           head: ["Format", "Minimum", "Comfortable", "Why"],
           rows: [
             ["NL cash online", "20–30 buy-ins", "40–50+", "The steadiest format: profit comes from many small pots"],
-            ["Live cash", "20–30", "30–50", "Fewer hands per hour, so swings come more slowly"],
+            ["Live cash", "20–30", "30–50", "Lower variance than online (per PokerListings)"],
             ["Single-table SNG", "30", "50–100", "Three of nine get paid, small field"],
             ["Tournaments (MTT)", "100", "200+", "Only a small part of the field gets paid; profit comes from rare deep runs"],
             ["Large-field tournaments", "200", "400+", "A final table is rare even for strong players"],
@@ -167,7 +167,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Moving up in tournaments works the same way: your average buy-in grows with your bankroll. A [satellite](/learn/glossary/satellite) helps you get into an expensive event for less: the seat is played for a small share of the buy-in, and that share is all your bankroll risks.",
+          text: "Moving up in tournaments works the same way: your average buy-in grows with your bankroll. A [satellite](/learn/glossary/satellite) helps you get into an expensive event for less: the seat is played for a small share of the buy-in, and that share is all your bankroll risks per attempt.",
         },
       ],
     },

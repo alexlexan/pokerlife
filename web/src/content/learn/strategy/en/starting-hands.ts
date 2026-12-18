@@ -17,7 +17,7 @@ const page: StrategyPage = {
   takeaways: [
     "Hold'em has 169 distinct starting hands and 1,326 two-card combos, and most of them get folded.",
     "Premium hands (AA, KK, QQ and AK) are opened from any seat; offsuit junk like 7-2 isn't opened even on the button.",
-    "The kicker decides: AQ wins only about 26% against AK, which is why weak aces and kings are played only from late seats.",
+    "The kicker decides: AQ wins only about 26% against AK, which is why weak offsuit aces and kings are opened closer to the button.",
     "Being suited adds a few percent of equity; it doesn't make any two suited cards playable.",
     "The later your seat, the wider your choice: under the gun you open {{open:100:UTG}} of hands, on the button {{open:100:BTN}}.",
   ],
@@ -85,7 +85,7 @@ const page: StrategyPage = {
       blocks: [
         {
           t: "p",
-          text: "Below are all starting hands split into five groups, with the seats they're [open-raised](/learn/glossary/open-raise) from when everyone has folded to you. The data comes from our 100bb charts for an 8-handed table: seats run from UTG through UTG+1, lojack (LJ), hijack (HJ) and cutoff (CO) to the button (BTN). \"From any seat\" means already from UTG, and so from every seat after it.",
+          text: "Below are the main starting hands split into five groups, with the seats they're [open-raised](/learn/glossary/open-raise) from when everyone has folded to you. The data comes from our 100bb charts for an 8-handed table: seats run from UTG through UTG+1, lojack (LJ), hijack (HJ) and cutoff (CO) to the button (BTN). \"From any seat\" means already from UTG, and so from every seat after it.",
         },
         {
           t: "table",
@@ -96,11 +96,11 @@ const page: StrategyPage = {
             [
               "**Speculative**",
               "Pairs 99–22, suited aces A9s–A2s, suited connectors and one-gappers",
-              "99–44, A9s–A3s, T9s: any seat; 33, A2s, 98s, 65s: UTG+1; 87s, 76s, 54s, 97s: LJ; 22, 86s: HJ; 75s, 64s: CO; 53s, 43s: BTN only",
+              "99–44, A9s–A3s, T9s: any seat; 33, A2s, 98s, 65s, J9s: UTG+1; 87s, 76s, 54s, 97s, T8s: LJ; 22, 86s: HJ; 75s, 64s: CO; 53s, 43s: BTN only",
             ],
             [
               "**Marginal**",
-              "Offsuit broadways and aces, suited kings with a small card",
+              "Offsuit broadways, aces and high cards with a nine; suited kings with a small card",
               "ATo, KJo: UTG+1; QJo: LJ; A9o, KTo: HJ; QTo, JTo, A8o, A7o, A5o, K5s–K2s: CO; A6o, A4o–A2o, K9o, Q9o, J9o, T9o: BTN only",
             ],
             ["**Junk**", "Unconnected offsuit cards: 72o, 83o, 94o, K7o, Q8o, J8o, and even close-ranked ones like 98o, 76o, T8o", "Not opened from any seat, not even the button"],
@@ -165,7 +165,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Preflop the picture is the same. {Ah}{Kc} against {Ad}{Qs} is roughly 74% to 26%. {Kh}{Jd} against {As}{Jc} is in the same spot: the jack is shared and the opponent's ace beats the king. That's why AQ and KJ offsuit are fine when you open first but much worse when you're facing a raise: the raiser's range holds plenty of hands that dominate them.",
+          text: "Preflop the picture is the same. {Ah}{Kc} against {Ad}{Qs} is roughly 74% to 26%. {Kh}{Jd} against {As}{Jc} is in the same spot: the jack is shared and the opponent's ace beats the king. That's why AQ and KJ offsuit are fine when you open first but worse when you're facing a raise: the raiser's range holds plenty of hands that dominate them. In our 40bb charts, king-jack offsuit against a raise from an early seat is already a fold (except from the big blind), while ace-queen offsuit is never folded from any seat: it calls or raises.",
         },
         {
           t: "p",
@@ -194,7 +194,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Connected hands are a family of their own. [Connectors](/learn/glossary/connectors) are two consecutive cards, like 8-7. [Suited connectors](/learn/glossary/suited-connectors) are prized for the straights and flushes an opponent holding a pair doesn't see coming. [One-gappers](/learn/glossary/one-gapper) skip a rank, like 9-7: they make straights less often, so they're opened later than connectors. And [broadway](/learn/glossary/broadway) cards, ten through ace, are strong because they make high pairs and the ace-high straight.",
+          text: "Connected hands are a family of their own. [Connectors](/learn/glossary/connectors) are two consecutive cards, like 8-7. [Suited connectors](/learn/glossary/suited-connectors) are prized for the straights and flushes an opponent holding a pair doesn't see coming. [One-gappers](/learn/glossary/one-gapper) skip a rank, like 9-7: they make straights less often, so they're usually opened no earlier, and often later, than connectors. And [broadway](/learn/glossary/broadway) cards, ten through ace, are strong because they make high pairs and the ace-high straight.",
         },
         {
           t: "callout",
@@ -219,7 +219,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Compare: when it's folded to you, king-jack offsuit is opened from UTG+1 already. The same hand is a raise when you're first in and a fold when someone else was. That's normal: a starting hand isn't \"good\" or \"bad\", it's a decision in a particular spot.",
+          text: "Compare: when it's folded to you, king-jack offsuit (at 100bb) is opened from UTG+1 already. The same hand is a raise when you're first in and a fold when someone else was. That's normal: a starting hand isn't \"good\" or \"bad\", it's a decision in a particular spot.",
         },
       ],
     },
@@ -251,7 +251,7 @@ const page: StrategyPage = {
   faq: [
     {
       q: "What starting hands should you play in poker?",
-      a: "As a beginner, the ones the chart opens from any seat: pairs from fours up, AK, AQ, AJ, KQ, suited broadways and suited aces from A3s. From late seats add small pairs, suited connectors and weak aces. Fold unconnected offsuit cards.",
+      a: "As a beginner, the ones the chart opens from any seat: pairs from fours up, AK, AQ, AJ, KQ, suited broadways and suited aces from A3s. Closer to the button add 33 and 22, suited connectors and weak offsuit aces. Fold unconnected offsuit cards.",
     },
     {
       q: "How many starting hands are there in hold'em?",
@@ -275,7 +275,7 @@ const page: StrategyPage = {
   claims: CLAIMS,
   sources: [
     "Hand groups and opening seats: [our preflop charts](/learn/tools/ranges) at 100bb, a simplified amateur version of the GTO Wizard charts.",
-    "Play against a UTG open: our [charts](/learn/tools/ranges) at 40bb (based on the SPR charts).",
+    "Play against a UTG open at 40bb: responses from the SPR charts, the UTG opening range from the GTO Wizard charts; all of it is in our [charts](/learn/tools/ranges).",
     "Equities are computed by exact enumeration in our [equity calculator](/learn/tools/equity); combo counts are the combinatorics of a 52-card deck.",
     "Terms follow the PokerLoop [glossary](/learn/glossary).",
   ],

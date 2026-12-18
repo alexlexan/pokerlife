@@ -100,7 +100,7 @@ const page: StrategyPage = {
         { t: "h3", text: "Nit and rock" },
         {
           t: "p",
-          text: "A [nit](/learn/glossary/nit) is an ultra-cautious player who gets involved only with the best hands. A [rock](/learn/glossary/rock) is the same thing taken to the extreme: almost nothing but premium hands. They are easy to spot: they fold hand after hand, and when they do bet big, they almost certainly have a monster.",
+          text: "A [nit](/learn/glossary/nit) is an ultra-cautious player who gets involved only with the best hands. A [rock](/learn/glossary/rock) is the same thing taken to the extreme: almost nothing but premium hands. They are easy to spot: they fold hand after hand, and when they do bet big, they almost certainly have a monster. By the numbers a nit is mostly just tight: they rarely get in, but usually with a raise (13 / 9 in the table above). Their passivity shows after the flop: without a strong hand they check and fold, and they only pile on the pressure with a monster.",
         },
         {
           t: "list",
@@ -165,7 +165,7 @@ const page: StrategyPage = {
         { t: "h3", text: "Fish and whale" },
         {
           t: "p",
-          text: "A [fish](/learn/glossary/fish) is a weak recreational player: plays for fun, makes lots of mistakes and usually loses. Most often they are loose-passive: they get in with hands like {Kd}{7c} or {Qh}{7s}, which our charts don't open even from the button, limp, and call to the river. A [whale](/learn/glossary/whale) is the same kind of player with a lot of money: plays wide, gambles and loses big. There is also the rude word [donkey](/learn/glossary/donkey) for a weak player; we don't use it, and we suggest you don't either.",
+          text: "A [fish](/learn/glossary/fish) is a weak recreational player: plays for fun, makes lots of mistakes and usually loses. Most often they are loose-passive: they get in with hands like {Kd}{7c} or {Qh}{7s}, which our charts don't open even from the button (the small blind is a separate case), limp, and call to the river. A [whale](/learn/glossary/whale) is the same kind of player with a lot of money: plays wide, gambles and loses big. There is also the rude word [donkey](/learn/glossary/donkey) for a weak player; we don't use it, and we suggest you don't either.",
         },
         {
           t: "list",
@@ -202,7 +202,7 @@ const page: StrategyPage = {
         {
           t: "pokerTable",
           street: "River",
-          pot: "27.5bb",
+          pot: "47.5bb",
           board: ["Qs", "8c", "4h", "2d", "7s"],
           seats: [
             { pos: 1, name: "You · BTN", stack: "66.5bb", bet: "20bb", marker: "D", state: "active", cards: ["Ah", "Qd"] },
@@ -220,7 +220,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Now change the cards: you have a missed draw and nothing but high card. Against a nit, a river bluff might work; against river_rat it won't, because he calls with any pair. The best play here is to check and fold to a bet.",
+          text: "Now change the cards: you have a missed draw and nothing but high card. Against a nit, a river bluff might work; against river_rat it won't, because he calls with any pair. The best play here is to check behind, and fold if he leads.",
         },
       ],
     },
@@ -240,7 +240,7 @@ const page: StrategyPage = {
         {
           t: "tool",
           tool: "ranges",
-          text: "Big blind against a button open at 40bb: switch the opponent to Recreational and compare: more hands defend.",
+          text: "Big blind against a button open at 40bb: it opens on the Recreational layer. Switch to Typical and compare: more hands defend against a recreational player.",
           href: "/learn/tools/ranges?stack=40&sit=vsOpen&hero=BB&vs=BTN&opp=fish",
         },
       ],
@@ -288,7 +288,7 @@ const page: StrategyPage = {
         },
         {
           t: "p",
-          text: "Our open charts are tight-aggressive play: every hand is either opened with a raise or folded, with no limps. From first position you open {{open:100:UTG}} of hands: {Ac}{Jd} is already a raise, {As}{Td} still a fold. Towards the button the range widens to {{open:100:BTN}}, and {Ah}{2c} is a raise there. Why it works this way is in the article on [positions](/learn/strategy/positions).",
+          text: "Our open charts from UTG to the button are tight-aggressive play: every hand is either opened with a raise or folded, with no limps. From UTG at an 8-handed table you open {{open:100:UTG}} of hands: {Ac}{Jd} is already a raise, {As}{Td} still a fold. Towards the button the range widens to {{open:100:BTN}}, and {Ah}{2c} is a raise there. Why it works this way is in the article on [positions](/learn/strategy/positions).",
         },
         {
           t: "p",

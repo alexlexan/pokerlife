@@ -11,12 +11,14 @@ const open = (hero: Seat, hand: string, action: "raise" | "fold"): Claim => ({
 });
 /** «Opened from `hero` on, folded one seat earlier». */
 const from = (prev: Seat | null, hero: Seat, hand: string): Claim[] => [...(prev ? [open(prev, hand, "fold")] : []), open(hero, hand, "raise")];
-const vsUtg = (hero: "UTG1" | "LJ" | "HJ" | "CO" | "BTN" | "SB" | "BB", hand: string, action: "raise" | "call" | "fold"): Claim => ({
+type Hero40 = "UTG1" | "LJ" | "HJ" | "CO" | "BTN" | "SB" | "BB";
+const vs = (villain: "UTG" | "UTG1", hero: Hero40, hand: string, action: "raise" | "call" | "fold"): Claim => ({
   kind: "chart",
-  spot: { stack: 40, situation: "vsOpen", hero, villain: "UTG" },
+  spot: { stack: 40, situation: "vsOpen", hero, villain },
   hand,
   action,
 });
+const vsUtg = (hero: Hero40, hand: string, action: "raise" | "call" | "fold") => vs("UTG", hero, hand, action);
 const open40 = (hand: string): Claim => ({ kind: "chart", spot: { stack: 40, situation: "open", hero: "UTG" }, hand, action: "raise" });
 
 export const CLAIMS: Claim[] = [
@@ -29,10 +31,12 @@ export const CLAIMS: Claim[] = [
   ...from("UTG", "UTG1", "A2s"),
   ...from("UTG", "UTG1", "98s"),
   ...from("UTG", "UTG1", "65s"),
+  ...from("UTG", "UTG1", "J9s"),
   ...from("UTG1", "LJ", "87s"),
   ...from("UTG1", "LJ", "76s"),
   ...from("UTG1", "LJ", "54s"),
   ...from("UTG1", "LJ", "97s"),
+  ...from("UTG1", "LJ", "T8s"),
   ...from("LJ", "HJ", "22"),
   ...from("LJ", "HJ", "86s"),
   ...from("HJ", "CO", "75s"),
@@ -85,6 +89,13 @@ export const CLAIMS: Claim[] = [
   open40("KQo"),
   ...(["UTG1", "LJ", "HJ", "CO", "BTN", "SB"] as const).map((h) => vsUtg(h, "KJo", "fold")),
   vsUtg("BB", "KJo", "call"),
+  // Kicker section: KJo folds to an early raise (UTG+1 too), AQo is never folded (pure spots: raise / call).
+  ...(["CO", "BTN"] as const).map((h) => vs("UTG1", h, "KJo", "fold")),
+  vs("UTG1", "BB", "KJo", "call"),
+  vsUtg("UTG1", "AQo", "raise"),
+  vsUtg("CO", "AQo", "call"),
+  vsUtg("SB", "AQo", "call"),
+  vs("UTG1", "SB", "AQo", "call"),
   // Premium hands re-raise a UTG open (40bb).
   ...["AA", "KK", "QQ", "AKs", "AKo"].map((h) => vsUtg("CO", h, "raise")),
   // Mistakes: A5o is folded from every seat before the cutoff.
