@@ -38,6 +38,7 @@
 - Комбинации без артикля: with middle pair, with top pair, flopped two pair; не a middle pair. «got his chips in with a middle pair against top set» → «got his chips in with middle pair against top set»
 - обнял поднял (прощание в посте) - Big hugs, не дословное Hugs and hands up. «Hugs and hands up» → «Big hugs»
 - Когда сделаю (сегодня-завтра) - время ставь рядом с глаголом, а не в конец после длинного дополнения: иначе оно цепляется к последнему существительному. «I'll definitely record a breakdown of the Main Event with $8,000,000 for first place today or tomorrow» → «today or tomorrow I'll definitely record a breakdown of the Main Event»
+- Уже сегодня (раньше, чем ждали) - as soon as today, не калька today I will already; пояснение к названию клуба ставь приложением рядом с ним, не отдельным предложением. «So today I'll already be a guest at the Cartel club. On January 26 I'm in Cheboksary, and on the 29th at Pride, visiting Petya. The first club I visited.» → «on the 29th I'll be at Pride with Petya, the first club I ever visited»
 
 ## Переводчик (RU)
 
