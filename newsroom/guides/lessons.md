@@ -41,6 +41,7 @@
 - Уже сегодня (раньше, чем ждали) - as soon as today, не калька today I will already; пояснение к названию клуба ставь приложением рядом с ним, не отдельным предложением. «So today I'll already be a guest at the Cartel club. On January 26 I'm in Cheboksary, and on the 29th at Pride, visiting Petya. The first club I visited.» → «on the 29th I'll be at Pride with Petya, the first club I ever visited»
 - переап (подъём после серии минусов) - upswing, не rebound; поиграю -2к - end up about 2k down, не play around -2k. «And I'm hoping for a rebound, it's about time, but my gut says I'll play around -2k again» → «And I'm hoping for an upswing, it's about time, but my gut says I'll end up about 2k down again»
 - нейросеть (об ИИ в целом) - AI, не neural network; повсеместное распространение - ubiquity, не spread everywhere. «and doesn't say it's a neural network» → «and doesn't disclose that it's an AI»
+- Отобрал первое место по победам у X - took the wins record from X, не калька took first place in wins from. «Singh took first place in wins from Men» → «Singh took the wins record from Men»
 
 ## Переводчик (RU)
 
