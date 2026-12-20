@@ -4,7 +4,7 @@ import { asyncHandler } from "../lib/asyncHandler";
 import { requireAuth, optionalAuth, AuthRequest } from "../middleware/auth";
 import { Prisma, PostCategory } from "../generated/prisma/client";
 import { NEWS_FEED_WHERE, parseIds, parseLang, postDetailSelect, postSummarySelect, toPostDetail, toPostSummary } from "../lib/postDto";
-import { NEWS_MAX, SITEMAP_CACHE_CONTROL, SITEMAP_CHUNK, chunkIndex, newsSelect, parseLimit, parseSince, sitemapSelect, toSitemapItem } from "../lib/sitemap";
+import { NEWS_MAX, SITEMAP_CACHE_CONTROL, SITEMAP_CHUNK, chunkIndex, isThinPost, newsSelect, parseLimit, parseSince, sitemapSelect, toSitemapItem } from "../lib/sitemap";
 import { sendError } from "../lib/httpError";
 import { parseCursor } from "../lib/paging";
 
@@ -158,7 +158,7 @@ router.get("/sitemap", asyncHandler(async (req, res) => {
       take: NEWS_MAX,
       select: newsSelect,
     });
-    res.json(posts.map(toSitemapItem));
+    res.json(posts.filter((p) => !isThinPost(p)).map(toSitemapItem));
     return;
   }
   const posts = await prisma.post.findMany({
@@ -167,7 +167,8 @@ router.get("/sitemap", asyncHandler(async (req, res) => {
     take: parseLimit(limit),
     select: sitemapSelect,
   });
-  res.json(posts.map(toSitemapItem));
+  // thin posts are skipped: a chunk may hold fewer than SITEMAP_CHUNK urls (the cursor walks ids, not urls)
+  res.json(posts.filter((p) => !isThinPost(p)).map(toSitemapItem));
 }));
 
 // GET /posts/:slug — one published post with the full text (the post page, the feed modal) + the viewer's like

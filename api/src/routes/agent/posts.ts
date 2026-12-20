@@ -131,7 +131,7 @@ router.post("/posts", asyncHandler(async (req, res) => {
       return { post, created: false, tags: [...before, ...(await postPageTags(tx, post.id))] };
     }
 
-    const slug = tgSlug ?? postSlug((data.title as string) ?? "", notionPageId);
+    const slug = tgSlug ?? postSlug((data.title as string) ?? "", notionPageId, data.titleEn as string | undefined);
     const post = await tx.post.create({
       data: {
         ...scalar,
