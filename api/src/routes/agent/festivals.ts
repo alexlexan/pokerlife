@@ -21,7 +21,7 @@ const FESTIVAL_FIELDS = {
   nameEn: "string", nameRu: "string", series: "string", location: "string", country: "string",
   startDate: "date", endDate: "date", status: STATUS, coverUrl: "mediaUrl", guarantee: "number",
   guaranteeCurrency: "currency", playersLeft: "int", sourceUrl: "string", hendonmobId: "string",
-  venue: "string", timezone: "string", tier: oneOf(["WHITELIST", "THRESHOLD", "CIS"] as const), liveCoverage: "bool",
+  venue: "string", timezone: "string", tier: oneOf(["WHITELIST", "THRESHOLD", "CIS", "CALENDAR"] as const), liveCoverage: "bool",
 } as const;
 
 const EVENT_FIELDS = {
