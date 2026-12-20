@@ -46,6 +46,7 @@
 - Расклад фишек перед хедз-апом (2,9 млн против 1,8 млн у X) - 2.9M to 1.8M for X, не калька to the 1.8M of X. «2.9M to the 1.8M of Vyacheslav Kardash from Chita» → «2.9M to 1.8M for Chita»
 - 0 ноков 0 итм (итог турнира) - zero bounties and no cash, не сокращения 0 KOs and 0 ITM; занесу (выиграю турнир) - ship it, не bring home. «ended up with 0 KOs and 0 ITM» → «ended up with zero bounties and no cash»
 - дурдом (сленг о руме) - Pokerdom, не дословное madhouse; залив (проигранные деньги) - what I had lost, не dip. «I am also grinding ropls in the madhouse» → «grinding ropls on Pokerdom»
+- Насколько качественные решения (критерий в перечне) - the quality of their decisions, не косвенный вопрос how good the decisions they make are. «how good the decisions they make at the table are» → «the quality of their decisions at the table»
 
 ## Переводчик (RU)
 
