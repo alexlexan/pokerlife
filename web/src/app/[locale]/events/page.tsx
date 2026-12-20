@@ -8,7 +8,8 @@ import { festivalsQuery } from "@/lib/queries";
 import { breadcrumbList, localName, revalidate } from "@/lib/server-data";
 import { TAG } from "@/lib/cache-tags";
 import { festivalMinBuyIn } from "@/lib/derive";
-import { absoluteUrl, type Locale } from "@/lib/seo";
+import { festivalEventLd, festivalSummary } from "@/lib/event-jsonld";
+import { absoluteUrl, metaDescription, type Locale } from "@/lib/seo";
 import type { Festival } from "@/types/api";
 import { EventsView } from "./events-view";
 
@@ -20,45 +21,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({ locale, path: "/events", title: t("title"), description: t("description") });
 }
 
-/** schema.org Event for a festival; only fields the API actually has. */
-function festivalEvent(f: Festival, locale: Locale, pageUrl: string) {
+/** schema.org Event for a festival; null when Google would reject it (no date or place). */
+function festivalEvent(f: Festival, locale: Locale, pageUrl: string, describe: (name: string, details: string) => string) {
   const buyIn = festivalMinBuyIn(f);
-  const address = [f.location, f.country].filter(Boolean).join(", ");
-  return {
-    "@context": "https://schema.org",
-    "@type": "Event",
-    name: localName(f, locale),
-    ...(f.series ? { superEvent: { "@type": "EventSeries", name: f.series } } : {}),
-    startDate: f.startDate,
-    ...(f.endDate ? { endDate: f.endDate } : {}),
-    eventStatus: "https://schema.org/EventScheduled",
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    ...(address
-      ? {
-          location: {
-            "@type": "Place",
-            name: f.location ?? address,
-            address: {
-              "@type": "PostalAddress",
-              ...(f.location ? { addressLocality: f.location } : {}),
-              ...(f.country ? { addressCountry: f.country } : {}),
-            },
-          },
-        }
-      : {}),
-    ...(f.coverUrl ? { image: [f.coverUrl] } : {}),
-    ...(buyIn
-      ? {
-          offers: {
-            "@type": "AggregateOffer",
-            lowPrice: buyIn.amount,
-            priceCurrency: buyIn.currency,
-            url: pageUrl,
-          },
-        }
-      : {}),
+  const name = localName(f, locale);
+  return festivalEventLd(f, {
+    type: "Event",
+    name,
+    description: metaDescription(describe(name, festivalSummary(f, locale).details)),
     url: pageUrl,
-  };
+    offer: buyIn ? { price: buyIn.amount, currency: buyIn.currency, url: pageUrl, aggregate: true } : null,
+  });
 }
 
 export default async function EventsPage({ params }: Props) {
@@ -72,12 +45,16 @@ export default async function EventsPage({ params }: Props) {
   );
   const upcoming = qc.getQueryData<Festival[]>(festivalsQuery("UPCOMING").queryKey) ?? [];
   const pageUrl = absoluteUrl("/events", locale);
+  const tSeo = await getTranslations({ locale, namespace: "seo.festival" });
+  const events = upcoming
+    .map((f) => festivalEvent(f, locale, pageUrl, (name, details) => tSeo("description", { name, details })))
+    .filter((e) => e !== null);
 
   return (
     <>
       <JsonLd
         data={[
-          ...upcoming.filter((f) => f.startDate).map((f) => festivalEvent(f, locale, pageUrl)),
+          ...events,
           breadcrumbList([
             [t("home"), absoluteUrl("/", locale)],
             [t("events"), pageUrl],

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { FestivalDetail, MarketsPage } from "@/types/api";
 import { JsonLd } from "@/components/seo/json-ld";
-import { formatDateRange, formatMoney } from "@/lib/format";
+import { festivalEventLd, festivalSummary } from "@/lib/event-jsonld";
 import { OG_LOCALE, SITE_NAME, absoluteUrl, alternates, metaDescription, type Locale } from "@/lib/seo";
 import { apiFetch } from "@/lib/api";
 import { breadcrumbList, fetchDetail, localName, revalidate } from "@/lib/server-data";
@@ -19,11 +19,7 @@ interface Params {
 const getFestival = (slug: string) => fetchDetail<FestivalDetail>("/festivals", slug, 60);
 
 function describe(f: FestivalDetail, locale: Locale) {
-  const name = localName(f, locale);
-  const place = [f.venue, f.location, f.country].filter(Boolean).join(", ");
-  const dates = formatDateRange(f.startDate, f.endDate, locale);
-  const gtd = f.guarantee != null ? formatMoney(f.guarantee, f.guaranteeCurrency ?? "USD", locale, true) : "";
-  return { name, place, details: [dates, place, gtd && `GTD ${gtd}`].filter(Boolean).join(", ") };
+  return { name: localName(f, locale), ...festivalSummary(f, locale) };
 }
 
 // No paths at build time: each one is rendered on first visit, then served from cache (ISR).
@@ -68,49 +64,26 @@ export default async function FestivalPage({ params }: Params) {
   const d = describe(f, locale);
   const url = absoluteUrl(`/events/${f.slug}`, locale);
   const currency = f.guaranteeCurrency ?? "USD";
+  const tSeo = await getTranslations({ locale, namespace: "seo.festival" });
+  const event = festivalEventLd(f, {
+    type: "SportsEvent",
+    name: d.name,
+    description: metaDescription(tSeo("description", { name: d.name, details: d.details })),
+    url,
+    offer: null,
+    subEvents: f.events.slice(0, 50).map((e) => ({
+      name: localName(e, locale),
+      startDate: e.startDate,
+      endDate: e.endDate,
+      offer: e.buyIn != null ? { price: e.buyIn, currency: e.currency ?? currency, url } : null,
+    })),
+  });
 
   return (
     <>
       <JsonLd
         data={[
-          {
-            "@context": "https://schema.org",
-            "@type": "SportsEvent",
-            name: d.name,
-            sport: "Poker",
-            ...(f.startDate ? { startDate: f.startDate } : {}),
-            ...(f.endDate ? { endDate: f.endDate } : {}),
-            eventStatus: "https://schema.org/EventScheduled",
-            eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-            ...(d.place
-              ? {
-                  location: {
-                    "@type": "Place",
-                    name: f.venue ?? f.location ?? d.place,
-                    address: {
-                      "@type": "PostalAddress",
-                      ...(f.location ? { addressLocality: f.location } : {}),
-                      ...(f.country ? { addressCountry: f.country } : {}),
-                    },
-                  },
-                }
-              : {}),
-            ...(f.coverUrl ? { image: [f.coverUrl] } : {}),
-            ...(f.series ? { superEvent: { "@type": "EventSeries", name: f.series } } : {}),
-            ...(f.events.length
-              ? {
-                  subEvent: f.events.slice(0, 50).map((e) => ({
-                    "@type": "SportsEvent",
-                    name: localName(e, locale),
-                    ...(e.startDate ? { startDate: e.startDate } : {}),
-                    ...(e.buyIn != null
-                      ? { offers: { "@type": "Offer", price: e.buyIn, priceCurrency: e.currency ?? currency, url } }
-                      : {}),
-                  })),
-                }
-              : {}),
-            url,
-          },
+          ...(event ? [event] : []),
           breadcrumbList([
             [tNav("home"), absoluteUrl("/", locale)],
             [tNav("events"), absoluteUrl("/events", locale)],
