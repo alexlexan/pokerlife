@@ -1611,7 +1611,12 @@
       "chipLabel": "Очки: {n}",
       "achievements": "Выполняй задания",
       "achievementsSub": "За каждое — значок в профиль",
-      "achievementsValue": "ачивки"
+      "achievementsValue": "ачивки",
+      "guestTitle": "Очки PokerLoop",
+      "guestLead": "{n} очков за вход, потом +10 каждый день",
+      "guestClaim": "Забрать +{n}",
+      "guestSignIn": "Войти и забрать +{n}",
+      "guestChipLabel": "Очки PokerLoop: войди и получи +{n}"
     }
   },
   "achievements": {
