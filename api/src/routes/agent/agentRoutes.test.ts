@@ -218,6 +218,16 @@ describe("currency on festival/event writes", () => {
     expect(written).toEqual({ timezone: "Europe/Minsk" });
   });
 
+  it("PATCH /agent/festivals/:slug accepts tier CALENDAR (calendar-only series, coverage.md)", async () => {
+    let written: unknown;
+    const r = await call({
+      "festival.findUnique": { id: "f1" },
+      "festival.update": (a: { data: unknown }) => { written = a.data; return { id: "f1" }; },
+    }, "/agent/festivals/x", { method: "PATCH", headers: AGENT, body: { tier: "CALENDAR" } });
+    expect(r.status).toBe(200);
+    expect(written).toEqual({ tier: "CALENDAR" });
+  });
+
   it("GET /agent/festivals returns the status derived from the dates, not the stored column", async () => {
     const cols = {
       nameEn: "F", nameRu: null, series: null, tier: null, liveCoverage: false, sourceUrl: null, hendonmobId: null, coverUrl: null,
