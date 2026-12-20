@@ -16,8 +16,12 @@ export function slugify(text: string): string {
     .replace(/-+$/g, "");
 }
 
-/** Slug for WEB/DATA posts: title + short stable suffix from the Notion page id. */
-export function postSlug(title: string, notionPageId: string): string {
+/**
+ * Slug for WEB/DATA posts: title + short stable suffix from the Notion page id. The English title wins when the post
+ * has one (cards are translated before publishing): one slug serves /ru and /en, and English is the site's default
+ * (x-default) — a transliterated Russian URL on an English page reads as spam to English searchers.
+ */
+export function postSlug(title: string, notionPageId: string, titleEn?: string | null): string {
   const suffix = notionPageId.replace(/-/g, "").slice(-6);
-  return `${slugify(title) || "post"}-${suffix}`;
+  return `${slugify(titleEn?.trim() || title) || slugify(title) || "post"}-${suffix}`;
 }

@@ -6,6 +6,7 @@
  */
 
 import type { Prisma } from "../generated/prisma/client";
+import { isThinPost } from "./sitemap";
 
 export type Lang = "ru" | "en";
 type CommentState = "VISIBLE" | "HIDDEN" | null;
@@ -164,7 +165,7 @@ export function xPostUrl(tgChannelId: string | null | undefined, tgMessageId: st
 }
 
 /** Single post (`postDetailSelect` row): full text, counters, mentioned players, the viewer's like, the X link. */
-export function toPostDetail<T extends PostRow & { tgChannelId?: string | null; tgMessageId?: string | null }>(p: T, likedByMe: boolean) {
+export function toPostDetail<T extends PostRow & { origin: string; mediaUrls: string[]; tgChannelId?: string | null; tgMessageId?: string | null }>(p: T, likedByMe: boolean) {
   const { commentCount, players, tgChannelId, tgMessageId, ...rest } = p;
   return {
     ...rest,
@@ -172,5 +173,6 @@ export function toPostDetail<T extends PostRow & { tgChannelId?: string | null; 
     commentsCount: commentCount,
     likedByMe,
     xUrl: xPostUrl(tgChannelId, tgMessageId),
+    noindex: isThinPost(p),
   };
 }
