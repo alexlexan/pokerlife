@@ -28,6 +28,7 @@ Rejected alternatives: a global `MutationCache` hook with `meta.event` (non-muta
 | Copy a calculator link | `share` | `method: "copy_link"`, `content_type: "calculator"`, `item_id` (path) | `lib/learn/tools/use-copy-link` |
 | Invite a friend (copy or share the referral link) | `invite` | `method: copy \| telegram \| x \| whatsapp` | `features/invite-friends` |
 | Daily check-in | `daily_checkin` | — | `features/daily-checkin` |
+| Guest: opens the points popover / presses «+15» | `guest_points` | `action: open \| claim`, `place: header \| popover \| menu` | `widgets/points-chip`, ☰ |
 | Take a quest | `take_quest` | `quest_id` | `features/take-quest` |
 | Buy in the shop | `spend_virtual_currency` | `item_name` (item id), `value`, `virtual_currency_name: "points"` | `features/buy-item` |
 | Equip a cosmetic | `equip_item` | `item_id` | `features/equip-cosmetic` |
