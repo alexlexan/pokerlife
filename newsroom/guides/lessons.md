@@ -42,6 +42,7 @@
 - переап (подъём после серии минусов) - upswing, не rebound; поиграю -2к - end up about 2k down, не play around -2k. «And I'm hoping for a rebound, it's about time, but my gut says I'll play around -2k again» → «And I'm hoping for an upswing, it's about time, but my gut says I'll end up about 2k down again»
 - нейросеть (об ИИ в целом) - AI, не neural network; повсеместное распространение - ubiquity, не spread everywhere. «and doesn't say it's a neural network» → «and doesn't disclose that it's an AI»
 - Отобрал первое место по победам у X - took the wins record from X, не калька took first place in wins from. «Singh took first place in wins from Men» → «Singh took the wins record from Men»
+- Расклад фишек перед хедз-апом (2,9 млн против 1,8 млн у X) - 2.9M to 1.8M for X, не калька to the 1.8M of X. «2.9M to the 1.8M of Vyacheslav Kardash from Chita» → «2.9M to 1.8M for Chita»
 
 ## Переводчик (RU)
 
