@@ -44,6 +44,7 @@
 - Отобрал первое место по победам у X - took the wins record from X, не калька took first place in wins from. «Singh took first place in wins from Men» → «Singh took the wins record from Men»
 - Расклад фишек перед хедз-апом (2,9 млн против 1,8 млн у X) - 2.9M to 1.8M for X, не калька to the 1.8M of X. «2.9M to the 1.8M of Vyacheslav Kardash from Chita» → «2.9M to 1.8M for Chita»
 - 0 ноков 0 итм (итог турнира) - zero bounties and no cash, не сокращения 0 KOs and 0 ITM; занесу (выиграю турнир) - ship it, не bring home. «ended up with 0 KOs and 0 ITM» → «ended up with zero bounties and no cash»
+- дурдом (сленг о руме) - Pokerdom, не дословное madhouse; залив (проигранные деньги) - what I had lost, не dip. «I am also grinding ropls in the madhouse» → «grinding ropls on Pokerdom»
 
 ## Переводчик (RU)
 
