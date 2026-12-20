@@ -269,23 +269,23 @@ function ThemeRow() {
   );
 }
 
-/** Signed in: avatar, name, «Выйти», the balance chip with the daily +10 and «В магазин». Guest: «Войти». */
+/** Signed in: avatar, name, «Выйти», the balance chip with the daily +10 and «В магазин». Guest: «Войти», the chip with
+ * «Забрать +15» (→ sign-in) and «В магазин». */
 function Account({ onNavigate }: { onNavigate: () => void }) {
   const auth = useTranslations("auth");
-  const shop = useTranslations("shop.popover");
   const { data: session } = useSession();
   const { data: profile } = useMyProfile();
   const user = session?.user;
 
   if (!user) {
     return (
-      <button
-        type="button"
-        onClick={goToSignIn}
-        className={cn(pill({ tone: "solid" }), "mt-1 w-full")}
-      >
-        {auth("signIn")}
-      </button>
+      <div className="mt-1 flex flex-col gap-3">
+        <button type="button" onClick={goToSignIn} className={cn(pill({ tone: "solid" }), "w-full")}>
+          {auth("signIn")}
+        </button>
+        <PointsChip className="w-fit" popover={false} />
+        <ShopRow onNavigate={onNavigate} />
+      </div>
     );
   }
 
@@ -310,13 +310,20 @@ function Account({ onNavigate }: { onNavigate: () => void }) {
         </button>
       </div>
       <PointsChip className="w-fit" popover={false} />
-      <Link href="/shop" onClick={onNavigate} className={cn(ROW, "-mx-1 -mt-1 text-sm font-medium")}>
-        <span className="grid size-8 shrink-0 place-items-center text-brand-text">
-          <ShoppingBag aria-hidden className="size-5" />
-        </span>
-        <span className="flex-1">{shop("toShop")}</span>
-        <ChevronRight aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />
-      </Link>
+      <ShopRow onNavigate={onNavigate} />
     </div>
+  );
+}
+
+function ShopRow({ onNavigate }: { onNavigate: () => void }) {
+  const shop = useTranslations("shop.popover");
+  return (
+    <Link href="/shop" onClick={onNavigate} className={cn(ROW, "-mx-1 -mt-1 text-sm font-medium")}>
+      <span className="grid size-8 shrink-0 place-items-center text-brand-text">
+        <ShoppingBag aria-hidden className="size-5" />
+      </span>
+      <span className="flex-1">{shop("toShop")}</span>
+      <ChevronRight aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />
+    </Link>
   );
 }
