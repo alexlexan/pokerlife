@@ -380,6 +380,8 @@ enum FestivalTier {
   WHITELIST
   THRESHOLD
   CIS
+  /// Calendar only: on /events with its schedule, but no news by itself (newsroom/guides/coverage.md «Серии»)
+  CALENDAR
 }
 
 enum SourceMode {

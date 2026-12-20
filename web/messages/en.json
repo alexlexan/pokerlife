@@ -1611,7 +1611,12 @@
       "chipLabel": "Points: {n}",
       "achievements": "Complete challenges",
       "achievementsSub": "A profile badge for each",
-      "achievementsValue": "badges"
+      "achievementsValue": "badges",
+      "guestTitle": "PokerLoop points",
+      "guestLead": "{n} points for signing up, then +10 every day",
+      "guestClaim": "Claim +{n}",
+      "guestSignIn": "Sign in and claim +{n}",
+      "guestChipLabel": "PokerLoop points: sign in to get +{n}"
     }
   },
   "achievements": {

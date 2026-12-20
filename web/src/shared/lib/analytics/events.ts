@@ -13,6 +13,8 @@ export type AnalyticsEvents = {
   share: { method: "copy_link"; content_type: "calculator"; item_id: string };
   invite: { method: "copy" | "telegram" | "x" | "whatsapp" };
   daily_checkin: Record<string, never>;
+  /** a guest opened the points popover or pressed «+15» / «Войти и забрать» (then goes to sign-in) */
+  guest_points: { action: "open" | "claim"; place: "header" | "popover" | "menu" };
   take_quest: { quest_id: string };
   spend_virtual_currency: { item_name: string; virtual_currency_name: "points"; value?: number };
   equip_item: { item_id: string; slot: string };
