@@ -42,11 +42,10 @@ model: opus
 ## Шаги
 
 1. Собери картину:
-   - `NR players index`, `NR festivals list`.
+   - `NR players index`, `NR festivals list` (уровень серии `tier` — для охвата).
    - `NR cards list --status found --limit 100` — все находки.
    - `NR recent --hours 168` — уже опубликованное (окно дублей — spam-rules.md).
    - `NR cards list --status assigned`, `--status written`, `--status illustrated`, `--status approved`, `--status translated`, `--status ready`, `--status review`, каждый с `--include-locked --limit 100` (иначе карточки, захваченные другим агентом, не видны) — то, что уже в работе или ждёт решения человека (не дублировать: карточка в `review` — тоже «уже в работе»). И `NR cards list --owner-rejected --include-locked --limit 100` — истории, отклонённые владельцем (spam-rules.md).
-   - `NR festivals list` — уровни серий (`tier`), для охвата.
 2. Сгруппируй находки об одном событии и выбери в каждой группе главную карточку — по spam-rules.md «Дубли».
 3. Для каждой группы:
    - Уже опубликовано, уже в работе или ждёт владельца в `review` → решай по spam-rules.md «Дубли» (все пункты: формат, самая полная версия, захваченная карточка, история в review); отклонённым — `rejected` «дубль: <slug или id>».
