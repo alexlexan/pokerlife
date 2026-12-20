@@ -3,7 +3,7 @@ import type { Post } from "@/types/api";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { ServerMarkdownText } from "@/shared/ui/markdown/server";
-import { MediaFrame, PostExtras, PostMedia, postHeadline, postSeoTitle, postSourceAvatar, postSourceName } from "@/entities/post";
+import { MediaFrame, PostExtras, PostMedia, postHeadline, postMedia, postSeoTitle, postSourceAvatar, postSourceName } from "@/entities/post";
 import { QuestTrack, postTargets } from "@/features/quest-marks";
 import { SubscribeLink } from "@/features/subscribe";
 import { formatDate } from "@/lib/format";
@@ -20,6 +20,7 @@ export async function PostPageView({ post, locale }: { post: Post; locale: Local
   const sourceName = postSourceName(post, locale);
   const sourceAvatar = postSourceAvatar(post);
   const { title, body } = postHeadline(post, locale);
+  const media = postMedia(post, locale);
 
   const source = (
     <>
@@ -45,9 +46,9 @@ export async function PostPageView({ post, locale }: { post: Post; locale: Local
         <SubscribeLink post={post} />
       </header>
 
-      {post.mediaUrls.length > 0 && (
+      {media.length > 0 && (
         <MediaFrame className="max-h-[75vh]">
-          <PostMedia urls={post.mediaUrls} poster={post.posterUrl} alt={title || sourceName} fill />
+          <PostMedia urls={media} poster={post.posterUrl} alt={title || sourceName} fill />
         </MediaFrame>
       )}
 

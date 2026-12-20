@@ -27,6 +27,7 @@ export {
 export { postHref } from "./lib/post-href";
 export { postPlatform, type PostPlatform } from "./lib/post-platform";
 export { isNewsFeedPost, type NewsFeedPostFields } from "./lib/news-feed";
+export { postMedia, visibleInLocale } from "./lib/post-media";
 
 export { PostMedia } from "./ui/post-media";
 export { MediaFrame } from "./ui/media-frame";

@@ -156,6 +156,14 @@ describe("learnEntries", () => {
     }
     expect(urls).toHaveLength(30); // + 3 tools × 2 locales
   });
+  it("strategy hub and articles", () => {
+    const urls = learnEntries([], [], {}, undefined, undefined, [{ slug: "positions", updated: "2026-12-18" }]).map((e) => e.url);
+    expect(urls.some((u) => u.endsWith("/learn/strategy"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/learn/strategy/positions"))).toBe(true);
+  });
+  it("no strategy hub without articles (it 404s)", () => {
+    expect(learnEntries([]).some((e) => e.url.includes("/learn/strategy"))).toBe(false);
+  });
   it("lists every tool in every locale with TOOLS_UPDATED", () => {
     const e = learnEntries(["omaha"]);
     for (const path of ["/learn/tools/equity", "/learn/tools/icm", "/learn/tools/ranges"]) {

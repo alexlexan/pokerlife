@@ -13,6 +13,8 @@
     "learnHint": "Правила, комбинации, словарь",
     "learnBasics": "Базовые правила",
     "learnBasicsHint": "Правила игр, комбинации, словарь",
+    "learnStrategy": "Стратегия",
+    "learnStrategyHint": "Как играть в плюс",
     "learnTools": "Калькуляторы",
     "learnToolsHint": "Посчитайте раздачу или финалку",
     "learnSections": "Разделы «Обучения»",
@@ -1404,6 +1406,7 @@
       "letters": "Буквы",
       "digits": "0–9",
       "commonRules": "Общие правила",
+      "moreInStrategy": "Подробнее в стратегии",
       "termEyebrow": "Словарь покериста · Термин",
       "alsoInline": "также {list}",
       "related": "Связанные термины",
@@ -1451,6 +1454,28 @@
     "telegram": "Войти через Telegram",
     "telegramFailed": "Не удалось войти через Telegram — попробуйте ещё раз.",
     "error": "Не удалось войти — попробуйте ещё раз."
+  },
+  "strategy": {
+    "title": "Стратегия",
+    "takeaways": "Главное",
+    "tool": { "kind": "Инструмент", "open": "Открыть" },
+    "openTable": {
+      "position": "Позиция",
+      "share": "Опен-рейз, доля рук",
+      "adds": "Что добавляется",
+      "note": "Доли считаются из наших чартов префлопа: турнир, 8 мест, стек {stack} бб, все до вас сбросили."
+    },
+    "group": { "basics": "Основы", "streets": "Префлоп и постфлоп", "tournaments": "Турниры", "mind": "Голова" },
+    "path": { "title": "Путь новичка", "step": "Шаг {n} из {total}", "next": "Дальше: {title}", "cta": "Читать дальше" },
+    "all": "Все",
+    "more": "Ещё {n, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}",
+    "level": { "beginner": "Новичкам", "intermediate": "Средний", "advanced": "Продвинутым" },
+    "eyebrow": "Стратегия покера",
+    "countLabel": "{n, plural, one {статья} few {статьи} many {статей} other {статьи}} на RU и EN",
+    "pathNote": "≈ {n} {n, plural, one {минута} few {минуты} many {минут} other {минуты}} чтения, по порядку",
+    "articles": "{n, plural, one {# статья} few {# статьи} many {# статей} other {# статьи}}",
+    "sources": "Источники и проверка",
+    "hubBlock": { "title": "Стратегия", "all": "Все статьи" }
   },
   "shop": {
     "badgeRank": "Значок «Океана», ступень {rank} из 10",

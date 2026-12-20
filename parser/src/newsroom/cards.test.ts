@@ -1,6 +1,6 @@
 // parser/src/newsroom/cards.test.ts
 import { describe, it, expect } from "vitest";
-import { createCardsRepo, checkTgImage } from "./cards";
+import { createCardsRepo, checkTgImage, checkHiddenEn } from "./cards";
 import { NotionError, type NotionHttp } from "./notion/http";
 
 /** Minimal in-memory Notion: pages with properties, blocks as ordered children. */
@@ -73,6 +73,7 @@ function toRead(v: any) {
   if ("number" in v) return { type: "number", number: v.number };
   if ("url" in v) return { type: "url", url: v.url };
   if ("date" in v) return { type: "date", date: v.date };
+  if ("checkbox" in v) return { type: "checkbox", checkbox: v.checkbox };
   return v;
 }
 
@@ -504,5 +505,35 @@ describe("checkTgImage", () => {
   it("a TG card without media, or a web card, may get one", () => {
     expect(() => checkTgImage(tg([]), { image: "https://s3/c.jpg", media: [{ url: "https://s3/c.jpg", credit: "X" }] })).not.toThrow();
     expect(() => checkTgImage({ ...tg(["x"]), flow: "web" }, { image: "https://s3/c.jpg" })).not.toThrow();
+  });
+});
+
+describe("mediaHiddenEn (images hidden on the English site)", () => {
+  const card = { mediaHiddenEn: null, tg: { messageId: "1", channelId: "2", playerSlug: null, mediaSourceSlug: null, mediaUrls: ["https://s3/a.jpg", "https://s3/v.mp4"], date: null, series: null }, image: null };
+  it("lists only the card's own images, never a video", () => {
+    expect(() => checkHiddenEn(card, [], { mediaHiddenEn: ["https://s3/a.jpg"] })).not.toThrow();
+    expect(() => checkHiddenEn(card, [{ url: "https://s3/b.jpg" }], { mediaHiddenEn: ["https://s3/b.jpg"] })).not.toThrow();
+    expect(() => checkHiddenEn(card, [], { mediaHiddenEn: ["https://s3/v.mp4"] })).toThrow(/only this card's images/);
+    expect(() => checkHiddenEn(card, [], { mediaHiddenEn: ["https://s3/c.jpg"] })).toThrow(/only this card's images/);
+    expect(() => checkHiddenEn(card, [], { image: "https://s3/c.jpg", mediaHiddenEn: ["https://s3/c.jpg"] })).not.toThrow();
+    expect(() => checkHiddenEn(card, [], { mediaHiddenEn: [] })).not.toThrow();
+  });
+  it("hideEn: true only with every image hidden", () => {
+    const c = { ...card, mediaHiddenEn: null };
+    expect(() => checkHiddenEn(c, [], { mediaHiddenEn: ["https://s3/a.jpg"], hideEn: true })).not.toThrow();
+    expect(() => checkHiddenEn(c, [{ url: "https://s3/b.jpg" }], { mediaHiddenEn: ["https://s3/a.jpg"], hideEn: true })).toThrow(/every image/);
+    expect(() => checkHiddenEn(c, [], { hideEn: true })).toThrow(/every image/);
+    expect(() => checkHiddenEn({ ...c, mediaHiddenEn: ["https://s3/a.jpg"] }, [], { hideEn: true })).not.toThrow();
+  });
+  it("cards update writes the check and reads it back; a stray URL is refused", async () => {
+    const { http } = fakeNotion();
+    const repo = createCardsRepo({ http, dbId: "db", now });
+    const { id } = await repo.create({ title: "T", flow: "web", status: "found", media: [{ url: "https://s3/a.jpg", credit: "X" }] }, "scout", "x");
+    expect((await repo.getCard(id)).mediaHiddenEn).toBeNull();
+    const c = await repo.update(id, { mediaHiddenEn: ["https://s3/a.jpg"], hideEn: true }, "translator-1", "картинки EN");
+    expect(c.mediaHiddenEn).toEqual(["https://s3/a.jpg"]);
+    expect(c.hideEn).toBe(true);
+    await expect(repo.update(id, { mediaHiddenEn: ["https://s3/zzz.jpg"] }, "translator-1", "x")).rejects.toThrow(/only this card's images/);
+    expect((await repo.update(id, { mediaHiddenEn: [], hideEn: false }, "translator-1", "x")).mediaHiddenEn).toEqual([]);
   });
 });

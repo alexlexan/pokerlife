@@ -2,8 +2,9 @@
 import fs from "fs";
 import path from "path";
 
-/** What the agents and the orchestrator write: /tmp/nr-<name>-<id>.json, /tmp/nr-digest-extra.txt, /tmp/nr-post-source-<id>.txt. */
-const TEMP_FILE = /^nr-[^/]+\.(json|txt)$/;
+/** What the agents and the orchestrator write: /tmp/nr-<name>-<id>.json, /tmp/nr-digest-extra.txt, /tmp/nr-post-source-<id>.txt,
+ *  images saved by `media view` (/tmp/nr-<agent>-view-<hash>.jpg). */
+const TEMP_FILE = /^nr-[^/]+\.(json|txt|jpg|png|webp|gif|avif)$/;
 
 /**
  * Files younger than this belong to a session that may still be working: an operator command (`/post` keeps the owner's

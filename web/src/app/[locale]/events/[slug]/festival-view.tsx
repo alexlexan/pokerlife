@@ -1,3 +1,4 @@
+import { visibleInLocale } from "@/entities/post";
 import type { ReactNode } from "react";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -40,7 +41,9 @@ export async function FestivalView({ festival, markets, locale }: { festival: Fe
   const seriesResults = festival.seriesResults ?? [];
   const hasResults = festival.results.length > 0 || seriesResults.length > 0;
   const resultGroups = new Set(festival.results.map((r) => r.eventId)).size + groupResultsByTournament(seriesResults).length;
-  const hasNews = festival.posts.length > 0;
+  // on /en without the posts that mean nothing without their Russian-text images
+  const posts = visibleInLocale(festival.posts, locale);
+  const hasNews = posts.length > 0;
 
   const name = localName(festival, locale);
   // Counts down to the first tournament (venue time), not to a midnight that may already have passed.
@@ -79,7 +82,7 @@ export async function FestivalView({ festival, markets, locale }: { festival: Fe
     ...(splitDone ? [{ value: "finished" as const, label: t("tabFinished"), count: doneEvents.length }] : []),
     ...(markets.length ? [{ value: "predictions" as const, label: t("tabPredictions"), count: markets.length }] : []),
     ...(hasResults ? [{ value: "results" as const, label: t("tabResults"), count: resultGroups }] : []),
-    ...(hasNews ? [{ value: "news" as const, label: t("tabNews"), count: festival.posts.length }] : []),
+    ...(hasNews ? [{ value: "news" as const, label: t("tabNews"), count: posts.length }] : []),
   ];
 
   const panels: Partial<Record<Tab, ReactNode>> = {
@@ -131,7 +134,7 @@ export async function FestivalView({ festival, markets, locale }: { festival: Fe
       ? {
           news: (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {festival.posts.map((post, i) => (
+              {posts.map((post, i) => (
                 <FestivalPostCard key={post.id} index={i} />
               ))}
             </div>
@@ -205,7 +208,7 @@ export async function FestivalView({ festival, markets, locale }: { festival: Fe
         </div>
       </Tile>
 
-      <FestivalPosts posts={festival.posts}>
+      <FestivalPosts posts={posts}>
         <TabPanels
           className="mt-6 md:mt-8 md:justify-start"
           panelsClassName="pt-5"

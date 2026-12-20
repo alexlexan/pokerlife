@@ -28,6 +28,7 @@ export const P = {
   mediaSourceSlug: "MediaSourceSlug", mediaUrls: "MediaUrls", tgDate: "TgDate",
   statusChangedAt: "StatusChangedAt", claims: "Claims", stampedStatus: "StampedStatus",
   unknownPlayers: "UnknownPlayers", headline: "Headline", tgSeries: "TgSeries",
+  mediaHiddenEn: "MediaHiddenEn", hideEn: "HideEn",
 } as const;
 
 export interface Card {
@@ -60,6 +61,11 @@ export interface Card {
   unknownPlayers: string[];
   /** TG cards: the moderator's headline decision (see HEADLINES); null = not decided yet. */
   headline: Headline | null;
+  /** The translator's check of the images for the English site (newsroom/guides/photos.md «Картинки на английской
+   *  версии»): the card's image URLs with Russian text, hidden on /en. null = not checked ([] = checked, none hidden). */
+  mediaHiddenEn: string[] | null;
+  /** The post means nothing in English without its hidden images: English lists leave it out. */
+  hideEn: boolean;
   /** Raw Notion status that is not in STATUSES (card is treated as "review"); null normally. */
   unknownStatus: string | null;
   /** series: TG cards of a player channel posted in a row (parser/src/telegram/series.ts) — the series id (its first
@@ -72,7 +78,7 @@ export interface Card {
 export type CardProps = Partial<Pick<Card,
   "title" | "titleEn" | "status" | "flow" | "category" | "players" | "festival" | "priority" |
   "source" | "image" | "reviewReason" | "postSlug" | "lockedBy" | "lockedAt" | "attempts" | "mainPlayer" |
-  "statusChangedAt" | "claims" | "stampedStatus" | "unknownPlayers" | "headline">> & {
+  "statusChangedAt" | "claims" | "stampedStatus" | "unknownPlayers" | "headline" | "mediaHiddenEn" | "hideEn">> & {
   /** Our own code only (validate.ts never lets an agent pass them): the TG media list and series id (tg merge). */
   tgMediaUrls?: string[];
   tgSeries?: string | null;
@@ -92,6 +98,12 @@ export function cardFromPage(page: any): Card {
     const parsed = JSON.parse(plain(props[P.mediaUrls]?.rich_text) || "[]");
     if (Array.isArray(parsed)) mediaUrls = parsed;
   } catch { /* legacy garbage → no media */ }
+  let mediaHiddenEn: string[] | null = null;
+  try {
+    const raw = plain(props[P.mediaHiddenEn]?.rich_text).trim();
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(parsed)) mediaHiddenEn = parsed.filter((u): u is string => typeof u === "string");
+  } catch { /* garbage → not checked */ }
   const rawStatus: string | undefined = props[P.status]?.select?.name;
   const known = rawStatus === undefined || (STATUSES as readonly string[]).includes(rawStatus);
   const tgMessageId = textOrNull(props[P.tgMessageId]);
@@ -119,6 +131,8 @@ export function cardFromPage(page: any): Card {
     stampedStatus: textOrNull(props[P.stampedStatus]),
     unknownPlayers: plain(props[P.unknownPlayers]?.rich_text).split("\n").map((x) => x.trim()).filter(Boolean),
     headline: (HEADLINES as readonly string[]).includes(props[P.headline]?.select?.name) ? props[P.headline].select.name : null,
+    mediaHiddenEn,
+    hideEn: props[P.hideEn]?.checkbox === true,
     unknownStatus: known ? null : (rawStatus as string),
     tg: {
       messageId: tgMessageId,
@@ -161,6 +175,8 @@ export function cardPropsPatch(patch: CardProps): Record<string, unknown> {
   if (patch.headline !== undefined) out[P.headline] = { select: patch.headline ? { name: patch.headline } : null };
   if (patch.tgMediaUrls !== undefined) out[P.mediaUrls] = rt(JSON.stringify(patch.tgMediaUrls));
   if (patch.tgSeries !== undefined) out[P.tgSeries] = rt(patch.tgSeries);
+  if (patch.mediaHiddenEn !== undefined) out[P.mediaHiddenEn] = rt(patch.mediaHiddenEn === null ? null : JSON.stringify(patch.mediaHiddenEn));
+  if (patch.hideEn !== undefined) out[P.hideEn] = { checkbox: patch.hideEn };
   return out;
 }
 

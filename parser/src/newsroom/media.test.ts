@@ -1,6 +1,9 @@
 // parser/src/newsroom/media.test.ts
 import { describe, it, expect, vi } from "vitest";
-import { uploadFromUrl, MAX_IMAGE_BYTES, isBlockedAddress, MAX_REDIRECTS } from "./media";
+import fs from "fs";
+import os from "os";
+import path from "path";
+import { uploadFromUrl, MAX_IMAGE_BYTES, isBlockedAddress, MAX_REDIRECTS, viewImage } from "./media";
 
 /** Public DNS answer for every host: tests must never hit the real resolver. */
 const lookup = vi.fn(async () => [{ address: "93.184.216.34", family: 4 }]);
@@ -219,5 +222,41 @@ describe("uploadFromUrl SSRF guard (DNS + redirects)", () => {
   it("refuses a redirect without a location", async () => {
     await expect(uploadFromUrl("https://site.example/a.jpg", { lookup, fetchImpl: vi.fn(async () => new Response(null, { status: 302 })), upload: upload() }))
       .rejects.toThrow("redirect without a location");
+  });
+});
+
+describe("viewImage (media view)", () => {
+  const png = (() => {
+    const b = Buffer.alloc(33);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b, 0);
+    b.writeUInt32BE(13, 8);
+    b.write("IHDR", 12, "latin1");
+    b.writeUInt32BE(1080, 16);
+    b.writeUInt32BE(1350, 20);
+    return b;
+  })();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nr-view-"));
+  const ok = vi.fn(async () => new Response(new Uint8Array(png), { status: 200 }));
+
+  it("saves one of our images for Read and gives its size", async () => {
+    const r = await viewImage("https://life-ynoig.cdn.europe.novps.app/tg/a.png", { agent: "translator-1", dir, fetchImpl: ok as unknown as typeof fetch });
+    expect(r).toMatchObject({ width: 1080, height: 1350 });
+    expect(path.basename(r.path)).toMatch(/^nr-translator-1-view-[0-9a-f]{12}\.png$/);
+    expect(fs.readFileSync(r.path).equals(png)).toBe(true);
+    expect(ok).toHaveBeenCalledWith("https://life-ynoig.cdn.europe.novps.app/tg/a.png", expect.objectContaining({ redirect: "error" }));
+  });
+  it("the host of S3_PUBLIC_URL counts as ours", async () => {
+    await expect(viewImage("https://cdn.example.com/a.png", { agent: "t", dir, publicUrl: "https://cdn.example.com", fetchImpl: ok as unknown as typeof fetch })).resolves.toMatchObject({ width: 1080 });
+  });
+  it("never reads other sites, http or a bad agent name", async () => {
+    const f = vi.fn();
+    await expect(viewImage("https://evil.example.com/a.png", { agent: "t", dir, fetchImpl: f })).rejects.toThrow(/only our media/);
+    await expect(viewImage("http://life-ynoig.cdn.europe.novps.app/a.png", { agent: "t", dir, fetchImpl: f })).rejects.toThrow(/only our media/);
+    await expect(viewImage("https://life-ynoig.cdn.europe.novps.app/a.png", { agent: "../x", dir, fetchImpl: f })).rejects.toThrow(/--agent/);
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("not an image → error", async () => {
+    const html = vi.fn(async () => new Response("<html>", { status: 200 }));
+    await expect(viewImage("https://life-ynoig.cdn.europe.novps.app/a.png", { agent: "t", dir, fetchImpl: html as unknown as typeof fetch })).rejects.toThrow(/not an image/);
   });
 });

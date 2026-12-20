@@ -17,7 +17,28 @@ async function findExistingPost(api: Pick<AgentApi, "get">, card: Card): Promise
   return Array.isArray(posts) && posts[0]?.slug ? posts[0].slug : null;
 }
 
-export function buildPostPayload({ card, sections }: CardFull): Record<string, unknown> {
+export function buildPostPayload(full: CardFull): Record<string, unknown> {
+  const body = postBody(full);
+  return { ...body, ...englishMedia(full.card, body.mediaUrls) };
+}
+
+/**
+ * The translator's check of the images for /en (photos.md «Картинки на английской версии»), limited to the images the
+ * post really gets. A card never checked (legacy, MediaHiddenEn empty) sends neither: a republish keeps what a later
+ * `posts edit` decided on the post.
+ */
+export function englishMedia(card: Pick<Card, "mediaHiddenEn" | "hideEn">, mediaUrls: unknown): Record<string, unknown> {
+  if (card.mediaHiddenEn == null) return {};
+  const all = Array.isArray(mediaUrls) ? (mediaUrls as string[]) : [];
+  const urls = new Set(all);
+  const hidden = card.mediaHiddenEn.filter((u) => urls.has(u));
+  // hideEn only while every image the post gets is hidden (its media may have changed since the check: a TG merge)
+  const images = all.filter((u) => !isVideoUrl(u));
+  const allHidden = images.length > 0 && images.every((u) => hidden.includes(u));
+  return { mediaHiddenEn: hidden, hideEn: card.hideEn && allHidden };
+}
+
+function postBody({ card, sections }: CardFull): Record<string, unknown> {
   if (!sections.ru) throw new Error("RU text is missing");
   if (!sections.en) throw new Error("EN text is missing");
   const origin = card.flow === "tg" ? "TG" : card.flow === "data" ? "DATA" : "WEB";

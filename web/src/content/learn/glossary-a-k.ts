@@ -278,8 +278,8 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "блокер",
     cat: "hands",
     def: {
-      ru: "Карта у вас на руке, которая уменьшает число сильных комбинаций у соперника. Если у вас туз червей, а на столе три червы, у соперника не может быть натс-флеша — хороший повод для блефа.",
-      en: "A card in your hand that reduces the number of strong combinations your opponent can have. If you hold the ace of hearts and three hearts are on board, the opponent can't have the nut flush, which makes it a good spot to bluff.",
+      ru: "Карта у вас на руке, которая уменьшает число сильных комбинаций у соперника. Если у вас туз червей, а на столе три червы, натс-флеша у соперника нет — полезная карта для блефа.",
+      en: "A card in your hand that reduces the number of strong combinations your opponent can have. If you hold the ace of hearts and three hearts are on board, the opponent can't have the nut flush, which makes it a useful card to bluff with.",
     },
     see: ["nuts", "4-bet"],
     rules: ["omaha"],
@@ -342,7 +342,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "How coordinated the community cards are: whether they include pairs, suited cards or connected ranks. Texture determines who the board helps and what bet size to use.",
     },
     also: ["Texture"],
-    see: ["dry-board", "wet-board"],
+    see: ["dry-board", "wet-board", "monotone"],
     rules: ["texas-holdem"],
   },
   {
@@ -565,7 +565,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: 'A flop bet by the player who made the last preflop raise: they "continue" their story of strength. It works often because the opponent usually misses the flop.',
     },
     also: ["Continuation bet"],
-    see: ["donk-bet", "dry-board"],
+    see: ["donk-bet", "dry-board", "range-advantage", "multiway-pot"],
     rules: ["texas-holdem"],
   },
   {
@@ -630,8 +630,8 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "флип",
     cat: "slang",
     def: {
-      ru: "Олл-ин, где у соперников почти равные шансы, обычно пара против двух старших карт: дамы против туза с королём — примерно 55 на 45. Как подбросить монетку.",
-      en: "An all-in where both sides have nearly equal chances, usually a pair against two overcards: queens against ace-king are about 55 to 45. Like tossing a coin.",
+      ru: "Олл-ин, где у соперников почти равные шансы, обычно пара против двух старших карт: дамы против туза с королём — примерно 57 на 43. Как подбросить монетку.",
+      en: "An all-in where both sides have nearly equal chances, usually a pair against two overcards: queens against ace-king are about 57 to 43. Like tossing a coin.",
     },
     see: ["equity", "overcard", "even-money", "pocket-pair"],
   },
@@ -983,8 +983,8 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     ru: "эквити",
     cat: "slang",
     def: {
-      ru: "Ваша доля банка по шансам на победу, если бы карты раздали до конца. У флеш-дро на флопе против топ-пары эквити около 35%.",
-      en: "Your share of the pot according to your chances of winning if all the cards were dealt out. A flush draw on the flop against top pair has about 35% equity.",
+      ru: "Ваша доля банка по шансам на победу, если бы карты раздали до конца. У флеш-дро на флопе против топ-пары эквити около 35% по аутам; против конкретной руки калькулятор часто даёт больше — с учётом раннер-раннер.",
+      en: "Your share of the pot according to your chances of winning if all the cards were dealt out. A flush draw on the flop against top pair has about 35% equity by its outs; against a specific hand the calculator often shows more, counting runner-runner.",
     },
     see: ["ev", "fold-equity", "outs", "underdog"],
     rules: ["texas-holdem"],
@@ -1630,7 +1630,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Игра один на один. Финал турнира почти всегда — хедз-ап двух последних игроков.",
       en: "Playing one on one. A tournament almost always ends heads-up between the last two players.",
     },
-    see: ["final-table"],
+    see: ["final-table", "multiway-pot"],
     rules: ["texas-holdem"],
   },
   {
@@ -1688,7 +1688,7 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       ru: "Средняя позиция перед катоффом (иногда её считают поздней), то есть второе место справа от баттона. Отсюда уже можно открывать заметно шире, чем из ранних позиций.",
       en: "The middle position before the cutoff (sometimes counted as late), i.e. the second seat to the right of the button. From here you can already open noticeably wider than from early positions.",
     },
-    see: ["cutoff", "steal"],
+    see: ["cutoff", "lojack", "steal"],
     rules: ["texas-holdem"],
   },
   {

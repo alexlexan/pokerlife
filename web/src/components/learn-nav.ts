@@ -1,7 +1,8 @@
-import { BookOpenText, Calculator, type LucideIcon } from "lucide-react";
+import { BookOpenText, Calculator, Lightbulb, type LucideIcon } from "lucide-react";
+import { STRATEGY_SLUGS } from "@/content/learn/strategy/list";
 import { TOOL_PATH, TOOLS, type Tool } from "@/lib/learn/tools/term-tools";
 
-type LearnNavKey = "learnBasics" | "learnTools";
+type LearnNavKey = "learnBasics" | "learnStrategy" | "learnTools";
 
 export type LearnNavItem = {
   /** `nav.<key>` is the title, `nav.<key>Hint` the line under it */
@@ -15,6 +16,8 @@ export type LearnNavItem = {
 /** «Обучение» in the header dropdown (desktop) and the expandable row of the mobile menu (Doop 2H0lrkYzPD, u8tUxbrbed). */
 export const LEARN_NAV: readonly LearnNavItem[] = [
   { key: "learnBasics", href: "/learn", icon: BookOpenText },
+  // the hub 404s while there are no articles, so the item waits for the first one
+  ...(STRATEGY_SLUGS.length > 0 ? [{ key: "learnStrategy" as const, href: "/learn/strategy", icon: Lightbulb }] : []),
   {
     key: "learnTools",
     href: "/learn#tools",

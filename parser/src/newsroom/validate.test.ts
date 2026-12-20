@@ -85,3 +85,13 @@ describe("headline (TG cards)", () => {
     expect(validateUpdate({ headline: null })).toEqual({ headline: null });
   });
 });
+
+describe("mediaHiddenEn / hideEn", () => {
+  it("an array of http(s) URLs (deduped) and a boolean", () => {
+    expect(validateUpdate({ mediaHiddenEn: ["https://s3/a.jpg", "https://s3/a.jpg"], hideEn: false })).toEqual({ mediaHiddenEn: ["https://s3/a.jpg"], hideEn: false });
+    expect(validateUpdate({ mediaHiddenEn: [] })).toEqual({ mediaHiddenEn: [] });
+    expect(() => validateUpdate({ mediaHiddenEn: "https://s3/a.jpg" })).toThrow(/mediaHiddenEn/);
+    expect(() => validateUpdate({ mediaHiddenEn: ["a.jpg"] })).toThrow(/mediaHiddenEn/);
+    expect(() => validateUpdate({ hideEn: "yes" })).toThrow(/hideEn/);
+  });
+});

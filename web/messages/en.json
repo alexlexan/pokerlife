@@ -13,6 +13,8 @@
     "learnHint": "Rules, hand rankings, glossary",
     "learnBasics": "Poker basics",
     "learnBasicsHint": "Game rules, hand rankings, glossary",
+    "learnStrategy": "Strategy",
+    "learnStrategyHint": "How to play to win",
     "learnTools": "Calculators",
     "learnToolsHint": "Run a hand or a final table",
     "learnSections": "Learn sections",
@@ -1404,6 +1406,7 @@
       "letters": "Letters",
       "digits": "0–9",
       "commonRules": "General rules",
+      "moreInStrategy": "More in strategy",
       "termEyebrow": "Poker glossary · Term",
       "alsoInline": "also {list}",
       "related": "Related terms",
@@ -1451,6 +1454,28 @@
     "telegram": "Sign in with Telegram",
     "telegramFailed": "Couldn't sign in with Telegram — please try again.",
     "error": "Couldn't sign in — please try again."
+  },
+  "strategy": {
+    "title": "Strategy",
+    "takeaways": "Key takeaways",
+    "tool": { "kind": "Tool", "open": "Open" },
+    "openTable": {
+      "position": "Position",
+      "share": "Open-raise, share of hands",
+      "adds": "What gets added",
+      "note": "Shares come straight from our preflop charts: tournament, 8-handed, {stack}bb stacks, folded to you."
+    },
+    "group": { "basics": "Basics", "streets": "Preflop & postflop", "tournaments": "Tournaments", "mind": "Mental game" },
+    "path": { "title": "Beginner path", "step": "Step {n} of {total}", "next": "Next: {title}", "cta": "Keep reading" },
+    "all": "All",
+    "more": "{n, plural, one {# more article} other {# more articles}}",
+    "level": { "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced" },
+    "eyebrow": "Poker strategy",
+    "countLabel": "{n, plural, one {article} other {articles}} in RU and EN",
+    "pathNote": "≈ {n} min of reading, in order",
+    "articles": "{n, plural, one {# article} other {# articles}}",
+    "sources": "Sources and fact-check",
+    "hubBlock": { "title": "Strategy", "all": "All articles" }
   },
   "shop": {
     "badgeRank": "“Ocean” badge, rank {rank} of 10",

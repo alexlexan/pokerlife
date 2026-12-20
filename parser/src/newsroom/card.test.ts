@@ -58,7 +58,7 @@ describe("cardFromPage", () => {
       stampedStatus: "written",
       unknownPlayers: [],
       headline: null,
-      unknownStatus: null,
+      unknownStatus: null, mediaHiddenEn: null, hideEn: false,
       tg: { messageId: null, channelId: null, playerSlug: null, mediaSourceSlug: null, mediaUrls: ["https://s3/a.jpg"], date: null, series: null },
       createdAt: "2026-11-30T10:00:00.000Z",
       lastEditedAt: "2026-11-30T11:00:00.000Z",
@@ -207,5 +207,21 @@ describe("UnknownPlayers", () => {
   it("is written one name per line; [] clears it", () => {
     expect(cardPropsPatch({ unknownPlayers: ["A B", "C D"] })).toEqual({ [P.unknownPlayers]: { rich_text: [{ type: "text", text: { content: "A B\nC D" } }] } });
     expect(cardPropsPatch({ unknownPlayers: [] })).toEqual({ [P.unknownPlayers]: { rich_text: [] } });
+  });
+});
+
+describe("MediaHiddenEn / HideEn", () => {
+  it("null = not checked; a JSON list once checked; HideEn a checkbox", () => {
+    expect(cardFromPage(page)).toMatchObject({ mediaHiddenEn: null, hideEn: false });
+    const c = cardFromPage({ ...page, properties: { ...page.properties,
+      MediaHiddenEn: { type: "rich_text", rich_text: [{ plain_text: '["https://s3/a.jpg"]' }] }, HideEn: { type: "checkbox", checkbox: true } } });
+    expect(c).toMatchObject({ mediaHiddenEn: ["https://s3/a.jpg"], hideEn: true });
+    const empty = cardFromPage({ ...page, properties: { ...page.properties, MediaHiddenEn: { type: "rich_text", rich_text: [{ plain_text: "[]" }] } } });
+    expect(empty.mediaHiddenEn).toEqual([]);
+  });
+  it("is written as JSON; null clears", () => {
+    expect(cardPropsPatch({ mediaHiddenEn: ["u"], hideEn: true })).toEqual({
+      [P.mediaHiddenEn]: { rich_text: [{ type: "text", text: { content: '["u"]' } }] }, [P.hideEn]: { checkbox: true } });
+    expect(cardPropsPatch({ mediaHiddenEn: null })).toEqual({ [P.mediaHiddenEn]: { rich_text: [] } });
   });
 });

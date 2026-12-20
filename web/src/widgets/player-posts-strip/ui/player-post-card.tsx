@@ -69,7 +69,7 @@ export const PlayerPostCard = ({ post, onOpen }: PlayerPostCardProps) => {
         {view.preview && (
           <div className="relative size-[84px] shrink-0 overflow-hidden rounded-xl bg-surface-2">
             <CardMedia
-              urls={post.mediaUrls}
+              urls={view.media}
               poster={post.posterUrl}
               author={{ name: view.sourceName, photoUrl: view.sourceAvatar }}
               alt={view.sourceName}

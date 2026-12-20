@@ -41,7 +41,7 @@ export const PostCard = ({ post, onExpand, eager }: PostCardProps) => {
       {media && (
         <div className="relative aspect-[16/10] shrink-0 overflow-hidden bg-surface-2">
           <CardMedia
-            urls={post.mediaUrls}
+            urls={view.media}
             poster={post.posterUrl}
             author={{ name: view.sourceName, photoUrl: view.sourceAvatar }}
             alt={view.title || view.sourceName}

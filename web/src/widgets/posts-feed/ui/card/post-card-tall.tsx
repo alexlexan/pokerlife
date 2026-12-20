@@ -63,7 +63,7 @@ export const PostCardTall = ({ post, active, onExpand, eager }: PostCardTallProp
       {view.preview && (
         <div className="relative mt-3.5 h-[180px] shrink-0 overflow-hidden rounded-[14px] bg-surface-2 md:h-[230px]">
           <CardMedia
-            urls={post.mediaUrls}
+            urls={view.media}
             poster={post.posterUrl}
             author={{ name: view.sourceName, photoUrl: view.sourceAvatar }}
             alt={view.title || view.sourceName}

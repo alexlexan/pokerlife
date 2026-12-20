@@ -18,12 +18,30 @@ export function LearnPageView({
   page,
   related = [],
   kind = "rules",
+  section,
+  eyebrowExtra,
+  afterLead,
+  asideExtra,
+  afterFaq,
+  relatedNode,
 }: {
-  page: LearnPage;
+  page: Omit<LearnPage, "tile" | "related"> & { related?: string[] };
   /** `page.related` resolved by the route (registry loadTiles). */
   related?: LearnTile[];
   /** rules — a game page («Правила игр» in the eyebrow and breadcrumb); guide — hand rankings and the like. */
   kind?: "rules" | "guide";
+  /** Middle breadcrumb link and eyebrow instead of «Правила игр» (strategy: { label: "Стратегия", href: "/learn/strategy" }). */
+  section?: { label: string; href: string };
+  /** Shown in the eyebrow after the section label (strategy: the group, «Основы»). */
+  eyebrowExtra?: string;
+  /** «Главное» right after the lead. */
+  afterLead?: React.ReactNode;
+  /** «Путь новичка» card under the TOC (sticky with it). */
+  asideExtra?: React.ReactNode;
+  /** «Дальше» and «Источники» after the FAQ. */
+  afterFaq?: React.ReactNode;
+  /** Own «Читайте также» instead of the GameTile one. */
+  relatedNode?: React.ReactNode;
 }) {
   const t = useTranslations("learn");
   const format = useFormatter();
@@ -44,11 +62,20 @@ export function LearnPageView({
           {t("title")}
         </Link>
         <span aria-hidden className="mx-1.5 opacity-50">/</span>
-        {kind === "rules" && (
+        {section ? (
           <>
-            {t("eyebrow")}
+            <Link href={section.href} className="hover:text-ink">
+              {section.label}
+            </Link>
             <span aria-hidden className="mx-1.5 opacity-50">/</span>
           </>
+        ) : (
+          kind === "rules" && (
+            <>
+              {t("eyebrow")}
+              <span aria-hidden className="mx-1.5 opacity-50">/</span>
+            </>
+          )
         )}
         <span aria-current="page" className="text-ink">
           {page.title}
@@ -57,18 +84,20 @@ export function LearnPageView({
 
       <div className="mt-4 lg:mt-7 lg:grid lg:grid-cols-[240px_minmax(0,760px)] lg:gap-16">
         <aside className="hidden lg:block">
-          <PageTocAside items={toc} minutes={minutes} note={readNote} prereq={page.prereq} />
+          <PageTocAside items={toc} minutes={minutes} note={readNote} prereq={page.prereq} extra={asideExtra} />
         </aside>
 
         <article className="min-w-0">
           <span className="eyebrow">
-            {kind === "rules" ? t("eyebrow") : t("title")} · {level} · {minutes}
+            {section?.label ?? (kind === "rules" ? t("eyebrow") : t("title"))}
+            {eyebrowExtra && ` · ${eyebrowExtra}`} · {level} · {minutes}
           </span>
           <h1 className="mt-2 text-[28px] leading-[1.1] md:mt-3 md:text-[46px] md:leading-[1.06]">{page.h1 ?? page.title}</h1>
           {page.subtitle && <p className="mt-1.5 text-13 text-muted-foreground md:mt-2 md:text-sm">{page.subtitle}</p>}
           <p className={cn("mt-3.5", PROSE, "md:text-lg")}>
             <RichText text={page.lead} />
           </p>
+          {afterLead}
           <div className="lg:hidden">
             <PageTocDropdown items={toc} />
           </div>
@@ -96,7 +125,9 @@ export function LearnPageView({
             </section>
           )}
 
-          {related.length > 0 && (
+          {afterFaq}
+
+          {relatedNode ?? (related.length > 0 && (
             <section>
               <h2 className="mt-9 text-[21px] leading-[1.2] md:mt-14 md:text-[28px]">{t("related")}</h2>
               <div className="mt-5 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
@@ -113,7 +144,7 @@ export function LearnPageView({
                 ))}
               </div>
             </section>
-          )}
+          ))}
         </article>
       </div>
     </div>
