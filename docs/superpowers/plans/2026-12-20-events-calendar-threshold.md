@@ -19,7 +19,7 @@
 
 **Files:**
 - Modify: `api/prisma/schema.prisma` (enum `FestivalTier`, ~строка 374)
-- Create: `api/prisma/migrations/20261223120000_festival_tier_calendar/migration.sql`
+- Create: `api/prisma/migrations/20261224120000_festival_tier_calendar/migration.sql`
 - Modify: `api/src/routes/agent/festivals.ts:24`
 - Test: `api/src/routes/agent/agentRoutes.test.ts` (рядом с тестом «PATCH … stores the canonical zone name», ~строка 210)
 
@@ -57,7 +57,7 @@ enum FestivalTier {
 }
 ```
 
-- [ ] **Step 5: Миграция.** `api/prisma/migrations/20261223120000_festival_tier_calendar/migration.sql`:
+- [ ] **Step 5: Миграция.** `api/prisma/migrations/20261224120000_festival_tier_calendar/migration.sql`:
 
 ```sql
 -- Calendar-only series (Main Event from $500k or a high roller from $10k): listed on /events, no news by themselves.
@@ -72,7 +72,7 @@ ALTER TYPE "FestivalTier" ADD VALUE 'CALENDAR';
 - [ ] **Step 8: Commit.**
 
 ```bash
-git add api/prisma/schema.prisma api/prisma/migrations/20261223120000_festival_tier_calendar api/src/routes/agent/festivals.ts api/src/routes/agent/agentRoutes.test.ts
+git add api/prisma/schema.prisma api/prisma/migrations/20261224120000_festival_tier_calendar api/src/routes/agent/festivals.ts api/src/routes/agent/agentRoutes.test.ts
 git commit -m "api(festivals): tier CALENDAR — серия только для календаря"
 ```
 
