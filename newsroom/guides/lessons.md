@@ -55,6 +55,7 @@
 - рассказал, как (без адресата) - described how или talked about how, не has told how: told требует, кому рассказал. «Borovkov has told how he talked his parents» → «Borovkov has described how he talked his parents»
 - аж N (удивление, что много) - N whole или as many as N, не калька a full N. «I fired a full 4 bullets in the 500s» → «I fired four whole bullets in the 500s»
 - уступил только X (второе место) - finished second to X, не калька finished behind only X. «and there Deng finished behind only Chahn Jung» → «and Deng finished second there to Chahn Jung»
+- игроку удалось (о герое новости) - фамилия, не The player: в EN так героя не называют. «The player also managed to establish direct contact» → «Truntsev has also established direct contact»
 
 ## Переводчик (RU)
 
