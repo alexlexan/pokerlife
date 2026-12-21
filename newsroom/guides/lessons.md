@@ -54,6 +54,7 @@
 - на финалке (вышли за финальный стол) - make the final table или at the final table, не on the final table. «Kalinin and a German DJ are on the final table» → «Kalinin and a German DJ make the final table»
 - рассказал, как (без адресата) - described how или talked about how, не has told how: told требует, кому рассказал. «Borovkov has told how he talked his parents» → «Borovkov has described how he talked his parents»
 - аж N (удивление, что много) - N whole или as many as N, не калька a full N. «I fired a full 4 bullets in the 500s» → «I fired four whole bullets in the 500s»
+- уступил только X (второе место) - finished second to X, не калька finished behind only X. «and there Deng finished behind only Chahn Jung» → «and Deng finished second there to Chahn Jung»
 
 ## Переводчик (RU)
 
