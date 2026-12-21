@@ -51,6 +51,7 @@
 - удвоился через карманных дам X (дамы у соперника) - doubled through X's pocket queens, не doubled up with pocket queens against X: так дамы достаются тому, кто удвоился. «McVicker doubled up with pocket queens against Francisco Zufia and took the chip lead» → «McVicker doubled into the chip lead through Francisco Zufia's pocket queens»
 - Карты устояли до ривера - his pocket nines held against X until, не X held up with pocket nines: held up относится к картам, а не к игроку. «The newly crowned MSPT Player of the Year held up with pocket nines against Miao's eights until the river, when an eight arrived.» → «his pocket nines held against Miao's eights until an eight hit the river»
 - возбудились алгоритмы (сработали на слово) - the algorithms got triggered by, не got excited about: excited значит обрадовались. «the algorithms got excited about a Ligalize song» → «the algorithms got triggered by a Ligalize song»
+- на финалке (вышли за финальный стол) - make the final table или at the final table, не on the final table. «Kalinin and a German DJ are on the final table» → «Kalinin and a German DJ make the final table»
 
 ## Переводчик (RU)
 
