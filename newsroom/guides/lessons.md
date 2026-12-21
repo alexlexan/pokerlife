@@ -47,6 +47,7 @@
 - 0 ноков 0 итм (итог турнира) - zero bounties and no cash, не сокращения 0 KOs and 0 ITM; занесу (выиграю турнир) - ship it, не bring home. «ended up with 0 KOs and 0 ITM» → «ended up with zero bounties and no cash»
 - дурдом (сленг о руме) - Pokerdom, не дословное madhouse; залив (проигранные деньги) - what I had lost, не dip. «I am also grinding ropls in the madhouse» → «grinding ropls on Pokerdom»
 - Насколько качественные решения (критерий в перечне) - the quality of their decisions, не косвенный вопрос how good the decisions they make are. «how good the decisions they make at the table are» → «the quality of their decisions at the table»
+- удвоился через карманных дам X (дамы у соперника) - doubled through X's pocket queens, не doubled up with pocket queens against X: так дамы достаются тому, кто удвоился. «McVicker doubled up with pocket queens against Francisco Zufia and took the chip lead» → «McVicker doubled into the chip lead through Francisco Zufia's pocket queens»
 
 ## Переводчик (RU)
 
