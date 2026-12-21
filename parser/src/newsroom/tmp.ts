@@ -15,6 +15,15 @@ const TEMP_FILE = /^nr-[^/]+\.(json|txt|jpg|png|webp|gif|avif)$/;
 export const TMP_MIN_AGE_MS = 3 * 60 * 60 * 1000;
 export const POST_SOURCE_MIN_AGE_MS = 72 * 60 * 60 * 1000;
 const POST_SOURCE = /^nr-post-source-/;
+export const DIGEST_EXTRA_MIN_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const DIGEST_EXTRA = "nr-digest-extra.txt";
+
+function minAgeFor(name: string, minAgeMs: number): number {
+  if (minAgeMs <= 0) return minAgeMs;
+  if (name === DIGEST_EXTRA) return Math.max(minAgeMs, DIGEST_EXTRA_MIN_AGE_MS);
+  if (POST_SOURCE.test(name)) return Math.max(minAgeMs, POST_SOURCE_MIN_AGE_MS);
+  return minAgeMs;
+}
 
 /**
  * Removes nr-*.json / nr-*.txt regular files and symlinks (the link, never its target) in `dir` that are older than
@@ -30,7 +39,7 @@ export function cleanTmp(dir = "/tmp", minAgeMs = TMP_MIN_AGE_MS, now = Date.now
     try {
       const st = fs.lstatSync(p);
       if (!st.isFile() && !st.isSymbolicLink()) continue;
-      const minAge = minAgeMs > 0 && POST_SOURCE.test(name) ? Math.max(minAgeMs, POST_SOURCE_MIN_AGE_MS) : minAgeMs;
+      const minAge = minAgeFor(name, minAgeMs);
       if (minAge > 0 && now - st.mtimeMs < minAge) {
         kept.push(name);
         continue;

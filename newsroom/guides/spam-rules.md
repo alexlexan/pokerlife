@@ -49,7 +49,8 @@
 | `дубль: <id или slug>` | rejected | editor, tg-moderator, publisher |
 | `вне охвата: <коротко>` | rejected | editor, tg-moderator, publisher |
 | `источник не прочитан: <домен>` | rejected | writer (ни один источник карточки не открылся) |
-| `старое: <дата источника>`, `старое: анонс прошёл` | rejected | editor, tg-moderator, publisher (coverage.md «Свежесть») |
+| `старое: <дата источника>`, `старое: анонс прошёл`, `старое: нет даты` | rejected | editor, tg-moderator, publisher (coverage.md «Свежесть») |
+| `склеено в <id>` | rejected | CLI сам (`NR tg merge`, tg-series.md «Склейка») — агенты не ставят |
 | `REWRITE → <id новой карточки>` | rejected | tg-moderator |
 | `фото: <что не так>`, `нет картинки` | written (возврат) | publisher |
 | `перевод: <что>` | illustrated / approved (возврат) | publisher |

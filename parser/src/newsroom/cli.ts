@@ -115,7 +115,7 @@ notion setup [--plan]   (operator: parser/bin/nr-admin; --plan: read-only, shows
 notion setup-feedback   (operator: parser/bin/nr-admin; creates the site feedback database «Обратная связь» under NOTION_DIGEST_PAGE_ID's page → {databaseId, env}; put the id into the api's NOTION_FEEDBACK_DB_ID)
 notion cleanup [--dry-run] [--yes]   (--yes: operator, parser/bin/nr-admin)
 notion digest [--extra-file /tmp/nr-*]   (also shows the last run and lessons added since the previous digest, then clears that log; the extra file is deleted once the digest is written)
-tmp clean   (removes the agents' /tmp/nr-*.json and /tmp/nr-*.txt files older than 3 h — younger ones may belong to a session still working; stage 0 of /newsroom)
+tmp clean   (removes the agents' /tmp/nr-*.json and /tmp/nr-*.txt files older than 3 h — younger ones may belong to a session still working; nr-digest-extra.txt is kept 7 days: the digest removes it itself; stage 0 of /newsroom)
 heartbeat [--status start|ok|fail:CODE]   (records newsroom:last-run {at,status}; pings HEALTHCHECK_URL if set; ok = default, only with NEWSROOM_ORCHESTRATOR=1; start resets newsroom:run-progress — a no-op when ops/run-newsroom.sh already started this run)
 heartbeat --status done   (the orchestrator's LAST command of a full run: marks that the run reached the end; idle = old alias)
 heartbeat --from-run --since EPOCH   (this run's progress, started at/after EPOCH: no done marker → fail:incomplete; done → ok if it has writes or no failed writes, else fail:nowork)`;

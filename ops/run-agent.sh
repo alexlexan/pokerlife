@@ -9,8 +9,9 @@
 #                      local — parser/.env (localhost api, Notion «Редакция — ТЕСТ»).
 # Same session flags and run-only settings as ops/run-newsroom.sh. nr-admin (operator: parser/bin/nr-admin) is not
 # allowed here — dontAsk cannot ask the owner — so a task that needs it reports the step instead; run those by hand
-# (`DOTENV_CONFIG_PATH=.env.prod.local parser/bin/nr-admin …` for prod). No heartbeat, no lock of its own: this is not a
-# run; it waits for a running full run or release pass instead.
+# (`DOTENV_CONFIG_PATH=.env.prod.local parser/bin/nr-admin …` for prod). No heartbeat. It waits for a running full run
+# or release pass, then marks itself busy with ops/logs/.agent-<pid> (several tasks may run side by side): a full run
+# waits for it, a release pass skips its slot (ops/README.md «Operator tasks and runs»).
 set -u
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 cd /Users/aleks/Documents/PokerLife || exit 1
@@ -53,6 +54,11 @@ if busy; then
   while busy; do sleep 30; done
   echo "$(date '+%F %T') done waiting"
 fi
+
+# our mark for the run scripts; older than 100 min (the 90-min limit below) = left by a crashed task
+AGENT_LOCK=ops/logs/.agent-$$
+mkdir -p $AGENT_LOCK
+trap 'rm -rf $AGENT_LOCK' EXIT
 
 LOG=ops/logs/agent-$TARGET-$(date +%Y%m%d-%H%M%S).log
 {

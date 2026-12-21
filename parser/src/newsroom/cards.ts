@@ -89,6 +89,13 @@ export function checkHiddenEn(current: Pick<Card, "tg" | "image" | "mediaHiddenE
 }
 
 /** A TG card with the channel's own photos never gets our image; no media or video only may (photos.md «TG-посты без фото»). */
+/** A new image needs a new English check (photos.md «Картинки на английской версии»): the old one described the old image. */
+export function resetHiddenEnOnNewImage(current: Pick<Card, "image" | "mediaHiddenEn">, patch: CardPatch): CardPatch {
+  if (patch.image === undefined || patch.image === current.image) return patch;
+  if (patch.mediaHiddenEn !== undefined || current.mediaHiddenEn == null) return patch;
+  return { ...patch, mediaHiddenEn: null, hideEn: false };
+}
+
 export function checkTgImage(current: Pick<Card, "flow" | "tg">, patch: CardPatch): void {
   if (current.flow !== "tg" || !current.tg.mediaUrls.length || current.tg.mediaUrls.every(isVideoUrl)) return;
   if (typeof patch.image === "string" || (Array.isArray(patch.media) && patch.media.length)) {
@@ -318,7 +325,7 @@ export function createCardsRepo(opts: { http: NotionHttp; dbId: string; now?: ()
       checkHeadline(current, valid);
       checkTgImage(current, valid);
       if (valid.mediaHiddenEn?.length || valid.hideEn === true) checkHiddenEn(current, valid.media ?? parseBody(await listChildren(id)).sections.media, valid);
-      return write(current, valid, agent, note);
+      return write(current, resetHiddenEnOnNewImage(current, valid), agent, note);
     },
 
     async claim(id, agent) {

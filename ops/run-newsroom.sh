@@ -70,6 +70,21 @@ for _ in {1..120}; do
 done
 [ -d $RELEASE_LOCK ] && echo "$(date '+%F %T') a release pass is still running after 20 min: starting anyway"
 
+# an operator task (ops/run-agent.sh) may be working: our lock already stops new ones; wait up to 30 min for the running
+# ones (they share Chrome and the image-search limit — photos.md). Its mark older than 100 min is a crashed task.
+agent_active() {
+  local d
+  for d in ops/logs/.agent-*(N/); do
+    [ -z "$(find $d -maxdepth 0 -mmin +100)" ] && return 0
+  done
+  return 1
+}
+for _ in {1..180}; do
+  agent_active || break
+  sleep 10
+done
+agent_active && echo "$(date '+%F %T') an operator task (run-agent) is still running after 30 min: starting anyway"
+
 LOG=ops/logs/newsroom-$TARGET-$(date +%Y%m%d-%H%M).log
 echo "$(date '+%F %T') target: $TARGET (parser/$ENV_FILE)" >>"$LOG"
 PGID=""
@@ -121,12 +136,7 @@ sleep 5
 # --setting-sources project: only .claude/settings.json — never the owner's ~/.claude/settings.json or the broad
 # .claude/settings.local.json (git, cat, docker…). --settings adds the run-only denies (secrets, git, cat, docker, npm…)
 # plus the model/effort that used to come from the user settings; see ops/README.md.
-# Subagents must run in the foreground: with `claude -p` a background subagent lets the orchestrator end its turn, and
-# the session exits while agents still work (2.12 11:00: «Background tasks still running 10m after the last turn …;
-# stopping them» — editor…digest never ran). DISABLE_BACKGROUND_TASKS removes run_in_background from the Agent (and
-# Bash) tool, so every wave runs synchronously (parallel calls in one message still run in parallel). Safety net:
-# PRINT_BG_WAIT_CEILING_MS=0 — should anything still start in the background, `claude -p` waits for it instead of
-# killing it after 10 min; the 2 h watchdog below still bounds the run.
+# Subagents in the foreground only — why: ops/README.md «Foreground subagents».
 export CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
 export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 # a known session id: ops/agent-report.mjs reads its transcripts after the run (per-agent summary in the log)
@@ -136,7 +146,7 @@ CMD=(claude -p "/newsroom" --chrome --session-id "$SID" --setting-sources projec
      --permission-mode dontAsk --output-format text)
 
 # Watchdog on the WALL clock. `sleep N` counts only time the Mac is awake (macOS monotonic clock), so a 2 h `sleep`
-# never fired while the Mac slept mid-run: night runs hung for 8–15 h and blocked the next slots (5.12–10.12).
+# never fires while the Mac sleeps mid-run (a run would hang for hours and block the next slots).
 # claude runs in its own process group (pgid = its pid); the watchdog checks the deadline every 30 s and takes the
 # whole group down (TERM, KILL 30 s later) — also right after a wake past the deadline.
 # caffeinate -ims: no idle/disk sleep, and no system sleep on AC power (lid closed included); on battery macOS may
@@ -159,8 +169,7 @@ stop_watchdog
 [ -e $LOCK/timeout ] && code=124
 PGID=""
 
-# claude -p can exit 1 at the very end of a finished run (e.g. «Auto mode could not check some actions … [auto_mode_unchecked]»
-# for a refused Chrome javascript call: 10 of 26 runs 5.12–12.12 were marked fail:1 that way after «Итоги»). Any exit
+# claude -p can exit 1 at the very end of a finished run (ops/README.md «What the script does», step 6). Any exit
 # except a timeout/stop is judged by the run's own recorded progress: no `done` marker → fail:incomplete anyway.
 if [ $code -ne 0 ] && [ $code -ne 124 ] && [ $code -ne 143 ]; then
   echo "$(date '+%F %T') claude exited $code: judging the run by its recorded progress" >>"$LOG"

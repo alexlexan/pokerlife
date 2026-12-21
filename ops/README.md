@@ -7,8 +7,8 @@ Target: `--target prod` (default, the scheduled runs: granite api + Notion «Р�
 `--target local` (test runs: localhost api + Notion «Редакция — ТЕСТ», `parser/.env`) — fix and test locally, then ship.
 One operator task the same way — any /command, or a prompt that names the agent to launch (agents cannot set env vars,
 so on prod they run only this way; rules: `newsroom/guides/operator.md` «Прод или локально»):
-`ops/run-agent.sh --target prod|local "/player refresh <slug>"` → `ops/logs/agent-<target>-….log`. While a full run or a
-release pass holds its lock, it waits for it to finish (they share Chrome and the image-search limit, photos.md). `nr-admin` steps are
+`ops/run-agent.sh --target prod|local "/player refresh <slug>"` → `ops/logs/agent-<target>-….log`. It never works beside a
+run (they share Chrome and the image-search limit, photos.md): see «Operator tasks and runs» below. `nr-admin` steps are
 refused there (dontAsk cannot ask the owner): run them by hand with `DOTENV_CONFIG_PATH=.env.prod.local` for prod.
 **Env file of a target:** prod — `parser/.env.prod.local`, local — `parser/.env`. Every `parser/.env…` setting below
 goes into the env file of the target it is for (the scheduled runs are prod).
@@ -65,6 +65,8 @@ ops docs) with three read-only reviewers: contradictions, a rule written in seve
 file instead of a guide, stale references and broken card handoffs, lessons to promote into guides, bloat. It edits
 nothing. The short list goes to `/tmp/nr-digest-extra.txt`, so the 08:00 run's Notion digest carries it; the full report
 is the end of `ops/logs/agent-prod-<date>-07*.log`. The owner decides, the fixes go in a separate PR.
+`NR tmp clean` (stage 0) keeps `/tmp/nr-digest-extra.txt` for 7 days, so lines written hours before a digest (this
+review, a release pass's `merge`) reach it; `notion digest` removes the file after writing the digest.
 The mechanical part (every `NR` command exists, named rule files and «sections» exist, the agent preamble is current)
 is not the review's job: `parser/src/newsroom/rules-lint.test.ts` and `preamble.test.ts` check it in CI on every PR.
 
@@ -75,6 +77,15 @@ launchctl load ~/Library/LaunchAgents/ru.pokerlife.rules-review.plist
 
 By hand: `./ops/run-agent.sh --target prod "/rules-review"` (or `/rules-review` in a chat — the digest line then waits
 for the next full run).
+
+## Operator tasks and runs
+
+`ops/run-agent.sh` and the run scripts never work side by side:
+- a task that starts while `ops/logs/.lock` (full run) or `ops/logs/.release-lock` (release pass) is held waits for it
+  to finish;
+- a running task marks itself with `ops/logs/.agent-<pid>` (a directory, removed when the task exits; several tasks may
+  run at once). A full run waits up to 30 min for running tasks, then starts anyway; a release pass skips its hour.
+  A mark older than 100 min (the task's limit is 90) is left by a crashed task and is ignored.
 
 ## What the script does
 
@@ -102,15 +113,15 @@ for the next full run).
      players/festivals/media writes) → `ok`; no writes → `ok` only if no write failed, otherwise `fail:nowork`.
 6. **`claude` exited 124 (time limit) or 143 (stopped)** — `parser/bin/nr heartbeat --status fail:<code>`.
    Any other non-zero exit is judged like step 5 (logged as `claude exited N`): `claude -p` sometimes exits 1 after a
-   finished run (`auto_mode_unchecked` for a refused Chrome `javascript_tool` call — 10 of 26 runs 5.12–12.12 were
-   marked `fail:1` after «Итоги»); a run that really died has no `done` marker and still ends `fail:incomplete`.
+   finished run (`auto_mode_unchecked` for a refused Chrome `javascript_tool` call); a run that really died has no
+   `done` marker and still ends `fail:incomplete`.
 
 ### Foreground subagents
 
 With `claude -p` the session ends when the orchestrator's turn ends. If it launches subagents in the background
 (`run_in_background: true`), it ends its turn while they work; `claude -p` then waits at most 10 min after the last
-turn and stops them («Background tasks still running 10m after the last turn …; stopping them») — the 2.12 11:00 run
-lost every stage after the data desk that way. Three layers:
+turn and stops them («Background tasks still running 10m after the last turn …; stopping them»), and every later
+stage is lost. Three layers:
 
 - `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` (script): the Agent and Bash tools no longer offer `run_in_background`, so
   every subagent is synchronous. Several Agent calls in one message still run in parallel (checked on 2.1.333:
@@ -156,7 +167,7 @@ the wrapper `cd`s to `parser/`, unsets `NODE_OPTIONS` and `exec`s `ts-node --tra
 `--node-options` cannot be smuggled in. Allow rule: `Bash(/Users/aleks/Documents/PokerLife/parser/bin/nr:*)`
 (prefix match; it does not match `parser/bin/nr-admin`). The rule matches only a call that IS one `nr` command: in
 `dontAsk` mode a call with `cd … &&`, a shell variable (`B=…; nr … $B/a`), `;`, `|`, `sed … &&` or `$(…)` is denied as a
-whole (2.12 11:00: scout pokerorg lost its `scout seen` that way). The preamble (`newsroom/guides/_agent-preamble.md`)
+whole. The preamble (`newsroom/guides/_agent-preamble.md`)
 spells out the forbidden forms; long URL lists go through a file: `scout seen <key> --check-file /tmp/nr-*.txt`,
 `scout mark <key> --urls-file /tmp/nr-*.txt` (written with the Write tool; the CLI accepts only `/tmp/nr-*`). Operator commands: `parser/bin/nr-admin` (no agent guard,
 not in the allow-list — the owner confirms each call in the chat).
@@ -165,9 +176,9 @@ not in the allow-list — the owner confirms each call in the chat).
 
 A built-in watchdog on the **wall clock**: `claude` runs in its own process group; every 30 s the watchdog compares
 `date +%s` with the deadline (start + 2 h; the hourly release: 45 min) and, once past it, sends the group TERM and
-KILL 30 s later; the exit code is then 124. A plain `sleep 7200` (and GNU `timeout`) counts only time the Mac is awake:
-night runs that the Mac slept through hung for 8–15 h (5.12–10.12) and the lock blocked the next slots. Now a run the Mac
-slept through is stopped within 30 s of waking past its deadline.
+KILL 30 s later; the exit code is then 124. A plain `sleep 7200` (and GNU `timeout`) counts only time the Mac is awake,
+so a run the Mac slept through would hang for hours and its lock would block the next slots; the wall clock stops it
+within 30 s of waking past its deadline.
 
 Stopping a run (`launchctl stop ru.pokerlife.newsroom`, logout, Ctrl-C by hand): the script's TERM/INT/HUP trap sends
 TERM to the claude process group, waits up to 10 s, then KILLs it, and only then exits (143) and removes
@@ -190,7 +201,7 @@ Who sends what (all via `parser/bin/nr heartbeat`):
 
 | when | command | sent by |
 |---|---|---|
-| before the run | `--status start` (healthchecks `/start`, resets `newsroom:run-progress`) | the script (the orchestrator's own stage-0 call is then a no-op) |
+| before the run | `--status start` (healthchecks `/start`, resets `newsroom:run-progress`) | the script (step 3 of «What the script does») |
 | last command of a full run (always, also when stages were skipped) | `--status done` (sets `done: true` on `newsroom:run-progress`: «reached the end»; no ping, no `last-run`; `idle` = old alias) | the orchestrator |
 | `claude` exited 0 | `--from-run --since <run start>` → `ok`, `fail:incomplete` (no `done`) or `fail:nowork` (see step 5 above) | the script |
 | `claude` exited non-zero | `--status fail:<code>` | the script |
@@ -236,7 +247,7 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
 `"Bash(/Users/aleks/Documents/PokerLife/parser/bin/nr:*)"` (операторские команды отсекает `guard.ts` в CLI).
 
 Временные файлы агентов стадия 0 чистит командой `NR tmp clean` (CLI сам удаляет `/tmp/nr-*.json` и `/tmp/nr-*.txt` старше 3 часов — свежие могут принадлежать идущей операторской сессии, run-agent или выпуску;
-включая `/tmp/nr-digest-extra.txt`; `notion digest` удаляет этот файл и сам после записи сводки).
+`/tmp/nr-digest-extra.txt` — старше 7 дней: строки для сводки пишут выпуск и `/rules-review` за часы до неё; `notion digest` удаляет этот файл сам после записи сводки).
 
 Проверка перед первым ночным запуском: прогнать `./ops/run-newsroom.sh --force` днём и поискать в логе
 отказы в разрешениях.

@@ -1,6 +1,6 @@
 // parser/src/newsroom/cards.test.ts
 import { describe, it, expect } from "vitest";
-import { createCardsRepo, checkTgImage, checkHiddenEn } from "./cards";
+import { createCardsRepo, checkTgImage, checkHiddenEn, resetHiddenEnOnNewImage } from "./cards";
 import { NotionError, type NotionHttp } from "./notion/http";
 
 /** Minimal in-memory Notion: pages with properties, blocks as ordered children. */
@@ -505,6 +505,21 @@ describe("checkTgImage", () => {
   it("a TG card without media, or a web card, may get one", () => {
     expect(() => checkTgImage(tg([]), { image: "https://s3/c.jpg", media: [{ url: "https://s3/c.jpg", credit: "X" }] })).not.toThrow();
     expect(() => checkTgImage({ ...tg(["x"]), flow: "web" }, { image: "https://s3/c.jpg" })).not.toThrow();
+  });
+});
+
+describe("a new image drops the old English check", () => {
+  const checked = { image: "https://s3/old.jpg", mediaHiddenEn: ["https://s3/old.jpg"] };
+  it("a changed image clears mediaHiddenEn and hideEn", () => {
+    expect(resetHiddenEnOnNewImage(checked, { image: "https://s3/new.jpg" })).toEqual({ image: "https://s3/new.jpg", mediaHiddenEn: null, hideEn: false });
+    expect(resetHiddenEnOnNewImage({ ...checked, mediaHiddenEn: [] }, { image: null, media: [] })).toEqual({ image: null, media: [], mediaHiddenEn: null, hideEn: false });
+  });
+  it("the same image, no image in the patch, an unchecked card or a fresh check keep the patch as is", () => {
+    expect(resetHiddenEnOnNewImage(checked, { image: "https://s3/old.jpg" })).toEqual({ image: "https://s3/old.jpg" });
+    expect(resetHiddenEnOnNewImage(checked, { status: "illustrated" })).toEqual({ status: "illustrated" });
+    expect(resetHiddenEnOnNewImage({ ...checked, mediaHiddenEn: null }, { image: "https://s3/new.jpg" })).toEqual({ image: "https://s3/new.jpg" });
+    const fresh = { image: "https://s3/new.jpg", mediaHiddenEn: ["https://s3/new.jpg"], hideEn: true };
+    expect(resetHiddenEnOnNewImage(checked, fresh)).toEqual(fresh);
   });
 });
 

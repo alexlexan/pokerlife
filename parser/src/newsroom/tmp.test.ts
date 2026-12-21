@@ -50,4 +50,14 @@ describe("cleanTmp (`tmp clean`, stage 0)", () => {
     expect(res.removed).toEqual(["nr-post-source-b.txt"]);
     expect(res.kept).toEqual(["nr-post-source-a.txt"]);
   });
+
+  it("keeps the digest's extra lines for 7 days (a release or /rules-review writes them hours before the digest)", () => {
+    const d = mk();
+    const at = (h: number) => new Date(Date.now() - h * 60 * 60 * 1000);
+    fs.writeFileSync(path.join(d, "nr-digest-extra.txt"), "x");
+    fs.utimesSync(path.join(d, "nr-digest-extra.txt"), at(10), at(10));
+    expect(cleanTmp(d).kept).toEqual(["nr-digest-extra.txt"]);
+    fs.utimesSync(path.join(d, "nr-digest-extra.txt"), at(24 * 8), at(24 * 8));
+    expect(cleanTmp(d).removed).toEqual(["nr-digest-extra.txt"]);
+  });
 });

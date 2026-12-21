@@ -53,6 +53,19 @@ if full_run_active; then
   echo "$(date '+%F %T') release skip: a full newsroom run is in progress"
   exit 0
 fi
+# an operator task (ops/run-agent.sh) is working: it may be doing this very work, and shares Chrome and the image-search
+# limit (photos.md) — skip this hour. Its mark older than 100 min is a crashed task.
+agent_active() {
+  local d
+  for d in ops/logs/.agent-*(N/); do
+    [ -z "$(find $d -maxdepth 0 -mmin +100)" ] && return 0
+  done
+  return 1
+}
+if agent_active; then
+  echo "$(date '+%F %T') release skip: an operator task (run-agent) is in progress"
+  exit 0
+fi
 LOCK=ops/logs/.release-lock
 if [ -d $LOCK ] && [ -n "$(find $LOCK -maxdepth 0 -mmin +60)" ]; then
   echo "$(date '+%F %T') release: removing a stale lock"
@@ -139,7 +152,7 @@ CMD=(claude -p "/newsroom release" --chrome --session-id "$SID" --setting-source
      --permission-mode dontAsk --output-format text)
 
 # Watchdog on the WALL clock. `sleep N` counts only time the Mac is awake (macOS monotonic clock), so a 2 h `sleep`
-# never fired while the Mac slept mid-run: night runs hung for 8–15 h and blocked the next slots (5.12–10.12).
+# never fires while the Mac sleeps mid-run (a run would hang for hours and block the next slots).
 # claude runs in its own process group (pgid = its pid); the watchdog checks the deadline every 30 s and takes the
 # whole group down (TERM, KILL 30 s later) — also right after a wake past the deadline.
 # caffeinate -ims: no idle/disk sleep, and no system sleep on AC power (lid closed included); on battery macOS may

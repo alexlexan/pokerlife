@@ -52,7 +52,7 @@ model: sonnet
 Для каждой карточки из пачки:
 1. `claim`, `NR cards get <id>` (текст — в sections.ru или sections.en; `tg.playerSlug`/`tg.mediaSourceSlug` — чей канал).
 2. Решение — проверки строго по порядку, первая сработавшая решает (REWRITE — только для поста, который прошёл свежесть, рекламу/пустышки/дубли, охват и escalation):
-   - Старое (coverage.md «Свежесть», правила про TG/X-посты): `tg.date` раньше 2 суток до сегодня → `{"status":"rejected","reviewReason":"старое: <tg.date, YYYY-MM-DD>"}`; анонс события, которое уже прошло → `{"status":"rejected","reviewReason":"старое: анонс прошёл"}`. Проверь до REWRITE. Карточку с «одобрено владельцем» в журнале не отклоняй за возраст.
+   - Старое (coverage.md «Свежесть», правила про TG/X-посты): `tg.date` старше окна → `{"status":"rejected","reviewReason":"старое: <tg.date, YYYY-MM-DD>"}`; анонс события, которое уже прошло → `{"status":"rejected","reviewReason":"старое: анонс прошёл"}`. Проверь до REWRITE. Карточку с «одобрено владельцем» в журнале не отклоняй за возраст.
    - Реклама, пустышка, дубль (spam-rules.md) → `{"status":"rejected","reviewReason":"<стандартная причина>"}`. Амбассадорство рума со ссылкой или промокодом — не rejected, а review (spam-rules.md «Исключение»).
    - Канал медиа (VERBATIM), пост не о покере (coverage.md, «TG») → `{"status":"rejected","reviewReason":"вне охвата: <коротко>"}`. Канал игрока охватом не проверяешь.
    - escalation.md → `{"status":"review","reviewReason":"<номер>: <суть>"}`. Пост игрока о своей личной жизни в своём канале — не review, а `approved` с LIFE (escalation.md, п. 3).
