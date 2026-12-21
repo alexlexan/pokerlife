@@ -48,6 +48,7 @@
 - дурдом (сленг о руме) - Pokerdom, не дословное madhouse; залив (проигранные деньги) - what I had lost, не dip. «I am also grinding ropls in the madhouse» → «grinding ropls on Pokerdom»
 - Насколько качественные решения (критерий в перечне) - the quality of their decisions, не косвенный вопрос how good the decisions they make are. «how good the decisions they make at the table are» → «the quality of their decisions at the table»
 - удвоился через карманных дам X (дамы у соперника) - doubled through X's pocket queens, не doubled up with pocket queens against X: так дамы достаются тому, кто удвоился. «McVicker doubled up with pocket queens against Francisco Zufia and took the chip lead» → «McVicker doubled into the chip lead through Francisco Zufia's pocket queens»
+- Карты устояли до ривера - his pocket nines held against X until, не X held up with pocket nines: held up относится к картам, а не к игроку. «The newly crowned MSPT Player of the Year held up with pocket nines against Miao's eights until the river, when an eight arrived.» → «his pocket nines held against Miao's eights until an eight hit the river»
 
 ## Переводчик (RU)
 
