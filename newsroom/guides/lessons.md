@@ -57,6 +57,7 @@
 - уступил только X (второе место) - finished second to X, не калька finished behind only X. «and there Deng finished behind only Chahn Jung» → «and Deng finished second there to Chahn Jung»
 - игроку удалось (о герое новости) - фамилия, не The player: в EN так героя не называют. «The player also managed to establish direct contact» → «Truntsev has also established direct contact»
 - превзошёл все существующие решения (о программе) - outperforms every existing solution, не калька has surpassed. «the bot has surpassed every existing solution» → «the bot outperforms every existing solution»
+- выложить код в открытый доступ - open-source the code, не release the code as open source. «promises to release the code for a similar bot as open source» → «promises to open-source the code for a similar bot»
 
 ## Переводчик (RU)
 
