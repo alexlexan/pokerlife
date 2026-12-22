@@ -63,6 +63,7 @@
 - превзошёл все существующие решения (о программе) - outperforms every existing solution, не калька has surpassed. «the bot has surpassed every existing solution» → «the bot outperforms every existing solution»
 - выложить код в открытый доступ - open-source the code, не release the code as open source. «promises to release the code for a similar bot as open source» → «promises to open-source the code for a similar bot»
 - С наступающим - Happy early New Year, не Early Happy New Year: early стоит перед названием праздника. «Early Happy New Year!!» → «Happy early New Year!!»
+- Обсуждают друг с другом каждую раздачу - talk through every hand either of them plays, не every hand they play with each other: читается как раздачи друг против друга. «the couple discuss every hand they play with each other» → «the couple talk through every hand either of them plays»
 
 ## Переводчик (RU)
 
