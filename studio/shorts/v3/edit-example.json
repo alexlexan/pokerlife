@@ -1,0 +1,333 @@
+{
+  "template": "pokerloop-v3",
+  "source": "Triton5_Final_RU_corrected_timing_1440p.mp4",
+  "sourceSha256": "bbf1606c31f14c5dd53fc14e63d6bfe65a3c84c08bb6c78cd77c4709ea14275e",
+  "series": "TRITON",
+  "id": "pokerloop-72-recut",
+  "names": [
+    "KSENIA",
+    "LILI"
+  ],
+  "hands": [
+    [
+      "7h",
+      "2s"
+    ],
+    [
+      "Kd",
+      "Ts"
+    ]
+  ],
+  "bigBlind": 150000,
+  "approximateStacks": true,
+  "stackNote": "Estimates only. Broadcast rounded to 0.1M. Post-blind balances constrained to [3475000,3525000) and [2400000,2450000); midpoint estimates for ledger. Pot and bets from broadcast. Uncalled final bet included in displayed pot.",
+  "board": [
+    "8h",
+    "Js",
+    "8d",
+    "Ah"
+  ],
+  "flips": [
+    811.48,
+    811.64,
+    811.8,
+    847.16
+  ],
+  "cuts": [
+    [
+      791.14,
+      85,
+      1460,
+      922,
+      922,
+      0
+    ],
+    [
+      797.69,
+      100,
+      1260,
+      922,
+      922,
+      0
+    ],
+    [
+      801.07,
+      50,
+      1280,
+      922,
+      922,
+      0
+    ],
+    [
+      805.7,
+      76,
+      1350,
+      922,
+      922,
+      0
+    ],
+    [
+      810.76,
+      58,
+      1200,
+      922,
+      922,
+      94
+    ],
+    [
+      824.29,
+      155,
+      1615,
+      910,
+      850,
+      0
+    ],
+    [
+      829.47,
+      100,
+      1080,
+      596,
+      596,
+      374
+    ],
+    [
+      836.83,
+      105,
+      1260,
+      922,
+      922,
+      0
+    ],
+    [
+      841.2,
+      39,
+      1380,
+      922,
+      922,
+      0
+    ],
+    [
+      846.28,
+      56,
+      1235,
+      922,
+      922,
+      94
+    ],
+    [
+      849.6,
+      63,
+      1600,
+      922,
+      922,
+      0
+    ],
+    [
+      855.4,
+      69,
+      1360,
+      922,
+      922,
+      0
+    ],
+    [
+      862.15,
+      71,
+      1390,
+      922,
+      922,
+      0
+    ],
+    [
+      868.55,
+      168,
+      1470,
+      922,
+      922,
+      0
+    ],
+    [
+      874.31,
+      93,
+      1270,
+      922,
+      922,
+      0
+    ],
+    [
+      877.4131,
+      56,
+      1430,
+      640,
+      640,
+      474
+    ],
+    [
+      879.2813,
+      47,
+      1270,
+      922,
+      922,
+      0
+    ],
+    [
+      885.6,
+      158,
+      1490,
+      922,
+      922,
+      0
+    ]
+  ],
+  "events": [
+    {
+      "at": 791.14,
+      "street": "PREFLOP",
+      "pot": 375000,
+      "stacks": [
+        3500000,
+        2425000
+      ],
+      "labels": [
+        "SMALL BLIND",
+        "BIG BLIND"
+      ],
+      "turn": 0
+    },
+    {
+      "at": 793.53,
+      "street": "PREFLOP",
+      "pot": 450000,
+      "stacks": [
+        3425000,
+        2425000
+      ],
+      "labels": [
+        "CALL 150,000",
+        "BB"
+      ],
+      "turn": 1,
+      "chips": 0
+    },
+    {
+      "at": 802.5,
+      "street": "PREFLOP",
+      "pot": 450000,
+      "stacks": [
+        3425000,
+        2425000
+      ],
+      "labels": [
+        "CALL 150,000",
+        "CHECK"
+      ],
+      "turn": -1
+    },
+    {
+      "at": 810.76,
+      "street": "FLOP",
+      "pot": 450000,
+      "stacks": [
+        3425000,
+        2425000
+      ],
+      "labels": [
+        "SB",
+        "BB"
+      ],
+      "turn": 0
+    },
+    {
+      "at": 832.03,
+      "street": "FLOP",
+      "pot": 600000,
+      "stacks": [
+        3275000,
+        2425000
+      ],
+      "labels": [
+        "BET 150,000",
+        "BB"
+      ],
+      "turn": 1,
+      "chips": 0
+    },
+    {
+      "at": 840.2,
+      "street": "FLOP",
+      "pot": 750000,
+      "stacks": [
+        3275000,
+        2275000
+      ],
+      "labels": [
+        "BET 150,000",
+        "CALL 150,000"
+      ],
+      "turn": -1,
+      "chips": 1
+    },
+    {
+      "at": 846.28,
+      "street": "TURN",
+      "pot": 750000,
+      "stacks": [
+        3275000,
+        2275000
+      ],
+      "labels": [
+        "SB",
+        "BB"
+      ],
+      "turn": 0
+    },
+    {
+      "at": 873.54,
+      "street": "TURN",
+      "pot": 1250000,
+      "stacks": [
+        2775000,
+        2275000
+      ],
+      "labels": [
+        "BET 500,000",
+        "BB"
+      ],
+      "turn": 1,
+      "chips": 0,
+      "questionAt": 876.14
+    },
+    {
+      "at": 879.12,
+      "street": "TURN",
+      "pot": 1250000,
+      "stacks": [
+        2775000,
+        2275000
+      ],
+      "labels": [
+        "BET 500,000",
+        "FOLD"
+      ],
+      "turn": -1,
+      "title": "FOLD"
+    },
+    {
+      "at": 887.2,
+      "street": "TURN",
+      "pot": 1250000,
+      "stacks": [
+        4025000,
+        2275000
+      ],
+      "labels": [
+        "+450,000",
+        "-450,000"
+      ],
+      "turn": -1,
+      "title": "7-2 WINS",
+      "finish": "fold",
+      "winner": 0
+    }
+  ]
+}

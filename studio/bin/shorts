@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+studio=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+export PYTHONPATH="$studio/work/shorts-runtime${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 "$studio/shorts/v3/pipeline.py" "$@"

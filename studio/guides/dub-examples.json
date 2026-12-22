@@ -1,0 +1,95 @@
+{
+ "about": "Правки оператора со страницы проверки: русская реплика, машинный английский и то, как оператор её исправил. Пополняется кодом из edits.json при каждом прогоне (dub_script.py, apply_edits); последние EXAMPLES_SHOWN показываются переводчикам, редактору и арбитру. Ошибочную запись можно удалить руками.",
+ "examples": [
+  {
+   "ru": "Оппонент подщекал потверну, я предполагаю, что будь у него дама валет, дама 10, валет 10, он часто продолжил бы сам агрессировать.",
+   "machine": "He checked the turn. I figure with queen-jack, queen-ten or jack-ten he'd often keep betting.",
+   "en": "He checked the turn. I think he'd often keep betting with hands like queen-jack, queen-ten or jack-ten."
+  },
+  {
+   "ru": "58% зарешали.",
+   "machine": "At 58%, we got it done.",
+   "en": "We had 58% equity, and we got there."
+  },
+  {
+   "ru": "Если у него сет, то он там и сам поставит, а донкам мы, ну там, изображаем только какие-нибудь туз-дама с тузом-треф, но это надо, чтобы был оппонент подходящий, который понимает, что мы можем так сделать.",
+   "machine": "With a set he'll bet himself. A donk bet only reps stuff like ace-queen with the ace of clubs, and you need an opponent who knows we can do that.",
+   "en": "If he has a set, he'll bet it himself. A donk bet only reps stuff like ace-queen with the ace of clubs, and you need an opponent who knows we can do that."
+  },
+  {
+   "ru": "Поэтому здесь решил не дублефовывать, ну и на агрессию оппонента сам сдался.",
+   "machine": "So I decided not to follow through with the bluff, and folded to his aggression.",
+   "en": "So I decided not to fire another bluff here, and when my opponent showed aggression, I just folded."
+  },
+  {
+   "ru": "Получили рейз, часто мы, конечно, позади, но у оппонента может быть флэш-дром, могут быть какие-то 8-9-3, поэтому мы никуда не деваемся, у нас закрывается флэш.",
+   "machine": "We get raised. Often we're behind, sure, but he can have a flush draw, like eight-nine of clubs, so we're not going anywhere. And our flush comes in.",
+   "en": "We get raised. We're often behind here, of course, but our opponent could have a flush draw, like 8-9 of clubs. So we're not folding, and then our flush comes in."
+  },
+  {
+   "ru": "Если у него слабый туз, опять же, у нас король дама закрылась в его глазах, у нас валет 10 закрылась в его глазах.",
+   "machine": "If he has a weak ace, again, in his eyes our king-queen got there, and our jack-ten got there.",
+   "en": "If he has a weak ace, then from his perspective, our King-Queen got there, and our Jack-Ten got there too."
+  },
+  {
+   "ru": "ну, фактически, да, это самый большой стек 28, ну, короче, на такой «Лын» мы выкидываем, потому что у обычного игрока будет сильная рука.",
+   "machine": "well, basically, yeah, it's the biggest stack, 28 — anyway, we fold to a shove like that, since a regular player will have a strong hand.",
+   "en": "Well, yeah, that's basically the biggest stack, 28 big blinds. Anyway, we fold to a shove like that because a regular player is going to have a strong hand."
+  },
+  {
+   "ru": "Решил, что да, я чекну. Потому что флэш-дро я точно бы ставил.",
+   "machine": "So yeah, I decided to check, because those hands I'd definitely bet.",
+   "en": "So yeah, I decided to check, because I would definitely bet if I had a flush draw."
+  },
+  {
+   "ru": "У меня 4-5-6-7-8 стрит, флэш-дро, опять же, если бы он поставил большую, можно было подумать над фолдом, но и стрит, и флэш могут ставить больше, поэтому здесь",
+   "machine": "I've got the four-to-eight straight. Again, against a big bet I could think about folding, but straights and flushes would bet bigger, so here",
+   "en": "I've got a four-to-eight straight. Again, if he had made a big bet, I could consider folding, but both straights and flushes would bet bigger here, so"
+  },
+  {
+   "ru": "И потом, когда я третий раз по трибетил, он видел, что у меня туз король, он может опять же думать, что его трибетчу насильный, поэтому продолжаю трибетить, но тут уже получили четыре баталы, сдались.",
+   "machine": "The third time, he saw my ace-king, so he may think I three-bet him with strong hands, and I keep three-betting. But here we got four-bet and gave up.",
+   "en": "And then, when I three-bet him for the third time, he could see that I had Ace-King. He might have thought that I was three-betting him with a strong hand again, so I kept three-betting. But this time, when I faced a four-bet shove, I folded."
+  },
+  {
+   "ru": "В этом курсе я на теории и практике, на примерах своих раздач и топовых профессионалов низких и средних лимитов показываю, как играть в тех или иных",
+   "machine": "In it, with theory and practice, my own hands and hands from top low- and mid-stakes pros, I show how to play different",
+   "en": "Throughout this course, I explain both the theory and practical aspects of the game, using examples from my own hands and hands played by top low- and mid-stakes professionals to show you how to approach different situations."
+  },
+  {
+   "ru": "Поэтому мы атакуем и оппонент сдается. У нас следующая раздача, у нас король дама, мы видим лимб на бадо, не супер, это предположительный игрок-любитель.",
+   "machine": "So we attack, and he folds. Next hand, we've got king-queen and the button limps. Great, that's probably a recreational player.",
+   "en": "So we put pressure on him, and he folds. Next hand, we've got king-queen and the button limps. Great, that's probably a recreational player."
+  },
+  {
+   "ru": "Сам я не хочу здесь проявлять агрессию по той причине, что если оппонент поразил какие-то 8-9 червовые, да, пусть блефует дальше, потерну.",
+   "machine": "I don't want to get aggressive here, because if he raised something like eight-nine of hearts, let him keep bluffing on the turn.",
+   "en": "I don't want to get aggressive here, because if he raised with something like eight-nine of hearts, I'm happy to let him keep bluffing on the turn."
+  },
+  {
+   "ru": "Наша цель просто фишки набивать, поэтому здесь какой-то борьбы за этого картыша не будет.",
+   "machine": "Our goal is just to build a stack, so we're not fighting over this short stack.",
+   "en": "Our goal is just to build a stack, so there's no reason to get involved against this short stack."
+  },
+  {
+   "ru": "Он может там по многим риверам не захотеть блефовать, да, там по шестерке, четверке, семерке, трефе, по каким-то оверкартам,",
+   "machine": "On a lot of rivers he might not want to bluff, like a six, a four, a seven, a club, or some overcards,",
+   "en": "On a lot of river cards he might decide not to bluff, like a six, a four, a seven, a club, or some overcards,"
+  },
+  {
+   "ru": "А получается, если у него прослойка самых слабых рук это какие-то 9-10, то мы просто можем эту руку не выбить.",
+   "machine": "And if the weakest part of his range is something like nine-ten, we just might not fold that hand out.",
+   "en": "And if the weakest part of his range is something like nine-ten, we just might not be able to get him off that hand."
+  },
+  {
+   "ru": "Так, опять полимпил, по флопу предположил, что там могут пойти рейзить, а у нас без проблем рука чек колется, терн тоже самое, ну и в итоге",
+   "machine": "Limped again. On the flop I figured he might raise, and our hand is an easy check-call. Same on the turn, and in the end",
+   "en": "Limped again. On the flop I figured he might raise, and it's an easy check-call with our hand. Same on the turn, and in the end"
+  },
+  {
+   "ru": "Я думаю, раз у него нет флэшей почти никогда, а у меня они могут быть, но при этом у него есть туз-икс в диапазоне,",
+   "machine": "So I figure he almost never has a flush, and I can, but he does have ace-x in his range,",
+   "en": "So I figure he almost never has a flush while I can, but he does have ace-x in his range,"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+  "source": "Womens_Triton_RU_with_FunFarm_1440p.mp4",
+  "introSeconds": 0,
+  "outroSeconds": 0,
+  "hands": [
+    {"title":"Pocket aces in the hijack","in":0,"out":255.1,
+     "comments":[
+       {"at":1,"until":10,"text":"Leo starts with two aces and twenty-six big blinds. Watch how much she keeps behind as this pot grows."},
+       {"at":51,"until":58,"text":"Just a call. That keeps the button’s weaker hands in."},
+       {"at":114,"until":120,"text":"That queen changes the lead. Wenyan has a set now."},
+       {"at":190,"until":202,"text":"Leo has forty-three thousand left. Which hands would shove over her small river bet?"},
+       {"at":239,"until":248,"text":"She folds the aces. That leaves her nearly eleven big blinds."}]},
+    {"title":"Queen-seven in the big blind","in":914.9,"out":1144.33,
+     "comments":[
+       {"at":921,"until":931,"text":"Nine remain. Diana opens from the cutoff with nines. Watch what Lili does in the big blind."},
+       {"at":972,"until":983,"text":"Three hundred and fifty thousand with queen-seven offsuit. Diana has position if she calls."},
+       {"at":1031,"until":1043,"text":"Two hundred thousand into seven-sixty. Diana still has an overpair."},
+       {"at":1087,"until":1097,"text":"The second eight pairs the board again. Lili checks. How small could Diana bet here?"},
+       {"at":1138,"until":1144,"text":"Queen-seven goes into the muck. The nines take it."}]},
+    {"title":"King-queen at the final table","in":1144.36,"out":1266,
+     "comments":[
+       {"at":1152,"until":1161,"text":"Elena opens king-queen. Diana has two queens, leaving just one more queen in the deck."},
+       {"at":1204,"until":1213,"text":"The chips are in. Elena needs help to stay at this final table."},
+       {"at":1223,"until":1231,"text":"Three clubs. Even the king of clubs would give Diana a flush."},
+       {"at":1242,"until":1249,"text":"Two kings and three jacks. Five cards can save her."},
+       {"at":1256,"until":1264,"text":"Jack of hearts! Elena makes a straight and doubles through Diana."}]}
+  ]
+}

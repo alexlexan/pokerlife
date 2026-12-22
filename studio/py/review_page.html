@@ -1,0 +1,106 @@
+<!doctype html><meta charset="utf-8"><title>Дубляж · __CASE__</title>
+<style>
+body{font:15px/1.45 -apple-system,sans-serif;max-width:980px;margin:24px auto;padding:0 16px 120px;color:#1c1c1e;background:#fafafa}
+h1{font-size:20px}h2{font-size:16px;margin:28px 0 4px}h2 small,summary small{font-weight:400;color:#666}
+.rules{background:#fff;border:1px solid #ddd;border-radius:8px;padding:8px 16px}
+.row{display:grid;grid-template-columns:92px 1fr;gap:8px;padding:8px;border-radius:8px;border-bottom:1px solid #eee}
+.row.now{background:#fff3c4}.row.done{opacity:.5}.row.done.now{opacity:1}
+button{font:inherit;cursor:pointer}.play{height:30px}
+textarea{width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border:1px solid #bbb;border-radius:6px;resize:vertical}
+.ru{font-size:13px;color:#666;margin-bottom:4px}.ru i{color:#999}
+.flag{font-size:13px;margin-top:6px;padding:6px 8px;border-radius:6px;background:#eee}
+.flag.red{background:#ffd6d1}.flag.orange{background:#ffe4bd}.flag.spot{background:#dfeaff}
+.flag p{margin:0 0 4px}
+.flag button{display:block;margin-top:4px;text-align:left;background:#fff;border:1px solid #ccc;border-radius:6px;padding:4px 8px;width:100%}
+.flag button.ok{width:auto;display:inline-block}
+details{margin-top:28px}summary{font-size:16px;font-weight:600;cursor:pointer}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ccc;padding:10px 16px;display:flex;gap:14px;align-items:center}
+.bar button{padding:6px 12px}
+</style>
+<h1>Дубляж · __CASE__</h1>
+<div class="rules"><p>Нажми ▶, послушай оригинал и либо поправь текст, либо выбери вариант, либо нажми «Верно». Серым
+курсивом — что услышал второй распознаватель. Правки сохраняются в браузере; кнопка внизу сохраняет их в файл.</p>
+<p>Правь не только смысл, но и то, что звучит не по-английски: каждая твоя правка становится примером для переводчиков в следующих видео.</p>
+<p><b>Красные</b> — возможно искажены карты, числа, действия, отрицание или направление совета. <b>Оранжевые</b> —
+существенные сомнения в смысле. <b>Случайная проверка</b> — десять реплик без пометок: по ним видно, сколько ошибок
+проходит мимо. Остальное свёрнуто внизу.</p></div>
+<h2 id="h-red"></h2><div id="red"></div>
+<h2 id="h-orange"></h2><div id="orange"></div>
+<h2 id="h-spot"></h2><div id="spot"></div>
+<details><summary id="h-grey"></summary><div id="grey"></div></details>
+<details><summary id="h-all"></summary><div id="all"></div></details>
+<div class="bar"><span id="progress"></span>
+<label>Скорость <select id="rate"><option>1<option>0.85<option>0.7</select></label>
+<button id="save">Сохранить правки (edits.json)</button><span id="note"></span></div>
+<script>
+const DATA = __DATA__;
+const KEY = 'dub3:' + DATA.case;   // saved by the line's start time, so a new line cut cannot move an edit
+const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+const audio = new Audio(DATA.audio); audio.preload = 'auto';
+let stopAt = null;
+audio.addEventListener('timeupdate', () => { if (stopAt !== null && audio.currentTime >= stopAt) { audio.pause(); stopAt = null; } });
+function stamp(ms) { const s = Math.floor(ms / 1000); return (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function group(line) { return line.flag ? line.flag.tier : line.spot ? 'spot' : 'all'; }
+const rows = DATA.lines.map(line => {
+  const el = document.createElement('div'); el.className = 'row';
+  const button = document.createElement('button'); button.className = 'play'; button.textContent = '▶ ' + stamp(line.startMs);
+  const cell = document.createElement('div');
+  const ru = document.createElement('div'); ru.className = 'ru'; ru.textContent = line.ru;
+  if (line.ruOther && line.ruOther !== line.ru) { const other = document.createElement('i'); other.textContent = ' · ' + line.ruOther; ru.append(other); }
+  const area = document.createElement('textarea'); area.rows = Math.max(1, Math.ceil(line.en.length / 90));
+  const was = saved[line.startMs] && saved[line.startMs].ru === line.ru ? saved[line.startMs] : null;
+  area.value = was ? was.en : line.en;
+  cell.append(ru, area);
+  const row = {el, area, line, kind: group(line), done: was ? was.done : !!line.checked};
+  if (row.kind !== 'all') {
+    const box = document.createElement('div'); box.className = 'flag ' + row.kind;
+    (line.flag ? line.flag.why : ['Случайная реплика без пометок: верно ли передан смысл?']).forEach(text => { const p = document.createElement('p'); p.textContent = '⚑ ' + text; box.append(p); });
+    (line.flag ? line.flag.alternatives : []).forEach(text => { const b = document.createElement('button'); b.textContent = text; b.onclick = () => { area.value = text; mark(row); }; box.append(b); });
+    const ok = document.createElement('button'); ok.className = 'ok'; ok.textContent = 'Верно как есть'; ok.onclick = () => mark(row);
+    box.append(ok); cell.append(box);
+  }
+  el.append(button, cell);
+  button.onclick = () => play(row);
+  area.oninput = () => { if (row.kind !== 'all') row.done = true; store(); };
+  return row;
+});
+function mark(row) { row.done = true; store(); }
+function play(row) {
+  rows.forEach(r => r.el.classList.remove('now')); row.el.classList.add('now');
+  audio.playbackRate = +document.getElementById('rate').value;
+  const from = Math.max(0, row.line.startMs / 1000 - 0.3); stopAt = null;
+  const go = () => { audio.currentTime = from; stopAt = row.line.endMs / 1000 + 0.4; audio.play(); };
+  if (audio.readyState >= 1) go(); else audio.addEventListener('loadedmetadata', go, {once: true});
+}
+function store() {
+  const out = {}; rows.forEach(r => { if (r.done || r.area.value !== r.line.en) out[r.line.startMs] = {ru: r.line.ru, en: r.area.value, done: r.done}; });
+  localStorage.setItem(KEY, JSON.stringify(out)); draw();
+}
+const TITLES = {red: 'Обязательно проверить', orange: 'Желательно проверить', spot: 'Случайная проверка', grey: 'Дополнительные пометки', all: 'Все остальные реплики'};
+function fill() {
+  for (const kind of Object.keys(TITLES)) {
+    const mine = rows.filter(r => r.kind === kind);
+    if (kind === 'red' || kind === 'orange' || kind === 'grey') mine.sort((a, b) => b.line.flag.score - a.line.flag.score || a.line.startMs - b.line.startMs);
+    document.getElementById(kind).replaceChildren(...mine.map(r => r.el));
+  }
+}
+function draw() {
+  for (const [kind, title] of Object.entries(TITLES)) {
+    const mine = rows.filter(r => r.kind === kind);
+    const seconds = Math.round(mine.reduce((sum, r) => sum + (r.line.endMs - r.line.startMs), 0) / 1000);
+    document.getElementById('h-' + kind).innerHTML = title + ' <small>· ' + mine.length + (kind === 'all' ? '' : ', разобрано ' + mine.filter(r => r.done).length + ' · ' + Math.floor(seconds / 60) + ' мин ' + seconds % 60 + ' с звука') + '</small>';
+  }
+  rows.forEach(r => r.el.classList.toggle('done', r.kind !== 'all' && r.done));
+  const must = rows.filter(r => r.kind === 'red' || r.kind === 'orange');
+  document.getElementById('progress').textContent = 'Красных и оранжевых ' + must.length + ', разобрано ' + must.filter(r => r.done).length;
+}
+document.getElementById('save').onclick = () => {
+  const script = {case: DATA.case, lines: rows.map(r => ({startMs: r.line.startMs, endMs: r.line.endMs, ru: r.line.ru, en: r.area.value.trim(), tier: r.kind, edited: !!r.line.edited || r.area.value.trim() !== r.line.en.trim(), checked: r.kind !== 'all' && r.done}))};
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(script, null, 1)], {type: 'application/json'}));
+  link.download = 'edits.json'; link.click();
+  const left = rows.filter(r => (r.kind === 'red' || r.kind === 'orange') && !r.done).length;
+  document.getElementById('note').textContent = (left ? 'Не разобрано красных и оранжевых: ' + left + '. ' : '') + 'Положи edits.json в папку en проекта.';
+};
+fill(); draw();
+</script>

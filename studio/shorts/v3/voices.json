@@ -1,0 +1,24 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+  "roles": {
+    "shorts": "A",
+    "analysis": "B"
+  },
+  "source": "Big Pots, Bold Calls & Brutal Rivers ｜ Main Event Day 3 Highlights ｜ EPT Prague 2026 [FUeGcPaUpRg].webm",
+  "references": {
+    "A": {
+      "file": "ept/A-source.wav",
+      "start": 69.84,
+      "duration": 7.03,
+      "text": "The queen of clubs. So that is Broadway for Kilbane, and it is a flush draw for Duta.",
+      "sha256": "ca14413e7b4e831b0765c028fa88d92d8415ef6a61f237e424e531aa33b314ff"
+    },
+    "B": {
+      "file": "ept/B-source.wav",
+      "start": 149.98,
+      "duration": 7.53,
+      "text": "Some hands will have filled up, or even if, you know, Kilbane had something like queen seven of hearts, for instance, has now made trips.",
+      "sha256": "f60a3077061d20513bf85ede71dfc676cadb7108e56cda1946636ace54c2a181"
+    }
+  }
+}

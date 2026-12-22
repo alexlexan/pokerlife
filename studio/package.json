@@ -2,6 +2,14 @@
   "name": "pokerlife-studio",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18.0" },
-  "scripts": { "test": "node --test test/*.test.ts" }
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "pitchfinder": "^2.3.4",
+    "pokersolver": "^2.1.4"
+  }
 }
