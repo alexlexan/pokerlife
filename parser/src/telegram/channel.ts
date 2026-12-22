@@ -150,6 +150,7 @@ export async function fetchChannelMessages(
         console.log(`[tg] Processing richMessage for msg #${msg.id}`);
         const rich = await buildRichMarkdown(client, richMessage, channelUsername, msg.id);
         const richMarkdown = rich.markdown;
+        mediaUrls.push(...rich.mediaUrls);
         if (rich.failed && !mediaFailed) mediaFailed = rich.failed;
         if (richMarkdown) {
           text = text ? `${text}\n\n${richMarkdown}` : richMarkdown;
@@ -228,13 +229,19 @@ function extractRichText(node: any): string {
 type RichBlock =
   | { type: "text"; content: string }
   | { type: "photo"; photoId: string }
-  | { type: "slideshow"; photoIds: string[] };
+  | { type: "slideshow"; photoIds: string[] }
+  | { type: "video"; videoId: string };
 
-/** Extract ordered blocks from richMessage — preserves text/image interleaving */
-function extractRichBlocks(richMessage: any): RichBlock[] {
+/** Blocks with nothing to show: dropping them loses no content. */
+const EMPTY_RICH_BLOCKS = new Set(["PageBlockDivider", "PageBlockAnchor"]);
+
+/** Extract ordered blocks from richMessage — preserves text/image interleaving. `skipped`: block types we cannot keep */
+function extractRichBlocks(richMessage: any): { blocks: RichBlock[]; skipped: string[] } {
   const blocks: RichBlock[] = [];
+  const skipped: string[] = [];
 
-  for (const block of richMessage.blocks ?? []) {
+  for (const raw of richMessage.blocks ?? []) {
+    const block = raw.className === "PageBlockCover" && raw.cover ? raw.cover : raw;
     const cn = block.className;
     if (cn === "PageBlockHeading1") {
       const t = extractRichText(block.text);
@@ -250,28 +257,40 @@ function extractRichBlocks(richMessage: any): RichBlock[] {
       if (t) blocks.push({ type: "text", content: t });
     } else if (cn === "PageBlockPhoto") {
       if (block.photoId) blocks.push({ type: "photo", photoId: String(block.photoId) });
-    } else if (cn === "PageBlockSlideshow") {
+    } else if (cn === "PageBlockVideo") {
+      if (block.videoId) blocks.push({ type: "video", videoId: String(block.videoId) });
+    } else if (cn === "PageBlockSlideshow" || cn === "PageBlockCollage") {
       const ids: string[] = [];
+      const videoIds: string[] = [];
       for (const item of block.items ?? []) {
-        if (item.className === "PageBlockPhoto" && item.photoId) {
-          ids.push(String(item.photoId));
-        }
+        if (item.className === "PageBlockPhoto" && item.photoId) ids.push(String(item.photoId));
+        else if (item.className === "PageBlockVideo" && item.videoId) videoIds.push(String(item.videoId));
+        else skipped.push(item.className);
       }
       if (ids.length > 0) blocks.push({ type: "slideshow", photoIds: ids });
+      for (const videoId of videoIds) blocks.push({ type: "video", videoId });
+    } else if (!EMPTY_RICH_BLOCKS.has(cn)) {
+      skipped.push(cn);
     }
   }
 
-  return blocks;
+  return { blocks, skipped };
 }
 
-/** Download rich photos and assemble markdown with inline images in correct order */
-async function buildRichMarkdown(
+/**
+ * Download rich media and assemble markdown with inline images in correct order. Videos go to `mediaUrls`, like the
+ * video of an ordinary post: markdown has no inline video.
+ */
+export async function buildRichMarkdown(
   client: TelegramClient,
   richMessage: any,
   channelUsername: string,
   msgId: number
-): Promise<{ markdown: string; failed?: string }> {
-  const blocks = extractRichBlocks(richMessage);
+): Promise<{ markdown: string; mediaUrls: string[]; failed?: string }> {
+  const { blocks, skipped } = extractRichBlocks(richMessage);
+  if (skipped.length) {
+    console.warn(`[tg] @${channelUsername} #${msgId}: rich blocks not supported, content lost: ${[...new Set(skipped)].join(", ")}`);
+  }
   let failed: string | undefined;
 
   // Build photo lookup map
@@ -302,6 +321,28 @@ async function buildRichMarkdown(
     }
   }
 
+  const documents = new Map<string, any>();
+  for (const d of richMessage.documents ?? []) documents.set(String(d.id), d);
+
+  const mediaUrls: string[] = [];
+  async function downloadVideo(videoId: string): Promise<void> {
+    const doc = documents.get(videoId);
+    if (!doc) {
+      console.warn(`[tg] @${channelUsername} #${msgId}: rich video ${videoId} not found in documents`);
+      return;
+    }
+    try {
+      const buffer = await downloadWithTimeout(client, doc);
+      if (!buffer || buffer.length === 0) return;
+      const s3Url = await uploadMedia(buffer, channelUsername, `${msgId}_v${mediaUrls.length}`, detectExtension(buffer));
+      console.log(`[tg] Uploaded rich video to S3: ${s3Url}`);
+      mediaUrls.push(s3Url);
+    } catch (err) {
+      console.error(`[tg] Failed to download rich video ${videoId} for msg #${msgId}:`, err);
+      if (!failed) failed = `rich video ${videoId}: ${errText(err)}`;
+    }
+  }
+
   const parts: string[] = [];
 
   for (const block of blocks) {
@@ -317,15 +358,29 @@ async function buildRichMarkdown(
         if (url) urls.push(`![](${url})`);
       }
       if (urls.length > 0) parts.push(urls.join("\n"));
+    } else {
+      await downloadVideo(block.videoId);
     }
   }
 
-  return { markdown: parts.join("\n\n"), ...(failed ? { failed } : {}) };
+  return { markdown: parts.join("\n\n"), mediaUrls, ...(failed ? { failed } : {}) };
 }
 
 const errText = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
 const DOWNLOAD_TIMEOUT_MS = 30_000;
+
+async function downloadWithTimeout(client: TelegramClient, media: any): Promise<Buffer | null> {
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    const timeout = new Promise<null>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("Download timeout")), DOWNLOAD_TIMEOUT_MS);
+    });
+    return (await Promise.race([client.downloadMedia(media, {}) as Promise<Buffer>, timeout])) as Buffer | null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
 /**
  * Downloads one message's media and stores it in S3. `failed` = the download or upload failed: the caller must not
@@ -340,16 +395,11 @@ export async function downloadMedia(
   // A link preview is not a file: the link itself is in the text
   if ((msg.media as any).className === "MessageMediaWebPage") return { mediaUrls: [] };
 
-  let timer: NodeJS.Timeout | undefined;
   let s3Url: string;
   let buffer: Buffer | null;
   let ext: string;
   try {
-    const downloadPromise = client.downloadMedia(msg.media, {}) as Promise<Buffer>;
-    const timeoutPromise = new Promise<null>((_, reject) => {
-      timer = setTimeout(() => reject(new Error("Download timeout")), DOWNLOAD_TIMEOUT_MS);
-    });
-    buffer = (await Promise.race([downloadPromise, timeoutPromise])) as Buffer | null;
+    buffer = await downloadWithTimeout(client, msg.media);
     if (!buffer || buffer.length === 0) return { mediaUrls: [] };
     ext = detectExtension(buffer);
     s3Url = await uploadMedia(buffer, channelUsername, String(msg.id), ext);
@@ -357,8 +407,6 @@ export async function downloadMedia(
   } catch (err) {
     console.error(`[tg] Failed to process media for msg #${msg.id}:`, err);
     return { mediaUrls: [], failed: errText(err) };
-  } finally {
-    if (timer) clearTimeout(timer);
   }
 
   let transcription: string | undefined;
