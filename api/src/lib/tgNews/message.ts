@@ -8,11 +8,9 @@ export const MESSAGE_MAX = 4096;
 
 export type NewsPost = {
   slug: string; title: string | null; titleEn: string | null; text: string | null; textEn: string | null;
-  mediaUrls: string[]; mediaHiddenEn: string[]; imageCredit: string | null;
+  mediaUrls: string[]; mediaHiddenEn: string[];
 };
 export type ChannelMessage = { html: string; image: string | null };
-
-const CREDIT = { ru: "Фото", en: "Photo" } as const;
 
 /** Whole paragraphs that fit into `max`; a first paragraph that is too long itself is cut by words. */
 function fit(text: string, max: number): string {
@@ -30,11 +28,10 @@ export function newsMessage(p: NewsPost, lang: Locale): ChannelMessage | null {
   const text = (lang === "en" ? p.textEn : p.text)?.trim();
   if (!title || !text) return null;
   const image = p.mediaUrls.find((u) => !isVideoUrl(u) && !(lang === "en" && p.mediaHiddenEn.includes(u))) ?? null;
-  const credit = image && p.imageCredit?.trim() ? `${CREDIT[lang]}: ${p.imageCredit.trim()}\n` : "";
   const link = "PokerLoop";
-  const body = fit(text, MESSAGE_MAX - title.length - credit.length - link.length - 4);
+  const body = fit(text, MESSAGE_MAX - title.length - link.length - 4);
   return {
-    html: `<b>${escapeHtml(title)}</b>\n\n${escapeHtml(body)}\n\n${escapeHtml(credit)}<a href="${escapeHtml(absoluteUrl(`/posts/${p.slug}`, lang))}">${link}</a>`,
+    html: `<b>${escapeHtml(title)}</b>\n\n${escapeHtml(body)}\n\n<a href="${escapeHtml(absoluteUrl(`/posts/${p.slug}`, lang))}">${link}</a>`,
     image,
   };
 }
