@@ -13,6 +13,18 @@ const NEWS_WINDOW_MS = 48 * 3600 * 1000;
 
 const isVideo = isVideoUrl;
 
+/** A TG post shorter than this (Russian original, trimmed) and without a video is too thin for search. */
+export const THIN_TEXT = 200;
+
+/**
+ * Thin social post: a short TG caption with no video. Its page stays open but carries `noindex`
+ * and it is left out of the sitemaps — Google crawls such pages and refuses to index them
+ * («Crawled — currently not indexed»), which drags the whole site down. Video posts stay: Google indexes them as video pages.
+ */
+export function isThinPost(p: { origin: string; text: string | null; mediaUrls: string[] }): boolean {
+  return p.origin === "TG" && (p.text?.trim().length ?? 0) < THIN_TEXT && !p.mediaUrls.some(isVideo);
+}
+
 export const sitemapSelect = {
   id: true,
   slug: true,
@@ -20,6 +32,9 @@ export const sitemapSelect = {
   updatedAt: true,
   textEn: true,
   mediaUrls: true,
+  // read only to drop thin posts (isThinPost); never sent
+  origin: true,
+  text: true,
 } as const;
 
 export const newsSelect = { ...sitemapSelect, title: true, titleEn: true } as const;

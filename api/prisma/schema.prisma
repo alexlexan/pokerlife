@@ -904,3 +904,37 @@ model Notification {
   @@index([sentAt, sendAfter])
   @@index([createdAt])
 }
+
+enum ChannelPostState {
+  /// Claimed, the request is out. Stays here when no answer came: the message may be in the channel, so it is not retried.
+  SENDING
+  /// Telegram answered with an error: sent again after nextAttemptAt
+  RETRY
+  SENT
+  FAILED
+  /// Removed from the channel (the post was hidden, or the message was deleted by hand): never sent again
+  DELETED
+}
+
+/// A news post in one of our Telegram channels (lib/tgNews). postId has no relation: the message of a deleted post must
+/// still be found and removed.
+model ChannelPost {
+  id            String           @id @default(cuid())
+  postId        String
+  /// "ru" | "en"
+  lang          String
+  /// Where it was sent (@channel): edits go there even if the env changes later
+  chat          String
+  messageId     Int?
+  state         ChannelPostState @default(SENDING)
+  attempts      Int              @default(1)
+  nextAttemptAt DateTime?        @db.Timestamptz(3)
+  /// Hash of the sent message and Post.updatedAt it was checked against (likes bump updatedAt without changing the text)
+  hash          String?
+  postUpdatedAt DateTime?        @db.Timestamptz(3)
+  sentAt        DateTime?        @db.Timestamptz(3)
+  createdAt     DateTime         @default(now()) @db.Timestamptz(3)
+
+  @@unique([postId, lang])
+  @@index([lang, state, sentAt])
+}

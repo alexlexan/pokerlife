@@ -31,6 +31,11 @@ describe("postSlug", () => {
   it("adds the last 6 chars of the Notion page id", () => {
     expect(postSlug("Кленин берёт титул", "1f2e3d4c-aaaa-bbbb-cccc-0123456789ab")).toBe("klenin-beryot-titul-6789ab");
   });
+  it("prefers the English title", () => {
+    expect(postSlug("Кленин берёт титул", "1f2e3d4c-aaaa-bbbb-cccc-0123456789ab", "Klenin takes the title")).toBe("klenin-takes-the-title-6789ab");
+    expect(postSlug("Кленин берёт титул", "1f2e3d4c-aaaa-bbbb-cccc-0123456789ab", "  ")).toBe("klenin-beryot-titul-6789ab");
+    expect(postSlug("Кленин берёт титул", "1f2e3d4c-aaaa-bbbb-cccc-0123456789ab", "🔥")).toBe("klenin-beryot-titul-6789ab");
+  });
   it("falls back to 'post' when the title has no usable chars", () => {
     expect(postSlug("🔥", "1f2e3d4caaaabbbbcccc0123456789ab")).toBe("post-6789ab");
   });

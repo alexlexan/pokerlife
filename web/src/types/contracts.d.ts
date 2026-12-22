@@ -121,6 +121,8 @@ export type Post = {
   likedByMe: boolean;
   /** Posts taken from X: the original post on x.com (show a link to it); null for every other post */
   xUrl: string | null;
+  /** Thin TG post (short caption, no video): the page carries noindex and is not in the sitemaps */
+  noindex: boolean;
 };
 
 export type PostStats = {

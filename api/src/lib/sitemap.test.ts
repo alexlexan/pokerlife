@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { chunkIndex, parseLimit, parseSince, toSitemapItem } from "./sitemap";
+import { THIN_TEXT, chunkIndex, isThinPost, parseLimit, parseSince, toSitemapItem } from "./sitemap";
 
 const d = (s: string) => new Date(s);
 
@@ -68,5 +68,19 @@ describe("chunkIndex", () => {
       { cursor: null, lastModified: "2026-11-05T00:00:00.000Z" },
       { cursor: "b5", lastModified: "2026-11-03T00:00:00.000Z" },
     ]);
+  });
+});
+
+describe("isThinPost", () => {
+  const short = "6-2, начинаю разбираться";
+  it("a short TG caption without video is thin", () => {
+    expect(isThinPost({ origin: "TG", text: short, mediaUrls: [] })).toBe(true);
+    expect(isThinPost({ origin: "TG", text: null, mediaUrls: ["https://x/p.jpg"] })).toBe(true);
+  });
+  it("a TG post with a video, a long TG post and our own articles are not", () => {
+    expect(isThinPost({ origin: "TG", text: short, mediaUrls: ["https://x/v.mp4"] })).toBe(false);
+    expect(isThinPost({ origin: "TG", text: "а".repeat(THIN_TEXT), mediaUrls: [] })).toBe(false);
+    expect(isThinPost({ origin: "WEB", text: short, mediaUrls: [] })).toBe(false);
+    expect(isThinPost({ origin: "DATA", text: short, mediaUrls: [] })).toBe(false);
   });
 });

@@ -105,6 +105,8 @@ describe("toPostDetail", () => {
     expect(d).toMatchObject({ text: row.text, textEn: row.textEn, likeCount: 3, commentsCount: 2, likedByMe: true, players: [author] });
     expect(d).not.toHaveProperty("commentCount");
     expect(d.xUrl).toBeNull();
+    expect(d.noindex).toBe(true); // short TG caption, no video
+    expect(toPostDetail({ ...row, origin: "WEB" }, false).noindex).toBe(false);
   });
 
   it("links X posts (channel \"x\") to the original and never sends the TG ids", () => {

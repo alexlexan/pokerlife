@@ -77,6 +77,7 @@ export const postSchema = z.object({
   commentsCount: z.int(),
   likedByMe: z.boolean(),
   xUrl: str.describe("Posts taken from X: the original post on x.com (show a link to it); null for every other post"),
+  noindex: z.boolean().describe("Thin TG post (short caption, no video): the page carries noindex and is not in the sitemaps"),
 });
 
 /** GET /posts/stats?ids= — live counters (lists and pages are cached, these never are) + the viewer's like. */
