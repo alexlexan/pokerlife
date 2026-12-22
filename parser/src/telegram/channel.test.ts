@@ -12,7 +12,7 @@ let transcriptionOn = true;
 const uploadMedia = vi.fn();
 vi.mock("../lib/s3", () => ({ uploadMedia: (...a: unknown[]) => uploadMedia(...a) }));
 
-import { downloadMedia, isVoiceMsg } from "./channel";
+import { buildRichMarkdown, downloadMedia, isVoiceMsg } from "./channel";
 
 const MP4 = Buffer.from([0, 0, 0, 0x20, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
 const client = (impl: () => Promise<unknown>) => ({ downloadMedia: vi.fn(impl) }) as never;
@@ -89,5 +89,55 @@ describe("isVoiceMsg", () => {
   it("video / no media", () => {
     expect(isVoiceMsg(doc([{ className: "DocumentAttributeVideo" }]))).toBe(false);
     expect(isVoiceMsg({ id: 1 } as never)).toBe(false);
+  });
+});
+
+describe("buildRichMarkdown", () => {
+  const JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
+  const text = (t: string) => ({ className: "PageBlockParagraph", text: { className: "TextPlain", text: t } });
+  const photo = (id: number) => ({ className: "PageBlockPhoto", photoId: BigInt(id) });
+  const video = (id: number) => ({ className: "PageBlockVideo", videoId: BigInt(id) });
+  const rich = (blocks: unknown[]) => ({ blocks, photos: [{ id: 1n, kind: "photo" }, { id: 2n, kind: "photo" }], documents: [{ id: 7n, kind: "video" }, { id: 8n, kind: "video" }] });
+  const tg = () => client(async function (m: { kind: string }) { return m.kind === "photo" ? JPG : MP4; } as never);
+
+  beforeEach(() => {
+    uploadMedia.mockReset().mockImplementation(async (_b: Buffer, _c: string, name: string, ext: string) => `https://cdn/${name}${ext}`);
+  });
+
+  it("a video goes to the post's media, the text stays without it", async () => {
+    const res = await buildRichMarkdown(tg(), rich([text("one"), video(7), text("two")]), "chan", 5204);
+    expect(res).toEqual({ markdown: "one\n\ntwo", mediaUrls: ["https://cdn/5204_v0.mp4"] });
+  });
+
+  it("photos stay inline, in order", async () => {
+    const res = await buildRichMarkdown(tg(), rich([photo(1), text("one"), photo(2)]), "chan", 5);
+    expect(res).toEqual({ markdown: "![](https://cdn/5_0.jpg)\n\none\n\n![](https://cdn/5_1.jpg)", mediaUrls: [] });
+  });
+
+  it.each(["PageBlockSlideshow", "PageBlockCollage"])("%s: its photos and videos are both kept", async (className) => {
+    const res = await buildRichMarkdown(tg(), rich([{ className, items: [photo(1), video(7), photo(2), video(8)] }]), "chan", 5);
+    expect(res).toEqual({ markdown: "![](https://cdn/5_0.jpg)\n![](https://cdn/5_1.jpg)", mediaUrls: ["https://cdn/5_v0.mp4", "https://cdn/5_v1.mp4"] });
+  });
+
+  it("a cover is unwrapped", async () => {
+    const res = await buildRichMarkdown(tg(), rich([{ className: "PageBlockCover", cover: video(7) }]), "chan", 5);
+    expect(res.mediaUrls).toEqual(["https://cdn/5_v0.mp4"]);
+  });
+
+  it("a failed video download is reported, so the poll retries it", async () => {
+    const res = await buildRichMarkdown(client(async () => { throw new Error("FILE_REFERENCE_EXPIRED"); }), rich([text("one"), video(7)]), "chan", 5);
+    expect(res.mediaUrls).toEqual([]);
+    expect(res.failed).toMatch(/video 7: FILE_REFERENCE_EXPIRED/);
+  });
+
+  it("a block it cannot keep is logged, not dropped silently", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      await buildRichMarkdown(tg(), rich([text("one"), { className: "PageBlockTable" }, { className: "PageBlockDivider" }]), "chan", 5);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toMatch(/@chan #5.*PageBlockTable/);
+    } finally {
+      warn.mockRestore();
+    }
   });
 });
