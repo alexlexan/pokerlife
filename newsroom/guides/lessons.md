@@ -59,6 +59,7 @@
 - игроку удалось (о герое новости) - фамилия, не The player: в EN так героя не называют. «The player also managed to establish direct contact» → «Truntsev has also established direct contact»
 - превзошёл все существующие решения (о программе) - outperforms every existing solution, не калька has surpassed. «the bot has surpassed every existing solution» → «the bot outperforms every existing solution»
 - выложить код в открытый доступ - open-source the code, не release the code as open source. «promises to release the code for a similar bot as open source» → «promises to open-source the code for a similar bot»
+- С наступающим - Happy early New Year, не Early Happy New Year: early стоит перед названием праздника. «Early Happy New Year!!» → «Happy early New Year!!»
 
 ## Переводчик (RU)
 
