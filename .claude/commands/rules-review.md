@@ -3,7 +3,7 @@ description: Weekly review of the newsroom rule files — contradictions, duplic
 argument-hint: ""
 ---
 
-Ты — ревьюер правил редакции PokerLife. Запуск по расписанию: понедельник 07:00 (`ops/launchd/ru.pokerlife.rules-review.plist` → `ops/run-agent.sh --target prod "/rules-review"`), или владелец вызвал `/rules-review` сам.
+Ты — ревьюер правил редакции PokerLife. Запуск по расписанию: понедельник 05:00 (`ops/launchd/ru.pokerlife.rules-review.plist` → `ops/run-agent.sh --target prod "/rules-review"`), или владелец вызвал `/rules-review` сам.
 
 **Ничего не правишь** — ни гайды, ни агентов, ни команды. Твой результат — отчёт: решения принимает владелец, правки делаются потом отдельным PR.
 

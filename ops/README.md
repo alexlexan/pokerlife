@@ -1,6 +1,6 @@
 # ops — newsroom schedule
 
-The newsroom runs 4 times a day (08:00, 13:00, 18:00, 23:00 local time) on this Mac via launchd.
+The newsroom runs 4 times a day (06:00, 11:00, 16:00, 21:00 local time) on this Mac via launchd.
 Each run is a fresh headless Claude Code session:
 `ops/run-newsroom.sh` → `claude -p "/newsroom" --chrome --setting-sources project --settings ops/newsroom-settings.json --permission-mode dontAsk --output-format text`.
 Target: `--target prod` (default, the scheduled runs: granite api + Notion «Редакция», `parser/.env.prod.local`) or
@@ -60,11 +60,11 @@ By hand: `./ops/run-release.sh --force [--target local]`.
 
 ## Weekly rules review (`/rules-review`)
 
-Every Monday at 07:00 `ops/run-agent.sh --target prod "/rules-review"` reviews the rule files (guides, agents, commands,
+Every Monday at 05:00 `ops/run-agent.sh --target prod "/rules-review"` reviews the rule files (guides, agents, commands,
 ops docs) with three read-only reviewers: contradictions, a rule written in several places, rules living in an agent
 file instead of a guide, stale references and broken card handoffs, lessons to promote into guides, bloat. It edits
-nothing. The short list goes to `/tmp/nr-digest-extra.txt`, so the 08:00 run's Notion digest carries it; the full report
-is the end of `ops/logs/agent-prod-<date>-07*.log`. The owner decides, the fixes go in a separate PR.
+nothing. The short list goes to `/tmp/nr-digest-extra.txt`, so the 06:00 run's Notion digest carries it; the full report
+is the end of `ops/logs/agent-prod-<date>-05*.log`. The owner decides, the fixes go in a separate PR.
 The mechanical part (every `NR` command exists, named rule files and «sections» exist, the agent preamble is current)
 is not the review's job: `parser/src/newsroom/rules-lint.test.ts` and `preamble.test.ts` check it in CI on every PR.
 
@@ -202,7 +202,7 @@ any `fail:*`, the bare URL for `ok`). The ping is sent even if the API is down (
 Only the script sends the success ping, so a manual `/newsroom` in a chat sends only `start`;
 healthchecks.io then sees a start without a success, and the next scheduled run fixes that.
 
-1. Create a free check on https://healthchecks.io — type **Cron**, schedule `0 8,13,18,23 * * *`,
+1. Create a free check on https://healthchecks.io — type **Cron**, schedule `0 6,11,16,21 * * *`,
    time zone = this Mac's time zone (System Settings → General → Date & Time), grace time **2 h 30 min**.
 2. Put its ping URL into `parser/.env.prod.local` (the scheduled runs are prod) as `HEALTHCHECK_URL=https://hc-ping.com/<uuid>`.
 3. Enable Telegram or email notifications for the check there.

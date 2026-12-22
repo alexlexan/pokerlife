@@ -30,7 +30,7 @@ esac
 export DOTENV_CONFIG_PATH=$ENV_FILE
 
 LIMIT_SEC=7200
-SLOTS=(8 13 18 23)       # keep in sync with StartCalendarInterval in the plist
+SLOTS=(6 11 16 21)       # keep in sync with StartCalendarInterval in the plist
 MAX_LATE_MIN=75
 
 # launchd runs a missed slot once when the Mac wakes up. A catch-up hours later lands while the owner works:
