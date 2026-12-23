@@ -215,6 +215,8 @@ router.post("/players/merge", asyncHandler(async (req, res) => {
     await tx.mediaAsset.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
     await tx.market.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
     await tx.marketOutcome.updateMany({ where: { playerId: r.id }, data: { playerId: k.id } });
+    const videos = await tx.learnVideo.findMany({ where: { players: { some: { id: r.id } } }, select: { id: true } });
+    for (const v of videos) await tx.learnVideo.update({ where: { id: v.id }, data: { players: { connect: { id: k.id } } }, select: { id: true } });
     const account = await tx.user.findUnique({ where: { playerId: r.id }, select: { id: true } });
     const keptAccount = await tx.user.findUnique({ where: { playerId: k.id }, select: { id: true } });
     if (account && !keptAccount) await tx.user.update({ where: { id: account.id }, data: { playerId: k.id } });
@@ -232,7 +234,7 @@ router.post("/players/merge", asyncHandler(async (req, res) => {
     await syncPlayerStreams(tx, merged);
   });
   // the removed player's posts moved to `keep`: the feeds and those posts' player links change too
-  void revalidateWeb([...playerPageTags(keep, remove), TAG.posts]);
+  void revalidateWeb([...playerPageTags(keep, remove), TAG.posts, TAG.learnVideos]);
   res.json({ slug: keep, merged: remove });
 }));
 

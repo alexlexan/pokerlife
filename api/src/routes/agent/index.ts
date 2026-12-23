@@ -13,6 +13,7 @@ import names from "./names";
 import markets from "./markets";
 import shop from "./shop";
 import feedback from "./feedback";
+import learnVideos from "./learnVideos";
 
 const router = Router();
 router.use(requireAgentSecret);
@@ -28,5 +29,6 @@ router.use(names);
 router.use(markets);
 router.use(shop);
 router.use(feedback);
+router.use(learnVideos);
 
 export default router;

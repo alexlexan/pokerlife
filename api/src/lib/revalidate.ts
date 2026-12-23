@@ -3,8 +3,8 @@ import type { Prisma } from "../generated/prisma/client";
 
 /**
  * Cache tags of the web's server fetches (web/src/lib/cache-tags.ts — keep the names in sync):
- * lists `posts`, `players`, `festivals`, `stories`, `streams`; `home` = everything the home page fetches;
- * details `post:<slug>`, `player:<slug>`, `festival:<slug>` (raw slugs).
+ * lists `posts`, `players`, `festivals`, `stories`, `streams`, `learn-videos`; `home` = everything the home page fetches;
+ * details `post:<slug>`, `player:<slug>`, `festival:<slug>`, `learn-video:<slug>` (raw slugs).
  */
 export const TAG = {
   home: "home",
@@ -13,9 +13,11 @@ export const TAG = {
   festivals: "festivals",
   stories: "stories",
   streams: "streams",
+  learnVideos: "learn-videos",
   post: (slug: string) => `post:${slug}`,
   player: (slug: string) => `player:${slug}`,
   festival: (slug: string) => `festival:${slug}`,
+  learnVideo: (slug: string) => `learn-video:${slug}`,
 } as const;
 
 export const REVALIDATE_TIMEOUT_MS = 3000;

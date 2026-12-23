@@ -48,6 +48,7 @@ export function adminOnly(method: string, path: string): boolean {
   if ((method === "POST" && path === "/channels") || (method === "DELETE" && /^\/channels\/[^/]+$/.test(path))) return true;
   if (method !== "GET" && /^\/media-sources(\/[^/]+)?$/.test(path)) return true;
   if (method !== "GET" && /^\/streams(\/[^/]+)?$/.test(path)) return true;
+  if (method !== "GET" && /^\/learn-videos(\/|$)/.test(path)) return true;
   if (method === "DELETE" && /^\/festivals\/[^/]+$/.test(path)) return true;
   if (method === "POST" && /^\/markets\/[^/]+\/(resolve|void)$/.test(path)) return true;
   if (path === "/points/adjust" || path === "/points/check") return true;

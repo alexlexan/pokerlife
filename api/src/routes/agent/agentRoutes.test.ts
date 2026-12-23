@@ -486,10 +486,15 @@ describe("predictions links", () => {
       "market.updateMany": mover("market"), "marketOutcome.updateMany": mover("outcome"),
       "user.findUnique": null, "player.delete": {}, "player.update": { ...player("k1", "keep"), twitchChannel: null, youtubeChannel: null },
       "stream.findMany": [],
+      "learnVideo.findMany": [{ id: "v1" }],
+      "learnVideo.update": (a: { where: { id: string }; data: { players: { connect: { id: string } } } }) => {
+        moved.push(`video:${a.where.id}->${a.data.players.connect.id}`);
+        return { id: "v1" };
+      },
     };
     const r = await call(spec, "/agent/players/merge", { method: "POST", headers: AGENT, body: { keep: "keep", remove: "gone" } });
     expect(r.status).toBe(200);
-    expect(moved).toEqual(["market:r1->k1", "outcome:r1->k1"]);
+    expect(moved).toEqual(["market:r1->k1", "outcome:r1->k1", "video:v1->k1"]);
   });
 });
 

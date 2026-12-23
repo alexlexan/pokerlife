@@ -189,6 +189,9 @@ describe("adminOnly", () => {
     ["GET", "/shop/orders"],
     ["POST", "/shop/orders/o1/done"],
     ["POST", "/shop/orders/o1/cancel"],
+    ["POST", "/learn-videos"],
+    ["PATCH", "/learn-videos/a/ru"],
+    ["DELETE", "/learn-videos/a/ru"],
   ])("operator-only: %s %s", (m, p) => expect(adminOnly(m, p)).toBe(true));
 
   it.each([
@@ -207,5 +210,6 @@ describe("adminOnly", () => {
     ["GET", "/state/tg%3Achannel"],
     ["PUT", "/state/scout%3Ax"],
     ["POST", "/media"],
+    ["GET", "/learn-videos"],
   ])("agents may: %s %s", (m, p) => expect(adminOnly(m, p)).toBe(false));
 });
