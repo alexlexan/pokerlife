@@ -114,6 +114,9 @@ describe("deleting", () => {
     expect(videoKeyOf(`${PUBLIC}/assets/learn/a/ru/1.mp4`, PUBLIC)).toBe("assets/learn/a/ru/1.mp4");
     for (const u of [`${PUBLIC}/assets/media/a.mp4`, "https://evil.com/assets/learn/a.mp4", `${PUBLIC}/assets/learn/../media/a.mp4`]) expect(videoKeyOf(u, PUBLIC)).toBeNull();
   });
+  it("a foreign host as long as ours does not pass", () => {
+    expect(videoKeyOf("https://bad.example/assets/learn/a/ru/1.mp4", PUBLIC)).toBeNull();
+  });
   it.each([
     "assets/learn/a/ru/1.mp4?v=2",
     "assets/learn/a/ru/1.mp4#t=1",
