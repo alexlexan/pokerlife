@@ -1294,6 +1294,69 @@ export type MyQuizzes = {
   passed: QuizGame[];
 };
 
+export type LearnVideoKind = "TOURNAMENT" | "DEEP_RUN" | "HAND" | "THEORY";
+
+export type LearnVideoLang = "ru" | "en";
+
+export type LearnVideoCard = {
+  slug: string;
+  kind: LearnVideoKind;
+  title: string;
+  posterUrl: string;
+  durationSec: number;
+  publishedAt: string;
+};
+
+export type LearnVideoChapter = {
+  /** Start, seconds */
+  t: number;
+  title: string;
+};
+
+export type LearnVideoPlayer = {
+  slug: string;
+  nameEn: string;
+  nameRu: string | null;
+};
+
+export type LearnVideoFestival = {
+  slug: string;
+  nameEn: string;
+  nameRu: string | null;
+};
+
+export type LearnVideoDetail = {
+  slug: string;
+  kind: LearnVideoKind;
+  title: string;
+  posterUrl: string;
+  durationSec: number;
+  publishedAt: string;
+  lang: LearnVideoLang;
+  /** Languages the video is visible in */
+  langs: LearnVideoLang[];
+  description: string;
+  url1080: string | null;
+  url720: string | null;
+  width: number;
+  height: number;
+  chapters: LearnVideoChapter[];
+  /** Site paths /learn/… */
+  links: string[];
+  festival: LearnVideoFestival | null;
+  players: LearnVideoPlayer[];
+  updatedAt: string;
+  /** Up to 4: the same kind first, newest first */
+  related: LearnVideoCard[];
+};
+
+export type SitemapLearnVideo = {
+  slug: string;
+  lang: LearnVideoLang;
+  updatedAt: string;
+  posterUrl: string;
+};
+
 export type ShopItem = {
   id: string;
   category: "TOURNEY" | "MERCH" | "PROFILE";

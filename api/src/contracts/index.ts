@@ -41,6 +41,10 @@ import {
   marketStakeSchema, marketStatusSchema, myPointsSchema, myStakeSchema, myStakesSchema, stakePlacedSchema,
 } from "./markets";
 import { myQuizzesSchema, quizDealSchema, quizGameSchema, quizResultSchema, quizSchema } from "./learn";
+import {
+  learnVideoCardSchema, learnVideoChapterSchema, learnVideoDetailSchema, learnVideoFestivalSchema, learnVideoKindSchema,
+  learnVideoLangSchema, learnVideoPlayerSchema, sitemapLearnVideoSchema,
+} from "./learnVideos";
 import { myCountsSchema, myMarketsSchema, myReferralsSchema, pointsHistoryEntrySchema, pointsHistorySchema, referrerClaimSchema } from "./activity";
 import { followItemSchema, followKindSchema, myFollowsSchema, subscriptionNotifySchema } from "./follows";
 import { myProfileSchema } from "./profile";
@@ -163,6 +167,14 @@ export const contracts: Record<string, z.ZodType> = {
   Quiz: quizSchema,
   QuizResult: quizResultSchema,
   MyQuizzes: myQuizzesSchema,
+  LearnVideoKind: learnVideoKindSchema,
+  LearnVideoLang: learnVideoLangSchema,
+  LearnVideoCard: learnVideoCardSchema,
+  LearnVideoChapter: learnVideoChapterSchema,
+  LearnVideoPlayer: learnVideoPlayerSchema,
+  LearnVideoFestival: learnVideoFestivalSchema,
+  LearnVideoDetail: learnVideoDetailSchema,
+  SitemapLearnVideo: sitemapLearnVideoSchema,
 
   ShopItem: shopItemSchema,
   Shop: shopSchema,

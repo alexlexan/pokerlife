@@ -129,6 +129,7 @@ model Player {
   personNames    PersonName[]
   markets        Market[]
   marketOutcomes MarketOutcome[]
+  learnVideos    LearnVideo[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
@@ -197,6 +198,7 @@ model Festival {
   streams       Stream[]
   markets   Market[]
   events    Event[]
+  learnVideos LearnVideo[]
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 }
@@ -939,4 +941,44 @@ model ChannelPost {
 
   @@unique([postId, lang])
   @@index([lang, state, sentAt])
+}
+
+enum LearnVideoKind {
+  TOURNAMENT
+  DEEP_RUN
+  HAND
+  THEORY
+}
+
+/// A teaching video of ours in one language; the RU and EN versions of one video share the slug
+model LearnVideo {
+  id          String         @id @default(cuid())
+  slug        String
+  /// ru | en
+  lang        String
+  kind        LearnVideoKind
+  title       String
+  description String
+  /// Files on our CDN; at least one is set
+  url1080     String?
+  url720      String?
+  posterUrl   String
+  durationSec Int
+  width       Int
+  height      Int
+  /// [{ t: seconds, title }], ascending
+  chapters    Json           @default("[]")
+  /// Site paths "/learn/…"
+  links       String[]       @default([])
+  festivalId  String?
+  festival    Festival?      @relation(fields: [festivalId], references: [id], onDelete: SetNull)
+  players     Player[]
+  hidden      Boolean        @default(true)
+  /// Set when first shown, never changed after
+  publishedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@unique([slug, lang])
+  @@index([lang, hidden, publishedAt])
 }
