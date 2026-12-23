@@ -2232,7 +2232,7 @@ In `llms.txt`, after the «Learn» line: `- [Videos](https://poker-loop.com/en/l
 - [ ] **Step 3:** run `upload` again: it finishes in seconds and uploads nothing.
 - [ ] **Step 4:** check in Chrome at 1280 and 390, both themes: hidden → no menu item, no block, `/ru/learn/videos` redirects to `/ru/learn`. After `videos show` → all three appear; the filter works; nothing but the poster loads before play (network panel); chapters seek; the quality switch keeps the position, speed and pause; `?t=60` starts there; `/en/learn/videos/test-video` redirects to `/en/learn`.
 - [ ] **Step 5:** ask the owner to check playback, seeking and the quality switch in Safari on an iPhone (local address over Wi-Fi).
-- [ ] **Step 6:** `videos remove test-video ru --yes`; the API answers 404 and `videos upload` of the same folder uploads again (the file was gone), then delete that copy with the returned addresses by repeating `add` and `remove`.
+- [ ] **Step 6:** `videos remove test-video ru --yes`: the answer lists three `deleted` files and no `failed`, and `/learn/videos/test-video?lang=ru` of the local API answers 404. The CDN may keep serving its cached copy for up to 30 days, which is expected.
 - [ ] **Step 7:** `npm test` in all three packages, `npm run build` in `web`. Then use superpowers:requesting-code-review and superpowers:finishing-a-development-branch.
 
 ## Release
