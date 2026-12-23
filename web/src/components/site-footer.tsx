@@ -1,17 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Bug, Spade } from "lucide-react";
+import { Bug, ExternalLink, Spade } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { NAV_ITEMS } from "@/components/header-nav";
 import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
+import { YOUTUBE_URL } from "@/lib/seo";
 import { PAGE, FOCUS_RING } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
 const LINK = cn("inline-flex w-fit items-center gap-1.5 rounded-sm transition-colors hover:text-brand", FOCUS_RING);
 
-/** Site footer (Doop `SiteFooter`): logo + tagline, sections, «Партнёрам» and «Сообщить о проблеме». */
+/** Site footer (Doop `SiteFooter`): logo + tagline, sections, «Партнёрам», our YouTube channel and «Сообщить о проблеме». */
 export function SiteFooter() {
   const t = useTranslations("footer");
   const nav = useTranslations("nav");
@@ -43,6 +44,10 @@ export function SiteFooter() {
             <Link href="/partners" className={cn(LINK, "font-semibold text-brand hover:opacity-80")}>
               {t("partners")}
             </Link>
+            <a href={YOUTUBE_URL} target="_blank" rel="noopener" className={LINK}>
+              YouTube
+              <ExternalLink className="size-3.5 shrink-0" />
+            </a>
             <button type="button" onClick={() => setBugOpen(true)} className={cn(LINK, "cursor-pointer text-left")}>
               <Bug className="size-3.5 shrink-0" />
               {t("reportProblem")}

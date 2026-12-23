@@ -9,6 +9,7 @@ import { changedFields, duplicateEventError, matchConflictError, matchEvents } f
 import { sendError } from "../../lib/httpError";
 import { festivalPageTags, revalidateWeb } from "../../lib/revalidate";
 import { canonicalTimezone, withPhase } from "../../lib/phase";
+import { youtubeVideoId } from "../../lib/youtubeVideoId";
 import { FESTIVAL_SKIP_KEY, festivalSkipReason, festivalStem, parseSkipList } from "../../lib/festivalSkip";
 
 const router = Router();
@@ -22,6 +23,7 @@ const FESTIVAL_FIELDS = {
   startDate: "date", endDate: "date", status: STATUS, coverUrl: "mediaUrl", guarantee: "number",
   guaranteeCurrency: "currency", playersLeft: "int", sourceUrl: "string", hendonmobId: "string",
   venue: "string", timezone: "string", tier: oneOf(["WHITELIST", "THRESHOLD", "CIS", "CALENDAR"] as const), liveCoverage: "bool",
+  videos: "strings",
 } as const;
 
 const EVENT_FIELDS = {
@@ -39,7 +41,7 @@ const EVENT_SELECT = {
 /**
  * parseFields + an IANA check of timezone ("Europe/Minsk"), which the schedule is rendered in and the status derived
  * in (lib/phase.ts, also in SQL); the canonical name is stored. Offsets ("+03:00") are refused although Intl takes
- * them: Postgres reads them POSIX-style, sign inverted.
+ * them: Postgres reads them POSIX-style, sign inverted. `videos` takes YouTube links or ids and stores unique ids.
  */
 function parseFestival(body: Record<string, unknown>) {
   const f = parseFields(body, FESTIVAL_FIELDS, FESTIVAL_NN);
@@ -49,6 +51,15 @@ function parseFestival(body: Record<string, unknown>) {
     const canonical = canonicalTimezone(tz);
     if (!canonical) return { error: `timezone must be an IANA zone like "Europe/Minsk", got ${JSON.stringify(tz)}` };
     f.data.timezone = canonical;
+  }
+  if (f.data.videos) {
+    const ids: string[] = [];
+    for (const v of f.data.videos as string[]) {
+      const id = youtubeVideoId(v);
+      if (!id) return { error: `videos must be YouTube video links or ids, got ${JSON.stringify(v)}` };
+      if (!ids.includes(id)) ids.push(id);
+    }
+    f.data.videos = ids;
   }
   return f;
 }
@@ -227,7 +238,7 @@ router.get("/festivals", asyncHandler(async (req, res) => {
     orderBy: { startDate: "asc" },
     select: {
       slug: true, nameEn: true, nameRu: true, series: true, timezone: true, startDate: true, endDate: true, status: true, tier: true,
-      liveCoverage: true, sourceUrl: true, hendonmobId: true, coverUrl: true, guarantee: true, guaranteeCurrency: true,
+      liveCoverage: true, videos: true, sourceUrl: true, hendonmobId: true, coverUrl: true, guarantee: true, guaranteeCurrency: true,
       venue: true, location: true, country: true,
     },
   });
