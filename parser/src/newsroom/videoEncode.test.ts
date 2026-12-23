@@ -127,7 +127,7 @@ it("encodeVideo: refuses a result shorter than the source", async () => {
   const { dir, src } = tmp();
   Object.assign(fake, { probe: JSON.stringify(probe(1920, 1080, { duration: "10" })), outSec: "5.0", write: true });
   await expect(encodeVideo(src, dir)).rejects.toThrow(
-    "1080.mp4 is 5 s long, the source is 10 s: the source file is damaged or incomplete",
+    "1080.mp4 is 5 s long, the source's picture is 10 s: the source file is damaged or incomplete",
   );
   expect(readManifest(dir)).toEqual({});
   expect(fs.readdirSync(dir).sort()).toEqual(["manifest.json", "source.mov"]);
@@ -176,4 +176,29 @@ it.each([
   fake.fail = cause;
   const message = `${at === undefined ? `${hint} ${src}` : hint}\nError opening input: Invalid data\nError opening input files`;
   await expect(makePoster(src, dir, at)).rejects.toMatchObject({ message, cause });
+});
+
+/** A 9 s file whose picture says its own length (`video`: fields of the video stream). */
+const soundTail = (video: object) =>
+  JSON.stringify({ streams: [{ codec_type: "video", width: 1920, height: 1080, ...video }, { codec_type: "audio" }], format: { duration: "9" } });
+
+it.each([
+  ["the stream's duration", { duration: "5.000000" }, "5"],
+  ["MKV's tag", { tags: { DURATION: "00:00:05.000000000" } }, "5"],
+  ["a late picture: the result is longer", { duration: "5.000000" }, "9"],
+])("encodeVideo: sound past the picture is not damage (%s)", async (_case, video, outSec) => {
+  const { dir, src } = tmp();
+  Object.assign(fake, { probe: soundTail(video), outSec, write: true });
+  await encodeVideo(src, dir);
+  // the manifest keeps the file's length
+  expect(readManifest(dir).durationSec).toBe(9);
+});
+
+it.each([
+  ["stream", { duration: "10.000000" }],
+  ["tag", { tags: { DURATION: "00:00:10.000000000" } }],
+])("encodeVideo: a picture shorter than the source's %s is refused", async (_case, video) => {
+  const { dir, src } = tmp();
+  Object.assign(fake, { probe: soundTail(video), outSec: "5.0", write: true });
+  await expect(encodeVideo(src, dir)).rejects.toThrow("1080.mp4 is 5 s long, the source's picture is 10 s: the source file is damaged or incomplete");
 });

@@ -13,6 +13,7 @@ type Probe = {
     width?: number;
     height?: number;
     duration?: string;
+    tags?: { DURATION?: string };
     pix_fmt?: string;
     color_transfer?: string;
     disposition?: { default?: number; attached_pic?: number };
@@ -39,6 +40,14 @@ const HDR_TRANSFERS = ["smpte2084", "arib-std-b67"];
 const RGB_PIX_FMT = /^(gbr|rgb|bgr|argb|abgr|0rgb|0bgr|x2rgb|x2bgr|pal8)/;
 // an attached cover is a video stream too
 const videoStream = (p: Probe) => p.streams?.find((s) => s.codec_type === "video" && !s.disposition?.attached_pic);
+
+/** Length of the picture: sound may run past it. MKV has it only as a tag; the container's length is the last resort. */
+function pictureSec(p: Probe): number {
+  const v = videoStream(p);
+  if (Number(v?.duration) > 0) return Number(v!.duration);
+  const t = /^(\d+):(\d+):([\d.]+)$/.exec(v?.tags?.DURATION ?? "");
+  return t ? Number(t[1]) * 3600 + Number(t[2]) * 60 + Number(t[3]) : Number(p.format?.duration);
+}
 
 /** ffprobe JSON → size and length; throws when the site cannot take the file. */
 export function parseProbe(p: Probe): SourceInfo {
@@ -109,17 +118,20 @@ function checkSource(src: string, dir: string, targets: string[]) {
   }
 }
 
-/** ffmpeg exits 0 on a cut-off source, so a rendition is compared with the length the source declares. */
-async function checkLength(file: string, name: string, durationSec: number) {
+/** ffmpeg exits 0 on a cut-off source, so a rendition must not be shorter than the picture the source declares. */
+async function checkLength(file: string, name: string, sourceSec: number) {
   const seconds = Number(videoStream(await probeFile(file))?.duration);
-  if (!(Math.abs(seconds - durationSec) <= Math.max(2, durationSec / 100))) {
-    throw new Error(`${name} is ${Math.round(seconds)} s long, the source is ${durationSec} s: the source file is damaged or incomplete`);
+  if (!(seconds >= sourceSec - Math.max(2, sourceSec / 100))) {
+    throw new Error(
+      `${name} is ${Math.round(seconds)} s long, the source's picture is ${Math.round(sourceSec)} s: the source file is damaged or incomplete`,
+    );
   }
 }
 
 export async function encodeVideo(src: string, dir: string): Promise<Manifest> {
   checkSource(src, dir, RENDITIONS.flatMap((r) => [`${r.name}.mp4`, `${r.name}.new.mp4`]));
-  const info = parseProbe(await probeFile(src));
+  const probe = await probeFile(src);
+  const info = parseProbe(probe);
   fs.mkdirSync(dir, { recursive: true });
   const renditions = renditionsFor(info.height);
   const files: Manifest["files"] = {};
@@ -132,7 +144,7 @@ export async function encodeVideo(src: string, dir: string): Promise<Manifest> {
     fs.rmSync(fresh, { force: true });
     try {
       await ffmpeg(encodeArgs(src, fresh, r, info));
-      await checkLength(fresh, `${r.name}.mp4`, info.durationSec);
+      await checkLength(fresh, `${r.name}.mp4`, pictureSec(probe));
       fs.renameSync(fresh, out);
     } finally {
       fs.rmSync(fresh, { force: true });
