@@ -67,6 +67,7 @@
 - С наступающим - Happy early New Year, не Early Happy New Year: early стоит перед названием праздника. «Early Happy New Year!!» → «Happy early New Year!!»
 - Обсуждают друг с другом каждую раздачу - talk through every hand either of them plays, не every hand they play with each other: читается как раздачи друг против друга. «the couple discuss every hand they play with each other» → «the couple talk through every hand either of them plays»
 - за первые два (часа) - повтори hours: the first two после players читается как первые два игрока. «with only two players busting in the first two» → «with only two players busting in the first two hours»
+- Две цитаты разных людей подряд разводи словами автора: иначе вторую приписывают первому говорящему. «Snoop greeted him: "What's up, Doug." "For Snoop Dogg to know who I am» → «Snoop greeted him with "What's up, Doug." Polk was thrilled: "For Snoop Dogg to know who I am»
 
 ## Переводчик (RU)
 
