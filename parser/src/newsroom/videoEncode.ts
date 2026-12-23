@@ -64,9 +64,10 @@ export function readManifest(dir: string): Manifest {
   const file = path.join(dir, "manifest.json");
   return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as Manifest) : {};
 }
+const saveManifest = (dir: string, m: Manifest) => fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(m, null, 2));
 function writeManifest(dir: string, m: Manifest): Manifest {
   const all = { ...readManifest(dir), ...m };
-  fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(all, null, 2));
+  saveManifest(dir, all);
   return all;
 }
 
@@ -76,12 +77,15 @@ export async function encodeVideo(src: string, dir: string): Promise<Manifest> {
   fs.mkdirSync(dir, { recursive: true });
   const renditions = renditionsFor(info.height);
   const files: Manifest["files"] = {};
+  // the MP4s are about to be overwritten: forget the video of an earlier run, keep its poster
+  const { poster } = readManifest(dir);
+  saveManifest(dir, { poster });
   for (const r of renditions) {
     const out = path.join(dir, `${r.name}.mp4`);
     await ffmpeg(encodeArgs(src, out, r));
     files[r.name] = out;
   }
-  // written last: an interrupted run leaves no manifest that points at half a file
+  // the video keys are written only here, so an interrupted run leaves no manifest that points at half a file
   return writeManifest(dir, { durationSec: info.durationSec, width: renditions[0].width, height: renditions[0].height, files });
 }
 
@@ -92,8 +96,13 @@ export async function makePoster(src: string, dir: string, at?: number): Promise
   // a new name first: the poster.jpg of an earlier run must not count as this run's frame
   const fresh = path.join(dir, "poster.new.jpg");
   fs.rmSync(fresh, { force: true });
-  await ffmpeg(posterArgs(src, fresh, at));
-  if (!fs.existsSync(fresh)) throw new Error("no frame there: --at is past the end of the video");
+  try {
+    await ffmpeg(posterArgs(src, fresh, at));
+    if (!fs.existsSync(fresh)) throw new Error("ffmpeg wrote no frame");
+  } catch (cause) {
+    const message = at === undefined ? `cannot read the picture ${src}` : `no frame at ${at} s: is it past the end of the video?`;
+    throw new Error(message, { cause });
+  }
   fs.renameSync(fresh, poster);
   return writeManifest(dir, { poster });
 }
