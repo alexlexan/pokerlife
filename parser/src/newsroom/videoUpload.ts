@@ -35,9 +35,15 @@ export async function uploadVideoDir(dir: string, slug: string, lang: string, de
   if (m.encoding) throw new Error(`the encode in ${dir} did not finish: run videos encode again`);
   if (!m.files && !m.poster) throw new Error(`no manifest.json with files in ${dir}: run videos encode first`);
   const send = async (file: string, suffix: string, type: string) => {
+    const before = fs.statSync(file);
     const key = `${PREFIX}${slug}/${lang}/${await fileHash(file)}-${suffix}`;
     // an interrupted upload is simply repeated: finished files are found here
-    if ((await deps.size(key)) !== fs.statSync(file).size) await deps.put(file, key, type);
+    if ((await deps.size(key)) !== before.size) await deps.put(file, key, type);
+    // the key promises the content that was hashed
+    const after = fs.statSync(file);
+    if (after.ino !== before.ino || after.size !== before.size || after.mtimeMs !== before.mtimeMs) {
+      throw new Error(`${file} changed during the upload: run the upload again`);
+    }
     return `${base}/${key}`;
   };
   const out: UploadedVideo = {};
@@ -50,11 +56,15 @@ export async function uploadVideoDir(dir: string, slug: string, lang: string, de
   return out;
 }
 
+// what uploadVideoDir writes; a query, #, % or // would make S3 delete nothing and still answer "done"
+const VIDEO_KEY = /^assets\/learn\/[a-z0-9-]+\/(ru|en)\/[\w.-]+$/;
+
 /** The object key of a teaching-video file, or null: nothing else may be deleted from here. */
 export function videoKeyOf(url: string, publicUrl: string | undefined): string | null {
   const base = baseOf(publicUrl);
-  if (!url.startsWith(`${base}/${PREFIX}`) || url.includes("..")) return null;
-  return url.slice(base.length + 1);
+  if (!url.startsWith(`${base}/`) || url.includes("..")) return null;
+  const key = url.slice(base.length + 1);
+  return VIDEO_KEY.test(key) ? key : null;
 }
 
 /** Deletes files the API no longer refers to. The row is already changed, so a failure is reported, not thrown. */

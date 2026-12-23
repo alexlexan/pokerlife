@@ -1,7 +1,7 @@
 import { ReadStream } from "fs";
 import { DeleteObjectCommand, HeadObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { deleteObject, extToContentType, objectSize, uploadFile } from "./s3";
+import { deleteObject, extToContentType, objectSize, uploadBuffer, uploadFile } from "./s3";
 
 const upload = vi.hoisted(() => ({ options: [] as any[], done: vi.fn() }));
 vi.mock("@aws-sdk/lib-storage", () => ({
@@ -30,7 +30,9 @@ describe("objects in the bucket", () => {
   const send = vi.fn();
   beforeEach(() => {
     vi.stubEnv("S3_BUCKET", "bucket");
-    vi.spyOn(S3Client.prototype, "send").mockImplementation(send);
+    vi.spyOn(S3Client.prototype, "send").mockImplementation(function (this: S3Client, ...args: unknown[]) {
+      return send.apply(this, args);
+    });
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -53,7 +55,15 @@ describe("objects in the bucket", () => {
     send.mockRejectedValue(failure("NotFound", 404));
     expect(await objectSize("k")).toBeNull();
   });
-  it.each([failure("Forbidden", 403), failure("InternalError", 500), failure("TimeoutError")])(
+  it("objectSize: a 403 says what is probably wrong", async () => {
+    const error = failure("Forbidden", 403);
+    send.mockRejectedValue(error);
+    await expect(objectSize("assets/learn/a.mp4")).rejects.toMatchObject({
+      message: "S3 refused HEAD assets/learn/a.mp4 (403): the credentials may lack ListBucket",
+      cause: error,
+    });
+  });
+  it.each([failure("InternalError", 500), failure("TimeoutError")])(
     "objectSize: $name is an error, not an absent file",
     async (error) => {
       send.mockRejectedValue(error);
@@ -79,6 +89,33 @@ describe("objects in the bucket", () => {
     upload.done.mockRejectedValue(new Error("down"));
     await expect(uploadFile(__filename, "k", "video/mp4")).rejects.toThrow("down");
     upload.options[0].params.Body.destroy();
+  });
+  const settings = async (client: any) => ({
+    maxAttempts: await client.config.maxAttempts(),
+    forcePathStyle: client.config.forcePathStyle,
+    region: await client.config.region(),
+    handler: await client.config.requestHandler.configProvider,
+  });
+  it("uploadFile: its own client that waits longer, gives up on a stalled part and retries more", async () => {
+    await uploadFile(__filename, "k", "video/mp4");
+    const { client, params } = upload.options[0];
+    params.Body.destroy();
+    const own = await settings(client);
+    expect(own).toMatchObject({ maxAttempts: 10, forcePathStyle: true });
+    expect(own.handler).toMatchObject({ connectionTimeout: 5_000, requestTimeout: 300_000, throwOnRequestTimeout: true });
+    expect(own.handler.socketTimeout).toBeUndefined();
+
+    send.mockResolvedValue({ ContentLength: 1 });
+    await objectSize("k");
+    await deleteObject("k");
+    await uploadBuffer(Buffer.from("x"), "k", "text/plain");
+    const [shared, ...rest] = send.mock.contexts;
+    expect(shared).not.toBe(client);
+    for (const other of rest) expect(other).toBe(shared);
+    const common = await settings(shared);
+    expect(common).toMatchObject({ maxAttempts: 2, forcePathStyle: true, region: own.region });
+    expect(common.handler).toMatchObject({ connectionTimeout: 5_000, requestTimeout: 60_000 });
+    expect(common.handler.throwOnRequestTimeout).toBeUndefined();
   });
   it("deleteObject: deletes exactly this key", async () => {
     send.mockResolvedValue({});
