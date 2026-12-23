@@ -24,8 +24,14 @@ type Probe = {
 /** `audio`: which audio track to take (index among the audio streams); `rgb`: the source is not YUV. */
 export type SourceInfo = { width: number; height: number; durationSec: number; audio: number; rgb: boolean };
 export type Rendition = { name: "1080" | "720"; width: number; height: number; crf: number; maxrate: string; bufsize: string };
-/** Present keys only: `videos poster` alone (a new cover) leaves the video part out. */
-export type Manifest = { durationSec?: number; width?: number; height?: number; files?: { "1080"?: string; "720"?: string }; poster?: string };
+/**
+ * Present keys only: `videos poster` alone (a new cover) leaves the video part out. `encoding`: an encode was started
+ * here and has not finished, so nothing may be uploaded from the folder.
+ */
+export type Manifest = {
+  durationSec?: number; width?: number; height?: number; files?: { "1080"?: string; "720"?: string }; poster?: string;
+  encoding?: boolean;
+};
 
 const RENDITIONS: readonly Rendition[] = [
   { name: "1080", width: 1920, height: 1080, crf: 21, maxrate: "5M", bufsize: "10M" },
@@ -136,8 +142,7 @@ export async function encodeVideo(src: string, dir: string): Promise<Manifest> {
   const renditions = renditionsFor(info.height);
   const files: Manifest["files"] = {};
   // the MP4s are about to be replaced: forget the video of an earlier run, keep its poster
-  const { poster } = readManifest(dir);
-  saveManifest(dir, { poster });
+  saveManifest(dir, { poster: readManifest(dir).poster, encoding: true });
   for (const r of renditions) {
     const out = path.join(dir, `${r.name}.mp4`);
     const fresh = path.join(dir, `${r.name}.new.mp4`);
@@ -152,7 +157,10 @@ export async function encodeVideo(src: string, dir: string): Promise<Manifest> {
     files[r.name] = out;
   }
   // the video keys are written only here, so an interrupted run leaves no manifest that points at half a file
-  return writeManifest(dir, { durationSec: info.durationSec, width: renditions[0].width, height: renditions[0].height, files });
+  const done: Manifest = { ...readManifest(dir), durationSec: info.durationSec, width: renditions[0].width, height: renditions[0].height, files };
+  delete done.encoding;
+  saveManifest(dir, done);
+  return done;
 }
 
 /** The end of ffmpeg's own report: the error's message starts with the whole command line. */

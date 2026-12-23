@@ -3,6 +3,7 @@ import os from "os";
 import path from "path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { encodeArgs, encodeVideo, makePoster, parseProbe, posterArgs, readManifest, renditionsFor } from "./videoEncode";
+import { uploadVideoDir } from "./videoUpload";
 
 // a fake ffmpeg/ffprobe. ffmpeg succeeds and writes no frame (what a seek past the end can do) unless `write` or `fail`
 // is set; ffprobe answers `probe` for a source and `outSec` for an encoded file
@@ -105,14 +106,38 @@ it("makePoster: a poster of an earlier run is not a new frame", async () => {
   expect(fs.readFileSync(path.join(dir, "poster.jpg"), "utf8")).toBe("old");
 });
 
-it("encodeVideo: an interrupted re-run leaves only the poster in the manifest", async () => {
+it("encodeVideo: an interrupted re-run leaves the poster and the unfinished mark", async () => {
   const { dir, src } = tmp();
   const old = { durationSec: 9, width: 1920, height: 1080, files: { "1080": "/old/1080.mp4" }, poster: "/old/poster.jpg" };
   fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(old));
   fake.probe = JSON.stringify(probe(1920, 1080));
   fake.fail = new Error("interrupted");
   await expect(encodeVideo(src, dir)).rejects.toThrow("interrupted");
-  expect(readManifest(dir)).toEqual({ poster: "/old/poster.jpg" });
+  expect(readManifest(dir)).toEqual({ poster: "/old/poster.jpg", encoding: true });
+});
+
+it("an interrupted re-encode is not uploaded, not even its old poster", async () => {
+  const { dir, src } = tmp();
+  const poster = path.join(dir, "poster.jpg");
+  fs.writeFileSync(poster, "old");
+  fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ durationSec: 9, files: { "1080": "/old/1080.mp4" }, poster }));
+  fake.probe = JSON.stringify(probe(1920, 1080));
+  fake.fail = new Error("interrupted");
+  await expect(encodeVideo(src, dir)).rejects.toThrow("interrupted");
+  const deps = { size: vi.fn(async () => null), put: vi.fn(async () => {}), publicUrl: "https://cdn.example" };
+  const refusal = `the encode in ${dir} did not finish: run videos encode again`;
+  await expect(uploadVideoDir(dir, "a", "ru", deps)).rejects.toThrow(refusal);
+  // a new cover does not finish the encode
+  Object.assign(fake, { fail: undefined, write: true });
+  await makePoster(src, dir);
+  expect(readManifest(dir).encoding).toBe(true);
+  await expect(uploadVideoDir(dir, "a", "ru", deps)).rejects.toThrow(refusal);
+  expect(deps.size).not.toHaveBeenCalled();
+  expect(deps.put).not.toHaveBeenCalled();
+  // the next encode that succeeds removes the mark
+  expect(await encodeVideo(src, dir)).not.toHaveProperty("encoding");
+  expect(readManifest(dir)).not.toHaveProperty("encoding");
+  expect(readManifest(dir).poster).toBe(poster);
 });
 
 it("encodeVideo: the files get their names once they are as long as the source", async () => {
@@ -129,7 +154,7 @@ it("encodeVideo: refuses a result shorter than the source", async () => {
   await expect(encodeVideo(src, dir)).rejects.toThrow(
     "1080.mp4 is 5 s long, the source's picture is 10 s: the source file is damaged or incomplete",
   );
-  expect(readManifest(dir)).toEqual({});
+  expect(readManifest(dir)).toEqual({ encoding: true });
   expect(fs.readdirSync(dir).sort()).toEqual(["manifest.json", "source.mov"]);
 });
 

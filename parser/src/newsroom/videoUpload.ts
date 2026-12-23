@@ -31,6 +31,8 @@ export async function uploadVideoDir(dir: string, slug: string, lang: string, de
   if (lang !== "ru" && lang !== "en") throw new Error(`language: ru | en (got ${lang})`);
   const base = baseOf(deps.publicUrl);
   const m = readManifest(dir);
+  // the kept poster alone would pass for "only a new cover" and the missing video would go unnoticed
+  if (m.encoding) throw new Error(`the encode in ${dir} did not finish: run videos encode again`);
   if (!m.files && !m.poster) throw new Error(`no manifest.json with files in ${dir}: run videos encode first`);
   const send = async (file: string, suffix: string, type: string) => {
     const key = `${PREFIX}${slug}/${lang}/${await fileHash(file)}-${suffix}`;
@@ -60,8 +62,8 @@ export async function deleteVideoFiles(urls: string[], deps: { del: (key: string
   const deleted: string[] = [];
   const failed: string[] = [];
   for (const url of urls) {
-    const key = videoKeyOf(url, deps.publicUrl);
     try {
+      const key = videoKeyOf(url, deps.publicUrl);
       if (!key) throw new Error("not ours");
       await deps.del(key);
       deleted.push(url);

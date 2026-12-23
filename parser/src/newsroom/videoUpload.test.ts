@@ -37,6 +37,16 @@ describe("uploadVideoDir", () => {
     const out = await uploadVideoDir(dir, "a", "ru", { size: async () => null, put: async () => {}, publicUrl: PUBLIC });
     expect(Object.keys(out)).toEqual(["posterUrl"]);
   });
+  it("refuses a folder whose encode did not finish, before any S3 call", async () => {
+    const size = vi.fn(async () => null);
+    const put = vi.fn(async () => {});
+    const dir = folder({ encoding: true });
+    await expect(uploadVideoDir(dir, "a", "ru", { size, put, publicUrl: PUBLIC })).rejects.toThrow(
+      `the encode in ${dir} did not finish: run videos encode again`,
+    );
+    expect(size).not.toHaveBeenCalled();
+    expect(put).not.toHaveBeenCalled();
+  });
   it("refuses a bad slug, a bad language and an empty folder", async () => {
     const deps = { size: async () => null, put: async () => {}, publicUrl: PUBLIC };
     await expect(uploadVideoDir(folder(), "../x", "ru", deps)).rejects.toThrow(/slug/);
@@ -49,6 +59,12 @@ describe("deleting", () => {
   it("only keys under assets/learn/ on our CDN", () => {
     expect(videoKeyOf(`${PUBLIC}/assets/learn/a/ru/1.mp4`, PUBLIC)).toBe("assets/learn/a/ru/1.mp4");
     for (const u of [`${PUBLIC}/assets/media/a.mp4`, "https://evil.com/assets/learn/a.mp4", `${PUBLIC}/assets/learn/../media/a.mp4`]) expect(videoKeyOf(u, PUBLIC)).toBeNull();
+  });
+  it("without S3_PUBLIC_URL reports every file and deletes nothing", async () => {
+    const del = vi.fn(async () => {});
+    const urls = [`${PUBLIC}/assets/learn/a/ru/1.mp4`, `${PUBLIC}/assets/media/a.mp4`];
+    expect(await deleteVideoFiles(urls, { del, publicUrl: undefined })).toEqual({ deleted: [], failed: urls });
+    expect(del).not.toHaveBeenCalled();
   });
   it("reports what could not be deleted instead of failing", async () => {
     const del = vi.fn(async (key: string) => { if (key.endsWith("2.mp4")) throw new Error("down"); });
