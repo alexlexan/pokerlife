@@ -190,6 +190,8 @@ model Festival {
   timezone      String?
   tier          FestivalTier?
   liveCoverage  Boolean       @default(false)
+  /// Our YouTube videos about the series: video ids, in the order the page shows them
+  videos        String[]      @default([])
   posts         Post[]
   media         MediaAsset[]
   streams       Stream[]

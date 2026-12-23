@@ -228,9 +228,23 @@ describe("currency on festival/event writes", () => {
     expect(written).toEqual({ tier: "CALENDAR" });
   });
 
+  it("PATCH /agent/festivals/:slug stores videos as unique YouTube ids, refuses other links", async () => {
+    let written: unknown;
+    const db = {
+      "festival.findUnique": { id: "f1" },
+      "festival.update": (a: { data: unknown }) => { written = a.data; return { id: "f1" }; },
+    };
+    const patch = (videos: string[]) => call(db, "/agent/festivals/x", { method: "PATCH", headers: AGENT, body: { videos } });
+    expect((await patch(["https://youtu.be/SnRx2ENI1kg", "InvnaxCQfoA", "SnRx2ENI1kg"])).status).toBe(200);
+    expect(written).toEqual({ videos: ["SnRx2ENI1kg", "InvnaxCQfoA"] });
+    const bad = await patch(["https://vimeo.com/1"]);
+    expect(bad.status).toBe(400);
+    expect(bad.body.message).toMatch(/^videos must be YouTube/);
+  });
+
   it("GET /agent/festivals returns the status derived from the dates, not the stored column", async () => {
     const cols = {
-      nameEn: "F", nameRu: null, series: null, tier: null, liveCoverage: false, sourceUrl: null, hendonmobId: null, coverUrl: null,
+      nameEn: "F", nameRu: null, series: null, tier: null, liveCoverage: false, videos: [], sourceUrl: null, hendonmobId: null, coverUrl: null,
       guarantee: null, guaranteeCurrency: null, venue: null, location: null, country: null,
     };
     const r = await call({

@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { IMAGE_HOSTS } from "./src/lib/image-hosts";
+import { wwwRedirects } from "./src/lib/www-redirect";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -50,6 +51,9 @@ const nextConfig: NextConfig = {
   // carry a trailing id segment).
   outputFileTracingIncludes: {
     "/*/learn/strategy/*/opengraph-image{,/**}": ["./src/assets/fonts/**"],
+  },
+  async redirects() {
+    return wwwRedirects(process.env.NEXT_PUBLIC_SITE_URL ?? "https://poker-loop.com");
   },
   async headers() {
     // The site runs behind the granite.so edge (TLS only, no nginx), so every security header comes from here.

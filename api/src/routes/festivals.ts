@@ -141,7 +141,7 @@ router.get("/:slug", asyncHandler(async (req: Request, res: Response) => {
   const slug = req.params.slug as string;
   const festival = await prisma.festival.findUnique({
     where: { slug },
-    select: { ...FESTIVAL_PUBLIC_SELECT, events: { orderBy: [{ startDate: "asc" }, { id: "asc" }] } },
+    select: { ...FESTIVAL_PUBLIC_SELECT, videos: true, events: { orderBy: [{ startDate: "asc" }, { id: "asc" }] } },
   });
   if (!festival) {
     sendError(res, 404, "not_found", "Festival not found");
