@@ -64,10 +64,11 @@ describe("POST", () => {
 });
 
 describe("PATCH", () => {
-  const patch = async (row: unknown, body: unknown) => {
+  const patch = async (row: unknown, body: unknown, after: unknown[] = []) => {
     let written: Write | null = null;
     const r = await call({
       "learnVideo.findUnique": row, "learnVideo.update": (a: Write) => { written = a; return { id: "v1" }; }, "player.findMany": [],
+      "learnVideo.findMany": after,
     }, "PATCH", "/final-table/ru", body);
     return { ...r, data: (written as Write | null)?.data };
   };
@@ -79,8 +80,13 @@ describe("PATCH", () => {
     expect(again.data).toEqual({ hidden: false });
   });
   it("returns the replaced files for deletion", async () => {
-    const r = await patch(stored, { url1080: cdn("2-1080.mp4"), posterUrl: cdn("p1.jpg") });
+    const r = await patch(stored, { url1080: cdn("2-1080.mp4"), posterUrl: cdn("p1.jpg") }, [{ ...stored, url1080: cdn("2-1080.mp4") }]);
     expect(r.body).toEqual({ slug: "final-table", lang: "ru", removed: [cdn("1-1080.mp4")] });
+  });
+  it("keeps a file that moved to another field", async () => {
+    const after = { ...stored, url1080: cdn("2-1080.mp4"), url720: stored.url1080 };
+    const r = await patch(stored, { url1080: after.url1080, url720: after.url720 }, [after]);
+    expect(r.body).toEqual({ slug: "final-table", lang: "ru", removed: [stored.url720] });
   });
   it("checks the row after the change; [] clears the players", async () => {
     expect((await patch(stored, { url1080: null, url720: null })).status).toBe(400);
@@ -90,7 +96,20 @@ describe("PATCH", () => {
   it("404 for an unknown video", async () => expect((await patch(null, { hidden: true })).status).toBe(404));
 });
 
-it("DELETE removes the row and returns its files", async () => {
-  const r = await call({ "learnVideo.findUnique": stored, "learnVideo.delete": { id: "v1" } }, "DELETE", "/final-table/ru");
-  expect(r).toEqual({ status: 200, body: { slug: "final-table", lang: "ru", removed: [input.url1080, input.url720, input.posterUrl] } });
+describe("DELETE", () => {
+  const remove = (row: unknown, left: unknown) =>
+    call({ "learnVideo.findUnique": row, "learnVideo.delete": { id: "v1" }, "learnVideo.findMany": left }, "DELETE", "/final-table/ru");
+
+  it("removes the row and returns its files, each once", async () => {
+    let query: unknown;
+    const r = await remove({ ...stored, url720: stored.url1080 }, (a: { where: unknown }) => { query = a.where; return []; });
+    expect(r).toEqual({ status: 200, body: { slug: "final-table", lang: "ru", removed: [input.url1080, input.posterUrl] } });
+    const urls = { in: [input.url1080, input.posterUrl] };
+    expect(query).toEqual({ OR: [{ url1080: urls }, { url720: urls }, { posterUrl: urls }] });
+  });
+  it("keeps a cover the other language still uses", async () => {
+    const en = { ...stored, id: "v2", lang: "en", url1080: cdn("en-1080.mp4"), url720: null };
+    const r = await remove(stored, [en]);
+    expect(r.body).toEqual({ slug: "final-table", lang: "ru", removed: [input.url1080, input.url720] });
+  });
 });

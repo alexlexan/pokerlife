@@ -1,5 +1,6 @@
 // api/src/routes/agent/learnVideos.ts — teaching videos for `nr-admin videos …`. The API never touches the files: a
-// replaced or deleted one is returned in `removed`, and the CLI deletes it from S3 (parser videoUpload.ts).
+// replaced or deleted one that no video uses any more is returned in `removed`, and the CLI deletes it from S3 (parser
+// videoUpload.ts).
 import { Router } from "express";
 import type { Prisma } from "../../generated/prisma/client";
 import { asyncHandler } from "../../lib/asyncHandler";
@@ -13,7 +14,19 @@ const FILES = ["url1080", "url720", "posterUrl"] as const;
 const FILE_SELECT = { id: true, url1080: true, url720: true, posterUrl: true } as const;
 const refresh = (slug: string) => void revalidateWeb([TAG.learnVideos, TAG.learnVideo(slug)]);
 
-/** festivalSlug / playerSlugs → ids; a key that is absent stays untouched, null or [] clears. */
+/** Of the row's old files, those no video refers to any more: a file may have moved to another field, or be shared by the RU and EN versions. */
+async function unusedFiles(old: Record<(typeof FILES)[number], string | null>): Promise<string[]> {
+  const urls = [...new Set(FILES.flatMap((k) => (old[k] ? [old[k]] : [])))];
+  if (!urls.length) return [];
+  const rows = await prisma.learnVideo.findMany({
+    where: { OR: FILES.map((k) => ({ [k]: { in: urls } })) },
+    select: { url1080: true, url720: true, posterUrl: true },
+  });
+  const used = new Set(rows.flatMap((r) => FILES.map((k) => r[k])));
+  return urls.filter((u) => !used.has(u));
+}
+
+/** festivalSlug / playerSlugs → ids; a key that is absent stays untouched; festivalSlug null and playerSlugs [] clear. */
 async function resolveLinks(body: Record<string, unknown>): Promise<{ festivalId?: string | null; playerIds?: { id: string }[] } | { error: string }> {
   const out: { festivalId?: string | null; playerIds?: { id: string }[] } = {};
   const { festivalSlug, playerSlugs } = body;
@@ -118,7 +131,7 @@ router.patch("/learn-videos/:slug/:lang", asyncHandler(async (req, res) => {
     select: { id: true },
   });
   refresh(slug);
-  const removed = FILES.flatMap((k) => (row[k] && p.data[k] !== undefined && p.data[k] !== row[k] ? [row[k]] : []));
+  const removed = FILES.some((k) => p.data[k] !== undefined) ? await unusedFiles(row) : [];
   res.json({ slug, lang, removed });
 }));
 
@@ -129,7 +142,7 @@ router.delete("/learn-videos/:slug/:lang", asyncHandler(async (req, res) => {
   const { slug, lang, row } = found;
   await prisma.learnVideo.delete({ where: { id: row.id }, select: { id: true } });
   refresh(slug);
-  res.json({ slug, lang, removed: FILES.flatMap((k) => (row[k] ? [row[k]] : [])) });
+  res.json({ slug, lang, removed: await unusedFiles(row) });
 }));
 
 export default router;
