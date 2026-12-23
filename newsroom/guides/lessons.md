@@ -68,6 +68,7 @@
 - Обсуждают друг с другом каждую раздачу - talk through every hand either of them plays, не every hand they play with each other: читается как раздачи друг против друга. «the couple discuss every hand they play with each other» → «the couple talk through every hand either of them plays»
 - за первые два (часа) - повтори hours: the first two после players читается как первые два игрока. «with only two players busting in the first two» → «with only two players busting in the first two hours»
 - Две цитаты разных людей подряд разводи словами автора: иначе вторую приписывают первому говорящему. «Snoop greeted him: "What's up, Doug." "For Snoop Dogg to know who I am» → «Snoop greeted him with "What's up, Doug." Polk was thrilled: "For Snoop Dogg to know who I am»
+- любитель коллировать (тип игрока) - calling station, не amateur: любитель здесь тот, кто любит уравнивать, а не непрофессионал. «Against an amateur who likes to call and has top pair on an ace-high board» → «Against a calling station with top pair on an ace-high board»
 
 ## Переводчик (RU)
 
