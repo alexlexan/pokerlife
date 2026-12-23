@@ -24,6 +24,13 @@ describe("parseLearnVideo", () => {
     [{ chapters: [{ t: 60, title: "b" }, { t: 60, title: "c" }] }, /chapters/],
     [{ chapters: [{ t: 1.5, title: "b" }] }, /chapters/],
     [{ chapters: "x" }, /chapters/],
+    [{ chapters: [{ t: 60, title: "b" }, { t: 5, title: "c" }] }, /chapters/],
+    [{ chapters: [null] }, /chapters/],
+    [{ chapters: [{ t: -1, title: "b" }] }, /chapters/],
+    [{ chapters: [{ t: 0, title: " " }] }, /chapters/],
+    [{ width: 0 }, /width/],
+    [{ height: 0 }, /height/],
+    [{ description: " " }, /description/],
   ])("refuses %j", (over, message) => {
     const r = parseLearnVideo({ ...full, ...over }, "create");
     expect("error" in r && r.error).toMatch(message);
@@ -34,6 +41,9 @@ describe("parseLearnVideo", () => {
     expect(parseLearnVideo({ hidden: false }, "update")).toEqual({ data: { hidden: false } });
     expect(parseLearnVideo({ slug: "other" }, "update")).toEqual({ error: "slug and lang cannot be changed" });
     expect(parseLearnVideo({ title: null }, "update")).toEqual({ error: "title cannot be null" });
+    expect(parseLearnVideo({ lang: "en" }, "update")).toEqual({ error: "slug and lang cannot be changed" });
+    expect(parseLearnVideo({ hidden: null }, "update")).toEqual({ error: "hidden cannot be null" });
+    expect(parseLearnVideo({ chapters: null }, "update")).toEqual({ data: { chapters: [] } });
   });
   it("create ignores hidden: a new video always starts hidden", () => {
     expect(parseLearnVideo({ ...full, hidden: false }, "create")).toEqual({ data: full });
