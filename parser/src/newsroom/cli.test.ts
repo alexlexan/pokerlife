@@ -5,6 +5,9 @@ import { run, mediaFindQuery } from "./cli";
 const mediaMock = vi.hoisted(() => ({ uploadFromUrl: vi.fn() }));
 vi.mock("./media", async (importOriginal) => ({ ...(await importOriginal<typeof import("./media")>()), uploadFromUrl: mediaMock.uploadFromUrl }));
 
+const s3Mock = vi.hoisted(() => ({ deleteObject: vi.fn(async (_key: string) => {}) }));
+vi.mock("../lib/s3", async (importOriginal) => ({ ...(await importOriginal<typeof import("../lib/s3")>()), deleteObject: s3Mock.deleteObject }));
+
 type Call = { url: string; method: string; headers: Record<string, string>; body: unknown };
 
 const parseBody = (b: unknown) => {
@@ -661,5 +664,33 @@ describe("cli prediction markets wire", () => {
     const c = calls.find((x) => x.url === "http://api/agent/markets")!;
     expect(c.method).toBe("POST");
     expect(c.body).toMatchObject({ question: "Q", createdBy: "dev" });
+  });
+});
+
+describe("videos", () => {
+  const op = { operator: true };
+  it("show and hide only flip `hidden`", async () => {
+    const calls = stubFetch(() => ({ status: 200, body: { removed: [] } }));
+    await run(["videos", "show", "final-table", "ru"], op);
+    await run(["videos", "hide", "final-table", "ru"], op);
+    expect(calls.map((c) => [c.method, c.url, c.body])).toEqual([
+      ["PATCH", "http://api/agent/learn-videos/final-table/ru", { hidden: false }],
+      ["PATCH", "http://api/agent/learn-videos/final-table/ru", { hidden: true }],
+    ]);
+  });
+  it("remove needs --yes, then deletes the files the API returned", async () => {
+    vi.stubEnv("S3_PUBLIC_URL", "https://cdn");
+    const file = "https://cdn/assets/learn/a/ru/1.mp4";
+    const calls = stubFetch(() => ({ status: 200, body: { slug: "a", lang: "ru", removed: [file] } }));
+    await expect(run(["videos", "remove", "a", "ru"], op)).rejects.toThrow(/--yes/);
+    expect(calls).toHaveLength(0);
+    expect(await run(["videos", "remove", "a", "ru", "--yes"], op)).toEqual({ slug: "a", lang: "ru", deleted: [file], failed: [] });
+    expect(s3Mock.deleteObject).toHaveBeenCalledWith("assets/learn/a/ru/1.mp4");
+  });
+  it("encode refuses a relative path", async () => {
+    await expect(run(["videos", "encode", "a.mp4", "--out", "/tmp/x"], op)).rejects.toThrow(/absolute/);
+  });
+  it.each([["--at"], ["--at="], ["--at", "soon"], ["--at", "-1"]])("poster refuses %s %s", async (...at) => {
+    await expect(run(["videos", "poster", "/tmp/a.mp4", "--out", "/tmp/x", ...at], op)).rejects.toThrow(/--at/);
   });
 });

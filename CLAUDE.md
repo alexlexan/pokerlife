@@ -12,7 +12,7 @@
   `parser/src/newsroom/preamble.test.ts`) — edit the source, never the copies.
 - `.claude/agents/*.md` — **steps**: which guides to read, which CLI commands to run, the report format.
 - `.claude/commands/*.md` — operator commands (`/newsroom` orchestrator, `/post`, `/player`, `/series`, `/channel`,
-  `/source`, `/media`, `/stream`, `/review` — the owner decides cards in review); their shared rules — `newsroom/guides/operator.md`.
+  `/source`, `/media`, `/stream`, `/video`, `/review` — the owner decides cards in review); their shared rules — `newsroom/guides/operator.md`.
 - `newsroom/sources/*.md` — one file per news site (header: kind/status/url); `newsroom/config.json` — run settings.
 - `ops/README.md` — the scheduled headless runs (launchd → `ops/run-newsroom.sh` 4×/day, `ops/run-release.sh` hourly),
   permissions, heartbeat. On prod an agent step from an operator command runs only via `ops/run-agent.sh` (operator.md).

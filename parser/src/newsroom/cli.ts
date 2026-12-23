@@ -20,7 +20,9 @@ import { NOT_FOUND_KEY, NOT_FOUND_DAYS, parseNotFound, markNotFound, recentNotFo
 import { PROGRESS_KEY, isProgressWrite, parseProgress, recordProgress, resetProgress, statusFromRun, startedSince, markDone } from "./progress";
 import { uploadFromUrl, generateImage, backfillDims, viewImage } from "./media";
 import { roleOf } from "./imageRules";
-import { uploadBuffer } from "../lib/s3";
+import { deleteObject, objectSize, uploadBuffer, uploadFile } from "../lib/s3";
+import { absolutePath, encodeVideo, makePoster } from "./videoEncode";
+import { deleteVideoFiles, uploadVideoDir } from "./videoUpload";
 import { STATUSES, FLOWS } from "./card";
 import { assertAgentCommand } from "./guard";
 import { addLesson } from "./lessons";
@@ -81,6 +83,15 @@ streams list   (tracked Twitch/YouTube channels: kind, platform, live, last chec
 streams add --json '{url, kind:"TOURNAMENT"|"STREAMER"|"PLAYER", lang?, displayName?, avatarUrl? (our CDN), playerSlug?, festivalSlug?}'   (operator: parser/bin/nr-admin)
 streams update <slug> --json '{kind?, lang?, displayName?, avatarUrl?, playerSlug?, festivalSlug?, active?}'   (operator: parser/bin/nr-admin)
 streams remove <slug>   (operator: parser/bin/nr-admin; stops tracking, the row stays)
+videos list   (teaching videos of /learn/videos, hidden ones too)
+videos encode <file> --out DIR   (operator: parser/bin/nr-admin; 16:9, ≥720p, with audio → 1080p and 720p MP4 + manifest.json in DIR; absolute paths; run it in the background)
+videos poster <video|image> --out DIR [--at SEC]   (operator: parser/bin/nr-admin; 1280×720 cover from a frame or a picture)
+videos upload <slug> <ru|en> --dir DIR   (operator: parser/bin/nr-admin; DIR → S3; returns the file fields for add/update; safe to repeat)
+videos add --json '{slug, lang, kind:"TOURNAMENT"|"DEEP_RUN"|"HAND"|"THEORY", title, description, url1080, url720, posterUrl, durationSec, width, height, chapters?:[{t,title}], links?:["/learn/…"], playerSlugs?, festivalSlug?}' | --json-file PATH   (operator: parser/bin/nr-admin; created hidden)
+videos update <slug> <ru|en> --json '{…}' | --json-file PATH   (operator: parser/bin/nr-admin; lists are replaced whole; replaced files are deleted)
+videos show <slug> <ru|en>   (operator: parser/bin/nr-admin)
+videos hide <slug> <ru|en>   (operator: parser/bin/nr-admin; the file stays reachable by its direct link)
+videos remove <slug> <ru|en> --yes   (operator: parser/bin/nr-admin; deletes the row and its files for good)
 markets list [--status DRAFT|OPEN|CLOSED|RESOLVED|VOID]   (prediction markets, drafts included)
 markets get <slug>
 markets create --json '{kind, question, questionEn?, rules?, rulesEn?, festival?, event?, player? (slugs), closesAt (ISO), outcomes:[{label, labelEn?, player?}]}' --agent <name>   (created as DRAFT)
@@ -433,6 +444,29 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "streams add": return api().post("/agent/streams", readJsonInput(flags));
     case "streams update": return api().patch(`/agent/streams/${enc(pos())}`, readJsonInput(flags));
     case "streams remove": return api().del(`/agent/streams/${enc(pos())}`);
+    case "videos list": return api().get("/agent/learn-videos");
+    case "videos encode": return encodeVideo(absolutePath("<file>", needPos(positional, 0, "<file>")), absolutePath("--out", need(flags, "out")));
+    case "videos poster": {
+      const at = flags.at === undefined ? undefined : Number(need(flags, "at"));
+      if (at !== undefined && !(at >= 0)) throw new Error("--at must be seconds, e.g. --at 754");
+      return makePoster(absolutePath("<file>", needPos(positional, 0, "<file>")), absolutePath("--out", need(flags, "out")), at);
+    }
+    case "videos upload":
+      return uploadVideoDir(absolutePath("--dir", need(flags, "dir")), needPos(positional, 0, "<slug>"), needPos(positional, 1, "<ru|en>"), {
+        size: objectSize, put: uploadFile, publicUrl: process.env.S3_PUBLIC_URL,
+      });
+    case "videos add": return api().post("/agent/learn-videos", readJsonInput(flags));
+    case "videos update":
+    case "videos show":
+    case "videos hide":
+    case "videos remove": {
+      const route = `/agent/learn-videos/${enc(needPos(positional, 0, "<slug>"))}/${enc(needPos(positional, 1, "<ru|en>"))}`;
+      if (cmd === "videos remove" && flags.yes !== true) throw new Error("videos remove deletes the video and its files for good: add --yes");
+      const { removed, ...rest } = await (cmd === "videos remove"
+        ? api().del<{ removed: string[] }>(route)
+        : api().patch<{ removed: string[] }>(route, cmd === "videos update" ? readJsonInput(flags) : { hidden: cmd === "videos hide" }));
+      return { ...rest, ...(await deleteVideoFiles(removed, { del: deleteObject, publicUrl: process.env.S3_PUBLIC_URL })) };
+    }
     case "markets list": return api().get(`/agent/markets${typeof flags.status === "string" ? `?status=${enc(flags.status)}` : ""}`);
     case "markets get": return api().get(`/agent/markets/${enc(pos())}`);
     case "markets create": return api().post("/agent/markets", { ...readJsonInput(flags), createdBy: need(flags, "agent") });

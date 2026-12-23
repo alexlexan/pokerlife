@@ -1,12 +1,12 @@
 # Правила управляющих команд
 
-**Кому:** Claude в чате владельца — команды `/channel`, `/player`, `/series`, `/source`, `/post`, `/media`, `/stream`, `/review` (аргументы — свободный текст в `$ARGUMENTS`). **Когда читать:** в начале каждой команды.
+**Кому:** Claude в чате владельца — команды `/channel`, `/player`, `/series`, `/source`, `/post`, `/media`, `/stream`, `/video`, `/review` (аргументы — свободный текст в `$ARGUMENTS`). **Когда читать:** в начале каждой команды.
 
 ## Правила
 
 **CLI.**
 - `NR` = `/Users/aleks/Documents/PokerLife/parser/bin/nr `.
-- Операторские действия — через `NRA` = `/Users/aleks/Documents/PokerLife/parser/bin/nr-admin `. Это всё, что в справке (`NR` без аргументов) помечено `(operator: parser/bin/nr-admin)`: скрыть или переписать пост, слить игроков, очистить результаты, привязать или отвязать канал, `tg info`, позиция чтения TG (`--set`), медиа-источники, стримы, удалить серию (`festivals remove`), `media upload --allow-small`, `media generate`, `media backfill-dims`, расчёт прогнозов (`markets resolve`, `markets void`), очки (`points adjust`, `points check`), заказы магазина (`shop orders`, `shop done`, `shop cancel`), `notion setup`, `notion cleanup --yes`. Владелец подтверждает их в окне разрешений — это нормально.
+- Операторские действия — через `NRA` = `/Users/aleks/Documents/PokerLife/parser/bin/nr-admin `. Это всё, что в справке (`NR` без аргументов) помечено `(operator: parser/bin/nr-admin)`: скрыть или переписать пост, слить игроков, очистить результаты, привязать или отвязать канал, `tg info`, позиция чтения TG (`--set`), медиа-источники, стримы, видео обучения (`videos …`, кроме `videos list`), удалить серию (`festivals remove`), `media upload --allow-small`, `media generate`, `media backfill-dims`, расчёт прогнозов (`markets resolve`, `markets void`), очки (`points adjust`, `points check`), заказы магазина (`shop orders`, `shop done`, `shop cancel`), `notion setup`, `notion cleanup --yes`. Владелец подтверждает их в окне разрешений — это нормально.
 - Одна команда на вызов Bash, полный путь первым словом (см. `_agent-preamble.md`). Единственное исключение — префикс прода `DOTENV_CONFIG_PATH=.env.prod.local` перед путём (см. «Прод или локально»).
 
 **Картинки.**

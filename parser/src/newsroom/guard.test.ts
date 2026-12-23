@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import { assertAgentCommand, OPERATOR_COMMANDS } from "./guard";
 
 describe("assertAgentCommand", () => {
-  it.each(["posts hide", "posts update", "players merge", "players results-clear", "channels add", "channels remove", "media-sources update", "media-sources remove", "notion setup", "notion setup-feedback", "streams add", "streams update", "streams remove", "festivals remove", "media generate"])(
+  it.each(["posts hide", "posts update", "players merge", "players results-clear", "channels add", "channels remove", "media-sources update", "media-sources remove", "notion setup", "notion setup-feedback", "streams add", "streams update", "streams remove", "festivals remove", "media generate",
+    "videos encode", "videos poster", "videos upload", "videos add", "videos update", "videos show", "videos hide", "videos remove"])(
     "refuses operator command %s", (cmd) => {
       expect(() => assertAgentCommand(cmd, {})).toThrow(/operator command/);
     });
@@ -45,6 +46,9 @@ describe("assertAgentCommand", () => {
     for (const c of ["posts list", "cards list", "cards update", "cards publish", "posts get", "posts edit", "players upsert", "lessons add", "streams list"]) {
       expect(() => assertAgentCommand(c, {})).not.toThrow();
     }
+  });
+  it("lets agents list the teaching videos", () => {
+    expect(() => assertAgentCommand("videos list", {})).not.toThrow();
   });
   it("keeps the list in one place", () => expect(OPERATOR_COMMANDS).toContain("players merge"));
 });

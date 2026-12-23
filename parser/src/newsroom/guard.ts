@@ -7,6 +7,7 @@ export const OPERATOR_COMMANDS = [
   "markets resolve", "markets void", "points adjust", "points check",
   "shop orders", "shop done", "shop cancel",
   "feedback list", "feedback done",
+  "videos encode", "videos poster", "videos upload", "videos add", "videos update", "videos show", "videos hide", "videos remove",
 ] as const;
 
 /** State keys that feed the owner's digest: agents must not forge them. */
