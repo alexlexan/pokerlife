@@ -669,6 +669,20 @@ describe("cli prediction markets wire", () => {
 
 describe("videos", () => {
   const op = { operator: true };
+  const S3 = { S3_ENDPOINT: "http://s3", S3_ACCESS_KEY: "key-id", S3_SECRET_KEY: "very-secret", S3_BUCKET: "bucket", S3_PUBLIC_URL: "https://cdn" };
+  const exitCode = process.exitCode;
+  beforeEach(() => {
+    for (const [name, value] of Object.entries(S3)) vi.stubEnv(name, value);
+    s3Mock.deleteObject.mockClear();
+  });
+  afterEach(() => { process.exitCode = exitCode; });
+  const writing = [
+    ["update", "a", "ru", "--json", '{"title":"x"}'],
+    ["remove", "a", "ru", "--yes"],
+    ["show", "a", "ru"],
+    ["hide", "a", "ru"],
+  ];
+
   it("show and hide only flip `hidden`", async () => {
     const calls = stubFetch(() => ({ status: 200, body: { removed: [] } }));
     await run(["videos", "show", "final-table", "ru"], op);
@@ -679,13 +693,31 @@ describe("videos", () => {
     ]);
   });
   it("remove needs --yes, then deletes the files the API returned", async () => {
-    vi.stubEnv("S3_PUBLIC_URL", "https://cdn");
     const file = "https://cdn/assets/learn/a/ru/1.mp4";
     const calls = stubFetch(() => ({ status: 200, body: { slug: "a", lang: "ru", removed: [file] } }));
     await expect(run(["videos", "remove", "a", "ru"], op)).rejects.toThrow(/--yes/);
     expect(calls).toHaveLength(0);
     expect(await run(["videos", "remove", "a", "ru", "--yes"], op)).toEqual({ slug: "a", lang: "ru", deleted: [file], failed: [] });
     expect(s3Mock.deleteObject).toHaveBeenCalledWith("assets/learn/a/ru/1.mp4");
+    expect(process.exitCode).toBe(exitCode);
+  });
+  it.each(writing)("%s reports files it could not delete as not done", async (...args) => {
+    const [gone, kept] = ["https://cdn/assets/learn/a/ru/1.mp4", "https://cdn/assets/learn/a/ru/2.mp4"];
+    stubFetch(() => ({ status: 200, body: { slug: "a", lang: "ru", removed: [gone, kept] } }));
+    s3Mock.deleteObject.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("down"));
+    expect(await run(["videos", ...args], op)).toEqual({
+      slug: "a", lang: "ru", deleted: [gone], failed: [kept],
+      warning: "NOT DONE: these files are still public, delete them by hand; the API will not list them again",
+    });
+    expect(process.exitCode).toBe(1);
+  });
+  it.each(writing)("%s asks the API nothing while S3 is not set up", async (...args) => {
+    const calls = stubFetch();
+    vi.stubEnv("S3_SECRET_KEY", "");
+    vi.stubEnv("S3_PUBLIC_URL", undefined);
+    const error = await run(["videos", ...args], op).then(() => "", (e: Error) => e.message);
+    expect(error).toBe("S3 is not configured, so old files could not be deleted: set S3_SECRET_KEY, S3_PUBLIC_URL");
+    expect(calls).toHaveLength(0);
   });
   it("encode refuses a relative path", async () => {
     await expect(run(["videos", "encode", "a.mp4", "--out", "/tmp/x"], op)).rejects.toThrow(/absolute/);

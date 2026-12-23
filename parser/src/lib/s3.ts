@@ -30,6 +30,12 @@ const uploadClient = new S3Client({
   expectContinueHeader: false,
 });
 
+// S3_REGION has a default; the rest are needed to delete an object and to know which public URLs are ours
+const REQUIRED_SETTINGS = ["S3_ENDPOINT", "S3_ACCESS_KEY", "S3_SECRET_KEY", "S3_BUCKET", "S3_PUBLIC_URL"];
+
+/** Names (never values) of the unset settings. */
+export const missingS3Settings = (): string[] => REQUIRED_SETTINGS.filter((name) => !process.env[name]);
+
 /**
  * Uploads a buffer to S3 and returns the public URL.
  */

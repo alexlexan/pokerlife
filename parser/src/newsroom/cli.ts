@@ -20,7 +20,7 @@ import { NOT_FOUND_KEY, NOT_FOUND_DAYS, parseNotFound, markNotFound, recentNotFo
 import { PROGRESS_KEY, isProgressWrite, parseProgress, recordProgress, resetProgress, statusFromRun, startedSince, markDone } from "./progress";
 import { uploadFromUrl, generateImage, backfillDims, viewImage } from "./media";
 import { roleOf } from "./imageRules";
-import { deleteObject, objectSize, uploadBuffer, uploadFile } from "../lib/s3";
+import { deleteObject, missingS3Settings, objectSize, uploadBuffer, uploadFile } from "../lib/s3";
 import { absolutePath, encodeVideo, makePoster } from "./videoEncode";
 import { deleteVideoFiles, uploadVideoDir } from "./videoUpload";
 import { STATUSES, FLOWS } from "./card";
@@ -462,10 +462,17 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "videos remove": {
       const route = `/agent/learn-videos/${enc(needPos(positional, 0, "<slug>"))}/${enc(needPos(positional, 1, "<ru|en>"))}`;
       if (cmd === "videos remove" && flags.yes !== true) throw new Error("videos remove deletes the video and its files for good: add --yes");
+      // checked first: the API names the replaced files only once, after it has changed the row
+      const missing = missingS3Settings();
+      if (missing.length) throw new Error(`S3 is not configured, so old files could not be deleted: set ${missing.join(", ")}`);
       const { removed, ...rest } = await (cmd === "videos remove"
         ? api().del<{ removed: string[] }>(route)
         : api().patch<{ removed: string[] }>(route, cmd === "videos update" ? readJsonInput(flags) : { hidden: cmd === "videos hide" }));
-      return { ...rest, ...(await deleteVideoFiles(removed, { del: deleteObject, publicUrl: process.env.S3_PUBLIC_URL })) };
+      const files = await deleteVideoFiles(removed, { del: deleteObject, publicUrl: process.env.S3_PUBLIC_URL });
+      if (!files.failed.length) return { ...rest, ...files };
+      // exitCode, not exit(): the JSON with the addresses must reach stdout whole
+      process.exitCode = 1;
+      return { ...rest, ...files, warning: "NOT DONE: these files are still public, delete them by hand; the API will not list them again" };
     }
     case "markets list": return api().get(`/agent/markets${typeof flags.status === "string" ? `?status=${enc(flags.status)}` : ""}`);
     case "markets get": return api().get(`/agent/markets/${enc(pos())}`);
