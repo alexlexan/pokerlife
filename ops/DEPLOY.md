@@ -96,6 +96,11 @@ top-up: they are the hard ceiling if the code ever miscounts.
 - Only «Новости» go out, one post per channel every 10 minutes, starting from the first run with the variable set. Edits
   and hiding a post on the site are repeated in the channel. Problems are in the api log under `[tg-news]`.
 
+**IndexNow** (`api/src/lib/indexNow.ts`), no env of its own: after a post is published, edited or hidden the api sends its
+URLs to Bing, Yandex and the other IndexNow engines (Google does not take part). On only with `NODE_ENV=production` and
+`FRONTEND_URL=https://poker-loop.com`. The key is public: `web/public/<key>.txt`, so deploy web before api. The api log
+shows each send under `[indexnow]`.
+
 Empty `SYNC_SECRET` / `AGENT_SECRET` / `REVALIDATE_SECRET` make the api reject those calls (fail closed) — never set
 them to a guessable placeholder. Generate each with `openssl rand -base64 48`.
 

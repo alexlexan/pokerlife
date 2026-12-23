@@ -9,9 +9,15 @@ import { postSlug } from "../../lib/slug";
 import { Prisma } from "../../generated/prisma/client";
 import { sendError } from "../../lib/httpError";
 import { postPageTags, revalidateWeb } from "../../lib/revalidate";
+import { pingIndexNow, postIndexUrls } from "../../lib/indexNow";
 import { markMediaUsedLater, syncMediaUsageLater } from "../../lib/mediaUsage";
 
 const router = Router();
+
+/** After a post write: refresh the web's pages first, then tell search engines, so their crawler sees the new version. */
+function announceLater(r: { tags: string[]; urls: string[] }): void {
+  void revalidateWeb(r.tags).then(() => pingIndexNow(r.urls));
+}
 
 type Tx = Prisma.TransactionClient;
 
@@ -126,9 +132,10 @@ router.post("/posts", asyncHandler(async (req, res) => {
         delete scalar.mediaHiddenEn;
       }
       const before = await postPageTags(tx, existing.id);
+      const urlsBefore = await postIndexUrls(tx, existing.id);
       const post = await tx.post.update({ where: { id: existing.id }, data: scalar, select: { id: true, slug: true } });
       await setPlayers(tx, post.id, resolved.playerIds);
-      return { post, created: false, tags: [...before, ...(await postPageTags(tx, post.id))] };
+      return { post, created: false, tags: [...before, ...(await postPageTags(tx, post.id))], urls: [...urlsBefore, ...(await postIndexUrls(tx, post.id))] };
     }
 
     const slug = tgSlug ?? postSlug((data.title as string) ?? "", notionPageId, data.titleEn as string | undefined);
@@ -144,14 +151,14 @@ router.post("/posts", asyncHandler(async (req, res) => {
       select: { id: true, slug: true },
     });
     await setPlayers(tx, post.id, resolved.playerIds);
-    return { post, created: true, tags: await postPageTags(tx, post.id) };
+    return { post, created: true, tags: await postPageTags(tx, post.id), urls: await postIndexUrls(tx, post.id) };
   });
 
   if ("error" in result) {
     sendError(res, 400, "invalid_body", result.error ?? "invalid request");
     return;
   }
-  void revalidateWeb(result.tags);
+  announceLater(result);
   markMediaUsedLater(prisma, result.post.id, usedUrls(data));
   res.status(result.created ? 201 : 200).json({ id: result.post.id, slug: result.post.slug, created: result.created });
 }));
@@ -171,15 +178,16 @@ router.patch("/posts/:slug", asyncHandler(async (req, res) => {
     if (resolved.missing.length) return { status: 400 as const, error: `unknown: ${resolved.missing.join(", ")}` };
     const { notionPageId: _ignored, ...data } = parsed.data;
     const before = await postPageTags(tx, existing.id);
+    const urlsBefore = await postIndexUrls(tx, existing.id);
     await tx.post.update({ where: { id: existing.id }, data: { ...data, ...relationData(resolved) } });
     await setPlayers(tx, existing.id, resolved.playerIds);
-    return { status: 200 as const, id: existing.id, tags: [...before, ...(await postPageTags(tx, existing.id))] };
+    return { status: 200 as const, id: existing.id, tags: [...before, ...(await postPageTags(tx, existing.id))], urls: [...urlsBefore, ...(await postIndexUrls(tx, existing.id))] };
   });
   if (result.status !== 200) {
     sendError(res, result.status, result.status === 404 ? "not_found" : "unknown_ref", result.error);
     return;
   }
-  void revalidateWeb(result.tags);
+  announceLater(result);
   markMediaUsedLater(prisma, result.id, usedUrls(parsed.data));
   res.json({ slug, ok: true });
 }));
@@ -205,6 +213,7 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
     const resolved = await resolveRefs(tx, parsed.refs);
     if (resolved.missing.length) return { status: 400 as const, error: `unknown: ${resolved.missing.join(", ")}` };
     const before = await postPageTags(tx, existing.id);
+    const urlsBefore = await postIndexUrls(tx, existing.id);
     const hideEn = hideEnAfterEdit(parsed.data, existing);
     await tx.post.update({ where: { id: existing.id }, data: { ...parsed.data, ...(hideEn === false ? { hideEn } : {}), ...relationData(resolved) } });
     await setPlayers(tx, existing.id, resolved.playerIds);
@@ -213,14 +222,14 @@ router.patch("/posts/:slug/edit", asyncHandler(async (req, res) => {
       await tx.postPlayer.createMany({ data: resolved.addPlayerIds.map((playerId) => ({ postId: existing.id, playerId })), skipDuplicates: true });
     }
     return { status: 200 as const, id: existing.id, mediaBefore: [...(existing.mediaUrls ?? []), ...(existing.posterUrl ? [existing.posterUrl] : [])],
-      mediaAfter: [...((parsed.data.mediaUrls as string[] | undefined) ?? existing.mediaUrls ?? []), ...(((parsed.data.posterUrl as string | undefined) ?? existing.posterUrl) ? [(parsed.data.posterUrl as string | undefined) ?? existing.posterUrl!] : [])], tags: [...before, ...(await postPageTags(tx, existing.id))] };
+      mediaAfter: [...((parsed.data.mediaUrls as string[] | undefined) ?? existing.mediaUrls ?? []), ...(((parsed.data.posterUrl as string | undefined) ?? existing.posterUrl) ? [(parsed.data.posterUrl as string | undefined) ?? existing.posterUrl!] : [])], tags: [...before, ...(await postPageTags(tx, existing.id))], urls: [...urlsBefore, ...(await postIndexUrls(tx, existing.id))] };
   });
   if (result.status !== 200) {
     const code = "code" in result && result.code ? result.code : result.status === 404 ? "not_found" : "unknown_ref";
     sendError(res, result.status, code, result.error ?? "invalid request");
     return;
   }
-  void revalidateWeb(result.tags);
+  announceLater(result);
   if (parsed.data.mediaUrls !== undefined || parsed.data.posterUrl !== undefined) syncMediaUsageLater(prisma, result.id, result.mediaBefore, result.mediaAfter);
   res.json({ slug, ok: true });
 }));
