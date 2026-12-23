@@ -77,3 +77,20 @@ it("GET /learn/videos/sitemap, by contract", async () => {
   const r = await get({ "learnVideo.findMany": [row()] }, "/learn/videos/sitemap");
   expect(z.array(z.strictObject(sitemapLearnVideoSchema.shape)).parse(r.body)).toHaveLength(1);
 });
+
+type Call = { where: Record<string, unknown>; orderBy?: unknown };
+const newest = [{ publishedAt: "desc" }, { id: "asc" }];
+
+describe("hidden videos never leave the API, newest first", () => {
+  it.each([
+    ["/learn/videos?lang=ru", [{ lang: "ru" }]],
+    ["/learn/videos/sitemap", [{}]],
+    ["/learn/videos/final-table?lang=ru", [{ slug: "final-table" }, { lang: "ru", slug: { not: "final-table" } }]],
+  ])("%s", async (path, wheres) => {
+    const calls: Call[] = [];
+    const r = await get({ "learnVideo.findMany": (a: Call) => { calls.push(a); return [row()]; } }, path);
+    expect(r.status).toBe(200);
+    expect(calls.map((c) => c.where)).toEqual(wheres.map((w) => ({ ...w, hidden: false, publishedAt: { not: null } })));
+    expect(calls.at(-1)?.orderBy).toEqual(newest);
+  });
+});
