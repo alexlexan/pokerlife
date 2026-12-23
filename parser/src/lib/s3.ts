@@ -1,4 +1,6 @@
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { createReadStream } from "fs";
+import { S3Client, PutObjectCommand, HeadObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { Upload } from "@aws-sdk/lib-storage";
 import { NodeHttpHandler } from "@smithy/node-http-handler";
 
 const s3 = new S3Client({
@@ -78,4 +80,31 @@ export function extToContentType(ext: string): string {
     case ".ogg": return "audio/ogg";
     default:     return "application/octet-stream";
   }
+}
+
+/** Size of an object in bytes; null when there is none. */
+export async function objectSize(key: string): Promise<number | null> {
+  try {
+    return (await s3.send(new HeadObjectCommand({ Bucket: process.env.S3_BUCKET!, Key: key }))).ContentLength ?? null;
+  } catch (e) {
+    if ((e as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404) return null;
+    throw e;
+  }
+}
+
+/** Uploads a big file from disk in 8 MB parts, so it is never held in memory whole. */
+export async function uploadFile(file: string, key: string, contentType: string): Promise<void> {
+  await new Upload({
+    client: s3,
+    partSize: 8 * 1024 * 1024,
+    queueSize: 3,
+    params: {
+      Bucket: process.env.S3_BUCKET!, Key: key, Body: createReadStream(file), ContentType: contentType,
+      CacheControl: "public, max-age=31536000, immutable",
+    },
+  }).done();
+}
+
+export async function deleteObject(key: string): Promise<void> {
+  await s3.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET!, Key: key }));
 }
