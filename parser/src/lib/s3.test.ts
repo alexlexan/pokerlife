@@ -94,6 +94,7 @@ describe("objects in the bucket", () => {
     maxAttempts: await client.config.maxAttempts(),
     forcePathStyle: client.config.forcePathStyle,
     region: await client.config.region(),
+    expectContinueHeader: client.config.expectContinueHeader,
     handler: await client.config.requestHandler.configProvider,
   });
   it("uploadFile: its own client that waits longer, gives up on a stalled part and retries more", async () => {
@@ -104,6 +105,7 @@ describe("objects in the bucket", () => {
     expect(own).toMatchObject({ maxAttempts: 10, forcePathStyle: true });
     expect(own.handler).toMatchObject({ connectionTimeout: 5_000, requestTimeout: 300_000, throwOnRequestTimeout: true });
     expect(own.handler.socketTimeout).toBeUndefined();
+    expect(own.expectContinueHeader).toBe(false);
 
     send.mockResolvedValue({ ContentLength: 1 });
     await objectSize("k");
@@ -116,6 +118,8 @@ describe("objects in the bucket", () => {
     expect(common).toMatchObject({ maxAttempts: 2, forcePathStyle: true, region: own.region });
     expect(common.handler).toMatchObject({ connectionTimeout: 5_000, requestTimeout: 60_000 });
     expect(common.handler.throwOnRequestTimeout).toBeUndefined();
+    // the SDK's default: the header goes with bodies of 2 MiB and more
+    expect(common.expectContinueHeader).toBe(2_097_152);
   });
   it("deleteObject: deletes exactly this key", async () => {
     send.mockResolvedValue({});

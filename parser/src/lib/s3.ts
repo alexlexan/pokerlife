@@ -26,6 +26,8 @@ const uploadClient = new S3Client({
   // no socketTimeout: it kills slow but progressing uploads
   requestHandler: new NodeHttpHandler({ connectionTimeout: 5_000, requestTimeout: 300_000, throwOnRequestTimeout: true }),
   maxAttempts: 10,
+  // the handler waits for 100 Continue as long as requestTimeout: a storage that never answers it would fail every part
+  expectContinueHeader: false,
 });
 
 /**
