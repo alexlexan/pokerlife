@@ -125,7 +125,7 @@ it("an interrupted re-encode is not uploaded, not even its old poster", async ()
   fake.fail = new Error("interrupted");
   await expect(encodeVideo(src, dir)).rejects.toThrow("interrupted");
   const deps = { size: vi.fn(async () => null), put: vi.fn(async () => {}), publicUrl: "https://cdn.example" };
-  const refusal = `the encode in ${dir} did not finish: run videos encode again`;
+  const refusal = `the encode in ${dir} is still running or was interrupted: wait for it; run it again only if it is no longer running`;
   await expect(uploadVideoDir(dir, "a", "ru", deps)).rejects.toThrow(refusal);
   // a new cover does not finish the encode
   Object.assign(fake, { fail: undefined, write: true });

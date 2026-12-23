@@ -719,10 +719,52 @@ describe("videos", () => {
     expect(error).toBe("S3 is not configured, so old files could not be deleted: set S3_SECRET_KEY, S3_PUBLIC_URL");
     expect(calls).toHaveLength(0);
   });
+  it("update sends the JSON as it is", async () => {
+    const calls = stubFetch(() => ({ status: 200, body: { removed: [] } }));
+    await run(["videos", "update", "a", "ru", "--json", '{"title":"x"}'], op);
+    expect(calls.map((c) => [c.method, c.url, c.body])).toEqual([["PATCH", "http://api/agent/learn-videos/a/ru", { title: "x" }]]);
+  });
+  it("add posts the JSON", async () => {
+    const calls = stubFetch(() => ({ status: 201, body: { slug: "a", lang: "ru", hidden: true } }));
+    await run(["videos", "add", "--json", '{"slug":"a","lang":"ru"}'], op);
+    expect(calls.map((c) => [c.method, c.url, c.body])).toEqual([["POST", "http://api/agent/learn-videos", { slug: "a", lang: "ru" }]]);
+  });
+  it("encode and upload refuse a relative folder", async () => {
+    await expect(run(["videos", "encode", "/tmp/a.mp4", "--out", "x"], op)).rejects.toThrow("--out must be an absolute path");
+    await expect(run(["videos", "upload", "a", "ru", "--dir", "x"], op)).rejects.toThrow("--dir must be an absolute path");
+  });
+  it("remove --yes=false is not a yes", async () => {
+    const calls = stubFetch();
+    await expect(run(["videos", "remove", "a", "ru", "--yes=false"], op)).rejects.toThrow(/add --yes/);
+    expect(calls).toHaveLength(0);
+  });
+  const changing = (slug: string) => [
+    ["add", "--json", JSON.stringify({ slug, lang: "ru" })],
+    ["update", slug, "ru", "--json", '{"title":"x"}'],
+    ["remove", slug, "ru", "--yes"],
+  ];
+  const local = ["http://localhost:4000", "http://127.0.0.1:4000", "http://[::1]:4000", undefined];
+  it.each(local)("with a local API (%s) only test- videos are added, updated or removed", async (url) => {
+    vi.stubEnv("API_URL", url);
+    const calls = stubFetch(() => ({ status: 200, body: { removed: [] } }));
+    for (const args of changing("a-test-")) {
+      await expect(run(["videos", ...args], op)).rejects.toThrow(/local API.*shared with prod.*test-/);
+    }
+    expect(calls).toHaveLength(0);
+    for (const args of changing("test-a")) await run(["videos", ...args], op);
+    expect(calls).toHaveLength(3);
+  });
+  it("show and hide work locally on any video", async () => {
+    vi.stubEnv("API_URL", "http://localhost:4000");
+    const calls = stubFetch(() => ({ status: 200, body: { removed: [] } }));
+    await run(["videos", "show", "a", "ru"], op);
+    await run(["videos", "hide", "a", "ru"], op);
+    expect(calls).toHaveLength(2);
+  });
   it("encode refuses a relative path", async () => {
     await expect(run(["videos", "encode", "a.mp4", "--out", "/tmp/x"], op)).rejects.toThrow(/absolute/);
   });
-  it.each([["--at"], ["--at="], ["--at", "soon"], ["--at", "-1"]])("poster refuses %s %s", async (...at) => {
+  it.each([["--at"], ["--at="], ["--at", "soon"], ["--at", "-1"], ["--at", "  "], ["--at", "Infinity"]])("poster refuses %s %s", async (...at) => {
     await expect(run(["videos", "poster", "/tmp/a.mp4", "--out", "/tmp/x", ...at], op)).rejects.toThrow(/--at/);
   });
 });

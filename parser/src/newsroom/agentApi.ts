@@ -80,7 +80,11 @@ export function agentSecretFromEnv(env: Record<string, string | undefined> = pro
   return env.AGENT_SECRET ?? "";
 }
 
+const apiUrlFromEnv = () => process.env.API_URL ?? "http://localhost:4000";
+/** The API of this machine, with its own local database. */
+export const isLocalApi = () => ["localhost", "127.0.0.1", "[::1]"].includes(new URL(apiUrlFromEnv()).hostname);
+
 /** From env, for the CLI. The secret is never printed. */
 export function agentApiFromEnv(audit?: AgentAudit): AgentApi {
-  return createAgentApi({ baseUrl: process.env.API_URL ?? "http://localhost:4000", secret: agentSecretFromEnv(), audit });
+  return createAgentApi({ baseUrl: apiUrlFromEnv(), secret: agentSecretFromEnv(), audit });
 }

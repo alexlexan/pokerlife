@@ -3,7 +3,7 @@
 import "dotenv/config";
 import fs from "fs";
 import { parseArgs, readJsonInput, readTmpLines, needPos, parseLimit, parseEnum } from "./args";
-import { agentApiFromEnv } from "./agentApi";
+import { agentApiFromEnv, isLocalApi } from "./agentApi";
 import { notionHttpFromEnv } from "./notion/http";
 import { cardsRepoFromEnv } from "./cards";
 import { publishCard } from "./publish";
@@ -137,6 +137,13 @@ function need(flags: Record<string, string | true>, name: string): string {
   return v;
 }
 const enc = encodeURIComponent;
+
+/** The bucket is shared with prod, but the API looks for users of a file only in its own database. */
+function assertVideoSlugAllowed(slug: unknown): void {
+  if (isLocalApi() && !(typeof slug === "string" && slug.startsWith("test-"))) {
+    throw new Error(`local API, but the S3 bucket is shared with prod and a local database does not know which files prod uses: only videos with a test- slug can be added, updated or removed here (got ${String(slug)})`);
+  }
+}
 
 async function readSeen(api: ReturnType<typeof agentApiFromEnv>, site: string): Promise<string[]> {
   try {
@@ -448,20 +455,25 @@ async function dispatch({ cmd, positional, flags }: ReturnType<typeof parseArgs>
     case "videos encode": return encodeVideo(absolutePath("<file>", needPos(positional, 0, "<file>")), absolutePath("--out", need(flags, "out")));
     case "videos poster": {
       const at = flags.at === undefined ? undefined : Number(need(flags, "at"));
-      if (at !== undefined && !(at >= 0)) throw new Error("--at must be seconds, e.g. --at 754");
+      if (at !== undefined && !(String(flags.at).trim() && Number.isFinite(at) && at >= 0)) throw new Error("--at must be seconds, e.g. --at 754");
       return makePoster(absolutePath("<file>", needPos(positional, 0, "<file>")), absolutePath("--out", need(flags, "out")), at);
     }
     case "videos upload":
       return uploadVideoDir(absolutePath("--dir", need(flags, "dir")), needPos(positional, 0, "<slug>"), needPos(positional, 1, "<ru|en>"), {
         size: objectSize, put: uploadFile, publicUrl: process.env.S3_PUBLIC_URL,
       });
-    case "videos add": return api().post("/agent/learn-videos", readJsonInput(flags));
+    case "videos add": {
+      const body = readJsonInput(flags);
+      assertVideoSlugAllowed(body?.slug);
+      return api().post("/agent/learn-videos", body);
+    }
     case "videos update":
     case "videos show":
     case "videos hide":
     case "videos remove": {
       const route = `/agent/learn-videos/${enc(needPos(positional, 0, "<slug>"))}/${enc(needPos(positional, 1, "<ru|en>"))}`;
       if (cmd === "videos remove" && flags.yes !== true) throw new Error("videos remove deletes the video and its files for good: add --yes");
+      if (cmd === "videos update" || cmd === "videos remove") assertVideoSlugAllowed(positional[0]);
       // checked first: the API names the replaced files only once, after it has changed the row
       const missing = missingS3Settings();
       if (missing.length) throw new Error(`S3 is not configured, so old files could not be deleted: set ${missing.join(", ")}`);

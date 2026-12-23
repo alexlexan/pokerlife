@@ -43,7 +43,7 @@ describe("uploadVideoDir", () => {
     const put = vi.fn(async () => {});
     const dir = folder({ encoding: true });
     await expect(uploadVideoDir(dir, "a", "ru", { size, put, publicUrl: PUBLIC })).rejects.toThrow(
-      `the encode in ${dir} did not finish: run videos encode again`,
+      `the encode in ${dir} is still running or was interrupted: wait for it; run it again only if it is no longer running`,
     );
     expect(size).not.toHaveBeenCalled();
     expect(put).not.toHaveBeenCalled();
