@@ -14,6 +14,7 @@ describe("parseLearnVideo", () => {
   });
   it.each([
     [{ slug: "Final Table" }, /slug/],
+    [{ slug: "sitemap" }, /reserved/],
     [{ lang: "de" }, /lang/],
     [{ kind: "OTHER" }, /kind/],
     [{ title: "  " }, /title/],

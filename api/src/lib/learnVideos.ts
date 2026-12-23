@@ -58,6 +58,7 @@ export function parseLearnVideo(
     delete data.hidden; // a new video always starts hidden
   }
   if (typeof data.slug === "string" && !SLUG.test(data.slug)) return { error: "slug must be lowercase latin words joined by -" };
+  if (data.slug === "sitemap") return { error: "slug «sitemap» is reserved" };
   for (const k of ["title", "description"]) {
     if (typeof data[k] !== "string") continue;
     data[k] = (data[k] as string).trim();
