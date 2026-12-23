@@ -42,7 +42,29 @@ const input = {
   url1080: cdn("1-1080.mp4"), url720: cdn("1-720.mp4"), posterUrl: cdn("p1.jpg"), durationSec: 600, width: 1920, height: 1080,
 };
 const stored = { id: "v1", ...input, chapters: [], hidden: true, publishedAt: null as Date | null };
-type Write = { data: Record<string, unknown> };
+type Write = { where?: unknown; data: Record<string, unknown> };
+type Query = { where: unknown };
+const key = (lang: string) => ({ slug_lang: { slug: "final-table", lang } });
+
+describe("GET", () => {
+  it("lists every video, hidden too, with the slugs of its series and players", async () => {
+    const { id: _id, width: _w, height: _h, ...columns } = stored;
+    const row = { ...columns, links: ["/learn/strategy/positions"] };
+    const r = await call({
+      "learnVideo.findMany": [
+        { ...row, id: "v1", festival: { id: "f1", slug: "wsop" }, players: [{ id: "p1", slug: "ivey" }] },
+        { ...row, id: "v2", lang: "en", hidden: false, festival: null, players: [] },
+      ],
+    }, "GET");
+    expect(r).toEqual({
+      status: 200,
+      body: [
+        { ...row, festivalSlug: "wsop", playerSlugs: ["ivey"] },
+        { ...row, lang: "en", hidden: false, festivalSlug: null, playerSlugs: [] },
+      ],
+    });
+  });
+});
 
 describe("POST", () => {
   it("creates a hidden video with its links", async () => {
@@ -53,6 +75,12 @@ describe("POST", () => {
     }, "POST", "", { ...input, festivalSlug: "wsop", playerSlugs: ["ivey"] });
     expect(r).toEqual({ status: 201, body: { slug: "final-table", lang: "ru", hidden: true } });
     expect(written!.data).toEqual({ ...input, festivalId: "f1", players: { connect: [{ id: "p1" }] } });
+  });
+  it("400 without a video file or with a chapter past the end", async () => {
+    const { url1080: _a, url720: _b, ...noFiles } = input;
+    expect(await call({}, "POST", "", noFiles)).toMatchObject({ status: 400, body: { message: "url1080 or url720 is required" } });
+    const late = await call({}, "POST", "", { ...input, chapters: [{ t: 600, title: "x" }] });
+    expect(late).toMatchObject({ status: 400, body: { error: "invalid_body", message: expect.stringMatching(/chapters/) } });
   });
   it("409 for a taken slug + language, 400 for an unknown player or series", async () => {
     expect((await call({ "learnVideo.findUnique": { id: "v1" } }, "POST", "", input)).status).toBe(409);
@@ -93,14 +121,55 @@ describe("PATCH", () => {
     expect((await patch({ ...stored, chapters: [{ t: 500, title: "x" }] }, { durationSec: 400 })).status).toBe(400);
     expect((await patch(stored, { playerSlugs: [] })).data).toEqual({ players: { set: [] } });
   });
+  it("changes the video of the path's slug and language", async () => {
+    for (const lang of ["ru", "en"]) {
+      let found: unknown, written: unknown;
+      await call({
+        "learnVideo.findUnique": (a: Query) => { found = a.where; return stored; },
+        "learnVideo.update": (a: Query) => { written = a.where; return { id: "v1" }; },
+      }, "PATCH", `/final-table/${lang}`, { hidden: true });
+      expect(found).toEqual(key(lang));
+      expect(written).toEqual({ id: "v1" });
+    }
+  });
+  it("festivalSlug null clears the series", async () => {
+    expect((await patch(stored, { festivalSlug: null })).data).toEqual({ festivalId: null });
+  });
+  it("400 when there is nothing to change", async () => {
+    const r = await call({}, "PATCH", "/final-table/ru", {});
+    expect(r).toEqual({ status: 400, body: { error: "invalid_body", message: "nothing to update" } });
+  });
   it("404 for an unknown video", async () => expect((await patch(null, { hidden: true })).status).toBe(404));
+  it("404 for an unknown language", async () => {
+    expect((await call({}, "PATCH", "/final-table/de", { hidden: true })).status).toBe(404);
+    expect((await call({}, "DELETE", "/final-table/de")).status).toBe(404);
+  });
 });
 
 describe("DELETE", () => {
   const remove = (row: unknown, left: unknown) =>
     call({ "learnVideo.findUnique": row, "learnVideo.delete": { id: "v1" }, "learnVideo.findMany": left }, "DELETE", "/final-table/ru");
 
-  it("removes the row and returns its files, each once", async () => {
+  it("deletes the path's video, returns the files it leaves unused and refreshes the pages", async () => {
+    let found: unknown, deleted: unknown;
+    const r = await call({
+      "learnVideo.findUnique": (a: Query) => { found = a.where; return stored; },
+      "learnVideo.delete": (a: Query) => { deleted = a.where; return { id: "v1" }; },
+      "learnVideo.findMany": () => (deleted ? [] : [stored]),
+    }, "DELETE", "/final-table/ru");
+    expect(found).toEqual(key("ru"));
+    expect(deleted).toEqual({ id: "v1" });
+    expect(r).toEqual({ status: 200, body: { slug: "final-table", lang: "ru", removed: [input.url1080, input.url720, input.posterUrl] } });
+    expect(h.tags).toEqual(["learn-videos", "learn-video:final-table"]);
+  });
+  it("a failed lookup of the files fails the whole request and refreshes nothing", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const r = await remove(stored, () => { throw new Error("db down"); });
+    log.mockRestore();
+    expect(r.status).toBe(500);
+    expect(h.tags).toEqual([]);
+  });
+  it("returns each file once", async () => {
     let query: unknown;
     const r = await remove({ ...stored, url720: stored.url1080 }, (a: { where: unknown }) => { query = a.where; return []; });
     expect(r).toEqual({ status: 200, body: { slug: "final-table", lang: "ru", removed: [input.url1080, input.posterUrl] } });

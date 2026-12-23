@@ -15,10 +15,10 @@ const FILE_SELECT = { id: true, url1080: true, url720: true, posterUrl: true } a
 const refresh = (slug: string) => void revalidateWeb([TAG.learnVideos, TAG.learnVideo(slug)]);
 
 /** Of the row's old files, those no video refers to any more: a file may have moved to another field, or be shared by the RU and EN versions. */
-async function unusedFiles(old: Record<(typeof FILES)[number], string | null>): Promise<string[]> {
+async function unusedFiles(db: Prisma.TransactionClient, old: Record<(typeof FILES)[number], string | null>): Promise<string[]> {
   const urls = [...new Set(FILES.flatMap((k) => (old[k] ? [old[k]] : [])))];
   if (!urls.length) return [];
-  const rows = await prisma.learnVideo.findMany({
+  const rows = await db.learnVideo.findMany({
     where: { OR: FILES.map((k) => ({ [k]: { in: urls } })) },
     select: { url1080: true, url720: true, posterUrl: true },
   });
@@ -111,6 +111,10 @@ router.patch("/learn-videos/:slug/:lang", asyncHandler(async (req, res) => {
     sendError(res, 400, "invalid_body", p.error);
     return;
   }
+  if (!Object.keys(p.data).length && body.festivalSlug === undefined && body.playerSlugs === undefined) {
+    sendError(res, 400, "invalid_body", "nothing to update");
+    return;
+  }
   const found = await findVideo(req, res);
   if (!found) return;
   const { slug, lang, row } = found;
@@ -120,18 +124,21 @@ router.patch("/learn-videos/:slug/:lang", asyncHandler(async (req, res) => {
     sendError(res, 400, "invalid_body", links.error);
     return;
   }
-  await prisma.learnVideo.update({
-    where: { id: row.id },
-    data: {
-      ...(p.data as Prisma.LearnVideoUncheckedUpdateInput),
-      ...(p.data.hidden === false && !row.publishedAt ? { publishedAt: new Date() } : {}),
-      ...(links.festivalId !== undefined ? { festivalId: links.festivalId } : {}),
-      ...(links.playerIds ? { players: { set: links.playerIds } } : {}),
-    },
-    select: { id: true },
+  // one transaction: if the lookup of unused files fails, the write is rolled back and the list is not lost
+  const removed = await prisma.$transaction(async (tx) => {
+    await tx.learnVideo.update({
+      where: { id: row.id },
+      data: {
+        ...(p.data as Prisma.LearnVideoUncheckedUpdateInput),
+        ...(p.data.hidden === false && !row.publishedAt ? { publishedAt: new Date() } : {}),
+        ...(links.festivalId !== undefined ? { festivalId: links.festivalId } : {}),
+        ...(links.playerIds ? { players: { set: links.playerIds } } : {}),
+      },
+      select: { id: true },
+    });
+    return FILES.some((k) => p.data[k] !== undefined) ? unusedFiles(tx, row) : [];
   });
   refresh(slug);
-  const removed = FILES.some((k) => p.data[k] !== undefined) ? await unusedFiles(row) : [];
   res.json({ slug, lang, removed });
 }));
 
@@ -140,9 +147,12 @@ router.delete("/learn-videos/:slug/:lang", asyncHandler(async (req, res) => {
   const found = await findVideo(req, res);
   if (!found) return;
   const { slug, lang, row } = found;
-  await prisma.learnVideo.delete({ where: { id: row.id }, select: { id: true } });
+  const removed = await prisma.$transaction(async (tx) => {
+    await tx.learnVideo.delete({ where: { id: row.id }, select: { id: true } });
+    return unusedFiles(tx, row);
+  });
   refresh(slug);
-  res.json({ slug, lang, removed: await unusedFiles(row) });
+  res.json({ slug, lang, removed });
 }));
 
 export default router;

@@ -27,6 +27,8 @@ const FIELDS: Record<string, Kind> = {
   title: "string", description: "string", url1080: "mediaUrl", url720: "mediaUrl", posterUrl: "mediaUrl",
   durationSec: "int", width: "int", height: "int", links: "strings", hidden: "bool",
 };
+/** Every key a body may carry: a typo (`hiden`) must not look like success. */
+const ALLOWED = [...Object.keys(FIELDS), "chapters", "festivalSlug", "playerSlugs"];
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const LINK = /^\/learn(\/[a-z0-9-]+)*$/;
 
@@ -48,6 +50,8 @@ export function parseLearnVideo(
   body: Record<string, unknown>,
   mode: "create" | "update",
 ): { data: Record<string, unknown> } | { error: string } {
+  const extra = Object.keys(body).filter((k) => !ALLOWED.includes(k));
+  if (extra.length) return { error: `unknown keys ${extra.map((k) => `"${k}"`).join(", ")}; allowed keys: ${ALLOWED.join(", ")}` };
   if (mode === "update" && (body.slug !== undefined || body.lang !== undefined)) return { error: "slug and lang cannot be changed" };
   const f = parseFields(body, FIELDS, [...REQUIRED, "hidden"]);
   if ("error" in f) return f;

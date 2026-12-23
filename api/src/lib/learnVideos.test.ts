@@ -36,6 +36,14 @@ describe("parseLearnVideo", () => {
     const r = parseLearnVideo({ ...full, ...over }, "create");
     expect("error" in r && r.error).toMatch(message);
   });
+  it.each(["create", "update"] as const)("%s refuses unknown keys by name, so a typo does not look like success", (mode) => {
+    const body = mode === "create" ? full : { hidden: true };
+    const r = parseLearnVideo({ ...body, hiden: false, url_720: "x" }, mode);
+    expect("error" in r && r.error).toMatch(/^unknown keys "hiden", "url_720"; allowed keys: slug, .*chapters, festivalSlug, playerSlugs$/);
+  });
+  it("takes festivalSlug and playerSlugs: the route resolves them", () => {
+    expect(parseLearnVideo({ festivalSlug: "wsop", playerSlugs: [] }, "update")).toEqual({ data: {} });
+  });
   it("create needs every required field, update takes any subset but not slug or lang", () => {
     const { title: _title, ...noTitle } = full;
     expect(parseLearnVideo(noTitle, "create")).toEqual({ error: "title is required" });
