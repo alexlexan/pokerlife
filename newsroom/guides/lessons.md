@@ -72,6 +72,7 @@
 - Две цитаты разных людей подряд разводи словами автора: иначе вторую приписывают первому говорящему. «Snoop greeted him: "What's up, Doug." "For Snoop Dogg to know who I am» → «Snoop greeted him with "What's up, Doug." Polk was thrilled: "For Snoop Dogg to know who I am»
 - любитель коллировать (тип игрока) - calling station, не amateur: любитель здесь тот, кто любит уравнивать, а не непрофессионал. «Against an amateur who likes to call and has top pair on an ace-high board» → «Against a calling station with top pair on an ace-high board»
 - Бросил играть (играл с 2006 года) - had played since, не has been playing since: Present Perfect Continuous значит, что играет до сих пор. «Nitsche has been playing online since 2006» → «Nitsche had played online since 2006»
+- Название турнира с The после бай-ина - без второго артикля: the $2,650 Venom PKO, не the $2,650 The Venom PKO. «winning the $2,650 The Venom PKO» → «winning the $2,650 Venom PKO»
 
 ## Переводчик (RU)
 
