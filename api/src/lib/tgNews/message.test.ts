@@ -3,7 +3,7 @@ import { MESSAGE_MAX, newsMessage, type NewsPost } from "./message";
 
 const post = (o: Partial<NewsPost> = {}): NewsPost => ({
   slug: "x", title: "Заголовок", titleEn: "Title", text: "Один.\n\nДва.", textEn: "One.\n\nTwo.",
-  mediaUrls: ["https://cdn/a.jpg"], mediaHiddenEn: [], imageCredit: "wpt.com", ...o,
+  mediaUrls: ["https://cdn/a.jpg"], mediaHiddenEn: [], ...o,
 });
 const visible = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 
@@ -13,11 +13,11 @@ afterEach(() => vi.unstubAllEnvs());
 describe("newsMessage", () => {
   it("builds the full post in each language", () => {
     expect(newsMessage(post(), "ru")).toEqual({
-      html: '<b>Заголовок</b>\n\nОдин.\n\nДва.\n\nФото: wpt.com\n<a href="https://poker-loop.com/ru/posts/x?utm_source=telegram&amp;utm_medium=social&amp;utm_campaign=news_ru">PokerLoop</a>',
+      html: '<b>Заголовок</b>\n\nОдин.\n\nДва.\n\n<a href="https://poker-loop.com/ru/posts/x?utm_source=telegram&amp;utm_medium=social&amp;utm_campaign=news_ru">PokerLoop</a>',
       image: "https://cdn/a.jpg",
     });
     expect(newsMessage(post(), "en")?.html).toBe(
-      '<b>Title</b>\n\nOne.\n\nTwo.\n\nPhoto: wpt.com\n<a href="https://poker-loop.com/en/posts/x?utm_source=telegram&amp;utm_medium=social&amp;utm_campaign=news_en">PokerLoop</a>',
+      '<b>Title</b>\n\nOne.\n\nTwo.\n\n<a href="https://poker-loop.com/en/posts/x?utm_source=telegram&amp;utm_medium=social&amp;utm_campaign=news_en">PokerLoop</a>',
     );
   });
 
@@ -30,11 +30,10 @@ describe("newsMessage", () => {
     expect(newsMessage(post({ title: "A <b> & B" }), "ru")?.html).toContain("<b>A &lt;b&gt; &amp; B</b>");
   });
 
-  it("skips videos and, in English, images with Russian text (no image = no credit)", () => {
+  it("skips videos and, in English, images with Russian text", () => {
     const p = post({ mediaUrls: ["https://cdn/v.mp4", "https://cdn/a.jpg"], mediaHiddenEn: ["https://cdn/a.jpg"] });
     expect(newsMessage(p, "ru")?.image).toBe("https://cdn/a.jpg");
     expect(newsMessage(p, "en")?.image).toBeNull();
-    expect(newsMessage(p, "en")?.html).not.toContain("Photo");
   });
 
   it("keeps a too long text within the limit, cut after a whole paragraph", () => {
@@ -42,7 +41,7 @@ describe("newsMessage", () => {
     const out = visible(newsMessage(post({ text }), "ru")!.html);
     expect(out.length).toBeLessThanOrEqual(MESSAGE_MAX);
     expect(out.length).toBeGreaterThan(MESSAGE_MAX - 200);
-    expect(out).toContain("a&\n\n…\n\nФото");
+    expect(out).toContain("a&\n\n…\n\nPokerLoop");
     const one = visible(newsMessage(post({ text: "word ".repeat(2000) }), "ru")!.html);
     expect(one.length).toBeLessThanOrEqual(MESSAGE_MAX);
     expect(one).toContain("word…");

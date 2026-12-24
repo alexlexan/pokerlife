@@ -429,6 +429,8 @@ export type FestivalDetail = {
   dayNumber: number | null;
   /** Days from start through end inclusive (1 without endDate); null without startDate */
   totalDays: number | null;
+  /** Our YouTube videos about the series: video ids, in display order */
+  videos: string[];
   events: FestivalEvent[];
   results: FestivalResult[];
   /** Our players' live results not linked to a schedule event, matched to the series by the Hendon Mob series name and the dates; the page groups them by tournamentName */

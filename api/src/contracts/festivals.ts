@@ -73,6 +73,7 @@ export const festivalResultSchema = playerResultSchema.extend({
 
 /** GET /festivals/:slug */
 export const festivalDetailSchema = festivalBase.extend({
+  videos: z.array(z.string()).describe("Our YouTube videos about the series: video ids, in display order"),
   events: z.array(festivalEventSchema),
   results: z.array(festivalResultSchema),
   seriesResults: z.array(festivalResultSchema).describe(

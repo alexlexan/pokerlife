@@ -19,11 +19,12 @@ import type { Locale } from "@/lib/seo";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import { FestivalPostCard, FestivalPosts } from "./festival-posts";
+import { FestivalVideos } from "./festival-videos";
 import { FestivalResultRow } from "./festival-result-row";
 import { ResultRowsMore } from "./festival-results";
 import { ScheduleFilter, type ScheduleDay } from "./festival-schedule";
 
-type Tab = "schedule" | "finished" | "predictions" | "results" | "news";
+type Tab = "schedule" | "finished" | "predictions" | "results" | "videos" | "news";
 type T = Awaited<ReturnType<typeof getTranslations<"events">>>;
 
 /** Tournament name for display: without the day/flight tail that sources glue to it. */
@@ -44,6 +45,8 @@ export async function FestivalView({ festival, markets, locale }: { festival: Fe
   // on /en without the posts that mean nothing without their Russian-text images
   const posts = visibleInLocale(festival.posts, locale);
   const hasNews = posts.length > 0;
+  // may be missing while the web is deployed ahead of the api, or in a page cached before the field existed
+  const videos = festival.videos ?? [];
 
   const name = localName(festival, locale);
   // Counts down to the first tournament (venue time), not to a midnight that may already have passed.
@@ -82,6 +85,7 @@ export async function FestivalView({ festival, markets, locale }: { festival: Fe
     ...(splitDone ? [{ value: "finished" as const, label: t("tabFinished"), count: doneEvents.length }] : []),
     ...(markets.length ? [{ value: "predictions" as const, label: t("tabPredictions"), count: markets.length }] : []),
     ...(hasResults ? [{ value: "results" as const, label: t("tabResults"), count: resultGroups }] : []),
+    ...(videos.length ? [{ value: "videos" as const, label: t("tabVideos"), count: videos.length }] : []),
     ...(hasNews ? [{ value: "news" as const, label: t("tabNews"), count: posts.length }] : []),
   ];
 
@@ -130,6 +134,7 @@ export async function FestivalView({ festival, markets, locale }: { festival: Fe
         }
       : {}),
     ...(hasResults ? { results: <Results festival={festival} locale={locale} tz={tz} t={t} format={format} /> } : {}),
+    ...(videos.length ? { videos: <FestivalVideos ids={videos} title={(n) => t("videoTitle", { name, n })} /> } : {}),
     ...(hasNews
       ? {
           news: (
