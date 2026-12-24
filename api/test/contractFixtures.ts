@@ -112,6 +112,7 @@ export function festivalRow(over: Record<string, unknown> = {}) {
     guarantee: null,
     guaranteeCurrency: null,
     playersLeft: null,
+    videos: ["SnRx2ENI1kg"],
     sourceUrl: "https://example.com/merit",
     hendonmobId: null,
     venue: "Merit Royal",

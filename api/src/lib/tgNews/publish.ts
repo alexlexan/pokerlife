@@ -33,7 +33,7 @@ export function newsChannels(): NewsChannel[] {
 
 const POST_SELECT = {
   id: true, slug: true, title: true, titleEn: true, text: true, textEn: true, mediaUrls: true, mediaHiddenEn: true,
-  imageCredit: true, updatedAt: true,
+  updatedAt: true,
 } as const;
 
 const restUntil = new Map<Locale, number>();

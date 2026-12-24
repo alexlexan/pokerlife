@@ -5,7 +5,7 @@ Owner decisions, 2026-12-22: the site's «Новости» go to Telegram in ful
 - **What:** posts of the news feed only (`NEWS_FEED_WHERE`: `origin != TG`), published, with title and text in the
   channel's language. EN skips `hideEn` posts and `mediaHiddenEn` images.
 - **Look:** a text message (limit 4096; a photo caption is limited to 1024 and most news is longer) with the image as a
-  large link preview above the text: bold title, full text, photo credit, «PokerLoop» link to the post. No emoji.
+  large link preview above the text: bold title, full text, «PokerLoop» link to the post. No emoji.
 - **When:** the api checks every minute; at most one new post per channel every 10 minutes, oldest first. The first run
   stores the start time per channel (`Config` `tgnews:since:<lang>`): older news is never sent. News that waited over
   24 h is dropped.
