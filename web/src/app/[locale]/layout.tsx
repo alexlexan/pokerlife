@@ -16,6 +16,7 @@ import { QuestMarksFlusher } from "@/features/quest-marks";
 import { FEED_VIEW_SCRIPT } from "@/features/feed-view";
 import { AchievementNotices } from "@/widgets/achievement-notices";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { optOutScript } from "@/shared/lib/analytics/opt-out";
 
 /** GA4 measurement id (G-…), baked in at build; unset (local dev, test builds) — no analytics at all. */
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
@@ -113,6 +114,7 @@ export default async function LocaleLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: FEED_VIEW_SCRIPT }} />
+        {GA_ID && <script dangerouslySetInnerHTML={{ __html: optOutScript(GA_ID) }} />}
       </head>
       <body className="flex min-h-full flex-col">
         <JsonLd

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/seo/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
-import { breadcrumbList, getPlayer, localName } from "@/lib/server-data";
+import { breadcrumbList, getPlayer, isEmptyProfile, localName } from "@/lib/server-data";
 import { profileLinks } from "@/entities/player";
 import { formatMoney } from "@/lib/format";
 import { SITE_URL, absoluteUrl, metaDescription, type Locale } from "@/lib/seo";
@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "seo.player" });
   const name = localName(player, locale);
   const money = earnings(player, locale);
-  return pageMetadata({
+  const meta = pageMetadata({
     locale,
     path: `/players/${slug}`,
     title: t("title", { name }),
@@ -52,6 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     type: "profile",
     image: player.photoUrl ? { url: absolute(player.photoUrl), alt: name } : undefined,
   });
+  return isEmptyProfile(player) ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
 
 export default async function PlayerPage({ params }: Props) {

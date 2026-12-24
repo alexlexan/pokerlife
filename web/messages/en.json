@@ -82,6 +82,8 @@
     "live": "Live",
     "empty": "No players found",
     "back": "← Players",
+    "allTitle": "All players",
+    "allLink": "All players A–Z",
     "rank": "#{rank} in ranking",
     "earnings": "Live earnings",
     "earningsTotal": "Total earnings",
@@ -598,6 +600,10 @@
     "players": {
       "title": "Poker players — profiles, results and earnings",
       "description": "Poker player profiles: live and online tournament earnings, best results, final tables and player news."
+    },
+    "playersAll": {
+      "title": "All poker players A–Z — profiles and results",
+      "description": "Every poker player on PokerLoop in alphabetical order: open a profile for tournament results, earnings and news."
     },
     "events": {
       "title": "Poker tournaments and festivals — schedule",

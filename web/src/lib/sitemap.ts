@@ -232,6 +232,7 @@ export function pagesEntries(players: SitemapPlayer[], festivals: SitemapFestiva
   return [
     ...localizedEntries("/", undefined, { changeFrequency: "hourly", priority: 1 }),
     ...localizedEntries("/players", undefined, { changeFrequency: "daily", priority: 0.8 }),
+    ...localizedEntries("/players/all", undefined, { changeFrequency: "weekly", priority: 0.5 }),
     ...localizedEntries("/events", undefined, { changeFrequency: "daily", priority: 0.8 }),
     ...festivals.flatMap((f) =>
       localizedEntries(`/events/${f.slug}`, undefined, {

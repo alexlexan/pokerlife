@@ -24,6 +24,10 @@ function fit(text: string, max: number): string {
   return `${cut.slice(0, word > 0 ? word : cut.length)}…`;
 }
 
+/** The post's page, tagged so GA4 shows visits from our channels (Telegram apps send no referrer). */
+const postUrl = (slug: string, lang: Locale) =>
+  `${absoluteUrl(`/posts/${slug}`, lang)}?utm_source=telegram&utm_medium=social&utm_campaign=news_${lang}`;
+
 /** Null when the post has no title or text in this language (yet). */
 export function newsMessage(p: NewsPost, lang: Locale): ChannelMessage | null {
   const title = (lang === "en" ? p.titleEn : p.title)?.trim();
@@ -34,7 +38,7 @@ export function newsMessage(p: NewsPost, lang: Locale): ChannelMessage | null {
   const link = "PokerLoop";
   const body = fit(text, MESSAGE_MAX - title.length - credit.length - link.length - 4);
   return {
-    html: `<b>${escapeHtml(title)}</b>\n\n${escapeHtml(body)}\n\n${escapeHtml(credit)}<a href="${escapeHtml(absoluteUrl(`/posts/${p.slug}`, lang))}">${link}</a>`,
+    html: `<b>${escapeHtml(title)}</b>\n\n${escapeHtml(body)}\n\n${escapeHtml(credit)}<a href="${escapeHtml(postUrl(p.slug, lang))}">${link}</a>`,
     image,
   };
 }

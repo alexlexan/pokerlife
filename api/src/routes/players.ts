@@ -122,9 +122,22 @@ router.get("/month", asyncHandler(async (_req, res) => {
   res.json(leader ? [{ ...leader, monthEarnings: null, monthCashes: 0, monthBest: null, period: "allTime", month: null }] : []);
 }));
 
-// GET /players/sitemap — every player's slug for the web sitemap (registered before /:slug)
+/** Not an empty profile (earnings, results, posts or a bio); the web puts noindex on the rest (isEmptyProfile). */
+const PLAYER_WITH_CONTENT: Prisma.PlayerWhereInput = {
+  OR: [
+    { totalEarnings: { gt: 0 } },
+    { results: { some: {} } },
+    { posts: { some: { published: true } } },
+    { postLinks: { some: { post: { published: true } } } },
+    { bio: { not: null } },
+    { bioRu: { not: null } },
+  ],
+};
+
+// GET /players/sitemap — players for the web sitemap, without empty profiles (registered before /:slug)
 router.get("/sitemap", asyncHandler(async (_req, res) => {
   const players = await prisma.player.findMany({
+    where: PLAYER_WITH_CONTENT,
     orderBy: { id: "asc" },
     take: SITEMAP_SLUGS_MAX,
     select: { slug: true, updatedAt: true, photoUrl: true },
