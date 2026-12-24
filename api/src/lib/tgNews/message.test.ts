@@ -13,11 +13,11 @@ afterEach(() => vi.unstubAllEnvs());
 describe("newsMessage", () => {
   it("builds the full post in each language", () => {
     expect(newsMessage(post(), "ru")).toEqual({
-      html: '<b>Заголовок</b>\n\nОдин.\n\nДва.\n\n<a href="https://poker-loop.com/ru/posts/x">PokerLoop</a>',
+      html: '<b>Заголовок</b>\n\nОдин.\n\nДва.\n\n<a href="https://poker-loop.com/ru/posts/x?utm_source=telegram&amp;utm_medium=social&amp;utm_campaign=news_ru">PokerLoop</a>',
       image: "https://cdn/a.jpg",
     });
     expect(newsMessage(post(), "en")?.html).toBe(
-      '<b>Title</b>\n\nOne.\n\nTwo.\n\n<a href="https://poker-loop.com/en/posts/x">PokerLoop</a>',
+      '<b>Title</b>\n\nOne.\n\nTwo.\n\n<a href="https://poker-loop.com/en/posts/x?utm_source=telegram&amp;utm_medium=social&amp;utm_campaign=news_en">PokerLoop</a>',
     );
   });
 

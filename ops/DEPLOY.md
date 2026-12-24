@@ -14,7 +14,8 @@ GitHub setup (repo Settings): secrets `NOVPS_REGISTRY_USERNAME` / `NOVPS_REGISTR
 registry namespace `pokerlife` (granite → Registry → pokerlife → access keys; keys are per namespace);
 Environment `production` → variables `NEXT_PUBLIC_API_URL` (api public URL), `NEXT_PUBLIC_SITE_HOSTS`
 (web host(s), comma-separated), optional `NEXT_PUBLIC_PARTNERS_EMAIL`, `NEXT_PUBLIC_PARTNERS_TELEGRAM`,
-`NEXT_PUBLIC_GA_ID` (GA4 measurement id `G-…`; empty = no analytics).
+`NEXT_PUBLIC_GA_ID` (GA4 measurement id `G-…`; empty = no analytics; to keep your own visits out of GA4, open the site
+once with `?analytics=off` in each browser, `?analytics=on` undoes it).
 
 ## Resources
 
