@@ -29,6 +29,7 @@ import { warnIfNoAdminSecret } from "./middleware/agentSecret";
 import { startStreamsCron, stopStreamsCron } from "./jobs/streams-cron";
 import { startNotifyCron, stopNotifyCron } from "./jobs/notify-cron";
 import { startAchievementsCron, stopAchievementsCron } from "./jobs/achievements-cron";
+import { startTgNewsCron, stopTgNewsCron } from "./jobs/tg-news-cron";
 import { gracefulShutdown, SHUTDOWN_TIMEOUT_MS } from "./lib/shutdown";
 import { prisma, pool } from "./lib/prisma";
 import { apiJwtSecret, warnIfWeakApiJwtSecret } from "./lib/apiToken";
@@ -103,9 +104,10 @@ const server = app.listen(PORT, () => {
   startStreamsCron();
   startNotifyCron();
   startAchievementsCron();
+  startTgNewsCron();
 });
 
-// Graceful shutdown: stop taking requests and the crons (streams, notifications, achievements), wait for in-flight work (≤ 8 s, inside Docker's 10 s grace), then close the DB.
+// Graceful shutdown: stop taking requests and the crons (streams, notifications, achievements, Telegram news), wait for in-flight work (≤ 8 s, inside Docker's 10 s grace), then close the DB.
 let shuttingDown = false;
 async function shutdown(signal: string) {
   if (shuttingDown) return;
@@ -118,7 +120,7 @@ async function shutdown(signal: string) {
         server.closeIdleConnections(); // keep-alive sockets with no request would hold close() open
       }),
     stopJobs: async () => {
-      await Promise.all([stopStreamsCron(), stopNotifyCron(), stopAchievementsCron()]);
+      await Promise.all([stopStreamsCron(), stopNotifyCron(), stopAchievementsCron(), stopTgNewsCron()]);
     },
     disconnect: async () => {
       await prisma.$disconnect();

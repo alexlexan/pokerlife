@@ -145,6 +145,8 @@
     "tabFinished": "Finished",
     "tabResults": "Results",
     "tabNews": "News",
+    "tabVideos": "Videos",
+    "videoTitle": "{name}: video {n}",
     "noSchedule": "The schedule has not been published yet. Check back closer to the start.",
     "startsIn": "Starts in",
     "venue": "Venue",

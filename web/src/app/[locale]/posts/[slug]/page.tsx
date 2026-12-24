@@ -63,6 +63,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title,
     description: d.description,
     alternates: alternates(d.path, locale, d.available),
+    // thin TG caption (API's isThinPost): open to readers, kept out of the index; its links still count
+    ...(post.noindex ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       type: "article",
       siteName: SITE_NAME,

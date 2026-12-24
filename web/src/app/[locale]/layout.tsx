@@ -3,7 +3,7 @@ import { Onest, Unbounded } from "next/font/google";
 import "../globals.css";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/seo/json-ld";
-import { OG_LOCALE, SITE_ABOUT, SITE_NAME, SITE_URL, absoluteUrl, alternates, type Locale } from "@/lib/seo";
+import { OG_LOCALE, SITE_ABOUT, SITE_NAME, SITE_URL, absoluteUrl, alternates, type Locale, YOUTUBE_URL } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { Providers } from "@/components/providers";
@@ -126,6 +126,7 @@ export default async function LocaleLayout({
               logo: `${SITE_URL}/icons/icon-512.png`,
               // one description for every page: what the site is, not the page's language
               description: SITE_ABOUT,
+              sameAs: [YOUTUBE_URL],
             },
             {
               "@context": "https://schema.org",
