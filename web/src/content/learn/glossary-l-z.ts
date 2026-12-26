@@ -304,6 +304,30 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Структура ставок. В безлимите (No-Limit) можно поставить весь стек, в пот-лимите (Pot-Limit) — не больше банка, в лимите (Fixed Limit) ставки и рейзы фиксированного размера.", en: "Betting structures. In No-Limit you can bet your whole stack, in Pot-Limit no more than the pot, and in Fixed Limit bets and raises are a fixed size." },
     see: ["holdem", "omaha-plo"],
     rules: ["learn", "texas-holdem", "omaha", "big-bet-mix"],
+    page: {
+      lead: {
+        ru: "Эти буквы показывают, сколько можно поставить. Они стоят перед названием игры: NLH — безлимитный холдем, PLO — пот-лимитная Омаха.",
+        en: "These letters tell you how much you may bet. They come before the name of the game: NLH is No-Limit Hold'em, PLO is Pot-Limit Omaha.",
+      },
+      ru: [
+        { id: "structures", title: "Три структуры", blocks: [{ t: "table", head: ["Структура", "Максимальная ставка", "Где встречается"], rows: [["Безлимит (NL)", "Весь стек", "Техасский холдем"], ["Пот-лимит (PL)", "Размер банка", "Омаха"], ["Лимит (FL)", "Фиксированная сумма", "Микс-игры, стад"]] }] },
+        { id: "pot-raise", title: "Как посчитать рейз в размер банка", blocks: [{ t: "p", text: "В банке $100, соперник ставит $50. Сначала посчитайте свой колл: $50. Банк стал бы $200, значит, сверху можно добавить ещё $200. Всего вы ставите $250." }] },
+        { id: "fixed-limit", title: "Как устроен лимит", blocks: [{ t: "p", text: "В холдеме $3/$6 ставки и рейзы на префлопе и флопе — по $3, на тёрне и ривере — по $6. В большинстве казино ограничено и число рейзов за круг: обычно три или четыре." }] },
+      ],
+      en: [
+        { id: "structures", title: "Three structures", blocks: [{ t: "table", head: ["Structure", "Largest bet", "Often seen in"], rows: [["No-Limit (NL)", "Your whole stack", "Texas Hold'em"], ["Pot-Limit (PL)", "The size of the pot", "Omaha"], ["Fixed Limit (FL)", "A set amount", "Mixed games, stud"]] }] },
+        { id: "pot-raise", title: "How to count a pot-sized raise", blocks: [{ t: "p", text: "The pot is $100 and your opponent bets $50. First count your call: $50. The pot would then be $200, so you may raise by $200 more. Your total is $250." }] },
+        { id: "fixed-limit", title: "How fixed limit works", blocks: [{ t: "p", text: "In a $3/$6 hold'em game, bets and raises are $3 preflop and on the flop, then $6 on the turn and river. Most casinos also cap the number of raises in a round, usually at three or four." }] },
+      ],
+      faq: {
+        ru: [
+          { q: "Можно ли пойти олл-ин в пот-лимите?", a: "Да, если ваш стек не больше максимальной ставки в этот момент." },
+        ],
+        en: [
+          { q: "Can you go all-in in pot-limit?", a: "Yes, if your stack is no larger than the maximum bet at that moment." },
+        ],
+      },
+    },
   },
   {
     slug: "nut-advantage",
@@ -788,6 +812,30 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     cat: "slang",
     def: { ru: "Постоянный игрок, который играет много и обычно в плюс. Столы, где одни реги, считаются тяжёлыми.", en: "A regular: a player who plays a lot and usually wins. Tables full of regs are considered tough." },
     see: ["fish", "nit", "grinder", "shark"],
+    page: {
+      lead: {
+        ru: "Рег — сокращение от «регуляр»: тот, кто часто играет одни и те же игры или лимиты. Его узнают за столом, и он знает постоянный состав. Рег — не обязательно профессионал: многие работают, а играют по вечерам.",
+        en: "Reg is short for regular: someone who plays the same games or stakes often. Other players recognise them, and they know the usual line-up too. A reg doesn't have to be a professional: many have a job and play in the evenings.",
+      },
+      ru: [
+        { id: "example", title: "Пример", blocks: [{ t: "p", text: "«Два [фиша](/learn/glossary/fish) и четыре рега» — это стол на шестерых: двое слабых игроков и четверо опытных." }] },
+        { id: "compare", title: "Рег, гриндер, нит", blocks: [{ t: "p", text: "Рег — о том, как часто вы играете. [Гриндер](/learn/glossary/grinder) играет подолгу ради стабильной прибыли. [Нит](/learn/glossary/nit) — о стиле: очень тайтовый и осторожный. Один человек может быть всеми тремя." }] },
+      ],
+      en: [
+        { id: "example", title: "Example", blocks: [{ t: "p", text: "\"Two [fish](/learn/glossary/fish) and four regs\" describes a six-handed table: two weak players and four experienced ones." }] },
+        { id: "compare", title: "Reg, grinder, nit", blocks: [{ t: "p", text: "A reg is about how often you play. A [grinder](/learn/glossary/grinder) puts in long hours for steady profit. A [nit](/learn/glossary/nit) is about style: very tight and careful. One player can be all three." }] },
+      ],
+      faq: {
+        ru: [
+          { q: "Все ли реги в плюсе?", a: "Нет. Слово говорит об опыте, а не о результате." },
+          { q: "Стоит ли новичку избегать регов?", a: "Если можно выбрать стол, берите тот, где их меньше. Прибыль приносят в основном игроки слабее вас." },
+        ],
+        en: [
+          { q: "Is every reg a winning player?", a: "No. The word suggests experience, not results." },
+          { q: "Should beginners avoid regs?", a: "If you have a choice of tables, pick one with fewer of them. Your profit comes mostly from players weaker than you." },
+        ],
+      },
+    },
   },
   {
     slug: "represent",
@@ -1192,6 +1240,28 @@ export const GLOSSARY_L_Z: GlossaryTerm[] = [
     def: { ru: "Вложить весь стек в одной раздаче — поставить олл-ин или уравнять его. В разговоре так чаще говорят о проигрыше: «стек-оффнулся с топ-парой» — вложил всё с топ-парой и проиграл весь стек.", en: "To put your whole stack in during one hand: to go all-in or to call one. In conversation it's mostly used about losing: \"stacked off with top pair\" means put everything in with top pair and lost the whole stack." },
     see: ["spr", "all-in"],
     rules: ["texas-holdem"],
+    page: {
+      lead: {
+        ru: "Стек-офф — вложить весь стек в одной раздаче: поставить, повысить или уравнять [олл-ин](/learn/glossary/all-in). Обычный вопрос звучит так: «Хватает ли этой руки на стек-офф?» Ответ зависит от глубины стеков.",
+        en: "To stack off is to get your whole stack in during one hand, by betting, raising or calling an [all-in](/learn/glossary/all-in). The usual question is \"Is this hand good enough to stack off with?\" The answer depends on how deep the stacks are.",
+      },
+      ru: [
+        { id: "example", title: "Пример", blocks: [{ t: "p", text: "На флопе в банке $200, у вас ещё $600: [SPR](/learn/glossary/spr) равен 3. Вы ставите $150, вас уравнивают: в банке $500, у вас осталось $450. Ещё одна ставка на тёрне — и весь стек в банке." }] },
+        { id: "plan", title: "Решайте до первой ставки", blocks: [{ t: "p", text: "При низком SPR топ-пары часто достаточно. При высоком, когда в банк уходят все фишки, у соперника обычно что-то сильнее одной пары." }] },
+      ],
+      en: [
+        { id: "example", title: "Example", blocks: [{ t: "p", text: "The pot is $200 on the flop and you have $600 behind, an [SPR](/learn/glossary/spr) of 3. You bet $150 and get called: the pot is $500 and you have $450 left. One more bet on the turn and your whole stack is in." }] },
+        { id: "plan", title: "Plan before the first bet", blocks: [{ t: "p", text: "With a low SPR, top pair is often enough. With a high SPR, when the money goes in the opponent usually has something better than one pair." }] },
+      ],
+      faq: {
+        ru: [
+          { q: "Стек-офф — всегда ошибка?", a: "Нет. Большие банки так и выигрывают: вложив всё с лучшей рукой. Ошибка — делать это с рукой, которая бьёт только блеф, против того, кто блефует редко." },
+        ],
+        en: [
+          { q: "Is stacking off always a mistake?", a: "No. Getting it all in with the best hand is how you win big pots. The mistake is doing it with a hand that only beats a bluff when the opponent rarely bluffs." },
+        ],
+      },
+    },
   },
   {
     slug: "stand-pat",

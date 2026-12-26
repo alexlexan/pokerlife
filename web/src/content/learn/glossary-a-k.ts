@@ -446,6 +446,28 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "To lose all your chips and leave the game. In a tournament that is the end unless there is a re-entry; in a cash game you can buy more chips and keep playing.",
     },
     see: ["re-entry", "bubble", "all-in", "bounty"],
+    page: {
+      lead: {
+        ru: "«Вылететь» — проиграть последнюю фишку. В турнире вы выбываете, а место зависит от того, сколько игроков осталось. В [кэш-игре](/learn/glossary/cash-game) это значит только, что закончился стек: можно докупиться и остаться за столом.",
+        en: "To bust is to lose your last chip. In a tournament it means you are out, and your finishing place is set by how many players are left. In a [cash game](/learn/glossary/cash-game) it only means your stack is gone: you can buy more chips and stay in your seat.",
+      },
+      ru: [
+        { id: "example", title: "Пример", blocks: [{ t: "p", text: "В турнире 100 призовых мест, осталось 101 игрок. Вы ставите последние фишки [олл-ин](/learn/glossary/all-in), вас уравнивают, вы проигрываете. Это вылет на [бабле](/learn/glossary/bubble): 101-е место и без приза." }] },
+        { id: "usage", title: "Ещё так говорят", blocks: [{ t: "list", items: ["«Выбить игрока» (bust a player) — забрать его последние фишки. В турнире с [баунти](/learn/glossary/bounty) за это платят награду.", "Busted draw — другое значение: дро не закрылось, но фишек у игрока может быть ещё много."] }] },
+      ],
+      en: [
+        { id: "example", title: "Example", blocks: [{ t: "p", text: "A tournament pays 100 places and 101 players remain. You go [all-in](/learn/glossary/all-in) with your last chips, get called and lose. You bust on the [bubble](/learn/glossary/bubble): 101st place, no prize." }] },
+        { id: "usage", title: "You will also hear", blocks: [{ t: "list", items: ["\"Bust a player\": to win someone's last chips. In a [bounty](/learn/glossary/bounty) tournament that earns you a reward.", "\"Busted draw\": a different meaning. The draw missed, but the player may still have plenty of chips."] }] },
+      ],
+      faq: {
+        ru: [
+          { q: "Можно ли вернуться после вылета?", a: "Да, если в турнире есть [ри-энтри](/learn/glossary/re-entry) и регистрация ещё открыта: вы платите снова и получаете новый стек. Во [фризауте](/learn/glossary/freezeout) — нет." },
+        ],
+        en: [
+          { q: "Can you come back after busting?", a: "Yes, if the tournament has a [re-entry](/learn/glossary/re-entry) and registration is still open: you pay again and get a new stack. In a [freezeout](/learn/glossary/freezeout) you can't." },
+        ],
+      },
+    },
   },
   {
     slug: "button",
@@ -1080,6 +1102,28 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "The last table of a tournament, usually 6–10 players. The biggest prizes are here, and there is almost always a stream.",
     },
     see: ["final-day", "chop", "chip-leader", "payouts"],
+    page: {
+      lead: {
+        ru: "Финальный стол — последний стол турнира: все остальные уже [вылетели](/learn/glossary/bust-bust-out). В турнирах с полными столами это часто девять игроков, в турнирах с короткими — меньше. Здесь решается судьба большей части призовых.",
+        en: "The final table is the last table left in a tournament: everyone else has [busted](/learn/glossary/bust-bust-out). Nine players is common in full-ring events, fewer in short-handed ones. This is where most of the prize money is decided.",
+      },
+      ru: [
+        { id: "example", title: "Пример", blocks: [{ t: "p", text: "В Super Main Event за $26 000 на WSOP Paradise 2026 было 2 033 входа. За третье место платили $3 500 000, за второе — $5 000 000, за первое — $8 000 000. Каждая ступень стоила миллионы." }] },
+        { id: "play", title: "Что меняется в игре", blocks: [{ t: "p", text: "После каждого вылета остальные поднимаются в [выплатах](/learn/glossary/payouts), поэтому игроки со средними стеками избегают большого риска, пока в игре есть кто-то короче. [Чип-лидер](/learn/glossary/chip-leader) этим пользуется и давит." }] },
+      ],
+      en: [
+        { id: "example", title: "Example", blocks: [{ t: "p", text: "The $26,000 Super Main Event at WSOP Paradise 2026 had 2,033 entries. Third place paid $3,500,000, second $5,000,000 and first $8,000,000. One place higher was worth millions." }] },
+        { id: "play", title: "What changes in play", blocks: [{ t: "p", text: "Each elimination moves everyone left up in the [payouts](/learn/glossary/payouts), so players with medium stacks avoid big risks while someone shorter is still in. The [chip leader](/learn/glossary/chip-leader) can use that and put on pressure." }] },
+      ],
+      faq: {
+        ru: [
+          { q: "Можно ли поделить призовые?", a: "Да, если это разрешено в турнире и согласны все, кто остался. Это называется [чоп](/learn/glossary/chop)." },
+        ],
+        en: [
+          { q: "Can players split the prize money?", a: "Yes, if the tournament allows it and everyone still in agrees. That is a [chop](/learn/glossary/chop)." },
+        ],
+      },
+    },
   },
   {
     slug: "fish",
@@ -1678,6 +1722,30 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
       en: "A tournament with a very large buy-in, from $10,000 to $1,000,000, or a player who plays them. The Triton series is one example.",
     },
     see: ["buy-in", "wsop", "backer"],
+    page: {
+      lead: {
+        ru: "Хайроллер — турнир с бай-ином намного выше обычного или игрок, который в таких участвует. Официальной границы нет. Во многих сериях так называют турниры примерно от $10 000, а с бай-ином от $100 000 обычно зовут суперхайроллерами.",
+        en: "A high roller is a tournament with a buy-in far above the usual, or a player who enters such events. There is no official line. Many series put the name on events from about $10,000, and those from about $100,000 are usually called super high rollers.",
+      },
+      ru: [
+        { id: "example", title: "Пример", blocks: [{ t: "p", text: "В турнире $100 000 High Roller на WSOP 2026 было 115 входов. Победил [Юри Дзивилевски](/players/yuri-dzivielevski) и получил $2 841 432." }] },
+        { id: "difference", title: "Чем отличается от обычного турнира", blocks: [{ t: "p", text: "Участников мало, и почти все — профессионалы, зато призы огромные. Многие платят не весь бай-ин сами: [бэкер](/learn/glossary/backer) или другие игроки покупают долю и получают часть выигрыша." }] },
+      ],
+      en: [
+        { id: "example", title: "Example", blocks: [{ t: "p", text: "The $100,000 High Roller at the 2026 WSOP drew 115 entries. [Yuri Dzivielevski](/players/yuri-dzivielevski) won it for $2,841,432." }] },
+        { id: "difference", title: "How it differs from a normal tournament", blocks: [{ t: "p", text: "The field is small and full of professionals, but the prizes are huge. Many players don't pay the whole buy-in themselves: a [backer](/learn/glossary/backer) or other players buy a share and take part of the winnings." }] },
+      ],
+      faq: {
+        ru: [
+          { q: "Какой самый дорогой турнир?", a: "Вход в Big One for One Drop стоил $1 000 000. Впервые его провели в 2012 году." },
+          { q: "Хайроллер и игрок хайстейкс — одно и то же?", a: "Не совсем. В покере «хайроллер» обычно говорят о турнирах, а «хайстейкс» — чаще о [кэш-играх](/learn/glossary/cash-game)." },
+        ],
+        en: [
+          { q: "What is the biggest poker buy-in?", a: "The Big One for One Drop cost $1,000,000 to enter. It was first held in 2012." },
+          { q: "Is a high roller the same as a high-stakes player?", a: "Not quite. In poker, \"high roller\" usually points to tournaments, while \"high stakes\" is more often said about [cash games](/learn/glossary/cash-game)." },
+        ],
+      },
+    },
   },
   {
     slug: "hijack",
@@ -1796,6 +1864,30 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     },
     see: ["all-in", "run-it-twice"],
     rules: ["texas-holdem"],
+    page: {
+      lead: {
+        ru: "Страховка — отдельная сделка, когда игроки уже в [олл-ине](/learn/glossary/all-in), а карты ещё не все открыты. Один игрок платит и, если проиграет банк, получает оговорённую сумму. Карты и шансы не меняются, меньше становятся только перепады.",
+        en: "Insurance is a side deal made when players are [all-in](/learn/glossary/all-in) and cards are still to come. One player pays a price, and if they lose the pot, they receive an agreed amount. The cards and the odds don't change; only the swings get smaller.",
+      },
+      ru: [
+        { id: "example", title: "Пример", blocks: [{ t: "p", text: "До флопа у вас тузы против королей, в банке $1 000. Вы проигрываете примерно в 18% случаев, поэтому честная цена страховки на $1 000 — $180. Выиграли — остаётся $1 000 − $180 = $820. Проиграли — получаете $1 000 − $180 = $820. Это ровно ваше [эквити](/learn/glossary/equity) в банке." }] },
+        { id: "cost", title: "Сколько это стоит на деле", blocks: [{ t: "p", text: "Если та же страховка стоит $220, вам гарантированы $780. За спокойствие вы заплатили $40. На дистанции эта переплата накапливается." }] },
+      ],
+      en: [
+        { id: "example", title: "Example", blocks: [{ t: "p", text: "You have aces against kings before the flop, and the pot is $1,000. You lose about 18% of the time, so a fair price for $1,000 of cover is $180. Win, and you keep $1,000 − $180 = $820. Lose, and you get $1,000 − $180 = $820. That is exactly your [equity](/learn/glossary/equity) in the pot." }] },
+        { id: "cost", title: "What it really costs", blocks: [{ t: "p", text: "If the same cover costs $220, you are guaranteed $780. You have paid $40 for a quiet life. Over many hands that extra adds up." }] },
+      ],
+      faq: {
+        ru: [
+          { q: "Разрешена ли страховка в казино?", a: "Как правило, нет. Обычно так договариваются в частных играх, хотя некоторые покер-румы её предлагали." },
+          { q: "Чем она отличается от «ран ит твайс»?", a: "Когда играют [дважды](/learn/glossary/run-it-twice), оставшиеся карты сдают два раза, и никто не доплачивает. При страховке карты сдают один раз, а вы платите за гарантию." },
+        ],
+        en: [
+          { q: "Is insurance allowed in casinos?", a: "As a rule, no. It is mostly a private-game deal, though some poker sites have offered it." },
+          { q: "How is it different from running it twice?", a: "In [run it twice](/learn/glossary/run-it-twice) the remaining cards are dealt two times and nobody pays anything extra. With insurance the board is dealt once, and you pay for a guarantee." },
+        ],
+      },
+    },
   },
   {
     slug: "isolation",
@@ -1926,6 +2018,30 @@ export const GLOSSARY_A_K: GlossaryTerm[] = [
     },
     also: ["Coffeehouse"],
     see: ["soft-play", "angle-shooting", "tell"],
+    page: {
+      lead: {
+        ru: "Кофехаузинг — разговоры во время раздачи, чтобы сбить соперника с толку или что-то у него выведать. Ещё это называют speech play. Обычная болтовня между раздачами сюда не относится: важно, что говорят о раздаче, которая ещё идёт.",
+        en: "Coffeehousing is talking during a hand to mislead an opponent or get information out of them. It is also called speech play. Ordinary chat between hands is not coffeehousing: what matters is that the talk is about a hand still being played.",
+      },
+      ru: [
+        { id: "example", title: "Пример", blocks: [{ t: "p", text: "На ривере у вас [натс](/learn/glossary/nuts), вы ставите. Соперник думает, а вы вздыхаете: «Надеюсь, ты сбросишь». Вы изображаете слабость, чтобы вас уравняли." }] },
+        { id: "rules", title: "Где граница", blocks: [{ t: "p", text: "Правила Ассоциации турнирных директоров (TDA) запрещают обсуждать карты в идущей раздаче, в том числе сброшенные, и советовать другим, как играть. В кэш-играх действуют правила клуба: если сомневаетесь, спросите флормена." }] },
+      ],
+      en: [
+        { id: "example", title: "Example", blocks: [{ t: "p", text: "On the river you hold the [nuts](/learn/glossary/nuts) and bet. Your opponent is thinking, and you sigh: \"I hope you fold.\" You are trying to get a call by sounding weak." }] },
+        { id: "rules", title: "Where the line is", blocks: [{ t: "p", text: "Tournament Directors Association (TDA) rules forbid players to discuss the contents of live or mucked hands, or to advise others on how to play. Cash games follow house rules, so ask the floor if you are not sure." }] },
+      ],
+      faq: {
+        ru: [
+          { q: "Могут ли наказать?", a: "В турнире — да, если разговор нарушает правила. Наказания по TDA — от устного предупреждения до пропуска раздач, а в серьёзных случаях и дисквалификации." },
+          { q: "Как реагировать?", a: "Отвечать вы не обязаны. Не спешите и решайте по ставкам, а слова считайте ещё одним возможным [теллом](/learn/glossary/tell)." },
+        ],
+        en: [
+          { q: "Can you be penalised for it?", a: "In a tournament, yes, if the talk breaks the rules. TDA penalties range from a verbal warning to missed hands and, in serious cases, disqualification." },
+          { q: "How should I react?", a: "You don't have to answer. Take your time and decide by the bets; treat the words as one more possible [tell](/learn/glossary/tell)." },
+        ],
+      },
+    },
   },
   {
     slug: "dealers-choice",

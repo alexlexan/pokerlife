@@ -319,4 +319,15 @@ export const TERM_SEO: Record<string, { ru?: Meta; en?: Meta }> = {
         "Five Card Draw is the best-known draw game: five hidden cards, one draw between two betting rounds, and the usual hand rankings.",
     },
   },
+  // rich pages without card pictures: the template would promise a card example
+  "bust-bust-out": {
+    en: { description: "To bust is to lose all your chips. What it means in tournaments and cash games, an example on the bubble and when you can re-enter." },
+  },
+  "stack-off": {
+    ru: { description: "Стек-офф — вложить весь стек в одной раздаче. Пример с расчётом SPR и когда топ-пары для этого достаточно." },
+    en: { description: "To stack off is to put your whole stack in during one hand. An example with SPR, and when top pair is enough to do it." },
+  },
+  insurance: {
+    en: { description: "Poker insurance is a side deal in an all-in: you pay for a guaranteed amount. How a fair price is worked out, with an example." },
+  },
 };
