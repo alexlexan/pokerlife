@@ -4,7 +4,8 @@ import { useId, useState } from "react";
 import { BookOpen, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { LEARN_NAV, scrollIfSameHash } from "@/components/learn-nav";
+import { scrollIfSameHash } from "@/components/learn-nav";
+import { useLearnNav } from "@/components/use-learn-nav";
 import { isNavActive } from "@/lib/derive";
 import { FOCUS_RING_INSET } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ type MobileMenuLearnProps = { pathname: string; onNavigate: () => void };
 export const MobileMenuLearn = ({ pathname, onNavigate }: MobileMenuLearnProps) => {
   const t = useTranslations("nav");
   const tl = useTranslations("learn.tools.hub");
+  const items = useLearnNav();
   const active = isNavActive(pathname, "/learn");
   const [open, setOpen] = useState(active);
   const listId = useId();
@@ -59,7 +61,7 @@ export const MobileMenuLearn = ({ pathname, onNavigate }: MobileMenuLearnProps) 
       </div>
 
       <ul id={listId} hidden={!open} className="flex flex-col pr-3 pb-2 pl-[60px]">
-        {LEARN_NAV.map(({ key, href, tools }) => (
+        {items.map(({ key, href, tools }) => (
           <li key={key}>
             <Link
               href={href}

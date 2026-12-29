@@ -5,7 +5,8 @@ import { NavigationMenu } from "@base-ui/react/navigation-menu";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { LEARN_NAV, scrollIfSameHash } from "@/components/learn-nav";
+import { scrollIfSameHash } from "@/components/learn-nav";
+import { useLearnNav } from "@/components/use-learn-nav";
 import { isNavActive } from "@/lib/derive";
 import { FOCUS_RING, FOCUS_RING_INSET } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,8 @@ const PILL = "shrink-0 rounded-full text-13 font-medium transition-colors lg:tex
  * Hovering the label opens it too (the trigger alone is base-ui's hover zone); a route change closes it.
  */
 export const HeaderNav = () => {
+  // loads the answer before the dropdown opens, so its rows don't jump
+  useLearnNav();
   const t = useTranslations("nav");
   const pathname = usePathname();
   const [value, setValue] = useState<string | null>(null);
@@ -135,10 +138,11 @@ type LearnPanelProps = { onPointerEnter: () => void; onPointerLeave: () => void 
 const LearnPanel = ({ onPointerEnter, onPointerLeave }: LearnPanelProps) => {
   const t = useTranslations("nav");
   const tl = useTranslations("learn.tools.hub");
+  const items = useLearnNav();
   const pathname = usePathname();
   return (
     <ul className="flex flex-col gap-0.5" onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
-      {LEARN_NAV.map(({ key, href, icon: Icon, tools }) => (
+      {items.map(({ key, href, icon: Icon, tools }) => (
         <li key={key}>
           <NavigationMenu.Link
             render={<Link href={href} />}

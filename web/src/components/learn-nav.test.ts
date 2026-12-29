@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { STRATEGY_SLUGS } from "@/content/learn/strategy/list";
-import { LEARN_NAV } from "./learn-nav";
+import { learnNav } from "./learn-nav";
 
-describe("LEARN_NAV", () => {
-  it("lists «Стратегия» second, and only once there is an article (the hub 404s before)", () => {
-    const keys = LEARN_NAV.map((i) => i.key);
-    if (STRATEGY_SLUGS.length) expect(keys).toEqual(["learnBasics", "learnStrategy", "learnTools"]);
-    else expect(keys).toEqual(["learnBasics", "learnTools"]);
-  });
+const keys = (hasVideos: boolean) => learnNav(hasVideos).map((i) => i.key);
+const strategy = STRATEGY_SLUGS.length ? ["learnStrategy"] : [];
+
+describe("learnNav", () => {
+  it("«Стратегия» only once there is an article (the hub 404s before)", () => expect(keys(false)).toEqual(["learnBasics", ...strategy, "learnTools"]));
+  it("«Видео» only when the language has a video", () => expect(keys(true)).toEqual(["learnBasics", ...strategy, "learnVideos", "learnTools"]));
 });
