@@ -4,12 +4,12 @@ import type { LearnPage } from "../types";
 const page = {
   slug: "omaha-hi-lo",
   title: "Omaha Hi-Lo",
-  h1: "Omaha Hi-Lo: one pot for two hands",
+  h1: "Omaha Hi-Lo (8 or Better): rules and how to play",
   subtitle: "Omaha Hi-Lo · Omaha 8 or Better",
   level: "advanced",
   minutes: 16,
   prereq: "Read the Omaha rules first: this game adds to them",
-  updated: "2026-12-11",
+  updated: "2026-12-22",
   lead: "The cards are the same as in Omaha, and the betting is more often fixed-limit. The main difference is who wins the pot: it is split in half between the best high hand and the best low hand (five different cards, eight or lower). So every hand is played for two prizes at once, and the best players try to win both.",
   sections: [
     {
@@ -51,7 +51,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "The order is the same as in Omaha and Hold'em: the [button](/learn/glossary/button), the small and big [blinds](/learn/glossary/blinds), four betting rounds. The only difference is that when you judge your hand, you are always thinking about two halves of the pot.",
+          text: "The order is the same as in [Omaha](/learn/omaha) and Hold'em: the [button](/learn/glossary/button), the small and big [blinds](/learn/glossary/blinds), four betting rounds. The only difference is that when you judge your hand, you are always thinking about two halves of the pot.",
         },
         { t: "h3", text: "Round 1. Preflop" },
         { t: "p", text: "Everyone gets four cards face down. The player to the left of the big blind acts first." },
@@ -421,11 +421,11 @@ const page = {
         },
         {
           t: "p",
-          text: "**Mixed games.** **HORSE** is a mixed game of five poker variants in turn: Hold'em, Omaha Hi-Lo, Razz, Stud and Stud Hi-Lo; the O in it is limit Omaha Hi-Lo. It is also part of **8-Game**, a rotation of eight games, and of other mixes where the game changes every few hands.",
+          text: "**Mixed games.** [HORSE](/learn/horse) is a mixed game of five poker variants in turn: Hold'em, Omaha Hi-Lo, Razz, Stud and Stud Hi-Lo; the O in it is limit Omaha Hi-Lo. It is also part of [8-Game](/learn/8-game), a rotation of eight games, and of other mixes where the game changes every few hands.",
         },
         {
           t: "p",
-          text: "**Online.** Rooms most often offer the pot-limit PLO8, and also **Big O**, hi-lo with five hole cards.",
+          text: "**Online.** Rooms most often offer the pot-limit PLO8, and also [Big O](/learn/big-o), hi-lo with five hole cards.",
         },
         {
           t: "p",
@@ -447,6 +447,10 @@ const page = {
     },
   ],
   faq: [
+    {
+      q: "Is Omaha Hi-Lo the same as Omaha 8 or Better?",
+      a: "Yes, they are two names for one game; O8 is short for it, and PLO8 is its pot-limit version. \"Eight or better\" is the rule for the low hand: five different cards, none higher than an eight.",
+    },
     {
       q: "Can one hand win both halves?",
       a: "Yes, and that is the main goal of the game. For example, the straight A-2-3-4-5 is a decent high hand and the best possible low at once.",
@@ -488,9 +492,9 @@ const page = {
     abbr: "O8",
   },
   seo: {
-    title: "Omaha Hi-Lo (O8) rules: high, low, split pot",
+    title: "Omaha Hi-Lo rules: how to play Omaha 8 or Better",
     description:
-      "Omaha Hi-Lo rules: the high and low hands, the eight-or-better qualifier, how to compare lows and split or quarter the pot, plus starting hands.",
+      "How to play Omaha Hi-Lo (O8, PLO8): the high and low hands, the eight-or-better rule, how to compare lows and split the pot, plus starting hands.",
   },
 } satisfies LearnPage;
 

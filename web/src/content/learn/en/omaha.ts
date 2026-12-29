@@ -4,12 +4,12 @@ import type { LearnPage } from "../types";
 const page = {
   slug: "omaha",
   title: "Omaha",
-  h1: "Omaha: the rules and the key difference from Hold'em",
+  h1: "How to play Omaha: the rules and the key difference from Hold'em",
   subtitle: "Omaha · Pot-Limit Omaha (PLO)",
   level: "intermediate",
   minutes: 14,
   prereq: "Read Hold'em first: Omaha is built on it",
-  updated: "2026-12-11",
+  updated: "2026-12-22",
   lead: "The second most popular poker game in the world and a favorite of high rollers. The table, the [blinds](/learn/glossary/blinds) and the betting rounds are the same as in Hold'em. The difference is in the cards: you hold four, and you must play exactly two of them. That one rule makes hands stronger, pots bigger and showdowns a common trap for newcomers.",
   sections: [
     {
@@ -253,7 +253,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "In the **hi-lo** version (Omaha Hi-Lo, Omaha 8 or Better) the pot is split in half: one half goes to the best high hand, the other to the best **low** hand. A low hand is five different cards of eight or lower, with the ace counting as one; the best low is A-2-3-4-5. Straights and flushes don't hurt a low hand.",
+          text: "In the **hi-lo** version ([Omaha Hi-Lo](/learn/omaha-hi-lo), or Omaha 8 or Better) the pot is split in half: one half goes to the best high hand, the other to the best **low** hand. A low hand is five different cards of eight or lower, with the ace counting as one; the best low is A-2-3-4-5. Straights and flushes don't hurt a low hand.",
         },
         {
           t: "p",
@@ -273,7 +273,7 @@ const page = {
       blocks: [
         {
           t: "p",
-          text: "**Five-card Omaha (5-Card PLO)** gives you five hole cards, the same 2 + 3 rule, and even stronger hands. **Big O** is five-card Omaha played hi-lo. **Six-card Omaha** adds one more hole card and is popular online. Omaha Hi-Lo is part of the mixed games **HORSE** (five games in rotation: Hold'em, Omaha Hi-Lo, Razz, Stud and Stud Hi-Lo) and **8-Game** (eight games in rotation, including PLO and Omaha Hi-Lo), which have their own sections.",
+          text: "**Five-card Omaha (5-Card PLO)** gives you five hole cards, the same 2 + 3 rule, and even stronger hands. [Big O](/learn/big-o) is five-card Omaha played hi-lo. **Six-card Omaha** adds one more hole card and is popular online. Omaha Hi-Lo is part of the mixed games [HORSE](/learn/horse) (five games in rotation: Hold'em, Omaha Hi-Lo, Razz, Stud and Stud Hi-Lo) and [8-Game](/learn/8-game) (eight games in rotation, including PLO and Omaha Hi-Lo).",
         },
       ],
     },
@@ -327,6 +327,10 @@ const page = {
   ],
   faq: [
     {
+      q: "What does PLO mean in poker?",
+      a: "PLO is Pot-Limit Omaha: Omaha where a bet can't be bigger than the pot. It is the most common form of the game, so \"Omaha\" and \"PLO\" usually mean the same thing.",
+    },
+    {
       q: "Can I use just one card from my hand in Omaha?",
       a: "No. Exactly two from your hand and exactly three from the board, always, even if the hand would be stronger with one card.",
     },
@@ -340,7 +344,7 @@ const page = {
     },
     {
       q: "What is the best starting hand?",
-      a: "A♠ A♥ K♠ K♥: two top pairs, double-suited. But even this hand wins only about 70% of the time against a random hand.",
+      a: "A♠ A♥ K♠ K♥: two top pairs, double-suited. But even this hand wins only about 70% of the time against a random hand. You can check any matchup in the [equity calculator](/learn/tools/equity).",
     },
     {
       q: "Are the hand rankings different in Omaha?",
@@ -363,7 +367,7 @@ const page = {
     abbr: "PLO",
   },
   seo: {
-    title: "Omaha poker (PLO) rules: how to play",
+    title: "How to play Omaha poker: PLO rules explained",
     description:
       "How to play Omaha: four hole cards, the exactly-two-plus-three rule, pot-limit betting, showdown and starting hands, and how PLO differs from Hold'em.",
   },

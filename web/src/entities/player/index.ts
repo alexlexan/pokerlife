@@ -20,6 +20,7 @@ export {
 export { rankByEarnings, earningsByYear, finalTables, bestResult } from "./lib/stats";
 export { monthTileLabels } from "./lib/month-player";
 export { profileLinks, type ProfileLink } from "./lib/profile-links";
+export { playerDirectory, type DirectoryGroup } from "./lib/directory";
 export { playerHref } from "./lib/player-href";
 
 export { PlayerPhoto } from "./ui/player-photo";

@@ -2,11 +2,12 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { PageHeading } from "@/components/ui/page-heading";
+import { Link } from "@/i18n/navigation";
 import { SearchField } from "@/components/ui/search-field";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { PlayerTile } from "@/entities/player";
 import { SubscribePlayerButton } from "@/features/subscribe";
-import { PAGE } from "@/lib/ui";
+import { FOCUS_RING, PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import { useSentinel } from "@/shared/lib";
 import { usePlayersList } from "../model/use-players-list";
@@ -33,15 +34,19 @@ export const PlayersList = () => {
         aside={<SearchField value={list.search} onChange={list.setSearch} placeholder={t("search")} className="md:w-[320px]" />}
       />
 
-      <SegmentedTabs
-        className="mt-5 md:mt-6"
-        value={list.tab}
-        onChange={list.setTab}
-        items={[
-          { value: "all", label: t("all"), count: list.total },
-          { value: "live", label: t("live"), count: list.live.size },
-        ]}
-      />
+      <div className="mt-5 flex items-center justify-between gap-3 md:mt-6">
+        <SegmentedTabs
+          value={list.tab}
+          onChange={list.setTab}
+          items={[
+            { value: "all", label: t("all"), count: list.total },
+            { value: "live", label: t("live"), count: list.live.size },
+          ]}
+        />
+        <Link href="/players/all" className={cn("shrink-0 rounded-sm text-sm font-semibold text-muted-foreground transition-colors hover:text-brand", FOCUS_RING)}>
+          {t("allLink")}
+        </Link>
+      </div>
 
       <div className="mt-4 grid grid-cols-2 gap-2.5 md:mt-5 md:gap-4 lg:grid-cols-4">
         {list.isLoading ? (

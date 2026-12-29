@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { ApiError, apiFetchWithError } from "@/lib/api";
-import { detailTag } from "@/lib/cache-tags";
-import type { PlayerDetail } from "@/types/api";
+import { TAG, detailTag } from "@/lib/cache-tags";
+import type { Player, PlayerDetail } from "@/types/api";
 
 /**
  * Server fetch options: cached by Next's data cache and refreshed in the background. `tags` let the API expire
@@ -28,6 +28,24 @@ export const fetchDetail = cache(async <T,>(collection: string, slug: string, tt
 
 /** The player profile (fresh within 5 minutes). */
 export const getPlayer = (slug: string) => fetchDetail<PlayerDetail>("/players", slug, 300);
+
+/** The API's largest page of GET /players. */
+const PLAYERS_MAX = 200;
+
+/** Every player, page by page (the A–Z page). An API failure throws, so a half-empty list is never cached. */
+export async function getAllPlayers(): Promise<Player[]> {
+  const all: Player[] = [];
+  for (;;) {
+    const after = all.length ? `&cursor=${all[all.length - 1].id}` : "";
+    const page = await apiFetchWithError<Player[]>(`/players?limit=${PLAYERS_MAX}${after}`, undefined, revalidate(3600, [TAG.players]));
+    all.push(...page);
+    if (page.length < PLAYERS_MAX) return all;
+  }
+}
+
+/** Nothing but a name: no earnings, results, posts or bio. Not for search (the API's players sitemap skips the same ones). */
+export const isEmptyProfile = (p: PlayerDetail): boolean =>
+  !p.totalEarnings && !p.results.length && !(p.resultsTotal ?? 0) && !(p.postsCount ?? p.posts.length) && !p.bio?.trim() && !p.bioRu?.trim();
 
 export { localName } from "@/lib/derive";
 

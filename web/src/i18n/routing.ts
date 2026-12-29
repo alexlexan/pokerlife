@@ -3,13 +3,13 @@ import { defineRouting } from "next-intl/routing";
 export const routing = defineRouting({
   locales: ["en", "ru"],
   defaultLocale: "en",
-  // Every page carries its language: /en/players, /ru/players. The bare root (and any old unprefixed link) is sent
-  // to the visitor's language below.
+  // Every page carries its language: /en/players, /ru/players. The bare root is sent to the
+  // visitor's language below; any other unprefixed link permanently to English (lib/unprefixed.ts).
   localePrefix: "always",
   // hreflang/canonical come from page metadata (src/lib/seo.ts): a post without an English
   // translation must not advertise an /en alternate, which the middleware header would.
   alternateLinks: false,
-  // An unprefixed URL goes to the NEXT_LOCALE cookie's language, else Accept-Language's, else English (crawlers come
+  // The root goes to the NEXT_LOCALE cookie's language, else Accept-Language's, else English (crawlers come
   // without the header). Choosing a language in the switcher writes NEXT_LOCALE, which beats the browser's language from
   // then on (next-intl sets it only when the choice differs from Accept-Language).
   localeDetection: true,
