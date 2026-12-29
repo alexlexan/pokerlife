@@ -7,6 +7,7 @@ import {
   learnLastModified,
   learnEntries,
   learnSitemap,
+  learnVideoEntries,
   localizedEntries,
   newsSitemapXml,
   pagesEntries,
@@ -229,5 +230,18 @@ describe("newsSitemapXml", () => {
     expect(xml.match(/<url>/g)).toHaveLength(NEWS_MAX_URLS);
     expect(xml).toContain("/posts/p0</loc>");
     expect(xml).not.toContain("/posts/p500</loc>");
+  });
+});
+
+describe("learnVideoEntries", () => {
+  const v = (slug: string, lang: "ru" | "en") => ({ slug, lang, updatedAt: "2026-12-23T10:00:00.000Z", posterUrl: "https://cdn/p.jpg" });
+  it("a pair gets hreflang, a single one does not; the list only in languages that have videos", () => {
+    const e = learnVideoEntries([v("a", "ru"), v("a", "en"), v("b", "ru")]);
+    expect(e.filter((x) => x.url.endsWith("/learn/videos/a"))).toHaveLength(2);
+    const b = e.filter((x) => x.url.endsWith("/learn/videos/b"));
+    expect(b).toEqual([expect.objectContaining({ url: absoluteUrl("/learn/videos/b", "ru"), images: ["https://cdn/p.jpg"] })]);
+    expect(b[0].alternates).toBeUndefined();
+    expect(learnVideoEntries([v("b", "ru")]).map((x) => x.url)).toEqual([absoluteUrl("/learn/videos", "ru"), absoluteUrl("/learn/videos/b", "ru")]);
+    expect(learnVideoEntries([])).toEqual([]);
   });
 });

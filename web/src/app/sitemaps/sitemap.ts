@@ -4,12 +4,15 @@ import {
   SITEMAP_CHUNK,
   chunkIndex,
   learnSitemap,
+  learnVideoEntries,
   pagesEntries,
   parsePostsId,
   postEntries,
+  sitemapFetch,
   sitemapFetchOrThrow,
   sitemapIds,
   type SitemapFestival,
+  type SitemapLearnVideo,
   type SitemapPlayer,
   type SitemapPost,
   type SitemapStream,
@@ -31,12 +34,14 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
   if (id === "learn") return learnSitemap();
   await connection();
   if (id === "pages") {
-    const [players, festivals, streams] = await Promise.all([
+    const [players, festivals, streams, videos] = await Promise.all([
       sitemapFetchOrThrow<SitemapPlayer[]>("/players/sitemap", revalidate),
       sitemapFetchOrThrow<SitemapFestival[]>("/festivals/sitemap", revalidate),
       sitemapFetchOrThrow<SitemapStream[]>("/streams/sitemap", revalidate),
+      // not «OrThrow»: the web may be deployed before the API that has this route
+      sitemapFetch<SitemapLearnVideo[]>("/learn/videos/sitemap", revalidate),
     ]);
-    return pagesEntries(players, festivals, streams);
+    return [...pagesEntries(players, festivals, streams), ...learnVideoEntries(videos ?? [])];
   }
   const k = parsePostsId(id);
   if (k === null) return [];

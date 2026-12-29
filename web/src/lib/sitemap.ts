@@ -12,6 +12,7 @@ import type {
   NewsSitemapPost,
   SitemapChunk,
   SitemapFestival,
+  SitemapLearnVideo,
   SitemapPlayer,
   SitemapPost,
   SitemapStream,
@@ -21,7 +22,7 @@ import type {
  * Rows of the lean sitemap endpoints (contracts in api/src/contracts/sitemap.ts): `GET /posts/sitemap` (a chunk;
  * `NewsSitemapPost` with `?since`, `SitemapChunk` with `?index=1`) and `GET /players|festivals|streams/sitemap`.
  */
-export type { NewsSitemapPost, SitemapChunk, SitemapFestival, SitemapPlayer, SitemapPost, SitemapStream };
+export type { NewsSitemapPost, SitemapChunk, SitemapFestival, SitemapLearnVideo, SitemapPlayer, SitemapPost, SitemapStream };
 
 /**
  * Posts per sitemap chunk; the API's `/posts/sitemap?index=1` must use the same size (both read the
@@ -257,6 +258,22 @@ export function pagesEntries(players: SitemapPlayer[], festivals: SitemapFestiva
         ...(p.photoUrl ? { images: [p.photoUrl] } : {}),
       }),
     ),
+  ];
+}
+
+/** Teaching videos and their list, each only in the languages it exists in. */
+export function learnVideoEntries(videos: SitemapLearnVideo[]): MetadataRoute.Sitemap {
+  const langsOf = (rows: SitemapLearnVideo[]) => routing.locales.filter((l) => rows.some((r) => r.lang === l));
+  if (videos.length === 0) return [];
+  const slugs = [...new Set(videos.map((v) => v.slug))];
+  return [
+    ...localizedEntries("/learn/videos", langsOf(videos), { changeFrequency: "weekly", priority: 0.7 }),
+    ...slugs.flatMap((slug) => {
+      const rows = videos.filter((v) => v.slug === slug);
+      return localizedEntries(`/learn/videos/${slug}`, langsOf(rows), {
+        lastModified: rows.map((r) => r.updatedAt).sort().at(-1), changeFrequency: "monthly", priority: 0.7, images: [rows[0].posterUrl],
+      });
+    }),
   ];
 }
 
