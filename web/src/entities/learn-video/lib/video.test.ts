@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { LearnVideoDetail } from "@/types/api";
-import { activeChapter, formatDuration, kindsOf, parseStart, qualities, startQuality } from "./video";
+import { activeChapter, authorLinkLabel, formatDuration, kindsOf, parseStart, qualities, startQuality } from "./video";
 import { learnVideoLd } from "./json-ld";
 
 const v: LearnVideoDetail = {
   slug: "ft", lang: "ru", langs: ["ru"], kind: "THEORY", title: "Финалка", description: "Текст", posterUrl: "https://cdn/p.jpg", durationSec: 3725,
   publishedAt: "2026-12-23T10:00:00.000Z", updatedAt: "2026-12-23T10:00:00.000Z", url1080: "https://cdn/1080.mp4", url720: "https://cdn/720.mp4",
-  width: 1920, height: 1080, chapters: [{ t: 0, title: "Начало" }, { t: 60, title: "Баббл" }], links: [], festival: null, players: [], related: [],
+  width: 1920, height: 1080, chapters: [{ t: 0, title: "Начало" }, { t: 60, title: "Баббл" }], links: [], authorName: null, authorLinks: [], festival: null, players: [], related: [],
 };
 
 it("formatDuration", () => expect([5, 65, 3725].map(formatDuration)).toEqual(["0:05", "1:05", "1:02:05"]));
@@ -42,4 +42,15 @@ it("learnVideoLd: a VideoObject with chapters as clips", () => {
   expect(ld).toMatchObject({ "@type": "VideoObject", duration: "PT1H2M5S", contentUrl: v.url1080, uploadDate: v.publishedAt, thumbnailUrl: [v.posterUrl] });
   expect(ld.hasPart).toMatchObject([{ startOffset: 0, endOffset: 60 }, { startOffset: 60, endOffset: 3725 }]);
   expect(ld.hasPart![1].url).toMatch(/\/ru\/learn\/videos\/ft\?t=60$/);
+});
+
+it("authorLinkLabel: a known site by name, another by its domain", () => {
+  expect(["https://t.me/a", "https://www.youtube.com/@a", "https://m.twitch.tv/a", "https://www.example.com/a"].map(authorLinkLabel))
+    .toEqual(["Telegram", "YouTube", "Twitch", "example.com"]);
+});
+
+it("learnVideoLd names the author with their pages, or nobody", () => {
+  expect(learnVideoLd(v, "ru")).not.toHaveProperty("author");
+  expect(learnVideoLd({ ...v, authorName: "Автор", authorLinks: ["https://t.me/a"] }, "ru"))
+    .toMatchObject({ author: { "@type": "Person", name: "Автор", sameAs: ["https://t.me/a"] } });
 });

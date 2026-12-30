@@ -30,3 +30,13 @@ export const parseStart = (search: string, durationSec: number): number | null =
 
 /** Index of the chapter at `time`; -1 before the first one. */
 export const activeChapter = (chapters: readonly LearnVideoChapter[], time: number): number => chapters.findLastIndex((c) => c.t <= time);
+
+const SITES: Record<string, string> = {
+  "t.me": "Telegram", "youtube.com": "YouTube", "twitch.tv": "Twitch", "x.com": "X", "instagram.com": "Instagram", "vk.com": "VK",
+};
+
+/** "Telegram" for a t.me address; the bare domain for a site we don't know. */
+export const authorLinkLabel = (href: string): string => {
+  const host = new URL(href).hostname.replace(/^(www|m)\./, "");
+  return SITES[host] ?? host;
+};

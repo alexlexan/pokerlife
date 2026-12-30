@@ -41,7 +41,7 @@ const input = {
   slug: "final-table", lang: "ru", kind: "TOURNAMENT", title: "Финалка", description: "Текст",
   url1080: cdn("1-1080.mp4"), url720: cdn("1-720.mp4"), posterUrl: cdn("p1.jpg"), durationSec: 600, width: 1920, height: 1080,
 };
-const stored = { id: "v1", ...input, chapters: [], hidden: true, publishedAt: null as Date | null };
+const stored = { id: "v1", ...input, chapters: [], authorName: null, authorLinks: [], hidden: true, publishedAt: null as Date | null };
 type Write = { where?: unknown; data: Record<string, unknown> };
 type Query = { where: unknown };
 const key = (lang: string) => ({ slug_lang: { slug: "final-table", lang } });
@@ -131,6 +131,12 @@ describe("PATCH", () => {
       expect(found).toEqual(key(lang));
       expect(written).toEqual({ id: "v1" });
     }
+  });
+  it("author links are checked against the stored name", async () => {
+    const authorLinks = ["https://t.me/a"];
+    expect((await patch(stored, { authorLinks })).status).toBe(400);
+    expect((await patch({ ...stored, authorName: "Автор" }, { authorLinks })).data).toEqual({ authorLinks });
+    expect((await patch({ ...stored, authorName: "Автор", authorLinks }, { authorName: null })).status).toBe(400);
   });
   it("festivalSlug null clears the series", async () => {
     expect((await patch(stored, { festivalSlug: null })).data).toEqual({ festivalId: null });

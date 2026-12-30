@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/seo/json-ld";
-import { VideoCard, VideoPlayer, fetchLearnVideo, learnVideoLd } from "@/entities/learn-video";
+import { VideoAuthor, VideoCard, VideoPlayer, fetchLearnVideo, learnVideoLd } from "@/entities/learn-video";
 import { Link, redirect } from "@/i18n/navigation";
 import { localName } from "@/lib/derive";
 import { formatDate } from "@/lib/format";
@@ -76,6 +76,7 @@ export default async function LearnVideoPage({ params }: Props) {
           <p className="mt-3 text-sm text-muted-foreground">
             {t(`kind.${video.kind}`)} · {formatDate(format, video.publishedAt)}
           </p>
+          <VideoAuthor video={video} />
         </VideoPlayer>
         <p className="mt-6 text-[15px] leading-[1.65] whitespace-pre-line md:text-base">{video.description}</p>
         {groups.map((g) => (

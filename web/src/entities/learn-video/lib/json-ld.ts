@@ -19,6 +19,7 @@ export const learnVideoLd = (v: LearnVideoDetail, locale: Locale) => {
     duration: isoDuration(v.durationSec),
     contentUrl: v.url1080 ?? v.url720,
     inLanguage: v.lang,
+    ...(v.authorName ? { author: { "@type": "Person", name: v.authorName, sameAs: v.authorLinks } } : {}),
     url,
     ...(v.chapters.length
       ? {

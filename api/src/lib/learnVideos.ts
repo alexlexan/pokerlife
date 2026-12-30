@@ -16,7 +16,7 @@ export const CARD_SELECT = {
 
 export const DETAIL_SELECT = {
   ...CARD_SELECT, lang: true, description: true, url1080: true, url720: true, width: true, height: true, chapters: true,
-  links: true, updatedAt: true,
+  links: true, authorName: true, authorLinks: true, updatedAt: true,
   festival: { select: { slug: true, nameEn: true, nameRu: true } },
   players: { select: { slug: true, nameEn: true, nameRu: true }, orderBy: { nameEn: "asc" } },
 } as const;
@@ -25,12 +25,18 @@ const REQUIRED = ["slug", "lang", "kind", "title", "description", "posterUrl", "
 const FIELDS: Record<string, Kind> = {
   slug: "string", lang: oneOf(LEARN_VIDEO_LANGS), kind: oneOf(["TOURNAMENT", "DEEP_RUN", "HAND", "THEORY"] as const),
   title: "string", description: "string", url1080: "mediaUrl", url720: "mediaUrl", posterUrl: "mediaUrl",
-  durationSec: "int", width: "int", height: "int", links: "strings", hidden: "bool",
+  durationSec: "int", width: "int", height: "int", links: "strings", authorName: "string", authorLinks: "strings", hidden: "bool",
 };
 /** Every key a body may carry: a typo (`hiden`) must not look like success. */
 const ALLOWED = [...Object.keys(FIELDS), "chapters", "festivalSlug", "playerSlugs"];
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const LINK = /^\/learn(\/[a-z0-9-]+)*$/;
+
+/** An outside page of the author; no credentials in the address, so it cannot look like another site. */
+function isAuthorLink(value: string): boolean {
+  const u = URL.canParse(value) ? new URL(value) : null;
+  return u?.protocol === "https:" && !u.username && !u.password;
+}
 
 function parseChapters(value: unknown): Chapter[] | null {
   if (value === null) return [];
@@ -71,6 +77,9 @@ export function parseLearnVideo(
   for (const k of ["durationSec", "width", "height"]) if (data[k] === 0) return { error: `${k} must be positive` };
   const badLink = (data.links as string[] | undefined)?.find((l) => !LINK.test(l));
   if (badLink !== undefined) return { error: `links must be site paths like /learn/strategy/positions, got ${JSON.stringify(badLink)}` };
+  if (typeof data.authorName === "string") data.authorName = data.authorName.trim() || null;
+  const badAuthorLink = (data.authorLinks as string[] | undefined)?.find((l) => !isAuthorLink(l));
+  if (badAuthorLink !== undefined) return { error: `authorLinks must be https URLs, got ${JSON.stringify(badAuthorLink)}` };
   if (body.chapters !== undefined) {
     const chapters = parseChapters(body.chapters);
     if (!chapters) return { error: "chapters must be [{t: whole seconds, ascending, title}]" };
@@ -80,10 +89,13 @@ export function parseLearnVideo(
 }
 
 /** Checks that need the whole row (after an update: the old row with the changes on top). */
-export function videoStateError(v: { url1080?: unknown; url720?: unknown; durationSec: number; chapters?: Chapter[] }): string | null {
+export function videoStateError(v: {
+  url1080?: unknown; url720?: unknown; durationSec: number; chapters?: Chapter[]; authorName?: string | null; authorLinks?: string[];
+}): string | null {
   if (!v.url1080 && !v.url720) return "url1080 or url720 is required";
   const last = v.chapters?.at(-1);
   if (last && last.t >= v.durationSec) return `chapters must start before the end (${v.durationSec} s), got ${last.t}`;
+  if (v.authorLinks?.length && !v.authorName) return "authorLinks need authorName";
   return null;
 }
 

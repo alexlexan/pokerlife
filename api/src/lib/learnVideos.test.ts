@@ -22,6 +22,10 @@ describe("parseLearnVideo", () => {
     [{ durationSec: 0 }, /durationSec/],
     [{ links: ["https://evil.com"] }, /links/],
     [{ links: ["/learn/../admin"] }, /links/],
+    [{ authorLinks: ["javascript:alert(1)"] }, /authorLinks/],
+    [{ authorLinks: ["http://t.me/a"] }, /authorLinks/],
+    [{ authorLinks: ["https://t.me@evil.com"] }, /authorLinks/],
+    [{ authorLinks: ["t.me/a"] }, /authorLinks/],
     [{ chapters: [{ t: 60, title: "b" }, { t: 60, title: "c" }] }, /chapters/],
     [{ chapters: [{ t: 1.5, title: "b" }] }, /chapters/],
     [{ chapters: "x" }, /chapters/],
@@ -40,6 +44,11 @@ describe("parseLearnVideo", () => {
     const body = mode === "create" ? full : { hidden: true };
     const r = parseLearnVideo({ ...body, hiden: false, url_720: "x" }, mode);
     expect("error" in r && r.error).toMatch(/^unknown keys "hiden", "url_720"; allowed keys: slug, .*chapters, festivalSlug, playerSlugs$/);
+  });
+  it("takes the author and their pages; an empty name clears it", () => {
+    const author = { authorName: " Автор ", authorLinks: ["https://t.me/a", "https://www.youtube.com/@a"] };
+    expect(parseLearnVideo(author, "update")).toEqual({ data: { ...author, authorName: "Автор" } });
+    expect(parseLearnVideo({ authorName: " ", authorLinks: null }, "update")).toEqual({ data: { authorName: null, authorLinks: [] } });
   });
   it("takes festivalSlug and playerSlugs: the route resolves them", () => {
     expect(parseLearnVideo({ festivalSlug: "wsop", playerSlugs: [] }, "update")).toEqual({ data: {} });
@@ -65,6 +74,10 @@ describe("videoStateError", () => {
     expect(videoStateError(ok)).toBeNull();
     expect(videoStateError({ ...ok, url1080: null })).toMatch(/url1080 or url720/);
     expect(videoStateError({ ...ok, durationSec: 99 })).toMatch(/chapters/);
+  });
+  it("author links need a name", () => {
+    expect(videoStateError({ ...ok, authorName: null, authorLinks: ["https://t.me/a"] })).toMatch(/authorName/);
+    expect(videoStateError({ ...ok, authorName: "Автор", authorLinks: ["https://t.me/a"] })).toBeNull();
   });
 });
 

@@ -1343,6 +1343,10 @@ export type LearnVideoDetail = {
   chapters: LearnVideoChapter[];
   /** Site paths /learn/… */
   links: string[];
+  /** Who made the review */
+  authorName: string | null;
+  /** The author's own pages, https URLs */
+  authorLinks: string[];
   festival: LearnVideoFestival | null;
   players: LearnVideoPlayer[];
   updatedAt: string;

@@ -970,6 +970,9 @@ model LearnVideo {
   chapters    Json           @default("[]")
   /// Site paths "/learn/…"
   links       String[]       @default([])
+  /// Who made the review, and their pages (https URLs: YouTube, Telegram, …)
+  authorName  String?
+  authorLinks String[]       @default([])
   festivalId  String?
   festival    Festival?      @relation(fields: [festivalId], references: [id], onDelete: SetNull)
   players     Player[]

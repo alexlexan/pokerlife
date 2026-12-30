@@ -54,7 +54,7 @@ router.get("/learn-videos", asyncHandler(async (_req, res) => {
     orderBy: { createdAt: "desc" },
     select: {
       slug: true, lang: true, kind: true, title: true, description: true, url1080: true, url720: true, posterUrl: true,
-      durationSec: true, chapters: true, links: true, hidden: true, publishedAt: true,
+      durationSec: true, chapters: true, links: true, authorName: true, authorLinks: true, hidden: true, publishedAt: true,
       festival: { select: { slug: true } }, players: { select: { slug: true } },
     },
   });
@@ -96,7 +96,7 @@ async function findVideo(req: { params: Record<string, unknown> }, res: Paramete
   const { slug, lang } = req.params as { slug: string; lang: string };
   const row = isLearnVideoLang(lang)
     ? await prisma.learnVideo.findUnique({
-        where: { slug_lang: { slug, lang } }, select: { ...FILE_SELECT, durationSec: true, chapters: true, publishedAt: true },
+        where: { slug_lang: { slug, lang } }, select: { ...FILE_SELECT, durationSec: true, chapters: true, authorName: true, authorLinks: true, publishedAt: true },
       })
     : null;
   if (!row) sendError(res, 404, "not_found", `Video ${slug} (${lang}) not found`);

@@ -30,6 +30,8 @@ export const learnVideoDetailSchema = learnVideoCardSchema.extend({
   height: z.int(),
   chapters: z.array(learnVideoChapterSchema),
   links: z.array(z.string()).describe("Site paths /learn/…"),
+  authorName: str.describe("Who made the review"),
+  authorLinks: z.array(z.string()).describe("The author's own pages, https URLs"),
   festival: learnVideoFestivalSchema.nullable(),
   players: z.array(learnVideoPlayerSchema),
   updatedAt: isoDate,

@@ -33,7 +33,7 @@ async function get(spec: FakeSpec, path: string) {
 const row = (over: Record<string, unknown> = {}) => ({
   id: "v1", slug: "final-table", lang: "ru", kind: "TOURNAMENT", title: "Финалка", description: "Текст",
   url1080: "https://cdn/1080.mp4", url720: null, posterUrl: "https://cdn/p.jpg", durationSec: 600, width: 1920, height: 1080,
-  chapters: [{ t: 0, title: "Начало" }], links: ["/learn/strategy/positions"], festival: { id: "f1", slug: "wsop", nameEn: "WSOP", nameRu: null },
+  chapters: [{ t: 0, title: "Начало" }], links: ["/learn/strategy/positions"], authorName: "Автор", authorLinks: ["https://t.me/a"], festival: { id: "f1", slug: "wsop", nameEn: "WSOP", nameRu: null },
   players: [{ id: "p1", slug: "ivey", nameEn: "Phil Ivey", nameRu: "Фил Айви" }], hidden: false,
   publishedAt: new Date("2026-12-23T10:00:00Z"), createdAt: new Date("2026-12-23T09:00:00Z"), updatedAt: new Date("2026-12-23T10:00:00Z"), ...over,
 });
@@ -63,6 +63,7 @@ describe("GET /learn/videos/:slug", () => {
     const v = z.strictObject(learnVideoDetailSchema.shape).parse(r.body);
     expect(v.langs).toEqual(["ru", "en"]);
     expect(v.title).toBe("Финалка");
+    expect(v).toMatchObject({ authorName: "Автор", authorLinks: ["https://t.me/a"] });
     expect(v.related.map((x) => x.slug)).toEqual(["b", "a"]);
   });
   it("only in the other language → 404 that names it; nowhere → a plain 404", async () => {
