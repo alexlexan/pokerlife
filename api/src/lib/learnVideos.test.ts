@@ -26,6 +26,8 @@ describe("parseLearnVideo", () => {
     [{ authorLinks: ["http://t.me/a"] }, /authorLinks/],
     [{ authorLinks: ["https://t.me@evil.com"] }, /authorLinks/],
     [{ authorLinks: ["t.me/a"] }, /authorLinks/],
+    [{ recordedAt: "май 2025" }, /recordedAt/],
+    [{ recordedAt: null }, /recordedAt/],
     [{ chapters: [{ t: 60, title: "b" }, { t: 60, title: "c" }] }, /chapters/],
     [{ chapters: [{ t: 1.5, title: "b" }] }, /chapters/],
     [{ chapters: "x" }, /chapters/],
@@ -49,6 +51,9 @@ describe("parseLearnVideo", () => {
     const author = { authorName: " Автор ", authorLinks: ["https://t.me/a", "https://www.youtube.com/@a"] };
     expect(parseLearnVideo(author, "update")).toEqual({ data: { ...author, authorName: "Автор" } });
     expect(parseLearnVideo({ authorName: " ", authorLinks: null }, "update")).toEqual({ data: { authorName: null, authorLinks: [] } });
+  });
+  it("takes the date of the recording", () => {
+    expect(parseLearnVideo({ recordedAt: "2025-05-17" }, "update")).toEqual({ data: { recordedAt: new Date("2025-05-17") } });
   });
   it("takes festivalSlug and playerSlugs: the route resolves them", () => {
     expect(parseLearnVideo({ festivalSlug: "wsop", playerSlugs: [] }, "update")).toEqual({ data: {} });

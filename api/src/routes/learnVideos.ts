@@ -7,9 +7,10 @@ import { prisma } from "../lib/prisma";
 import { SITEMAP_CACHE_CONTROL, SITEMAP_SLUGS_MAX } from "../lib/sitemap";
 
 const router = Router();
-const NEWEST = [{ publishedAt: "desc" as const }, { id: "asc" as const }];
+// by the recording: an old review put up today still goes to the end
+const NEWEST = [{ recordedAt: "desc" as const }, { publishedAt: "desc" as const }, { id: "asc" as const }];
 
-// GET /learn/videos?lang=ru|en[&limit=] — every visible video of the language, newest first
+// GET /learn/videos?lang=ru|en[&limit=] — every visible video of the language, newest recording first
 router.get("/", asyncHandler(async (req, res) => {
   const { lang, limit } = req.query;
   if (!isLearnVideoLang(lang)) {

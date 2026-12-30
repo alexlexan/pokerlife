@@ -41,7 +41,7 @@ const input = {
   slug: "final-table", lang: "ru", kind: "TOURNAMENT", title: "Финалка", description: "Текст",
   url1080: cdn("1-1080.mp4"), url720: cdn("1-720.mp4"), posterUrl: cdn("p1.jpg"), durationSec: 600, width: 1920, height: 1080,
 };
-const stored = { id: "v1", ...input, chapters: [], authorName: null, authorLinks: [], hidden: true, publishedAt: null as Date | null };
+const stored = { id: "v1", ...input, chapters: [], authorName: null, authorLinks: [], recordedAt: "2026-12-23T00:00:00.000Z", hidden: true, publishedAt: null as Date | null };
 type Write = { where?: unknown; data: Record<string, unknown> };
 type Query = { where: unknown };
 const key = (lang: string) => ({ slug_lang: { slug: "final-table", lang } });
