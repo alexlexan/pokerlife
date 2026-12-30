@@ -1,6 +1,6 @@
 // api/src/lib/profile/nickname.test.ts
 import { describe, it, expect } from "vitest";
-import { checkNickname, nicknameKey, nicknameChangeAvailableAt, NICKNAME_COOLDOWN_DAYS } from "./nickname";
+import { checkNickname, nicknameKey } from "./nickname";
 
 describe("checkNickname", () => {
   it("keeps the case, trims and collapses spaces; the key ignores case and separators", () => {
@@ -45,20 +45,5 @@ describe("nicknameKey", () => {
     expect(nicknameKey("ИванПетров")).toBe("иванпетров");
     expect(nicknameKey("Poker.Fox-7")).toBe("pokerfox7");
     expect(nicknameKey("ЁЖИК")).toBe("ежик");
-  });
-});
-
-describe("nicknameChangeAvailableAt", () => {
-  const now = new Date("2026-12-12T12:00:00Z");
-  it("is null when never changed (first set is free)", () => {
-    expect(nicknameChangeAvailableAt(null, now)).toBeNull();
-  });
-  it("is the end of the cooldown while it runs", () => {
-    const changed = new Date("2026-12-01T12:00:00Z");
-    expect(nicknameChangeAvailableAt(changed, now)?.toISOString()).toBe("2026-12-31T12:00:00.000Z");
-  });
-  it("is null once the cooldown has passed", () => {
-    const changed = new Date(now.getTime() - NICKNAME_COOLDOWN_DAYS * 86_400_000);
-    expect(nicknameChangeAvailableAt(changed, now)).toBeNull();
   });
 });

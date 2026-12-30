@@ -10,5 +10,4 @@ export const myProfileSchema = z.object({
   hasCustomAvatar: z.boolean(),
   email: z.string().nullable().describe("null for a Telegram-only user"),
   memberSince: z.string().describe("ISO date of registration"),
-  nicknameChangeAvailableAt: z.string().nullable().describe("ISO; null = the nickname can be changed now"),
 });

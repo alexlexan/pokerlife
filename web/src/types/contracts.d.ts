@@ -874,8 +874,6 @@ export type MyProfile = {
   email: string | null;
   /** ISO date of registration */
   memberSince: string;
-  /** ISO; null = the nickname can be changed now */
-  nicknameChangeAvailableAt: string | null;
 };
 
 export type TelegramAuth = {

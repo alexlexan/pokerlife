@@ -17,7 +17,7 @@ import { onQuizPassed } from "../lib/achievements/on-daily";
 import { recount } from "../lib/achievements/recount";
 import { effectiveStatus } from "../lib/points/market";
 import { Prisma } from "../generated/prisma/client";
-import { checkNickname, nicknameChangeAvailableAt, nicknameKey } from "../lib/profile/nickname";
+import { checkNickname } from "../lib/profile/nickname";
 import { USER_FACE, publicUser } from "../lib/profile/public-user";
 import { deleteKey, ownKeyOf, s3Configured, uploadBuffer } from "../lib/s3";
 import { createRateLimiter } from "../lib/feedback";
@@ -139,30 +139,31 @@ router.get("/stakes", asyncHandler(async (req: AuthRequest, res) => {
   });
 }));
 
-const PROFILE_SELECT = { ...USER_FACE, nicknameChangedAt: true, email: true, createdAt: true } as const;
+const PROFILE_SELECT = { ...USER_FACE, email: true, createdAt: true } as const;
 type ProfileRow = Prisma.UserGetPayload<{ select: typeof PROFILE_SELECT }>;
 
-function profileDto(u: ProfileRow, now: Date) {
+function profileDto(u: ProfileRow) {
   return {
     nickname: u.nickname,
     ...publicUser(u),
     hasCustomAvatar: u.avatarUrl !== null,
     email: u.email,
     memberSince: u.createdAt.toISOString(),
-    nicknameChangeAvailableAt: nicknameChangeAvailableAt(u.nicknameChangedAt, now)?.toISOString() ?? null,
   };
 }
 
-// GET /me/profile — own nickname, public name/picture, when the nickname can change next
+// GET /me/profile — own nickname, public name/picture
 router.get("/profile", asyncHandler(async (req: AuthRequest, res) => {
   const u = await prisma.user.findUniqueOrThrow({ where: { id: req.userId! }, select: PROFILE_SELECT });
-  res.json(profileDto(u, new Date()));
+  res.json(profileDto(u));
 }));
 
 const nicknameBody = z.object({ nickname: z.string().max(100) });
 
-// PATCH /me/profile {nickname} — first set free, then once per 30 days; same value = no-op;
-// the same key (only case/separators differ: «pokerfox» → «Poker.Fox») is allowed any time and keeps the cooldown
+/** Nickname changes per user: 10 an hour (anti-spam only; there is no waiting period between changes). */
+export const nicknameLimiter = createRateLimiter({ limit: 10, windowMs: 60 * 60_000 });
+
+// PATCH /me/profile {nickname} — any time, up to 10 changes an hour; same value = no-op
 router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
   if (req.userBanned) {
     sendError(res, 403, "banned", "Banned users cannot change their profile");
@@ -178,44 +179,28 @@ router.patch("/profile", asyncHandler(async (req: AuthRequest, res) => {
     sendError(res, 400, check.error, "Invalid nickname");
     return;
   }
-  const now = new Date();
   const me = await prisma.user.findUniqueOrThrow({ where: { id: req.userId! }, select: PROFILE_SELECT });
   if (me.nickname === check.nickname) {
-    res.json(profileDto(me, now));
+    res.json(profileDto(me));
     return;
   }
-  if (me.nickname !== null && nicknameKey(me.nickname) === check.key) {
-    const u = await prisma.$transaction(async (tx) => {
-      await lockUsers(tx, [req.userId!]);
-      const row = await tx.user.update({ where: { id: req.userId! }, data: { nickname: check.nickname, nicknameKey: check.key }, select: PROFILE_SELECT });
-      await recount(tx, "insider", req.userId!); // «Свой человек»
-      return row;
-    });
-    res.json(profileDto(u, now));
-    return;
-  }
-  const opensAt = nicknameChangeAvailableAt(me.nicknameChangedAt, now);
-  if (opensAt) {
-    sendError(res, 429, "nickname_cooldown", `Next change after ${opensAt.toISOString()}`);
+  if (nicknameLimiter.blocked(req.userId!)) {
+    sendError(res, 429, "rate_limited", "Too many nickname changes — try again later");
     return;
   }
   try {
     const u = await prisma.$transaction(async (tx) => {
       await lockUsers(tx, [req.userId!]);
-      // conditional write: a concurrent change moves nicknameChangedAt, so only one of two racing requests matches
-      const { count } = await tx.user.updateMany({
-        where: { id: req.userId!, nicknameChangedAt: me.nicknameChangedAt },
-        data: { nickname: check.nickname, nicknameKey: check.key, nicknameChangedAt: now },
+      const row = await tx.user.update({
+        where: { id: req.userId! },
+        data: { nickname: check.nickname, nicknameKey: check.key, nicknameChangedAt: new Date() },
+        select: PROFILE_SELECT,
       });
-      if (count === 0) return null;
       await recount(tx, "insider", req.userId!); // «Свой человек»
-      return tx.user.findUniqueOrThrow({ where: { id: req.userId! }, select: PROFILE_SELECT });
+      return row;
     });
-    if (!u) {
-      sendError(res, 429, "nickname_cooldown", "Nickname was just changed");
-      return;
-    }
-    res.json(profileDto(u, now));
+    nicknameLimiter.hit(req.userId!); // only saved changes count: looking for a free nickname does not use up the limit
+    res.json(profileDto(u));
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
       sendError(res, 409, "nickname_taken", "Nickname is taken");
@@ -280,7 +265,7 @@ router.put(
     }
     const old = ownKeyOf(replaced, `avatars/${req.userId}/`);
     if (old) void deleteKey(old);
-    res.json(profileDto(u, new Date()));
+    res.json(profileDto(u));
   }),
 );
 
@@ -294,7 +279,7 @@ router.delete("/avatar", asyncHandler(async (req: AuthRequest, res) => {
   });
   const old = ownKeyOf(replaced, `avatars/${req.userId}/`);
   if (old) void deleteKey(old);
-  res.json(profileDto(u, new Date()));
+  res.json(profileDto(u));
 }));
 
 export default router;

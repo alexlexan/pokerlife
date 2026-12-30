@@ -27,7 +27,7 @@ model User {
   nickname          String?
   /// Uniqueness key of the nickname: lower case, ё → е, no spaces _ - . (see lib/profile/nickname.ts).
   nicknameKey       String?        @unique
-  /// When the nickname last changed; the next change is allowed 30 days later (the first set is free).
+  /// When the nickname last changed (kept for reference; changes are not limited by it).
   nicknameChangedAt DateTime?
   /// Avatar uploaded on /me (our CDN); null = the Google picture in `image`.
   avatarUrl         String?
