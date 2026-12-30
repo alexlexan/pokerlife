@@ -18,8 +18,14 @@ export function liveStreamsByViewers(streams: Stream[]): Stream[] {
   return streams.filter((s) => s.isLive).sort((a, b) => (b.viewerCount ?? 0) - (a.viewerCount ?? 0));
 }
 
-export function topLiveStream(streams: Stream[]): Stream | null {
-  return liveStreamsByViewers(streams)[0] ?? null;
+/** Streams in the site's language first; inside both groups the given order stays (sort is stable). No language = not ours. */
+export function localeStreamsFirst<T extends Pick<Stream, "lang">>(streams: T[], locale: string): T[] {
+  return [...streams].sort((a, b) => Number(b.lang === locale) - Number(a.lang === locale));
+}
+
+/** The home page stream: the most watched one in the site's language, else the most watched of all. */
+export function topLiveStream(streams: Stream[], locale: string): Stream | null {
+  return localeStreamsFirst(liveStreamsByViewers(streams), locale)[0] ?? null;
 }
 
 export function livePlayerSlugs(streams: Stream[]): Set<string> {

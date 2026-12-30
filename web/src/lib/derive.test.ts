@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  topLiveStream, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, normalizeChannelUrl, playerChannelUrl, twitchParents, embedSrc, liveDuration,
+  topLiveStream, localeStreamsFirst, liveStreamsByViewers, livePlayerSlugs, streamUrl, platformUrl, platformLabel, normalizeChannelUrl, playerChannelUrl, twitchParents, embedSrc, liveDuration,
   homeFestival, biggestFirst, countdownTarget, festivalPhase, festivalHeadline, shortSeriesName, countdownParts,
   groupFestivalsByMonth, festivalMinBuyIn, festivalDayProgress, slugGradient, groupEventsByDay, groupResultsByEvent, groupResultsByTournament, formatEventTime, utcOffsetLabel, mainEventIds, eventBaseName, eventFlight,
   isNavActive, localName,
@@ -30,10 +30,25 @@ describe("streams", () => {
     stream({ slug: "3", isLive: true, viewerCount: 50, player: { slug: "vetrov", nameEn: "V", nameRu: null, photoUrl: null, flagEmoji: null } }),
   ];
   it("topLiveStream picks the live stream with most viewers", () => {
-    expect(topLiveStream(list)?.slug).toBe("3");
+    expect(topLiveStream(list, "ru")?.slug).toBe("3");
   });
   it("topLiveStream returns null when nobody is live", () => {
-    expect(topLiveStream([stream({})])).toBeNull();
+    expect(topLiveStream([stream({})], "ru")).toBeNull();
+  });
+  it("topLiveStream prefers the site's language over viewers", () => {
+    const mixed = [
+      stream({ slug: "en", isLive: true, viewerCount: 900, lang: "en" }),
+      stream({ slug: "ru", isLive: true, viewerCount: 5, lang: "ru" }),
+      stream({ slug: "none", isLive: true, viewerCount: 9000 }),
+      stream({ slug: "ru-off", lang: "ru" }),
+    ];
+    expect(topLiveStream(mixed, "ru")?.slug).toBe("ru");
+    expect(topLiveStream(mixed, "en")?.slug).toBe("en");
+  });
+  it("localeStreamsFirst keeps the given order inside each group", () => {
+    const mixed = [["a", "en"], ["b", null], ["c", "ru"], ["d", "en"], ["e", "ru"]].map(([slug, lang]) => stream({ slug: slug!, lang }));
+    expect(localeStreamsFirst(mixed, "ru").map((s) => s.slug)).toEqual(["c", "e", "a", "b", "d"]);
+    expect(localeStreamsFirst(mixed, "en").map((s) => s.slug)).toEqual(["a", "d", "b", "c", "e"]);
   });
   it("liveStreamsByViewers drops offline and sorts desc", () => {
     expect(liveStreamsByViewers(list).map((s) => s.slug)).toEqual(["3", "1"]);

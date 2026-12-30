@@ -1,12 +1,13 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useStreams } from "@/hooks/use-streams";
 import { LiveTile } from "@/components/streams/live-tile";
 import { PageHeading } from "@/components/ui/page-heading";
 import { LiveDot } from "@/components/ui/live-badge";
 import { Tile } from "@/components/ui/tile";
 import { ChannelRow } from "@/components/streams/channel-row";
+import { localeStreamsFirst } from "@/lib/derive";
 import { formatNumber } from "@/lib/format";
 import { PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -16,10 +17,11 @@ const GRID = "grid grid-cols-1 auto-rows-[220px] gap-2.5 sm:grid-cols-2 md:gap-4
 
 export function StreamsView() {
   const t = useTranslations("streams");
+  const locale = useLocale();
   const format = useFormatter();
   const { data, isLoading } = useStreams();
-  // The API order: live first, tournament broadcasts > players > streamers, then viewers.
-  const streams = data ?? [];
+  // The site's language first, then the API order: tournament broadcasts > players > streamers, then viewers.
+  const streams = localeStreamsFirst(data ?? [], locale);
   const live = streams.filter((s) => s.isLive);
   const watching = live.reduce((sum, s) => sum + (s.viewerCount ?? 0), 0);
 

@@ -299,9 +299,9 @@ describe("relatedTarget", () => {
 });
 
 describe("alsoLive", () => {
-  it("other live streams in list order, at most 4", () => {
+  it("other live streams in list order, not cut", () => {
     const rows = ["a", "b", "c", "d", "e", "f"].map((slug, i) => ({ slug, isLive: i !== 2 }));
     expect(alsoLive(rows, "b").map((r) => r.slug)).toEqual(["a", "d", "e", "f"]);
-    expect(alsoLive(rows, "a", 2).map((r) => r.slug)).toEqual(["b", "d"]);
+    expect(alsoLive(rows, "a").map((r) => r.slug)).toEqual(["b", "d", "e", "f"]);
   });
 });
