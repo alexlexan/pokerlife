@@ -977,6 +977,8 @@ model LearnVideo {
   festival    Festival?      @relation(fields: [festivalId], references: [id], onDelete: SetNull)
   players     Player[]
   hidden      Boolean        @default(true)
+  /// When the review was recorded (roughly is fine): the site's order, newest first
+  recordedAt  DateTime       @default(now())
   /// Set when first shown, never changed after
   publishedAt DateTime?
   createdAt   DateTime       @default(now())

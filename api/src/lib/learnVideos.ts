@@ -25,7 +25,7 @@ const REQUIRED = ["slug", "lang", "kind", "title", "description", "posterUrl", "
 const FIELDS: Record<string, Kind> = {
   slug: "string", lang: oneOf(LEARN_VIDEO_LANGS), kind: oneOf(["TOURNAMENT", "DEEP_RUN", "HAND", "THEORY"] as const),
   title: "string", description: "string", url1080: "mediaUrl", url720: "mediaUrl", posterUrl: "mediaUrl",
-  durationSec: "int", width: "int", height: "int", links: "strings", authorName: "string", authorLinks: "strings", hidden: "bool",
+  durationSec: "int", width: "int", height: "int", links: "strings", authorName: "string", authorLinks: "strings", recordedAt: "date", hidden: "bool",
 };
 /** Every key a body may carry: a typo (`hiden`) must not look like success. */
 const ALLOWED = [...Object.keys(FIELDS), "chapters", "festivalSlug", "playerSlugs"];
@@ -59,7 +59,7 @@ export function parseLearnVideo(
   const extra = Object.keys(body).filter((k) => !ALLOWED.includes(k));
   if (extra.length) return { error: `unknown keys ${extra.map((k) => `"${k}"`).join(", ")}; allowed keys: ${ALLOWED.join(", ")}` };
   if (mode === "update" && (body.slug !== undefined || body.lang !== undefined)) return { error: "slug and lang cannot be changed" };
-  const f = parseFields(body, FIELDS, [...REQUIRED, "hidden"]);
+  const f = parseFields(body, FIELDS, [...REQUIRED, "hidden", "recordedAt"]);
   if ("error" in f) return f;
   const { data } = f;
   if (mode === "create") {

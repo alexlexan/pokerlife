@@ -54,7 +54,7 @@ router.get("/learn-videos", asyncHandler(async (_req, res) => {
     orderBy: { createdAt: "desc" },
     select: {
       slug: true, lang: true, kind: true, title: true, description: true, url1080: true, url720: true, posterUrl: true,
-      durationSec: true, chapters: true, links: true, authorName: true, authorLinks: true, hidden: true, publishedAt: true,
+      durationSec: true, chapters: true, links: true, authorName: true, authorLinks: true, recordedAt: true, hidden: true, publishedAt: true,
       festival: { select: { slug: true } }, players: { select: { slug: true } },
     },
   });

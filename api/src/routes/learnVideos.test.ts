@@ -80,7 +80,7 @@ it("GET /learn/videos/sitemap, by contract", async () => {
 });
 
 type Call = { where: Record<string, unknown>; orderBy?: unknown };
-const newest = [{ publishedAt: "desc" }, { id: "asc" }];
+const newest = [{ recordedAt: "desc" }, { publishedAt: "desc" }, { id: "asc" }];
 
 describe("hidden videos never leave the API, newest first", () => {
   it.each([
