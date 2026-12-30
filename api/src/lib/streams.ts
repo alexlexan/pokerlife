@@ -286,9 +286,9 @@ export function relatedTarget(s: { festivalId: string | null; playerId: string |
   return null;
 }
 
-/** Other live streams, in list order. */
-export function alsoLive<T extends { slug: string; isLive: boolean }>(sorted: T[], slug: string, max = 4): T[] {
-  return sorted.filter((s) => s.isLive && s.slug !== slug).slice(0, max);
+/** Other live streams, in list order; all of them: the site puts its language first and cuts the list. */
+export function alsoLive<T extends { slug: string; isLive: boolean }>(sorted: T[], slug: string): T[] {
+  return sorted.filter((s) => s.isLive && s.slug !== slug);
 }
 
 /** Columns of a public stream (list item / page). */

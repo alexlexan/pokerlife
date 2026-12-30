@@ -17,13 +17,15 @@ import { SubscribePlayerButton, SubscribeStreamButton } from "@/features/subscri
 import { LiveRow } from "@/components/streams/live-row";
 import { StreamEmbed } from "@/components/streams/stream-embed";
 import { useNow } from "@/shared/lib";
-import { PLATFORM_NAME, liveDuration, localName, platformLabel, platformUrl, slugGradient } from "@/lib/derive";
+import { PLATFORM_NAME, liveDuration, localeStreamsFirst, localName, platformLabel, platformUrl, slugGradient } from "@/lib/derive";
 import { formatDateRange, formatMoney } from "@/lib/format";
 import { FOCUS_RING, PAGE } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
 type FestivalRelated = Extract<StreamRelated, { festival: unknown }>;
 type PlayerRelated = Extract<StreamRelated, { player: unknown }>;
+
+const ALSO_LIVE_MAX = 4;
 
 export function StreamView({ stream }: { stream: StreamDetail }) {
   const t = useTranslations("streams");
@@ -32,6 +34,7 @@ export function StreamView({ stream }: { stream: StreamDetail }) {
 
   const platform = PLATFORM_NAME[stream.platform];
   const duration = stream.isLive && now !== null ? liveDuration(stream.startedAt, now) : null;
+  const alsoLive = localeStreamsFirst(stream.alsoLive, locale).slice(0, ALSO_LIVE_MAX);
   const related = stream.related;
   const posts = visibleInLocale(stream.posts, locale);
   const openPost = useOpenPost(`stream:${stream.slug}`, posts);
@@ -119,11 +122,11 @@ export function StreamView({ stream }: { stream: StreamDetail }) {
           <Tile className="p-[18px]">
             <div className="flex items-baseline justify-between">
               <span className="eyebrow">{t("alsoLive")}</span>
-              {stream.alsoLive.length > 0 && <span className="text-xs text-muted-foreground">{stream.alsoLive.length}</span>}
+              {alsoLive.length > 0 && <span className="text-xs text-muted-foreground">{alsoLive.length}</span>}
             </div>
-            {stream.alsoLive.length > 0 ? (
+            {alsoLive.length > 0 ? (
               <div className="mt-3 flex flex-col gap-3">
-                {stream.alsoLive.map((s) => (
+                {alsoLive.map((s) => (
                   <LiveRow key={s.slug} stream={s} />
                 ))}
               </div>

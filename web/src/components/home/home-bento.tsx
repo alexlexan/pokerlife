@@ -20,7 +20,7 @@ export function HomeBento({ festival }: { festival: Festival | null }) {
   const { data: monthPlayers } = useMonthPlayers();
   const now = useNow();
 
-  const live = topLiveStream(streams ?? []);
+  const live = topLiveStream(streams ?? [], locale);
   const leader = monthPlayers?.[0] ?? null;
 
   return (

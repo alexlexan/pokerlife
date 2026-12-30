@@ -646,7 +646,7 @@ export type StreamDetail = {
   related: StreamRelated | null;
   /** Latest posts of the series/player (≤3) */
   posts: PostSummary[];
-  /** Other live streams (≤4), list order */
+  /** All other live streams, list order (the site puts its language first and shows 4) */
   alsoLive: Stream[];
 };
 
