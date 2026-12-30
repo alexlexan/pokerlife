@@ -363,8 +363,6 @@
     "nickname": {
       "label": "Nickname",
       "hint": "Shown in comments and on the leaderboard. Letters, digits, space and _ - . — 3 to 24 characters.",
-      "cooldown": "You can change your nickname once every 30 days",
-      "lockedUntil": "Next nickname change: {date}",
       "save": "Save",
       "errors": {
         "too_short": "Too short — at least 3 characters",
@@ -374,7 +372,7 @@
         "reserved": "This nickname is reserved",
         "profane": "Please choose another nickname",
         "taken": "This nickname is taken",
-        "cooldown": "You can change your nickname once every 30 days",
+        "rateLimited": "Too many nickname changes. Try again in an hour.",
         "generic": "Couldn't save. Please try again."
       }
     },

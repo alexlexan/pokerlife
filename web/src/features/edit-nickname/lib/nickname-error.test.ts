@@ -9,7 +9,7 @@ describe("nicknameErrorKey", () => {
   });
   it("API errors map by code", () => {
     expect(nicknameErrorKey(new ApiError(409, "nickname_taken"))).toBe("nickname.errors.taken");
-    expect(nicknameErrorKey(new ApiError(429, "nickname_cooldown"))).toBe("nickname.errors.cooldown");
+    expect(nicknameErrorKey(new ApiError(429, "rate_limited"))).toBe("nickname.errors.rateLimited");
     expect(nicknameErrorKey(new ApiError(400, "profane"))).toBe("nickname.errors.profane");
   });
   it("anything else is a generic error", () => {

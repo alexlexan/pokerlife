@@ -9,7 +9,7 @@ export const nicknameErrorKey = (e: NicknameError | unknown): string => {
   if (typeof e === "string" && RULES.includes(e as NicknameError)) return `nickname.errors.${e}`;
   if (e instanceof ApiError) {
     if (e.code === "nickname_taken") return "nickname.errors.taken";
-    if (e.code === "nickname_cooldown") return "nickname.errors.cooldown";
+    if (e.code === "rate_limited") return "nickname.errors.rateLimited";
     if (e.code && RULES.includes(e.code as NicknameError)) return `nickname.errors.${e.code}`;
   }
   return "nickname.errors.generic";

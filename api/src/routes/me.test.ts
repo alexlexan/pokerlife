@@ -1,5 +1,5 @@
 // api/src/routes/me.test.ts
-import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach, afterAll } from "vitest";
 import type { AddressInfo } from "net";
 import type { Server } from "http";
 import express from "express";
@@ -32,7 +32,7 @@ vi.mock("../lib/users", async (importOriginal) => {
   return { ...actual, resolveUser: (c: Parameters<typeof actual.resolveUser>[0]) => { users.resolves++; return actual.resolveUser(c); } };
 });
 
-import meRouter, { avatarLimiter } from "./me";
+import meRouter, { avatarLimiter, nicknameLimiter } from "./me";
 import { errorHandler } from "../middleware/errorHandler";
 import { API_TOKEN_AUDIENCE, API_TOKEN_ISSUER } from "../lib/apiToken";
 import { resetUserCache } from "../lib/users";
@@ -375,6 +375,7 @@ function readBack(first: unknown, then: unknown) {
 }
 
 describe("/me/profile", () => {
+  beforeEach(() => nicknameLimiter.reset());
   const row = {
     nickname: null, nicknameChangedAt: null, name: "Ann", avatarUrl: null, image: "https://g/p.jpg", frameId: null, nickStyleId: null, badgeId: null,
     email: "a@b.c", createdAt: new Date("2026-11-01T10:00:00Z"),
@@ -385,39 +386,38 @@ describe("/me/profile", () => {
     expect(r.status).toBe(200);
     expect(myProfileSchema.parse(r.body)).toEqual({
       nickname: null, name: "Ann", image: "https://g/p.jpg", look: { frame: null, nick: null, badge: null }, hasCustomAvatar: false, email: "a@b.c",
-      memberSince: "2026-11-01T10:00:00.000Z", nicknameChangeAvailableAt: null,
+      memberSince: "2026-11-01T10:00:00.000Z",
     });
   });
 
-  it("PATCH sets the first nickname (free) and stamps nicknameChangedAt", async () => {
+  it("PATCH sets the nickname, its key and nicknameChangedAt", async () => {
     let data: Record<string, unknown> | undefined;
     const r = await call({
-      "user.findUniqueOrThrow": readBack(row, { ...row, nickname: "Иван Петров", nicknameChangedAt: new Date() }),
-      "user.updateMany": (a: { data: Record<string, unknown> }) => { data = a.data; return { count: 1 }; },
+      "user.findUniqueOrThrow": row,
+      "user.update": (a: { data: Record<string, unknown> }) => { data = a.data; return { ...row, nickname: "Иван Петров" }; },
     }, "/me/profile", "PATCH", true, { nickname: " Иван   Петров " });
     expect(r.status).toBe(200);
-    expect(data?.nickname).toBe("Иван Петров");
-    expect(data?.nicknameKey).toBe("иванпетров");
-    expect(data?.nicknameChangedAt).toBeDefined();
+    expect(data).toEqual({ nickname: "Иван Петров", nicknameKey: "иванпетров", nicknameChangedAt: expect.any(Date) });
     expect(r.body.nickname).toBe("Иван Петров");
   });
 
-  it("PATCH that only changes case/separators works during the cooldown and does not restart it", async () => {
-    let data: Record<string, unknown> | undefined;
-    const changedAt = new Date();
+  it("PATCH right after another change works: no waiting period", async () => {
     const r = await call({
-      "user.findUniqueOrThrow": { ...row, nickname: "pokerfox", nicknameChangedAt: changedAt },
-      "user.update": (a: { data: Record<string, unknown> }) => {
-        data = a.data;
-        return { ...row, nickname: "Poker.Fox", nicknameChangedAt: changedAt };
-      },
-      "user.updateMany": () => { throw new Error("must not run the guarded change"); },
-    }, "/me/profile", "PATCH", true, { nickname: "Poker.Fox" });
+      "user.findUniqueOrThrow": { ...row, nickname: "old_one", nicknameChangedAt: new Date() },
+      "user.update": { ...row, nickname: "New One" },
+    }, "/me/profile", "PATCH", true, { nickname: "New One" });
     expect(r.status).toBe(200);
-    expect(data).toEqual({ nickname: "Poker.Fox", nicknameKey: "pokerfox" });
-    expect(data && "nicknameChangedAt" in data).toBe(false);
-    expect(r.body.nickname).toBe("Poker.Fox");
-    expect(r.body.nicknameChangeAvailableAt).not.toBeNull();
+    expect(r.body.nickname).toBe("New One");
+  });
+
+  it("PATCH: the 11th change within an hour -> 429 rate_limited; taken nicknames do not count", async () => {
+    const taken = () => { throw new Prisma.PrismaClientKnownRequestError("dup", { code: "P2002", clientVersion: "7" }); };
+    const patch = (update: unknown) => call({ "user.findUniqueOrThrow": row, "user.update": update } as FakeSpec, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
+    for (let i = 0; i < 3; i++) expect((await patch(taken)).status).toBe(409);
+    for (let i = 0; i < 10; i++) expect((await patch({ ...row, nickname: "pokerfox" })).status).toBe(200);
+    const r = await patch(() => { throw new Error("must not write"); });
+    expect(r.status).toBe(429);
+    expect(r.body.error).toBe("rate_limited");
   });
 
   it("PATCH that sets a nickname recounts «Свой человек» in the same transaction, after locking the user", async () => {
@@ -426,20 +426,17 @@ describe("/me/profile", () => {
     await call({
       $queryRaw: (sql: string) => { if (sql.includes("FOR UPDATE")) order.push("lock"); return []; },
       "user.findUniqueOrThrow": row,
-      "user.updateMany": () => { order.push("update"); return { count: 1 }; },
+      "user.update": () => { order.push("update"); return { ...row, nickname: "pokerfox" }; },
     }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
     expect(order).toEqual(["lock", "update"]);
     expect(rc.recount).toHaveBeenCalledWith(expect.anything(), "insider", "u1");
-    rc.recount.mockClear();
-    await call({ "user.findUniqueOrThrow": row, "user.updateMany": () => ({ count: 0 }) }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
-    expect(rc.recount).not.toHaveBeenCalled(); // lost the race: nothing changed
   });
 
-  it("PATCH with the same nickname changes nothing and does not restart the cooldown", async () => {
+  it("PATCH with the same nickname changes nothing", async () => {
     let updated = false;
     const r = await call({
       "user.findUniqueOrThrow": { ...row, nickname: "pokerfox", nicknameChangedAt: new Date() },
-      "user.updateMany": () => { updated = true; return { count: 1 }; },
+      "user.update": () => { updated = true; return row; },
     }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
     expect(r.status).toBe(200);
     expect(updated).toBe(false);
@@ -451,29 +448,13 @@ describe("/me/profile", () => {
     expect(r.body.error).toBe("must_start_with_letter");
   });
 
-  it("PATCH inside the 30 days -> 429 with the date it opens", async () => {
-    const r = await call({ "user.findUniqueOrThrow": { ...row, nickname: "old_one", nicknameChangedAt: new Date() } },
-      "/me/profile", "PATCH", true, { nickname: "New One" });
-    expect(r.status).toBe(429);
-    expect(r.body.error).toBe("nickname_cooldown");
-  });
-
   it("PATCH with a taken nickname -> 409 nickname_taken", async () => {
     const r = await call({
       "user.findUniqueOrThrow": row,
-      "user.updateMany": () => { throw new Prisma.PrismaClientKnownRequestError("dup", { code: "P2002", clientVersion: "7" }); },
+      "user.update": () => { throw new Prisma.PrismaClientKnownRequestError("dup", { code: "P2002", clientVersion: "7" }); },
     }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
     expect(r.status).toBe(409);
     expect(r.body.error).toBe("nickname_taken");
-  });
-
-  it("PATCH lost the race (nothing updated) -> 429 nickname_cooldown", async () => {
-    const r = await call({
-      "user.findUniqueOrThrow": row,
-      "user.updateMany": () => ({ count: 0 }),
-    }, "/me/profile", "PATCH", true, { nickname: "pokerfox" });
-    expect(r.status).toBe(429);
-    expect(r.body.error).toBe("nickname_cooldown");
   });
 
   it("PATCH by a banned user -> 403 banned", async () => {

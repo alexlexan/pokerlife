@@ -4,7 +4,6 @@ import { isProfane } from "../profanity";
 
 export const NICKNAME_MIN = 3;
 export const NICKNAME_MAX = 24;
-export const NICKNAME_COOLDOWN_DAYS = 30;
 
 const RESERVED = new Set([
   "admin", "administrator", "moderator", "mod", "support", "root", "system", "editor", "anon", "anonymous", "me",
@@ -29,11 +28,4 @@ export function checkNickname(raw: string): NicknameCheck {
   if (RESERVED.has(key) || key.startsWith("pokerlife") || key.startsWith("pokerloop")) return { ok: false, error: "reserved" };
   if (v.split(/[ _.-]+/).some((w) => w && isProfane(w)) || isProfane(key)) return { ok: false, error: "profane" };
   return { ok: true, nickname: v, key };
-}
-
-/** When the next change is allowed; null = allowed now (never changed, or the 30 days have passed). */
-export function nicknameChangeAvailableAt(changedAt: Date | null, now: Date): Date | null {
-  if (!changedAt) return null;
-  const next = new Date(changedAt.getTime() + NICKNAME_COOLDOWN_DAYS * 86_400_000);
-  return next > now ? next : null;
 }
