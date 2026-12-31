@@ -665,10 +665,10 @@ describe("sending", () => {
     await publishNews(); // start point of the EN channel
     later(1000);
     addPost("a"); addPost("b"); addPost("no", { hideEn: true }); addPost("raw", { textEn: null });
-    go(EVENING);
+    go(new Date("2026-12-22T13:59:00Z")); // 08:59 in New York
     await publishNews();
     expect(calls).toEqual([]);
-    go(new Date("2026-12-23T00:00:30Z"));
+    go(new Date("2026-12-22T14:00:30Z"));
     await publishNews();
     expect(calls[0].body.chat_id).toBe("@en");
     expect(calls[0].body.text).toMatch(/EN a[\s\S]*EN b/);
@@ -1014,6 +1014,8 @@ async function sendDigest(token: string, c: NewsChannel, now: Date): Promise<voi
 ---
 
 ### Task 6: Preview script for a test channel
+
+> Skipped, with steps 2 and 4 of Task 9: owner decision 2026-12-31, straight to the main channels.
 
 **Files:**
 - Create: `api/scripts/tg-digest-preview.ts`
