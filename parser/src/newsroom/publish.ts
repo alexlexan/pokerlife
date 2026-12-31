@@ -82,6 +82,10 @@ function postBody({ card, sections }: CardFull): Record<string, unknown> {
     ...base,
     title: card.title,
     titleEn: card.titleEn,
+    // an empty field is left out: a republish keeps what a later `posts edit` wrote on the post
+    ...(card.brief ? { brief: card.brief } : {}),
+    ...(card.briefEn ? { briefEn: card.briefEn } : {}),
+    ...(card.priority != null ? { priority: card.priority } : {}),
     mediaUrls: images.map((m) => m.url),
     ...(images[0] && "credit" in images[0] && images[0].credit ? { imageCredit: creditSource(images[0].credit) } : {}),
     ...(card.festival ? { festivalSlug: card.festival } : {}),

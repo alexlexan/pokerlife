@@ -273,3 +273,23 @@ describe("English version: mediaHiddenEn / hideEn", () => {
     expect(hideEnAfterEdit({ mediaHiddenEn: [], hideEn: true }, post)).toBeUndefined();
   });
 });
+
+describe("digest fields", () => {
+  const base = { notionPageId: "p1", origin: "WEB", title: "T", text: "x", category: "EVENTS" };
+
+  it("takes brief, briefEn and priority on publish", () => {
+    const r = parsePostBody({ ...base, brief: "Абзац.", briefEn: "Paragraph.", priority: 2 }, "create");
+    expect("data" in r && r.data).toMatchObject({ brief: "Абзац.", briefEn: "Paragraph.", priority: 2 });
+  });
+
+  it("rejects a long paragraph and a priority outside 1–5", () => {
+    expect(parsePostBody({ ...base, brief: "a".repeat(301) }, "create")).toEqual({ error: expect.stringContaining("brief must be at most 300") });
+    expect(parsePostBody({ ...base, priority: 0 }, "create")).toEqual({ error: expect.stringContaining("priority") });
+    expect(parsePostBody({ ...base, priority: 6 }, "create")).toEqual({ error: expect.stringContaining("priority") });
+  });
+
+  it("lets an edit change or clear the paragraph, with the same limit", () => {
+    expect(parsePostEdit({ brief: "Новый.", briefEn: null })).toMatchObject({ data: { brief: "Новый.", briefEn: null } });
+    expect(parsePostEdit({ briefEn: "a".repeat(301) })).toEqual({ error: expect.stringContaining("briefEn must be at most 300") });
+  });
+});

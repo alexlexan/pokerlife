@@ -283,6 +283,7 @@ Doop — коннектор claude.ai (аккаунт владельца), а н
   заголовка (текст — подпись). Пусто — не решено (старые карточки; сайт берёт короткую первую строку). В отличие от
   UnknownPlayers это свойство обязательное: без него запись решения падает, а не теряется молча — добавь его
   `nr-admin notion setup`. На сайт уходит как Post.title/titleEn или Post.untitled. Правила — `newsroom/guides/tg-titles.md`.
+- `Brief`, `BriefEn` (текст) — абзац новости для сводки в Telegram (09:00 и 19:00: RU — Москва, EN — Нью-Йорк). Добавить: `nr-admin notion setup`. На сайт уходит как Post.brief/briefEn. Правило — `newsroom/guides/tone.md` «Абзац для сводки».
 
 ## Токен оператора (`AGENT_ADMIN_SECRET`)
 

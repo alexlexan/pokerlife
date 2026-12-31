@@ -1,4 +1,4 @@
-// api/src/jobs/tg-news-cron.ts — every minute: news of the site → our Telegram channels (lib/tgNews/publish.ts).
+// api/src/jobs/tg-news-cron.ts — every minute: digests of the site's news → our Telegram channels (lib/tgNews/publish.ts).
 import cron from "node-cron";
 import { newsChannels, publishNews } from "../lib/tgNews/publish";
 

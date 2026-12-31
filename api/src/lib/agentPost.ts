@@ -12,6 +12,9 @@ const POST_FIELDS = {
   titleEn: "string",
   text: "string",
   textEn: "string",
+  brief: "string",
+  briefEn: "string",
+  priority: "int",
   category: oneOf(CATEGORIES),
   mediaUrls: "strings",
   sourceUrls: "strings",
@@ -48,6 +51,16 @@ export interface ParsedPost {
   tg: { tgChannelId: string; tgMessageId: string } | null;
 }
 
+/** The paragraph for the Telegram digest (newsroom/guides/tone.md «Абзац для сводки»). */
+export const BRIEF_MAX = 300;
+function briefError(data: Record<string, unknown>): string | null {
+  for (const k of ["brief", "briefEn"]) {
+    const v = data[k];
+    if (typeof v === "string" && v.length > BRIEF_MAX) return `${k} must be at most ${BRIEF_MAX} characters (got ${v.length})`;
+  }
+  return null;
+}
+
 export function parsePostBody(body: Record<string, unknown>, mode: "create" | "update"): ParsedPost | { error: string } {
   const fields = parseFields(body, POST_FIELDS, ["notionPageId", "origin", "category", "published", "untitled", "hideEn"]);
   if ("error" in fields) return fields;
@@ -66,6 +79,9 @@ export function parsePostBody(body: Record<string, unknown>, mode: "create" | "u
   }
 
   const data = fields.data;
+  const briefErr = briefError(data);
+  if (briefErr) return { error: briefErr };
+  if (typeof data.priority === "number" && (data.priority < 1 || data.priority > 5)) return { error: "priority must be from 1 (most important) to 5" };
   // images/videos are shown from our CDN only (uploaded via `NR media upload`), like every other media field
   for (const url of (data.mediaUrls as string[] | undefined) ?? []) {
     const err = mediaUrlError("mediaUrls", url);
@@ -136,7 +152,7 @@ export function publishedOnUpsert(passed: boolean | undefined, existing: { publi
   return existing ? existing.published : true;
 }
 
-const EDIT_TEXT = ["title", "titleEn", "text", "textEn", "imageCredit"] as const;
+const EDIT_TEXT = ["title", "titleEn", "text", "textEn", "brief", "briefEn", "imageCredit"] as const;
 const EDIT_REFS = ["mainPlayerSlug", "playerSlugs", "addPlayerSlugs"] as const;
 /**
  * Re-illustrating a published post (photo-editor post mode, `/post photo <slug>`). TG posts: only a post without the
@@ -200,6 +216,8 @@ export function parsePostEdit(body: Record<string, unknown>): { data: Record<str
     }
   }
   if (!Object.keys(data).length && !Object.keys(refs).length && !mediaUrls && !posterUrl && !mediaHiddenEn && hideEn === undefined) return { error: "nothing to edit" };
+  const briefErr = briefError(data);
+  if (briefErr) return { error: briefErr };
   if (refs.playerSlugs && refs.addPlayerSlugs) return { error: "playerSlugs (the whole list) and addPlayerSlugs (additions) cannot go together" };
   if ((mediaUrls || posterUrl) && !(typeof data.imageCredit === "string" && data.imageCredit.trim())) {
     return { error: `${mediaUrls ? "mediaUrls" : "posterUrl"} needs a non-empty imageCredit in the same edit (where the new image is from)` };

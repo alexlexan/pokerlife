@@ -54,7 +54,7 @@ const SECTION_KEYS: (keyof Omit<Sections, "log">)[] = ["ru", "en", "sources", "m
  * Card properties added after the database was first set up (`nr-admin notion setup` adds them). A database that
  * lacks one still works: writes go without it (with a warning) instead of failing the whole card.
  */
-const OPTIONAL_PROPS = [P.unknownPlayers, P.stampedStatus, P.statusChangedAt, P.claims, P.tgSeries, P.mediaHiddenEn, P.hideEn];
+const OPTIONAL_PROPS = [P.unknownPlayers, P.stampedStatus, P.statusChangedAt, P.claims, P.tgSeries, P.mediaHiddenEn, P.hideEn, P.briefEn, P.brief];
 
 /** The optional property a Notion 400 says does not exist ("X is not a property that exists", "Could not find property … X"). */
 export function missingOptionalProp(e: unknown): string | null {

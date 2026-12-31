@@ -6,11 +6,13 @@ import type { CardInput, CardPatch } from "./cards";
 const MAX_UNKNOWN = 20;
 const START_STATUSES = ["draft", "found"];
 const UPDATE_KEYS = [
-  "title", "titleEn", "status", "category", "players", "mainPlayer", "festival", "priority", "source", "image",
+  "title", "titleEn", "brief", "briefEn", "status", "category", "players", "mainPlayer", "festival", "priority", "source", "image",
   "reviewReason", "ru", "en", "sources", "media", "unknownPlayers", "headline", "mediaHiddenEn", "hideEn",
 ];
 /** A chosen TG headline: short enough for a feed card (newsroom/guides/tg-titles.md). */
 export const TG_TITLE_MAX = 70;
+/** Same limit as the API's BRIEF_MAX (api/src/lib/agentPost.ts). */
+export const BRIEF_MAX = 300;
 const CREATE_KEYS = [...UPDATE_KEYS, "flow"];
 const FORBIDDEN_HINT: Record<string, string> = {
   attempts: "is managed by the status rules",
@@ -49,7 +51,13 @@ function checkFields(o: Record<string, any>) {
   const strOrNull = (k: string) => {
     if (o[k] !== undefined && o[k] !== null && typeof o[k] !== "string") throw new Error(`${k} must be a string or null`);
   };
-  for (const k of ["titleEn", "mainPlayer", "festival", "reviewReason", "ru", "en"]) strOrNull(k);
+  for (const k of ["titleEn", "brief", "briefEn", "mainPlayer", "festival", "reviewReason", "ru", "en"]) strOrNull(k);
+  for (const k of ["brief", "briefEn"]) {
+    if (typeof o[k] !== "string") continue;
+    o[k] = o[k].trim();
+    if (o[k].length > BRIEF_MAX) throw new Error(`${k} must be at most ${BRIEF_MAX} characters (got ${o[k].length}); shorten it`);
+    if (/\n/.test(o[k])) throw new Error(`${k} is one paragraph, without line breaks`);
+  }
   for (const k of ["source", "image"]) {
     strOrNull(k);
     if (typeof o[k] === "string" && !isHttp(o[k])) throw new Error(`${k} must be an http(s) URL or null`);

@@ -38,6 +38,7 @@ describe("cardFromPage", () => {
     expect(cardFromPage(page)).toEqual({
       id: "page-1",
       title: "Кленин берёт титул",
+      brief: null, briefEn: null,
       titleEn: "Klenin wins",
       status: "written",
       flow: "web",
@@ -223,5 +224,16 @@ describe("MediaHiddenEn / HideEn", () => {
     expect(cardPropsPatch({ mediaHiddenEn: ["u"], hideEn: true })).toEqual({
       [P.mediaHiddenEn]: { rich_text: [{ type: "text", text: { content: '["u"]' } }] }, [P.hideEn]: { checkbox: true } });
     expect(cardPropsPatch({ mediaHiddenEn: null })).toEqual({ [P.mediaHiddenEn]: { rich_text: [] } });
+  });
+});
+
+describe("digest paragraph", () => {
+  it("is read from and written to Notion", () => {
+    const text = (s: string) => ({ rich_text: [{ plain_text: s }] });
+    const card = cardFromPage({ id: "1", properties: { Brief: text("Абзац."), BriefEn: text("Paragraph.") } });
+    expect(card).toMatchObject({ brief: "Абзац.", briefEn: "Paragraph." });
+    expect(cardPropsPatch({ brief: "Новый.", briefEn: null })).toEqual({
+      Brief: { rich_text: [{ type: "text", text: { content: "Новый." } }] }, BriefEn: { rich_text: [] },
+    });
   });
 });

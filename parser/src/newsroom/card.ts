@@ -21,7 +21,7 @@ export type Headline = (typeof HEADLINES)[number];
 
 /** Notion property names — one place to rename. */
 export const P = {
-  title: "Title", titleEn: "TitleEn", status: "Status", flow: "Flow", category: "Category",
+  title: "Title", titleEn: "TitleEn", brief: "Brief", briefEn: "BriefEn", status: "Status", flow: "Flow", category: "Category",
   players: "Players", festival: "Festival", priority: "Priority", source: "Source", image: "Image",
   reviewReason: "ReviewReason", postSlug: "PostSlug", lockedBy: "LockedBy", lockedAt: "LockedAt",
   attempts: "Attempts", tgMessageId: "TgMessageId", tgChannelId: "TgChannelId", playerSlug: "PlayerSlug",
@@ -35,6 +35,9 @@ export interface Card {
   id: string;
   title: string;
   titleEn: string | null;
+  /** The news in one short paragraph for the Telegram digest (newsroom/guides/tone.md «Абзац для сводки»); web/data cards. */
+  brief: string | null;
+  briefEn: string | null;
   status: Status;
   flow: Flow;
   category: string | null;
@@ -76,7 +79,7 @@ export interface Card {
 }
 
 export type CardProps = Partial<Pick<Card,
-  "title" | "titleEn" | "status" | "flow" | "category" | "players" | "festival" | "priority" |
+  "title" | "titleEn" | "brief" | "briefEn" | "status" | "flow" | "category" | "players" | "festival" | "priority" |
   "source" | "image" | "reviewReason" | "postSlug" | "lockedBy" | "lockedAt" | "attempts" | "mainPlayer" |
   "statusChangedAt" | "claims" | "stampedStatus" | "unknownPlayers" | "headline" | "mediaHiddenEn" | "hideEn">> & {
   /** Our own code only (validate.ts never lets an agent pass them): the TG media list and series id (tg merge). */
@@ -112,6 +115,8 @@ export function cardFromPage(page: any): Card {
     id: page.id,
     title: plain((titleProp as any)?.title).trim(),
     titleEn: textOrNull(props[P.titleEn]),
+    brief: textOrNull(props[P.brief]),
+    briefEn: textOrNull(props[P.briefEn]),
     status: known ? ((rawStatus ?? "draft") as Status) : "review",
     flow: (props[P.flow]?.select?.name ?? (tgMessageId ? "tg" : "web")) as Flow,
     category: props[P.category]?.select?.name ?? null,
@@ -154,6 +159,8 @@ export function cardPropsPatch(patch: CardProps): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   if (patch.title !== undefined) out[P.title] = { title: [{ type: "text", text: { content: sliceSafe(patch.title) } }] };
   if (patch.titleEn !== undefined) out[P.titleEn] = rt(patch.titleEn);
+  if (patch.brief !== undefined) out[P.brief] = rt(patch.brief);
+  if (patch.briefEn !== undefined) out[P.briefEn] = rt(patch.briefEn);
   if (patch.status !== undefined) out[P.status] = { select: { name: patch.status } };
   if (patch.flow !== undefined) out[P.flow] = { select: { name: patch.flow } };
   if (patch.category !== undefined) out[P.category] = { select: patch.category ? { name: patch.category } : null };

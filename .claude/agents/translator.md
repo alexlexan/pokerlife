@@ -77,7 +77,7 @@ model: sonnet
 
    3д. **Картинки для английской версии** — по photos.md «Картинки на английской версии». Если у карточки есть картинки (`tg.mediaUrls` кроме видео, `media`, `image`), открой каждую: `NR media view <url> --agent <имя>`, затем Read файла из `path`. Добавь в JSON шага 4 `"mediaHiddenEn":[<url с русским текстом>]` (`[]` — скрывать нечего) и `"hideEn":true|false`. Картинок нет — поля не пиши. В `--note` шага 4: «картинки EN: скрыто N из M[, пост скрыт на EN]».
 4. `NR cards update <id> --agent <имя> --note 'перевод <ru→en|en→ru>[; транслит: <имя> = <Latin>, …]' --json-file …` с
-   - web/data: `{"status":"translated","titleEn":"<заголовок EN>","en":"<текст EN>"}`
+   - web/data: `{"status":"translated","titleEn":"<заголовок EN>","en":"<текст EN>","briefEn":"<перевод card.brief>"}` — `briefEn` по tone.md «Абзац для сводки» (до 300 символов); `brief` в карточке пуст → `briefEn` не пиши
    - tg с RU-оригиналом: `{"status":"translated","en":"<текст EN>"}`
    - tg с EN-оригиналом: `{"status":"translated","ru":"<текст RU>"}`
    - tg с выбранным заголовком (`card.headline` = `"title"`): добавь перевод заголовка по `tg-titles.md` (раздел «Перевод») — RU-оригинал → `"titleEn":"<EN>"`, EN-оригинал → `"title":"<RU>"` (заголовок модератора тогда в `titleEn`). `headline` = `"none"` или null → заголовок не пиши вовсе (CLI откажет).

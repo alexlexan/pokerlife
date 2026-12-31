@@ -95,3 +95,12 @@ describe("mediaHiddenEn / hideEn", () => {
     expect(() => validateUpdate({ hideEn: "yes" })).toThrow(/hideEn/);
   });
 });
+
+describe("brief", () => {
+  it("is one paragraph of at most 300 characters", () => {
+    expect(validateUpdate({ brief: " Абзац. ", briefEn: null })).toEqual({ brief: "Абзац.", briefEn: null });
+    expect(() => validateUpdate({ brief: "a".repeat(301) })).toThrow("brief must be at most 300");
+    expect(() => validateUpdate({ briefEn: "a\nb" })).toThrow("briefEn is one paragraph");
+    expect(() => validateUpdate({ brief: 1 })).toThrow("brief must be a string or null");
+  });
+});

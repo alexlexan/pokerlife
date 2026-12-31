@@ -283,6 +283,11 @@ model Post {
   origin        PostOrigin   @default(TG)
   title         String?
   titleEn       String?
+  /// The news in one short paragraph for the Telegram digest (newsroom/guides/tone.md «Абзац для сводки»)
+  brief         String?
+  briefEn       String?
+  /// Card priority, 1 (most important) – 5: the order in the digest. Null = older posts
+  priority      Int?
   /// TG posts only: the moderator decided the post gets NO headline (the text is a caption). false + null title on a
   /// TG post = not decided yet (legacy): the web derives a headline from a short first line.
   untitled      Boolean      @default(false)
@@ -938,8 +943,51 @@ model ChannelPost {
   postUpdatedAt DateTime?        @db.Timestamptz(3)
   sentAt        DateTime?        @db.Timestamptz(3)
   createdAt     DateTime         @default(now()) @db.Timestamptz(3)
+  /// The digest that carries the post; null = its own message (before the digests, 2026-12)
+  digestId      String?
+  digest        ChannelDigest?   @relation(fields: [digestId], references: [id], onDelete: Cascade)
+  /// Place in the digest, from 0
+  position      Int?
 
   @@unique([postId, lang])
+  @@index([lang, state, sentAt])
+  @@index([digestId])
+}
+
+enum ChannelDigestState {
+  /// Claimed, the request is out. Stays here when no answer came: not retried, the message may be in the channel
+  SENDING
+  /// Telegram answered with an error: sent again after nextAttemptAt
+  RETRY
+  SENT
+  /// Nothing to send in this slot, or a single news post that waits for the next one
+  SKIPPED
+  FAILED
+  /// Removed from the channel (all its news hidden, or deleted by hand)
+  DELETED
+}
+
+/// One digest message: two a day per language (lib/tgNews/publish.ts)
+model ChannelDigest {
+  id            String             @id @default(cuid())
+  /// "ru" | "en"
+  lang          String
+  /// Local date and part of the day: "2026-12-31-morning"
+  slot          String
+  chat          String
+  messageId     Int?
+  state         ChannelDigestState @default(SENDING)
+  attempts      Int                @default(1)
+  nextAttemptAt DateTime?          @db.Timestamptz(3)
+  /// Hash of the message in the channel
+  hash          String?
+  /// Hash of the posts' updatedAt and visibility the message was last checked against
+  stamp         String?
+  sentAt        DateTime?          @db.Timestamptz(3)
+  createdAt     DateTime           @default(now()) @db.Timestamptz(3)
+  posts         ChannelPost[]
+
+  @@unique([lang, slot])
   @@index([lang, state, sentAt])
 }
 
