@@ -11,7 +11,7 @@ const notFound = () => vi.fn(async () => []);
 const LOOKUP = `/agent/posts?notionPageId=${encodeURIComponent("1f2e3d4c-aaaa-bbbb-cccc-0123456789ab")}`;
 
 const baseCard: Card = {
-  id: "1f2e3d4c-aaaa-bbbb-cccc-0123456789ab", title: "Кленин берёт титул", titleEn: "Klenin wins", status: "translated",
+  id: "1f2e3d4c-aaaa-bbbb-cccc-0123456789ab", title: "Кленин берёт титул", titleEn: "Klenin wins", brief: null, briefEn: null, status: "translated",
   flow: "web", category: "EVENTS", players: ["klenin"], mainPlayer: null, festival: "triton-cyprus-2026", priority: 4,
   source: "https://cardplayer.com/a", image: "https://s3/a.jpg", reviewReason: null, postSlug: null,
   lockedBy: null, lockedAt: null, attempts: 0, statusChangedAt: null, claims: 0, stampedStatus: null, unknownStatus: null, mediaHiddenEn: null, hideEn: false, unknownPlayers: [], headline: null,
@@ -29,8 +29,15 @@ describe("buildPostPayload", () => {
       notionPageId: baseCard.id, origin: "WEB", title: "Кленин берёт титул", titleEn: "Klenin wins",
       text: "Текст", textEn: "Text", category: "EVENTS", mediaUrls: ["https://s3/a.jpg"],
       sourceUrls: ["https://cardplayer.com/a", "https://triton.com/b"], imageCredit: "Triton",
-      playerSlugs: ["klenin"], mainPlayerSlug: null, festivalSlug: "triton-cyprus-2026",
+      priority: 4, playerSlugs: ["klenin"], mainPlayerSlug: null, festivalSlug: "triton-cyprus-2026",
     });
+  });
+
+  it("sends the digest paragraph of a WEB card, and leaves an empty one out", () => {
+    expect(buildPostPayload({ ...web, card: { ...baseCard, brief: "Абзац.", briefEn: "Paragraph." } })).toMatchObject({ brief: "Абзац.", briefEn: "Paragraph.", priority: 4 });
+    const p = buildPostPayload({ ...web, card: { ...baseCard, brief: null, briefEn: null, priority: null } });
+    expect(Object.keys(p)).not.toEqual(expect.arrayContaining(["brief"]));
+    expect(Object.keys(p)).not.toEqual(expect.arrayContaining(["priority"]));
   });
 
   it("sends the main person and keeps them among the players", () => {

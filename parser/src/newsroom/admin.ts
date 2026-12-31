@@ -7,6 +7,8 @@ import { Card, CATEGORIES, FLOWS, HEADLINES, P, STATUSES, Status, statusClock } 
 /** Desired non-title properties and their Notion type config. */
 export const DESK_PROPERTIES: Record<string, any> = {
   [P.titleEn]: { rich_text: {} },
+  [P.brief]: { rich_text: {} },
+  [P.briefEn]: { rich_text: {} },
   [P.status]: { select: { options: STATUSES.map((name) => ({ name })) } },
   [P.flow]: { select: { options: FLOWS.map((name) => ({ name })) } },
   [P.category]: { select: { options: CATEGORIES.map((name) => ({ name })) } },
